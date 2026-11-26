@@ -31,35 +31,24 @@ PROFILES = {
     'ink_surgeon': Anatomy(.88,1.46,.24,.14,.09,.62,.19,'stride','bone','hide','wax'),
     'flue_keeper': Anatomy(.84,1.39,.22,.13,.16,.70,.16,'stride','hide','cloth','iron'),
     'cistern_diver': Anatomy(.65,1.28,.33,.22,.04,.65,.25,'greaves','hide','iron','brass'),
-    'marrow_notary': Anatomy(.91,1.49,.19,.13,.16,.55,.15,'cassock','bone','cloth','bone'),
-    'carrion_chandler': Anatomy(.64,1.16,.30,.24,.13,.50,.22,'cassock','wax','wax','wax'),
     'mortuary_bellows': Anatomy(.72,1.36,.31,.22,.22,.66,.21,'stride','hide','hide','iron'),
     'glass_lecturer': Anatomy(1.09,1.64,.19,.13,.01,.69,.11,'stilts','glass','cloth','glass'),
     'vestry_porter': Anatomy(.69,1.23,.35,.20,.27,.59,.23,'stride','hide','hide','bone'),
-    'shutter_saint': Anatomy(.84,1.43,.23,.16,.00,.65,.14,'cassock','wood','cloth','wood'),
-    'tide_chorister': Anatomy(.89,1.48,.29,.19,.02,.58,.14,'train','scale','cloth','bone'),
     'choir_twin': Anatomy(.86,1.42,.31,.18,.07,.64,.18,'cassock','bone','cloth','hide'),
     'vesper_astronomer': Anatomy(.99,1.51,.19,.12,.02,.65,.12,'stilts','bone','cloth','steel'),
-    'thorn_abbess': Anatomy(.83,1.51,.26,.16,.04,.64,.15,'train','wood','cloth','wood'),
-    'salter_of_names': Anatomy(.58,1.12,.29,.20,.13,.55,.20,'cassock','stone','cloth','stone'),
-    'organ_votary': Anatomy(.90,1.46,.27,.18,.11,.55,.19,'cassock','wax','cloth','wax'),
     'night_cartographer': Anatomy(.99,1.43,.19,.13,.23,.69,.25,'stride','bone','hide','bone'),
     'tithe_weight': Anatomy(.56,1.16,.35,.24,.03,.55,.30,'greaves','stone','iron','iron'),
     'latch_bailiff': Anatomy(.87,1.51,.30,.16,.02,.63,.20,'greaves','hide','iron','iron'),
     'wheel_penitent': Anatomy(.76,1.24,.24,.13,.19,.71,.17,'wheel','bone','hide','bone'),
     'urn_groom': Anatomy(.71,1.17,.29,.19,.10,.60,.19,'cassock','wax','cloth','glass'),
-    'pulpit_runner': Anatomy(1.08,1.52,.19,.11,.16,.53,.23,'stilts','bone','wood','wood'),
     'wax_arbitrator': Anatomy(.70,1.34,.32,.18,.00,.56,.24,'cassock','wax','iron','wax'),
     'quay_knocker': Anatomy(.69,1.26,.34,.21,.20,.75,.22,'stride','hide','iron','iron'),
     'undertow_usher': Anatomy(.73,1.35,.25,.15,.00,.66,.13,'train','scale','cloth','glass'),
-    'hearth_chimera': Anatomy(.59,1.21,.33,.22,.18,.71,.27,'greaves','iron','wood','iron'),
     'velum_dancer': Anatomy(.97,1.46,.18,.12,.03,.68,.28,'stride','wax','cloth','wax'),
-    'cradle_widow': Anatomy(.80,1.30,.22,.16,.26,.77,.20,'train','hide','cloth','bone'),
     'knuckle_pilgrim': Anatomy(.55,1.15,.34,.22,.27,.98,.24,'stride','hide','hide','bone'),
     'mirrorgraft': Anatomy(.96,1.47,.27,.15,.02,.71,.18,'stilts','glass','steel','glass'),
     'scarlet_almoner': Anatomy(.75,1.36,.28,.18,.08,.55,.16,'cassock','blood','cloth','bone'),
     'ossuary_surrogate': Anatomy(.92,1.41,.19,.12,.01,.72,.20,'stilts','bone','bone','bone'),
-    'last_archivist': Anatomy(.66,1.29,.31,.20,.21,.65,.23,'wheel','wood','cloth','wax'),
 }
 
 
@@ -120,22 +109,27 @@ GESTURES = {
     'crawl': ((.24,.12,-.47),(.10,-.31,-.957)),
 }
 STANCE = {
-    'ink_surgeon': ('present','beckon'), 'flue_keeper': ('present','drag'),
-    'cistern_diver': ('rest','guard'), 'marrow_notary': ('present','clutch'),
-    'carrion_chandler': ('clutch','present'), 'mortuary_bellows': ('brace','present'),
-    'glass_lecturer': ('high','present'), 'vestry_porter': ('clutch','drag'),
-    'shutter_saint': ('guard','clutch'), 'tide_chorister': ('beckon','beckon'),
-    'choir_twin': ('clutch','high'), 'vesper_astronomer': ('present','guard'),
-    'thorn_abbess': ('rest','beckon'), 'salter_of_names': ('clutch','present'),
-    'organ_votary': ('clutch','clutch'), 'night_cartographer': ('present','rest'),
-    'tithe_weight': ('brace','rest'), 'latch_bailiff': ('high','guard'),
-    'wheel_penitent': ('brace','drag'), 'urn_groom': ('present','clutch'),
-    'pulpit_runner': ('high','brace'), 'wax_arbitrator': ('high','present'),
-    'quay_knocker': ('guard','brace'), 'undertow_usher': ('present','beckon'),
-    'hearth_chimera': ('rest','guard'), 'velum_dancer': ('high','beckon'),
-    'cradle_widow': ('clutch','drag'), 'knuckle_pilgrim': ('crawl','crawl'),
-    'mirrorgraft': ('present','beckon'), 'scarlet_almoner': ('present','drag'),
-    'ossuary_surrogate': ('rest','brace'), 'last_archivist': ('clutch','present'),
+    'ink_surgeon': ('present','beckon'),
+    'flue_keeper': ('present','drag'),
+    'cistern_diver': ('rest','guard'),
+    'mortuary_bellows': ('brace','present'),
+    'glass_lecturer': ('high','present'),
+    'vestry_porter': ('clutch','drag'),
+    'choir_twin': ('clutch','high'),
+    'vesper_astronomer': ('present','guard'),
+    'night_cartographer': ('present','rest'),
+    'tithe_weight': ('brace','rest'),
+    'latch_bailiff': ('high','guard'),
+    'wheel_penitent': ('brace','drag'),
+    'urn_groom': ('present','clutch'),
+    'wax_arbitrator': ('high','present'),
+    'quay_knocker': ('guard','brace'),
+    'undertow_usher': ('present','beckon'),
+    'velum_dancer': ('high','beckon'),
+    'knuckle_pilgrim': ('crawl','crawl'),
+    'mirrorgraft': ('present','beckon'),
+    'scarlet_almoner': ('present','drag'),
+    'ossuary_surrogate': ('rest','brace'),
 }
 
 
@@ -297,29 +291,6 @@ def cistern_diver(f):
     f.right.rod((0,.05,-.105),(0,-.23,.18),.047,.027,'brass')
 
 
-def marrow_notary(f):
-    f.head.panel([(-.13,.12),(-.08,.25),(.045,.21),(.11,.28),(.15,.10)],
-                 -.009,.10,'wax')
-    f.body.box((-.16,.13,-.34),(.13,.16,.49),'wood')
-    apron(f,'bone')
-    f.left.panel([(-.05,-.21),(.062,-.19),(.052,.07),(.005,.33),(-.083,.10)],.01,.018,'bone')
-    f.left.rod((0,.015,-.27),(0,.015,.18),.011,.019,'iron',5)
-    f.right.box((0,-.055,.06),(.21,.09,.30),'hide')
-    f.right.box((0,-.107,.06),(.035,.015,.25),'brass')
-
-
-def carrion_chandler(f):
-    f.head.ell((-.08,0,.016),(.147,.123,.165),'wax')
-    candles(f.head,[(-.13,0,.12,.20),(.012,0,.11,.11),(.071,.055,.085,.21)])
-    for s in (-1,1):
-        f.body.ell((s*.29,0,-.07),(.12,.15,.12),'wax')
-        candles(f.body,[(s*.30,0,.005,.14),(s*.22,.06,.018,.09)])
-    lamp(f.right,(0,0,-.15),.128)
-    for i in range(5):
-        x=(i-2)*.07
-        f.body.rod((x,-.174,-.10),(x+.02,-.172,-.26-.062*(i%2)),.039,.012,'wax')
-
-
 def mortuary_bellows(f):
     f.head.box((0,-.092,-.025),(.176,.105,.115),'iron')
     for s in (-1,1):
@@ -353,36 +324,6 @@ def vestry_porter(f):
     f.right.hoop((-.02,-.02,-.09),.09,.113,.023,'iron')
 
 
-def shutter_saint(f):
-    # Folding screen triptych frames the wooden effigy.
-    for s in (-1,1):
-        f.body.panel([(s*.14,-.28),(s*.40,-.27),(s*.48,.34),(s*.31,.55),
-                      (s*.16,.39)],.095,.049,'wood')
-        f.body.track([(s*.17,0,-.24),(s*.21,0,.34),(s*.31,0,.46),
-                      (s*.42,0,.32),(s*.38,0,-.23)],.019,'brass')
-        for j in range(4):
-            z=-.16+j*.11
-            f.body.rod((s*.21,-.006,z),(s*.38,-.006,z+.044),.019,.013,'bone',5)
-    f.head.panel([(-.14,-.11),(.14,-.11),(.125,.14),(0,.22),(-.125,.14)],-.085,.032,'wood')
-    f.head.panel([(-.09,0),(.09,0),(0,.04)],-.115,.014,'glass')
-
-
-def tide_chorister(f):
-    # A lipless throat fans into a crown of outward trumpet mouths.
-    for i in range(7):
-        a=pi*.10+i*pi*.80/6
-        end=(.38*cos(a),.015,.34*sin(a)+.02)
-        start=(end[0]*.26,0,-.09)
-        mid=(end[0]*.78,0,end[2]*.62)
-        f.head.rod(start,mid,.034,.036,'scale')
-        f.head.rod(mid,end,.038,.068,'bone')
-        f.head.ell((end[0],-.027,end[2]),(.044,.024,.046),'blood',6,3)
-    f.head.ell((0,-.106,-.06),(.060,.037,.090),'blood')
-    for side in (-1,1):
-        f.body.panel([(side*.08,-.11),(side*.29,-.03),(side*.33,-.43),
-                      (side*.25,-.35),(side*.15,-.52)],.025,.038,'scale')
-
-
 def choir_twin(f):
     # Side face peers out from a second neck above the low shoulder.
     f.head.rod((.06,.02,-.12),(.20,-.012,.035),.066,.052,'hide')
@@ -405,52 +346,6 @@ def vesper_astronomer(f):
     f.left.rod((-.042,.084,.40),(.068,-.179,.445),.058,.078,'brass')
     f.left.ell((.069,-.186,.444),(.063,.018,.061),'glass')
     f.body.panel([(-.13,-.05),(.14,-.14),(.045,-.62),(-.16,-.52)],-.108,.025,'cloth')
-
-
-def thorn_abbess(f):
-    hood(f.head)
-    for sign in (-1,1):
-        arm=[(sign*.067,.04,.10),(sign*.15,.07,.23),(sign*.23,.10,.28),
-             (sign*.30,.12,.47)]
-        f.head.track(arm,.029,'wood',.008)
-        for i in (1,2):
-            x,y,z=arm[i]
-            f.head.track([(x,y,z),(x-sign*.025,y+.014,z+.08),(x+sign*.01,y,z+.15)],
-                         .016,'bone',.004)
-        f.body.rod((sign*.11,-.093,-.11),(sign*.30,-.03,.09),.055,.005,'wood')
-    f.left.track([(0,0,-.55),(0,.02,.29),(.07,.03,.44),(.19,.03,.49),
-                  (.22,.012,.41),(.17,0,.36)],.023,'wood',.008)
-    f.body.panel([(-.032,-.09),(.035,-.08),(.075,-.63),(0,-.72),(-.073,-.63)],
-                 -.163,.023,'blood')
-
-
-def salter_of_names(f):
-    # Crystalline growth spreads up one side into a cluster of square prisms.
-    for x,y,z,dx,dz,r in [(.09,.01,.09,.07,.31,.086),(-.085,0,.08,-.06,.19,.065),
-                           (.055,.05,.12,.015,.25,.048),(.126,0,-.04,.12,.12,.054)]:
-        f.head.rod((x,y,z),(x+dx,y,z+dz),r,r*.44,'bone',4)
-        f.head.rod((x+dx,y,z+dz),(x+1.11*dx,y,z+dz+.046),r*.45,.004,'glass',4)
-    for i in range(4):
-        f.body.rod((-.14-i*.041,-.035,-.06),(-.16-i*.050,-.035,.065+i*.047),
-                   .069,.01,'stone',4)
-    f.right.rod((0,0,-.11),(0,0,.035),.10,.155,'wood',9)
-    f.right.ell((0,0,.021),(.135,.135,.063),'bone')
-    apron(f,'hide')
-
-
-def organ_votary(f):
-    for i in range(7):
-        x=(i-3)*.073
-        z=.19+(.32-.083*abs(i-3))
-        f.body.rod((x,.17,-.38),(x,.17,z),.036,.041,'brass',7)
-        f.body.rod((x,.17,z-.025),(x,.17,z),.046,.047,'steel',7)
-    f.body.box((0,.14,-.33),(.53,.20,.18),'wood')
-    f.body.box((0,-.184,-.28),(.41,.09,.14),'wood')
-    for i in range(9):
-        f.body.box(((i-4)*.042,-.235,-.27),(.032,.015,.091),'bone')
-    f.head.panel([(-.10,-.065),(.10,-.065),(.081,.129),(-.081,.129)],-.082,.036,'brass')
-    for x in (-.046,0,.046):
-        f.head.box((x,-.113,.027),(.017,.012,.094),'iron')
 
 
 def night_cartographer(f):
@@ -540,18 +435,6 @@ def urn_groom(f):
     f.left.rod((0,0,-.03),(0,0,.006),.049,.064,'bone',8)
 
 
-def pulpit_runner(f):
-    f.body.panel([(-.31,-.12),(.31,-.12),(.246,.104),(-.25,.13)],-.11,.12,'wood')
-    f.body.box((0,-.184,-.02),(.52,.037,.038),'brass')
-    f.body.rod((0,-.04,-.42),(0,-.04,-.12),.064,.11,'wood')
-    f.head.rod((0,0,.085),(0,0,.166),.144,.09,'cloth',4)
-    f.head.rod((0,0,.165),(0,.045,.235),.087,.013,'wax',4)
-    for s in (-1,1):
-        f.body.track([(s*.16,0,-.15),(s*.35,-.03,-.28),(s*.29,-.03,-.46)],.024,'wood')
-    f.left.rod((0,0,-.24),(0,0,.18),.018,.027,'wood')
-    f.left.ell((0,0,.22),(.072,.062,.061),'brass',6,3)
-
-
 def wax_arbitrator(f):
     # Three seals project from a judge's scalloped comb.
     for j,x in enumerate([-.17,0,.17]):
@@ -596,21 +479,6 @@ def undertow_usher(f):
                      .13,.036,'scale')
 
 
-def hearth_chimera(f):
-    f.head.box((0,-.035,.055),(.22,.22,.17),'iron')
-    f.head.rod((-.045,.06,.119),(-.068,.077,.36),.061,.049,'iron',8)
-    f.head.rod((.057,.07,.10),(.12,.10,.24),.047,.043,'brass',7)
-    f.body.box((0,-.085,-.19),(.54,.31,.45),'iron')
-    f.body.panel([(-.18,-.34),(.18,-.34),(.18,-.16),(.12,-.08),(0,-.05),
-                  (-.12,-.08),(-.18,-.16)],-.249,.02,'blood')
-    for x in (-.119,-.06,0,.06,.119):
-        f.body.rod((x,-.254,-.334),(x,-.254,-.114+(.03 if x==0 else 0)),.013,.013,'iron',5)
-    for s in (-1,1):
-        f.body.rod((s*.25,.08,-.11),(s*.36,.18,.18),.074,.048,'wood')
-    f.left.rod((0,0,-.36),(0,0,.20),.015,.016,'iron')
-    f.left.track([(0,0,-.31),(.072,.01,-.275),(.076,.01,-.205)],.015,'iron',.007)
-
-
 def velum_dancer(f):
     f.head.ell((0,-.095,.014),(.099,.047,.134),'wax')
     f.head.panel([(-.11,.125),(-.036,.14),(-.10,.28),(-.21,.33)],.013,.024,'brass')
@@ -624,21 +492,6 @@ def velum_dancer(f):
             hand.rod((0,-.021,0),(a[0],-.021+i*.005,a[1]),.009,.008,'brass',5)
     f.hips.panel([(-.22,.03),(.08,-.06),(.22,-.28),(.05,-.44),
                   (-.085,-.30),(-.25,-.37)],-.09,.035,'cloth')
-
-
-def cradle_widow(f):
-    hood(f.head)
-    f.head.panel([(-.080,.09),(.066,.111),(.088,-.028),(.025,-.174),
-                  (-.054,-.118)],-.105,.019,'bone')
-    # Covered basket rides high; open stays reveal the occupant's face.
-    f.body.ell((0,.22,-.11),(.281,.205,.145),'wood',8,4)
-    f.body.ell((0,.235,.074),(.105,.107,.12),'wax',7,4)
-    for y in (.11,.29):
-        f.body.track([(-.24,y,-.088),(-.21,y,.145),(-.116,y,.27),(.10,y,.29),
-                      (.225,y,.134),(.24,y,-.088)],.020,'wood')
-    f.body.panel([(-.21,.095),(.20,.101),(.14,.27),(-.15,.27)],.22,.08,'cloth')
-    for s in (-1,1):
-        f.body.rod((s*.13,-.11,-.05),(s*.09,-.13,-.42),.028,.034,'hide')
 
 
 def knuckle_pilgrim(f):
@@ -721,42 +574,17 @@ def ossuary_surrogate(f):
     f.left.hoop((0,-.03,-.079),.06,.071,.016,'brass',8)
 
 
-def last_archivist(f):
-    hood(f.head,'hide')
-    f.head.ell((-.060,-.107,.036),(.058,.033,.060),'glass')
-    # Rotating catalogue tower with shelves and ranked book spines.
-    f.body.box((0,.245,-.055),(.45,.23,.65),'wood')
-    for z in (-.38,-.12,.13,.38):
-        f.body.box((0,.24,z),(.55,.34,.035),'brass')
-    for j in range(3):
-        for i in range(5):
-            z=-.253+j*.25
-            x=-.174+.085*i
-            f.body.box((x,.22,z),(.062,.31,.168+.019*((i+j)%3)),
-                       ('hide','cloth','wax')[(2*i+j)%3])
-    f.left.box((0,-.08,-.01),(.285,.1,.217),'hide')
-    f.left.box((0,-.135,-.01),(.235,.018,.175),'wax')
-    f.right.rod((0,0,-.17),(-.07,0,.19),.016,.035,'brass')
-
-
 # Peak of the encounter tell in world rest axes, in degrees. Attack timing is
 # baked by the shared exporter. Each accent follows the modeled implement.
 OMENS = {
     'ink_surgeon': {'Head':(16,0,-12),'Forearm.R':(-36,12,-17),'Arm.L':(4,0,13)},
     'flue_keeper': {'Chest':(-6,-3,-9),'Forearm.L':(-24,0,12),'Head':(13,0,-16)},
     'cistern_diver': {'Chest':(10,0,-12),'Forearm.R':(-29,12,9),'Head':(-14,0,12)},
-    'marrow_notary': {'Forearm.L':(-23,-14,6),'Head':(20,3,10),'Forearm.R':(-9,0,5)},
-    'carrion_chandler': {'Chest':(0,-12,4),'Forearm.R':(-31,-6,-8),'Head':(-14,8,2)},
     'mortuary_bellows': {'Chest':(22,0,-8),'Head':(-20,0,8),'Arm.R':(-25,4,12)},
     'glass_lecturer': {'Arm.L':(-14,4,14),'Forearm.R':(-33,-6,3),'Head':(-12,-8,-9)},
     'vestry_porter': {'Chest':(24,9,0),'Head':(-18,-7,9),'Arm.R':(19,0,-11)},
-    'shutter_saint': {'Arm.L':(-9,24,-18),'Arm.R':(-9,-24,18),'Head':(-14,0,0)},
-    'tide_chorister': {'Head':(-25,0,0),'Arm.L':(-6,-18,12),'Arm.R':(-6,18,-12)},
     'choir_twin': {'Head':(-10,7,-24),'Arm.R':(-25,-5,-10),'Chest':(0,0,11)},
     'vesper_astronomer': {'Head':(-22,0,-15),'Forearm.L':(-30,18,3),'Chest':(-8,8,13)},
-    'thorn_abbess': {'Head':(14,4,-8),'Arm.L':(-39,1,-8),'Forearm.R':(-10,8,-25)},
-    'salter_of_names': {'Forearm.R':(-38,2,-11),'Head':(18,-4,8),'Chest':(6,4,-9)},
-    'organ_votary': {'Head':(-18,2,0),'Forearm.R':(-17,0,-16),'Forearm.L':(-20,0,14)},
     'night_cartographer': {'Head':(16,2,24),'Arm.R':(-29,0,14),'Forearm.L':(-20,0,-7)},
     'tithe_weight': {'Chest':(7,-11,-6),'Arm.L':(-36,0,-16),'Arm.R':(18,0,10)},
     'latch_bailiff': {'Chest':(0,0,-13),'Arm.L':(-19,10,-18),'Forearm.L':(-23,17,-12),
@@ -764,21 +592,251 @@ OMENS = {
                       'Head':(-5,2,13),'WardSeal':(0,0,0),'KeyBit':(0,0,0)},
     'wheel_penitent': {'Chest':(18,-9,5),'Forearm.L':(-32,-4,-7),'Arm.R':(20,10,4)},
     'urn_groom': {'Head':(0,-9,22),'Forearm.L':(-31,0,-13),'Chest':(-8,2,4)},
-    'pulpit_runner': {'Arm.L':(-3,-22,-12),'Thigh.R':(-21,0,0),'Head':(17,0,-8)},
     'wax_arbitrator': {'Forearm.L':(29,0,15),'Head':(-11,0,13),'Forearm.R':(-18,0,4)},
     'quay_knocker': {'Chest':(13,-6,14),'Arm.R':(20,0,10),'Forearm.L':(-27,0,7)},
     'undertow_usher': {'Head':(-10,-10,8),'Arm.R':(-13,6,-22),'Forearm.L':(-36,8,2)},
-    'hearth_chimera': {'Chest':(-17,0,8),'Head':(-9,0,-14),'Arm.L':(-26,-7,-5)},
     'velum_dancer': {'Arm.L':(-13,-23,23),'Arm.R':(12,21,12),'Chest':(0,-9,-15)},
-    'cradle_widow': {'Chest':(18,-8,8),'Arm.R':(-31,10,5),'Head':(-14,7,20)},
     'knuckle_pilgrim': {'Chest':(-18,0,10),'Arm.L':(-19,9,-8),'Head':(-18,5,-10)},
     'mirrorgraft': {'Head':(-3,0,0),'Chest':(0,0,0),'MirrorLid.L':(0,0,79),
                     'MirrorLid.R':(0,0,-79),'ReturnIris':(0,0,0),'ChoirEye1':(0,0,12),
                     'ChoirEye2':(-7,0,0),'ChoirEye3':(0,0,-12),'Forearm.L':(-15,7,-10)},
     'scarlet_almoner': {'Forearm.L':(-21,5,-26),'Head':(17,8,12),'Chest':(5,-10,0)},
     'ossuary_surrogate': {'Head':(23,11,-10),'Arm.L':(-21,-18,1),'Forearm.R':(-35,0,15)},
-    'last_archivist': {'Head':(17,3,14),'Arm.R':(-29,6,16),'Chest':(6,1,-11)},
 }
+
+
+class BodyPlan:
+    """Author articulated bodies directly in floor space, facing the player at -Y."""
+    def __init__(self):
+        self.k = Kit()
+        self.body = self.joint('Root', (0,0,0), None)
+
+    def joint(self, name, pivot, parent='Root', cue=(0,0,0)):
+        self.k.part(name, pivot, parent)
+        self.k.motion[name] = cue
+        return Socket(self.k, name, (0,0,0))
+
+    def legs(self, pairs, material, radius):
+        """Each triplet describes the hip, knee and planted toe on one side."""
+        for index, points in enumerate(pairs):
+            for sign, side in [(1,'L'),(-1,'R')]:
+                hip,knee,toe = [(sign*x,y,z) for x,y,z in points]
+                name = f'Leg{index}.{side}'
+                upper = self.joint(name,hip)
+                upper.rod(hip,knee,radius,radius*.64,material)
+                lower = self.joint(f'Shin{index}.{side}',knee,name)
+                lower.rod(knee,toe,radius*.68,.014,material)
+                lower.ell(toe,(radius*.65,radius*.86,.025),material)
+
+    def eye(self, socket, point, radius):
+        x,y,z = point
+        socket.ell(point,(radius,radius*.48,radius),'glass',8,4)
+        socket.ell((x,y-radius*.45,z),(.19*radius,.10*radius,.70*radius),'iron',6,3)
+
+
+def carrion_chandler(f):
+    b = f.body
+    b.ell((0,.07,.16),(.31,.62,.16),'hide',10)
+    for x,y,z,r in [(-.10,.26,.30,.22),(.09,.04,.33,.25),(-.07,-.17,.32,.23)]:
+        b.ell((x,y,z),(r,r*1.21,r),'wax')
+    neck = f.joint('WickHead',(0,-.30,.25),cue=(-26,0,-8))
+    neck.rod((0,-.28,.25),(0,-.47,.53),.16,.115,'wax')
+    neck.ell((0,-.49,.55),(.14,.13,.13),'wax')
+    f.eye(neck,(0,-.60,.56),.070)
+    candles(neck,[(-.065,-.47,.61,.15),(.05,-.49,.64,.21)])
+    for x,y,h in [(-.12,.18,.20),(.13,.02,.13),(.06,.31,.28)]:
+        candles(b,[(x,y,.44,h)])
+
+
+def salter_of_names(f):
+    b = f.body
+    b.ell((0,0,.25),(.28,.33,.15),'scale',9)
+    f.legs([((.16,y,.22),(.40+i*.045,y+.05,.32),(.48+i*.03,y-.04,.025))
+            for i,y in enumerate([-.12,.015,.18])],'scale',.048)
+    for s,side in [(1,'L'),(-1,'R')]:
+        arm = f.joint('Claw.'+side,(s*.19,-.16,.24),cue=(9,12*s,30*s))
+        arm.track([(s*.19,-.16,.24),(s*.35,-.29,.23),(s*.39,-.38,.34)],.063,'scale')
+        for jaw in [-1,1]:
+            arm.rod((s*.39,-.38,.34),(s*(.39+jaw*.08),-.50,.38),.071,.039,'bone',4)
+            arm.rod((s*(.39+jaw*.08),-.50,.38),(s*(.39+jaw*.045),-.59,.40),.04,0,'glass',4)
+    for x,y,h in [(-.14,.06,.19),(.05,.15,.24),(.16,-.02,.13),(0,-.09,.10)]:
+        b.rod((x,y,.33),(x*1.28,y+.02,.36+h),.067,0,'ceramic',4)
+    # Two salt pits sit below a pale mineral brow.
+    for s in (-1,1):
+        b.ell((s*.077,-.286,.30),(.048,.032,.035),'wax')
+        b.ell((s*.077,-.315,.30),(.014,.011,.025),'blood')
+
+
+def cradle_widow(f):
+    b = f.body
+    b.ell((0,-.15,.43),(.21,.24,.16),'hide')
+    b.ell((0,.23,.57),(.28,.39,.27),'velvet',10)
+    for y,z in [(.02,.62),(.27,.79),(.44,.72)]:
+        b.hoop((0,y,z),.26,.17,.024,'wood',8)
+    b.box((0,.22,.75),(.35,.49,.10),'parchment')
+    for s in (-1,1):
+        b.track([(s*.20,-.045,.66),(s*.237,.05,.76),(s*.237,.40,.79),
+                 (s*.19,.51,.72)],.024,'wood')
+    b.ell((0,.24,.81),(.10,.16,.065),'wax')
+    f.legs([((.14,y,.42),(.57+abs(y)*.38,yy,.64+abs(y)*.36),
+             (.68+abs(y)*.3,yy*1.8,.025))
+            for y,yy in [(-.21,-.41),(-.09,-.15),(.05,.14),(.17,.36)]],'hide',.059)
+    head = f.joint('Jaw',(0,-.26,.46),cue=(-28,0,0))
+    for s in [-1,1]:
+        head.track([(s*.08,-.27,.48),(s*.13,-.42,.47),(s*.10,-.47,.35)],.044,'bone',.003)
+        f.eye(head,(s*.071,-.346,.50),.037)
+
+
+def hearth_chimera(f):
+    b = f.body
+    b.box((0,.10,.64),(.70,.82,.57),'iron')
+    b.box((0,.10,.94),(.80,.88,.072),'stone')
+    b.rod((-.13,.37,.96),(-.13,.41,1.24),.10,.096,'iron',8)
+    f.legs([((.28,-.16,.56),(.48,-.27,.36),(.54,-.19,.025)),
+            ((.27,.36,.57),(.43,.46,.29),(.52,.57,.025))],'stone',.126)
+    jaw = f.joint('FurnaceJaw',(0,-.32,.43),cue=(-34,0,0))
+    jaw.box((0,-.38,.44),(.63,.28,.11),'iron')
+    for i in range(5):
+        x = (i-2)*.109
+        jaw.rod((x,-.48,.47),(x,-.49,.59),.035,0,'steel',4)
+        b.rod((x,-.33,.87),(x,-.37,.72),.041,0,'iron',4)
+    b.box((0,-.319,.68),(.48,.036,.29),'blood')
+    for x in (-.15,-.05,.05,.15):
+        b.rod((x,-.347,.64),(x,-.347,.76),.015,.015,'iron',5)
+    for y in (-.19,.33):
+        b.box((0,y,.66),(.72,.048,.55),'brass')
+
+
+def organ_votary(f):
+    b = f.body
+    b.box((0,.04,.59),(.79,.43,.39),'wood')
+    f.legs([((.28,-.10,.50),(.38,-.17,.29),(.36,-.26,.025)),
+            ((.27,.17,.48),(.34,.30,.29),(.43,.32,.025))],'brass',.086)
+    chest = f.joint('PipeBank',(0,.04,.72),cue=(-19,0,0))
+    for i in range(7):
+        x=(i-3)*.107
+        top=.96+.36*(1-abs(i-2)/5)
+        chest.rod((x,.07,.66),(x,.07,top),.058,.058,'brass',8)
+        chest.rod((x,.07,top-.05),(x,-.048,top+.015),.057,.073,'brass',8)
+        chest.ell((x,-.092,top+.019),(.050,.015,.040),'iron')
+    for i in range(9):
+        b.box(((i-4)*.067,-.21,.56),(.058,.12,.044),'bone')
+    b.ell((0,-.185,.68),(.091,.025,.063),'brass')
+    b.rod((-.039,-.214,.651),(.042,-.214,.704),.009,.007,'blood',5)
+
+
+def tide_chorister(f):
+    b = f.body
+    b.ell((-.10,.19,.15),(.34,.53,.15),'scale')
+    b.track([(-.05,.45,.15),(.26,.58,.14),(.47,.40,.13),(.53,.26,.17)],.10,'scale',.018)
+    b.rod((-.13,.04,.16),(0,-.08,.57),.22,.16,'scale',9)
+    throat = f.joint('Throat',(0,-.08,.57),cue=(-31,0,7))
+    throat.rod((0,-.08,.55),(0,-.20,.83),.15,.21,'blood',9)
+    for i in range(7):
+        angle=(i+0.5)*pi/7
+        end=(.42*cos(angle),-.25,.81+.39*sin(angle))
+        start=(end[0]*.22,-.17,.76)
+        throat.rod(start,end,.048,.082,'bone',7)
+        throat.ell((end[0],end[1]-.025,end[2]),(.055,.031,.060),'blood')
+    throat.ell((0,-.368,.81),(.120,.035,.071),'hide')
+    throat.ell((0,-.401,.81),(.074,.016,.042),'iron')
+
+
+def thorn_abbess(f):
+    b = f.body
+    b.rod((0,0,.45),(-.10,.06,1.31),.24,.16,'wood',8)
+    b.rod((-.10,.06,1.27),(.09,0,1.99),.16,.09,'wood',7)
+    for i in range(5):
+        a=i*2*pi/5
+        top=(.11*cos(a),.11*sin(a),.56)
+        bend=(.38*cos(a),.38*sin(a),.25)
+        toe=(.54*cos(a),.54*sin(a),.031)
+        leg=f.joint('RootLeg'+str(i),top)
+        leg.rod(top,bend,.13,.078,'wood')
+        leg.rod(bend,toe,.079,.012,'wood')
+    for i,(s,z,reach) in enumerate([(-1,1.07,.58),(1,1.30,.75),(-1,1.59,.69),(1,1.84,.46)]):
+        p=(0,.02,z)
+        arm=f.joint('BoughArm'+str(i),p,cue=(-16,24*s,7*s))
+        elbow=(s*.31,.04,z+.15)
+        tip=(s*reach,-.09,z+.40)
+        arm.rod(p,elbow,.10,.073,'wood')
+        arm.rod(elbow,tip,.077,.04,'wood')
+        arm.rod(elbow,(elbow[0]-.06*s,.05,elbow[2]+.21),.042,0,'wood')
+        arm.panel([(tip[0],tip[2]-.03),(tip[0]+s*.11,tip[2]+.19),
+                   (tip[0]+s*.04,tip[2]+.16),(tip[0]-s*.12,tip[2]+.06)],-.125,.053,'bone')
+    b.ell((.067,-.048,1.88),(.13,.08,.19),'velvet')
+    b.panel([(-.028,1.95),(.15,1.94),(.08,1.76)],-.13,.035,'bone')
+    b.ell((.060,-.141,1.895),(.022,.012,.050),'blood')
+
+
+def marrow_notary(f):
+    b=f.body
+    b.box((0,.035,.11),(.73,.70,.12),'leather')
+    for s in [-1,1]:
+        b.box((s*.19,.03,.19),(.32,.63,.11),'parchment')
+        b.rod((s*.28,-.27,.071),(s*.28,.30,.071),.070,.070,'wood',9)
+    b.ell((-.08,.16,.40),(.26,.26,.26),'bone',9)
+    b.hoop((-.08,-.043,.41),.16,.16,.027,'brass')
+    b.ell((-.08,-.081,.41),(.108,.030,.097),'blood',7,4)
+    b.rod((-.12,-.113,.385),(-.049,-.113,.448),.014,.014,'wax',4)
+    arm=f.joint('QuillArm',(.12,.11,.47),cue=(-26,7,21))
+    arm.track([(.12,.11,.47),(.35,.10,.56),(.39,-.15,.48)],.064,'bone')
+    arm.panel([(.39,.40),(.40,.74),(.62,1.02),(.63,.79),(.48,.56)],-.18,.050,'parchment')
+    arm.rod((.40,-.16,.62),(.37,-.17,.23),.021,0,'iron',5)
+
+
+def pulpit_runner(f):
+    b=f.body
+    b.rod((0,0,0),(0,0,.26),.067,.050,'iron')
+    b.rod((0,0,.24),(.04,.06,1.04),.051,.083,'wood')
+    for i in range(4):
+        b.rod((.005*i,.01*i,.32+i*.12),(.005*i,.01*i,.36+i*.12),.071,.071,'brass')
+    deck=f.joint('Lectern',(0,.052,1.0),cue=(-14,0,-18))
+    deck.panel([(-.27,.99),(.26,.99),(.35,1.31),(-.31,1.44)],-.16,.34,'wood')
+    deck.box((0,-.09,1.41),(.72,.45,.065),'parchment')
+    for x in (-.085,0,.085):
+        deck.rod((x,-.176,1.15),(x,-.176,1.29-abs(x)*.52),.024,.017,'brass',5)
+    arm=f.joint('LanceArm',(.24,0,1.16),'Lectern',(-34,-12,8))
+    arm.track([(.24,0,1.16),(.41,.02,1.10),(.48,-.14,1.30)],.050,'iron')
+    arm.rod((.40,.25,1.07),(.55,-.55,1.68),.027,.028,'brass')
+    arm.rod((.55,-.55,1.68),(.60,-.79,1.85),.056,0,'bone',4)
+
+
+def shutter_saint(f):
+    b=f.body
+    b.panel([(-.26,0),(.26,0),(.21,.21),(.10,.32),(-.10,.32),(-.21,.21)],-.15,.32,'stone')
+    b.rod((0,0,.18),(0,0,.58),.10,.16,'wood')
+    b.panel([(-.18,.40),(.18,.40),(.19,1.14),(0,1.40),(-.19,1.14)],-.06,.16,'wood')
+    f.eye(b,(0,-.072,.91),.131)
+    for s,side in [(1,'L'),(-1,'R')]:
+        door=f.joint('Shutter.'+side,(s*.18,-.02,.74),cue=(0,0,s*53))
+        door.panel([(s*.17,.42),(s*.51,.53),(s*.62,1.12),(s*.43,1.36),(s*.17,1.16)],-.07,.089,'wood')
+        for i in range(3):
+            z=.62+i*.15
+            door.rod((s*.21,-.09,z),(s*.49,-.09,z+.07),.021,.028,'brass')
+        door.rod((s*.45,-.09,.71),(s*.59,-.14,.52),.064,0,'bone',4)
+
+
+def last_archivist(f):
+    b=f.body
+    for s in [-1,1]:
+        for y in [-.19,.24]:
+            b.rod((s*.30,y,.154),(s*.39,y,.154),.154,.154,'iron',12)
+            b.rod((s*.38,y,.154),(s*.406,y,.154),.06,.06,'brass',8)
+    b.box((0,.03,.33),(.69,.72,.14),'wood')
+    for i in range(3):
+        b.box((.014*(i%2),.04,.43+.07*i),(.48-.04*i,.45,.060),'parchment')
+    for s in [-1,1]:
+        b.rod((s*.29,.16,.37),(s*.29,.16,.99),.049,.047,'iron')
+    b.box((0,.16,.98),(.67,.14,.09),'wood')
+    piston=f.joint('PressJaw',(0,.15,.93),cue=(28,0,0))
+    piston.rod((0,.15,.95),(0,-.035,.72),.06,.071,'brass')
+    piston.box((0,-.035,.70),(.47,.39,.075),'iron')
+    piston.box((0,-.242,.70),(.165,.036,.055),'blood')
+    arm=f.joint('IndexArm',(-.29,.13,.73),cue=(0,-15,-29))
+    arm.track([(-.29,.13,.73),(-.49,-.07,.76),(-.50,-.33,.70)],.042,'brass')
+    for s in [-1,1]:
+        arm.track([(-.50,-.33,.70),(-.50+s*.065,-.41,.68),(-.50+s*.040,-.46,.61)],.026,'bone',.004)
 
 
 # Explicit dispatch leaves the generator stable when adding helpers.
@@ -804,8 +862,98 @@ ROSTER = {make.__name__: name for name,make in RECIPES}
 _RECIPES = {make.__name__: make for _,make in RECIPES}
 
 
+UNUSUAL = {
+    'carrion_chandler', 'salter_of_names', 'cradle_widow', 'hearth_chimera',
+    'organ_votary', 'tide_chorister', 'thorn_abbess', 'marrow_notary',
+    'pulpit_runner', 'shutter_saint', 'last_archivist',
+}
+
+
+# Whole-body art direction in metres. A change here moves the skin and every pivot.
+SIZE = {
+    'ink_surgeon':(.91,.99,.84), 'flue_keeper':(.85,.91,1.18),
+    'cistern_diver':(1.35,1.19,.77), 'mortuary_bellows':(1.25,1.17,.88),
+    'glass_lecturer':(.84,.90,1.16), 'vestry_porter':(1.20,1.16,1.12),
+    'choir_twin':(.90,.91,.80), 'vesper_astronomer':(.88,.90,1.11),
+    'night_cartographer':(.82,.84,.72), 'tithe_weight':(1.35,1.22,1.15),
+    'wheel_penitent':(1.13,1.05,.84), 'urn_groom':(.80,.78,.65),
+    'wax_arbitrator':(1.19,1.13,.93), 'quay_knocker':(1.26,1.25,.90),
+    'undertow_usher':(.92,.93,1.13), 'velum_dancer':(1.09,1.04,1.15),
+    'knuckle_pilgrim':(1.36,1.21,.84), 'scarlet_almoner':(.90,.84,.81),
+    'ossuary_surrogate':(.82,.87,1.22),
+}
+
+
+def additional_arms(f, asset_id):
+    # A second set of limbs has distinct socket heights and consumes the free
+    # space outside the primary shoulders. Each cutter can telegraph on its own.
+    sternum = f.body.origin
+    for sign,side in [(1,'L'),(-1,'R')]:
+        start = translated(sternum,(sign*.135,.046,-.26))
+        elbow = translated(start,(sign*.245,.09,-.06))
+        wrist = translated(elbow,(sign*.16,-.14,.17 if sign>0 else -.13))
+        joint = f.joint('AuxArm.'+side,start,'Chest')
+        f.k.limb(start,elbow,.046,.032,'bone')
+        name = 'AuxForearm.'+side
+        grip = f.joint(name,elbow,joint.part,wrist)
+        f.k.limb(elbow,wrist,.037,.026,'iron')
+        if asset_id=='ink_surgeon':
+            grip.rod((0,0,-.03),(sign*.085,-.11,.19),.030,.009,'steel',5)
+            grip.ell((sign*.085,-.11,.19),(.032,.023,.044),'brass')
+        else:
+            grip.panel([(0,-.07),(sign*.11,.08),(sign*.12,.31),
+                        (sign*.04,.21)],-.023,.041,'bone')
+        f.k.motion[name]=(-27,sign*24,sign*4)
+
+
+def body_motion(f, asset_id):
+    # The baker's local Y axis is vertical. Leave the planted side level and
+    # lift the opposite leg from its hip as that foot swings forward.
+    def pose(clip,phase,name):
+        wave=sin(2*pi*phase)
+        offset=(0,0,0)
+        cue=f.k.motion[name]
+        if clip=='omen':
+            attack=min(phase/.625,(1-phase)/.375)
+            beat=attack*attack*(3-2*attack)
+            angles=(cue[0]*beat,cue[2]*beat,-cue[1]*beat)
+        elif name=='Root':
+            angles=(0,0,0)
+            if asset_id=='pulpit_runner' and clip=='advance':
+                offset=(0,.15*wave**2,0)
+        elif name.startswith(('Leg','RootLeg')) and clip=='advance':
+            index=int(''.join(ch for ch in name if ch.isdigit()))
+            side=-1 if name.endswith('.R') else 1
+            if name.startswith('RootLeg'):
+                # Roots fan around the trunk; swing tangentially on the floor.
+                angles=(0,9*wave*(-1)**index,0)
+            else:
+                stride=wave*side*(-1)**index
+                angles=(0,10*stride,side*11*max(0,stride))
+        else:
+            amplitude=.06 if clip=='idle' else .14
+            angles=(cue[0]*amplitude*wave,cue[2]*amplitude*wave,-cue[1]*amplitude*wave)
+        return angles,offset
+    return pose
+
+
 def build(asset_id):
-    figure = Figure(asset_id)
-    _RECIPES[asset_id](figure)
-    figure.k.motion.update(OMENS[asset_id])
-    return figure.k
+    if asset_id in UNUSUAL:
+        figure = BodyPlan()
+        _RECIPES[asset_id](figure)
+        figure.k.pose = body_motion(figure,asset_id)
+    else:
+        figure = Figure(asset_id)
+        _RECIPES[asset_id](figure)
+        figure.k.motion.update(OMENS[asset_id])
+        if asset_id in ('ink_surgeon','ossuary_surrogate'):
+            additional_arms(figure,asset_id)
+    k = figure.k
+    if asset_id in SIZE or asset_id in UNUSUAL:
+        scale = SIZE.get(asset_id,(1.,1.,1.))
+        floor = min(p[2] for p in k.verts)
+        def resize(p):
+            return (p[0]*scale[0],p[1]*scale[1],(p[2]-floor)*scale[2])
+        k.verts = [resize(p) for p in k.verts]
+        k.parts = {name:(resize(p),parent) for name,(p,parent) in k.parts.items()}
+    return k

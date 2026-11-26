@@ -10,16 +10,22 @@ The [game design rules](DESIGN.md) define directional VR melee, ranged weak-poin
 
 | Collection | Models | Design range | Triangles per model |
 |---|---:|---|---:|
-| [Ward denizens and apparitions](review/denizens.jpg) | 35 | The ink surgeon, wheel penitent, founding bell-headed warden and a suspended porcelain reliquary | 952–2,340 |
+| [Ward denizens and apparitions](review/denizens.jpg) | 35 | Salt crab, single-stilt pulpit, spider, book press, many-armed surgeon and towering abbess | 258–2,340 |
 | [Nonhumanoid bestiary](review/beasts.jpg) | 32 | Quadrupeds, arthropods, flying, swimming and crawling creatures | 552–2,004 |
-| [Melee relics](review/melee.jpg) | 33 | Grip-centered forks, tines, blades, ceremonial implements and hooked silhouettes | 156–552 |
-| [Ranged relics](review/ranged.jpg) | 32 | Harpbows, arc casters, lenses, projectors and occult instruments | 216–1,460 |
+| [Melee relics](review/melee.jpg) | 33 | Fist weapons, forearm guards, reverse hooks, one-handed blades and two-hand poles | 180–552 |
+| [Ranged relics](review/ranged.jpg) | 32 | 10 pistols, 9 rifles, 10 crossbows and 3 occult relics | 288–1,460 |
 | [Inventory](review/dungeon.jpg) | 9 | Ward key, medicine, register, suture spool, seal, coin, salt and pilgrim supplies | 48–228 |
 | [Dungeon kit](review/dungeon.jpg) | 16 | Two-metre tile, corner, crossing, threshold, gate, stair, pressure plate, fixtures and furniture | 52–1,720 |
 
-The **157 models** contain 113,911 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **67 enemies** has an articulated rig and three baked clips. Inventory and weapon icons are transparent renders of the shipping models.
+The **157 models** contain 110,133 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **67 enemies** has an articulated rig and three baked clips. Inventory and weapon icons are transparent renders of the shipping models.
 
 The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. Keep the sibling **assets/** and **textures/** directories together when staging the pack. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) describes the three mono bell cues.
+
+## Comparing sizes and grips
+
+The denizen lineup aligns the feet to a common floor. Equipped heights span 0.60–2.50 m. The weapon lineups align the tracked hand at the same point in each cell. Melee reach varies from an 18 cm fist weapon to a 1.35 m processional trident. The enlarged roster sheets above show individual surfaces and fittings. [Denizens at scale](review/denizen-scale.jpg) · [Melee at scale](review/melee-scale.jpg) · [Ranged at scale](review/ranged-scale.jpg)
+
+Each of the 65 weapon GLBs carries a grip-local combat profile in `meshes[0].extras.vesperCombat`. Melee profiles supply the guard segment and strike disk. Ranged profiles locate the interception disk and aimed return socket. Two-handed profiles include a support grip in metres. The design notes identify the attack tells, grip families and game references. [Denizen anatomy](review/denizen-variety.md) · [Melee grips](review/melee-variety.md) · [Ranged families](review/ranged-variety.md)
 
 ## Combat refinement
 
@@ -52,6 +58,9 @@ python3 tools/rebuild.py
 c++ -std=c++20 -O2 -I../Mecha-Hack-XR/include native/check_pack.cpp -lassimp -o /tmp/vesper-check
 /tmp/vesper-check "$PWD"
 blender -b --factory-startup --python-exit-code 1 -P tools/render_review.py
+for role in denizen melee ranged; do
+    blender -b --factory-startup --python-exit-code 1 -P tools/render_lineup.py -- "$role"
+done
 python3 tools/contact_sheet.py
 python3 tools/roster_sheets.py
 ```

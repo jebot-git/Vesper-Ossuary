@@ -1,0 +1,290 @@
+{
+  "vestry_shard": {
+    "family": "glass dirk",
+    "gripStyle": "short forward grip",
+    "reference": "Legend of Grimrock — Assassin's Dagger",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.045, 0.03843, -0.05488], [0.058, 0.03843, -0.05488]],
+    "strikeFace": {"center": [0.031, 0.15659, -0.22363], "normal": [0.40614, 0.52414, -0.74855], "radius": 0.019}
+  },
+  "sextons_knocker": {
+    "family": "stone knuckle",
+    "gripStyle": "across-palm fist grip",
+    "reference": "Bloodborne — Fist of Gratia",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.09, 0.04142, -0.09757], [0.077, 0.04142, -0.09757]],
+    "strikeFace": {"center": [0.021, 0.06994, -0.16477], "normal": [0, 0.39073, -0.9205], "radius": 0.037}
+  },
+  "twilight_shear": {
+    "family": "split scissors",
+    "gripStyle": "single loop grip",
+    "reference": "Bloodborne — Blade of Mercy",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.04, 0.06436, -0.06002], [0.059, 0.06436, -0.06002]],
+    "strikeFace": {"center": [0.125, 0.33057, -0.30826], "normal": [0.28735, 0.70051, -0.65324], "radius": 0.018}
+  },
+  "archivists_feather": {
+    "family": "reverse quill",
+    "gripStyle": "reverse single grip",
+    "reference": "Chaos Strikes Back — Dragon Fang",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.091, -0.08141, -0.047], [0.043, -0.08141, -0.047]],
+    "strikeFace": {"center": [-0.048, -0.31523, -0.182], "normal": [-0.28735, -0.8295, -0.47891], "radius": 0.015}
+  },
+  "requiem_crook": {
+    "family": "crook staff",
+    "gripStyle": "spaced two-hand grip",
+    "reference": "Dungeon Master — Staff of Claws",
+    "grip": [0, 0, 0],
+    "supportGrip": [0, 0.22081, -0.24524],
+    "guardSegment": [[0.022, 0.2342, -0.2601], [0.022, 0.52192, -0.57965]],
+    "strikeFace": {"center": [-0.25, 0.58415, -0.64877], "normal": [0.91381, -0.27176, 0.30182], "radius": 0.024}
+  },
+  "cloister_mill": {
+    "family": "spoked wheel",
+    "gripStyle": "rear crossbar grip",
+    "reference": "Bloodborne — Logarius' Wheel",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.156, 0.05832, 0.07105], [0.156, 0.05832, 0.07105]],
+    "strikeFace": {"center": [0.06128, 0.26146, 0.00895], "normal": [0.76592, 0.61484, -0.18798], "radius": 0.032}
+  },
+  "hearse_lantern": {
+    "family": "hanging censer",
+    "gripStyle": "single lantern handle",
+    "reference": "Legend of Grimrock — Flail",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[0, 0.25736, -0.11106], [0.093, 0.30769, -0.13561]],
+    "strikeFace": {"center": [0.153, -0.06292, 0.03069], "normal": [0, -0.89879, 0.43837], "radius": 0.032}
+  },
+  "cistern_talon": {
+    "family": "three-tooth claw",
+    "gripStyle": "across-palm fist grip",
+    "reference": "Bloodborne — Beast Claw",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.095, 0.02379, -0.07323], [0.095, 0.02379, -0.07323]],
+    "strikeFace": {"center": [-0.001, 0.08838, -0.272], "normal": [0, 0.30902, -0.95106], "radius": 0.019}
+  },
+  "pallid_moon": {
+    "family": "crescent glaive",
+    "gripStyle": "spaced two-hand grip",
+    "reference": "Bloodborne — Burial Blade",
+    "grip": [0, 0, 0],
+    "supportGrip": [0, 0.21855, -0.26046],
+    "guardSegment": [[0.022, 0.24426, -0.2911], [0.022, 0.48209, -0.57453]],
+    "strikeFace": {"center": [-0.463, 0.56437, -0.67259], "normal": [-0.94386, -0.21235, 0.25306], "radius": 0.029}
+  },
+  "court_seal": {
+    "family": "seal hammer",
+    "gripStyle": "short forward grip",
+    "reference": "Bloodborne — Kirkhammer",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.173, 0.159, -0.115], [0.173, 0.159, -0.115]],
+    "strikeFace": {"center": [0, 0.382, -0.277], "normal": [0, 0.809, -0.588], "radius": 0.093}
+  },
+  "cadaver_loom": {
+    "family": "framed lattice",
+    "gripStyle": "enclosed transverse grip",
+    "reference": "Legend of Grimrock — Fist Dagger",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.134, 0.28398, -0.07609], [0.134, 0.28398, -0.07609]],
+    "strikeFace": {"center": [-0.026, 0.42791, -0.11466], "normal": [0, 0.96593, -0.25882], "radius": 0.029}
+  },
+  "sainted_sabre": {
+    "family": "bow-hilt sabre",
+    "gripStyle": "guarded single grip",
+    "reference": "Legend of Grimrock — Cutlass",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.107, 0.11078, -0.10698], [0.075, 0.09495, -0.09169]],
+    "strikeFace": {"center": [-0.148, 0.51361, -0.49599], "normal": [-0.6, 0.57547, -0.55573], "radius": 0.021}
+  },
+  "monastic_fan": {
+    "family": "ritual war fan",
+    "gripStyle": "across-palm fan grip",
+    "reference": "Bloodborne — Blade of Mercy",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.118, 0.07417, -0.02997], [0.115, 0.07417, -0.02997]],
+    "strikeFace": {"center": [-0.267, 0.11219, -0.04533], "normal": [-0.94868, 0.2932, -0.11846], "radius": 0.029}
+  },
+  "iron_psalter": {
+    "family": "book buckler",
+    "gripStyle": "rear axial grip",
+    "reference": "Bloodborne — Loch Shield",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.14, 0.18597, 0.12538], [0.14, 0.18597, 0.12538]],
+    "strikeFace": {"center": [-0.161, 0.13148, 0.08049], "normal": [-1.0, 0, 0], "radius": 0.052}
+  },
+  "tithe_chisel": {
+    "family": "slab greatsword",
+    "gripStyle": "spaced two-hand grip",
+    "reference": "Legend of Grimrock — Dismantler",
+    "grip": [0, 0, 0],
+    "supportGrip": [0, 0.14107, -0.19416],
+    "guardSegment": [[-0.11, 0.26333, -0.36244], [0.096, 0.26333, -0.36244]],
+    "strikeFace": {"center": [-0.034, 0.58308, -0.80254], "normal": [-0.31623, 0.55762, -0.7675], "radius": 0.04}
+  },
+  "rose_of_thorns": {
+    "family": "flower cestus",
+    "gripStyle": "across-palm fist grip",
+    "reference": "Bloodborne — Fist of Gratia",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.093, 0.01435, -0.06749], [0.087, 0.01435, -0.06749]],
+    "strikeFace": {"center": [0, 0.04387, -0.20639], "normal": [0, 0.20791, -0.97815], "radius": 0.035}
+  },
+  "hourhand_rapier": {
+    "family": "clock rapier",
+    "gripStyle": "single fencing grip",
+    "reference": "Bloodborne — Reiterpallasch",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[0, 0.15004, -0.1609], [0, 0.3751, -0.40224]],
+    "strikeFace": {"center": [0, 0.56265, -0.60337], "normal": [0, 0.682, -0.73135], "radius": 0.013}
+  },
+  "empty_bier": {
+    "family": "coffin shield",
+    "gripStyle": "rear axial grip",
+    "reference": "Legend of Grimrock — Legionary Shield",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.14, 0.14079, 0.13463], [0.131, 0.14079, 0.13463]],
+    "strikeFace": {"center": [-0.197, 0.14858, 0.10708], "normal": [-0.99504, 0.09828, -0.01557], "radius": 0.048}
+  },
+  "bone_ladder": {
+    "family": "ladder fork",
+    "gripStyle": "spaced two-hand grip",
+    "reference": "Legend of Grimrock — Legionary Spear",
+    "grip": [0, 0, 0],
+    "supportGrip": [0, 0.18698, -0.21509],
+    "guardSegment": [[-0.088, 0.60489, -0.69584], [0.088, 0.6167, -0.70943]],
+    "strikeFace": {"center": [0.103, 0.81679, -0.93961], "normal": [0, 0.65606, -0.75471], "radius": 0.019}
+  },
+  "oubliette_key": {
+    "family": "offset key club",
+    "gripStyle": "transverse side grip",
+    "reference": "Dungeon Master — Mace of Order",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.131, 0.05035, -0.06217], [0.131, 0.05035, -0.06217]],
+    "strikeFace": {"center": [0.005, 0.25676, -0.31708], "normal": [-1.0, 0, 0], "radius": 0.025}
+  },
+  "choir_rattle": {
+    "family": "cage mace",
+    "gripStyle": "short forward grip",
+    "reference": "Dungeon Master — Mace of Order",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.114, 0.24402, -0.15751], [-0.111, 0.33706, -0.22511]],
+    "strikeFace": {"center": [0, 0.39885, -0.28978], "normal": [0, 0.80902, -0.58779], "radius": 0.032}
+  },
+  "auricle_hook": {
+    "family": "reversed hook",
+    "gripStyle": "reverse transverse grip",
+    "reference": "Bloodborne — Beasthunter Saif",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.107, 0.06068, 0.04408], [0.114, 0.06068, 0.04408]],
+    "strikeFace": {"center": [-0.093, -0.26778, -0.19456], "normal": [-0.43921, 0.72681, 0.52806], "radius": 0.022}
+  },
+  "merchant_scales": {
+    "family": "balance hammer",
+    "gripStyle": "centered single grip",
+    "reference": "Legend of Grimrock — Warhammer",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.312, 0.11111, -0.08681], [0.274, 0.11111, -0.08681]],
+    "strikeFace": {"center": [-0.305, -0.05831, 0.04556], "normal": [0, -0.78801, 0.61566], "radius": 0.031}
+  },
+  "last_processional": {
+    "family": "taper trident",
+    "gripStyle": "spaced two-hand grip",
+    "reference": "Dungeon Master — Staff of Claws",
+    "grip": [0, 0, 0],
+    "supportGrip": [0, 0.22164, -0.28368],
+    "guardSegment": [[-0.124, 0.64029, -0.81953], [0.124, 0.64029, -0.81953]],
+    "strikeFace": {"center": [0, 0.83361, -1.06697], "normal": [0, 0.61566, -0.78801], "radius": 0.021}
+  },
+  "salt_wedge": {
+    "family": "stone maul",
+    "gripStyle": "short hammer grip",
+    "reference": "Legend of Grimrock — Ogre Hammer",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.163, 0.28503, -0.20895], [-0.037, 0.27365, -0.19632]],
+    "strikeFace": {"center": [-0.24, 0.19137, -0.21254], "normal": [-1.0, 0, 0], "radius": 0.043}
+  },
+  "fever_spur": {
+    "family": "offset star",
+    "gripStyle": "transverse side grip",
+    "reference": "Dungeon Master — Throwing Star",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.093, 0.028, -0.0485], [0.089, 0.028, -0.0485]],
+    "strikeFace": {"center": [0.123, 0.104, -0.18013], "normal": [0.47111, 0.44104, -0.7639], "radius": 0.018}
+  },
+  "widow_braid": {
+    "family": "braided scourge",
+    "gripStyle": "single cane grip",
+    "reference": "Bloodborne — Threaded Cane",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[0.061, 0.30386, -0.24606], [0.128, 0.37692, -0.30522]],
+    "strikeFace": {"center": [-0.067, 0.50514, -0.40906], "normal": [-0.97456, 0.1742, -0.14106], "radius": 0.017}
+  },
+  "mourning_oar": {
+    "family": "processional paddle",
+    "gripStyle": "spaced two-hand grip",
+    "reference": "Chaos Strikes Back — Executioner",
+    "grip": [0, 0, 0],
+    "supportGrip": [0, 0.17634, -0.24271],
+    "guardSegment": [[-0.024, 0.57128, -0.73696], [0.017, 0.75819, -0.99423]],
+    "strikeFace": {"center": [0.018, 0.77, -1.05981], "normal": [0, 0.58779, -0.80902], "radius": 0.034}
+  },
+  "shrine_crown": {
+    "family": "coronet cestus",
+    "gripStyle": "across-palm fist grip",
+    "reference": "Bloodborne — Stake Driver",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[-0.112, 0.03046, -0.07935], [0.112, 0.03046, -0.07935]],
+    "strikeFace": {"center": [0.116, 0.08457, -0.22032], "normal": [0, 0.35837, -0.93358], "radius": 0.028}
+  },
+  "matins_clapper": {
+    "family": "reliquary flail",
+    "gripStyle": "single flail grip",
+    "reference": "Legend of Grimrock — Flail",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[0.085, 0.44689, -0.20656], [0.258, 0.44689, -0.20656]],
+    "strikeFace": {"center": [0.268, 0.42944, -0.23804], "normal": [1.0, 0, 0], "radius": 0.047}
+  },
+  "embalmer_comb": {
+    "family": "side rake",
+    "gripStyle": "offset single grip",
+    "reference": "Chaos Strikes Back — Dragon Fang",
+    "grip": [0, 0, 0],
+    "supportGrip": null,
+    "guardSegment": [[0.075, -0.08449, 0.04121], [0.102, 0.13482, -0.06576]],
+    "strikeFace": {"center": [0.101, 0.19504, -0.09513], "normal": [0, 0.89879, -0.43837], "radius": 0.017}
+  },
+  "sunken_abbot": {
+    "family": "double-ended anchor staff",
+    "gripStyle": "spaced two-hand grip",
+    "reference": "Dungeon Master — Staff of Claws",
+    "grip": [0, 0, 0],
+    "supportGrip": [0, 0.18756, -0.19422],
+    "guardSegment": [[-0.153, 0.51891, -0.53735], [0.153, 0.51891, -0.53735]],
+    "strikeFace": {"center": [0.235, 0.68077, -0.70495], "normal": [0.32491, 0.65697, -0.68031], "radius": 0.021}
+  }
+}

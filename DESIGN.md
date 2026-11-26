@@ -22,11 +22,17 @@ Every ranged encounter combines **enemy danmaku, player interception and an aime
 
 Design every weapon around a tracked grip. All three positional axes and all three rotational axes contribute to how the player presents it in space. Define the grip, striking or interception surface, and the aim or swing direction in weapon-local coordinates. A two-handed weapon also needs a support-hand contact. Buttons may release a shot or activate a held implement. Hand pose and motion determine where the action happens.
 
+In the melee roster, vary hand placement as well as length. A forearm guard presents its broad face to an incoming blow. A reverse-grip blade clears the wrist on recovery. A two-handed shaft needs room between the hands to rotate through its block and counter. For ranged silhouettes, prefer a short pistol, shouldered rifle or transversely limbed crossbow. Keep the projectile catch and return axis visible from the primary grip. Record the contact geometry in the exported mesh’s `vesperCombat` field.
+
+Draw weapon references from *Bloodborne*, *Dungeon Master*, *Chaos Strikes Back* and *Legend of Grimrock*. Identify the borrowed design idea in the weapon profile and give the ossuary piece its own outline and surface treatment.
+
 Review each weapon at actual scale from either hand. In a prototype, hold the head still and move the weapon through a guard, a swing, or an interception and aimed return. Confirm the contact point and audio cue follow the weapon. Tune reach and timing on PC OpenXR and standalone Quest.
 
 ## Enemy and asset direction
 
 Base every enemy on an identifiable design from *Bloodborne*, *Dungeon Master* or *Chaos Strikes Back*. In its design brief, name the game and reference creature, the silhouette or behavior being adapted, and how it becomes an original inhabitant of the ossuary. Apply this to beasts, apparitions and bosses as well as humanoids. At one square’s distance the player should recognize the threat and see the part that signals its next action.
+
+Stage denizens beside each other at a common scale on the two-metre grid. Vary how they carry weight, how many limbs move and what part delivers the attack. A suspended press, floor-level crawler and upright wielder should signal different threats even with the textures hidden.
 
 Keep **all assets low-triangle**. Spend geometry on the outer contour, articulation, openings, grips and gameplay-readable weak points. Use UV-mapped textures for stitching, grain, engraving, corrosion, cracks and other surface detail. Preserve the role-specific budgets and shared atlas rules in [AGENTS.md](AGENTS.md). Check the textured asset under actual dungeon lighting from both encounter and hand-held viewing distances.
 

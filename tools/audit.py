@@ -2,7 +2,7 @@
 import argparse
 from hashlib import sha256
 import json
-from math import isfinite
+from math import isfinite, dist, isclose
 from pathlib import Path
 import struct
 import sys
@@ -12,6 +12,7 @@ sys.path.insert(0,str(ROOT))
 from library.roster import all_assets
 from library.materials import CELL,SIZE,GUTTER
 from library.kit import cross
+from library.weapon_profiles import profiles
 
 def audit(path,entry):
     data = path.read_bytes()
@@ -70,6 +71,25 @@ def audit(path,entry):
     anim = [a.get('name','') for a in doc.get('animations',[])]
     if entry['role'] in ('beast','denizen','apparition'):
         assert doc.get('skins') and len(anim)>=2
+    if entry['role'] in ('melee','ranged'):
+        spec=doc['meshes'][0]['extras']['vesperCombat']
+        assert spec==profiles()[path.stem], (path,'incorrect weapon data')
+        assert spec['grip']==[0,0,0] and all(spec.get(k) for k in ('family','gripStyle','reference'))
+        support=spec['supportGrip']
+        if support is not None:
+            assert len(support)==3 and all(isfinite(n) for n in support) and dist(support,spec['grip'])>.04
+        if entry['role']=='melee':
+            assert dist(*spec['guardSegment'])>.015
+            assert spec['strikeFace']['radius']>0 and isclose(dist(spec['strikeFace']['normal'],[0]*3),1,abs_tol=.002)
+        else:
+            disk=spec['interceptDisk']
+            socket=spec['returnSocket']
+            assert disk['radius']>0 and isclose(dist(disk['normal'],[0]*3),1,abs_tol=.002)
+            assert isclose(dist(socket['direction'],[0]*3),1,abs_tol=.002)
+        entry={**entry,'family':spec['family'],'grip_style':spec['gripStyle'],
+               'max_grip_extent_m':round(max(dist(p,spec['grip']) for p in pos),3)}
+    elif entry['role']=='denizen':
+        entry={**entry,'rest_height_m':round(max(p[1] for p in pos)-min(p[1] for p in pos),3)}
     return {**entry,'geometry_sha256':geometry.hexdigest(),'atlas_tiles':len(tiles),'triangles':tris,'triangle_cap':cap,'surfaces':surfaces,'clips':anim,
             'bytes':len(data),'sha256':sha256(data).hexdigest()}
 
@@ -78,6 +98,7 @@ def main():
     parser.add_argument('--record', action='store_true')
     args=parser.parse_args()
     roster=all_assets()
+    assert set(profiles())=={slug for slug,row in roster.items() if row['role'] in ('melee','ranged')}
     files=sorted((ROOT/'assets').rglob('*.glb'))
     assert {p.relative_to(ROOT).as_posix() for p in files}=={r['file'] for r in roster.values()}
     catalog={p.stem:audit(p,roster[p.stem]) for p in files}

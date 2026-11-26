@@ -4,6 +4,7 @@ import os
 import struct
 from pathlib import Path
 from .materials import NAMES, SURFACES, atlas_uv
+from .weapon_profiles import profiles
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -14,9 +15,9 @@ def bind_atlas(path):
     raw=path.read_bytes()
     n=struct.unpack_from('<I',raw,12)[0]
     doc=json.loads(raw[20:20+n])
-    contacts=ROOT/'library'/'contacts'/(path.stem+'.json')
-    if contacts.exists():
-        doc['meshes'][0].setdefault('extras',{})['vesperCombat']=json.loads(contacts.read_text())
+    combat=profiles().get(path.stem)
+    if combat is not None:
+        doc['meshes'][0].setdefault('extras',{})['vesperCombat']=combat
     assert len(doc['materials'])==1
     doc['images']=[{'uri':os.path.relpath(ROOT/'textures'/f'{name}.png',path.parent)}
                    for name in ('ward_detail','ward_orm')]

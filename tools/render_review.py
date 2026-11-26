@@ -71,14 +71,23 @@ def encounter():
     scene.render.image_settings.file_format='JPEG'
     render(scene,ROOT/'review/encounter.jpg',1100,700)
 
-def icon(name):
+def icon(name, role=None):
     short=Path(name).name
     folder=Path(name).parent.name
     scene=setup()
     scene.render.film_transparent=True
     group=place(name,(0,0,0))
-    if name=='vesper_tollfork' or folder=='weapons':
-        group.rotation_euler=(radians(58),radians(14),radians(-35))
+    if role is None and folder=='weapons':
+        import json
+        role=json.loads((ROOT/'review/catalog.json').read_text())[short]['role']
+    if role=='ranged':
+        direction=Vector((2.15,-.72,1.02))
+    elif role=='melee' or name=='vesper_tollfork':
+        # Rotate for a three-quarter equipment view about the real grip pivot.
+        group.rotation_euler=(radians(48),radians(12),radians(-32))
+        direction=Vector((.62,-2,.55))
+    else:
+        direction=Vector((.62,-2,.55))
     bpy.context.view_layer.update()
     deps = bpy.context.evaluated_depsgraph_get()
     meshes = [o.evaluated_get(deps) for o in bpy.context.scene.objects if o.type=='MESH']
@@ -87,11 +96,14 @@ def icon(name):
     high=Vector([max(v[k] for v in points) for k in range(3)])
     mid=(low+high)/2
     span=max(high-low)
-    cam=camera(scene,mid+Vector((.62,-2,.55))*span,mid)
+    cam=camera(scene,mid+direction*span,mid)
     cam.type='ORTHO'
     rot=scene.camera.rotation_euler.to_matrix().transposed()
     projected=[rot@(p-mid) for p in points]
-    cam.ortho_scale=max(max(p[k] for p in projected)-min(p[k] for p in projected) for k in (0,1))*1.10
+    limits=[(min(p[k] for p in projected),max(p[k] for p in projected)) for k in (0,1)]
+    offset=Vector([sum(bounds)/2 for bounds in limits]+[0])
+    scene.camera.location+=rot.transposed()@offset
+    cam.ortho_scale=max(hi-lo for lo,hi in limits)*1.10
     cam.clip_start=.001
     for d,power,col in [((-.9,-1.25,1.7),84,(1,.80,.62)),((1.4,-.65,.8),53,(.67,.82,1)),((0,1.2,1.1),90,(1,.67,.40))]:
         lamp(mid+Vector(d)*span,mid,power*span**2,col,span)
@@ -101,6 +113,10 @@ def icon(name):
         out=out/folder
         out.mkdir(exist_ok=True)
     render(scene,out/f'{short}.png',320,320)
+    from bpy_extras.object_utils import world_to_camera_view
+    origin=world_to_camera_view(scene,scene.camera,group.matrix_world.translation)
+    return {'path':str(out/f'{short}.png'),'metres_per_pixel':cam.ortho_scale/320,
+            'origin':[origin.x*320,(1-origin.y)*320]}
 
 if __name__=='__main__':
     import sys

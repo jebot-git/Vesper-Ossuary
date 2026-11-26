@@ -1,0 +1,9 @@
+{
+  "family": "tuning fork",
+  "gripStyle": "single central grip",
+  "reference": "Dungeon Master — Vorpal Blade (enchanted melee role)",
+  "grip": [0, 0, 0],
+  "supportGrip": null,
+  "guardSegment": [[-0.081, 0.071, -0.094], [0.081, 0.071, -0.094]],
+  "strikeFace": {"center": [-0.044, 0.381, -0.508], "normal": [0, 0.6, -0.8], "radius": 0.018}
+}

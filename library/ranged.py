@@ -1,132 +1,334 @@
-"""Spell-projecting instruments. Each relic has a grip and a visible focus."""
-from math import cos, radians, sin, pi
+"""First-person reliquary armory. Art coordinates are X right, Y forward, Z up."""
+import json
+from math import cos, pi, sin
+from pathlib import Path
 
 
-def eclipse_monocle(b):
-    b.grip(.205,material="iron")
-    b.ring(.071,.283,.114,.021,"brass")
-    b.kit.ell((.071,0,.283),(.094,.028,.094),"glass",sides=10,rings=4)
-    b.crescent(.071,.283,.091,"iron",rotation=181)
-    b.rail([(0,.16),(-.06,.226),(-.029,.292)],.012,"brass")
-    return 39
+PROFILES = json.loads(Path(__file__).with_name("ranged_profiles.json").read_text())
 
 
-def dolmen_oracle(b):
-    b.grip(.20,material="hide")
-    for x in (-.077,.077):
-        b.kit.box((x,0,.281),(.068,.109,.208),"stone")
-    b.kit.box((0,0,.395),(.241,.129,.064),"stone")
-    b.rail([(-.078,.24),(0,.199),(.078,.24)],.012,"brass")
-    b.gem(0,.306,.034,"blood",0)
-    return 46
+def side_panel(b, points, width, material, x=0):
+    """Extrude a side elevation. Rotate the kit's UV-mapped plate onto YZ."""
+    start = len(b.kit.verts)
+    b.plate(points, material, -width / 2, width)
+    b.kit.verts[start:] = [(x-depth, station, height)
+                           for station, depth, height in b.kit.verts[start:]]
 
 
-def trinity_flame(b):
-    b.grip(.252,material="brass")
-    for x,h in [(-.098,.353),(0,.469),(.098,.392)]:
-        if x:
-            b.rail([(0,.16),(x*.77,.193),(x,.241)],.018,"brass")
-        b.rod((x,0,.234),(x,0,h),.026,"wax",.021)
-        b.gem(x,h+.025,.021,"blood",0)
-    return 35
+def chain(b, path, radii, material):
+    for a, end, first, last in zip(path, path[1:], radii, radii[1:]):
+        b.rod(a, end, first, material, last, 6)
 
 
-def mortuary_orrery(b):
-    b.grip(.248,material="bone")
-    b.ring(0,.384,.142,.011,"brass")
-    path=[]
-    for i in range(13):
-        a=i*2*pi/12
-        path.append((.18*cos(a),.084*sin(a),.383+.047*sin(a)))
-    for u,v in zip(path,path[1:]):
-        b.rod(u,v,.010,"iron",sides=5)
-    b.kit.ell((0,0,.384),(.056,.056,.056),"glass",sides=10,rings=4)
-    b.gem(.168,.386,.031,"bone",.024)
-    b.gem(-.082,.503,.024,"blood",0)
-    return 36
+def sleeve(b, start, end, back, front, material):
+    b.rod((0,start,.088),(0,end,.088),back,material,front,8)
 
 
-def vesper_bellows(b):
-    b.grip(.160)
-    for y in (-.066,.066):
-        b.plate([(-.082,.19),(0,.133),(.094,.198),(.084,.361),(-.046,.399),(-.112,.329)],
-                "wood",y,.017)
-    for i in range(4):
-        y=-.044+i*.03
-        b.plate([(-.083,.195),(0,.15),(.085,.2),(.079,.35),(-.049,.39),(-.104,.319)],
-                "hide",y,.021)
-    b.rod((-.037,0,.37),(-.084,.049,.489),.039,"brass",.023)
-    b.ring(.0,.268,.044,.009,"brass",-.073)
-    return 45
+def crystal(b, x,y,z, rx,ry,rz, material):
+    b.kit.ell((x,y,z),(rx,ry,rz),material,sides=7,rings=3)
 
 
-def votive_moth(b):
-    b.grip(.208,material="wood")
-    for s in (-1,1):
-        b.plate([(s*.012,.234),(s*.109,.382),(s*.208,.407),(s*.19,.299),
-                 (s*.101,.228)],"cloth")
-        b.plate([(s*.013,.222),(s*.111,.233),(s*.158,.176),(s*.08,.141)],"scale")
-        b.rail([(s*.017,.235),(s*.09,.31),(s*.181,.37)],.009,"brass",-.023,.004)
-        b.gem(s*.118,.306,.029,"glass")
-    b.rod((0,0,.167),(0,0,.337),.025,"bone",.012)
-    return 30
+# Handle rake, palm heel length, body thickness, foundation, appliqué.
+PISTOLS = {
+    "eclipse_monocle": (.041,.105,.036,"iron","brass"),
+    "trinity_flame": (.027,.131,.04,"brass","wax"),
+    "vesper_bellows": (.054,.103,.061,"wood","hide"),
+    "tide_conch": (.03,.115,.062,"bone","ceramic"),
+    "baroness_glass": (.068,.132,.025,"steel","glass"),
+    "sigil_fingers": (.02,.097,.052,"bone","blood"),
+    "rite_chalice": (.047,.124,.037,"brass","velvet"),
+    "borrowed_minute": (.059,.105,.042,"wood","brass"),
+    "pilgrims_compass": (.053,.093,.032,"wood","iron"),
+    "condemned_visage": (.029,.127,.057,"iron","ceramic"),
+}
 
 
-def tide_conch(b):
-    b.grip(.17,material="hide")
-    path=[]
-    for i in range(19):
-        a=i*.54
-        radius=.012+i*.006
-        path.append((radius*cos(a),-.0015*i,.29+radius*sin(a)))
-    for i,(u,v) in enumerate(zip(path,path[1:])):
-        b.rod(u,v,.012+i*.003,"bone",.015+i*.003,sides=6)
-    x,y,z=path[-1]
-    b.rod((x,y,z),(x-.108,y+.043,z-.02),.059,"scale",.089,sides=7)
-    b.gem(x-.113,z-.016,.046,"glass",y+.044)
-    return 43
+def pistol(b, key, length):
+    rake, heel, width, base, accent = PISTOLS[key]
+    chain(b, [(0,-rake,-heel),(0,0,0),(0,rake*.58,.070)],
+          [.026,.024,.025], "leather")
+    crystal(b,0,-rake,-heel,.032,.036,.018,accent)
+    side_panel(b,[(-.055,.073),(-.039,.104),(.085,.111),
+                  (length*.78,.096),(length*.79,.064),(.048,.05),(-.023,.035)],
+               width,base)
+    if key == "eclipse_monocle":
+        # The side monocle sits off-axis like an eclipsed second moon.
+        b.ring(-.05,.099,.051,.008,"brass",.071)
+        crystal(b,-.05,.066,.099,.033,.011,.033,"glass")
+        sleeve(b,.108,length,.028,.016,"steel")
+    elif key == "trinity_flame":
+        for x,reach in [(-.034,.72),(0,.99),(.034,.81)]:
+            chain(b,[(x*.3,.062,.078),(x,.13,.094),(x,length*reach,.097)],
+                  [.025,.019,.012], "wax")
+            crystal(b,x,length*reach,.098,.014,.031,.019,"blood")
+    elif key == "vesper_bellows":
+        for i in range(5):
+            station=.072+i*.022
+            side_panel(b,[(station,.055),(station+.006,.122),(station+.015,.118),
+                          (station+.018,.06)],width*(1.7-.12*i),accent)
+        sleeve(b,length*.78,length,.038,.031,"brass")
+    elif key == "tide_conch":
+        for i in range(4):
+            crystal(b,-.009*i,.029+i*.044,.088,.064-.009*i,
+                    .061-.007*i,.069-.009*i,accent if i%2 else "bone")
+        sleeve(b,.141,length,.016,.049,"bone")
+    elif key == "baroness_glass":
+        sleeve(b,.063,length,.019,.011,"glass")
+        for x in (-.023,.023):
+            chain(b,[(x,.065,.075),(x*.7,.145,.076),(x*.3,length,.09)],
+                  [.011,.007,.003], "brass")
+        chain(b,[(0,-.034,-.08),(0,.07,-.029),(0,.079,.053)],
+              [.012,.009,.007], "steel")
+    elif key == "sigil_fingers":
+        for i in range(4):
+            x=(i-1.5)*.023
+            chain(b,[(x*.5,.057,.083),(x,.135,.113),(x,length-.017*abs(i-1),.092)],
+                  [.021,.017,.005],"bone")
+            crystal(b,x,.143,.112,.011,.016,.013,accent)
+    elif key == "rite_chalice":
+        sleeve(b,.065,.128,.025,.024,"brass")
+        sleeve(b,.128,length,.023,.074,"brass")
+        crystal(b,0,.158,.044,.042,.033,.036,accent)
+    elif key == "borrowed_minute":
+        b.rod((-.036,.054,.078),(.036,.054,.078),.068,"brass",sides=12)
+        for x in (-.039,.039):
+            crystal(b,x,.054,.078,.008,.052,.052,"ceramic")
+            b.rod((x*1.12,.054,.078),(x*1.12,.078,.100),.005,"iron",sides=4)
+        sleeve(b,.118,length,.033,.021,"iron")
+    elif key == "pilgrims_compass":
+        for side in (-1,1):
+            x=side*.042
+            chain(b,[(0,.065,.082),(x,.147,.089),(x*.28,length,.094)],
+                  [.022,.014,.007], "brass")
+        crystal(b,0,.095,.101,.037,.044,.016,"glass")
+    else:  # Condemned Visage, porcelain death mask seen in profile.
+        for sign in (-1,1):
+            x=.035*sign
+            crystal(b,x,.093,.105,.025,.07,.051,accent)
+            crystal(b,x*1.56,.107,.118,.007,.027,.01,"iron")
+        sleeve(b,.13,length,.04,.037,"iron")
 
 
-def circuit_censer(b):
-    b.grip(.175,material="iron")
-    b.rail([(0,.16),(.056,.221),(.14,.196),(.16,.141)],.016,"brass")
-    for x in (.08,.23):
-        b.rail([(.16,.145),(x,-.005)],.006,"iron")
-    b.kit.ell((.156,0,-.033),(.096,.076,.064),"brass",sides=8,rings=4)
-    b.rod((.156,0,.008),(.156,0,.063),.065,"iron",.018)
-    b.gem(.156,-.043,.035,"blood",-.068)
-    return 12
+# Shoulder-to-palm extent and cheek height define the butt profile.
+RIFLES = {
+    "dolmen_oracle": (.32,.096,"stone","wood"),
+    "abbey_positive": (.34,.064,"brass","wood"),
+    "chimes_of_ice": (.27,.083,"glass","bone"),
+    "comet_brood": (.29,.092,"blood","hide"),
+    "witness_spindle": (.39,.085,"steel","wood"),
+    "triune_obelisk": (.345,.095,"stone","iron"),
+    "rook_of_frost": (.22,.076,"ceramic","wood"),
+    "ossicle_hive": (.302,.07,"bone","hide"),
+    "fog_horn": (.315,.102,"brass","wood"),
+}
 
 
-def baroness_glass(b):
-    b.grip(.133,material="bone")
-    b.kit.ell((0,0,.284),(.125,.029,.164),"brass",sides=10,rings=5)
-    b.kit.ell((0,-.024,.282),(.105,.016,.14),"glass",sides=10,rings=5)
-    for s in (-1,1):
-        b.rail([(s*.039,.14),(s*.097,.16),(s*.132,.215)],.011,"bone")
-    b.ray(0,.427,0,.052,.022,"brass")
-    return 32
+def rifle(b,key,length,support):
+    butt,cheek,accent,base=RIFLES[key]
+    chain(b,[(0,-.041,-.097),(0,0,0),(0,.023,.068)],
+          [.025,.025,.026],"leather")
+    if key in ("witness_spindle","chimes_of_ice","ossicle_hive"):
+        for z in (-.039,cheek):
+            chain(b,[(0,-butt,z),(0,-butt*.65,z*.94),(0,.012,.068)],
+                  [.024,.018,.025],base)
+        b.rod((0,-butt,-.047),(0,-butt,cheek),.027,"hide")
+    else:
+        side_panel(b,[(-butt,-.051),(-butt-.016,cheek*.67),(-butt*.8,cheek),
+                      (-butt*.39,cheek*.92),(.056,.095),(.087,.055),
+                      (-butt*.29,.039),(-butt*.69,-.018)],.055,base)
+    sleeve(b,-.02,length,.031,.021,"iron")
+    b.rod((0,support-.066,.045),(0,support+.073,.045),.032,
+          "leather",.028,sides=8)
+    if key == "dolmen_oracle":
+        for q in (.18,.45,.73):
+            u=length*q
+            side_panel(b,[(u-.042,.068),(u-.029,.132),(u+.012,.142),
+                          (u+.05,.102),(u+.046,.065)],.079,accent)
+    elif key == "abbey_positive":
+        for i in range(5):
+            x=(i-2)*.024
+            b.rod((x,.15,.082),(x,length-.083*abs(i-2),.094),
+                  .018,accent,.015)
+    elif key == "chimes_of_ice":
+        for i in range(5):
+            y=length*(.37+.115*i)
+            crystal(b,.022,y,.077,.02,.033,.104-.013*i,accent)
+        sleeve(b,length*.78,length,.025,.039,"bone")
+    elif key == "comet_brood":
+        for i in range(5):
+            y=.135+i*.073
+            crystal(b,.025*(-1)**i,y,.09,.044-.003*i,.092-.007*i,.057-.004*i,accent)
+        sleeve(b,length*.69,length,.039,.026,"bone")
+    elif key == "witness_spindle":
+        for sign in (-1,1):
+            chain(b,[(sign*.026,.127,.094),(sign*.052,length*.49,.076),
+                     (sign*.013,length*.91,.088)],[.012,.011,.005],"brass")
+        sleeve(b,length*.82,length,.023,.013,accent)
+    elif key == "triune_obelisk":
+        for i in range(3):
+            y=.121+i*.169
+            side_panel(b,[(y,.062),(y+.019,.129),(y+.154,.108),
+                          (y+.14,.059)],.082-i*.011,accent)
+    elif key == "rook_of_frost":
+        sleeve(b,.143,length,.059,.047,accent)
+        for x in (-.035,.035):
+            for y in (.18,.27,.36,.45):
+                b.kit.box((x,y,.128),(.025,.048,.039),accent)
+    elif key == "ossicle_hive":
+        for i in range(6):
+            station=.118+.072*i
+            for side in (-1,1):
+                chain(b,[(0,station,.109),(side*.052,station+.024,.084),
+                         (side*.018,station+.052,.052)],
+                      [.014,.012,.006],accent)
+        sleeve(b,length*.74,length,.047,.031,"bone")
+    else:
+        sleeve(b,.099,length*.51,.03,.024,accent)
+        sleeve(b,length*.51,length*.8,.025,.05,accent)
+        sleeve(b,length*.8,length,.05,.088,accent)
 
 
-def abbey_positive(b):
-    b.grip(.157,material="wood")
-    b.kit.box((0,0,.174),(.238,.117,.071),"wood")
-    for i,h in enumerate([.34,.413,.46,.374,.302]):
-        x=(i-2)*.044
-        b.rod((x,0,.20),(x,0,h),.021,"brass",sides=6)
-        b.plate([(x-.014,h-.059),(x+.012,h-.055),(x+.012,h-.032)],"iron",-.024,.006)
-    for i in range(5):
-        b.kit.box(((i-2)*.032,-.074,.183),(.027,.055,.015),"bone")
-    return 35
+# Individual limb stations (lateral span, fore/aft sweep, lift, chord).
+# A moth's veined fan, a diadem's upturned peaks and a pilgrim's low scallop
+# produce different contours even when the atlas is replaced with flat grey.
+BOWS = {
+    "votive_moth": ("bone","wax",[(.04,0,0,.057),(.13,.031,.023,.116),(.226,-.024,.035,.129),(.289,-.14,.017,.012)]),
+    "rag_herald": ("wood","cloth",[(.034,0,0,.057),(.17,.008,.007,.049),(.298,-.063,.056,.085),(.365,-.104,.095,.013)]),
+    "star_almanac": ("brass","parchment",[(.036,0,0,.037),(.132,-.054,.017,.076),(.222,-.106,.035,.055),(.272,-.184,.008,.01)]),
+    "writ_of_storms": ("steel","glass",[(.027,0,0,.043),(.136,.061,.019,.061),(.225,-.035,-.008,.034),(.321,-.011,.026,.052),(.39,-.103,.036,.009)]),
+    "choir_diadem": ("brass","blood",[(.026,0,0,.043),(.09,-.022,.064,.062),(.15,-.072,.023,.043),(.235,-.13,.109,.012)]),
+    "hypnotists_plumb": ("iron","brass",[(.029,0,0,.04),(.103,.012,-.018,.048),(.219,-.058,-.061,.036),(.303,-.139,-.089,.013)]),
+    "pilgrims_shell": ("bone","ceramic",[(.03,0,0,.069),(.12,-.024,.019,.155),(.19,-.085,.033,.134),(.228,-.155,.006,.025)]),
+    "heart_of_rain": ("wood","glass",[(.034,0,0,.039),(.12,.05,.021,.043),(.213,.045,.042,.028),(.331,-.07,.026,.015),(.402,-.165,.013,.006)]),
+    "shrouded_wheel": ("iron","cloth",[(.03,0,0,.052),(.094,-.011,.015,.06),(.18,-.076,.022,.052),(.262,-.101,.001,.033)]),
+    "signal_vesper": ("steel","velvet",[(.032,0,0,.054),(.115,-.032,.003,.086),(.211,.016,.041,.091),(.359,-.077,.066,.013)]),
+}
 
 
-def chimes_of_ice(b):
-    b.grip(.36,material="bone")
-    b.rail([(-.171,.367),(0,.403),(.167,.367)],.015,"bone")
-    for x,l in [(-.131,.10),(-.078,.16),(-.027,.121),(.026,.19),(.079,.14),(.131,.09)]:
-        b.rail([(x,.369),(x,.34)],.005,"iron")
-        b.rod((x,0,.343),(x,0,.343-l),.012,"glass",.007,sides=5)
-    return 39
+def bow(b,key,length,support):
+    frame,accent,stations=BOWS[key]
+    base=length*.81
+    side_panel(b,[(-.155,.004),(-.16,.072),(-.082,.093),(length*.8,.108),
+                  (length,.084),(length*.72,.055),(.059,.055),(-.04,.036)],.048,frame)
+    chain(b,[(0,-.031,-.10),(0,0,0),(0,.018,.07)],
+          [.026,.024,.025],"leather")
+    b.rod((0,support-.052,.045),(0,support+.052,.045),.029,"hide",sides=8)
+    for sign in (-1,1):
+        # Closed, tapered section loft along each swept limb; rectangular
+        # sections give each limb a broad face for the atlas grain.
+        verts=[]
+        for x,y,z,chord in stations:
+            for edge,dz in [(-.5,-.009),(.5,-.009),(.5,.009),(-.5,.009)]:
+                verts.append((sign*x,base+y+chord*edge,.084+z+dz))
+        faces=[(3,2,1,0)]
+        for i in range(len(stations)-1):
+            j=4*i
+            for v in range(4):
+                w=(v+1)%4
+                faces.append((j+v,j+w,j+w+4,j+v+4))
+        j=len(verts)-4
+        faces.append((j,j+1,j+2,j+3))
+        if sign<0:
+            faces=[face[::-1] for face in faces]
+        b.kit.add(verts,faces,frame)
+        b.rod((0,base,.083),(sign*stations[0][0],base,.084),.032,frame)
+        x,y,z,chord=stations[-1]
+        tip=(sign*x,base+y,.084+z)
+        b.rod(tip,(0,.027,.085),.003,"wax",sides=4)
+        if key in ("votive_moth","pilgrims_shell","star_almanac"):
+            for sx,sy,sz,sc in stations[1:-1]:
+                b.rod((sign*.047,base,.099),(sign*sx,base+sy-sc*.43,.099+sz),
+                      .008,accent,.004,5)
+        elif key in ("rag_herald","signal_vesper"):
+            sx,sy,sz,sc=stations[-2]
+            x=sign*sx
+            b.plate([(x-sign*.042,.087+sz),(x+sign*.043,.087+sz),
+                     (x+sign*.024,-.006+sz),(x-sign*.005,.003+sz),
+                     (x-sign*.035,-.029+sz)],accent,base+sy,.011)
+        elif key=="shrouded_wheel":
+            b.ring(tip[0],tip[2],.055,.015,"cloth",tip[1])
+            b.rail([(tip[0]-.046,tip[2]),(tip[0]+.046,tip[2])],.008,"bone",tip[1])
+        elif key=="hypnotists_plumb":
+            b.rod(tip,(tip[0],tip[1],tip[2]-.045),.005,"iron")
+            crystal(b,tip[0],tip[1],tip[2]-.057,.018,.018,.03,accent)
+        elif key=="choir_diadem":
+            for sx,sy,sz,sc in stations[1:]:
+                crystal(b,sign*sx,base+sy,.1+sz,.009,.015,.032,accent)
+        elif key=="heart_of_rain":
+            crystal(b,sign*.125,base+.021,.099,.03,.08,.033,accent)
+        else:
+            chain(b,[(sign*.05,base,.108),(sign*.13,base+.056,.121),
+                     (sign*.23,base-.034,.094)], [.013,.008,.003],accent)
+
+
+def aperture(b, y, z, inside, count, material, tube):
+    """A faceted bezel sized by its inner apothem for the gameplay disk."""
+    b.kit.torus((0,y,z),inside/cos(pi/count)+tube,tube,material,sides=count,rings=4)
+
+
+def aim_furniture(b,profile,count,trim):
+    _,z,back=profile["interceptDisk"]["center"]
+    radius=profile["interceptDisk"]["radius"]
+    front=-profile["returnSocket"]["center"][2]
+    back=-back
+    aperture(b,back,z,radius,count,trim,.006)
+    aperture(b,front,z,.014,count,"bone",.004)
+    if profile["family"] == "relic":
+        return  # The orrery and censer suspend both rims on their own ribs.
+    for y,r in ((back,radius),(front,.014)):
+        b.rod((0,y,.093),(0,y,z-r-.006),.009,trim,sides=5)
+
+
+def relic(b,key,profile):
+    b.grip(.157,-.11,"bone" if key=="mortuary_orrery" else "wood")
+    _,z,back=profile["interceptDisk"]["center"]
+    y=-back
+    r=profile["interceptDisk"]["radius"]
+    for sign in (-1,1):
+        chain(b,[(0,0,.12),(sign*r*.65,y,.15),(sign*r,y,z)],
+              [.018,.014,.01],"brass")
+    if key=="mortuary_orrery":
+        orbit=[(.167*cos(i*pi/6),y+.093*sin(i*pi/6),z+.054*sin(i*pi/6)) for i in range(13)]
+        for a,end in zip(orbit,orbit[1:]):
+            b.rod(a,end,.007,"brass",sides=5)
+        for i in (0,4,8):
+            x,oy,oz=orbit[i]
+            crystal(b,x,oy,oz,.028,.024,.027,"glass" if i else "blood")
+    else:
+        for sign in (-1,1):
+            x=sign*.097
+            chain(b,[(0,0,.14),(x,y,.19),(x*.88,y,z+.04)],
+                  [.012,.007,.009],"iron")
+            crystal(b,x,y,.187,.03,.041,.049,"brass")
+    front=-profile["returnSocket"]["center"][2]
+    for sign in (-1,1):
+        chain(b,[(sign*r,y,z),(sign*r*.56,front*.66,z-.035),
+                 (sign*.019,front,z)],[.009,.007,.005],"brass")
+
+
+def make_ranged(b,key):
+    profile=PROFILES[key]
+    length=-profile["returnSocket"]["center"][2]
+    family=profile["family"]
+    support=profile["supportGrip"]
+    if family=="pistol":
+        pistol(b,key,length)
+        trim=PISTOLS[key][3]
+        count=8
+    elif family=="rifle":
+        rifle(b,key,length,-support[2])
+        trim=RIFLES[key][2]
+        count=6
+    elif family=="crossbow":
+        bow(b,key,length,-support[2])
+        trim=BOWS[key][0]
+        count=4
+    else:
+        relic(b,key,profile)
+        trim="brass"
+        count=12
+    aim_furniture(b,profile,count,trim)
+    return 0
 
 
 def rose_window(b):
@@ -160,236 +362,129 @@ def rose_window(b):
     return 0
 
 
+
+def eclipse_monocle(b):
+    return make_ranged(b,"eclipse_monocle")
+
+
+def dolmen_oracle(b):
+    return make_ranged(b,"dolmen_oracle")
+
+
+def trinity_flame(b):
+    return make_ranged(b,"trinity_flame")
+
+
+def mortuary_orrery(b):
+    return make_ranged(b,"mortuary_orrery")
+
+
+def vesper_bellows(b):
+    return make_ranged(b,"vesper_bellows")
+
+
+def votive_moth(b):
+    return make_ranged(b,"votive_moth")
+
+
+def tide_conch(b):
+    return make_ranged(b,"tide_conch")
+
+
+def circuit_censer(b):
+    return make_ranged(b,"circuit_censer")
+
+
+def baroness_glass(b):
+    return make_ranged(b,"baroness_glass")
+
+
+def abbey_positive(b):
+    return make_ranged(b,"abbey_positive")
+
+
+def chimes_of_ice(b):
+    return make_ranged(b,"chimes_of_ice")
+
+
 def rag_herald(b):
-    b.grip(.132,material="wood")
-    b.plate([(-.039,.17),(.036,.176),(.072,.326),(-.063,.33)],"cloth",-.042,.084)
-    b.gem(.008,.393,.054,"wax",0)
-    for s in (-1,1):
-        b.rail([(s*.046,.303),(s*.116,.264),(s*.15,.31)],.012,"wood")
-        b.rod((s*.032,0,.183),(s*.06,0,.137),.014,"bone")
-    b.rail([(-.036,.411),(.028,.379)],.006,"cloth",-.052)
-    b.ring(0,.46,.034,.009,"brass")
-    return 29
+    return make_ranged(b,"rag_herald")
 
 
 def comet_brood(b):
-    b.grip(.18,material="iron")
-    for x,y,h,r in [(-.096,0,.43,.036),(.01,.032,.52,.047),(.09,-.01,.37,.035)]:
-        b.rod((0,0,.16),(x,y,.25),.018,"iron",.013)
-        b.rod((x,y,.23),(x+.017,y,h-.064),r*.55,"glass",r,sides=5)
-        b.rod((x+.017,y,h-.064),(x+.051,y,h),r,"blood",.002,sides=5)
-    return 49
+    return make_ranged(b,"comet_brood")
 
 
 def star_almanac(b):
-    b.grip(.144,material="hide")
-    for s in (-1,1):
-        b.plate([(0,.15),(s*.164,.195),(s*.154,.394),(0,.345)],"hide",-.006,.047)
-        b.plate([(s*.011,.164),(s*.148,.204),(s*.14,.375),(s*.01,.333)],"bone",-.019,.014)
-        b.rail([(s*.03,.228),(s*.061,.266),(s*.087,.244),(s*.12,.312)],
-               .004,"brass",-.023)
-    b.rail([(0,.143),(0,.355)],.013,"brass")
-    return 24
+    return make_ranged(b,"star_almanac")
 
 
 def sigil_fingers(b):
-    b.grip(.206,material="cloth")
-    b.kit.ell((0,0,.236),(.079,.035,.091),"bone",sides=7,rings=4)
-    for x,h,lean in [(-.065,.304,-.065),(-.042,.404,-.034),(-.008,.431,.002),
-                      (.031,.375,.021),(.063,.329,.035)]:
-        b.rail([(x,.266),(x+lean*.7,h-.053),(x+lean,h)],.014,"bone",tip=.007)
-    b.gem(0,.242,.041,"blood",-.043)
-    return 43
+    return make_ranged(b,"sigil_fingers")
 
 
 def witness_spindle(b):
-    b.grip(.284,material="wood")
-    for sign in (-1,1):
-        b.rail([(0,.209),(sign*.086,.297),(sign*.111,.389),
-                (sign*.051,.476),(0,.517)],.012,"iron")
-    b.eye(0,.364,.102,.059)
-    b.kit.ell((0,0,.364),(.067,.041,.045),"bone",sides=9,rings=4)
-    b.gem(0,.362,.024,"glass",-.044)
-    return 35
+    return make_ranged(b,"witness_spindle")
 
 
 def writ_of_storms(b):
-    # An opened writ wraps the forearm, with its gilded rollers toward the fingers.
-    b.rod((-.067,0,0),(.067,0,0),.018,"hide",sides=8)
-    for z,r in [(-.123,.079),(.066,.069)]:
-        hoop=[(r*cos(i*pi/5),r*sin(i*pi/5),z) for i in range(11)]
-        for u,v in zip(hoop,hoop[1:]):
-            b.rod(u,v,.012,"brass",sides=5)
-    for x in (-.067,.067):
-        b.rod((x,-.028,-.15),(x*.9,-.041,.17),.015,"hide")
-        b.rod((x,-.06,-.15),(x,-.084,.185),.021,"bone")
-    b.plate([(-.071,-.14),(.068,-.118),(.068,.159),(-.071,.178)],
-            "cloth",-.078,.023)
-    b.rail([(-.039,-.09),(.026,-.027),(-.016,.007),(.033,.073)],
-           .007,"glass",-.084)
-    b.gem(0,.179,.026,"glass",-.073)
-    return 73
+    return make_ranged(b,"writ_of_storms")
 
 
 def rite_chalice(b):
-    b.grip(.158,material="brass")
-    b.rod((0,0,.138),(0,0,.247),.025,"brass",.109,sides=9)
-    b.rod((0,0,.243),(0,0,.338),.107,"brass",.121,sides=9)
-    b.rod((0,0,.339),(0,0,.344),.102,"blood",sides=9)
-    for s in (-1,1):
-        b.rail([(s*.099,.316),(s*.16,.304),(s*.152,.242),(s*.08,.207)],.012,"bone")
-    b.gem(0,.28,.038,"glass",-.105)
-    return 38
+    return make_ranged(b,"rite_chalice")
 
 
 def triune_obelisk(b):
-    # Three broken choir-stones orbit a luminous axis over the knuckles.
-    b.grip(.119,-.10,material="stone")
-    b.rail([(-.036,.064),(-.106,.03),(-.12,-.087),(-.056,-.132),(0,-.097)],.018,"iron")
-    b.kit.box((0,.026,.133),(.131,.107,.077),"stone")
-    for i in range(3):
-        a=i*2*pi/3
-        x,y=.083*cos(a),.083*sin(a)
-        b.rod((x*.45,y*.45,.13),(x,y,.203),.024,"stone",.034,sides=4)
-        b.rod((x,y,.203),(x*1.18,y*1.18,.49-i*.047),.034,"stone",.014,sides=4)
-        b.rod((x*1.18,y*1.18,.49-i*.047),(x*1.22,y*1.22,.526-i*.047),
-              .014,"glass",.002,sides=4)
-    b.rod((0,0,.17),(0,0,.28),.031,"glass",.046,sides=3)
-    b.rod((0,0,.28),(0,0,.40),.046,"blood",.002,sides=3)
-    return 70
+    return make_ranged(b,"triune_obelisk")
 
 
 def choir_diadem(b):
-    # A choir's crown opens sideways around the hovering malediction.
-    b.grip(.159,-.08,material="bone")
-    b.gem(0,.167,.043,"blood")
-    for side in (-1,1):
-        b.rail([(0,.151),(.064*side,.116),(.166*side,.156),(.255*side,.254),
-                (.324*side,.267)],.019,"brass",tip=.006)
-        for x,z,h in [(.09,.129,.071),(.158,.154,.10),(.216,.215,.091)]:
-            b.ray(side*x,z,side*27,h,.019,"bone")
-        b.rail([(.32*side,.264),(.185*side,.271),(.104*side,.262)],
-               .004,"glass",-.032)
-    b.gem(0,.26,.03,"glass",-.032)
-    return 53
+    return make_ranged(b,"choir_diadem")
 
 
 def borrowed_minute(b):
-    b.grip(.181,material="iron")
-    for z in (.181,.418):
-        b.kit.box((0,0,z),(.19,.117,.028),"wood")
-    for x in (-.084,.084):
-        b.rail([(x,.18),(x,.42)],.011,"brass")
-    b.rod((0,0,.196),(0,0,.299),.069,"glass",.013,sides=8)
-    b.rod((0,0,.299),(0,0,.405),.013,"glass",.069,sides=8)
-    b.rod((0,-.053,.205),(0,-.026,.248),.043,"wax",.007,sides=6)
-    return 34
+    return make_ranged(b,"borrowed_minute")
 
 
 def rook_of_frost(b):
-    b.grip(.19,material="wood")
-    b.plate([(-.071,.156),(.061,.167),(.093,.24),(.16,.271),(.055,.30),
-             (.021,.365),(-.061,.343),(-.094,.243)],"scale",-.049,.098)
-    b.plate([(.054,.298),(.168,.27),(.087,.254)],"bone",-.041,.081)
-    b.gem(.033,.312,.022,"glass",-.052)
-    b.rail([(-.064,.212),(-.131,.157),(-.17,.142)],.017,"iron",tip=.005)
-    return 43
+    return make_ranged(b,"rook_of_frost")
 
 
 def hypnotists_plumb(b):
-    b.grip(.325,material="iron")
-    b.rail([(0,.30),(-.083,.368),(-.174,.322)],.013,"brass")
-    b.rail([(-.171,.322),(-.172,.132)],.005,"iron")
-    b.rod((-.172,0,.025),(-.172,0,.104),.003,"glass",.051,sides=6)
-    b.rod((-.172,0,.104),(-.172,0,.147),.051,"glass",.010,sides=6)
-    b.gem(0,.205,.031,"wax")
-    return 22
+    return make_ranged(b,"hypnotists_plumb")
 
 
 def pilgrims_shell(b):
-    b.grip(.16,material="bone")
-    for i in range(-4,5):
-        a=radians(14*i)
-        x,z=.204*sin(a),.152+.204*cos(a)
-        b.plate([(0,.146),(x-.019*cos(a),z+.019*sin(a)),
-                 (x,z+.019),(x+.019*cos(a),z-.019*sin(a))],"bone")
-        b.rail([(0,.157),(x*.92,z-.016)],.007,"glass",-.024)
-    b.gem(0,.158,.035,"brass")
-    return 31
+    return make_ranged(b,"pilgrims_shell")
 
 
 def condemned_visage(b):
-    b.grip(.165,material="iron")
-    for s in (-1,1):
-        b.plate([(0,.17),(s*.081,.212),(s*.121,.302),(s*.088,.366),(s*.008,.39)],"wax",-.023,.061)
-        b.eye(s*.055,.294,.043,.013,"iron",y=-.031)
-        b.rail([(s*.087,.331),(s*.139,.381),(s*.151,.412)],.011,"brass",tip=.004)
-    b.rod((0,-.031,.318),(0,-.082,.23),.020,"bone",.008)
-    return 24
+    return make_ranged(b,"condemned_visage")
 
 
 def pilgrims_compass(b):
-    b.grip(.156)
-    b.rail([(-.12,.277),(0,.421),(.12,.277),(0,.144),(-.12,.277)],.018,"brass")
-    b.rod((0,-.012,.277),(-.075,-.012,.373),.023,"glass",.004)
-    b.rod((0,-.012,.277),(.075,-.012,.188),.023,"iron",.004)
-    b.gem(0,.277,.026,"wax")
-    return 45
+    return make_ranged(b,"pilgrims_compass")
 
 
 def ossicle_hive(b):
-    b.grip(.167,material="bone")
-    for x,z in [(0,.313),(.084,.26),(-.084,.26),(0,.207)]:
-        points=[(x+.057*cos(i*pi/3),z+.057*sin(i*pi/3)) for i in range(6)]
-        b.rail(points+points[:1],.011,"bone")
-        b.gem(x,z,.027,"blood",.026)
-    return 45
+    return make_ranged(b,"ossicle_hive")
 
 
 def heart_of_rain(b):
-    b.grip(.20,material="iron")
-    for s in (-1,1):
-        b.rail([(0,.164),(s*.102,.276),(s*.104,.343),(s*.058,.369),(0,.324)],.016,"brass")
-    b.kit.ell((0,0,.269),(.057,.04,.068),"blood",sides=8,rings=4)
-    b.rail([(-.015,.317),(-.048,.381),(-.033,.421)],.012,"glass",tip=.007)
-    b.rail([(.018,.32),(.039,.385),(.069,.401)],.012,"glass",tip=.007)
-    return 32
+    return make_ranged(b,"heart_of_rain")
 
 
 def fog_horn(b):
-    b.grip(.187,material="bone")
-    path=[(0,0,.17),(-.067,0,.226),(-.088,0,.32),(-.031,.016,.389),
-          (.078,.068,.398),(.178,.128,.353)]
-    radii=[.024,.033,.043,.054,.073,.11]
-    for i,(u,v) in enumerate(zip(path,path[1:])):
-        b.rod(u,v,radii[i],"brass" if i in (0,4) else "bone",radii[i+1],8)
-    b.rod((.178,.128,.353),(.182,.13,.352),.087,"iron",sides=8)
-    return 27
+    return make_ranged(b,"fog_horn")
 
 
 def shrouded_wheel(b):
-    b.grip(.225,material="wood")
-    b.rod((-.132,0,.309),(.132,0,.309),.082,"cloth",sides=10)
-    for x in (-.131,.131):
-        b.rod((x-.009,0,.309),(x+.009,0,.309),.09,"brass",sides=10)
-        b.rail([(0,.184),(x,.217),(x,.308)],.015,"iron")
-    b.rail([(-.07,.31),(-.041,.343),(.0,.31),(.046,.337),(.074,.314)],.007,"bone",-.078)
-    return 36
+    return make_ranged(b,"shrouded_wheel")
 
 
 def signal_vesper(b):
-    # Resonance banners cant out like the wings of a stone gargoyle.
-    b.grip(.156,-.111,material="iron")
-    b.rail([(0,-.083),(-.075,-.085),(-.109,.057),(-.028,.121)],.013,"brass")
-    b.rod((0,0,.12),(0,0,.467),.038,"iron",.024,sides=6)
-    for side,z in [(-1,.204),(1,.308)]:
-        b.rail([(0,z),(side*.129,z-.046),(side*.19,z+.069)],.013,"brass")
-        b.plate([(side*.034,z+.008),(side*.161,z+.094),(side*.19,z+.065),
-                 (side*.123,z-.038)],"cloth",-.022,.032)
-        b.gem(side*.114,z+.019,.016,"wax",-.025)
-    b.rail([(-.074,.418),(0,.465),(.074,.418)],.013,"iron")
-    b.gem(0,.499,.036,"glass",0)
-    return 76
+    return make_ranged(b,"signal_vesper")
 
 
 RECIPES = [

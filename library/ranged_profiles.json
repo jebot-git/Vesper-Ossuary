@@ -1,0 +1,1230 @@
+{
+  "eclipse_monocle": {
+    "family": "pistol",
+    "gripStyle": "raked one-hand grip",
+    "reference": "Bloodborne \u2014 hunter sidearms and long arms",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.147,
+        -0.035
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.046
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.147,
+        -0.24
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "trinity_flame": {
+    "family": "pistol",
+    "gripStyle": "raked one-hand grip",
+    "reference": "Dungeon Master \u2014 missile weapons and staves",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.165,
+        -0.09
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.044
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.165,
+        -0.33
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "vesper_bellows": {
+    "family": "pistol",
+    "gripStyle": "raked one-hand grip",
+    "reference": "Legend of Grimrock \u2014 crossbow and dungeon equipment",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.145,
+        -0.061
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.052
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.145,
+        -0.225
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "tide_conch": {
+    "family": "pistol",
+    "gripStyle": "raked one-hand grip",
+    "reference": "Bloodborne \u2014 hunter sidearms and long arms",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.167,
+        -0.11
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.065
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.167,
+        -0.29
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "baroness_glass": {
+    "family": "pistol",
+    "gripStyle": "raked one-hand grip",
+    "reference": "Bloodborne \u2014 hunter sidearms and long arms",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.139,
+        -0.035
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.036
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.139,
+        -0.39
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "sigil_fingers": {
+    "family": "pistol",
+    "gripStyle": "raked one-hand grip",
+    "reference": "Dungeon Master \u2014 missile weapons and staves",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.14,
+        -0.094
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.043
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.14,
+        -0.275
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "rite_chalice": {
+    "family": "pistol",
+    "gripStyle": "raked one-hand grip",
+    "reference": "Chaos Strikes Back \u2014 enchanted inventory silhouettes",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.18,
+        -0.084
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.059
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.18,
+        -0.22
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "borrowed_minute": {
+    "family": "pistol",
+    "gripStyle": "raked one-hand grip",
+    "reference": "Chaos Strikes Back \u2014 enchanted inventory silhouettes",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.16,
+        -0.048
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.05
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.16,
+        -0.302
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "pilgrims_compass": {
+    "family": "pistol",
+    "gripStyle": "raked one-hand grip",
+    "reference": "Legend of Grimrock \u2014 crossbow and dungeon equipment",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.133,
+        -0.041
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.039
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.133,
+        -0.245
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "condemned_visage": {
+    "family": "pistol",
+    "gripStyle": "raked one-hand grip",
+    "reference": "Bloodborne \u2014 hunter sidearms and long arms",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.171,
+        -0.083
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.055
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.171,
+        -0.276
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "dolmen_oracle": {
+    "family": "rifle",
+    "gripStyle": "shoulder stock and forward cradle",
+    "reference": "Dungeon Master \u2014 missile weapons and staves",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.26
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.18,
+        -0.13
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.065
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.18,
+        -0.72
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "abbey_positive": {
+    "family": "rifle",
+    "gripStyle": "shoulder stock and forward cradle",
+    "reference": "Bloodborne \u2014 hunter sidearms and long arms",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.33
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.158,
+        -0.18
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.047
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.158,
+        -0.82
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "chimes_of_ice": {
+    "family": "rifle",
+    "gripStyle": "shoulder stock and forward cradle",
+    "reference": "Legend of Grimrock \u2014 crossbow and dungeon equipment",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.23
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.175,
+        -0.11
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.057
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.175,
+        -0.64
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "comet_brood": {
+    "family": "rifle",
+    "gripStyle": "shoulder stock and forward cradle",
+    "reference": "Legend of Grimrock \u2014 crossbow and dungeon equipment",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.215
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.185,
+        -0.16
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.057
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.185,
+        -0.59
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "witness_spindle": {
+    "family": "rifle",
+    "gripStyle": "shoulder stock and forward cradle",
+    "reference": "Bloodborne \u2014 hunter sidearms and long arms",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.36
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.148,
+        -0.145
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.04
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.148,
+        -0.94
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "triune_obelisk": {
+    "family": "rifle",
+    "gripStyle": "shoulder stock and forward cradle",
+    "reference": "Chaos Strikes Back \u2014 enchanted inventory silhouettes",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.29
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.182,
+        -0.19
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.06
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.182,
+        -0.76
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "rook_of_frost": {
+    "family": "rifle",
+    "gripStyle": "shoulder stock and forward cradle",
+    "reference": "Legend of Grimrock \u2014 crossbow and dungeon equipment",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.2
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.167,
+        -0.147
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.057
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.167,
+        -0.55
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "ossicle_hive": {
+    "family": "rifle",
+    "gripStyle": "shoulder stock and forward cradle",
+    "reference": "Chaos Strikes Back \u2014 enchanted inventory silhouettes",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.22
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.174,
+        -0.12
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.048
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.174,
+        -0.607
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "fog_horn": {
+    "family": "rifle",
+    "gripStyle": "shoulder stock and forward cradle",
+    "reference": "Bloodborne \u2014 hunter sidearms and long arms",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.27
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.187,
+        -0.135
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.061
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.187,
+        -0.67
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "votive_moth": {
+    "family": "crossbow",
+    "gripStyle": "rear grip and forward cradle",
+    "reference": "Legend of Grimrock \u2014 crossbow and dungeon equipment",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.19
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.15,
+        -0.15
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.044
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.15,
+        -0.44
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "rag_herald": {
+    "family": "crossbow",
+    "gripStyle": "rear grip and forward cradle",
+    "reference": "Chaos Strikes Back \u2014 enchanted inventory silhouettes",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.225
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.156,
+        -0.12
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.052
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.156,
+        -0.53
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "star_almanac": {
+    "family": "crossbow",
+    "gripStyle": "rear grip and forward cradle",
+    "reference": "Legend of Grimrock \u2014 crossbow and dungeon equipment",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.21
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.137,
+        -0.125
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.039
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.137,
+        -0.49
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "writ_of_storms": {
+    "family": "crossbow",
+    "gripStyle": "rear grip and forward cradle",
+    "reference": "Dungeon Master \u2014 missile weapons and staves",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.23
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.142,
+        -0.17
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.046
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.142,
+        -0.57
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "choir_diadem": {
+    "family": "crossbow",
+    "gripStyle": "rear grip and forward cradle",
+    "reference": "Dungeon Master \u2014 missile weapons and staves",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.17
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.17,
+        -0.1
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.05
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.17,
+        -0.395
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "hypnotists_plumb": {
+    "family": "crossbow",
+    "gripStyle": "rear grip and forward cradle",
+    "reference": "Chaos Strikes Back \u2014 enchanted inventory silhouettes",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.21
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.15,
+        -0.126
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.049
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.15,
+        -0.465
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "pilgrims_shell": {
+    "family": "crossbow",
+    "gripStyle": "rear grip and forward cradle",
+    "reference": "Dungeon Master \u2014 missile weapons and staves",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.185
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.145,
+        -0.127
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.042
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.145,
+        -0.425
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "heart_of_rain": {
+    "family": "crossbow",
+    "gripStyle": "rear grip and forward cradle",
+    "reference": "Legend of Grimrock \u2014 crossbow and dungeon equipment",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.208
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.147,
+        -0.15
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.045
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.147,
+        -0.545
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "shrouded_wheel": {
+    "family": "crossbow",
+    "gripStyle": "rear grip and forward cradle",
+    "reference": "Chaos Strikes Back \u2014 enchanted inventory silhouettes",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.208
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.158,
+        -0.095
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.049
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.158,
+        -0.495
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "signal_vesper": {
+    "family": "crossbow",
+    "gripStyle": "rear grip and forward cradle",
+    "reference": "Legend of Grimrock \u2014 crossbow and dungeon equipment",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": [
+      0,
+      0.045,
+      -0.265
+    ],
+    "interceptDisk": {
+      "center": [
+        0,
+        0.165,
+        -0.18
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.054
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.165,
+        -0.608
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "mortuary_orrery": {
+    "family": "relic",
+    "gripStyle": "upright relic handle",
+    "reference": "Dungeon Master \u2014 missile weapons and staves",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.305,
+        -0.042
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.113
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.305,
+        -0.192
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "circuit_censer": {
+    "family": "relic",
+    "gripStyle": "upright relic handle",
+    "reference": "Chaos Strikes Back \u2014 enchanted inventory silhouettes",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.244,
+        -0.1
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.079
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.244,
+        -0.218
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "rose_window": {
+    "family": "relic",
+    "gripStyle": "upright relic handle",
+    "reference": "Dungeon Master \u2014 missile weapons and staves",
+    "grip": [
+      0,
+      0,
+      0
+    ],
+    "supportGrip": null,
+    "interceptDisk": {
+      "center": [
+        0,
+        0.29,
+        -0.036
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "radius": 0.123
+    },
+    "returnSocket": {
+      "center": [
+        0,
+        0.29,
+        -0.17
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  }
+}

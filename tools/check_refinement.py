@@ -60,11 +60,10 @@ for slug,target,guard in [
 ]:
     check(slug,target,guard)
 
-def check_weapon(slug):
+def check_weapon(path):
     import json
     import struct
     from mathutils.bvhtree import BVHTree
-    path=ROOT/'assets/weapons'/f'{slug}.glb'
     raw=path.read_bytes()
     size=struct.unpack_from('<I',raw,12)[0]
     anchors=json.loads(raw[20:20+size])['meshes'][0]['extras']['vesperCombat']
@@ -75,17 +74,25 @@ def check_weapon(slug):
     def local(xyz):
         x,y,z=xyz
         return obj.matrix_world.inverted()@Vector((x,-z,y))
-    if slug=='court_seal':
+    def near(point,tolerance):
+        distance=mesh.find_nearest(point)[3]
+        assert distance<tolerance,(path.stem,'detached contact',point,distance)
+    for grip in (anchors['grip'],anchors['supportGrip']):
+        if grip is not None:
+            near(local(grip),.04)
+    if 'guardSegment' in anchors:
         a,b=map(local,anchors['guardSegment'])
-        for point in (a,b,(a+b)*.5,local(anchors['strikeFace']['center'])):
-            assert mesh.find_nearest(point)[3]<.016,(slug,'detached socket',point)
+        for i in range(11):
+            near(a.lerp(b,i/10),.025)
+        near(local(anchors['strikeFace']['center']),.016)
     else:
-        near=local(anchors['interceptDisk']['center'])
-        far=local(anchors['returnSocket']['center'])
-        axis=(far-near).normalized()
-        assert abs((far-near).length-.134)<.001
-        assert mesh.ray_cast(near-axis*.4,axis,.8)[0] is None,(slug,'blocked return sight')
-    print('CONTACT PASS',slug)
+        catch=local(anchors['interceptDisk']['center'])
+        release=local(anchors['returnSocket']['center'])
+        axis=(release-catch).normalized()
+        if path.stem=='rose_window':
+            assert abs((release-catch).length-.134)<.001
+        assert mesh.ray_cast(catch-axis*.65,axis,2)[0] is None,(path.stem,'blocked return sight')
+    print('CONTACT PASS',path.stem)
 
-for weapon in ['rose_window','court_seal']:
+for weapon in [ROOT/'assets/vesper_tollfork.glb',*sorted((ROOT/'assets/weapons').glob('*.glb'))]:
     check_weapon(weapon)

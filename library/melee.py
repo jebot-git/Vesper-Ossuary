@@ -2,64 +2,77 @@
 from math import cos, sin, radians
 
 
+def transverse(b, half, material="bone"):
+    """Across-palm grip. The rings at both ends are visible from either hand."""
+    b.rod((-half,0,0),(half,0,0),.019,material,sides=8)
+    b.rod((-.055,0,0),(.055,0,0),.022,"hide",sides=8)
+    for x in (-half,half):
+        b.rod((x-.006,0,0),(x+.006,0,0),.025,"brass",sides=8)
+
+def pole(b, bottom, top, offhand, material="wood"):
+    b.grip(top,bottom,material,.023)
+    b.rod((0,0,offhand-.083),(0,0,offhand+.083),.027,"hide",sides=8)
+    b.rod((0,0,offhand+.077),(0,0,offhand+.091),.029,"brass",sides=8)
+
+
 def vestry_shard(b):
-    b.grip()
-    b.rail([(-.12,.13),(-.08,.105),(0,.13),(.07,.16),(.115,.15)],.014,"brass")
-    b.plate([(-.029,.13),(.032,.13),(.095,.51),(.046,.65),(.023,.48)],"glass")
-    b.plate([(.032,.13),(.095,.51),(.046,.65),(.067,.48)],"steel",-.018,.013)
-    b.gem(0,-.127,.027)
-    return 32
+    b.grip(.066,-.09,"bone",.018)
+    b.rail([(-.075,.045),(-.045,.067),(.058,.067)],.010,"brass")
+    b.plate([(-.030,.06),(.024,.06),(.065,.195),(.031,.273),(-.015,.139)],"glass")
+    b.plate([(.018,.067),(.065,.195),(.031,.273),(.043,.179)],"steel",-.021,.008)
+    return 55
 
 
 def sextons_knocker(b):
-    b.grip(.37,material="iron")
-    b.ring(0,.385,.053,.012,"brass")
-    b.ring(0,.482,.072,.020,"iron")
-    b.kit.box((.093,0,.493),(.126,.125,.119),"stone")
-    b.gem(.13,.49,.033,"wax",-.064)
-    return 30
+    transverse(b,.079,"iron")
+    b.rail([(-.079,0),(-.105,.059),(-.09,.106),(.077,.106),(.103,.066),(.079,0)],.014,"brass")
+    b.plate([(-.076,.107),(-.045,.156),(.021,.179),(.073,.144),(.088,.106)],"stone",-.039,.078)
+    b.eye(.011,.139,.024,.013,"iron",-.041)
+    return 67
 
 
 def twilight_shear(b):
-    b.grip(.24)
-    b.ring(-.045,.145,.046,.009,"brass")
-    b.plate([(-.024,.23),(.016,.218),(.15,.59),(.103,.56)],"steel")
-    b.plate([(-.02,.22),(.022,.24),(-.10,.59),(-.116,.61)],"iron")
-    b.gem(0,.243,.026,"brass")
-    return 40
+    b.grip(.078,-.104,"iron")
+    b.ring(-.057,.034,.042,.009,"brass")
+    b.rail([(-.04,.088),(.059,.088),(.096,.018)],.011,"brass")
+    b.plate([(-.019,.073),(.015,.081),(.125,.452),(.057,.367)],"steel")
+    b.plate([(-.019,.073),(.024,.095),(-.142,.312),(-.111,.201)],"iron")
+    b.gem(0,.093,.020,"blood")
+    return 43
 
 
 def archivists_feather(b):
-    b.grip(.22,material="bone")
-    b.rail([(0,.16),(-.015,.38),(.06,.68)],.013,"brass",tip=.004)
-    for i in range(7):
-        z=.25+i*.05
-        x=.005+max(0,i-2)*.012
-        width=.072*(1-abs(i-3)*.13)
-        for s in (-1,1):
-            b.plate([(x,z),(x+s*width,z+.074),(x+s*width*.39,z+.08),(x,z+.05)],"steel")
-    return 38
+    # A reversed quill emerges underneath the little finger.
+    b.grip(.110,-.094,"bone",.019)
+    b.rail([(-.091,-.094),(.043,-.094)],.009,"brass")
+    b.rail([(0,-.092),(.025,-.183),(-.048,-.364)],.015,"brass",tip=.002)
+    for x,z,width in [(.015,-.141,.049),(.018,-.184,.056),(.005,-.226,.047),(-.014,-.269,.033)]:
+        b.plate([(x,z),(x+width,z-.008),(x+.020,z-.059),(x-.010,z-.074)],"steel")
+        b.plate([(x,z),(x-width*.75,z-.006),(x-.014,z-.057)],"parchment")
+    return -30
 
 
 def requiem_crook(b):
-    b.grip(.63,-.22,"wood")
-    b.rail([(0,.60),(-.034,.72),(-.112,.775),(-.195,.724),(-.202,.637),
-            (-.161,.595),(-.112,.63)],.024,"bone",tip=.006)
-    b.rod((-.161,0,.596),(-.161,0,.49),.006,"brass")
-    b.gem(-.161,.475,.031,"glass",0)
-    return 26
+    pole(b,-.39,.91,.33)
+    b.rail([(0,.90),(-.07,1.04),(-.18,1.10),(-.287,1.04),(-.31,.925),(-.25,.873)],.027,"bone",tip=.008)
+    b.rail([(-.002,.794),(-.121,.939),(-.255,.98)],.012,"brass")
+    return 48
 
 
 def cloister_mill(b):
-    b.grip(.39)
-    for a in range(0,360,45):
+    # The mill wraps the palm like a wheel, with the axle behind its hub.
+    transverse(b,.105,"iron")
+    for x in (-.105,.105):
+        b.rod((x,0,0),(x,-.085,.035),.015,"iron")
+    b.ring(0,.035,.163,.018,"iron",-.086)
+    for a in range(0,360,60):
         t=radians(a)
-        x,z=.128*sin(t),.47+.128*cos(t)
-        b.rail([(0,.47),(x,z)],.010,"brass")
-        b.ray(x,z,a+57,.069,.027,"steel")
-    b.ring(0,.47,.128,.014,"iron")
-    b.gem(0,.47,.043,"blood")
-    return 33
+        x,z=.161*sin(t),.035+.161*cos(t)
+        b.rail([(0,.035),(x,z)],.012,"brass",-.086)
+        b.ray(x,z,a+50,.08,.030,"steel",-.099)
+    b.rail([(-.156,.035),(.156,.035)],.012,"bone",-.085)
+    b.gem(0,.035,.04,"blood",-.095)
+    return 17
 
 
 def hearse_lantern(b):
@@ -74,22 +87,21 @@ def hearse_lantern(b):
 
 
 def cistern_talon(b):
-    b.grip(.17,material="bone")
-    for i in range(3):
-        x=(i-1)*.053
-        y=(1-i)*.020
-        b.rail([(0,.139),(x,.20),(x-.025,.32),(x+.035,.40),
-                (x+.082,.395)],.018,"bone",y,tip=.003)
-    b.gem(0,.157,.031,"scale")
-    return 44
+    transverse(b,.082)
+    b.rail([(-.082,0),(-.095,.077),(.095,.077),(.082,0)],.014,"scale")
+    for x, length in [(-.084,.172),(-.019,.229),(.063,.134)]:
+        b.plate([(x-.016,.071),(x+.016,.072),(x+.046,length),(x+.018,length+.057),
+                 (x+.012,length+.004)],"bone")
+    return 72
 
 
 def pallid_moon(b):
-    b.grip(.46,-.19,"wood")
-    b.crescent(-.09,.51,.20,"bone",rotation=70)
-    b.rail([(0,.38),(-.03,.53),(-.10,.65)],.026,"iron")
-    b.gem(-.045,.544,.027,"blood")
-    return 28
+    pole(b,-.32,.82,.34,"iron")
+    b.rail([(0,.78),(-.042,.955),(-.141,1.014)],.031,"wood")
+    b.plate([(.043,.793),(-.061,.965),(-.189,1.035),(-.338,1.007),(-.463,.878),
+             (-.302,.933),(-.196,.910),(-.115,.849),(-.041,.777)],"bone",-.023,.046)
+    b.rail([(-.298,.975),(-.179,.988),(-.071,.925)],.010,"brass",-.028)
+    return 50
 
 
 def court_seal(b):
@@ -119,13 +131,15 @@ def court_seal(b):
 
 
 def cadaver_loom(b):
-    b.grip(.305)
-    b.rail([(-.121,.27),(-.12,.60),(0,.675),(.12,.60),(.12,.27),(-.121,.27)],.019,"wood")
-    for i in range(5):
-        x=(i-2)*.042
-        b.rail([(x,.282),(x,.601+.042*(1-abs(i-2)/2))],.006,"steel")
-    b.plate([(-.13,.38),(.085,.459),(.122,.49),(-.089,.424)],"bone",-.029,.018)
-    return 31
+    # A long off-axis frame with the hand inside its lower opening.
+    transverse(b,.099)
+    for side in (-1,1):
+        b.rail([(side*.099,0),(side*.122,-.128),(side*.134,.309),(side*.087,.391)],.017,"wood")
+    b.rail([(-.134,.294),(.134,.294)],.014,"iron")
+    b.plate([(-.091,.381),(-.026,.443),(.094,.382),(.112,.358),(-.095,.351)],"bone")
+    for x in (-.082,-.038,.005,.052,.089):
+        b.rail([(x,.29),(x,.375)],.005,"steel")
+    return 15
 
 
 def sainted_sabre(b):
@@ -138,44 +152,51 @@ def sainted_sabre(b):
 
 
 def monastic_fan(b):
-    b.grip(.16,material="iron")
-    for a in (-58,-38,-18,2,22,42,62):
+    transverse(b,.075,"iron")
+    b.rail([(-.075,0),(-.118,.080),(.115,.080),(.075,0)],.012,"brass")
+    for a in (-78,-53,-28,-3,22,47,72):
         t=radians(a)
-        x,z=.29*sin(t),.15+.29*cos(t)
-        b.plate([(0,.14),(x-.029*cos(t),z+.029*sin(t)),(x+.029*cos(t),z-.029*sin(t))],"cloth")
-        b.rail([(0,.144),(x,z),(x+.032*sin(t),z+.032*cos(t))],.009,"brass",-.023,.004)
-    b.gem(0,.143,.035,"bone")
-    return 25
+        x,z=.273*sin(t),.064+.273*cos(t)
+        b.plate([(0,.070),(x-.054*cos(t),z+.054*sin(t)),(x+.054*cos(t),z-.054*sin(t))],"velvet")
+        b.rail([(0,.073),(x,z)],.009,"bone",-.021)
+    b.gem(0,.071,.029,"wax")
+    return 22
 
 
 def iron_psalter(b):
-    b.grip(.184,material="iron")
-    b.kit.box((0,0,.298),(.193,.127,.242),"bone")
-    for y in (-.069,.069):
-        b.kit.box((0,y,.299),(.208,.017,.255),"hide")
-    b.kit.box((-.103,0,.299),(.019,.15,.252),"iron")
-    b.ring(0,.30,.054,.009,"brass",-.081)
-    b.gem(0,.30,.027,"wax",-.087)
-    return 40
+    # Rear grip floats behind the book's covers. Two trunnions attach it.
+    b.grip(.099,-.099,"iron",.020)
+    for z in (-.092,.092):
+        b.rod((0,0,z),(0,-.092,z),.018,"brass")
+    b.kit.box((0,-.103,.011),(.284,.063,.359),"parchment")
+    for y in (-.145,-.069):
+        b.kit.box((0,y,.011),(.301,.018,.377),"hide")
+    b.kit.box((-.152,-.108,.011),(.019,.094,.378),"brass")
+    b.kit.box((0,-.157,.153),(.292,.014,.021),"steel")
+    b.eye(0,.006,.086,.104,"brass",-.158)
+    b.gem(0,.006,.040,"wax",-.164)
+    return 13
 
 
 def tithe_chisel(b):
-    b.grip(.31,-.13,"wood",.029)
-    b.rod((0,0,.289),(0,0,.357),.041,"iron",sides=6)
-    b.plate([(-.034,.338),(.033,.338),(.056,.557),(-.092,.514)],"steel",-.027,.054)
-    b.plate([(-.093,.514),(.056,.557),(.048,.525),(-.074,.49)],"bone",-.030,.013)
-    return 44
+    # An extended slab that can be steadied high on the handle.
+    pole(b,-.22,.476,.24)
+    b.plate([(-.061,.437),(.046,.437),(.133,.891),(.085,1.03),(-.154,.954)],"iron",-.031,.062)
+    b.plate([(-.154,.954),(.085,1.03),(.119,.936),(-.139,.883)],"steel",-.036,.072)
+    b.rail([(-.110,.448),(.096,.448)],.018,"brass")
+    return 54
 
 
 def rose_of_thorns(b):
-    b.grip(.255,material="wood")
-    for i in range(6):
-        t=radians(i*60)
-        x,y=.077*cos(t),.077*sin(t)
-        b.kit.ell((x,y,.314),(.076,.064,.067),"blood",sides=6,rings=3)
-        b.rod((x,y,.313),(1.85*x,1.85*y,.40),.019,"bone",.002)
-    b.gem(0,.397,.054,"wax",0)
-    return 34
+    transverse(b,.071)
+    b.rail([(-.071,0),(-.093,.069),(.087,.069),(.071,0)],.014,"wood")
+    for i in range(5):
+        t=radians(i*72)
+        x,y=.050*cos(t),.050*sin(t)
+        b.kit.ell((x,y,.112),(.051,.045,.052),"blood",sides=6,rings=3)
+        b.rod((x,y,.128),(1.67*x,1.67*y,.202),.016,"bone",.003)
+    b.gem(0,.158,.044,"wax",0)
+    return 78
 
 
 def hourhand_rapier(b):
@@ -189,33 +210,36 @@ def hourhand_rapier(b):
 
 
 def empty_bier(b):
-    b.grip(.49,-.21,"wood")
-    b.plate([(-.091,.47),(-.152,.66),(-.088,.76),(.074,.76),(.145,.664),
-             (.092,.47)],"cloth",-.038,.075)
-    b.rail([(-.087,.468),(-.152,.659),(-.088,.764),(.074,.764),(.145,.664),(.092,.468),
-            (-.087,.468)],.014,"iron",-.037)
-    b.rail([(-.06,.536),(.075,.697)],.011,"brass",-.052)
-    return 30
+    # The coffin is carried as an arm-board with a grip behind its lid.
+    b.grip(.10,-.10,"wood")
+    for z in (-.087,.087):
+        b.rod((0,0,z),(0,-.084,z),.018,"brass")
+    outline=[(-.117,-.242),(-.197,.13),(-.12,.269),(.104,.269),(.190,.13),(.109,-.242)]
+    b.plate(outline,"wood",-.129,.068)
+    b.rail(outline+[outline[0]],.014,"iron",-.129)
+    b.plate([(-.078,-.18),(-.141,.119),(-.085,.208),(.071,.208),(.131,.119),(.07,-.18)],"cloth",-.139,.016)
+    b.rail([(-.14,.118),(.131,.118)],.013,"bone",-.155)
+    return 9
 
 
 def bone_ladder(b):
-    b.grip(.27,material="bone")
+    pole(b,-.27,.645,.285,"bone")
     for s in (-1,1):
-        b.rail([(0,.215),(s*.068,.29),(s*.048,.55),(s*.076,.72)],.019,"bone",tip=.004)
+        b.rail([(0,.585),(s*.098,.695),(s*.080,1.08),(s*.103,1.245)],.019,"bone",tip=.004)
     for i in range(4):
-        z=.31+i*.066
-        b.rail([(-.06,z),(.06,z+.018)],.012,"iron")
-    return 35
+        z=.76+i*.081
+        b.rail([(-.088,z),(.088,z+.018)],.012,"iron")
+    return 49
 
 
 def oubliette_key(b):
-    b.grip(.45,material="iron",width=.026)
-    b.ring(0,-.19,.069,.016,"brass")
-    for z,length in [(.40,.112),(.475,.082),(.543,.13)]:
-        b.kit.box((length*.48,0,z),(length,.047,.041),"iron")
-    b.rod((0,0,.41),(0,0,.576),.027,"iron")
-    b.gem(0,.32,.025,"blood")
-    return 39
+    transverse(b,.096,"iron")
+    b.rail([(-.096,0),(-.131,.08),(.131,.08),(.096,0)],.016,"brass")
+    b.rail([(.109,.076),(.109,.458)],.021,"iron")
+    for z,length in [(.342,.08),(.408,.106),(.455,.052)]:
+        b.kit.box((.109-length*.47,0,z),(length,.047,.036),"iron")
+    b.gem(.111,.108,.024,"blood")
+    return 51
 
 
 def choir_rattle(b):
@@ -229,51 +253,56 @@ def choir_rattle(b):
 
 
 def auricle_hook(b):
-    b.grip(.35,material="wood")
-    b.plate([(-.024,.33),(.04,.33),(.069,.472),(.041,.615),(-.064,.692),
-             (-.163,.643),(-.17,.53),(-.126,.596),(-.065,.611),(-.014,.552)],"steel")
-    b.rail([(.025,.352),(.035,.51),(-.036,.60)],.013,"brass",-.018)
-    return 32
+    # The spine sits beside the wrist and curves back below the grip.
+    transverse(b,.086,"wood")
+    b.rail([(-.086,0),(-.107,.075),(.114,.075),(.104,-.21)],.017,"brass")
+    b.plate([(.082,-.177),(.119,-.172),(.153,-.312),(.121,-.432),(.023,-.485),
+             (-.082,-.419),(-.093,-.331),(-.031,-.390),(.025,-.398),(.077,-.333)],"steel")
+    return -36
 
 
 def merchant_scales(b):
-    b.grip(.39,material="iron")
-    b.rail([(-.202,.383),(-.122,.419),(0,.39),(.146,.455),(.226,.447)],.018,"brass")
-    for x,z,h in [(-.202,.383,.14),(.226,.447,.09)]:
+    b.grip(.14,-.18,"iron")
+    b.rail([(-.312,.141),(.274,.141)],.017,"brass")
+    for x,h in [(-.305,.179),(.267,.110)]:
         for s in (-1,1):
-            b.rail([(x,z),(x+s*.046,z-h)],.005,"iron")
-        b.rod((x,0,z-h-.041),(x,0,z-h),.012,"stone",.060)
-    return 28
+            b.rail([(x,.14),(x+s*.051,.14-h)],.007,"iron")
+        b.rod((x,0,.105-h),(x,0,.14-h),.015,"stone",.060)
+    b.eye(0,.145,.051,.043,"iron")
+    return 38
 
 
 def last_processional(b):
-    b.grip(.51,-.21,"wood")
-    b.rail([(-.072,.453),(-.096,.631),(-.142,.68)],.014,"iron")
-    b.rail([(.072,.453),(.096,.631),(.142,.68)],.014,"iron")
-    b.rail([(-.092,.52),(.092,.52)],.018,"iron")
-    b.rod((0,0,.50),(0,0,.718),.035,"wax",.027)
-    b.gem(0,.75,.028,"blood",0)
-    return 24
+    pole(b,-.52,1.025,.36)
+    for side, rise in [(-1,1.26),(1,1.19)]:
+        b.rail([(0,.924),(side*.120,1.009),(side*.127,rise)],.020,"iron")
+        b.rod((side*.127,0,rise-.012),(side*.127,0,rise+.038),.027,"wax",.012)
+    b.rail([(-.124,1.04),(.124,1.04)],.015,"brass")
+    b.rod((0,0,1.005),(0,0,1.296),.030,"wax",.022)
+    b.gem(0,1.322,.027,"blood",0)
+    return 52
 
 
 def salt_wedge(b):
-    b.grip(.35,-.16,"bone")
-    b.plate([(-.117,.34),(.101,.318),(.148,.414),(.072,.532),(-.137,.484)],"stone",-.064,.128)
-    b.plate([(-.137,.484),(-.117,.34),(-.094,.36),(-.084,.452)],"glass",-.066,.012)
-    for x in (-.047,.035):
-        b.kit.box((x,0,.41),(.025,.141,.167),"hide")
-    return 35
+    b.grip(.225,-.141,"bone",.030)
+    b.plate([(-.232,.225),(-.163,.171),(.103,.208),(.109,.334),(-.182,.378),(-.245,.319)],"stone",-.067,.134)
+    b.plate([(-.232,.225),(-.245,.319),(-.182,.378),(-.164,.335),(-.183,.235)],"glass",-.071,.142)
+    b.kit.box((.032,0,.274),(.044,.151,.141),"hide")
+    b.rail([(-.163,.346),(-.037,.329)],.010,"brass",-.072)
+    return 48
 
 
 def fever_spur(b):
-    b.grip(.105,material="iron")
-    b.ring(0,.175,.067,.015,"iron")
-    for i in range(9):
-        a=i*40
+    transverse(b,.067,"iron")
+    b.rail([(-.067,0),(-.093,.056),(.089,.056),(.067,0)],.010,"brass")
+    b.ring(.095,.094,.061,.012,"iron")
+    for i in range(7):
+        a=i*360/7
         t=radians(a)
-        b.ray(.066*sin(t),.175+.066*cos(t),a+18,.076,.017,"brass")
-    b.gem(0,.175,.026,"blood")
-    return 54
+        b.ray(.095+.061*sin(t),.094+.061*cos(t),a+28,.060,.018,"brass")
+    b.rail([(.080,.052),(.095,.094)],.009,"steel")
+    b.gem(.095,.094,.021,"blood")
+    return 60
 
 
 def widow_braid(b):
@@ -287,23 +316,24 @@ def widow_braid(b):
 
 
 def mourning_oar(b):
-    b.grip(.49,-.24)
-    b.plate([(-.023,.43),(-.112,.553),(-.086,.783),(.02,.913),
-             (.091,.745),(.069,.548),(.02,.429)],"wood",-.025,.05)
-    b.rail([(0,.417),(-.014,.661),(.017,.86)],.017,"iron",-.03,.006)
+    pole(b,-.54,.75,.30)
+    b.plate([(-.024,.70),(-.135,.868),(-.109,1.170),(.018,1.310),
+             (.114,1.114),(.080,.867),(.022,.705)],"wood",-.025,.05)
+    b.rail([(0,.69),(-.024,.932),(.017,1.25)],.017,"iron",-.029,.006)
     for s in (-1,1):
-        b.rail([(s*.047,.55),(s*.064,.64)],.009,"brass",-.028)
-    return 30
+        b.rail([(s*.046,.87),(s*.077,1.065)],.011,"brass",-.030)
+    return 54
 
 
 def shrine_crown(b):
-    b.grip(.273,material="bone")
-    b.rod((0,0,.26),(0,0,.347),.04,"brass",.106,8)
+    transverse(b,.091)
+    b.rail([(-.091,0),(-.112,.085),(.112,.085),(.091,0)],.014,"brass")
+    b.rod((0,0,.084),(0,0,.129),.075,"brass",.112,8)
     for i in range(7):
-        x,y=.087*cos(i*6.283/7),.087*sin(i*6.283/7)
-        b.rod((x,y,.33),(x*1.25,y*1.25,.471+(i%2)*.022),.024,"steel",.004)
-    b.kit.ell((0,0,.359),(.061,.061,.08),"cloth",sides=8,rings=4)
-    return 42
+        x,y=.094*cos(i*6.283/7),.094*sin(i*6.283/7)
+        b.rod((x,y,.117),(x*1.23,y*1.23,.236+(i%2)*.025),.019,"steel",.004)
+    b.kit.ell((0,0,.135),(.066,.066,.079),"velvet",sides=8,rings=4)
+    return 69
 
 
 def matins_clapper(b):
@@ -317,24 +347,27 @@ def matins_clapper(b):
 
 
 def embalmer_comb(b):
-    b.grip(.181,material="bone")
-    b.plate([(-.044,.177),(.057,.166),(.105,.467),(.075,.571),(.022,.439)],"bone")
-    for i in range(7):
-        z=.215+i*.043
-        x=-.033+i*.01
-        b.ray(x,z,-64,.086-i*.003,.011,"steel")
-    b.gem(.009,.199,.024,"wax")
-    return 41
+    # A palm-length side rail carries an asymmetric bone rake.
+    b.grip(.069,-.089,"bone",.018)
+    b.rail([(0,-.077),(.075,-.094),(.102,.15)],.013,"brass")
+    b.plate([(.071,-.105),(.103,-.104),(.132,.160),(.101,.217),(.088,.112)],"bone")
+    for i in range(5):
+        z=-.061+i*.048
+        x=.095+i*.005
+        b.ray(x,z,75,.073-i*.005,.011,"steel")
+    b.gem(.091,-.05,.019,"wax")
+    return 26
 
 
 def sunken_abbot(b):
-    b.grip(.48,-.21,material="iron")
-    b.rail([(-.165,.59),(-.123,.486),(0,.437),(.123,.486),(.165,.59)],.023,"iron")
+    pole(b,-.68,.63,.27,"iron")
+    b.plate([(-.064,-.657),(0,-.807),(.064,-.657),(0,-.567)],"bone")
+    b.rail([(-.194,.863),(-.145,.712),(0,.612),(.145,.712),(.194,.863)],.025,"iron")
+    b.rail([(-.153,.747),(.153,.747)],.013,"brass")
     for s in (-1,1):
-        b.ray(s*.16,.57,s*20,.116,.032,"steel")
-    b.plate([(-.044,.475),(0,.588),(.044,.475),(0,.41)],"brass",-.031,.062)
-    b.ring(0,.327,.054,.012,"bone")
-    return 29
+        b.ray(s*.19,.85,s*19,.137,.034,"steel")
+    b.plate([(-.046,.673),(0,.808),(.046,.673),(0,.60)],"brass")
+    return 46
 
 
 RECIPES = [
