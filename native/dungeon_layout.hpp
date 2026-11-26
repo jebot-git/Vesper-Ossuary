@@ -219,8 +219,13 @@ public:
             // outside the floor rectangle could put an outboard crossing on
             // the very edge of the doorway and advance the player through stone.
             const auto rawOld=chart(*previous),rawNext=chart(stageHead);
-            const bool floorExit=!active.carrier||(!active.carrier->aboard && active.carrier->upperLanding(feet));
-            const bool floorEntry=!active.carrier||(!active.carrier->aboard && !active.carrier->upperLanding(feet));
+            // In a compact bay one physical step can cross the dry landing
+            // and its gate. Resolve that sweep from the docked deck as well.
+            const auto& car=active.carrier;
+            const bool dismount=car && car->aboard && !car->moving && cabinArmed &&
+                !car->contains(next,.003f) && car->upperLanding(next)==car->targetUpper;
+            const bool floorExit=!car || (!car->aboard && car->upperLanding(feet)) || (dismount && car->targetUpper);
+            const bool floorEntry=!car || (!car->aboard && !car->upperLanding(feet)) || (dismount && !car->targetUpper);
             const bool forward=allowCrossing&&floorExit&&canAdvance&&crossed(active.exit,rawOld,rawNext,1,stageHead.y);
             const bool reverse=allowCrossing&&floorEntry&&canRetreat&&crossed(active.entry,rawOld,rawNext,-1,stageHead.y);
             const bool branch=allowCrossing && canBranch && active.branch && crossed(*active.branch,rawOld,rawNext,1,stageHead.y);
@@ -287,10 +292,59 @@ private:
     static uint32_t mix(uint32_t n){
         n^=n>>16;n*=0x7feb352d;n^=n>>15;n*=0x846ca68b;return n^(n>>16);
     }
+    // A narrow floor fits one broad turning bay. Neighbouring charts share a
+    // physical threshold. Each gate is on a different side of the bay so the
+    // two jambs and the third (branch) door cannot overlap.
+    void generateBays(){
+        const int rotation=mix(key)%4;
+        auto port=[&](int side){
+            const float x=(visual.width*.5f-margin)/gainX;
+            const float z=(visual.depth*.5f-margin)/gainZ;
+            const std::array<Vec3,4> points{{{0,0,-z},{x,0,0},{0,0,z},{-x,0,0}}};
+            return points[(side+rotation)%4];
+        };
+        auto mainGate=[](int n){
+            constexpr int pattern[]{0,1,3,2};
+            return pattern[n%4];
+        };
+        auto branchGate=[&](int n){
+            int side=(mainGate(n+1)+1)%4;
+            while(side==mainGate(n) || side==mainGate(n+1))side=(side+1)%4;
+            return side;
+        };
+        for(int id=0;id<roomCount;++id){
+            int local=slot(id),base=district(id)*10;
+            int entry,exit,side=-1;
+            if(local<10){
+                entry=mainGate(base+local);exit=mainGate(base+local+1);
+                if(branchRoom(id)>=0)side=branchGate(base+local);
+            }else{
+                int hub=base+(local<13?1:6);
+                int a=branchGate(hub),b=branchGate(hub+2);
+                int first=a==0?1:0,second=0;
+                while(second==first || second==b)++second;
+                const int gates[]{a,first,second,b};
+                int section=(local-10)%3;
+                entry=gates[section];exit=gates[section+1];
+                if(sideDoor(id)>=0)side=3;
+            }
+            routes[id]={port(entry),{},port(exit)};
+            spurs[id].clear();
+            if(side>=0)spurs[id]={{},port(side)};
+        }
+    }
     void generate(){
         const float size=std::min(visual.width,visual.depth);
         margin=std::min(.16f,size*.07f);
-        width=std::min(.70f,size*.10f+std::max(0.f,size-.60f)*.062f);
+        // Allow 5 cm per side for stone trim on a one-metre floor. Fold
+        // several aisles into one chart only when three doors fit abreast.
+        width=std::min(size*.45f,std::max(.68f,size*.15f));
+        if(size*.5f-margin<width*3.1f){
+            margin=std::min(.035f,size*.025f);
+            width=std::min(width,size*.5f-margin-std::max(.02f,.075f-.05f*size)); // dry landing beyond the lift deck
+            generateBays();
+            return;
+        }
         float x=visual.width*.5f-margin-width,z=visual.depth*.5f-margin-width;
         // Main corridors alternate between the two sides of the physical floor.
         // Their end tangents match across portals. Two independently reversible
@@ -438,7 +492,7 @@ private:
     void build(std::optional<Vec3> arrival){
         auto previousCar=arrival?active.carrier:std::nullopt;
         active={};active.index=current;active.level=district(current);active.part=part(current);
-        const float h=active.halfWidth=width*(active.part==2?.76f:1.f);
+        const float h=active.halfWidth=width;
         for(auto stage:routes[current])active.path.push_back(chart(stage));
         auto& path=active.path;
         active.entry={path.front(),iron::unit(path[1]-path.front()),h,previousRoom(current)};

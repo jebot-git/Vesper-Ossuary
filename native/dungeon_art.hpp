@@ -708,7 +708,7 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
             const float height=std::min(1.55f,top-sill.y-.11f);
             auto glass=room.level==3?fern:room.level==5||room.level==7?night:rose;
             w.arch(sill,axis,width,height*.64f,height*.36f,.04f,masonry,true,top-sill.y);
-            w.window(sill+inward*.016f,axis,inward,width,height,trim,glass,true);
+            w.window(sill-inward*.07f,axis,inward,width,height,trim,glass,true);
         } else wall(0,1,false);
     }
 
@@ -751,7 +751,7 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
         });
         auto a=w.local(wall->a),b=w.local(wall->b);
         auto inward=iron::unit(Vec3{b.z-a.z,0,a.x-b.x});
-        auto mount=a+(b-a)*.16f+up*1.79f+inward*.012f;
+        auto mount=a+(b-a)*.16f+up*2.13f+inward*.012f;
         const float protrusion=std::min(.13f,room.halfWidth*.34f);
         auto lamp=mount+inward*protrusion;
         w.rod(mount,lamp,.020f,trim);

@@ -159,6 +159,12 @@ void forks(Playspace area,unsigned seed,bool expanded=false){
 
 }
 int main() try {
+    for(auto area:{Playspace{1,1},Playspace{1,2},Playspace{2,1}}){
+        for(bool expand:{false,true}){
+            run(area,137,expand);
+            forks(area,137,expand);
+        }
+    }
     run({2,1.5f},137,true);
     forks({2,1.5f},137,true);
     DungeonLayout expanded(137,{2,1.5f},true),reference(137,{2.5f,2});

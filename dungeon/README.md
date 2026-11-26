@@ -18,6 +18,8 @@ Walking, looking around, the shoulder sack, armour and weapon holsters use the c
 
 ## How the floor is reused
 
+On compact floors the generator places one wide aisle or junction across the tracked rectangle, with separate doors at its edges. A one-metre short axis gives a 90 cm floor span and reserves at least 80 cm of clear passage through doorways, stairs and bridges. At an edge portal, turn back into the tracked floor to follow the next section. Larger rectangles can hold several lanes when there is space for all three doorways abreast. [One-metre floor plan and rendered junction](../review/one-metre-corridor.jpg)
+
 The seed selects a sequence of turns and doglegs scaled to the available physical rectangle. The floor mesh, walkable area, doorway openings and wall segments come from the same generated path. Passing through a doorway changes the active virtual coordinate frame. A physical patch can therefore serve as a pavement, an elevated bridge and a crypt on successive visits. The transformation applies to both eyes, both hands, weapon sockets and hand lights at the same predicted display time. Stair flights derive camera elevation from distance physically walked along their treads.
 
 In the **last main-route chamber of Cinder Pumpworks**, step into the brass pump cage and stand on the deck. It carries the tracked viewpoint and hands 2.4 metres vertically in three seconds. Step out toward the upper landing after it docks. The cage also makes the return journey. View shifts and rotations are enabled for this prototype. [Layout and traversal](../native/dungeon_layout.hpp)

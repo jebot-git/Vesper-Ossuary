@@ -22,7 +22,7 @@ bool hits(const iron::WorldMesh& mesh,Vec3 from,Vec3 to){
     return false;
 }
 
-void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high){
+void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkWidth=false){
     constexpr Vec3 up{0,1,0};
     Vec3 lo{1e6f,1e6f,1e6f},hi{-1e6f,-1e6f,-1e6f};
     for(auto& r:room.floors){
@@ -72,6 +72,40 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high){
         }
     };
     route(room.path);route(room.branchPath);
+    if(checkWidth){
+        auto doorway=[&](const dungeon::Gate& gate){
+            Vec3 across{-gate.forward.z,0,gate.forward.x};
+            for(float offset:{-.3999f,-.2f,0.f,.2f,.3999f}){
+                auto p=gate.center+across*offset;
+                p.y=room.height(p.x,p.z)+1.60f;
+                if(hits(art.mesh,p-gate.forward*.02f,p+gate.forward*.02f))
+                    fail("has an obstruction within the 80 cm doorway");
+            }
+        };
+        doorway(room.entry);doorway(room.exit);if(room.branch)doorway(*room.branch);
+        auto measure=[&](const std::vector<Vec3>& path){
+            for(size_t i=1;i<path.size();++i){
+                Vec3 axis=path[i]-path[i-1];axis.y=0;
+                const Vec3 lateral=iron::unit(Vec3{-axis.z,0,axis.x})*.3999f;
+                for(float t:{.01f,.25f,.5f,.75f,.99f}){
+                    const auto center=path[i-1]+axis*t;
+                    for(auto side:{center-lateral,center+lateral})
+                        if(!room.walkable(side))fail("has less than 80 cm of walkable floor");
+                    for(float height:{.12f,.41f,.77f,1.03f,1.60f,1.95f}){
+                        auto across=[&](float side){
+                            auto p=center+lateral*side;
+                            p.y=room.height(p.x,p.z)+height;
+                            return p;
+                        };
+                        for(int j=-2;j<2;++j)
+                            if(hits(art.mesh,across(j*.5f),across((j+1)*.5f)))
+                                fail("has fittings inside the 80 cm aisle");
+                    }
+                }
+            }
+        };
+        measure(room.path);measure(room.branchPath);
+    }
     if(art.fixtures.empty() || art.fixtures.size()>6 || art.mesh.size()%3)fail("violates the room batch budget");
     for(auto& v:art.mesh)if(!std::isfinite(v.position.x+v.position.y+v.position.z+v.u+v.v) ||
         v.u<0 || v.u>1 || v.v<0 || v.v>1)fail("has an invalid atlas vertex");
@@ -84,6 +118,10 @@ int main()try{
     for(auto seed:{19u,137u})for(auto area:{dungeon::Playspace{.8f,.95f},dungeon::Playspace{2.4f,2.4f},dungeon::Playspace{4.1f,2.8f},dungeon::Playspace{8.f,8.f}}){
         dungeon::DungeonLayout grid(seed,area);
         for(int id=0;id<grid.roomCount;++id){grid.enter(id);audit(grid.room(),low,high);++checked;}
+    }
+    for(auto size:{dungeon::Playspace{1,1},dungeon::Playspace{1,2},dungeon::Playspace{2,1}}){
+        dungeon::DungeonLayout grid(137,size);
+        for(int id=0;id<grid.roomCount;++id){grid.enter(id);audit(grid.room(),low,high,true);++checked;}
     }
     // Recovery can add an extra corner when the current physical position is
     // outside the nominal aisle. It must have the same walls and roof.
