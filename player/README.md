@@ -1,6 +1,6 @@
 # Tracked arms and hands
 
-The first-person body uses a 2,308-triangle bare mesh with continuous elbow, wrist and finger creases, knuckle silhouettes and individually modelled nails. Each arm has 28 joints, including all 26 OpenXR palm, wrist and finger landmarks. Left and right share one torso root. The mesh uses one material and the existing ward colour and ORM atlases. All four weighted influences fit the native skin format. [Bare arms](arms.glb) · [Bind skeleton](rig.json)
+The first-person body uses a 2,308-triangle bare mesh with continuous elbow, wrist and finger creases, knuckle silhouettes and individually modelled nails. Each arm has 28 joints, including all 26 OpenXR palm, wrist and finger landmarks. Left and right share one torso root. The mesh uses one material with dedicated skin colour and ORM atlases. The left and right forearms have distinct blue-violet vein networks, with olive undertones in the skin and finer branches toward the knuckles. Palms, fingertips and nail beds have their own texture regions. All four weighted influences fit the native skin format. [Bare arms](arms.glb) · [Bind skeleton](rig.json)
 
 ## Pose and equipment
 
@@ -24,6 +24,7 @@ The Touch fallback uses the analog trigger for the index finger and squeeze for 
 Run the following from the repository root. The adapter compiles against the platform OpenXR headers and loader. The runtime fixture exercises the same adapter entry points, including independent per-hand tracking loss, session recreation and capacitive bindings.
 
 ```sh
+python3 tools/build_skin.py
 blender -b --factory-startup --python-exit-code 1 -P tools/build_hands.py
 c++ -std=c++20 -O2 -I../Mecha-Hack-XR/include native/check_xr_hands.cpp native/xr_hand_input.cpp -lopenxr_loader -o /tmp/vesper-hands
 /tmp/vesper-hands player/rig.json

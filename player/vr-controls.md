@@ -1,0 +1,23 @@
+# VR controls room
+
+Run `./build/controls_xr` from the repository root with a Linux OpenXR runtime and a tracked head and hands. The desktop window mirrors one eye. Stand at a comfortable neutral height for initial calibration. STAGE supplies the floor when available. For a LOCAL-only runtime, pass the height of its origin above the floor with `--local-eye-height METRES`. To resume champion stats, equipment and world items across sessions, pass `--inventory FILE`. The file is written on normal exit. [Room preview](../review/spatial-inventory.jpg)
+
+| Action | Physical control |
+|---|---|
+| Take out the backpack | Reach just behind either shoulder with an empty hand, hold the index trigger, and bring the handle forward. Rotate your wrist to turn the bag. Release to leave it suspended. Grab the handle again and release at a shoulder to put it away. |
+| Move an item | Hold the trigger on its model. Release inside a bag pocket, on a compatible doll socket, or into open space to drop it. Reach to the grounded model and hold the trigger to pick it up. |
+| Quick stash | Bring the item behind either shoulder and release. For an already latched item or weapon, press there. A full pack signals red at the hand and leaves the item with you. |
+| Equip armour or weapons | Drop armour onto the doll’s head, chest, arms or legs. Drop weapons onto its left or right brass belt socket. An occupied compatible destination gives the displaced piece back to your hand. Grab a worn piece on the doll to take it off. |
+| Draw and reholster | Press at a hip to latch that weapon. A fresh press at either hip reholsters or exchanges it. One-handed pairs work independently. A long weapon needs the empty other hand at its authored support grip to attack. |
+| Fight | With the pack stowed, a fresh trigger pull fires a ranged weapon along its posed muzzle. Swing a melee weapon through the target. Its mass and reach affect translational and angular lag. Follow the signed mark when the practice Warden’s guard breaks. Its guard and health reset after defeat. |
+| Move | Physically walk, turn, lower into a crouch or prone posture, or jump. A two-metre walk charges stamina using carried load. Natural head movement supplies the view. |
+| Climb | Hold the trigger with an empty hand on a brass wall grip. Pull down and alternate hands to ascend. Release both to land on the ledge or fall to the floor. |
+| Pause and resume | Press the left Touch menu button. Tracking continues in the pause view. Release the trigger before initiating a new interaction after resume or tracking loss. |
+
+Optical hands use a thumb–index pinch where a controller would use its index trigger. Trigger and pinch thresholds have separate press and release points. Touch squeeze and capacitive sensors still animate the fingers. All gameplay actions above use physical movement, an index trigger or pinch, and the menu button.
+
+The trail sack has a patched canvas lining, a reinforced leather base, two gusseted side pouches, and a wool bedroll lashed above the handle. Each usable storage cell has a stitched leather keeper. The front is open for loading, and rotating the carry handle reveals the exterior and harness. [Trail sack exterior and interior](../review/trail-sack.jpg) · [Runtime model](trail-sack.glb)
+
+The starter champion has nine storage cells. The count is four plus effective Strength divided by ten, Dexterity divided by 25, and pocket bonuses on worn pieces, using integer division and a four-to-24-cell limit. The Rook Courier body piece in the starter bag adds three pockets. Lower capacity leaves occupied overflow cells visible for removal. Hip and hand weapons, worn armour, and the contents of the pack each count once toward load. [Inventory ownership and capacity](../native/vr_inventory.hpp)
+
+For a headset-free image, run `SDL_VIDEODRIVER=offscreen ./build/controls_xr --preview /tmp/vesper-inventory.png`. The preview feeds simulated controller poses through the shoulder draw. The controls room is a practice space with a passive target and climbable ledge. Standalone Quest packaging, on-device performance and physical comfort testing remain pending.

@@ -28,7 +28,7 @@ private:
     XrInstance instance_;
     XrSession session_=XR_NULL_HANDLE;
     std::array<XrPath,2> paths_{};
-    enum Action { Grip,Trigger,Squeeze,IndexTouch,ThumbTouch,ActionCount };
+    enum Action { Grip,Trigger,Squeeze,IndexTouch,ThumbTouch,Menu,ActionCount };
     std::array<XrAction,ActionCount> actions_{};
     std::array<XrSpace,2> spaces_{};
     std::array<XrHandTrackerEXT,2> trackers_{};

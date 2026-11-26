@@ -46,7 +46,7 @@ XRAPI_ATTR XrResult XRAPI_CALL xrStringToPath(XrInstance,const char* name,XrPath
     *out=runtime.paths.try_emplace(name,runtime.paths.size()+1).first->second; return XR_SUCCESS;
 }
 XRAPI_ATTR XrResult XRAPI_CALL xrCreateAction(XrActionSet,const XrActionCreateInfo* info,XrAction* out) {
-    check(info->countSubactionPaths==2,"bilateral subaction paths");
+    check(info->countSubactionPaths==(std::strcmp(info->actionName,"vo_menu")?2u:1u),"action subpaths");
     *out=handle<XrAction>(runtime.names.size()+1);
     runtime.names.emplace(*out,info->actionName); return XR_SUCCESS;
 }
@@ -70,7 +70,7 @@ XRAPI_ATTR XrResult XRAPI_CALL xrGetActionStateFloat(XrSession,const XrActionSta
     return XR_SUCCESS;
 }
 XRAPI_ATTR XrResult XRAPI_CALL xrGetActionStateBoolean(XrSession,const XrActionStateGetInfo* get,XrActionStateBoolean* out) {
-    out->isActive=runtime.grip; out->currentState=runtime.names.at(get->action)=="vo_hand_index_touch";
+    out->isActive=runtime.grip; out->currentState=runtime.names.at(get->action)=="vo_hand_index_touch" || runtime.names.at(get->action)=="vo_menu";
     return XR_SUCCESS;
 }
 XRAPI_ATTR XrResult XRAPI_CALL xrGetActionStatePose(XrSession,const XrActionStateGetInfo*,XrActionStatePose* out) {
@@ -92,12 +92,13 @@ int main(int argc,char** argv) try {
         XrHandInput input(handle<XrInstance>(1),handle<XrActionSet>(1));
         std::vector<XrActionSuggestedBinding> bindings;
         input.appendTouchBindings(bindings);
-        check(bindings.size()==16 && runtime.paths.contains("/user/hand/left/input/x/touch")
+        check(bindings.size()==17 && runtime.paths.contains("/user/hand/left/input/menu/click") && runtime.paths.contains("/user/hand/left/input/x/touch")
             && runtime.paths.contains("/user/hand/right/input/a/touch")
             && runtime.paths.contains("/user/hand/right/input/thumbstick/touch"),"Touch gesture bindings");
         auto read=[&](Side s){return input.sample(s,handle<XrSpace>(15),42);};
         input.startSession(handle<XrSession>(1),1,true,true);
         auto left=read(Side::Left),right=read(Side::Right);
+        check(left.menuDown && !right.menuDown,"left Touch menu");
         check(left.optical[ThumbTip].positionValid && !left.optical[ThumbTip].orientationValid,"partial XR location");
         check(solve(rig,Side::Left,left,{0,1.66f,0},0).source==Source::Optical,"optical priority");
         check(solve(rig,Side::Right,right,{0,1.66f,0},0).source==Source::Touch,"right Touch fallback");

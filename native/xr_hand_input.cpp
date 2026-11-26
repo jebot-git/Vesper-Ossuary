@@ -34,17 +34,17 @@ void XrHandInput::appendExtensions(std::vector<const char*>& enabled) {
 
 XrHandInput::XrHandInput(XrInstance instance,XrActionSet set):instance_(instance) {
     paths_={path(instance,"/user/hand/left"),path(instance,"/user/hand/right")};
-    constexpr std::array names={"vo_hand_grip_pose","vo_hand_trigger","vo_hand_squeeze","vo_hand_index_touch","vo_hand_thumb_touch"};
+    constexpr std::array names={"vo_hand_grip_pose","vo_hand_trigger","vo_hand_squeeze","vo_hand_index_touch","vo_hand_thumb_touch","vo_menu"};
     constexpr std::array labels={"Ossuary hand grip","Ossuary index curl","Ossuary lower finger curl",
-                                 "Ossuary index contact","Ossuary thumb contact"};
+                                 "Ossuary index contact","Ossuary thumb contact","Ossuary menu"};
     constexpr std::array types={XR_ACTION_TYPE_POSE_INPUT,XR_ACTION_TYPE_FLOAT_INPUT,XR_ACTION_TYPE_FLOAT_INPUT,
-                                XR_ACTION_TYPE_BOOLEAN_INPUT,XR_ACTION_TYPE_BOOLEAN_INPUT};
+                                XR_ACTION_TYPE_BOOLEAN_INPUT,XR_ACTION_TYPE_BOOLEAN_INPUT,XR_ACTION_TYPE_BOOLEAN_INPUT};
     try {
         for (int i=0;i<ActionCount;++i) {
             XrActionCreateInfo info{};
             info.type=XR_TYPE_ACTION_CREATE_INFO;
             info.actionType=types[i];
-            info.countSubactionPaths=2;
+            info.countSubactionPaths=i==Menu?1:2;
             info.subactionPaths=paths_.data();
             std::snprintf(info.actionName,sizeof(info.actionName),"%s",names[i]);
             std::snprintf(info.localizedActionName,sizeof(info.localizedActionName),"%s",labels[i]);
@@ -61,6 +61,7 @@ void XrHandInput::appendTouchBindings(std::vector<XrActionSuggestedBinding>& bin
     for (int side=0;side<2;++side) {
         std::string prefix=side?"/user/hand/right/input/":"/user/hand/left/input/";
         auto add=[&](Action a,const char* suffix){bindings.push_back({actions_[a],path(instance_,prefix+suffix)});};
+        if (!side) add(Menu,"menu/click");
         add(Grip,"grip/pose");
         add(Trigger,"trigger/value"); add(Squeeze,"squeeze/value"); add(IndexTouch,"trigger/touch");
         add(ThumbTouch,"thumbrest/touch"); add(ThumbTouch,"thumbstick/touch");
@@ -133,6 +134,7 @@ Input XrHandInput::sample(Side side,XrSpace base,XrTime time) const {
         require(xrGetActionStateBoolean(session_,&get,&value),"xrGetActionStateBoolean");
         return value.isActive && value.currentState;
     };
+    out.menuDown=side==Side::Left && touch(Menu);
     out.trigger=analog(Trigger); out.squeeze=analog(Squeeze);
     out.triggerTouched=touch(IndexTouch); out.thumbTouched=touch(ThumbTouch);
     get.action=actions_[Grip];

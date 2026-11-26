@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from library.bake import bind_rigid_rig
 from library.finish import bind_atlas
 from library.kit import Kit
-from library.materials import SURFACES, atlas_uv
+from library.skin_uv import skin_uv
 
 rig = json.loads((ROOT/'player/rig.json').read_text())
 joints = rig['joints']
@@ -29,7 +29,7 @@ def point(name):
     return Vector(joints[name]['position'])
 
 
-def tube(rings, count, swatch):
+def tube(rings, count, side, region):
     """Smooth, connected cross sections with a two-joint crease at each bend."""
     verts = []
     faces = []
@@ -58,7 +58,8 @@ def tube(rings, count, swatch):
     for ids in (list(reversed(range(count))), list(range(len(verts)-count,len(verts)))):
         faces.append(ids)
         uvs.append([(.5+.45*cos(2*pi*(idx%count)/count),.5+.45*sin(2*pi*(idx%count)/count)) for idx in ids])
-    kit.add(verts, faces, swatch, uvs)
+    kit.add(verts,faces,side+':'+region,uvs)
+    kit.materials[-2:]=[side+':cap']*2
 
 
 def hand(side):
@@ -70,11 +71,11 @@ def hand(side):
           (s.lerp(e,.50),.063,.055,upper),(s.lerp(e,.86),.045,.042,upper),
           (e,.044,.043,{j('UpperArm'):.5,j('Forearm'):.5}),
           (e.lerp(w,.16),.049,.049,fore),(e.lerp(w,.40),.046,.047,fore),
-          (e.lerp(w,.75),.035,.034,fore),(w,.030,.022,{j('Forearm'):.5,j('Wrist'):.5})],10,'hide')
+          (e.lerp(w,.75),.035,.034,fore),(w,.030,.022,{j('Forearm'):.5,j('Wrist'):.5})],10,side,'arm')
     kit.use(j('Palm'))
     tube([(w,.028,.018,wrist),(w.lerp(p,.50),.034,.017,{j('Wrist'):.6,j('Palm'):.4}),
           (p,.041,.014,palm),(p+Vector((0,0,-.029)),.039,.013,palm),
-          (p+Vector((0,0,-.037)),.033,.010,palm)],10,'hide')
+          (p+Vector((0,0,-.037)),.033,.010,palm)],10,side,'palm')
     for digit,r in [('Thumb',.0115),('Index',.0095),('Middle',.010),('Ring',.0093),('Little',.008)]:
         bones=[j(n) for n in rig['xrJointOrder'] if n.startswith(digit)]
         rings=[]
@@ -90,15 +91,20 @@ def hand(side):
             if i<len(bones)-1:
                 end=point(bones[i+1])
                 rings.append((pos.lerp(end,.41),size*.94,size*.77,{bone:1}))
-        tube(rings,7,'hide')
+        tube(rings,7,side,digit)
         # Flat keratin nail covers a portion of the final phalanx. A short tip
         # patch remains tip-weighted, giving the XR tip a visible influence.
         distal,tip=bones[-2:]
         kit.use(distal)
         nail=point(distal).lerp(point(tip),.63)+Vector((0,r*.58,0))
-        kit.ell(to_blender(nail),(r*.55,r*.79,.0016),'wax',8,3)
+        first_face=len(kit.faces)
+        kit.ell(to_blender(nail),(r*.55,r*.79,.0016),side+':nail',8,3)
+        nx,ny,_=to_blender(nail)
+        for face in range(first_face,len(kit.faces)):
+            kit.uv[face]=[(.5+(kit.verts[i][0]-nx)/(r*1.10),.5+(kit.verts[i][1]-ny)/(r*1.58))
+                          for i in kit.faces[face]]
         kit.use(tip)
-        kit.ell(to_blender(point(tip)),(r*.33,r*.32,r*.27),'hide',7,3)
+        kit.ell(to_blender(point(tip)),(r*.33,r*.32,r*.27),side+':tip',7,3)
 
 
 def build():
@@ -112,14 +118,13 @@ def build():
     mesh.update()
     obj=bpy.data.objects.new('Bare arms and hands',mesh)
     bpy.context.collection.objects.link(obj)
-    uv=mesh.uv_layers.new(name='Ward atlas')
+    uv=mesh.uv_layers.new(name='Bilateral skin atlas')
     color=mesh.color_attributes.new(name='Palette',type='BYTE_COLOR',domain='CORNER')
     for f,mat,coords in zip(mesh.polygons,kit.materials,kit.uv,strict=True):
-        rgb=SURFACES[mat][0]
-        tint=tuple(int(rgb[n:n+2],16)/255 for n in (0,2,4))+(1.,)
+        side,region=mat.split(':')
         for i,xy in zip(f.loop_indices,coords,strict=True):
-            uv.data[i].uv=atlas_uv(mat,xy)
-            color.data[i].color_srgb=tint
+            uv.data[i].uv=skin_uv(side,region,xy)
+            color.data[i].color_srgb=(1,1,1,1)
     material=bpy.data.materials.new('Ward skin and keratin')
     material.use_nodes=True
     paint=material.node_tree.nodes.new('ShaderNodeVertexColor')
@@ -136,7 +141,7 @@ def build():
     path=ROOT/'player/arms.glb'
     bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',export_animations=False,
                               export_all_influences=False,export_cameras=False,export_lights=False)
-    bind_atlas(path)
+    bind_atlas(path, ('player_skin','player_skin_orm'), 'Ossuary pallid skin and keratin')
     mesh.calc_loop_triangles()
     print(f'{path.name}: {len(mesh.loop_triangles)} triangles, {len(joints)} joints')
 

@@ -1,0 +1,283 @@
+#pragma once
+#include "xr_hands.hpp"
+#include <deque>
+#include <utility>
+#include <vector>
+
+namespace vesper::vr {
+using hands::Pose;
+using iron::Vec3;
+using iron::Quaternion;
+
+struct Platform {
+    float minX,maxX,minZ,maxZ,top;
+    bool contains(Vec3 p,float margin=0) const {
+        return p.x>minX-margin && p.x<maxX+margin && p.z>minZ-margin && p.z<maxZ+margin;
+    }
+};
+
+struct MotionRoom {
+    float minX=-2, maxX=2, minZ=-2, maxZ=2, floorY=0, ceilingY=3.8f;
+    float bodyRadius=.14f, gripRadius=.12f;
+    std::vector<Platform> platforms{{-.65f,.65f,-2.f,-1.60f,1.05f}};
+    float floorAt(Vec3 point) const {
+        float floor=floorY;
+        for (const auto& platform:platforms)
+            if (platform.contains(point) && point.y>=platform.top-.012f) floor=std::max(floor,platform.top);
+        return floor;
+    }
+    Vec3 contactPoint(Vec3 p) const {
+        p.x=std::clamp(p.x,minX,maxX); p.z=std::clamp(p.z,minZ,maxZ);
+        p.y=std::clamp(p.y,floorY,ceilingY);
+        for (const auto& block:platforms) {
+            if (!block.contains(p) || p.y>=block.top) continue;
+            const std::array<float,5> distances{p.x-block.minX,block.maxX-p.x,
+                                                p.z-block.minZ,block.maxZ-p.z,block.top-p.y};
+            switch (std::min_element(distances.begin(),distances.end())-distances.begin()) {
+                case 0:p.x=block.minX;break;
+                case 1:p.x=block.maxX;break;
+                case 2:p.z=block.minZ;break;
+                case 3:p.z=block.maxZ;break;
+                default:p.y=block.top;
+            }
+        }
+        return p;
+    }
+    // Each position represents a climbable grip in the same world as the floor.
+    std::vector<Vec3> holds{{-.18f,.8f,-1.53f},{.18f,1.1f,-1.53f},{-.18f,1.4f,-1.53f},
+                            {.18f,1.7f,-1.53f},{-.18f,2.f,-1.53f},{.18f,2.3f,-1.53f},
+                            {-.18f,2.6f,-1.53f},{.18f,2.9f,-1.53f}};
+    bool canGrab(Vec3 point) const {
+        return std::any_of(holds.begin(),holds.end(),[&](Vec3 hold){return length(hold-point)<=gripRadius;});
+    }
+};
+
+enum class Posture { Standing, Crouching, Prone };
+
+class Locomotion {
+    std::array<std::optional<Vec3>,2> anchors{};
+    std::array<bool,2> priorGrip{};
+    std::optional<Vec3> priorStageHead;
+    float fallSpeed=0;
+    bool jumping=false,calibrated=false;
+public:
+    Vec3 offset{};
+    Pose head{};
+    float yaw=0, standingEyeHeight=1.66f;
+    Posture posture=Posture::Standing;
+    bool climbing=false,airborne=false;
+    std::array<bool,2> attached() const {return {anchors[0].has_value(),anchors[1].has_value()};}
+
+    void calibrateStanding(float height) {
+        standingEyeHeight=std::clamp(height,.8f,2.3f);
+        calibrated=true;
+    }
+    // Never keep pulling a frozen hand when the runtime loses tracking or focus.
+    void interrupt() {
+        anchors={}; priorGrip={true,true}; priorStageHead.reset();
+        jumping=false; climbing=false; airborne=false; fallSpeed=0;
+    }
+
+    void step(float dt,Pose stageHead,const std::array<std::optional<Pose>,2>& stageHands,
+              const std::array<bool,2>& climbGrip,const MotionRoom& room) {
+        if (!std::isfinite(dt) || dt<0 || !iron::valid(stageHead.q)) {interrupt();return;}
+        if (dt>.15f || (priorStageHead && length(stageHead.p-*priorStageHead)>.55f)) interrupt();
+        const float tick=dt<=.15f?dt:0;
+        const Vec3 previous=head.p;
+        if (!priorStageHead && !calibrated && stageHead.p.y>=1.24f) calibrateStanding(stageHead.p.y);
+        // Use tracked positions directly. A climb anchor translates the play space
+        // by the inverse hand motion and leaves the HMD orientation untouched.
+        Vec3 pull{};
+        int count=0;
+        for (int i=0;i<2;++i) {
+            if (!stageHands[i] || !climbGrip[i]) anchors[i].reset();
+            if (anchors[i]) {pull=pull+(*anchors[i]-(stageHands[i]->p+offset));++count;}
+        }
+        if (count) offset=offset+pull*(1.f/count);
+        for (int i=0;i<2;++i) {
+            if (stageHands[i] && climbGrip[i] && !priorGrip[i]) {
+                Vec3 p=stageHands[i]->p+offset;
+                if (room.canGrab(p)) anchors[i]=p;
+            }
+        }
+        priorGrip=climbGrip;
+        climbing=anchors[0].has_value() || anchors[1].has_value();
+        if (climbing) {fallSpeed=0; jumping=false;}
+        const float physicalRise=std::max(0.f,stageHead.p.y-standingEyeHeight);
+        auto foot=stageHead.p+offset;
+        foot.y=offset.y+physicalRise;
+        float floor=room.floorAt(foot);
+        const float standingOrigin=std::max(room.floorY,floor-physicalRise);
+        if (!climbing && offset.y>standingOrigin) {
+            offset.y+=fallSpeed*tick-.5f*9.81f*tick*tick;
+            fallSpeed-=9.81f*tick;
+        }
+        offset.y=std::max(standingOrigin,offset.y);
+        if (offset.y<=standingOrigin) fallSpeed=0;
+
+        head=stageHead;
+        head.p=head.p+offset;
+        auto collide=[](float& p,float& shift,float low,float high) {
+            const auto resolved=std::clamp(p,low,high);
+            shift+=resolved-p; p=resolved;
+        };
+        collide(head.p.x,offset.x,room.minX+room.bodyRadius,room.maxX-room.bodyRadius);
+        collide(head.p.z,offset.z,room.minZ+room.bodyRadius,room.maxZ-room.bodyRadius);
+        for (const auto& platform:room.platforms) {
+            if (foot.y>=platform.top-.012f || !platform.contains(head.p,room.bodyRadius)) continue;
+            const float left=platform.minX-room.bodyRadius,right=platform.maxX+room.bodyRadius;
+            const float front=platform.maxZ+room.bodyRadius,back=platform.minZ-room.bodyRadius;
+            // Preserve sliding along the face we approached.
+            if (previous.z>=front || (previous.x>left && previous.x<right && previous.z>back)) {
+                offset.z+=front-head.p.z; head.p.z=front;
+            } else if (previous.z<=back) {offset.z+=back-head.p.z; head.p.z=back;}
+            else if (previous.x<=left) {offset.x+=left-head.p.x; head.p.x=left;}
+            else {offset.x+=right-head.p.x; head.p.x=right;}
+        }
+        if (head.p.y>room.ceilingY-.10f) {
+            const auto excess=head.p.y-(room.ceilingY-.10f);
+            offset.y-=excess; head.p.y-=excess;
+        }
+        if (head.p.y<room.floorY+.08f) {
+            offset.y+=room.floorY+.08f-head.p.y; head.p.y=room.floorY+.08f;
+        }
+        const Vec3 gaze=rotate(head.q,{0,0,-1});
+        if (std::hypot(gaze.x,gaze.z)>.12f) yaw=std::atan2(-gaze.x,-gaze.z);
+        const float h=stageHead.p.y/standingEyeHeight;
+        // Hysteresis prevents head tracking noise from oscillating the collision stance.
+        if (h<(posture==Posture::Prone?.35f:.30f)) posture=Posture::Prone;
+        else if (h<(posture==Posture::Standing?.78f:.83f)) posture=Posture::Crouching;
+        else posture=Posture::Standing;
+
+        // The measured HMD already describes the jump arc. Detect liftoff from a
+        // rise above calibrated standing height and do not add that rise twice.
+        if (!climbing && priorStageHead && dt>0 && stageHead.p.y>standingEyeHeight+.045f &&
+            (stageHead.p.y-priorStageHead->y)/dt>.5f) jumping=true;
+        if (stageHead.p.y<standingEyeHeight+.018f) jumping=false;
+        airborne=!climbing && (jumping || offset.y>floor+.015f);
+        priorStageHead=stageHead.p;
+    }
+};
+
+using Support=std::optional<std::pair<Vec3,Vec3>>;
+struct Swing {
+    Pose pose{};
+    Vec3 from{},to{};
+    bool started=false,active=false;
+};
+
+class WeightedWeapon {
+    Pose simulated{},lastGrip{};
+    Vec3 velocity{},angularVelocity{},tip{};
+    bool ready=false,engaged=false,wasSupported=false;
+    float clock=0,quiet=0;
+    struct Sample { float at; Vec3 p; };
+    std::deque<Sample> path;
+    static Vec3 rotationError(Quaternion target,Quaternion current) {
+        const auto q=iron::normalized(compose(target,hands::inverse(current)));
+        const Vec3 xyz{q.x,q.y,q.z};
+        const float n=length(xyz);
+        if (n<.00001f) return {};
+        return xyz*((q.w<0?-1.f:1.f)*2.f*std::atan2(n,std::abs(q.w))/n);
+    }
+    void deflect(Vec3 localTip,const MotionRoom& room) {
+        // Pivot the tool around its simulated grip when its striking end meets
+        // a solid. Remove velocity toward the surface so it can slide along it.
+        for (int pass=0;pass<3;++pass) {
+            const Vec3 arm=rotate(simulated.q,localTip);
+            const Vec3 point=simulated.p+arm;
+            const Vec3 correction=room.contactPoint(point)-point;
+            const float depth=length(correction),reach=length(arm);
+            if (depth<.0001f) break;
+            const Vec3 normal=correction*(1.f/depth);
+            if (reach>.001f) {
+                const float along=std::min(reach,dot(arm,normal)+depth);
+                const auto surfaceAxis=unit(arm-normal*dot(arm,normal),
+                    unit(cross(normal,std::abs(normal.y)<.9f?Vec3{0,1,0}:Vec3{1,0,0})));
+                const auto wanted=normal*along+surfaceAxis*std::sqrt(std::max(0.f,reach*reach-along*along));
+                simulated.q=iron::normalized(compose(hands::align(arm,wanted),simulated.q));
+            }
+            const auto after=hands::apply(simulated,localTip);
+            const float remaining=dot(room.contactPoint(after)-after,normal);
+            if (remaining>0) simulated.p=simulated.p+normal*remaining;
+            velocity=velocity-normal*std::min(0.f,dot(velocity,normal));
+            const Vec3 swingAxis=cross(rotate(simulated.q,localTip),normal);
+            if (length(swingAxis)>.001f) {
+                const Vec3 axis=unit(swingAxis);
+                angularVelocity=angularVelocity-axis*std::min(0.f,dot(angularVelocity,axis));
+            }
+        }
+    }
+public:
+    float minTravel=.09f,minSpeed=.42f,quietSeconds=.10f,resetSpeed=.18f,sampleWindow=.28f;
+    void reset() {ready=false; engaged=false;quiet=clock=0;path.clear();velocity={};angularVelocity={};}
+
+    static Pose supported(Pose primary,const Support& support) {
+        if (!support) return primary;
+        const Vec3 worldAxis=support->second-primary.p;
+        if (length(worldAxis)<.045f || length(support->first)<.02f) return primary;
+        const auto correction=hands::align(rotate(primary.q,support->first),worldAxis);
+        primary.q=iron::normalized(compose(correction,primary.q));
+        return primary;
+    }
+    Swing step(float dt,Pose grip,Vec3 strikeCenter,float massKg,const Support& support={},Vec3 bodyDelta={},
+               const MotionRoom* room=nullptr) {
+        // Transport existing weapon and gesture history alongside the wearer. A
+        // steady hand during walking, jumping or climbing earns no stroke.
+        if (ready) {
+            simulated.p=simulated.p+bodyDelta;
+            tip=tip+bodyDelta;
+            lastGrip.p=lastGrip.p+bodyDelta;
+            for (auto& sample:path) sample.p=sample.p+bodyDelta;
+        }
+        Pose target=supported(grip,support);
+        // Reacquisition, switching grip and runtime discontinuities must not attack
+        // through the space between the stale pose and the new one.
+        if (!ready || !(dt>0 && dt<=.15f) || length(grip.p-lastGrip.p)>.55f ||
+            length(rotationError(grip.q,lastGrip.q))>2.f || wasSupported!=bool(support)) {
+            reset(); ready=true; lastGrip=grip; simulated=target; wasSupported=bool(support);
+            if (room) deflect(strikeCenter,*room);
+            tip=hands::apply(simulated,strikeCenter);
+            path.push_back({0,tip});
+            return {simulated,tip,tip,false,false};
+        }
+        clock+=dt;
+        // Critically damped translation and rotation. Inertia rises with weapon
+        // mass and distance of its strike surface from the primary grip.
+        const float mass=std::clamp(massKg,.15f,20.f);
+        const float leverage=std::clamp(length(strikeCenter),.12f,1.6f);
+        const float rate=std::clamp(36.f/std::sqrt(mass*(.65f+leverage)),9.f,45.f)*(support?1.2f:1.f);
+        const int steps=std::max(1,int(std::ceil(dt*240.f)));
+        const float h=dt/steps;
+        for (int i=0;i<steps;++i) {
+            velocity=velocity+((target.p-simulated.p)*(rate*rate)-velocity*(2.f*rate))*h;
+            simulated.p=simulated.p+velocity*h;
+            const auto error=rotationError(target.q,simulated.q);
+            angularVelocity=angularVelocity+(error*(rate*rate)-angularVelocity*(2.f*rate))*h;
+            const float omega=length(angularVelocity);
+            if (omega>.0001f)
+                simulated.q=iron::normalized(compose(hands::axisAngle(angularVelocity,omega*h),simulated.q));
+        }
+        if (room) deflect(strikeCenter,*room);
+        lastGrip=grip;
+        const Vec3 start=tip;
+        tip=hands::apply(simulated,strikeCenter);
+        while (!path.empty() && clock-path.front().at>sampleWindow) path.pop_front();
+        bool started=false;
+        Vec3 sweepFrom=start;
+        if (!engaged) {
+            for (const auto& sample:path) {
+                const float distance=length(tip-sample.p);
+                if (distance>=minTravel && distance>=minSpeed*(clock-sample.at)) {
+                    started=engaged=true; quiet=0; sweepFrom=sample.p; break;
+                }
+            }
+        } else {
+            quiet=length(tip-start)<resetSpeed*dt ? quiet+dt : 0;
+            if (quiet>=quietSeconds) {engaged=false; path.clear();}
+        }
+        path.push_back({clock,tip});
+        return {simulated,sweepFrom,tip,started,engaged};
+    }
+};
+} // namespace vesper::vr

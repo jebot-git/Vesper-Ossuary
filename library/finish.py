@@ -8,7 +8,7 @@ from .weapon_profiles import profiles
 
 ROOT=Path(__file__).resolve().parents[1]
 
-def bind_atlas(path):
+def bind_atlas(path, image_names=('ward_detail','ward_orm'), material_name='Vesper ward atlas'):
     # Blender writes a single palette surface. Reference the same two PNGs from
     # every GLB, so packaged levels and GPU caches can share them by resource URI.
     path=Path(path)
@@ -20,11 +20,11 @@ def bind_atlas(path):
         doc['meshes'][0].setdefault('extras',{})['vesperCombat']=combat
     assert len(doc['materials'])==1
     doc['images']=[{'uri':os.path.relpath(ROOT/'textures'/f'{name}.png',path.parent)}
-                   for name in ('ward_detail','ward_orm')]
+                   for name in image_names]
     doc['samplers']=[{'magFilter':9728,'minFilter':9987,'wrapS':33071,'wrapT':33071}]
     doc['textures']=[{'sampler':0,'source':0},{'sampler':0,'source':1}]
     material=doc['materials'][0]
-    material['name']='Vesper ward atlas'
+    material['name']=material_name
     material['pbrMetallicRoughness']={'baseColorTexture':{'index':0},'metallicRoughnessTexture':{'index':1},
                                      'metallicFactor':1,'roughnessFactor':1}
     info=json.dumps(doc,separators=(',',':'),ensure_ascii=False).encode()

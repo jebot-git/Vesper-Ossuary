@@ -6,11 +6,15 @@ The [game design rules](DESIGN.md) define directional VR melee, ranged weak-poin
 
 ![Approaching the bell-headed warden](review/encounter.jpg)
 
+## VR controls
+
+Run `./build/controls_xr` for the OpenXR practice room. Reach behind a shoulder to pull out the backpack, drag armour and weapons onto the holographic paper doll, or draw directly from either hip. The sack has a weathered canvas body, leather harness and lashed bedroll. The room includes a practice Warden and a climbable ledge. [Controls and launch options](player/vr-controls.md) · [Spatial inventory preview](review/spatial-inventory.jpg) · [Trail sack model sheet](review/trail-sack.jpg)
+
 ## Champion, tracked hands and armour
 
 One champion grows through practice as a Fighter, Ninja, Priest and Wizard. Stamina, wounds and carried weight affect movement and combat. Equip head, body, arms and legs independently from 32 outfits. The first-person arms wear the selected sleeves and gauntlets and follow optical finger tracking or Oculus Touch gestures. [Champion rules](combat/champions.md) · [Equipment and combat](combat/equipment.md) · [Armour roster](review/armour-sets.jpg) · [First-person comparison](review/first-person-armour.jpg)
 
-Build the native tools from this directory with CMake, C++20, the sibling Mecha Hack XR headers, nlohmann/json, OpenXR, Assimp, FLTK 1.4, OpenGL/EGL, Fontconfig and libpng.
+Build the native tools from this directory with CMake, C++20, the sibling Mecha Hack XR headers, nlohmann/json, OpenXR, Assimp, FLTK 1.4, OpenGL/EGL, Fontconfig, libpng, SDL2 and the X11/GLX development libraries.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

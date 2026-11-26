@@ -73,7 +73,7 @@ struct Renderer {
     std::array<GLuint,2> atlas{};
     void draw(Fitting& f,int w,int h) {
         if (!atlas[0]) {
-            atlas[0]=loadAtlas(f.root/"textures/ward_detail.png");
+            atlas[0]=loadAtlas(f.root/"textures/player_skin.png");
             atlas[1]=loadAtlas(f.root/"textures/armour_detail.png");
         }
         f.pose();

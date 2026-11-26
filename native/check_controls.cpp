@@ -1,0 +1,103 @@
+#include "controls_scene.hpp"
+#include <iostream>
+using namespace vesper;
+using namespace vesper::vr;
+namespace {
+void require(bool ok,const char* message){if(!ok) throw std::runtime_error(message);}
+struct Trace {
+    ControlsScene scene;
+    hands::Pose head{{0,1.66f,0},{}};
+    std::array<hands::Input,2> input{};
+    explicit Trace(const char* root):scene(root){
+        input[0].grip=hands::Pose{{-.3f,1.29f,-.4f},{}};
+        input[1].grip=hands::Pose{{.3f,1.29f,-.4f},{}};
+        tick();
+    }
+    void tick(int n=1,bool menu=false){while(n--)scene.frame(1.f/90,head,input,menu);}
+    void hand(int h,iron::Vec3 p,bool down){input[h].grip->p=p;input[h].trigger=down;tick();}
+    Json item(const std::string& key){
+        auto snapshot=scene.checkpoint();
+        for(const auto& x:snapshot.at("items"))if(x.at("key")==key)return x;
+        throw std::runtime_error("missing "+key);
+    }
+    void where(const std::string& key,const std::string& place,int slot){
+        auto i=item(key);
+        require(i.at("place")==place && i.at("slot")==slot,"wrong physical item location");
+    }
+};
+}
+int main(int argc,char** argv) try {
+    if(argc!=2)throw std::runtime_error("Usage: check_controls ROOT");
+    Trace t(argv[1]);
+    auto& s=t.scene;
+    t.hand(0,s.shoulderPosition(0),true);
+    t.hand(0,{-.19f,1.48f,-.46f},true);t.tick(3);
+    t.hand(0,{-.19f,1.48f,-.46f},false);
+    require(s.backpackOpen(),"shoulder draw failed");
+    require(s.batches()[3].size()>1000 && s.batches()[3].size()%3==0,"bare skin layer lost");
+    require(s.batches()[4].size()>300,"textured sack missing");
+    t.hand(1,s.slotPosition(1),true);
+    t.where("gilded_scarab/arms","hand",1);
+    t.hand(1,s.dollPosition(BodyPart::Arms),false);t.where("gilded_scarab/arms","worn",2);
+    require(!s.batches()[1].empty(),"no armour in scene");
+    t.hand(1,s.slotPosition(0),true);t.hand(1,{.4f,.22f,-.58f},false);
+    t.where("mercy_phial","ground",0);t.tick(60);
+    auto loc=t.item("mercy_phial").at("position").get<std::array<float,3>>();
+    require(loc[1]<.06f,"drop did not fall");
+    t.hand(1,{loc[0],loc[1],loc[2]},true);t.hand(1,s.shoulderPosition(1),false);
+    t.where("mercy_phial","pack",0);
+    // Exchange a packed two-handed weapon with the doll's occupied holster.
+    t.hand(1,s.slotPosition(3),true);t.hand(1,s.dollHolsterPosition(0),false);
+    t.where("bone_ladder","hip",0);t.where("sainted_sabre","hand",1);
+    t.hand(1,s.dollHolsterPosition(0),true);t.where("sainted_sabre","hip",0);
+    t.hand(1,s.slotPosition(3),false);
+    t.hand(1,s.slotPosition(3),true);t.where("bone_ladder","pack",3);
+    t.hand(1,{.3f,1.22f,-.45f},false);
+    auto save=s.checkpoint();
+    s.restore(save);t.tick();
+    require(s.checkpoint()==save && !s.backpackOpen(),"checkpoint lost a physical item");
+    for(int h=0;h<2;++h){t.hand(h,s.hipPosition(h),true);t.hand(h,{h?.27f:-.27f,1.1f,-.39f},false);}
+    t.where("sainted_sabre","hand",0);t.where("baroness_glass","hand",1);
+    auto hp=s.targetHealth();
+    // Aim the pistol's grip-local muzzle at the Warden. Held trigger fires once.
+    constexpr iron::Vec3 aim{-.84f,1.021f,-.55f};
+    t.hand(1,aim,false);t.hand(1,aim,true);t.tick(40);
+    require(s.targetHealth()<hp,"no damage from trigger shot");
+    hp=s.targetHealth();t.tick(140);require(s.targetHealth()==hp,"held trigger repeated");
+    s.trackingLost();t.tick(18);require(s.targetHealth()==hp,"tracking reacquisition fired");
+    t.hand(1,aim,false);t.tick(1,true);t.tick();
+    t.hand(1,aim,true);t.tick(45);require(s.targetHealth()==hp,"menu leaked a shot");
+    t.tick(1,true);t.tick();
+    int guard=s.targetGuard();
+    // Move into physical reach, settle the blade beside the target, then sweep.
+    t.head.p={-.48f,1.66f,-.55f};
+    t.hand(0,{-1.18f,.65f,-.86f},false);t.tick(50);
+    for(int frame=1;frame<=24;++frame)
+        t.hand(0,{-1.18f+.7f*frame/24,.65f,-.86f},false);
+    t.tick(14);
+    require(s.targetGuard()<guard,"deliberate sword sweep failed to engage guard");
+    Trace climb(argv[1]);
+    climb.head.p={0,1.66f,-1.04f};
+    const iron::Vec3 rung{.18f,1.7f,-1.53f};
+    climb.hand(1,rung,false);climb.hand(1,rung,true);climb.tick();
+    for(int i=1;i<=18;++i) climb.hand(1,rung-iron::Vec3{0,.012f*i,0},true);
+    require(climb.scene.offset().y>.18f,"empty-hand trigger did not engage climb");
+    climb.input[1].trigger=0;climb.tick(90);
+    require(std::abs(climb.scene.offset().y)<.015f,"did not land after release");
+    // Switch from Touch to an optical hand already pinched at a holster.
+    // Only a subsequent open-and-pinch may draw its weapon.
+    Trace optical(argv[1]);hands::Skeleton rig((std::filesystem::path(argv[1])/"player/rig.json").string());
+    auto& left=optical.input[0];left.grip.reset();
+    for(int i=0;i<hands::XrJoints;++i)
+        left.optical[i]={{rig.rest[0][i],rig.opticalBind[0][i]},true,true};
+    auto wrist=hands::solve(rig,hands::Side::Left,left,optical.head.p,0).weaponGrip.p;
+    auto shift=optical.scene.hipPosition(0)-wrist;
+    for(auto& j:left.optical)j.pose.p=j.pose.p+shift;
+    auto& thumb=left.optical[hands::ThumbTip].pose.p;
+    auto& index=left.optical[hands::IndexTip].pose.p;
+    thumb=index;optical.tick();optical.where("sainted_sabre","hip",0);
+    thumb=index+iron::Vec3{.06f,0,0};optical.tick();
+    thumb=index;optical.tick();optical.where("sainted_sabre","hand",0);
+    std::cout<<"Backpack draw, doll equip, drop, pickup, shoulder stash, dual draw, firing and focus gates passed\n";
+    return 0;
+} catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

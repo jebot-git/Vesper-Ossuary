@@ -39,7 +39,11 @@ public:
     const Json& enemy(const std::string& id) const {return data.at("enemies").at(id);}
 };
 
+namespace vr { class Inventory; }
+
 class Adventurer {
+    friend class vr::Inventory;
+    double looseGearKg=0;
     std::array<std::string,4> worn{};
     std::array<std::string,2> held{};
     std::array<uint64_t,2> revision{};
@@ -77,6 +81,9 @@ public:
         for (const auto& id:held) if (!id.empty()) kg+=balance.weapon(id).at("weightKg").get<double>();
         return kg;
     }
+    // Spatial inventory owns the derivation of the additional load. Legacy
+    // checkpoints contain the previously equipped items and have zero loose load.
+    double carriedKg() const {return equippedKg()+looseGearKg;}
     Json save() const {return {{"version",1},{"champion",champion.save()},{"worn",worn},{"held",held}};}
     static Adventurer load(const Balance& balance,const Json& doc) {
         if (doc.at("version")!=1) throw std::invalid_argument("Unsupported adventurer version");
@@ -112,7 +119,7 @@ class Encounter {
     int strengthBonus(const std::string& discipline) const {
         const auto& c=player.champion;
         if (discipline=="fighter") return c.effectiveStrength()/10;
-        if (discipline=="ninja") return c.effectiveDexterity(player.equippedKg())/10;
+        if (discipline=="ninja") return c.effectiveDexterity(player.carriedKg())/10;
         return c.attributes.wisdom/10;
     }
     void practice(const Json& action) {
@@ -121,6 +128,11 @@ class Encounter {
 public:
     Encounter(Adventurer& person,const std::string& id):player(person),enemy(person.balance.enemy(id)),
         hp(enemy.at("health")),guardPoints(enemy.at("guard")) {}
+    void restart() {
+        hp=enemy.at("health"); guardPoints=enemy.at("guard");
+        pending.clear();incomingContacts.clear();charges={};
+        openUntil=now;marksLeft=0;secondsPerMark=0;++opening;
+    }
     int health() const {return hp;}
     int guard() const {return guardPoints;}
     bool exposed() const {return hp>0 && now<openUntil;}

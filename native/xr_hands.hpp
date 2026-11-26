@@ -47,6 +47,7 @@ struct Input {
     std::optional<Pose> grip;
     float trigger=0,squeeze=0;
     bool triggerTouched=false,thumbTouched=false;
+    bool menuDown=false;
 };
 struct Skeleton {
     std::array<std::string,Count> names;
