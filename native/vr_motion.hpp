@@ -170,6 +170,14 @@ class WeightedWeapon {
     Pose simulated{},lastGrip{};
     Vec3 velocity{},angularVelocity{},tip{};
     bool ready=false,engaged=false,wasSupported=false;
+    // The blade end has its own damped mass. Bend is transverse to the shaft,
+    // stored in world metres so the shaft can lag behind a turning wrist.
+    Vec3 flexMass{},flexVelocity{},bend{},localAxis{0,0,-1};
+    float flexStart=0,flexSpan=1;
+    float bendWeight(Vec3 local)const{
+        const float t=std::max(0.f,(dot(local,localAxis)-flexStart)/flexSpan);
+        return t<=1.f?t*t*(1.5f-.5f*t):1.f+1.5f*(t-1.f);
+    }
     float clock=0,quiet=0;
     struct Sample { float at; Vec3 p; };
     std::deque<Sample> path;
@@ -184,9 +192,9 @@ class WeightedWeapon {
         // Pivot the tool around its simulated grip when its striking end meets
         // a solid. Remove velocity toward the surface so it can slide along it.
         for (int pass=0;pass<3;++pass) {
-            const Vec3 arm=rotate(simulated.q,localTip);
-            const Vec3 point=simulated.p+arm;
-            const Vec3 correction=room.contactPoint(point)-point;
+            const Vec3 arm=point(localTip)-simulated.p;
+            const Vec3 contact=simulated.p+arm;
+            const Vec3 correction=room.contactPoint(contact)-contact;
             const float depth=length(correction),reach=length(arm);
             if (depth<.0001f) break;
             const Vec3 normal=correction*(1.f/depth);
@@ -195,11 +203,15 @@ class WeightedWeapon {
                 const auto surfaceAxis=unit(arm-normal*dot(arm,normal),
                     unit(cross(normal,std::abs(normal.y)<.9f?Vec3{0,1,0}:Vec3{1,0,0})));
                 const auto wanted=normal*along+surfaceAxis*std::sqrt(std::max(0.f,reach*reach-along*along));
-                simulated.q=iron::normalized(compose(hands::align(arm,wanted),simulated.q));
+                const auto pivot=hands::align(arm,wanted);
+                simulated.q=iron::normalized(compose(pivot,simulated.q));
+                bend=rotate(pivot,bend);
             }
-            const auto after=hands::apply(simulated,localTip);
+            const auto after=point(localTip);
             const float remaining=dot(room.contactPoint(after)-after,normal);
             if (remaining>0) simulated.p=simulated.p+normal*remaining;
+            flexMass=point(localTip);
+            flexVelocity=flexVelocity-normal*std::min(0.f,dot(flexVelocity,normal));
             velocity=velocity-normal*std::min(0.f,dot(velocity,normal));
             const Vec3 swingAxis=cross(rotate(simulated.q,localTip),normal);
             if (length(swingAxis)>.001f) {
@@ -210,7 +222,27 @@ class WeightedWeapon {
     }
 public:
     float minTravel=.09f,minSpeed=.42f,quietSeconds=.10f,resetSpeed=.18f,sampleWindow=.28f;
-    void reset() {ready=false; engaged=false;quiet=clock=0;path.clear();velocity={};angularVelocity={};}
+    void reset() {
+        ready=false;engaged=false;quiet=clock=0;path.clear();
+        velocity={};angularVelocity={};flexVelocity={};bend={};
+    }
+    Vec3 point(Vec3 local)const{
+        return hands::apply(simulated,local)+bend*bendWeight(local);
+    }
+    Vec3 direction(Vec3 socket,Vec3 ray)const{
+        return unit(point(socket+ray*.005f)-point(socket));
+    }
+    bool initialized()const{return ready;}
+    void strikeRecoil(Vec3 travel,bool guard){
+        if(!ready || length(travel)<.001f)return;
+        // The leading section rebounds first when a guard catches the edge.
+        // A soft hit transfers less energy; the same spring carries its ring-down.
+        const auto axis=rotate(simulated.q,localAxis);
+        const Vec3 incoming=unit(travel);
+        const float speed=std::clamp(length(velocity)+length(angularVelocity)*flexSpan,.4f,4.f);
+        flexVelocity=flexVelocity-(incoming-axis*dot(incoming,axis))*(speed*(guard?1.15f:.38f));
+        angularVelocity=angularVelocity*(guard?.45f:.80f);
+    }
 
     static Pose supported(Pose primary,const Support& support) {
         if (!support) return primary;
@@ -221,47 +253,83 @@ public:
         return primary;
     }
     Swing step(float dt,Pose grip,Vec3 strikeCenter,float massKg,const Support& support={},Vec3 bodyDelta={},
-               const MotionRoom* room=nullptr) {
+               const MotionRoom* room=nullptr,bool needsBrace=false,float compliance=1.f) {
         // Transport existing weapon and gesture history alongside the wearer. A
         // steady hand during walking, jumping or climbing earns no stroke.
         if (ready) {
             simulated.p=simulated.p+bodyDelta;
-            tip=tip+bodyDelta;
+            tip=tip+bodyDelta;flexMass=flexMass+bodyDelta;
             lastGrip.p=lastGrip.p+bodyDelta;
             for (auto& sample:path) sample.p=sample.p+bodyDelta;
         }
         Pose target=supported(grip,support);
+        const float mass=std::clamp(massKg,.15f,20.f);
+        const float reach=std::max(.04f,length(strikeCenter));
+        localAxis=strikeCenter*(1.f/reach);
+        // Handle and supported fore-end form one rigid span. The distal blade
+        // follows a cantilever curve whose value and slope vanish at the span.
+        flexStart=support?std::clamp(dot(support->first,localAxis),0.f,reach*.9f):std::min(.075f,reach*.32f);
+        flexSpan=std::max(.025f,reach-flexStart);
+        if(needsBrace && !support){
+            const auto axis=rotate(target.q,localAxis);
+            const Vec3 gravity{0,-1,0};
+            const float sag=std::clamp(.18f+.08f*mass*reach,.18f,.68f);
+            target.q=iron::normalized(compose(hands::align(axis,axis+(gravity-axis*dot(axis,gravity))*sag),target.q));
+        }
+        const float softness=std::clamp(compliance,.05f,2.f);
+        const float bendRate=std::clamp(21.f/(std::sqrt(mass*softness)*flexSpan),9.f,65.f)*(support?1.55f:1.f);
+        const Vec3 gravity{0,-9.81f*softness,0};
+        auto restBend=[&](Pose pose){
+            const auto axis=rotate(pose.q,localAxis);
+            return (gravity-axis*dot(gravity,axis))*(1.f/(bendRate*bendRate));
+        };
         // Reacquisition, switching grip and runtime discontinuities must not attack
         // through the space between the stale pose and the new one.
         if (!ready || !(dt>0 && dt<=.15f) || length(grip.p-lastGrip.p)>.55f ||
             length(rotationError(grip.q,lastGrip.q))>2.f || wasSupported!=bool(support)) {
             reset(); ready=true; lastGrip=grip; simulated=target; wasSupported=bool(support);
+            bend=restBend(simulated);
             if (room) deflect(strikeCenter,*room);
-            tip=hands::apply(simulated,strikeCenter);
+            tip=point(strikeCenter);flexMass=tip;
             path.push_back({0,tip});
             return {simulated,tip,tip,false,false};
         }
         clock+=dt;
         // Critically damped translation and rotation. Inertia rises with weapon
         // mass and distance of its strike surface from the primary grip.
-        const float mass=std::clamp(massKg,.15f,20.f);
         const float leverage=std::clamp(length(strikeCenter),.12f,1.6f);
-        const float rate=std::clamp(36.f/std::sqrt(mass*(.65f+leverage)),9.f,45.f)*(support?1.2f:1.f);
+        const float rate=std::clamp(36.f/std::sqrt(mass*(.65f+leverage)),9.f,45.f)*(support?1.45f:needsBrace?.73f:1.f);
         const int steps=std::max(1,int(std::ceil(dt*240.f)));
         const float h=dt/steps;
         for (int i=0;i<steps;++i) {
             velocity=velocity+((target.p-simulated.p)*(rate*rate)-velocity*(2.f*rate))*h;
             simulated.p=simulated.p+velocity*h;
+            const Vec3 handleOffset=simulated.p-target.p;
+            if(length(handleOffset)>.055f)simulated.p=target.p+unit(handleOffset)*.055f;
             const auto error=rotationError(target.q,simulated.q);
             angularVelocity=angularVelocity+(error*(rate*rate)-angularVelocity*(2.f*rate))*h;
             const float omega=length(angularVelocity);
             if (omega>.0001f)
                 simulated.q=iron::normalized(compose(hands::axisAngle(angularVelocity,omega*h),simulated.q));
+            const Vec3 rigidTip=hands::apply(simulated,strikeCenter);
+            const Vec3 axis=rotate(simulated.q,localAxis);
+            const float damping=support?1.65f:.84f;
+            flexVelocity=flexVelocity+((rigidTip-flexMass)*(bendRate*bendRate)+gravity-flexVelocity*(damping*bendRate))*h;
+            flexMass=flexMass+flexVelocity*h;
+            const Vec3 delta=flexMass-rigidTip;
+            bend=delta-axis*dot(delta,axis);
+            const float limit=flexSpan*std::min(.56f,.38f*softness);
+            if(length(bend)>limit){
+                bend=unit(bend)*limit;
+                flexMass=rigidTip+bend;
+                const Vec3 out=unit(bend);
+                flexVelocity=flexVelocity-out*std::max(0.f,dot(flexVelocity,out));
+            }
         }
         if (room) deflect(strikeCenter,*room);
         lastGrip=grip;
         const Vec3 start=tip;
-        tip=hands::apply(simulated,strikeCenter);
+        tip=point(strikeCenter);
         while (!path.empty() && clock-path.front().at>sampleWindow) path.pop_front();
         bool started=false;
         Vec3 sweepFrom=start;

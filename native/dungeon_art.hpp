@@ -259,11 +259,11 @@ inline void quarantine(Workshop& w,float x,float z,int part) {
     w.skyline(z+2.2f,.6f,part);
 }
 
-inline void theatre(Workshop& w,float x,float z,int part) {
+inline void theatre(Workshop& w,float x,float z,int part,float aisleRadius) {
     constexpr Paint porcelain{Tilework,{.67f,.76f,.66f}};
     lancetWall(w,{-4.2f,0,z+.66f},across,front,3,2.8f,-2.1f,1.65f,2.75f,porcelain,oak,fern);
     // Three concentric horseshoe tiers, broken at the central demonstration aisle.
-    const float radius=std::min(x,z)*.74f;
+    const float radius=std::max(std::min(x,z)*.74f,aisleRadius+.42f);
     for(int tier=0;tier<3;++tier) {
         float r=radius+tier*.37f,y=.28f+tier*.32f;
         for(int i=0;i<16;++i) {
@@ -645,13 +645,162 @@ inline void paving(Workshop& w,const dungeon::DungeonRoom& room) {
     }
 }
 
-inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon::Gate& gate,bool next) {
+// The roof is one height field over the floor union. Shared cell boundaries
+// sample the same eave, ribs and vault, including where a side passage joins.
+inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,Vec3 hi) {
+    constexpr std::array<Paint,8> walls{soot,{Tilework,{.46f,.55f,.49f}},soot,green,
+                                        stone,oak,stone,{Marble,{.36f,.28f,.36f}}};
+    constexpr std::array<Paint,8> trims{stone,oak,ironwork,green,pale,brass,slate,gilding};
+    const auto masonry=walls[room.level],trim=trims[room.level];
+    const auto spring=std::max(hi.y,room.carrier?room.carrier->highY:hi.y)+2.32f;
+    const float rise=std::clamp(room.halfWidth*.84f,.24f,.70f);
+    const auto ceiling=room.level==2?ironwork:room.level==5?oak:slate;
+
+    // Only outside-facing walls open onto the larger district. Interior elbow
+    // walls remain opaque along their entire run, even when aisles run parallel.
+    std::array<int,2> windows{-1,-1};
+    std::array<float,2> best{.88f,.88f};
+    for(size_t i=0;i<room.edges.size();++i) {
+        const auto& e=room.edges[i];
+        const bool alongX=std::abs(e.a.x-e.b.x)>std::abs(e.a.z-e.b.z);
+        const float at=alongX?e.a.z:e.a.x;
+        if(std::abs(at-(alongX?lo.z:lo.x))>.001f && std::abs(at-(alongX?hi.z:hi.x))>.001f)continue;
+        const int axis=alongX?0:1;
+        float span=alongX?std::abs(e.a.x-e.b.x):std::abs(e.a.z-e.b.z);
+        if(span>best[axis]){windows[axis]=static_cast<int>(i);best[axis]=span;}
+    }
+
+    for(size_t i=0;i<room.edges.size();++i){
+        const auto& edge=room.edges[i];
+        const auto a=w.local(edge.a),b=w.local(edge.b);
+        auto axis=b-a;axis.y=0;
+        const float span=length(axis);
+        if(span<.00001f)continue;
+        axis=axis*(1.f/span);
+        const Vec3 inward{axis.z,0,-axis.x}; // Workshop reverses horizontal winding.
+        const float top=w.local({0,spring,0}).y;
+        auto point=[&](float t){return a+(b-a)*t;};
+        auto wall=[&](float t0,float t1,bool windowSill){
+            const int bays=std::max(1,int(std::ceil((t1-t0)*span/1.6f)));
+            for(int n=0;n<bays;++n) {
+                Vec3 l=point(t0+(t1-t0)*n/bays),r=point(t0+(t1-t0)*(n+1)/bays);
+                Vec3 beltL=l+up*.78f,beltR=r+up*.78f;
+                // Below the rail an iron bridge gets a solid riveted parapet.
+                w.quad(l-up*.05f,r-up*.05f,beltR,beltL,edge.surface==dungeon::Surface::Bridge?ironwork:deck[room.level]);
+                const Vec3 left=beltL+inward*.009f,right=beltR+inward*.009f;
+                w.quad(left-up*.042f,right-up*.042f,right,left,trim);
+                auto highL=l,highR=r;
+                highL.y=highR.y=windowSill?std::max(a.y,b.y)+1.00f:top;
+                const int courses=std::max(1,int(std::ceil(std::max(highL.y-beltL.y,highR.y-beltR.y)/1.15f)));
+                for(int k=0;k<courses;++k){
+                    const float low=float(k)/courses,high=float(k+1)/courses;
+                    w.quad(beltL+(highL-beltL)*low,beltR+(highR-beltR)*low,
+                           beltR+(highR-beltR)*high,beltL+(highL-beltL)*high,masonry);
+                }
+            }
+        };
+        if(static_cast<int>(i)==windows[0] || static_cast<int>(i)==windows[1]){
+            const float width=std::min(1.36f,span*.63f);
+            const float start=.5f-.5f*width/span,finish=1.f-start;
+            wall(0,start,false);wall(start,finish,true);wall(finish,1,false);
+            auto sill=point(.5f);
+            sill.y=std::max(a.y,b.y)+1.f;
+            const float height=std::min(1.55f,top-sill.y-.11f);
+            auto glass=room.level==3?fern:room.level==5||room.level==7?night:rose;
+            w.arch(sill,axis,width,height*.64f,height*.36f,.04f,masonry,true,top-sill.y);
+            w.window(sill+inward*.016f,axis,inward,width,height,trim,glass,true);
+        } else wall(0,1,false);
+    }
+
+    auto crown=[&](float x,float z){
+        float distance2=room.halfWidth*room.halfWidth;
+        for(const auto& edge:room.edges){
+            const float dx=edge.b.x-edge.a.x,dz=edge.b.z-edge.a.z;
+            const float t=std::clamp(((x-edge.a.x)*dx+(z-edge.a.z)*dz)/std::max(dx*dx+dz*dz,1e-10f),0.f,1.f);
+            const float ex=x-(edge.a.x+dx*t),ez=z-(edge.a.z+dz*t);
+            distance2=std::min(distance2,ex*ex+ez*ez);
+        }
+        const float depth=std::sqrt(distance2)/room.halfWidth;
+        return w.local({x,spring+rise*std::sqrt(depth),z});
+    };
+    for(const auto& r:room.floors){
+        const int nx=std::max(1,int(std::ceil((r.maxX-r.minX)/1.8f)));
+        const int nz=std::max(1,int(std::ceil((r.maxZ-r.minZ)/1.8f)));
+        // Sample the middle of each edge as well as the bay's keystone so
+        // the ridge continues down the corridor and forks across junctions.
+        for(int iz=0;iz<nz;++iz)for(int ix=0;ix<nx;++ix){
+            const float x0=r.minX+(r.maxX-r.minX)*ix/nx,x1=r.minX+(r.maxX-r.minX)*(ix+1)/nx;
+            const float z0=r.minZ+(r.maxZ-r.minZ)*iz/nz,z1=r.minZ+(r.maxZ-r.minZ)*(iz+1)/nz;
+            const float xm=(x0+x1)*.5f,zm=(z0+z1)*.5f;
+            std::array<Vec3,8> ring{crown(x0,z0),crown(xm,z0),crown(x1,z0),crown(x1,zm),
+                                    crown(x1,z1),crown(xm,z1),crown(x0,z1),crown(x0,zm)};
+            auto key=crown(xm,zm);
+            constexpr std::array<float,8> u{0,.5f,1,1,1,.5f,0,0},v{0,0,0,.5f,1,1,1,.5f};
+            for(int j=0;j<8;++j){
+                int k=(j+1)%8;
+                w.vertex(ring[j],ceiling,u[j],v[j]);w.vertex(ring[k],ceiling,u[k],v[k]);
+                w.vertex(key,ceiling,.5f,.5f);
+            }
+        }
+    }
+    // Fittings sit flush against the passage, above grasping height. This
+    // also provides a local source in a small chart without a lancet window.
+    if(!room.edges.empty()){
+        auto wall=std::max_element(room.edges.begin(),room.edges.end(),[](const auto& a,const auto& b){
+            return length(a.b-a.a)<length(b.b-b.a);
+        });
+        auto a=w.local(wall->a),b=w.local(wall->b);
+        auto inward=iron::unit(Vec3{b.z-a.z,0,a.x-b.x});
+        auto mount=a+(b-a)*.16f+up*1.79f+inward*.012f;
+        const float protrusion=std::min(.13f,room.halfWidth*.34f);
+        auto lamp=mount+inward*protrusion;
+        w.rod(mount,lamp,.020f,trim);
+        w.shaft(lamp,lamp+up*.12f,.035f,.057f,room.level==2||room.level==7?emberGlow:fern,6);
+        w.shaft(lamp+up*.12f,lamp+up*.17f,.064f,.021f,trim,6);
+        const auto kind=room.level==2||room.level==7?FixtureKind::Ember:room.level==3?FixtureKind::Gas:FixtureKind::Sconce;
+        w.fixture(kind,lamp+up*.06f,inward-up*.35f);
+    }
+}
+
+inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon::Gate& gate,float roofY,bool next,bool sidePassage=false) {
     auto o=w.local(gate.center);
     auto f=iron::unit(w.local(gate.center+gate.forward)-o);
     auto x=iron::unit(Vec3{-f.z,0,f.x});
     float r=std::max(gate.halfWidth+.075f,.34f);
-    auto frame=next?Paint{Reeding,{.32f,.255f,.17f}}:ironwork;
-    w.arch(o,x,2*r,1.94f,.41f,.055f,frame);
+    auto frame=sidePassage?green:next?Paint{Reeding,{.32f,.255f,.17f}}:ironwork;
+    // Recess beyond the threshold. The reveal extends into unoccupied
+    // scenery only. A bent end implies the next corridor before the crossing.
+    const auto out=next?f:f*-1.f;
+    const float lip=std::max(.08f,gate.halfWidth);
+    float tunnel=1.18f;
+    for(float dist:{.16f,.39f,.65f,.90f,1.18f}){
+        for(float side:{-.90f,0.f,.90f})
+            if(room.walkable(w.world(o+out*dist+x*(lip*side))))tunnel=std::min(tunnel,dist-.16f);
+    }
+    if(tunnel>.001f){
+        const auto end=o+out*tunnel;
+        const float sign=((room.index+(sidePassage?1:0))%2)?-1.f:1.f;
+        const auto side=x*sign,top=up*2.50f;
+        const auto inner=o+side*lip,outer=o-side*lip;
+        const float corner=std::max(.08f,tunnel-2*lip);
+        const float reach=std::min(1.10f,.43f+lip);
+        bool bend=tunnel>.70f && corner<tunnel-.2f;
+        for(float step:{.25f,.50f,.75f,1.f})for(float z:{corner,(corner+tunnel)*.5f,tunnel})
+            if(room.walkable(w.world(inner+side*(reach*step)+out*z)))bend=false;
+        w.quad(inner,outer,outer+out*tunnel,inner+out*tunnel,deck[room.level]);
+        w.quad(outer,outer+out*tunnel,outer+out*tunnel+top,outer+top,stone);
+        const auto sideEnd=inner+out*(bend?corner:tunnel);
+        w.quad(inner,sideEnd,sideEnd+top,inner+top,stone);
+        w.quad(inner+top,outer+top,outer+top+out*tunnel,inner+top+out*tunnel,slate);
+        w.quad(end-side*lip,end+side*lip,end+side*lip+top,end-side*lip+top,{Ashlar,{.21f,.19f,.19f}});
+        if(bend){
+            auto a=sideEnd,b=inner+out*tunnel,c=b+side*reach,d=a+side*reach;
+            w.quad(a,b,c,d,deck[room.level]);w.quad(a+top,b+top,c+top,d+top,slate);
+            w.quad(a,d,d+top,a+top,stone);w.quad(b,c,c+top,b+top,stone);
+            w.quad(c,d,d+top,c+top,{Brick,{.12f,.11f,.11f}});
+        }
+    }
+    w.arch(o,x,2*r,1.94f,.41f,.055f,frame,true,std::max(2.53f,roofY-gate.center.y));
     for(int s:{-1,1}) {
         auto base=o+x*s*(r+.078f);
         // On tiny layouts the neighbouring return path can touch a jamb. Keep
@@ -665,11 +814,16 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
             w.shaft(gem,gem+up*.08f,.042f,.012f,{Gilt,{.98f,.73f,.27f},true},4);
         }
     }
+    if(sidePassage){
+        // A split teal keystone identifies a lateral connection from either side.
+        auto stone=o+up*2.28f;
+        for(int sign:{-1,1})w.rod(stone,stone+up*.13f+x*(sign*.11f),.024f,fern);
+    }
     if(next) {
         // The enamel tablet faces the arriving player. Roman strokes read
-        // in the viewer's rightward axis and the studs count chambers within a district.
+        // in the viewer's rightward axis above the two-digit local bay number.
         static constexpr std::array<std::string_view,8> roman{"I","II","III","IV","V","VI","VII","VIII"};
-        auto plate=o+x*(r+.15f)+up*1.25f-f*.05f;
+        auto plate=o+up*2.52f-f*.04f;
         auto letterX=x*-1.f;
         w.quad(plate-letterX*.14f-up*.10f,plate+letterX*.14f-up*.10f,
                plate+letterX*.14f+up*.10f,plate-letterX*.14f+up*.10f,ironwork);
@@ -677,16 +831,27 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
         auto glyphs=roman.at(room.level);
         const Paint ivory{Marble,{.86f,.72f,.46f},true};
         for(size_t i=0;i<glyphs.size();++i) {
-            auto at=plate+letterX*((float(i)-.5f*float(glyphs.size()-1))*.048f)-f*.010f+up*.018f;
+            auto at=plate+letterX*((float(i)-.5f*float(glyphs.size()-1))*.048f)-f*.010f+up*.020f;
             if(glyphs[i]=='I')w.rod(at-up*.036f,at+up*.036f,.006f,ivory);
             else{
                 w.rod(at+up*.036f-letterX*.019f,at-up*.036f,.006f,ivory);
                 w.rod(at-up*.036f,at+up*.036f+letterX*.019f,.006f,ivory);
             }
         }
-        for(int i=0;i<=room.part;++i){
-            auto stud=plate+letterX*((i-room.part*.5f)*.032f)-up*.062f-f*.01f;
-            w.shaft(stud,stud-f*.008f,.010f,.008f,brass,6);
+        // An engraved bay number makes branches distinguishable even inside
+        // a single district. Each two-digit display needs at most 28 triangles.
+        constexpr std::array<unsigned,10> segments{0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x6f};
+        constexpr std::array<std::array<int,4>,7> strokes{{{{0,2,1,2}},{{1,2,1,1}},{{1,1,1,0}},
+            {{0,0,1,0}},{{0,1,0,0}},{{0,2,0,1}},{{0,1,1,1}}}};
+        const int bay=dungeon::DungeonLayout::slot(room.index)+1;
+        for(int i=0;i<2;++i){
+            auto bottom=plate+letterX*(i*.040f-.033f)-up*.084f-f*.009f;
+            for(size_t j=0;j<strokes.size();++j)if(segments[i?bay%10:bay/10]&(1u<<j)){
+                auto [x0,y0,x1,y1]=strokes[j];
+                const auto a=bottom+letterX*(.023f*x0)+up*(.020f*y0),b=bottom+letterX*(.023f*x1)+up*(.020f*y1);
+                const Vec3 normal=x0==x1?letterX*.0028f:up*.0028f;
+                w.quad(a-normal,b-normal,b+normal,a+normal,ivory);
+            }
         }
         // Three small brass chevrons inlaid on the correct approach.
         for(int i=0;i<3;++i) {
@@ -713,6 +878,7 @@ inline DungeonArt buildDungeonArt(const dungeon::DungeonRoom& room) {
     Workshop w(center,room.entry.forward);
     float x=std::abs(w.local(hi).x)+2.23f,z=std::abs(w.local(hi).z)+2.4f;
     paving(w,room);
+    corridorShell(w,room,lo,hi);
     // The bottom of the well remains visible through the route railings.
     if(room.level!=4)
         w.panel({-x-2,-5.72f,-z-2},across*(2*x+4),depth*(2*z+4),
@@ -720,7 +886,7 @@ inline DungeonArt buildDungeonArt(const dungeon::DungeonRoom& room) {
     envelope(w,x,z,room.level,room.part);
     switch(room.level) {
         case 0: quarantine(w,x,z,room.part);break;
-        case 1: theatre(w,x,z,room.part);break;
+        case 1: theatre(w,x,z,room.part,std::hypot(hi.x-center.x,hi.z-center.z));break;
         case 2: pumpworks(w,x,z,room.part);break;
         case 3: conservatory(w,x,z,room.part);break;
         case 4: chancel(w,x,z,room.part);break;
@@ -728,19 +894,11 @@ inline DungeonArt buildDungeonArt(const dungeon::DungeonRoom& room) {
         case 6: viaduct(w,x,z,room.part);break;
         case 7: reliquary(w,x,z,room.part);break;
     }
-    threshold(w,room,room.entry,false);
-    threshold(w,room,room.exit,true);
-    constexpr std::array<FixtureKind,8> kinds{FixtureKind::Sconce,FixtureKind::Gas,FixtureKind::Ember,
-        FixtureKind::Gas,FixtureKind::Sconce,FixtureKind::Sconce,FixtureKind::Gas,FixtureKind::Ember};
-    for(int s:{-1,1}) {
-        // Offset to the outside of the open gate so the lamp never occupies the walking strip.
-        auto gate=s<0?room.entry:room.exit;
-        auto p=w.local(gate.center);
-        auto f=iron::unit(w.local(gate.center+gate.forward)-p);
-        auto side=iron::unit(Vec3{-f.z,0,f.x});
-        auto pos=p+side*((gate.halfWidth+.34f)*s);
-        if(!room.walkable(w.world(pos)))w.lantern(pos,kinds[room.level],s>0?1.32f:.82f,true);
-    }
+    const float roofY=std::max(hi.y,room.carrier?room.carrier->highY:hi.y)+2.32f+
+                      std::clamp(room.halfWidth*.84f,.24f,.70f);
+    threshold(w,room,room.entry,roofY,false);
+    threshold(w,room,room.exit,roofY,true);
+    if(room.branch)threshold(w,room,*room.branch,roofY,true,true);
     return w.take();
 }
 

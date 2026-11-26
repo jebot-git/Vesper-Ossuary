@@ -1,0 +1,100 @@
+// CPU mesh audit. Cast short segments against the same triangle batch the
+// renderer consumes, without loading a window system, graphics API or XR runtime.
+#include "dungeon_art.hpp"
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace vesper;
+using iron::Vec3;
+
+bool hits(const iron::WorldMesh& mesh,Vec3 from,Vec3 to){
+    const Vec3 travel=to-from;
+    for(size_t i=0;i+2<mesh.size();i+=3){
+        const Vec3 a=mesh[i].position,e=mesh[i+1].position-a,f=mesh[i+2].position-a;
+        const Vec3 p=iron::cross(travel,f);
+        const float det=iron::dot(e,p);
+        if(std::abs(det)<1e-9f)continue;
+        const Vec3 offset=from-a,q=iron::cross(offset,e);
+        const float u=iron::dot(offset,p)/det,v=iron::dot(travel,q)/det,t=iron::dot(f,q)/det;
+        if(u>=-.00001f && v>=-.00001f && u+v<=1.00001f && t>=0 && t<=1)return true;
+    }
+    return false;
+}
+
+void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high){
+    constexpr Vec3 up{0,1,0};
+    Vec3 lo{1e6f,1e6f,1e6f},hi{-1e6f,-1e6f,-1e6f};
+    for(auto& r:room.floors){
+        lo={std::min(lo.x,r.minX),std::min({lo.y,r.height(r.minX,r.minZ),r.height(r.maxX,r.maxZ)}),std::min(lo.z,r.minZ)};
+        hi={std::max(hi.x,r.maxX),std::max({hi.y,r.height(r.minX,r.minZ),r.height(r.maxX,r.maxZ)}),std::max(hi.z,r.maxZ)};
+    }
+    vr::masonry::Workshop w((lo+hi)*.5f,room.entry.forward);
+    vr::masonry::corridorShell(w,room,lo,hi);
+    auto mesh=w.take().mesh;
+    auto fail=[&](const char* why){throw std::runtime_error("Room "+std::to_string(room.index)+" "+why);};
+    for(auto& floor:room.floors){
+        Vec3 p{(floor.minX+floor.maxX)*.5f,0,(floor.minZ+floor.maxZ)*.5f};
+        p.y=floor.height(p.x,p.z);
+        if(!hits(mesh,p+up*2.21f,p+up*7.f))fail("has an uncovered floor cell");
+    }
+    for(auto& e:room.edges){
+        auto along=e.b-e.a;
+        Vec3 inward=iron::unit(Vec3{-along.z,0,along.x});
+        const auto p=e.a+along*.47f+up*.54f;
+        if(!hits(mesh,p+inward*.025f,p-inward*.025f))fail("has an unbuilt wall");
+        const bool exterior=std::abs(p.x-lo.x)<.001f || std::abs(p.x-hi.x)<.001f ||
+                            std::abs(p.z-lo.z)<.001f || std::abs(p.z-hi.z)<.001f;
+        if(!exterior && !hits(mesh,p+inward*.025f+up,p-inward*.025f+up))fail("has a transparent interior corner");
+    }
+    const auto art=vr::buildDungeonArt(room);
+    auto portal=[&](const dungeon::Gate& gate){
+        const auto eye=gate.center+up*1.56f;
+        if(hits(art.mesh,eye-gate.forward*.028f,eye+gate.forward*.028f))fail("has a blocked threshold");
+    };
+    portal(room.entry);portal(room.exit);
+    if(room.branch)portal(*room.branch);
+    auto route=[&](const std::vector<Vec3>& path){
+        for(size_t i=1;i<path.size();++i){
+            auto a=path[i-1],b=path[i];
+            const int pieces=std::max(1,int(std::ceil(iron::length(b-a)/.21f)));
+            auto eye=[&](int n){
+                auto p=a+(b-a)*(float(n)/pieces);
+                p.y=room.height(p.x,p.z)+1.60f;
+                return p;
+            };
+            for(int j=0;j<pieces;++j){
+                const auto from=eye(j),to=eye(j+1);
+                // The lift carries the player between landings on a moving deck.
+                if(room.carrier && std::abs(from.y-to.y)>1.5f)continue;
+                if(hits(art.mesh,from,to))fail("has scenery crossing a walking centreline");
+            }
+        }
+    };
+    route(room.path);route(room.branchPath);
+    if(art.fixtures.empty() || art.fixtures.size()>6 || art.mesh.size()%3)fail("violates the room batch budget");
+    for(auto& v:art.mesh)if(!std::isfinite(v.position.x+v.position.y+v.position.z+v.u+v.v) ||
+        v.u<0 || v.u>1 || v.v<0 || v.v>1)fail("has an invalid atlas vertex");
+    low=std::min(low,art.mesh.size()/3);high=std::max(high,art.mesh.size()/3);
+}
+}
+
+int main()try{
+    size_t low=~size_t{},high=0,checked=0;
+    for(auto seed:{19u,137u})for(auto area:{dungeon::Playspace{.8f,.95f},dungeon::Playspace{2.4f,2.4f},dungeon::Playspace{4.1f,2.8f},dungeon::Playspace{8.f,8.f}}){
+        dungeon::DungeonLayout grid(seed,area);
+        for(int id=0;id<grid.roomCount;++id){grid.enter(id);audit(grid.room(),low,high);++checked;}
+    }
+    // Recovery can add an extra corner when the current physical position is
+    // outside the nominal aisle. It must have the same walls and roof.
+    for(auto area:{dungeon::Playspace{1.4f,3.1f},dungeon::Playspace{5.f,5.2f}}){
+        dungeon::DungeonLayout grid(53,area);
+        for(int id=0;id<grid.roomCount;id+=7){
+            grid.enter(id);grid.step({-.34f*area.width,1.57f,.36f*area.depth});
+            audit(grid.room(),low,high);++checked;
+        }
+    }
+    std::cout<<checked<<" corridor charts, thresholds clear, walls and vaults continuous, "
+             <<low<<"-"<<high<<" static triangles\n";
+    return 0;
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

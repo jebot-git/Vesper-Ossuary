@@ -48,12 +48,14 @@ struct WallEdge {
     Vec3 a,b; // Inward horizontal normal is unit({-(b.z-a.z),0,b.x-a.x}).
     Surface surface;
 };
-struct Gate {Vec3 center,forward;float halfWidth;};
+struct Gate {Vec3 center,forward;float halfWidth;int destination=-1;};
 struct DungeonRoom {
     int index=0,level=0,part=0;
     float halfWidth=0;
     std::vector<Vec3> path;
     Gate entry{},exit{};
+    std::optional<Gate> branch;
+    std::vector<Vec3> branchPath;
     std::optional<Carrier> carrier;
     std::vector<WalkRect> floors;
     std::vector<WallEdge> edges;
@@ -110,7 +112,41 @@ struct DungeonRoom {
 
 class DungeonLayout {
 public:
-    static constexpr int roomCount=24;
+    // Keep the original arrival, resident and landmark identifiers in the first
+    // 24 slots so that saved loose equipment and denizen wounds stay associated.
+    static constexpr int roomsPerDistrict=16,roomCount=8*roomsPerDistrict,finalRoom=23;
+    static constexpr int district(int id){return id<24?id/3:(id-24)/13;}
+    static constexpr int roomId(int level,int slot){
+        if(slot==0 || slot==5 || slot==9)return level*3+(slot==0?0:slot==5?1:2);
+        return 24+level*13+slot-(slot>9?3:slot>5?2:1);
+    }
+    static constexpr int slot(int id){
+        if(id<24)return id%3==0?0:id%3==1?5:9;
+        const int offset=(id-24)%13;
+        return offset<4?offset+1:offset<7?offset+2:offset+3;
+    }
+    static constexpr int part(int id){
+        const int n=slot(id);
+        return n==5?1:n==9?2:0;
+    }
+    static constexpr bool residentRoom(int id){return id<24 && id%3==1;}
+    static constexpr int nextRoom(int id){
+        const int n=slot(id),d=district(id);
+        if(n==9)return d==7?-1:roomId(d+1,0);
+        if(n==12 || n==15)return roomId(d,n==12?3:8);
+        return roomId(d,n+1);
+    }
+    static constexpr int previousRoom(int id){
+        const int n=slot(id),d=district(id);
+        if(n==0)return d?roomId(d-1,9):-1;
+        if(n==10 || n==13)return roomId(d,n==10?1:6);
+        return roomId(d,n-1);
+    }
+    static constexpr int branchRoom(int id){
+        const int n=slot(id),d=district(id);
+        switch(n){case 1:return roomId(d,10);case 3:return roomId(d,12);
+            case 6:return roomId(d,13);case 8:return roomId(d,15);default:return -1;}
+    }
     explicit DungeonLayout(uint32_t seed=1,Playspace bounds={}):key(seed){setBounds(bounds);}
     void setBounds(Playspace bounds){
         if(!bounds.valid())throw std::invalid_argument("Dungeon playspace axes must be between 0.60 and 64 metres");
@@ -122,12 +158,18 @@ public:
     }
     void enter(int roomIndex,bool completed=false){
         if(roomIndex<0||roomIndex>=roomCount)throw std::out_of_range("Unknown dungeon chamber");
-        if(completed&&roomIndex!=roomCount-1)throw std::invalid_argument("Only the final chamber can hold a completed descent");
+        if(completed&&roomIndex!=finalRoom)throw std::invalid_argument("Only the final chamber can hold a completed descent");
         finished=completed;load(roomIndex);
     }
-    void interrupt(){previous.reset();canAdvance=false;canRetreat=false;}
+    void interrupt(){previous.reset();canAdvance=false;canRetreat=false;canBranch=false;}
     const DungeonRoom& room() const{return active;}
     const std::vector<Vec3>& stagePath(int roomIndex) const{return routes.at(roomIndex);}
+    int sideDoor(int id)const{
+        const int n=slot(id),d=district(id);
+        if((n==11 || n==14) && (mix(key+unsigned(d)*197u)&1))return roomId(d,n==11?14:11);
+        return branchRoom(id);
+    }
+    const std::vector<Vec3>& stageBranchPath(int roomIndex) const{return spurs.at(roomIndex);}
     int index() const{return current;}
     bool complete() const{return finished;}
     uint64_t revision() const{return version;}
@@ -169,18 +211,24 @@ public:
             feet=active.closest(next);
         } else {
             auto old=chart(bound(*previous));
+            // Test the actual head sweep against the jamb. Clipping points
+            // outside the floor rectangle could put an outboard crossing on
+            // the very edge of the doorway and advance the player through stone.
+            const auto rawOld=chart(*previous),rawNext=chart(stageHead);
             const bool floorExit=!active.carrier||(!active.carrier->aboard && active.carrier->upperLanding(feet));
             const bool floorEntry=!active.carrier||(!active.carrier->aboard && !active.carrier->upperLanding(feet));
-            const bool forward=allowCrossing&&floorExit&&canAdvance&&crossed(active.exit,old,next,1,stageHead.y);
-            const bool reverse=allowCrossing&&floorEntry&&canRetreat&&crossed(active.entry,old,next,-1,stageHead.y);
-            if((forward&&current+1<roomCount)||(reverse&&current>0)){
-                if(reverse)finished=false;
-                load(current+(forward?1:-1),reverse);
+            const bool forward=allowCrossing&&floorExit&&canAdvance&&crossed(active.exit,rawOld,rawNext,1,stageHead.y);
+            const bool reverse=allowCrossing&&floorEntry&&canRetreat&&crossed(active.entry,rawOld,rawNext,-1,stageHead.y);
+            const bool branch=allowCrossing && canBranch && active.branch && crossed(*active.branch,rawOld,rawNext,1,stageHead.y);
+            const int target=forward?nextRoom(current):reverse?previousRoom(current):branch?active.branch->destination:-1;
+            if(target>=0){
+                finished=false;
+                load(target,reverse || (branch && (slot(current)==3 || slot(current)==8)));
                 next=chart(stage);
                 feet=active.closest(next);
                 changed=true;
             }else{
-                if(forward&&current+1==roomCount)finished=true;
+                if(forward && current==finalRoom)finished=true;
                 if(next.x!=old.x||next.z!=old.z)feet=active.walk(feet,next);
             }
         }
@@ -190,6 +238,7 @@ public:
         const float band=std::min(.08f,active.halfWidth*.44f);
         if(iron::dot(feet-active.exit.center,active.exit.forward)<-band)canAdvance=true;
         if(iron::dot(feet-active.entry.center,active.entry.forward)>band)canRetreat=true;
+        if(active.branch && iron::dot(feet-active.branch->center,active.branch->forward)<-band)canBranch=true;
         previous=stageHead;
         auto rotated=spin(stageHead);
         offset={feet.x-rotated.x,feet.y+std::max(0.f,.045f-stageHead.y),feet.z-rotated.z};
@@ -200,12 +249,12 @@ private:
     Playspace area;
     int current=0,turn=0;
     uint64_t version=0;
-    bool finished=false,canAdvance=false,canRetreat=false;
+    bool finished=false,canAdvance=false,canRetreat=false,canBranch=false;
     float width=0,margin=0,dockDelay=0;
     bool cabinArmed=true,restoredCar=false,approachUpper=false;
     Vec3 feet{},offset{},origin{};
     std::optional<Vec3> previous;
-    std::array<std::vector<Vec3>,roomCount> routes;
+    std::array<std::vector<Vec3>,roomCount> routes,spurs;
     DungeonRoom active;
 
     Vec3 spin(Vec3 p) const {
@@ -233,36 +282,73 @@ private:
     void generate(){
         const float size=std::min(area.width,area.depth);
         margin=std::min(.16f,size*.07f);
-        width=std::min(.6f,size*.109f);
+        width=std::min(.70f,size*.10f+std::max(0.f,size-.60f)*.062f);
         float x=area.width*.5f-margin-width,z=area.depth*.5f-margin-width;
-        std::array<Vec3,4> gates{{{0,0,-z},{x,0,0},{0,0,z},{-x,0,0}}};
-        int side=0,dir=(mix(key)&1)?1:3;
-        for(int i=0;i<roomCount;++i){
-            auto& path=routes[i];path.clear();
-            const uint32_t bits=mix(key+0x9e3779b9u*unsigned(i+1));
-            if(i==0)path.push_back({});
-            path.push_back(gates[side]);
-            int legs=i==8?1:1+int((bits>>5)&1);
-            for(int leg=0;leg<legs;++leg){
-                int next=(side+dir)%4;
-                Vec3 a=gates[side],b=gates[next],corner=a+b;
-                if(i!=8 && ((bits>>(leg+1))&1) && size>1.4f) {
-                    // A dogleg through a side chapel changes the path inside the
-                    // same tracking rectangle while retaining both gate normals.
-                    Vec3 arm=corner-a,cross=b-corner;
-                    float t=.43f+float((bits>>12)&15)*.009f;
-                    path.push_back(a+arm*t);
-                    path.push_back(a+arm*t+cross*.53f);
-                    path.push_back(corner+cross*.53f);
-                }else path.push_back(corner);
-                path.push_back(b);
-                side=next;
-            }
-            // Adjacent spans share a straight crossing midway down the gallery.
-            for(size_t j=1;j+1<path.size();){
-                Vec3 a=path[j]-path[j-1],b=path[j+1]-path[j];
-                if(iron::dot(a,b)>0&&std::abs(a.x*b.z-a.z*b.x)<.000001f)path.erase(path.begin()+j);
-                else ++j;
+        // Main corridors alternate between the two sides of the physical floor.
+        // Their end tangents match across portals. Two independently reversible
+        // circuits per district meet the main passage through its centre, with
+        // their own turns and galleries on the very same tracked rectangle.
+        for(int id=0;id<roomCount;++id){
+            const int n=slot(id),d=district(id);
+            const unsigned bits=mix(key+0x9e3779b9u*unsigned(id+1));
+            auto& path=routes[id];auto& spur=spurs[id];path.clear();spur.clear();
+            int rotation=int(mix(key)&3u)+(d>2?1:0);
+            auto point=[&](float u,float v){
+                for(int i=0;i<(rotation%4);++i){const float old=u;u=-v;v=old;}
+                return Vec3{x*u,0,z*v};
+            };
+            // A transverse corridor extends a half-width on each side of its
+            // centreline. Leave the complete footprint behind the gate plane
+            // plus a short jamb reveal, even on a long rectangular playspace.
+            const float longitudinal=(rotation%2)?x:z;
+            const float reveal=std::min(.12f,width*.32f);
+            const float collar=(width+reveal)/longitudinal;
+            const float reach=std::max(collar,.68f+.01f*float((bits>>8)%32));
+            const float shortReach=std::max(collar,reach*.30f);
+            const bool dogleg=(bits&1u) && size>1.4f && (reach-shortReach)*longitudinal>.10f;
+            if(n<10){
+                const float sign=n%2?-1.f:1.f;
+                if(id==0)path.push_back(point(0,0));
+                path.push_back(point(-sign,0));
+                path.push_back(point(-sign,sign*reach));
+                if(id==8){
+                    // The level's pump cage turns exactly one corner. Use the
+                    // full rectangle so the next district can leave the dock.
+                    path.back()=point(1,-1);path.push_back(point(0,-1));
+                    continue;
+                }
+                if(branchRoom(id)>=0){
+                    spur={point(0,sign*reach),point(0,0)};
+                }else if(dogleg){
+                    // Stagger two halves of the transverse corridor and leave
+                    // generous straight floor before both doorway throats.
+                    const float bend=sign*(.84f-reach);
+                    path.push_back(point(bend,sign*reach));
+                    path.push_back(point(bend,sign*shortReach));
+                    path.push_back(point(sign,sign*shortReach));
+                    path.push_back(point(sign,0));continue;
+                }
+                path.push_back(point(sign,sign*reach));path.push_back(point(sign,0));
+            }else{
+                const int index=n<13?n-10:n-13;
+                const float sign=n<13?1.f:-1.f;
+                const float flank=(mix(key+unsigned(d*101+(n<13?11:19)))&1)?1.f:-1.f;
+                if(index==1){
+                    path={point(flank,0),point(flank,-sign*reach)};
+                    if(sideDoor(id)>=0){
+                        spur={point(0,-sign*reach),point(0,0)};
+                        path.push_back(point(-flank,-sign*reach));
+                    }else if(dogleg){
+                        path.push_back(point(0,-sign*reach));
+                        path.push_back(point(0,-sign*shortReach));
+                        path.push_back(point(-flank,-sign*shortReach));
+                    }else path.push_back(point(-flank,-sign*reach));
+                    path.push_back(point(-flank,0));
+                }else{
+                    const float side=index==0?flank:-flank;
+                    path={point(0,0),point(0,sign*reach),point(side,sign*reach),point(side,0)};
+                    if(index==2)std::reverse(path.begin(),path.end());
+                }
             }
         }
     }
@@ -343,12 +429,17 @@ private:
     }
     void build(std::optional<Vec3> arrival){
         auto previousCar=arrival?active.carrier:std::nullopt;
-        active={};active.index=current;active.level=current/3;active.part=current%3;
+        active={};active.index=current;active.level=district(current);active.part=part(current);
         const float h=active.halfWidth=width*(active.part==2?.76f:1.f);
         for(auto stage:routes[current])active.path.push_back(chart(stage));
         auto& path=active.path;
-        active.entry={path.front(),iron::unit(path[1]-path.front()),h};
-        active.exit={path.back(),iron::unit(path.back()-path[path.size()-2]),h};
+        active.entry={path.front(),iron::unit(path[1]-path.front()),h,previousRoom(current)};
+        active.exit={path.back(),iron::unit(path.back()-path[path.size()-2]),h,nextRoom(current)};
+        for(auto point:spurs[current])active.branchPath.push_back(chart(point));
+        if(!active.branchPath.empty()){
+            auto& arm=active.branchPath;
+            active.branch=Gate{arm.back(),iron::unit(arm.back()-arm.front()),h,sideDoor(current)};
+        }
         if(current==8){
             active.carrier=previousCar.value_or(Carrier{path[1],active.entry.forward,active.exit.forward,h});
         }
@@ -365,6 +456,13 @@ private:
             if(i+2<path.size())b=b+tangent*h;
             if(tangent.x!=0)tile(std::min(a.x,b.x),std::max(a.x,b.x),a.z-h,a.z+h);
             else tile(a.x-h,a.x+h,std::min(a.z,b.z),std::max(a.z,b.z));
+        }
+        if(active.branch){
+            auto first=active.branchPath.front(),last=active.branch->center;
+            const auto tangent=active.branch->forward;
+            first=first-tangent*h;
+            if(std::abs(tangent.x)>.5f)tile(std::min(first.x,last.x),std::max(first.x,last.x),first.z-h,first.z+h);
+            else tile(first.x-h,first.x+h,std::min(first.z,last.z),std::max(first.z,last.z));
         }
         float left=mask.front().minX,right=mask.front().maxX,nearZ=mask.front().minZ,farZ=mask.front().maxZ;
         for(const auto& r:mask){
@@ -400,17 +498,19 @@ private:
         const bool riseX=right-left>farZ-nearZ;
         const float min=riseX?left:nearZ,max=riseX?right:farZ;
         const float low=min+(max-min)*.16f,high=max-(max-min)*.16f;
-        const float slope=std::min(.63f,2.4f/(high-low));
+        const uint32_t detail=mix(key+unsigned(current)*193u);
+        const bool stair=active.part==1 || (current>=24 && (slot(current)==4 || slot(current)==11 || detail%4==0));
+        const float slope=std::min(.37f+.035f*float(detail%7),2.4f/(high-low));
         auto gateCuts=[&](Gate g){
             if(std::abs(g.forward.x)>.5f){xs.push_back(g.center.x);zs.insert(zs.end(),{g.center.z-h,g.center.z+h});}
             else{zs.push_back(g.center.z);xs.insert(xs.end(),{g.center.x-h,g.center.x+h});}
         };
-        gateCuts(active.entry);gateCuts(active.exit);
+        gateCuts(active.entry);gateCuts(active.exit);if(active.branch)gateCuts(*active.branch);
         if(auto c=active.carrier){
             xs.insert(xs.end(),{c->center.x-h,c->center.x+h});
             zs.insert(zs.end(),{c->center.z-h,c->center.z+h});
         }
-        if(active.part==1){
+        if(stair){
             auto& coords=riseX?xs:zs;coords.insert(coords.end(),{low,high});
         }
         auto sortCuts=[](auto& v){
@@ -430,7 +530,7 @@ private:
                 if(c->contains(mid)){r.surface=Surface::Carrier;r.base=c->deckY;}
                 else r.base=c->upperLanding(mid)?c->highY:c->lowY;
             }else if(active.part==2){r.base=1.15f+.16f*(active.level%3);r.surface=Surface::Bridge;}
-            if(active.part==1){
+            if(stair){
                 const float mid=riseX?midX:midZ;
                 if(mid>=high)r.base=(high-low)*slope;
                 else if(mid>low){
@@ -443,6 +543,8 @@ private:
         }
         for(auto& p:path)p.y=active.height(p.x,p.z);
         active.entry.center=path.front();active.exit.center=path.back();
+        for(auto& p:active.branchPath)p.y=active.height(p.x,p.z);
+        if(active.branch)active.branch->center=active.branchPath.back();
         auto isOpening=[&](Vec3 p,const Gate& gate){
             auto d=p-gate.center;d.y=0;
             return std::abs(iron::dot(d,gate.forward))<seamTolerance&&iron::length(d)<h+seamTolerance;
@@ -454,7 +556,7 @@ private:
             auto edge=[&](float ax,float az,float bx,float bz){
                 Vec3 a{ax,r.height(ax,az),az},b{bx,r.height(bx,bz),bz};
                 auto middle=(a+b)*.5f;
-                if(!isOpening(middle,active.entry)&&!isOpening(middle,active.exit))
+                if(!isOpening(middle,active.entry)&&!isOpening(middle,active.exit) && (!active.branch || !isOpening(middle,*active.branch)))
                     active.edges.push_back({a,b,r.surface});
             };
             if(cell(x,z-1)<0)edge(r.minX,r.minZ,r.maxX,r.minZ);

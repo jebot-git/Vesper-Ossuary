@@ -52,6 +52,7 @@ public:
             while(ni--) m.triangles.push_back(vertices.at(read<uint16_t>(in)));
         }
     }
+    float footprint(const std::string& asset)const{const auto& half=models.at(asset).half;return std::hypot(half.x,half.z);}
     float height(const std::string& asset) const {return models.at(asset).half.y*2;}
     // Lay long gear across the floor, with its lowest bound touching the surface.
     // Item placement is the floor contact point; the pick target is the visible centre.

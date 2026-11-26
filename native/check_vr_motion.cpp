@@ -104,10 +104,47 @@ void swing(float hz) {
         expect(!light.step(dt,grip,tip,.6f,{},walk).active,"walking triggered a stroke");
     }
 }
+void flexibleWeapon(float hz) {
+    const float dt=1.f/hz;
+    Pose grip{{0,1.3f,0},{}};
+    const Vec3 end{0,0,-1.12f},stock{0,0,-.30f};
+    WeightedWeapon pole;
+    auto step=[&](const Support& s={}){
+        return pole.step(dt,grip,end,3.8f,s,{},nullptr,true);
+    };
+    auto unbraced=step();
+    expect(unbraced.to.y<grip.p.y-.30f,"unbraced long weapon did not sag");
+    Support held=std::pair{stock,vesper::hands::apply(grip,stock)};
+    auto braced=step(held);
+    expect(braced.to.y>unbraced.to.y+.22f,"foregrip failed to steady long weapon");
+    expect(length(pole.point(stock)-held->second)<.001f,"flex detached the supporting grip");
+
+    auto settled=step();
+    const auto rigid=[&](Vec3 p){return vesper::hands::apply(settled.pose,p);};
+    float peak=0,returnTravel=0;
+    for(int i=0;i<int(hz*.72f);++i) {
+        const float t=(i+1)*dt;
+        grip.p.x=.3f*std::min(t/.12f,1.f);
+        settled=step();
+        const auto bend=pole.point(end)-rigid(end);
+        peak=std::max(peak,-bend.x);
+        if(t>.16f)returnTravel=std::max(returnTravel,bend.x);
+        expect(length(pole.point({})-settled.pose.p)<.0001f,"spring displaced the handle joint");
+        expect(length(settled.to-pole.point(end))<.0001f,"mesh endpoint and contact disagree");
+        const auto middle=length(pole.point(end*.5f)-rigid(end*.5f));
+        expect(middle<=length(bend)*.43f+.001f,"shaft deformation is rigid tilt");
+        const auto tangent=unit(pole.point(end)-pole.point(end*.999f));
+        expect(dot(tangent,pole.direction(end,{0,0,-1}))>.999f,"muzzle left the curved barrel");
+    }
+    expect(peak>.025f && returnTravel>.008f,"blade did not lag and rebound on reversal");
+    pole.reset();auto fresh=step();
+    expect(!fresh.active && near(fresh.to.x,grip.p.x),"old transverse motion survived tracking loss");
+}
+
 }
 
 int main() try {
-    roomScale();climb();for(float hz:{60.f,72.f,90.f,120.f}) swing(hz);
+    roomScale();climb();for(float hz:{60.f,72.f,90.f,120.f}){swing(hz);flexibleWeapon(hz);}
     std::cout<<"Room-scale pose, jump, climb, ledge collision, mass and two-hand swing checks passed\n";
     return 0;
 } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

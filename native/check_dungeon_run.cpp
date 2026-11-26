@@ -1,4 +1,5 @@
 #include "controls_scene.hpp"
+#include "dungeon_layout.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -56,7 +57,7 @@ struct Walkthrough {
         require(beam!=nullptr,"equipped emitter missing from room");
         auto pose=scene.worldView(*inputs[h].grip);
         require(near(beam->direction,iron::rotate(pose.q,{0,0,-1})),"hand and eyes disagree on chamber yaw");
-        require(near(beam->position,hands::apply(pose,{0,.06f,-.07f})),"lamp diverged from physical hand");
+        require(iron::length(beam->position-pose.p)<.17f,"lamp diverged from physical hand");
         const auto eye=scene.worldView(head);
         require(near(pose.p-eye.p,iron::rotate(eye.q,offsets[h])),"tracking scale or hand translation changed");
     }
@@ -148,8 +149,9 @@ void defeatAndReturn(const char* root) {
         if(!checkedInjury && w.scene.residentInjury()>0 && w.scene.targetHealth()>0){
             const int hp=w.scene.targetHealth(),stage=w.scene.residentInjury();
             const auto wound=w.scene.checkpoint();
-            w.scene.restore(wound);w.tick(2);
-            require(w.scene.targetHealth()==hp && w.scene.residentInjury()==stage,"Wounded resident lost injury on resume");
+            Walkthrough resumed(root);resumed.head=w.head;
+            resumed.scene.startDungeon(72391,2.8f,2.15f,1);resumed.scene.restore(wound);resumed.tick(2);
+            require(resumed.scene.targetHealth()==hp && resumed.scene.residentInjury()==stage,"Wounded resident lost injury on resume");
             checkedInjury=true;
         }
     }
@@ -166,6 +168,19 @@ void defeatAndReturn(const char* root) {
     auto old=save;old.at("dungeon").erase("wounds");w.scene.restore(old);w.tick();
     require(w.scene.residentInjury()==4,"legacy clearance did not restore a corpse");
     require(w.scene.checkpoint().at("dungeon").at("cleared")==Json::array({1}),"clearance changed on resume");
+}
+void protectedArrival(const char* root){
+    Walkthrough w(root);w.scene.startDungeon(137,5.f,5.f,1);
+    w.head.p={0,1.66f,0};w.tick();
+    auto eye=w.scene.worldView(w.head);
+    auto centre=w.scene.residentCenter();
+    require(w.scene.residentPresent() && std::hypot(eye.p.x-centre.x,eye.p.z-centre.z)>=1.24f,"resident overlaps initial tracked pose");
+    auto save=w.scene.checkpoint();
+    save["dungeon"]["wounds"]=Json::array({{{"room",1},{"hp",12},{"x",eye.p.x},{"z",eye.p.z},{"yaw",0}}});
+    w.scene.restore(save);w.tick();centre=w.scene.residentCenter();
+    require(w.scene.targetHealth()==12 && w.scene.residentPresent() && std::hypot(eye.p.x-centre.x,eye.p.z-centre.z)>=1.24f,"unsafe resident checkpoint restored over player");
+    Walkthrough narrow(root);narrow.scene.startDungeon(137,.8f,.8f,1);narrow.tick(2);
+    require(!narrow.scene.residentPresent(),"resident appeared inside the player on a narrow floor");
 }
 void lethalEncounter(const char* root) {
     Walkthrough w(root);
@@ -206,26 +221,26 @@ void run(const char* root) {
     std::set<std::string> styles;
     std::set<int> chartYaws;
     float highest=0;
-    for(int i=0;i<24;++i){
+    for(int i=0;i>=0;i=dungeon::DungeonLayout::nextRoom(i)){
         auto& scene=walker.scene;
         require(scene.chamber()==i,"did not enter chamber "+std::to_string(i));
         require(scene.architecture() && scene.architecture()->size()>250,"empty architecture");
         require(scene.lighting()->count<=8,"light budget exceeded");
-        require(scene.soundBed()=="audio/foley/district_"+std::to_string(i/3)+".wav","Wrong district bed");
+        require(scene.soundBed()=="audio/foley/district_"+std::to_string(dungeon::DungeonLayout::district(i))+".wav","Wrong district bed");
         styles.insert(scene.districtName());
         const auto fwd=iron::rotate(scene.worldView(walker.head).q,{0,0,-1});
         chartYaws.insert(static_cast<int>(std::lround(std::atan2(-fwd.x,-fwd.z)/(iron::pi*.5f))));
         walker.checkEmitter(1,LampKind::BlueSalt);
         auto rev=scene.geometryRevision();
         walker.climbRoute(i,width,depth,highest);
-        if(i<23)require(scene.geometryRevision()>rev,"geometry did not update after portal in room "+std::to_string(i));
+        if(i!=dungeon::DungeonLayout::finalRoom)require(scene.geometryRevision()>rev,"geometry did not update after portal in room "+std::to_string(i));
         if(i==10){
             auto saved=scene.checkpoint();
-            require(saved.at("dungeon").at("seed")==routeSeed && saved.at("dungeon").at("chamber")==11,"seed/chamber checkpoint mismatch");
+            require(saved.at("dungeon").at("seed")==routeSeed && saved.at("dungeon").at("chamber")==dungeon::DungeonLayout::nextRoom(i),"seed/chamber checkpoint mismatch");
             auto path=scene.physicalRoute();
             scene.startDungeon(91,width,depth,3);walker.tick(2);
             scene.restore(saved);walker.tick(2);
-            require(scene.chamber()==11,"resume did not restore chamber");
+            require(scene.chamber()==dungeon::DungeonLayout::nextRoom(i),"resume did not restore chamber");
             auto restored=scene.physicalRoute();
             require(restored.size()==path.size() && std::equal(restored.begin(),restored.end(),path.begin(),near),"resume regenerated a different route");
             walker.checkEmitter(1,LampKind::BlueSalt);
@@ -243,7 +258,7 @@ void run(const char* root) {
 }
 int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_dungeon_run ROOT");
-    run(argv[1]);defeatAndReturn(argv[1]);lethalEncounter(argv[1]);
-    std::cout<<"Eight districts, 24 rooms, physical lamp handling, lift, checkpoints and combat clearance passed\n";
+    protectedArrival(argv[1]);run(argv[1]);defeatAndReturn(argv[1]);lethalEncounter(argv[1]);
+    std::cout<<"Eight districts, 80 main-route spans, physical lamp handling, lift, checkpoints and combat clearance passed\n";
     return 0;
 } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

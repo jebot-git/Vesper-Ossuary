@@ -15,6 +15,7 @@ public:
     std::vector<SoundEvent> takeSounds();
     std::string soundBed() const;
     bool soundPaused() const;
+    void finishRoomSetup();
     void startDungeon(uint32_t seed,float width,float depth,int chamber=0,
                       std::optional<LampKind> startingLamp=LampKind::WatchBeam);
     void resizeDungeon(float width,float depth);
@@ -40,6 +41,7 @@ public:
     iron::Vec3 shoulderPosition(int hand) const;
     int targetHealth() const;
     int residentInjury() const;
+    bool residentPresent() const;
     iron::Vec3 residentCenter() const;
     int targetGuard() const;
 private:

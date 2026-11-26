@@ -1,6 +1,10 @@
 # Architecture of the first descent
 
-Each district occupies three chambers. The chart supplies the traversable floor, both doorway planes, exposed edges and stair gradient. The architecture follows those measurements in metres. A small tracking rectangle therefore produces a short turning path through a much larger virtual building. An enamel tablet on the exit jamb gives the Roman district number; one to three studs identify its chamber. Three brass arrows mark the advancing threshold. A dark iron arch marks the way back.
+Each district has sixteen connected spaces. The chart’s floor union determines the interior of every corridor, stair, landing and junction. Walls follow its collision edges from the floor to the vault. They mask the next aisle around a corner. Higher window openings on the outer edges frame the district landmarks. Window glass, sills and reveals sit in real apertures.
+
+The stone vault rises with distance from the nearest solid edge. Its ridge forks over a junction and meets the eaves on the adjacent landings. A continuous roof over the pump cage clears its upper stop. Stair treads follow the collision ramp. Iron parapets carry the sidewall on a bridge.
+
+Follow the brass chevrons to advance or return through the iron arch. A branching passage has a teal split keystone. Raised lintel tablets give the Roman district number and the local bay number. The portals have recessed pavement, walls and soffits, with a bent passage visible beyond the arch where the tracking layout leaves space.
 
 | District | Landmark seen from the approach | Construction and light |
 |---|---|---|
@@ -13,8 +17,10 @@ Each district occupies three chambers. The chart supplies the traversable floor,
 | Mourning Viaduct | Two arcades carry the distant aqueduct across an open depression | Octagonal stone pinnacles, skyline chimneys, repeated iron parapets and a gas sentinel |
 | Inverted Reliquary | A chained eight-sided shrine suspends a red crystal over the well | Vault ribs rise from inverted capitals. Downward pinnacles frame the bridge and gold panels catch the light. |
 
-The depth beneath each walkable deck, layered skyline, clerestory openings and broken greenhouse panes are geometry. Tread lines follow the generated rise. Floor-joint textures, embossed borders, wood grain and leaded glazing share one 512 × 512 atlas. The openings, ironwork and principal landmarks hold their silhouettes under dim light. Selected pane groups and street fittings supply the positions for the simulated light pools. [Room assembly](../native/dungeon_art.hpp) · [Atlas recipe](../tools/build_dungeon_textures.py)
+Layered skylines, window openings, visible district fittings and broken greenhouse panes are geometry. Tread lines follow the generated rise. Floor-joint textures, embossed borders, wood grain and leaded glazing share one 512 × 512 atlas. The openings, ironwork and principal landmarks hold their silhouettes under dim light. Selected pane groups and street fittings supply the positions for the simulated light pools. [Room assembly](../native/dungeon_art.hpp) · [Atlas recipe](../tools/build_dungeon_textures.py)
 
-The gallery captures all eight districts through the production renderer at 4 × 4 m and seed 137. The Mourning Viaduct exposure catches a lightning flash. Recreate it with `python3 tools/render_dungeon_gallery.py` after building `dungeon_xr`. [Eight district views](../review/dungeon-districts.jpg)
+The existing gallery shows the eight architectural landmarks in the earlier open galleries. Current corridors reveal them through side windows, bridged openings and doorways. [District landmark gallery](../review/dungeon-districts.jpg)
 
 Regenerate the architectural texture with `python3 tools/build_dungeon_textures.py` from the repository root. The native room builder creates geometry directly from the current layout and binds the shared atlas as a single static batch on chamber entry.
+
+The CPU architecture audit casts rays along both walking centrelines, through door centres, into walls and up from every floor cell. It also checks the atlas coordinates and six-fixture limit. Run `./build/check_corridor_art` from the repository root.

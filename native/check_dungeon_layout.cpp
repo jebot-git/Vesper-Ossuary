@@ -74,7 +74,7 @@ void run(Playspace area,uint32_t seed){
     layout.step({0,1.66f,0});
     std::set<int> styles;
     int folds=0,stairRooms=0,bridges=0;
-    for(int i=0;i<DungeonLayout::roomCount;++i){
+    for(int i=0;i>=0;i=DungeonLayout::nextRoom(i)){
         require(layout.index()==i,"missed forward gate");
         auto& room=layout.room();styles.insert(room.level);
         auto path=layout.stagePath(i);
@@ -108,10 +108,55 @@ void run(Playspace area,uint32_t seed){
         require(layout.index()==before,"standing on portal retriggered");
     }
     require(layout.complete()&&styles.size()==8&&bridges==7&&stairRooms==8&&folds>=8,"incomplete descent");
-    for(int i=DungeonLayout::roomCount-1;i>0;--i){
-        follow(layout,i,true);require(layout.index()==i-1,"missed return gate");
+    for(int i=DungeonLayout::finalRoom;i>0;i=DungeonLayout::previousRoom(i)){
+        follow(layout,i,true);require(layout.index()==DungeonLayout::previousRoom(i),"missed return gate");
     }
 }
+void forks(Playspace area,unsigned seed){
+    using L=DungeonLayout;
+    L layout(seed,area);
+    std::set<int> reached;
+    float networkLength=0;
+    for(int id=0;id<L::roomCount;++id){
+        layout.enter(id);
+        const auto main=layout.stagePath(id),arm=layout.stageBranchPath(id);
+        for(size_t i=1;i<main.size();++i)networkLength+=iron::length(main[i]-main[i-1]);
+        const int d=L::district(id);
+        require(layout.room().level==d,"district id");
+        if(arm.empty())continue;
+        require(layout.room().branch && layout.room().branch->destination==layout.sideDoor(id),"wrong fork destination");
+        for(auto p:arm)require(std::abs(p.x)<area.width*.5f && std::abs(p.z)<area.depth*.5f,"branch outside playspace");
+        auto start=arm.front();start.y=1.65f;
+        layout.step(start);sample(layout,arm.front(),arm.back());
+        const int dest=layout.sideDoor(id);
+        require(layout.index()==dest,"failed fork crossing");
+        reached.insert(dest);
+        if(!layout.stageBranchPath(dest).empty() && layout.sideDoor(dest)==id){
+            const auto other=layout.stageBranchPath(dest);
+            sample(layout,other.back(),other.front());sample(layout,other.front(),other.back());
+            require(layout.index()==id,"failed side-passage crossover return");
+        }else{
+            const auto path=layout.stagePath(dest);
+            bool reverse=L::slot(id)==3 || L::slot(id)==8;
+            require(near(arm.back(),reverse?path.back():path.front()),"branch threshold failed to meet next corridor");
+            auto from=reverse?path.back():path.front();
+            auto inward=reverse?path[path.size()-2]:path[1];
+            sample(layout,from,inward);sample(layout,inward,from);
+            require(layout.index()==id,"failed return to branch threshold");
+            // Walk the complete alternate circuit and rejoin the main spine.
+            auto source=arm.back();source.y=1.65f;
+            sample(layout,source,arm.front());sample(layout,arm.front(),arm.back());
+            for(int step=0;step<3;++step){
+                reached.insert(layout.index());follow(layout,layout.index(),reverse);
+            }
+            const int hub=reverse?L::slot(id)-2:L::slot(id)+2;
+            require(layout.index()==L::roomId(d,hub),"side circuit missed reconnecting hub");
+        }
+    }
+    require(reached.size()==48,"side network did not visit all 48 alternate corridors");
+    require(networkLength>area.width*28,"district floors too short");
+}
+
 }
 int main() try {
     {
@@ -128,11 +173,18 @@ int main() try {
         mark({});auto r=setup.result.value();
         require(near(r.origin.p,{3,0,3.5f}) && r.area.width==3 && r.area.depth==2,"translated room calibration");
         require(near(iron::rotate(r.origin.q,{1,0,0}),{0,0,1}),"rotated room calibration");
-        hands[0].menuDown=true;setup.sample(hands);require(!setup.result && setup.count==0,"redraw");
+        setup.rebase(XrPosef{{0,0,0,1},{.3f,0,-.4f}});
+        require(setup.result && near(setup.result->origin.p,{2.7f,0,3.9f}) &&
+                setup.result->area.width==3 && setup.result->area.depth==2,"reference shift lost calibrated corners");
+        hands[0].menuDown=true;setup.sample(hands);require(setup.result.has_value(),"menu cleared the calibrated room");
+        hands[0].grip=vesper::hands::Pose{};hands[0].squeeze=hands[1].squeeze=1;
+        setup.sample(hands);require(!setup.result && setup.count==0,"redraw");
     }
 
     for(auto area:{Playspace{.60f,.60f},Playspace{1.5f,2.25f},Playspace{2.4f,2.4f},Playspace{3.6f,2.f},Playspace{3.f,5.f}})
         for(auto seed:{0u,27u,35028u})run(area,seed);
+    for(auto size:{Playspace{.60f,.60f},Playspace{2.4f,2.4f},Playspace{2.f,3.3f}})
+        for(auto seed:{101u,782u})forks(size,seed);
     pumpCage();
     DungeonLayout d(47,{3,3});
     d.enter(4);const auto rev=d.revision();
@@ -167,12 +219,12 @@ int main() try {
     auto constrained=gate.world(approach+Vec3{0,-.18f,0});
     require(constrained.y>=gate.room().height(constrained.x,constrained.z)+.04f,"underground headset");
     gate.step(approach+Vec3{0,1.66f,0});sample(gate,approach,end+dir*.02f);
-    require(gate.index()==4,"valid approach failed after rejected crossings");
+    require(gate.index()==DungeonLayout::nextRoom(3),"valid approach failed after rejected crossings");
 
     DungeonRoom u;u.floors={{0,.3f,0,2},{0,1.1f,1.7f,2},{.8f,1.1f,0,2}};
     Vec3 a{.15f,0,.2f},b{.95f,0,.2f};
     require(!u.lineOfSight(a,b)&&u.walk(a,b).x<.31f,"crossed the void between disconnected edges");
     require(u.lineOfSight({.15f,0,1.85f},{.95f,0,1.85f}),"overlapping ground blocked LOS");
-    std::cout<<"All 24 forward and backward rooms across 15 seed/playspace combinations passed\n";
+    std::cout<<"80 main and 48 side corridors, reciprocal forks, seed-dependent crossovers and physical playspace checks passed\n";
     return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

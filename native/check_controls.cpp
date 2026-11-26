@@ -29,6 +29,30 @@ struct Trace {
 int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_controls ROOT");
     Trace t(argv[1]);
+    {
+        Trace carry(argv[1]);
+        auto damaged=carry.scene.checkpoint();damaged["champion"]["health"]["current"]=20;
+        carry.scene.restore(damaged);carry.tick();
+        const auto shoulder=carry.scene.shoulderPosition(0);
+        carry.hand(0,shoulder,true);carry.hand(0,{-.21f,1.43f,-.44f},true);
+        auto vial=carry.scene.slotPosition(0);
+        carry.hand(1,vial,true);carry.where("mercy_phial","hand",1);
+        carry.hand(1,{.32f,1.70f,.25f},true);carry.where("mercy_phial","pack",0);
+        carry.hand(1,vial,false);carry.hand(1,vial,true);
+        const iron::Vec3 mouth={0,1.51f,-.075f};
+        carry.hand(1,mouth,true);carry.where("mercy_phial","hand",1);
+        carry.hand(1,{.22f,1.34f,-.45f},true);
+        carry.input[1].trigger=1;carry.tick();carry.where("mercy_phial","hand",1);
+        carry.input[1].trigger=0;carry.tick();carry.hand(1,mouth,true);
+        const auto used=carry.scene.checkpoint();
+        for(const auto& item:used.at("items"))require(item.at("key")!="mercy_phial","prepared dose not swallowed");
+        require(used.at("champion").at("health").at("current")==38,"dose not applied exactly once");
+        carry.hand(0,{-.30f,1.71f,.28f},true);
+        require(!carry.scene.backpackOpen(),"sack did not reseat while carried over shoulder");
+        carry.tick(1,true);require(carry.scene.soundPaused(),"menu failed to pause");
+        carry.scene.trackingLost();carry.tick(4,true);
+        require(carry.scene.soundPaused(),"held menu escaped pause on focus regain");
+    }
     auto& s=t.scene;
     t.hand(0,s.shoulderPosition(0),false);t.input[0].trigger=1;t.tick();
     require(!s.backpackOpen(),"trigger grabbed backpack");t.input[0].trigger=0;t.tick();
@@ -101,6 +125,27 @@ int main(int argc,char** argv) try {
     thumb=index;optical.tick();optical.where("sainted_sabre","hip",0);
     thumb=index+iron::Vec3{.06f,0,0};optical.tick();
     thumb=index;optical.tick();optical.where("sainted_sabre","hand",0);
+    Trace rifle(argv[1]);
+    auto rifleKit=rifle.scene.checkpoint();
+    for(auto& item:rifleKit["items"])if(item["key"]=="baroness_glass"){
+        item["key"]="abbey_positive";item["place"]="hand";item["slot"]=1;
+    }
+    rifle.scene.restore(rifleKit);rifle.tick(3);
+    const auto manifest=Json::parse(std::ifstream(std::filesystem::path(argv[1])/"audio/combat/index.json"));
+    const std::string shot=manifest.at("weapons").at("abbey_positive").at("fire");
+    auto fired=[&]{
+        rifle.scene.takeSounds();
+        rifle.input[1].trigger=1;rifle.tick(34);
+        rifle.input[1].trigger=0;rifle.tick(90);
+        const auto sounds=rifle.scene.takeSounds();
+        return std::any_of(sounds.begin(),sounds.end(),[&](const auto& e){return e.path==shot;});
+    };
+    // This rifle's socket is 33 cm forward of the grip. Its unbraced barrel
+    // hangs below the pointing axis, so take the fore-end where it is drawn.
+    const auto fore=rifle.input[1].grip->p+iron::Vec3{0,-.085f,-.31f};
+    rifle.hand(0,fore,false);require(!fired(),"proximity alone braced long gun");
+    rifle.hand(0,fore,true);require(fired(),"held fore-end did not steady long gun");
+    rifle.hand(0,fore,false);require(!fired(),"released forward grip stayed stable");
     std::cout<<"Backpack draw, doll equip, drop, pickup, shoulder stash, dual draw, firing and focus gates passed\n";
     return 0;
 } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

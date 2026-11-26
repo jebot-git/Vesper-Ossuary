@@ -84,6 +84,12 @@ public:
         objects.emplace(id,Item{id,key,destination});
         return id;
     }
+    bool consumeHeld(int hand,uint64_t expected) {
+        if(!expected || at(Place::Hand,hand)!=expected || definition(objects.at(expected).key).kind!=Kind::Item)return false;
+        const std::array oldHands={at(Place::Hand,0),at(Place::Hand,1)};
+        objects.erase(expected);syncEquipment(player,objects,oldHands);
+        return true;
+    }
     bool stash(uint64_t id) {
         const auto found=objects.find(id);
         if (found==objects.end()) return false;

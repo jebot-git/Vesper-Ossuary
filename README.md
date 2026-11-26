@@ -8,7 +8,7 @@ The [game design rules](DESIGN.md) define directional VR melee, ranged weak-poin
 
 ## First dungeon stage
 
-Run `./build/dungeon_xr` from the repository root for a seeded 24-chamber descent. Eight Gothic and Victorian districts reuse the measured OpenXR playspace through walking routes, impossible doorways, stairways, bridges and a working pump cage. Handheld lights change what you see and how each resident responds. [Launch and play](dungeon/README.md) · [District gallery](review/dungeon-districts.jpg) · [Light comparison](review/dungeon-lighting.jpg)
+Run `./build/dungeon_xr` from the repository root for a seeded 128-section descent. Each of the eight Gothic and Victorian districts has a ten-section main passage and two three-section side loops. Enclosed corridors, vaulted corners, stairs and impossible doorways fold the routes into the measured playspace. Handheld lights change what you see and how each resident responds. [Launch and play](dungeon/README.md) · [District gallery](review/dungeon-districts.jpg) · [Light comparison](review/dungeon-lighting.jpg)
 
 The eight dungeon residents can attack and kill the champion. Their changing gait, exposed organic weapons and detached parts track actual damage. The full roster carries the new motion clips. [Injury and transformation](combat/physiology.md)
 
