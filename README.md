@@ -1,6 +1,8 @@
 # Vesper Ossuary
 
-An original gothic infirmary for a first-person, grid-based dungeon crawler. The production game targets a custom C++ engine based on Mecha Hack XR, with desktop and standalone Quest OpenXR in mind. Godot is an optional initial prototype tool.
+An original gothic infirmary for a first-person, grid-based dungeon crawler. The production game uses the Mecha Hack XR / Iron Soldier XR C++ graphics and sound engine, with desktop and standalone Quest OpenXR in mind. Godot is an optional initial prototype tool.
+
+The [game design rules](DESIGN.md) define directional VR melee, ranged weak-point ripostes, enemy references and texture-led art direction.
 
 ![Approaching the bell-headed warden](review/encounter.jpg)
 

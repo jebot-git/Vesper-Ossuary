@@ -1,10 +1,10 @@
 # Working on Vesper Ossuary
 
-This repository owns the art and sound of a first-person, square-by-square dungeon crawler. Start with README.md for the pack, props.md for grips and sockets, motion/ for the warden's source curves, and audio/README.md for cues. The example encounter uses a two-metre grid. The same exports must work at natural scale on a PC and on standalone Quest.
+This repository owns the art and sound of a first-person, square-by-square dungeon crawler. Read [DESIGN.md](DESIGN.md) before designing or changing weapons, enemies or encounters. Start with README.md for the pack, props.md for grips and sockets, motion/ for the warden's source curves, and audio/README.md for cues. The example encounter uses a two-metre grid. The same exports must work at natural scale on a PC and on standalone Quest.
 
 ## Engine ownership
 
-The production game uses a custom C++ engine based on Mecha Hack XR for desktop and standalone Quest OpenXR. Keep scene data, input actions, simulation and motion timing usable from C++. Godot is confined to the initial prototype under tools/import_check. Keep production builds and exports independent of Godot imports, scenes and scripts.
+The production game uses the Mecha Hack XR / Iron Soldier XR C++ graphics and sound engine for desktop and standalone Quest OpenXR. Keep scene data, input actions, simulation and motion timing usable from C++. Godot is confined to the initial prototype under tools/import_check. Keep production builds and exports independent of Godot imports, scenes and scripts.
 
 Use native/check_pack.cpp for the desktop handoff. It exercises Mecha Hack XR’s WorldMesh vertex representation and animation coordinate conversion. The existing Mecha original_assets.cpp loader reads face-colored JSON and has game-specific budget tables. It needs an adapter to load the dungeon GLBs. Preserve published GLBs as portable input and put any future offline native cooker beside the C++ integration. Keep Assimp in offline tooling unless the engine explicitly adopts it.
 
