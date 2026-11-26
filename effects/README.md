@@ -6,7 +6,7 @@ Each image is an original four-frame flipbook on a 64 px grid. The shared color 
 
 Use the frame rectangles and center pivot in the manifest. Rectangles are in pixels from the upper-left. Normalize by the atlas dimensions and orient the quad’s top edge to the first PNG row, following the negative local-Y scale in the Mecha renderer. Each frame has at least four transparent texels around the visible ink. Magnify with nearest filtering. Limit minification to mip level 2 to keep adjacent cells out of the filter footprint. A half-texel inset at each frame edge also keeps bilinear taps inside the selected cell. Both textures together occupy 1.25 MiB before mipmaps when uploaded as RGBA8 and R8. [Combat manifest](combat.json) · [Mecha billboard implementation](../../Mecha-Hack-XR/src/render.cpp)
 
-Advance the sprite age once per shared world tick. Select frame `floor(ageSeconds * fps)` modulo four for loops or clamped to three for one-shots. Expire transient instances at their preset lifetime. For a telegraph or exposed counter target, keep the cue attached to its posed joint until its gameplay window closes. For a bolt, move the same world-space centre used by its collider and despawn it on interception, impact, or expiry. Blending uses straight alpha with depth testing and disabled depth writes. Sort translucent quads per eye. Derive their orientation from the shared head centre for stereo. [Mecha effects audit](../../Mecha-Hack-XR/docs/EFFECTS.md)
+Advance the sprite age once per shared world tick. Select frame `floor(ageSeconds * fps)` modulo four for loops or clamped to three for one-shots. Expire transient instances at their preset lifetime. For a telegraph or exposed counter target, keep the cue attached to its posed joint until its gameplay window closes. For a bolt, move the same world-space centre used by its collider and despawn it on interception, impact, or expiry. The native projectile pass samples the straight alpha as a hard cutout. Visible texels write depth so overlapping volleys and walls occlude correctly, while a catch ring’s empty centre stays open. Derive their orientation from the shared head centre for stereo. [Mecha effects audit](../../Mecha-Hack-XR/docs/EFFECTS.md)
 
 | Orientation | Placement |
 |---|---|
@@ -18,6 +18,8 @@ Advance the sprite age once per shared world tick. Select frame `floor(ageSecond
 | `swing_plane` | Place the arc on the weapon’s attack plane and orient its leading edge to the sweep. |
 
 Emit secondary particles once when their preset is triggered. Use the prescribed cone half-angle to spread them around the event direction at the given speed. Apply gravity along world down. A chip or cinder expires at its own lifetime. Cap the shared pool at 32 projectile quads, 16 attached cues and 32 transients, including secondary particles. Keep a slot for every live attack projectile and tell by applying the encounter limits before spawning the volley. Drop excess cosmetic chips and dust first. The bounded particle counts and separate update/draw stages follow the native Mecha effects approach. [Particle and sprite values](combat.json)
+
+The native dungeon and practice room use PSX-style RGB555 output with a 4 × 4 ordered dither, nearest-texel magnification and nearest mip selection. Dungeon lights and fog act on the surface before colour quantization. The projectile emission mask picks out painted highlights in dark corridors.
 
 ## Attack feedback
 

@@ -6,6 +6,8 @@
 namespace vesper::vr {
 enum class SoundPriority { Background, Normal, Foreground };
 struct SoundEvent {std::string path; iron::Vec3 position; float gain=1; SoundPriority priority=SoundPriority::Normal;};
+inline constexpr size_t combatEffectBatch=5,playerEffectBatch=6;
+using SceneBatches=std::array<iron::WorldMesh,playerEffectBatch+1>;
 class ControlsScene {
 public:
     explicit ControlsScene(const std::filesystem::path& root);
@@ -29,7 +31,7 @@ public:
     const iron::WorldMesh* architecture() const;
     uint64_t geometryRevision() const;
     iron::Vec3 offset() const;
-    const std::array<iron::WorldMesh,5>& batches() const;
+    const SceneBatches& batches() const;
     Json checkpoint() const;
     void restore(const Json& checkpoint);
     // The spatial interaction fixture observes the same placed targets used for drawing.

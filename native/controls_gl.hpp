@@ -13,8 +13,9 @@ namespace vesper::vr {
 class ControlsGL {
     GLuint program{}, vao{}, buffer{};
     // Slots match ControlsScene::batches. A zero texture selects flat vertex colour.
-    std::array<GLuint,5> textures{};
-    std::array<GLsizei,5> count{};
+    std::array<GLuint,std::tuple_size_v<SceneBatches>> textures{};
+    std::array<GLuint,2> emissionMaps{};
+    std::array<GLsizei,std::tuple_size_v<SceneBatches>> count{};
     GLuint stoneVao{},stoneBuffer{},stoneTexture{};
     GLsizei stoneCount=0;
     uint64_t revision=0;
@@ -47,19 +48,19 @@ class ControlsGL {
         }
         return id;
     }
-    static void atlas(GLuint id,const std::filesystem::path& path) {
+    static void atlas(GLuint id,const std::filesystem::path& path,bool mask=false,bool effect=false) {
         png_image image{};
         image.version=PNG_IMAGE_VERSION;
         if (!png_image_begin_read_from_file(&image,path.c_str())) throw std::runtime_error("Missing atlas "+path.string());
-        image.format=PNG_FORMAT_RGBA;
+        image.format=mask?PNG_FORMAT_GRAY:PNG_FORMAT_RGBA;
         std::vector<unsigned char> pixels(PNG_IMAGE_SIZE(image));
         if (!png_image_finish_read(&image,nullptr,pixels.data(),0,nullptr)) throw std::runtime_error(image.message);
         glBindTexture(GL_TEXTURE_2D,id);
-        glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,image.width,image.height,0,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
+        glTexImage2D(GL_TEXTURE_2D,0,mask?GL_R8:GL_RGBA8,image.width,image.height,0,mask?GL_RED:GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
         glGenerateMipmap(GL_TEXTURE_2D);
-        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAX_LEVEL,3);
-        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR_MIPMAP_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAX_LEVEL,effect?2:3);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST_MIPMAP_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
         png_image_free(&image);
     }
 public:
@@ -71,21 +72,26 @@ public:
             layout(location=3) in float material;
             flat out float glow; uniform mat4 vp;
             out vec3 tint; out vec3 point; out vec2 uv;
-            void main(){glow=material==3.0?1.0:0.0; tint=color; point=world; uv=texcoord; gl_Position=vp*vec4(world,1);})");
+            void main(){glow=material; tint=color; point=world; uv=texcoord; gl_Position=vp*vec4(world,1);})");
         const std::string fragment=std::string("#version 330 core\n")+dungeonLightingGLSL+R"(
             in vec3 tint; in vec3 point; in vec2 uv; flat in float glow;
-            uniform sampler2D atlas; uniform int painted, dungeon; uniform vec3 eye;
+            uniform sampler2D atlas, emissionAtlas; uniform int painted, dungeon; uniform vec3 eye;
             out vec4 frag;
             void main(){
                 vec3 n=normalize(cross(dFdx(point),dFdy(point)));
-                vec3 ink=painted!=0 ? texture(atlas,uv).rgb : vec3(1);
-                if(dungeon!=0){
-                    vec3 linear=dungeonShade(tint*pow(ink,vec3(2.2)),point,eye,n,glow);
-                    frag=vec4(pow(max(linear,vec3(0)),vec3(1.0/2.2)),1);
-                }else{
-                    float light=.70+.30*abs(dot(n,normalize(vec3(-.4,.8,.5))));
-                    frag=vec4(pow(clamp(light*tint,0.,1.),vec3(1./2.2))*ink,1);
-                }
+                vec4 texel=painted!=0 ? texture(atlas,uv) : vec4(1);
+                bool sprite=painted==2;
+                if(sprite && texel.a<.24)discard;
+                float emission=sprite?glow*texture(emissionAtlas,uv).r:float(glow==3.0);
+                vec3 surface=tint*pow(texel.rgb,vec3(2.2));
+                float light=.70+.30*abs(dot(n,normalize(vec3(-.4,.8,.5))));
+                vec3 lit=dungeon!=0?dungeonShade(surface,point,eye,n,emission):surface*(light+emission);
+                vec3 display=pow(clamp(lit,0.,1.),vec3(1./2.2));
+                // RGB555 output with ordered dithering in display space.
+                const int bayer[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
+                ivec2 pixel=ivec2(gl_FragCoord.xy)&ivec2(3);
+                float threshold=(float(bayer[pixel.y*4+pixel.x])+.5)/16.;
+                frag=vec4(floor(display*31.+threshold)/31.,1);
             })";
         const auto fs=shader(GL_FRAGMENT_SHADER,fragment.c_str());
         program=glCreateProgram();
@@ -94,6 +100,8 @@ public:
         GLint linked=0;
         glGetProgramiv(program,GL_LINK_STATUS,&linked);
         if (!linked) throw std::runtime_error("Cannot link controls shader");
+        glUseProgram(program);
+        glUniform1i(glGetUniformLocation(program,"emissionAtlas"),1);
         vpLocation=glGetUniformLocation(program,"vp");
         textureLocation=glGetUniformLocation(program,"painted");
         dungeonLocation=glGetUniformLocation(program,"dungeon");eyeLocation=glGetUniformLocation(program,"eye");
@@ -104,6 +112,7 @@ public:
         coloursLocation=glGetUniformLocation(program,"dlColour[0]");
         glGenVertexArrays(1,&vao);glGenBuffers(1,&buffer);attributes(vao,buffer);
         glGenVertexArrays(1,&stoneVao);glGenBuffers(1,&stoneBuffer);attributes(stoneVao,stoneBuffer);
+        glActiveTexture(GL_TEXTURE0);
         constexpr std::array<const char*,5> names{
             "ward_detail.png","armour_detail.png",nullptr,"player_skin.png","trail_sack_detail.png"};
         for (size_t i=0;i<names.size();++i) {
@@ -112,9 +121,16 @@ public:
             glGenTextures(1,&textures[i]);
             atlas(textures[i],file);
         }
+        for(size_t i=0;i<emissionMaps.size();++i){
+            const std::string prefix=i==0?"combat":"player";
+            glGenTextures(1,&textures[combatEffectBatch+i]);glGenTextures(1,&emissionMaps[i]);
+            atlas(textures[combatEffectBatch+i],root/"effects"/(prefix+"-atlas.png"),false,true);
+            atlas(emissionMaps[i],root/"effects"/(prefix+"-emission.png"),true,true);
+        }
     }
     ~ControlsGL() {
         glDeleteTextures(1,&stoneTexture);glDeleteBuffers(1,&stoneBuffer);glDeleteVertexArrays(1,&stoneVao);
+        glDeleteTextures(emissionMaps.size(),emissionMaps.data());
         glDeleteTextures(textures.size(),textures.data());
         glDeleteBuffers(1,&buffer); glDeleteVertexArrays(1,&vao); glDeleteProgram(program);
     }
@@ -185,7 +201,12 @@ public:
         }
         GLint first=0;
         for (size_t i=0;i<count.size();++i) {
-            glUniform1i(textureLocation,textures[i]!=0);
+            if(!count[i])continue;
+            if(i>=combatEffectBatch){
+                glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,emissionMaps[i-combatEffectBatch]);
+                glActiveTexture(GL_TEXTURE0);
+            }
+            glUniform1i(textureLocation,i>=combatEffectBatch?2:int(textures[i]!=0));
             glBindTexture(GL_TEXTURE_2D,textures[i]);
             glDrawArrays(GL_TRIANGLES,first,count[i]);
             first+=count[i];

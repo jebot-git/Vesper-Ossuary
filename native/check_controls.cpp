@@ -88,7 +88,18 @@ int main(int argc,char** argv) try {
     // Aim the pistol's grip-local muzzle at the Warden. Held trigger fires once.
     constexpr iron::Vec3 aim{-.84f,1.021f,-.55f};
     t.hand(1,aim,true);t.tick(45);require(s.targetHealth()==hp,"grip fired weapon");
-    t.hand(1,aim,false);t.input[1].trigger=1;t.tick();t.tick(40);
+    t.hand(1,aim,false);t.input[1].trigger=1;
+    bool visibleShot=false;
+    for(int frame=0;frame<41;++frame){
+        t.tick();
+        const auto& shot=s.batches()[playerEffectBatch];
+        if(shot.empty())continue;
+        require(shot.size()==6,"pistol projectile must draw one sprite");
+        const auto edge=shot[1].position-shot[0].position;
+        require(std::abs(iron::length(edge)-.24f)<.001f && shot[0].u<shot[1].u,"pistol sprite size or atlas coordinates");
+        visibleShot=true;
+    }
+    require(visibleShot && s.batches()[playerEffectBatch].empty(),"pistol sprite lifetime did not follow projectile");
     require(s.targetHealth()<hp,"no damage from trigger shot");
     hp=s.targetHealth();t.tick(140);require(s.targetHealth()==hp,"held trigger repeated");
     s.trackingLost();t.tick(18);require(s.targetHealth()==hp,"tracking reacquisition fired");

@@ -5,6 +5,7 @@
 #include "dungeon_run.hpp"
 #include "injury_art.hpp"
 #include "bitmap_label.hpp"
+#include "projectile_sprite.hpp"
 
 namespace vesper::vr {
 namespace {
@@ -24,7 +25,7 @@ struct Grip {
     Pose displayed{};
     float release=-1,cooldown=0;
 };
-struct Bolt {Vec3 p,velocity; float remaining,radius; uint64_t ticket; std::string weapon;};
+struct Bolt {Vec3 p,velocity; float remaining,radius; uint64_t ticket; std::string weapon; bool returned; float age=0;};
 struct Target { Location location; Vec3 p; float radius; };
 }
 struct ControlsScene::State {
@@ -34,6 +35,7 @@ struct ControlsScene::State {
     Avatar avatar;
     ControlsArt art;
     InjuryArt injuries;
+    ProjectileSprites sprites;
     Json profiles, soundIndex, attacks;
     uint64_t contactSerial=0;
     std::vector<SoundEvent> sounds;
@@ -190,7 +192,7 @@ struct ControlsScene::State {
             residentStage(),r.attack.seconds,r.attack.counter,"weakpoint",1.f,r.phase,r.gait);
     }
     bool hasTarget()const{return !dungeon || dungeon->enemyPresent();}
-    std::array<WorldMesh,5> meshes;
+    SceneBatches meshes;
     std::array<Grip,2> grip;
     std::array<std::optional<Pose>,2> hands;
     std::vector<Bolt> bolts;
@@ -234,7 +236,7 @@ struct ControlsScene::State {
     float walked=0;
     float torsoYaw=0,metabolic=0,errorSignal=0,hitSignal=0;
     std::string counterWeapon;
-    explicit State(const std::filesystem::path& root):balance(root),player(balance),inv(root,player),avatar(root),art(root),injuries(root),
+    explicit State(const std::filesystem::path& root):balance(root),player(balance),inv(root,player),avatar(root),art(root),injuries(root),sprites(root),
         profiles(Json::parse(std::ifstream(root/"combat/player-weapons.json"))),soundIndex(Json::parse(std::ifstream(root/"audio/combat/index.json"))),attacks(Json::parse(std::ifstream(root/"combat/attacks.json"))),target(std::in_place,player,"warden"),assetsRoot(root) {
         auto give=[&](std::string key,Place place,int slot) {
             if (!inv.move(inv.spawn(key,{}),{place,slot})) throw std::runtime_error("Cannot place starter "+key);
@@ -459,7 +461,7 @@ struct ControlsScene::State {
                     const auto& stats=profiles.at("projectiles").at(w.at("actions").at(returning?"riposte":"fire").at("projectile").get<std::string>());
                     bolts.push_back({g.spring.point(vec(socket.at("center"))),
                         g.spring.direction(vec(socket.at("center")),vec(socket.at("direction")))*stats.at("speedMps").get<float>(),
-                        stats.at("maxRangeM").get<float>(),stats.at("radiusM").get<float>(),token,player.weapon(h)});
+                        stats.at("maxRangeM").get<float>(),stats.at("radiusM").get<float>(),token,player.weapon(h),returning});
                 }
             }
             return;
@@ -688,7 +690,7 @@ struct ControlsScene::State {
                     impact(i->weapon,weakpoint?weakpointCenter():targetCenter(),result,weakpoint && result.healthLoss);
                     i=bolts.erase(i);continue;
                 }
-                i->p=next;i->remaining-=length(travel);
+                i->p=next;i->age+=dt;i->remaining-=length(travel);
                 if(fraction<1.f || i->remaining<=.001f || (dungeon?!dungeon->layout.room().walkable(next) ||
                     next.y<dungeon->layout.room().height(next.x,next.z):
                     next.y<room.floorAt(next) || next.x<room.minX || next.x>room.maxX || next.z<room.minZ || next.z>room.maxZ)){target->miss(i->ticket);i=bolts.erase(i);}
@@ -869,9 +871,8 @@ struct ControlsScene::State {
                 }
             }
             for(const auto& b:run.attack.bolts)if(b.age>=b.delay){
-                const auto n=flat.size();
-                box(flat,{},b.position,{b.radius*.7f,b.radius*.85f,b.radius},b.marked?Vec3{.08f,.8f,.73f}:Vec3{.8f,.08f,.11f});
-                for(auto i=n;i<flat.size();++i)flat[i].textured=3;
+                const auto& sprite=b.marked?sprites.catchable:sprites.hazard;
+                sprite.draw(meshes[combatEffectBatch],motion.head,b.position,b.to-b.from,b.age-b.delay);
             }
         }
         if(dungeon)dungeon->spray.draw(flat);
@@ -983,7 +984,10 @@ struct ControlsScene::State {
             case Place::Worn:break;
             }
         }
-        for(const auto& bolt:bolts)box(flat,{},bolt.p,{bolt.radius*.58f,bolt.radius*.58f,bolt.radius*.58f},chalk);
+        for(const auto& bolt:bolts){
+            const auto& sprite=bolt.returned?sprites.returned:sprites.shot;
+            sprite.draw(meshes[bolt.returned?combatEffectBatch:playerEffectBatch],motion.head,bolt.p,bolt.velocity,bolt.age);
+        }
         for(int h=0;h<2;++h) if(hands[h] && errorSignal>0)
             box(flat,*hands[h],{0,.025f,-.04f},{.013f,.013f,.013f},{.95f,.16f,.06f});
         if(paused && dungeon)bitmapLine(flat,motion.head,"HOLD BOTH GRIPS TO REDRAW ROOM",-.16f);
@@ -1012,7 +1016,7 @@ void ControlsScene::trackingLost(){
     if(state->dungeon){state->dungeon->layout.interrupt();state->dungeon->attack.interrupt();}
 }
 Vec3 ControlsScene::offset()const{return state->motion.offset;}
-const std::array<WorldMesh,5>& ControlsScene::batches() const{return state->meshes;}
+const SceneBatches& ControlsScene::batches() const{return state->meshes;}
 void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamber,std::optional<LampKind> startingLamp){
     state->dungeon=std::make_unique<DungeonRun>(state->assetsRoot,seed,width,depth,chamber);
     auto& bag=state->inv;

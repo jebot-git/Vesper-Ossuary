@@ -14,6 +14,7 @@ Every melee encounter follows the *Until You Fall* rhythm of reading an attack, 
 
 Every ranged encounter combines **enemy danmaku, player interception and an aimed riposte against a weak point**. Design the incoming pattern and the player's answer together.
 
+- Draw live projectiles as large animated sprites centred on their colliders. Give catchable, dodge-only and returned shots distinct silhouettes that remain readable in grayscale. Use the shared head centre to orient both eyes’ views.
 - Enemies fire authored spatial patterns. For each volley, define its emitter, tell, projectile paths, openings and recovery beat. A player looking down a dungeon lane must be able to read the pattern in stereo and see which projectiles can be intercepted.
 - Give every ranged weapon a tracked firing direction and a way to intercept an incoming projectile. A well-timed interception creates a riposte opportunity. The player aims the return at an exposed weak point. Distinguish interception, a successful return and a weak-point hit through motion and sound.
 - Bind weak points to identifiable anatomy or moving parts. Show when they open and close. For example, the Last Visitor could unfold its arms, exposing the pendulum between two fans of bolts. A player could intercept a marked bolt and return it through that gap before the arms close.
@@ -39,5 +40,7 @@ Stage denizens beside each other at a common scale on the two-metre grid. Vary h
 Keep **all assets low-triangle**. Spend geometry on the outer contour, articulation, openings, grips and gameplay-readable weak points. Use UV-mapped textures for stitching, grain, engraving, corrosion, cracks and other surface detail. Preserve the role-specific budgets and shared atlas rules in [AGENTS.md](AGENTS.md). Check the textured asset under actual dungeon lighting from both encounter and hand-held viewing distances.
 
 ## Renderer and audio
+
+Use PSX-style shading for the playable scene. Light and fog the surfaces, then reduce display colour to five bits per channel with ordered dithering. Use nearest-filtered texels when magnifying dungeon surfaces and effect sprites.
 
 The production game uses the **Mecha Hack XR / Iron Soldier XR C++ graphics and sound engine** for desktop and standalone Quest OpenXR. Route stereo rendering, tracked weapon placement, projectile drawing and positional audio through that engine. Place an enemy tell at the emitter, an interception at the contact and a weak-point impact at the target. Keep their timing tied to the same combat events that drive the visuals. Godot serves only the initial prototype.
