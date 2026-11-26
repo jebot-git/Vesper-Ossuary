@@ -44,7 +44,7 @@ enum class Source { Lost,Touch,Optical };
 struct JointSample { Pose pose{}; bool positionValid=false,orientationValid=false; };
 struct Input {
     std::array<JointSample,XrJoints> optical{};
-    std::optional<Pose> grip;
+    std::optional<Pose> grip,aim;
     float trigger=0,squeeze=0;
     bool triggerTouched=false,thumbTouched=false;
     bool menuDown=false;
@@ -100,10 +100,9 @@ struct ArmPose {
     std::array<JointPose,Count> bones{};
 };
 // In the XR grip frame +X points into the right palm/out of the left.
-// -Z is the little-to-thumb axis of a partially closed grip.
+// The fingertip axis of the open bind hand follows the controller pointing ray.
 inline Quaternion gripToHand(Side side) {
-    const Quaternion right{-.5f,-.5f,-.5f,.5f};
-    return side==Side::Right?right:compose(iron::angles(iron::pi),right);
+    return axisAngle({0,0,1},(side==Side::Right?-1.f:1.f)*iron::pi*.5f);
 }
 inline bool usablePosition(Vec3 v) {
     return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
@@ -128,7 +127,8 @@ inline ArmPose solve(const Skeleton& rig,Side side,const Input& input,Vec3 eye,f
     const float sign=h?1.f:-1.f;
     const auto torso=iron::angles(torsoYaw);
     Quaternion hand{};
-    if (touch) hand=compose(normalized(input.grip->q),gripToHand(side));
+    const auto pointing=input.aim && valid(input.aim->q)?normalized(input.aim->q):touch?normalized(input.grip->q):Quaternion{};
+    if (touch) hand=compose(pointing,gripToHand(side));
     if (knuckleFrame) hand=*knuckleFrame;
     if (optical && (ori(Wrist)||ori(Palm))) hand=normalized(input.optical[ori(Wrist)?Wrist:Palm].pose.q);
     const auto palmQ=optical && ori(Palm)?normalized(input.optical[Palm].pose.q):hand;
@@ -142,7 +142,7 @@ inline ArmPose solve(const Skeleton& rig,Side side,const Input& input,Vec3 eye,f
         palm=input.grip->p-rotate(hand,gripInPalm);
         wrist=palm+rotate(hand,r[Wrist]-r[Palm]);
     }
-    out.weaponGrip=touch && !optical?*input.grip:Pose{palm+rotate(palmQ,gripInPalm),compose(palmQ,inverse(gripToHand(side)))};
+    out.weaponGrip=touch && !optical?Pose{input.grip->p,pointing}:Pose{palm+rotate(palmQ,gripInPalm),compose(palmQ,inverse(gripToHand(side)))};
     out.bones[Wrist].pose={wrist,hand};
     out.bones[Palm].pose={palm,palmQ};
 

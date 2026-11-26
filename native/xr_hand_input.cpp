@@ -34,11 +34,11 @@ void XrHandInput::appendExtensions(std::vector<const char*>& enabled) {
 
 XrHandInput::XrHandInput(XrInstance instance,XrActionSet set):instance_(instance) {
     paths_={path(instance,"/user/hand/left"),path(instance,"/user/hand/right")};
-    constexpr std::array names={"vo_hand_grip_pose","vo_hand_trigger","vo_hand_squeeze","vo_hand_index_touch","vo_hand_thumb_touch","vo_menu"};
+    constexpr std::array names={"vo_hand_grip_pose","vo_hand_trigger","vo_hand_squeeze","vo_hand_index_touch","vo_hand_thumb_touch","vo_menu","vo_hand_aim_pose"};
     constexpr std::array labels={"Ossuary hand grip","Ossuary index curl","Ossuary lower finger curl",
-                                 "Ossuary index contact","Ossuary thumb contact","Ossuary menu"};
+                                 "Ossuary index contact","Ossuary thumb contact","Ossuary menu","Ossuary pointing direction"};
     constexpr std::array types={XR_ACTION_TYPE_POSE_INPUT,XR_ACTION_TYPE_FLOAT_INPUT,XR_ACTION_TYPE_FLOAT_INPUT,
-                                XR_ACTION_TYPE_BOOLEAN_INPUT,XR_ACTION_TYPE_BOOLEAN_INPUT,XR_ACTION_TYPE_BOOLEAN_INPUT};
+                                XR_ACTION_TYPE_BOOLEAN_INPUT,XR_ACTION_TYPE_BOOLEAN_INPUT,XR_ACTION_TYPE_BOOLEAN_INPUT,XR_ACTION_TYPE_POSE_INPUT};
     try {
         for (int i=0;i<ActionCount;++i) {
             XrActionCreateInfo info{};
@@ -62,7 +62,7 @@ void XrHandInput::appendTouchBindings(std::vector<XrActionSuggestedBinding>& bin
         std::string prefix=side?"/user/hand/right/input/":"/user/hand/left/input/";
         auto add=[&](Action a,const char* suffix){bindings.push_back({actions_[a],path(instance_,prefix+suffix)});};
         if (!side) add(Menu,"menu/click");
-        add(Grip,"grip/pose");
+        add(Grip,"grip/pose"); add(Aim,"aim/pose");
         add(Trigger,"trigger/value"); add(Squeeze,"squeeze/value"); add(IndexTouch,"trigger/touch");
         add(ThumbTouch,"thumbrest/touch"); add(ThumbTouch,"thumbstick/touch");
         add(ThumbTouch,side?"a/touch":"x/touch"); add(ThumbTouch,side?"b/touch":"y/touch");
@@ -71,7 +71,7 @@ void XrHandInput::appendTouchBindings(std::vector<XrActionSuggestedBinding>& bin
 
 void XrHandInput::startSession(XrSession session,XrSystemId system,bool extEnabled,bool dataSourceEnabled) {
     stopSession();
-    session_=session;
+    session_=session;reportsSource_=dataSourceEnabled;
     try {
         for (int h=0;h<2;++h) {
             XrActionSpaceCreateInfo info{};
@@ -79,6 +79,8 @@ void XrHandInput::startSession(XrSession session,XrSystemId system,bool extEnabl
             info.action=actions_[Grip]; info.subactionPath=paths_[h];
             info.poseInActionSpace.orientation.w=1;
             require(xrCreateActionSpace(session_,&info,&spaces_[h]),"xrCreateActionSpace");
+            info.action=actions_[Aim];
+            require(xrCreateActionSpace(session_,&info,&aimSpaces_[h]),"xrCreateActionSpace aim");
         }
         if (!extEnabled) return;
         XrSystemHandTrackingPropertiesEXT handCaps{};
@@ -111,6 +113,7 @@ void XrHandInput::startSession(XrSession session,XrSystemId system,bool extEnabl
 }
 void XrHandInput::stopSession() {
     for (auto& h:trackers_) if (h) { destroy_(h); h=XR_NULL_HANDLE; }
+    for(auto& s:aimSpaces_) if(s){xrDestroySpace(s);s=XR_NULL_HANDLE;}
     for (auto& s:spaces_) if (s) { xrDestroySpace(s); s=XR_NULL_HANDLE; }
     locate_=nullptr; destroy_=nullptr; session_=XR_NULL_HANDLE;
 }
@@ -137,24 +140,28 @@ Input XrHandInput::sample(Side side,XrSpace base,XrTime time) const {
     out.menuDown=side==Side::Left && touch(Menu);
     out.trigger=analog(Trigger); out.squeeze=analog(Squeeze);
     out.triggerTouched=touch(IndexTouch); out.thumbTouched=touch(ThumbTouch);
-    get.action=actions_[Grip];
-    XrActionStatePose pose{};
-    pose.type=XR_TYPE_ACTION_STATE_POSE;
-    require(xrGetActionStatePose(session_,&get,&pose),"xrGetActionStatePose");
-    if (pose.isActive) {
-        XrSpaceLocation at{};
-        at.type=XR_TYPE_SPACE_LOCATION;
-        require(xrLocateSpace(spaces_[h],base,time,&at),"xrLocateSpace");
-        if ((at.locationFlags&(position|orientation))==(position|orientation)) out.grip=read(at.pose);
-    }
+    auto poseAt=[&](Action a,XrSpace space)->std::optional<Pose>{
+        get.action=actions_[a];
+        XrActionStatePose pose{XR_TYPE_ACTION_STATE_POSE};
+        require(xrGetActionStatePose(session_,&get,&pose),"xrGetActionStatePose");
+        if(!pose.isActive)return {};
+        XrSpaceLocation at{XR_TYPE_SPACE_LOCATION};
+        require(xrLocateSpace(space,base,time,&at),"xrLocateSpace");
+        if((at.locationFlags&(position|orientation))==(position|orientation))return read(at.pose);
+        return {};
+    };
+    out.grip=poseAt(Grip,spaces_[h]);out.aim=poseAt(Aim,aimSpaces_[h]);
     if (trackers_[h]) {
         std::array<XrHandJointLocationEXT,XrJoints> joints{};
         XrHandJointLocationsEXT located{}; located.type=XR_TYPE_HAND_JOINT_LOCATIONS_EXT;
+        XrHandTrackingDataSourceStateEXT source{XR_TYPE_HAND_TRACKING_DATA_SOURCE_STATE_EXT};
+        if(reportsSource_)located.next=&source;
         located.jointCount=XrJoints; located.jointLocations=joints.data();
         XrHandJointsLocateInfoEXT query{}; query.type=XR_TYPE_HAND_JOINTS_LOCATE_INFO_EXT;
         query.baseSpace=base; query.time=time;
         require(locate_(trackers_[h],&query,&located),"xrLocateHandJointsEXT");
-        if (located.isActive) for (int i=0;i<XrJoints;++i) {
+        const bool direct=source.isActive && source.dataSource==XR_HAND_TRACKING_DATA_SOURCE_UNOBSTRUCTED_EXT;
+        if (located.isActive && (!out.grip || direct)) for (int i=0;i<XrJoints;++i) {
             auto& dst=out.optical[i];
             dst.positionValid=(joints[i].locationFlags&position)!=0;
             dst.orientationValid=(joints[i].locationFlags&orientation)!=0;

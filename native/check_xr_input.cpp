@@ -24,6 +24,9 @@ XrResult XRAPI_CALL locateTracker(XrHandTrackerEXT tracker,const XrHandJointsLoc
     check(info->time==42 && info->baseSpace==handle<XrSpace>(15),"same space/time for hands");
     check(out->jointCount==26,"complete joint array");
     out->isActive=runtime.optical && tracker==handle<XrHandTrackerEXT>(XR_HAND_LEFT_EXT);
+    if(auto* source=static_cast<XrHandTrackingDataSourceStateEXT*>(out->next)){
+        source->isActive=out->isActive;source->dataSource=XR_HAND_TRACKING_DATA_SOURCE_UNOBSTRUCTED_EXT;
+    }
     for(unsigned i=0;i<out->jointCount;++i) {
         auto& joint=out->jointLocations[i];
         joint.locationFlags=XR_SPACE_LOCATION_POSITION_VALID_BIT|XR_SPACE_LOCATION_ORIENTATION_VALID_BIT;
@@ -92,7 +95,7 @@ int main(int argc,char** argv) try {
         XrHandInput input(handle<XrInstance>(1),handle<XrActionSet>(1));
         std::vector<XrActionSuggestedBinding> bindings;
         input.appendTouchBindings(bindings);
-        check(bindings.size()==17 && runtime.paths.contains("/user/hand/left/input/menu/click") && runtime.paths.contains("/user/hand/left/input/x/touch")
+        check(bindings.size()==19 && runtime.paths.contains("/user/hand/left/input/menu/click") && runtime.paths.contains("/user/hand/left/input/x/touch")
             && runtime.paths.contains("/user/hand/right/input/a/touch")
             && runtime.paths.contains("/user/hand/right/input/thumbstick/touch"),"Touch gesture bindings");
         auto read=[&](Side s){return input.sample(s,handle<XrSpace>(15),42);};
@@ -102,12 +105,12 @@ int main(int argc,char** argv) try {
         check(left.optical[ThumbTip].positionValid && !left.optical[ThumbTip].orientationValid,"partial XR location");
         check(solve(rig,Side::Left,left,{0,1.66f,0},0).source==Source::Optical,"optical priority");
         check(solve(rig,Side::Right,right,{0,1.66f,0},0).source==Source::Touch,"right Touch fallback");
-        check(right.grip->p.x>.29f && right.trigger==.47f && right.squeeze==.86f && right.triggerTouched && !right.thumbTouched,"gesture inputs");
+        check(right.aim.has_value() && right.grip->p.x>.29f && right.trigger==.47f && right.squeeze==.86f && right.triggerTouched && !right.thumbTouched,"gesture inputs");
         runtime.grip=false; runtime.optical=false;
         check(solve(rig,Side::Left,read(Side::Left),{0,1.66f,0},0).source==Source::Lost,"inactive hardware");
         runtime.grip=true;
         input.startSession(handle<XrSession>(2),1,false);
-        check(runtime.trackers==0 && runtime.spaces.size()==2 && read(Side::Left).grip.has_value(),"controller-only session restart");
+        check(runtime.trackers==0 && runtime.spaces.size()==4 && read(Side::Left).grip.has_value(),"controller-only session restart");
     }
     check(runtime.names.empty() && runtime.spaces.empty() && runtime.trackers==0,"session resource ownership");
     std::cout<<"OpenXR adapter: extension discovery, Touch suggestions, optical/controller mixing and restart passed\n";

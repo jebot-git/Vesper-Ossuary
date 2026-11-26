@@ -118,6 +118,11 @@ public:
         glDeleteTextures(textures.size(),textures.data());
         glDeleteBuffers(1,&buffer); glDeleteVertexArrays(1,&vao); glDeleteProgram(program);
     }
+    void uploadRoom(const iron::WorldMesh& mesh){
+        lighting=nullptr;count.fill(0);count[2]=GLsizei(mesh.size());
+        glBindBuffer(GL_ARRAY_BUFFER,buffer);
+        glBufferData(GL_ARRAY_BUFFER,mesh.size()*sizeof(iron::WorldVertex),mesh.data(),GL_STREAM_DRAW);
+    }
     void upload(const ControlsScene& scene) {
         const auto& batches=scene.batches();
         lighting=scene.lighting();

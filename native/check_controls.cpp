@@ -14,7 +14,7 @@ struct Trace {
         tick();
     }
     void tick(int n=1,bool menu=false){while(n--)scene.frame(1.f/90,head,input,menu);}
-    void hand(int h,iron::Vec3 p,bool down){input[h].grip->p=p;input[h].trigger=down;tick();}
+    void hand(int h,iron::Vec3 p,bool down){input[h].grip->p=p;input[h].squeeze=down;tick();}
     Json item(const std::string& key){
         auto snapshot=scene.checkpoint();
         for(const auto& x:snapshot.at("items"))if(x.at("key")==key)return x;
@@ -30,6 +30,8 @@ int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_controls ROOT");
     Trace t(argv[1]);
     auto& s=t.scene;
+    t.hand(0,s.shoulderPosition(0),false);t.input[0].trigger=1;t.tick();
+    require(!s.backpackOpen(),"trigger grabbed backpack");t.input[0].trigger=0;t.tick();
     t.hand(0,s.shoulderPosition(0),true);
     t.hand(0,{-.19f,1.48f,-.46f},true);t.tick(3);
     t.hand(0,{-.19f,1.48f,-.46f},false);
@@ -61,12 +63,13 @@ int main(int argc,char** argv) try {
     auto hp=s.targetHealth();
     // Aim the pistol's grip-local muzzle at the Warden. Held trigger fires once.
     constexpr iron::Vec3 aim{-.84f,1.021f,-.55f};
-    t.hand(1,aim,false);t.hand(1,aim,true);t.tick(40);
+    t.hand(1,aim,true);t.tick(45);require(s.targetHealth()==hp,"grip fired weapon");
+    t.hand(1,aim,false);t.input[1].trigger=1;t.tick();t.tick(40);
     require(s.targetHealth()<hp,"no damage from trigger shot");
     hp=s.targetHealth();t.tick(140);require(s.targetHealth()==hp,"held trigger repeated");
     s.trackingLost();t.tick(18);require(s.targetHealth()==hp,"tracking reacquisition fired");
-    t.hand(1,aim,false);t.tick(1,true);t.tick();
-    t.hand(1,aim,true);t.tick(45);require(s.targetHealth()==hp,"menu leaked a shot");
+    t.input[1].trigger=0;t.tick();t.tick(1,true);t.tick();
+    t.input[1].trigger=1;t.tick();t.tick(45);require(s.targetHealth()==hp,"menu leaked a shot");
     t.tick(1,true);t.tick();
     int guard=s.targetGuard();
     // Move into physical reach, settle the blade beside the target, then sweep.
@@ -81,8 +84,8 @@ int main(int argc,char** argv) try {
     const iron::Vec3 rung{.18f,1.7f,-1.53f};
     climb.hand(1,rung,false);climb.hand(1,rung,true);climb.tick();
     for(int i=1;i<=18;++i) climb.hand(1,rung-iron::Vec3{0,.012f*i,0},true);
-    require(climb.scene.offset().y>.18f,"empty-hand trigger did not engage climb");
-    climb.input[1].trigger=0;climb.tick(90);
+    require(climb.scene.offset().y>.18f,"empty-hand grip did not engage climb");
+    climb.input[1].squeeze=0;climb.tick(90);
     require(std::abs(climb.scene.offset().y)<.015f,"did not land after release");
     // Switch from Touch to an optical hand already pinched at a holster.
     // Only a subsequent open-and-pinch may draw its weapon.
@@ -94,7 +97,7 @@ int main(int argc,char** argv) try {
     auto shift=optical.scene.hipPosition(0)-wrist;
     for(auto& j:left.optical)j.pose.p=j.pose.p+shift;
     auto& thumb=left.optical[hands::ThumbTip].pose.p;
-    auto& index=left.optical[hands::IndexTip].pose.p;
+    auto& index=left.optical[hands::MiddleTip].pose.p;
     thumb=index;optical.tick();optical.where("sainted_sabre","hip",0);
     thumb=index+iron::Vec3{.06f,0,0};optical.tick();
     thumb=index;optical.tick();optical.where("sainted_sabre","hand",0);

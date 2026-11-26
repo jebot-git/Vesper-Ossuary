@@ -7,6 +7,7 @@
 #include "openxr_gl_platform.hpp"
 #include "controls_gl.hpp"
 #include "dungeon_layout.hpp"
+#include "room_definition.hpp"
 #include <iostream>
 #include <thread>
 #include <chrono>
@@ -140,7 +141,21 @@ struct RoomXR {
         if(r==XR_SUCCESS && bounds.valid())return bounds;
         return {};
     }
-    bool autoBounds=false;
+    bool autoBounds=false,forceDefine=false;
+    std::optional<RoomDefinition> setup;
+    iron::WorldMesh setupMesh;
+    XrReferenceSpaceCreateInfo baseFloor{XR_TYPE_REFERENCE_SPACE_CREATE_INFO};
+    void setOrigin(hands::Pose origin={}){
+        auto info=baseFloor;
+        info.poseInReferenceSpace.position.x+=origin.p.x;info.poseInReferenceSpace.position.z+=origin.p.z;
+        info.poseInReferenceSpace.orientation={origin.q.x,origin.q.y,origin.q.z,origin.q.w};
+        XrSpace replacement{};XR_CALL(xrCreateReferenceSpace(session,&info,&replacement));
+        xrDestroySpace(floor);floor=replacement;
+    }
+    void defineRoom(){
+        setup.emplace();setupMesh.clear();
+        std::cout<<"Room definition active: mark both ends of one edge, then the opposite edge. Trigger to confirm."<<std::endl;
+    }
 
     ~RoomXR() {
         hands.reset();
@@ -204,6 +219,7 @@ struct RoomXR {
             space.poseInReferenceSpace.position.y=-fallbackHeight;
             std::cerr<<"Using LOCAL space with assumed floor "<<fallbackHeight<<" m below the local origin.\n";
         }
+        baseFloor=space;
         stageFloor=space.referenceSpaceType==XR_REFERENCE_SPACE_TYPE_STAGE;
         XR_CALL(xrCreateReferenceSpace(session,&space,&floor));
         XrActionSetCreateInfo asi{XR_TYPE_ACTION_SET_CREATE_INFO};
@@ -242,6 +258,7 @@ struct RoomXR {
     }
     void reset(ControlsScene& scene) {
         audio.suspend();
+        if(setup)setup->interrupt();
         if (activeInput) scene.trackingLost();
         activeInput=false;
         lastTime=0;
@@ -283,10 +300,12 @@ struct RoomXR {
         end.displayTime=time; end.environmentBlendMode=blend;
         if (referenceChange && time>=referenceChange) {
             reset(scene);referenceChange=0;
-            if(autoBounds && scene.inDungeon()){
-                auto area=measured();
-                if(!area)throw std::runtime_error("STAGE bounds unavailable after recenter; supply --playspace WIDTH DEPTH");
-                scene.resizeDungeon(area->width,area->depth);
+            if(autoBounds && (scene.inDungeon() || setup)){
+                setOrigin();
+                auto area=forceDefine?std::optional<dungeon::Playspace>{}:measured();
+                if(area && scene.inDungeon()){setup.reset();scene.resizeDungeon(area->width,area->depth);}
+                else defineRoom();
+                layer.space=floor;
             }
         }
         if (frame.shouldRender) {
@@ -314,14 +333,18 @@ struct RoomXR {
                         std::array<hands::Input,2> input;
                         for (int i=0;i<2;++i) input[i]=hands->sample(static_cast<hands::Side>(i),floor,time);
                         const hands::Pose listener{{p.x,p.y,p.z},{q.x,q.y,q.z,q.w}};
-                        scene.frame(dt,listener,input,input[0].menuDown);
-                        audio.update(scene,scene.worldView(listener));
+                        if(setup){
+                            setup->sample(input);setup->draw(setupMesh,listener,input);
+                        }else{
+                            scene.frame(dt,listener,input,input[0].menuDown);
+                            audio.update(scene,scene.worldView(listener));
+                        }
                         activeInput=true; lastTime=time;
                     } else reset(scene);
                 }
-                renderer.upload(scene);
+                if(setup)renderer.uploadRoom(setupMesh);else renderer.upload(scene);
                 for (size_t i=0;i<eyes.size();++i) {
-                    eyes[i].draw(renderer,worldEye(scene,views[i]),{},i==0?mirror:nullptr);
+                    eyes[i].draw(renderer,setup?views[i]:worldEye(scene,views[i]),{},i==0?mirror:nullptr);
                     auto& view=projectionViews[i];
                     view.pose=views[i].pose; view.fov=views[i].fov;
                     view.subImage.swapchain=eyes[i].chain;
@@ -384,14 +407,14 @@ void preview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,cons
     for (int i=0;i<8;++i) tick();
     const auto shoulder=scene.shoulderPosition(0);
     input[0].grip->p=shoulder;tick();
-    input[0].trigger=1;tick();
+    input[0].squeeze=1;tick();
     for (int i=0;i<50;++i) {
         float t=(i+1)/50.f;
         input[0].grip->p=shoulder+(iron::Vec3{-.16f,1.48f,-.47f}-shoulder)*t;
         input[0].grip->q=iron::angles(-.32f*t,-.08f*t);
         tick();
     }
-    input[0].trigger=0;tick();
+    input[0].squeeze=0;tick();
     if (!scene.backpackOpen()) throw std::runtime_error("Preview could not retrieve the backpack");
     for (int i=0;i<24;++i) {
         float t=(i+1)/24.f;
@@ -414,6 +437,7 @@ void preview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,cons
 int main(int argc,char** argv) try {
     fs::path root=".",output,inventoryFile;
     float height=1.66f;
+    bool defineRoom=false;
     int limit=0,chamber=0;
     uint32_t seed=137;
     double previewSeconds=0;
@@ -438,6 +462,7 @@ int main(int argc,char** argv) try {
             else throw std::invalid_argument("Use --lamp off, amber, salt or beam");
         }
         else if(arg=="--seed" && i+1<argc)seed=integer(argv[++i],UINT32_MAX);
+        else if(arg=="--define-room"){defineRoom=true;dungeonMode=true;}
         else if(arg=="--chamber" && i+1<argc)chamber=integer(argv[++i],23);
         else if(arg=="--view-fraction" && i+1<argc){
             fraction=std::stof(argv[++i]);if(!(fraction>=0 && fraction<=1))throw std::invalid_argument("View fraction outside [0,1]");
@@ -464,10 +489,11 @@ int main(int argc,char** argv) try {
             height=std::stof(argv[++i]);
             if (!std::isfinite(height)||height<.4f||height>2.5f) throw std::runtime_error("Expected LOCAL eye height in metres");
         } else {
-            std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH] [--chamber 0..23] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
+            std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH | --define-room] [--chamber 0..23] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
             return arg=="--help"?0:2;
         }
     }
+    if(defineRoom && area)throw std::invalid_argument("Choose --define-room or --playspace");
     MirrorWindow window;
     window.open(!output.empty());
     ControlsScene scene(root);
@@ -488,7 +514,7 @@ int main(int argc,char** argv) try {
     DungeonAudio audio(root);
     RoomXR xr(audio);
     xr.open(window.window,height);
-    xr.autoBounds=dungeonMode && !area;
+    xr.autoBounds=dungeonMode && !area;xr.forceDefine=defineRoom;
     int previousChamber=-1;
     bool completed=false;
     bool requested=false;
@@ -499,13 +525,21 @@ int main(int argc,char** argv) try {
         }
         xr.events(scene);
         if (xr.running && !xr.done) {
-            if(dungeonMode && !scene.inDungeon() && xr.state==XR_SESSION_STATE_FOCUSED){
-                auto size=area?area:xr.measured();
-                if(!size)throw std::runtime_error("The runtime did not report STAGE bounds. Pass --playspace WIDTH DEPTH with the measured floor rectangle in metres.");
-                scene.startDungeon(seed,size->width,size->depth,chamber,startLamp);restore();
-                std::cout<<(area?"Measured override ":"OpenXR STAGE ")<<size->width<<" x "<<size->depth<<" m\n";
+            if(xr.setup && xr.setup->result){
+                auto room=*xr.setup->result;xr.setOrigin(room.origin);xr.reset(scene);xr.setup.reset();
+                if(scene.inDungeon())scene.resizeDungeon(room.area.width,room.area.depth);
+                else{scene.startDungeon(seed,room.area.width,room.area.depth,chamber,startLamp);restore();}
+                std::cout<<"Defined room "<<room.area.width<<" x "<<room.area.depth<<" m"<<std::endl;
             }
-            if (xr.frame(scene,renderer,window.window) && (!dungeonMode || scene.inDungeon()) && limit && --limit==0)break;
+            if(dungeonMode && !scene.inDungeon() && !xr.setup && xr.state==XR_SESSION_STATE_FOCUSED){
+                auto size=defineRoom?std::optional<dungeon::Playspace>{}:area?area:xr.measured();
+                if(!size)xr.defineRoom();
+                else{
+                    scene.startDungeon(seed,size->width,size->depth,chamber,startLamp);restore();
+                    std::cout<<(area?"Measured override ":"OpenXR STAGE ")<<size->width<<" x "<<size->depth<<" m"<<std::endl;
+                }
+            }
+            if (xr.frame(scene,renderer,window.window) && limit && --limit==0)break;
             if(scene.inDungeon() && previousChamber!=scene.chamber()){
                 previousChamber=scene.chamber();
                 std::cout<<"Chamber "<<(previousChamber+1)<<" / 24  "<<scene.districtName()<<std::endl;

@@ -15,7 +15,7 @@ void check(const Skeleton& rig,Side side) {
     const float sign=h?1.f:-1.f;
     const auto map=gripToHand(side);
     expect(near(rotate(map,{0,1,0}),{sign,0,0}),"Touch palm normal");
-    expect(near(rotate(map,{-sign,0,0}),{0,0,-1}),"Touch knuckle row");
+    expect(near(rotate(map,{-sign,0,0}),{0,1,0}),"Touch knuckle row");
     Input in;
     for (int i=0;i<XrJoints;++i) in.optical[i]={{rest[i],rig.opticalBind[h][i]},true,true};
     auto optical=solve(rig,side,in,eye,0);
@@ -55,6 +55,12 @@ void check(const Skeleton& rig,Side side) {
                 unit(raised.bones[IndexTip].pose.p-raised.bones[IndexDist].pose.p)),"position-only joint axis");
 
     in={}; in.grip=Pose{origin,turn};
+    in.aim=Pose{{8,7,6},iron::angles(-.81f,.40f)};
+    auto pointed=solve(rig,side,in,eye,0);
+    auto ray=rotate(in.aim->q,{0,0,-1});
+    expect(near(pointed.weaponGrip.p,origin) && near(rotate(pointed.weaponGrip.q,{0,0,-1}),ray),"use grip origin and distinct aim orientation");
+    expect(near(rotate(pointed.bones[Palm].pose.q,{0,0,-1}),ray),"hand model and aim must turn together");
+    in.aim.reset();
     const auto opened=solve(rig,side,in,eye,0);
     expect(opened.source==Source::Touch && near(opened.weaponGrip.p,origin),"controller owns weapon");
     in.trigger=.68f; in.thumbTouched=true;

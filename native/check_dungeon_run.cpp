@@ -42,7 +42,7 @@ struct Walkthrough {
         const auto eye=scene.worldView(head);
         const auto toStage=hands::inverse(eye.q); // stage head orientation is identity
         offsets[h]=iron::rotate(toStage,world-eye.p);
-        inputs[h].trigger=down;tick();
+        inputs[h].squeeze=down;tick();
     }
     const LightPoint* lamp(LampKind k) const {
         const auto l=scene.lighting();
@@ -79,10 +79,10 @@ struct Walkthrough {
         handWorld(1,scene.slotPosition(0),true);
         handWorld(1,hands::apply(eye,{0,-.26f,-.18f}),false); // latch phial to grip
         checkEmitter(1,LampKind::BlueSalt);checkEmitter(0,LampKind::WatchBeam);
-        handWorld(0,scene.shoulderPosition(0),true);inputs[0].trigger=0;tick();
+        handWorld(0,scene.shoulderPosition(0),true);inputs[0].squeeze=0;tick();
         require(!lamp(LampKind::WatchBeam),"stashed oil lantern still shines");
         closeHandleWith(0,handle);
-        handWorld(1,hands::apply(eye,{.27f,-.36f,-.44f}),true);
+        handWorld(1,hands::apply(eye,{.27f,-.36f,-.44f}),false);inputs[1].trigger=1;tick();
         require(!lamp(LampKind::BlueSalt),"phial did not latch and toggle");
         inputs[1].trigger=0;tick();inputs[1].trigger=1;tick();inputs[1].trigger=0;tick();
         checkEmitter(1,LampKind::BlueSalt);
@@ -119,7 +119,7 @@ void defeatAndReturn(const char* root) {
     auto route=w.scene.physicalRoute();
     w.head.p=route.front();w.head.p.y=1.66f;w.tick(2);
     w.handWorld(1,w.scene.hipPosition(1),true);
-    w.inputs[1].trigger=0;w.offsets[1]={.20f,-.26f,-.29f};w.tick();
+    w.inputs[1].squeeze=0;w.offsets[1]={.20f,-.26f,-.29f};w.tick();
     // Walk into the resident's bay and aim at its actual animated, rendered hull.
     for(size_t i=1;i<route.size();++i) {
         auto dest=route[i];

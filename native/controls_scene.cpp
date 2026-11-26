@@ -17,7 +17,7 @@ bool touches(Vec3 p,Vec3 a,Vec3 b,float radius) {
 }
 struct Grip {
     hands::Source source=hands::Source::Lost;
-    bool pressed=false,armed=false,drag=false,climb=false,rearming=false,returning=false;
+    bool triggerPressed=false,triggerArmed=false,pressed=false,armed=false,drag=false,climb=false,rearming=false,returning=false;
     uint64_t weapon=0,ticket=0;
     WeightedWeapon spring;
     Pose displayed{};
@@ -264,12 +264,34 @@ struct ControlsScene::State {
     }
     void interrupt() {
         motion.interrupt(); motionContinuous=false;stride=0;enemyStride=0; packHand=-1;
-        for(int h=0;h<2;++h){resetWeapon(h); grip[h].armed=false;grip[h].drag=false;grip[h].climb=false;}
+        for(int h=0;h<2;++h){resetWeapon(h); grip[h].triggerArmed=false;grip[h].armed=false;grip[h].drag=false;grip[h].climb=false;}
     }
     void inventoryFeedback(bool success,Place destination,Vec3 p){
         if(!success){errorSignal=.38f;foley("inventory_full",p);return;}
         const char* cue=destination==Place::Hip?"holster_seat":destination==Place::Worn?"armour_equip":"stash";
         foley(cue,p);
+    }
+    void activate(int h){
+        const auto held=inv.at(Place::Hand,h);
+        if(!held || open || grip[h].drag)return;
+        auto& g=grip[h];const auto p=hands[h]->p;
+        const auto& def=inv.definition(inv.items().at(held).key);
+        if(dungeon){
+            if(auto kind=lampFor(inv.items().at(held).key)){
+                dungeon->burning[h]=!dungeon->burning[h];
+                const std::string lamp=*kind==LampKind::Tallow?"tallow":*kind==LampKind::BlueSalt?"salt":"watch";
+                foley(lamp+(dungeon->burning[h]?"_on":"_off"),p);return;
+            }
+        }
+        if (def.kind!=Kind::Weapon)return;
+        if (profiles["weapons"].at(inv.items().at(held).key)["role"]=="ranged" && g.cooldown<=0 && supportReady(h)) {
+            const auto& actions=profile(h).at("actions");
+            g.returning=target->charged(h);
+            const auto& shot=actions.at(g.returning?"riposte":"fire");
+            g.release=shot.at("releaseFrame").get<float>()/30;
+            g.cooldown=(shot.at("durationFrames").get<float>()+
+                        actions.at("rearm").at("durationFrames").get<float>())/30;
+        }
     }
     void press(int h) {
         auto& g=grip[h]; auto p=hands[h]->p;
@@ -282,22 +304,7 @@ struct ControlsScene::State {
                 return;
             }
             const auto& def=inv.definition(inv.items().at(held).key);
-            if(dungeon && !open){
-                if(auto kind=lampFor(inv.items().at(held).key)){
-                    dungeon->burning[h]=!dungeon->burning[h];
-                    const std::string lamp=*kind==LampKind::Tallow?"tallow":*kind==LampKind::BlueSalt?"salt":"watch";
-                    foley(lamp+(dungeon->burning[h]?"_on":"_off"),p);return;
-                }
-            }
-            if (open || def.kind!=Kind::Weapon) {g.drag=true;return;}
-            if (profiles["weapons"].at(inv.items().at(held).key)["role"]=="ranged" && g.cooldown<=0 && supportReady(h)) {
-                const auto& actions=profile(h).at("actions");
-                g.returning=target->charged(h);
-                const auto& shot=actions.at(g.returning?"riposte":"fire");
-                g.release=shot.at("releaseFrame").get<float>()/30;
-                g.cooldown=(shot.at("durationFrames").get<float>()+
-                            actions.at("rearm").at("durationFrames").get<float>())/30;
-            }
+            if (open || def.kind!=Kind::Weapon) g.drag=true;
             return;
         }
         if ((!open && overShoulder(p)) || (open && packHand<0 && length(p-handle())<.068f)) {
@@ -455,6 +462,7 @@ struct ControlsScene::State {
             }
             const auto q=iron::angles(dungeon->layout.yaw());
             for(auto& hand:input){
+                if(hand.aim)hand.aim=dungeon->layout.world(*hand.aim);
                 if(hand.grip)hand.grip=dungeon->layout.world(*hand.grip);
                 for(auto& joint:hand.optical){
                     if(joint.positionValid)joint.pose.p=dungeon->layout.world(joint.pose.p);
@@ -462,18 +470,22 @@ struct ControlsScene::State {
                 }
             }
         }
-        std::array<bool,2> down{},climbing{};
+        std::array<bool,2> down{},fire{},climbing{};
         std::array<std::optional<Pose>,2> stageHands;
         for(int h=0;h<2;++h) {
             auto pose=hands::solve(avatar.skeleton(),static_cast<hands::Side>(h),input[h],head.p,torsoYaw);
             if(pose.source!=hands::Source::Lost) stageHands[h]=pose.weaponGrip;
-            const auto& a=input[h].optical[hands::ThumbTip];const auto& b=input[h].optical[hands::IndexTip];
-            if(pose.source==hands::Source::Optical && a.positionValid && b.positionValid)
-                down[h]=length(a.pose.p-b.pose.p)<(grip[h].pressed?.042f:.026f);
-            else down[h]=input[h].trigger>(grip[h].pressed?.32f:.68f);
+            const auto pinch=[&](int finger,bool held){
+                const auto& thumb=input[h].optical[hands::ThumbTip];
+                const auto& tip=input[h].optical[finger];
+                return thumb.positionValid && tip.positionValid && length(thumb.pose.p-tip.pose.p)<(held?.042f:.026f);
+            };
+            const bool optical=pose.source==hands::Source::Optical;
+            down[h]=optical?pinch(hands::MiddleTip,grip[h].pressed):input[h].squeeze>(grip[h].pressed?.32f:.68f);
+            fire[h]=optical?pinch(hands::IndexTip,grip[h].triggerPressed):input[h].trigger>(grip[h].triggerPressed?.32f:.68f);
             if(grip[h].source!=pose.source) {
                 if(packHand==h)packHand=-1;
-                grip[h].armed=false;grip[h].drag=false;grip[h].climb=false;resetWeapon(h);
+                grip[h].triggerArmed=false;grip[h].armed=false;grip[h].drag=false;grip[h].climb=false;resetWeapon(h);
                 grip[h].source=pose.source;
             }
             climbing[h]=grip[h].climb && down[h] && !paused;
@@ -539,7 +551,9 @@ struct ControlsScene::State {
                 if(!hands[h])continue;
                 if(!g.armed){if(!down[h])g.armed=true;}
                 else if(down[h]!=g.pressed){if(down[h])press(h);else release(h);}
-                g.pressed=down[h];movePack();
+                if(!g.triggerArmed){if(!fire[h])g.triggerArmed=true;}
+                else if(fire[h] && !g.triggerPressed && !(down[h] && !g.pressed))activate(h);
+                g.triggerPressed=fire[h];g.pressed=down[h];movePack();
             }
             for(int h=0;h<2;++h) weapon(h,dt);
             for(auto i=bolts.begin();i!=bolts.end();) {

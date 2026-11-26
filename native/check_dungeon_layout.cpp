@@ -1,4 +1,5 @@
 #include "dungeon_layout.hpp"
+#include "room_definition.hpp"
 #include <iostream>
 #include <set>
 
@@ -113,6 +114,23 @@ void run(Playspace area,uint32_t seed){
 }
 }
 int main() try {
+    {
+        vesper::vr::RoomDefinition setup;
+        std::array<vesper::hands::Input,2> hands{};
+        hands[1].grip=vesper::hands::Pose{};
+        auto mark=[&](Vec3 p){
+            hands[1].grip->p=p;hands[1].trigger=0;setup.sample(hands);
+            hands[1].trigger=1;setup.sample(hands);setup.sample(hands);
+        };
+        mark({4,1,2});mark({4,1,2});require(setup.count==1,"reject tiny width");
+        mark({4,1,5});mark({4,1,3});require(setup.count==2,"reject collinear third mark");
+        mark({2,1,5});require(setup.count==3 && !setup.result,"wait for explicit confirmation");
+        mark({});auto r=setup.result.value();
+        require(near(r.origin.p,{3,0,3.5f}) && r.area.width==3 && r.area.depth==2,"translated room calibration");
+        require(near(iron::rotate(r.origin.q,{1,0,0}),{0,0,1}),"rotated room calibration");
+        hands[0].menuDown=true;setup.sample(hands);require(!setup.result && setup.count==0,"redraw");
+    }
+
     for(auto area:{Playspace{.60f,.60f},Playspace{1.5f,2.25f},Playspace{2.4f,2.4f},Playspace{3.6f,2.f},Playspace{3.f,5.f}})
         for(auto seed:{0u,27u,35028u})run(area,seed);
     pumpCage();
