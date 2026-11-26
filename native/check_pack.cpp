@@ -1,0 +1,128 @@
+// Offline handoff check using the production engine's actual WorldMesh layout.
+#include "simulation.hpp"
+#include <assimp/Importer.hpp>
+#include <assimp/postprocess.h>
+#include <assimp/scene.h>
+#include <nlohmann/json.hpp>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+
+namespace fs = std::filesystem;
+using Matrix = aiMatrix4x4;
+using Globals = std::map<std::string, Matrix>;
+
+template<class Key, class Value, class Blend>
+Value sample(const Key* keys, unsigned count, double tick, Value rest, Blend blend) {
+    if (!count) return rest;
+    if (tick <= keys[0].mTime) return keys[0].mValue;
+    for (unsigned i = 1; i < count; ++i) {
+        if (tick <= keys[i].mTime) {
+            const auto& prev = keys[i-1];
+            const auto fraction = float((tick-prev.mTime)/(keys[i].mTime-prev.mTime));
+            return blend(prev.mValue, keys[i].mValue, fraction);
+        }
+    }
+    return keys[count-1].mValue;
+}
+
+void evaluate(const aiNode& node, const Matrix& parent, const aiAnimation* clip,
+              double tick, Globals& globals) {
+    Matrix local = node.mTransformation;
+    for (unsigned i = 0; clip && i < clip->mNumChannels; ++i) {
+        const auto& channel = *clip->mChannels[i];
+        if (channel.mNodeName != node.mName) continue;
+        aiVector3D scale, pos;
+        aiQuaternion rot;
+        local.Decompose(scale, rot, pos);
+        auto lerp = [](auto a, auto b, float t){return a+(b-a)*t;};
+        auto slerp = [](auto a, auto b, float t){
+            aiQuaternion result;
+            aiQuaternion::Interpolate(result,a,b,t);
+            return result.Normalize();
+        };
+        local = Matrix(sample(channel.mScalingKeys,channel.mNumScalingKeys,tick,scale,lerp),
+                       sample(channel.mRotationKeys,channel.mNumRotationKeys,tick,rot,slerp),
+                       sample(channel.mPositionKeys,channel.mNumPositionKeys,tick,pos,lerp));
+        break;
+    }
+    const Matrix world = parent * local;
+    globals.emplace(node.mName.C_Str(),world);
+    for (unsigned i=0; i<node.mNumChildren; ++i)
+        evaluate(*node.mChildren[i],world,clip,tick,globals);
+}
+
+iron::WorldMesh assemble(const aiScene& scene, const aiAnimation* clip, double tick, bool actor) {
+    Globals globals;
+    evaluate(*scene.mRootNode,Matrix(),clip,tick,globals);
+    const auto& mesh = *scene.mMeshes[0];
+    if (!mesh.HasVertexColors(0)) throw std::runtime_error("Missing palette");
+    std::vector<aiVector3D> positions(mesh.mNumVertices);
+    if (mesh.HasBones()) {
+        for (unsigned i=0; i<mesh.mNumBones; ++i) {
+            const auto& bone=*mesh.mBones[i];
+            const Matrix pose=globals.at(bone.mName.C_Str()) * bone.mOffsetMatrix;
+            for (unsigned j=0; j<bone.mNumWeights; ++j) {
+                const auto& weight=bone.mWeights[j];
+                positions.at(weight.mVertexId) += (pose*mesh.mVertices[weight.mVertexId])*weight.mWeight;
+            }
+        }
+    } else {
+        // The static exports bake object transforms into their vertices.
+        std::copy_n(mesh.mVertices,mesh.mNumVertices,positions.begin());
+    }
+    iron::WorldMesh result;
+    result.reserve(mesh.mNumFaces*3);
+    for (unsigned i=0; i<mesh.mNumFaces; ++i) {
+        const auto& face=mesh.mFaces[i];
+        if (face.mNumIndices!=3) throw std::runtime_error("Unexpected topology");
+        for (unsigned j=0; j<3; ++j) {
+            const auto index=face.mIndices[j];
+            auto p=positions.at(index);
+            if (actor) {p.x=-p.x; p.z=-p.z;} // Face native -Z, preserve winding.
+            if (!std::isfinite(p.x+p.y+p.z)) throw std::runtime_error("Invalid pose");
+            const auto c=mesh.mColors[0][index];
+            result.push_back({{p.x,p.y,p.z},{c.r,c.g,c.b}});
+        }
+    }
+    return result;
+}
+
+int main(int argc, char** argv) try {
+    if (argc!=2) throw std::runtime_error("Usage: check-pack REPOSITORY");
+    const fs::path root=argv[1];
+    const auto catalog=nlohmann::json::parse(std::ifstream(root/"review/catalog.json"));
+    for (const auto& [id,entry]: catalog.items()) {
+        Assimp::Importer importer;
+        auto scene=importer.ReadFile((root/"assets"/(id+".glb")).string(),aiProcess_ValidateDataStructure);
+        if (!scene || scene->mNumMeshes!=1) throw std::runtime_error(id+" "+importer.GetErrorString());
+        const bool actor=id=="warden";
+        auto geometry=assemble(*scene,nullptr,0,actor);
+        if (geometry.size()!=3*entry.at("triangles").get<size_t>())
+            throw std::runtime_error(id+" count mismatch");
+        std::vector<std::string> names;
+        for (unsigned i=0; i<scene->mNumAnimations; ++i) {
+            const auto clip=scene->mAnimations[i];
+            names.emplace_back(clip->mName.C_Str());
+            const auto first=assemble(*scene,clip,0,actor);
+            const auto last=assemble(*scene,clip,clip->mDuration,actor);
+            float seam=0, travel=0;
+            for (unsigned k=1; k<=8; ++k) {
+                auto frame=assemble(*scene,clip,clip->mDuration*k/9.0,actor);
+                for (size_t v=0; v<frame.size(); ++v) {
+                    travel=std::max(travel,length(frame[v].position-first[v].position));
+                    seam=std::max(seam,length(last[v].position-first[v].position));
+                }
+            }
+            if (travel<.001f || seam>.001f) throw std::runtime_error("Bad clip "+names.back());
+            std::cout<<id<<"/"<<names.back()<<" excursion "<<travel<<" m, seam "<<seam<<" m\n";
+        }
+        std::sort(names.begin(),names.end());
+        if (names!=entry.at("clips").get<std::vector<std::string>>()) throw std::runtime_error(id+" clip mismatch");
+        std::cout<<id<<" "<<geometry.size()/3<<" WorldMesh triangles\n";
+    }
+    return 0;
+} catch (const std::exception& e) {
+    std::cerr<<e.what()<<'\n';
+    return 1;
+}

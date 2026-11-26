@@ -1,0 +1,78 @@
+{
+  "gallery_bay": {
+    "triangles": 660,
+    "triangle_cap": 800,
+    "surfaces": 1,
+    "clips": [],
+    "bytes": 52600,
+    "sha256": "926b12dcfbad9a65b3f9d17c3587e30bac5941e4da914326ee73a5cb73d2acb0"
+  },
+  "lancet_key": {
+    "triangles": 228,
+    "triangle_cap": 500,
+    "surfaces": 1,
+    "clips": [],
+    "bytes": 17356,
+    "sha256": "e04180c395bc44a34ea1f999fd98dfc422275f134b77159ae23964779e0c5f72"
+  },
+  "mercy_phial": {
+    "triangles": 216,
+    "triangle_cap": 500,
+    "surfaces": 1,
+    "clips": [],
+    "bytes": 17284,
+    "sha256": "9cc0fde5745475aebb142650e5f50720f5ab2affda540cb94632b908296b79ea"
+  },
+  "offering_font": {
+    "triangles": 1720,
+    "triangle_cap": 1800,
+    "surfaces": 1,
+    "clips": [],
+    "bytes": 46392,
+    "sha256": "c4a0092f2908fe4e21f16d07b84774bbd2944faaff59774fafddeb22a0155877"
+  },
+  "vesper_tollfork": {
+    "triangles": 440,
+    "triangle_cap": 500,
+    "surfaces": 1,
+    "clips": [],
+    "bytes": 31832,
+    "sha256": "a1befa2a4f3960818cafc12a92be40ea2ead54c74c78bd307c9f9b20ee8a3dbb"
+  },
+  "vigil_arch": {
+    "triangles": 708,
+    "triangle_cap": 800,
+    "surfaces": 1,
+    "clips": [],
+    "bytes": 54768,
+    "sha256": "e9c7bbb40faa79d2b42bcd283858ca6b4e3749246c677c67caf438805f2080e6"
+  },
+  "wake_register": {
+    "triangles": 200,
+    "triangle_cap": 500,
+    "surfaces": 1,
+    "clips": [],
+    "bytes": 15540,
+    "sha256": "2b6026089313607f92755f946d66d6a8701e7965620da8b6f7a45a156e1b2989"
+  },
+  "ward_sconce": {
+    "triangles": 400,
+    "triangle_cap": 800,
+    "surfaces": 1,
+    "clips": [],
+    "bytes": 30484,
+    "sha256": "52ac4ca914fdfde51fae74aaf3a51ae3ea246838ee7fbf811255bc785d710321"
+  },
+  "warden": {
+    "triangles": 2340,
+    "triangle_cap": 3000,
+    "surfaces": 1,
+    "clips": [
+      "knell",
+      "procession",
+      "vigil"
+    ],
+    "bytes": 302780,
+    "sha256": "e3448eb50a92a8f5fb3ee19a5d934b8f75607d0f8acfd0662884b7b67549148f"
+  }
+}
