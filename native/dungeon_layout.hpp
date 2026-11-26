@@ -49,22 +49,53 @@ struct WallEdge {
     Surface surface;
 };
 struct Gate {Vec3 center,forward;float halfWidth;int destination=-1;};
+// Counterclockwise convex sectors form the floor of a swept gallery. The
+// renderer, wall collision and sightlines all use the same unbroken strip.
+struct FloorSector {
+    std::array<Vec3,4> corners;
+    bool clip(Vec3 a,Vec3 b,float& lo,float& hi)const{
+        for(int i=0;i<4;++i){
+            auto start=corners[i],edge=corners[(i+1)%4]-start;
+            auto side=[&](Vec3 p){return edge.x*(p.z-start.z)-edge.z*(p.x-start.x);};
+            float first=side(a),change=side(b)-first;
+            const float tol=seamTolerance*iron::length(edge);
+            if(std::abs(change)<1.e-9f){if(first < -tol)return false;continue;}
+            const float t=(-tol-first)/change;
+            if(change>0)lo=std::max(lo,t);else hi=std::min(hi,t);
+            if(lo>hi)return false;
+        }
+        return true;
+    }
+    bool contains(Vec3 p)const{float lo=0,hi=1;return clip(p,p,lo,hi);}
+};
 struct DungeonRoom {
     int index=0,level=0,part=0;
     float halfWidth=0;
+    bool roundGallery=false,roundEntry=false,roundExit=false;
     std::vector<Vec3> path;
     Gate entry{},exit{};
     std::optional<Gate> branch;
     std::vector<Vec3> branchPath;
     std::optional<Carrier> carrier;
     std::vector<WalkRect> floors;
+    std::vector<FloorSector> sectors;
     std::vector<WallEdge> edges;
 
     bool walkable(Vec3 p) const {
+        for(const auto& sector:sectors)if(sector.contains(p))return true;
         return std::any_of(floors.begin(),floors.end(),[&](const WalkRect& r){return r.contains(p);});
     }
     Vec3 closest(Vec3 p) const {
         Vec3 best=p;float distance=std::numeric_limits<float>::infinity();
+        for(const auto& sector:sectors){
+            if(sector.contains(p))return {p.x,0,p.z};
+            for(int i=0;i<4;++i){
+                auto a=sector.corners[i],edge=sector.corners[(i+1)%4]-a;
+                auto q=a+edge*std::clamp(iron::dot(p-a,edge)/iron::dot(edge,edge),0.f,1.f);
+                const float gap=(q.x-p.x)*(q.x-p.x)+(q.z-p.z)*(q.z-p.z);
+                if(gap<distance){best=q;distance=gap;}
+            }
+        }
         for(const auto& r:floors){
             float x=std::clamp(p.x,r.minX,r.maxX),z=std::clamp(p.z,r.minZ,r.maxZ);
             float d=(x-p.x)*(x-p.x)+(z-p.z)*(z-p.z);
@@ -73,6 +104,7 @@ struct DungeonRoom {
         return best;
     }
     float height(float x,float z) const {
+        if(!sectors.empty())return 0;
         if(carrier && carrier->contains({x,0,z}))return carrier->deckY;
         for(const auto& r:floors) if(r.contains({x,0,z}))return r.height(x,z);
         return closest({x,0,z}).y;
@@ -82,6 +114,10 @@ struct DungeonRoom {
     float traversableFraction(Vec3 a,Vec3 b) const {
         for(const auto& r:floors)if(r.contains(a)&&r.contains(b))return 1.f;
         std::vector<std::pair<float,float>> spans;
+        for(const auto& sector:sectors){
+            float lo=0,hi=1;
+            if(sector.clip(a,b,lo,hi))spans.emplace_back(lo,hi);
+        }
         const Vec3 d=b-a;
         for(const auto& r:floors){
             float lo=0,hi=1;
@@ -114,13 +150,18 @@ class DungeonLayout {
 public:
     // Keep the original arrival, resident and landmark identifiers in the first
     // 24 slots so that saved loose equipment and denizen wounds stay associated.
-    static constexpr int roomsPerDistrict=16,roomCount=8*roomsPerDistrict,finalRoom=23;
-    static constexpr int district(int id){return id<24?id/3:(id-24)/13;}
+    static constexpr int roomsPerDistrict=16,landmarkCount=8*roomsPerDistrict,finalRoom=23;
+    static constexpr int maxPasses=128,roomIdLimit=landmarkCount+16*maxPasses;
+    using WingCounts=std::array<int,16>;
+    static constexpr int district(int id){return id>=landmarkCount?((id-landmarkCount)%16)/2:id<24?id/3:(id-24)/13;}
+    static constexpr int passage(int wing,int ordinal){return landmarkCount+16*ordinal+wing;}
+    static constexpr int ordinal(int id){return (id-landmarkCount)/16;}
     static constexpr int roomId(int level,int slot){
         if(slot==0 || slot==5 || slot==9)return level*3+(slot==0?0:slot==5?1:2);
         return 24+level*13+slot-(slot>9?3:slot>5?2:1);
     }
     static constexpr int slot(int id){
+        if(id>=landmarkCount)return 16+ordinal(id);
         if(id<24)return id%3==0?0:id%3==1?5:9;
         const int offset=(id-24)%13;
         return offset<4?offset+1:offset<7?offset+2:offset+3;
@@ -130,14 +171,21 @@ public:
         return n==5?1:n==9?2:0;
     }
     static constexpr bool residentRoom(int id){return id<24 && id%3==1;}
-    static constexpr int nextRoom(int id){
+    int nextRoom(int id)const{
+        if(id>=landmarkCount){
+            const int wing=(id-landmarkCount)%16;
+            return ordinal(id)+1<counts[wing]?id+16:roomId(district(id),wing%2?9:1);
+        }
         const int n=slot(id),d=district(id);
+        if(n==0 || n==8)return passage(2*d+(n==8),0);
         if(n==9)return d==7?-1:roomId(d+1,0);
         if(n==12 || n==15)return roomId(d,n==12?3:8);
         return roomId(d,n+1);
     }
-    static constexpr int previousRoom(int id){
+    int previousRoom(int id)const{
+        if(id>=landmarkCount)return ordinal(id)?id-16:roomId(district(id),(id-landmarkCount)%2?8:0);
         const int n=slot(id),d=district(id);
+        if(n==1 || n==9){const int wing=2*d+(n==9);return passage(wing,counts[wing]-1);}
         if(n==0)return d?roomId(d-1,9):-1;
         if(n==10 || n==13)return roomId(d,n==10?1:6);
         return roomId(d,n-1);
@@ -156,11 +204,19 @@ public:
         visual={bounds.width+extra,bounds.depth+extra};
         gainX=visual.width/bounds.width;gainZ=visual.depth/bounds.depth;
         generate();
+        generateWings();
         load(current);
         if(car)restoreCarrier(car->progress,car->targetUpper,car->aboard);
     }
+    const WingCounts& wingCounts() const{return counts;}
+    void restoreWings(const WingCounts& saved){
+        for(int n:saved)if(n<2 || n>maxPasses || n%2)throw std::invalid_argument("Invalid floor passage count");
+        for(size_t i=0;i<counts.size();++i)counts[i]=std::max(counts[i],saved[i]);
+        generateWings();load(current);
+    }
+    bool containsRoom(int id)const{return id>=0 && id<int(routes.size()) && !routes[id].empty();}
     void enter(int roomIndex,bool completed=false){
-        if(roomIndex<0||roomIndex>=roomCount)throw std::out_of_range("Unknown dungeon chamber");
+        if(!containsRoom(roomIndex))throw std::out_of_range("Unknown dungeon chamber");
         if(completed&&roomIndex!=finalRoom)throw std::invalid_argument("Only the final chamber can hold a completed descent");
         finished=completed;load(roomIndex);
     }
@@ -267,7 +323,8 @@ private:
     bool cabinArmed=true,restoredCar=false,approachUpper=false;
     Vec3 feet{},offset{},origin{};
     std::optional<Vec3> previous;
-    std::array<std::vector<Vec3>,roomCount> routes,spurs;
+    WingCounts counts{};
+    std::vector<std::vector<Vec3>> routes=std::vector<std::vector<Vec3>>(landmarkCount),spurs=routes;
     DungeonRoom active;
 
     Vec3 spin(Vec3 p) const {
@@ -312,7 +369,7 @@ private:
             while(side==mainGate(n) || side==mainGate(n+1))side=(side+1)%4;
             return side;
         };
-        for(int id=0;id<roomCount;++id){
+        for(int id=0;id<landmarkCount;++id){
             int local=slot(id),base=district(id)*10;
             int entry,exit,side=-1;
             if(local<10){
@@ -350,7 +407,7 @@ private:
         // Their end tangents match across portals. Two independently reversible
         // circuits per district meet the main passage through its centre, with
         // their own turns and galleries on the very same tracked rectangle.
-        for(int id=0;id<roomCount;++id){
+        for(int id=0;id<landmarkCount;++id){
             const int n=slot(id),d=district(id);
             const unsigned bits=mix(key+0x9e3779b9u*unsigned(id+1));
             auto& path=routes[id];auto& spur=spurs[id];path.clear();spur.clear();
@@ -410,6 +467,61 @@ private:
                     const float side=index==0?flank:-flank;
                     path={point(0,0),point(0,sign*reach),point(side,sign*reach),point(side,0)};
                     if(index==2)std::reverse(path.begin(),path.end());
+                }
+            }
+        }
+    }
+    void generateWings(){
+        // Both links are cut edges: every route, including the side-loop
+        // crossover, must pass between 0/1 and 8/9. Opposite parallel gate
+        // planes bound physical travel even when crossing at a jamb.
+        for(int wing=0;wing<16;++wing){
+            const Vec3 gate=routes[roomId(wing/2,wing%2?9:1)].front();
+            const Vec3 anchor{gate.x*gainX,0,gate.z*gainZ};
+            const float radius=std::min(std::min(visual.width,visual.depth)*.5f-width-margin,
+                                        iron::length(anchor)-.18f);
+            const bool circular=radius>=1.5f*width;
+            const bool acrossX=std::abs(gate.x)>std::abs(gate.z);
+            const float alongGain=acrossX?gainX:gainZ;
+            const int arcSteps=std::clamp(int(std::ceil(iron::pi*radius/.35f)),18,144);
+            // An unbroken polygonal island excludes this entire inner disk.
+            // A half lap outside it sweeps pi radians, even at the inner rail.
+            const float inside=radius*std::cos(iron::pi/(2*arcSteps))-width;
+            const float span=circular?std::max(2*(radius-width)/alongGain,
+                iron::pi*inside/std::max(gainX,gainZ)):2*iron::length(gate);
+            // Adapter galleries do not contribute to the distance guarantee.
+            const int pairs=int(std::ceil(25.0/double(span)));
+            counts[wing]=std::max(counts[wing],2+2*pairs);
+            if(counts[wing]>maxPasses)throw std::logic_error("Passage ID bank exhausted");
+            const int last=passage(wing,counts[wing]-1);
+            if(last>=int(routes.size())){routes.resize(last+1);spurs.resize(last+1);}
+            const Vec3 axis=iron::unit(anchor);
+            const Vec3 side=Vec3{-axis.z,0,axis.x}*((mix(key+wing)&1u)?1.f:-1.f);
+            auto stage=[&](Vec3 v){return Vec3{v.x/gainX,0,v.z/gainZ};};
+            for(int n=0;n<counts[wing];++n){
+                auto& path=routes[passage(wing,n)];path.clear();
+                if(circular && (n==0 || n==counts[wing]-1)){
+                    path={gate,stage(axis*radius)};
+                    if(n)std::reverse(path.begin(),path.end());
+                    continue;
+                }
+                const float sign=(n%2)?-1.f:1.f;
+                if(circular){
+                    const int steps=arcSteps;
+                    for(int j=0;j<=steps;++j){
+                        float angle=iron::pi*j/steps;
+                        Vec3 radial=j==0?axis:j==steps?axis*-1.f:axis*std::cos(angle)+side*std::sin(angle);
+                        path.push_back(stage(radial*(-sign*radius)));
+                    }
+                }else{
+                    const float transverse=(acrossX?visual.depth:visual.width)*.5f-margin-width;
+                    const float amplitude=std::min(transverse*.75f,.085f*iron::dot(anchor,anchor)/width);
+                    if(amplitude<.045f){path={gate*sign,{},gate*(-sign)};continue;}
+                    for(int j=0;j<=16;++j){
+                        float t=j/16.f;
+                        float bend=(j<=2 || j>=14)?0.f:std::sin(iron::pi*(j-2)/12.f);
+                        path.push_back(stage((anchor*(1-2*t)+side*(amplitude*bend*bend))*sign));
+                    }
                 }
             }
         }
@@ -497,6 +609,33 @@ private:
         auto& path=active.path;
         active.entry={path.front(),iron::unit(path[1]-path.front()),h,previousRoom(current)};
         active.exit={path.back(),iron::unit(path.back()-path[path.size()-2]),h,nextRoom(current)};
+        if(current>=landmarkCount && path.size()>3){
+            const Vec3 axis=iron::unit(path.back()-path.front());
+            const bool arc=std::abs(iron::dot(active.entry.forward,axis))<.35f;
+            active.roundGallery=arc;
+            active.roundEntry=arc && ordinal(current)>1;
+            active.roundExit=arc && ordinal(current)+2<counts[(current-landmarkCount)%16];
+            Vec3 tangent=arc?Vec3{-axis.z,0,axis.x}:axis;
+            if(iron::dot(tangent,active.entry.forward)<0)tangent=tangent*-1.f;
+            active.entry.forward=tangent;
+            active.exit.forward=arc?tangent*-1.f:tangent;
+            Vec3 lastLeft{},lastRight{};
+            for(size_t i=0;i<path.size();++i){
+                Vec3 direction=i==0?active.entry.forward:i+1==path.size()?active.exit.forward:
+                    iron::unit(iron::unit(path[i]-path[i-1])+iron::unit(path[i+1]-path[i]));
+                // Mitred strips keep the perpendicular clearance through a bend.
+                const float scale=(i==0 || i+1==path.size())?h:h/iron::dot(direction,iron::unit(path[i]-path[i-1]));
+                const Vec3 side=Vec3{-direction.z,0,direction.x}*scale;
+                auto left=path[i]+side,right=path[i]-side;
+                if(i){
+                    active.sectors.push_back({{lastRight,right,left,lastLeft}});
+                    active.edges.push_back({lastRight,right,Surface::Stone});
+                    active.edges.push_back({left,lastLeft,Surface::Stone});
+                }
+                lastRight=right;lastLeft=left;
+            }
+            return;
+        }
         for(auto point:spurs[current])active.branchPath.push_back(chart(point));
         if(!active.branchPath.empty()){
             auto& arm=active.branchPath;

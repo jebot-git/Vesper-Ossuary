@@ -18,7 +18,7 @@ struct DungeonRun {
     DungeonAwareness awareness;
     LightReaction reaction;
     uint64_t generation=0;
-    std::set<int> cleared;
+    std::set<int> cleared,openedChests;
     std::map<int,ResidentWound> wounds;
     InjuryAttack attack;
     WoundSpray spray;
@@ -30,8 +30,8 @@ struct DungeonRun {
     int builtRoom=-1;
     bool inhabited=false,awaitingSpawn=false;
     float clearance=1.25f;
-    DungeonRun(const std::filesystem::path& root,uint32_t routeSeed,float width,float depth,int chamber,bool expanded)
-        :seed(routeSeed),bounds{width,depth},layout(seed,bounds,expanded),motion(root) { layout.enter(chamber); }
+    DungeonRun(const std::filesystem::path& root,uint32_t routeSeed,float width,float depth,int chamber,bool expanded,const dungeon::DungeonLayout::WingCounts* savedWings=nullptr)
+        :seed(routeSeed),bounds{width,depth},layout(seed,bounds,expanded),motion(root) { if(savedWings)layout.restoreWings(*savedWings);layout.enter(chamber); }
 
     std::string enemyAsset() const {
         const std::string name=dungeonDenizen(layout.room().level);
@@ -65,7 +65,7 @@ struct DungeonRun {
     bool refresh(const ControlsArt& library) {
         if(generation==layout.revision() && builtRoom==layout.index()) return false;
         const auto& cell=layout.room();
-        art=buildDungeonArt(cell);
+        art=buildDungeonArt(cell,openedChests.contains(cell.index));
         if(builtRoom==layout.index()){
             denizen=cell.closest(denizen);
             generation=layout.revision();

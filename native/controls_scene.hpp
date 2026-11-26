@@ -48,6 +48,7 @@ public:
     iron::Vec3 shoulderPosition(int hand) const;
     int targetHealth() const;
     int residentInjury() const;
+    std::optional<iron::Vec3> chestLatch() const;
     bool residentPresent() const;
     iron::Vec3 residentCenter() const;
     int targetGuard() const;

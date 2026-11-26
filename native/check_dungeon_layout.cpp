@@ -74,7 +74,7 @@ void run(Playspace area,uint32_t seed,bool expanded=false){
     layout.step({0,1.66f,0});
     std::set<int> styles;
     int folds=0,stairRooms=0,bridges=0;
-    for(int i=0;i>=0;i=DungeonLayout::nextRoom(i)){
+    for(int i=0;i>=0;i=layout.nextRoom(i)){
         require(layout.index()==i,"missed forward gate");
         auto& room=layout.room();styles.insert(room.level);
         auto path=layout.stagePath(i);
@@ -108,8 +108,8 @@ void run(Playspace area,uint32_t seed,bool expanded=false){
         require(layout.index()==before,"standing on portal retriggered");
     }
     require(layout.complete()&&styles.size()==8&&bridges==7&&stairRooms==8&&folds>=8,"incomplete descent");
-    for(int i=DungeonLayout::finalRoom;i>0;i=DungeonLayout::previousRoom(i)){
-        follow(layout,i,true);require(layout.index()==DungeonLayout::previousRoom(i),"missed return gate");
+    for(int i=DungeonLayout::finalRoom;i>0;i=layout.previousRoom(i)){
+        follow(layout,i,true);require(layout.index()==layout.previousRoom(i),"missed return gate");
     }
 }
 void forks(Playspace area,unsigned seed,bool expanded=false){
@@ -117,7 +117,7 @@ void forks(Playspace area,unsigned seed,bool expanded=false){
     L layout(seed,area,expanded);
     std::set<int> reached;
     float networkLength=0;
-    for(int id=0;id<L::roomCount;++id){
+    for(int id=0;id<L::landmarkCount;++id){
         layout.enter(id);
         const auto main=layout.stagePath(id),arm=layout.stageBranchPath(id);
         for(size_t i=1;i<main.size();++i)networkLength+=iron::length(main[i]-main[i-1]);
@@ -157,8 +157,95 @@ void forks(Playspace area,unsigned seed,bool expanded=false){
     require(networkLength>area.width*28,"district floors too short");
 }
 
+// The graph metric below charges only unavoidable gallery traversals and
+// makes every landmark, adapter and branch free. Even a shortcut through a
+// fully open doorway cannot beat the distance between its two gate segments.
+void floorDistance(Playspace area,bool expanded,uint32_t seed,bool report=false){
+    using L=DungeonLayout;
+    L layout(seed,area,expanded);
+    for(int district=0;district<8;++district){
+        std::map<int,double> best;
+        std::set<std::pair<double,int>> queue{{0,L::roomId(district,0)}};
+        while(!queue.empty()){
+            auto [cost,id]=*queue.begin();queue.erase(queue.begin());
+            if(best.contains(id))continue;
+            best[id]=cost;
+            if(id==L::roomId(district,9))break;
+            layout.enter(id);
+            auto& r=layout.room();double guaranteed=0;
+            if(id>=L::landmarkCount){
+                const auto& path=layout.stagePath(id);
+                // Project gate endpoints into the physical width/depth frame.
+                auto sideExtent=[&](const Gate& gate){
+                    Vec3 side{-gate.forward.z,0,gate.forward.x};
+                    side=iron::rotate(iron::angles(-layout.yaw()),side*gate.halfWidth);
+                    if(expanded){side.x*=area.width/(area.width+.5f);side.z*=area.depth/(area.depth+.5f);}
+                    return std::abs(iron::dot(side,iron::unit(path.back()-path.front())));
+                };
+                guaranteed=std::max(0.f,iron::length(path.back()-path.front())-sideExtent(r.entry)-sideExtent(r.exit));
+                // Each convex sector must be crossed. Measure its narrowest
+                // entrance-to-exit distance directly on the tracked floor.
+                auto physical=[&](Vec3 p){
+                    p=iron::rotate(iron::angles(-layout.yaw()),p);
+                    if(expanded){p.x*=area.width/(area.width+.5f);p.z*=area.depth/(area.depth+.5f);}
+                    return p;
+                };
+                auto toSegment=[](Vec3 p,Vec3 a,Vec3 b){
+                    auto ab=b-a;
+                    return iron::length(p-a-ab*std::clamp(iron::dot(p-a,ab)/iron::dot(ab,ab),0.f,1.f));
+                };
+                double sweep=0;
+                for(auto& sector:r.sectors){
+                    auto q=sector.corners;for(auto& p:q)p=physical(p);
+                    sweep+=std::min({toSegment(q[0],q[1],q[2]),toSegment(q[3],q[1],q[2]),
+                                     toSegment(q[1],q[0],q[3]),toSegment(q[2],q[0],q[3])});
+                }
+                guaranteed=std::max(guaranteed,sweep);
+            }
+            for(int next:{layout.nextRoom(id),layout.previousRoom(id),layout.sideDoor(id)})
+                if(next>=0 && L::district(next)==district && !best.contains(next))queue.emplace(cost+guaranteed,next);
+        }
+        if(report){
+            double main=0;
+            for(int id=L::roomId(district,0);id>=0 && L::district(id)==district;id=layout.nextRoom(id)){
+                const auto& path=layout.stagePath(id);
+                for(size_t i=1;i<path.size();++i)main+=iron::length(path[i]-path[i-1]);
+            }
+            std::cout<<area.width<<"x"<<area.depth<<","<<expanded<<","<<seed<<","<<district+1<<","
+                     <<best.at(L::roomId(district,9))<<","<<main<<"\n";
+        }
+        require(best.at(L::roomId(district,9))>=99.999,"floor shortcut under 100 physical metres");
+    }
 }
-int main() try {
+void circularWalk(){
+    DungeonLayout ring(137,{5,5});int a=DungeonLayout::passage(0,1),b=ring.nextRoom(a);
+    ring.enter(a);
+    const auto first=ring.stagePath(a),second=ring.stagePath(b);
+    require(!ring.room().sectors.empty() && first.size()>12 && near(first.back(),second.front()),"missing annular walk");
+    require(!ring.room().lineOfSight(ring.room().path.front(),ring.room().path.back()),"ray cuts through rotunda island");
+    float arc=0;for(size_t i=1;i<first.size();++i)arc+=iron::length(first[i]-first[i-1]);
+    require(arc>1.5f*iron::length(first.front()-first.back()),"round gallery cut short");
+    require(iron::dot(iron::unit(first.back()-first[first.size()-2]),iron::unit(second[1]-second.front()))>.97f,
+            "half laps require a physical reversal");
+    auto start=first.front();start.y=1.66f;ring.step(start);follow(ring,a,false);follow(ring,b,false);
+    require(ring.index()==ring.nextRoom(b),"failed continuous lap");
+    auto saved=ring.wingCounts();
+    DungeonLayout large(137,{8,8});large.restoreWings(saved);
+    large.enter(b);require(large.nextRoom(b)==ring.nextRoom(b),"saved wing became unreachable");
+}
+
+}
+int main(int argc,char** argv) try {
+    if(argc==2 && std::string_view(argv[1])=="--distances"){
+        std::cout<<"physical_m,expanded,seed,floor,shortest_lower_bound_m,main_centerline_m\n";
+        for(auto area:{Playspace{1,2},Playspace{2,1.5f},Playspace{5,5}})
+            for(bool expanded:{false,true})floorDistance(area,expanded,137,true);
+        return 0;
+    }
+    circularWalk();
+    for(auto area:{Playspace{.6f,.6f},Playspace{1,2},Playspace{2,1.5f},Playspace{5,5},Playspace{8,8}})
+        for(bool expanded:{false,true})for(unsigned seed:{137u,824u})floorDistance(area,expanded,seed);
+
     for(auto area:{Playspace{1,1},Playspace{1,2},Playspace{2,1}}){
         for(bool expand:{false,true}){
             run(area,137,expand);
@@ -168,7 +255,7 @@ int main() try {
     run({2,1.5f},137,true);
     forks({2,1.5f},137,true);
     DungeonLayout expanded(137,{2,1.5f},true),reference(137,{2.5f,2});
-    for(int id=0;id<DungeonLayout::roomCount;++id){
+    for(int id=0;id<DungeonLayout::landmarkCount;++id){
         expanded.enter(id);reference.enter(id);
         const auto& tracked=expanded.stagePath(id);
         const auto& visual=reference.stagePath(id);
@@ -238,12 +325,12 @@ int main() try {
     auto constrained=gate.world(approach+Vec3{0,-.18f,0});
     require(constrained.y>=gate.room().height(constrained.x,constrained.z)+.04f,"underground headset");
     gate.step(approach+Vec3{0,1.66f,0});sample(gate,approach,end+dir*.02f);
-    require(gate.index()==DungeonLayout::nextRoom(3),"valid approach failed after rejected crossings");
+    require(gate.index()==gate.nextRoom(3),"valid approach failed after rejected crossings");
 
     DungeonRoom u;u.floors={{0,.3f,0,2},{0,1.1f,1.7f,2},{.8f,1.1f,0,2}};
     Vec3 a{.15f,0,.2f},b{.95f,0,.2f};
     require(!u.lineOfSight(a,b)&&u.walk(a,b).x<.31f,"crossed the void between disconnected edges");
     require(u.lineOfSight({.15f,0,1.85f},{.95f,0,1.85f}),"overlapping ground blocked LOS");
-    std::cout<<"80 main and 48 side corridors, reciprocal forks, seed-dependent crossovers and physical playspace checks passed\n";
+    std::cout<<"100 m floor minima, continuous rotunda laps, reciprocal forks and physical playspace checks passed\n";
     return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

@@ -1,6 +1,6 @@
 # The first descent
 
-The first playable stage is a 128-section descent through eight original Gothic and Victorian districts. Follow the brass thresholds forward and take the iron thresholds to retrace your steps. Each district has ten main-route sections and two three-section side loops. Look for split teal keystones at junctions. The resident occupies the sixth main-route section. Living residents are placed clear of the tracked head on entry and restore; on a very small floor they wait until there is room to appear. Reaching the final arch in the Inverted Reliquary lights a circle of eight votives and records the completed descent. [Eight districts](../review/dungeon-districts.jpg) · [Architecture](architecture.md)
+The descent crosses eight Gothic and Victorian floors. Each floor requires at least 100 metres of horizontal tracked walking from its entrance to its exit. Follow the brass thresholds forward and take the iron thresholds to retrace your steps. Each district has ten main-route landmarks, two three-section side loops and two variable-length gallery wings. Look for split teal keystones at junctions. The resident occupies the sixth main-route landmark. Living residents are placed clear of the tracked head on entry and restore; on a very small floor they wait until there is room to appear. Reaching the final arch in the Inverted Reliquary lights a circle of eight votives and records the completed descent. [Eight districts](../review/dungeon-districts.jpg) · [Architecture](architecture.md)
 
 ## Enter the dungeon
 
@@ -36,19 +36,29 @@ The experimental `--expand-playspace` option adds 0.50 m to both horizontal dime
 
 The checkpoint retains the seed, chamber, completion, defeated residents, pump-cage state, dropped items by chamber, champion loadout, lamp switches and weather time. Routes are regenerated for the current playspace. A wounded resident keeps its remaining health, wound stage and chamber position. A defeated resident leaves a grounded corpse. [Injury and transformation](../combat/physiology.md) Tracking reacquisition requires a fresh doorway approach.
 
+## Long galleries and loot
+
+Two mandatory wings each contribute at least 50 physical metres. Their length is based on the measured tracking rectangle, including the inverse walking gain in expanded mode. The planner accounts for cutting corners and crossing close to a jamb. Branch detours, elevation, the lift ride and the approach vestibules contribute no credit toward the guarantee. The floor selector remains an explicit travel shortcut.
+
+A rotunda is built from adjoining convex floor sectors with inner and outer masonry walls and a vaulted roof. Consecutive half laps meet on the same physical tangent. You can walk through the forward arch and keep circling; the next curve is visible through the opening. The central island blocks movement, sight and shots. Narrower footprints use bowed galleries with straight doorway approaches wherever there is lateral clearance, and straight crossings where even a bow would pinch the aisle. The same tracked body and hand scale applies in all three cases.
+
+Dispensary chests sit in wall niches at the entrance, in the side loops and at selected gallery stops. Grip the brass latch with an empty hand to open the lid. One supply and one equipment piece or ward item fall onto the reachable floor. A defeated resident leaves one supply or coin. Grip the dropped object and stash it over a shoulder. Opened lids, cleared residents and individual loot locations persist in the single save slot. Older saves retain their landmark IDs.
+
+Run `./build/check_dungeon_layout --distances` to see the conservative shortest-route bound and the main-route centreline length for each floor. The test measures distances on the physical floor between the actual gate segments and across the curved collision sectors.
+
 ## Floor-plan capacity
 
-Run `./build/check_corridor_art --capacity` to repeat the measurements. The CPU sweep generated all 128 sections for seeds 19, 137 and 824 at each footprint below. Turns count horizontal direction changes on one main path. Triangles count the largest static architecture batch observed, including the exterior scenery. These counts describe geometry; GPU frame time and stereo fill cost require separate measurements.
+Run `./build/check_corridor_art --capacity` to repeat the measurements. The CPU sweep generated every active section for seeds 19, 137 and 824 at each footprint below. Landmark turns count horizontal direction changes in the original fixed sections. Curved sectors count the convex pieces in one swept gallery. Triangles count the largest static architecture batch observed, including the exterior scenery. These counts describe geometry; GPU frame time and stereo fill cost require separate measurements.
 
-| Tracked floor (m) | Most turns in one section | Peak static triangles |
-|---|---:|---:|
-| 1 × 2 | 1 | 6,010 |
-| 2 × 1.5 | 1 | 6,050 |
-| 4 × 4 | 1 | 6,520 |
-| 5 × 5 | 5 | 7,140 |
-| 8 × 8 | 5 | 9,376 |
+| Tracked floor (m) | Most landmark turns | Most curved sectors | Peak static triangles |
+|---|---:|---:|---:|
+| 1 × 2 | 1 | 0 | 5,974 |
+| 2 × 1.5 | 1 | 16 | 6,030 |
+| 4 × 4 | 1 | 18 | 6,520 |
+| 5 × 5 | 5 | 18 | 7,140 |
+| 8 × 8 | 5 | 23 | 9,376 |
 
-Each seed yielded 20–23 independent cycles across the eight districts (unique undirected edges minus sections plus one). Compact floors can support longer routes and additional loops by connecting more sections over successive portal crossings. At 5 × 5 m, several turns already fit in one section. A second side door or four-way junction requires replacing the single optional branch with a collection and updating door crossing, wayfinding and reverse traversal together. New sections also need stable checkpoint IDs. A true overpass needs a vertical layer in collision queries: the current floor lookup selects a height from X and Z alone.
+Each seed yielded 20–23 independent cycles across the eight districts (unique undirected edges minus sections plus one). Compact floors can support longer routes and additional loops by connecting more sections over successive portal crossings. At 5 × 5 m, consecutive half-ring passages can form a continuous lap. [Tracked plans and rendered passages](../review/gallery-walks.jpg) A second side door or four-way junction requires replacing the single optional branch with a collection and updating door crossing, wayfinding and reverse traversal together. New sections also need stable checkpoint IDs. A true overpass needs a vertical layer in collision queries: the current floor lookup selects a height from X and Z alone.
 
 ## Review and verification
 
@@ -57,4 +67,4 @@ ctest --test-dir build --output-on-failure
 SDL_VIDEODRIVER=offscreen ./build/dungeon_xr --preview /tmp/chancel.png --chamber 13 --playspace 4 4 --lamp salt
 ```
 
-Chamber indices for review run from zero through 127. The preview uses the same renderer, room geometry, lighting and animated denizens as the headset executable. `--view-fraction` positions the camera along the generated route, `--look-yaw` and `--look-pitch` take degrees, and `--time` advances the simulation in seconds. The layout tests walk every chamber in both directions across multiple measured rectangles and seeds. The integrated check exercises the carried lights, a defeated resident, the moving cage and checkpoint restoration.
+Landmark indices for review run from zero through 127. Higher IDs identify generated wing passages and depend on the measured floor. For a seed-137 half lap, use `--chamber 144 --playspace 5 5`. The preview uses the same renderer, room geometry, lighting and animated denizens as the headset executable. `--view-fraction` positions the camera along the generated route, `--look-yaw` and `--look-pitch` take degrees, and `--time` advances the simulation in seconds. The layout tests walk every chamber in both directions across multiple measured rectangles and seeds. The integrated check exercises the carried lights, a defeated resident, the moving cage and checkpoint restoration.

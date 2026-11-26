@@ -481,7 +481,7 @@ int main(int argc,char** argv) try {
         }
         else if(arg=="--seed" && i+1<argc)seed=integer(argv[++i],UINT32_MAX);
         else if(arg=="--define-room"){defineRoom=true;dungeonMode=true;}
-        else if(arg=="--chamber" && i+1<argc)chamber=integer(argv[++i],dungeon::DungeonLayout::roomCount-1);
+        else if(arg=="--chamber" && i+1<argc)chamber=integer(argv[++i],dungeon::DungeonLayout::roomIdLimit-1);
         else if(arg=="--view-fraction" && i+1<argc){
             fraction=std::stof(argv[++i]);if(!(fraction>=0 && fraction<=1))throw std::invalid_argument("View fraction outside [0,1]");
         }
@@ -577,7 +577,7 @@ int main(int argc,char** argv) try {
             }
             if(scene.inDungeon() && previousChamber!=scene.chamber()){
                 previousChamber=scene.chamber();
-                std::cout<<"Chamber "<<(previousChamber+1)<<" / "<<dungeon::DungeonLayout::roomCount<<"  "<<scene.districtName()<<std::endl;
+                std::cout<<"Chamber "<<previousChamber<<"  "<<scene.districtName()<<std::endl;
             }
             if(scene.dungeonComplete() && !completed){completed=true;std::cout<<"Ossuary traversal complete."<<std::endl;}
         }

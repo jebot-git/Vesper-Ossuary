@@ -26,6 +26,10 @@ bool hits(const iron::WorldMesh& mesh,Vec3 from,Vec3 to){
 void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkWidth=false){
     constexpr Vec3 up{0,1,0};
     Vec3 lo{1e6f,1e6f,1e6f},hi{-1e6f,-1e6f,-1e6f};
+    for(const auto& sector:room.sectors)for(auto p:sector.corners){
+        lo={std::min(lo.x,p.x),0,std::min(lo.z,p.z)};
+        hi={std::max(hi.x,p.x),0,std::max(hi.z,p.z)};
+    }
     for(auto& r:room.floors){
         lo={std::min(lo.x,r.minX),std::min({lo.y,r.height(r.minX,r.minZ),r.height(r.maxX,r.maxZ)}),std::min(lo.z,r.minZ)};
         hi={std::max(hi.x,r.maxX),std::max({hi.y,r.height(r.minX,r.minZ),r.height(r.maxX,r.maxZ)}),std::max(hi.z,r.maxZ)};
@@ -49,6 +53,11 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
         if(!exterior && !hits(mesh,p+inward*.025f+up,p-inward*.025f+up))fail("has a transparent interior corner");
     }
     const auto art=vr::buildDungeonArt(room);
+    for(const auto& sector:room.sectors){
+        const auto& q=sector.corners;const auto center=(q[0]+q[1]+q[2]+q[3])*.25f;
+        if(!hits(art.mesh,center+up*2.2f,center+up*4.f) || !hits(art.mesh,center+up*.1f,center-up*.1f))
+            fail("has an open curved floor or vault");
+    }
     auto portal=[&](const dungeon::Gate& gate){
         const auto eye=gate.center+up*1.56f;
         if(hits(art.mesh,eye-gate.forward*.028f,eye+gate.forward*.028f))fail("has a blocked threshold");
@@ -117,16 +126,18 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
 // Optional generation sweep used for the floor-plan assessment.
 void reportCapacity(){
     using namespace vesper;
-    std::cout<<"footprint_m,max_turns,max_static_triangles,min_cycles,max_cycles\n";
+    std::cout<<"footprint_m,max_landmark_turns,max_curve_sectors,max_static_triangles,min_cycles,max_cycles\n";
     for(auto size:{dungeon::Playspace{1,2},dungeon::Playspace{2,1.5f},dungeon::Playspace{4,4},
                    dungeon::Playspace{5,5},dungeon::Playspace{8,8}}){
-        int maxTurns=0,minCycles=dungeon::DungeonLayout::roomCount,maxCycles=0;
-        size_t maxTriangles=0;
+        int maxTurns=0,minCycles=dungeon::DungeonLayout::landmarkCount,maxCycles=0;
+        size_t maxTriangles=0,maxSectors=0;
         for(auto seed:{19u,137u,824u}){
             dungeon::DungeonLayout layout(seed,size);
             std::set<std::pair<int,int>> links;
-            for(int id=0;id<layout.roomCount;++id){
-                layout.enter(id);
+            int rooms=0;
+            for(int id=0;id<layout.roomIdLimit;++id){
+                if(!layout.containsRoom(id))continue;
+                ++rooms;layout.enter(id);
                 const auto& room=layout.room();
                 for(int next:{room.entry.destination,room.exit.destination,room.branch?room.branch->destination:-1})
                     if(next>=0)links.insert(std::minmax(id,next));
@@ -135,13 +146,14 @@ void reportCapacity(){
                     auto a=room.path[i-1]-room.path[i-2],b=room.path[i]-room.path[i-1];
                     if(std::abs(a.x*b.z-a.z*b.x)>.0001f)++turns;
                 }
-                maxTurns=std::max(maxTurns,turns);
+                if(id<layout.landmarkCount)maxTurns=std::max(maxTurns,turns);
+                maxSectors=std::max(maxSectors,room.sectors.size());
                 maxTriangles=std::max(maxTriangles,vr::buildDungeonArt(room).mesh.size()/3);
             }
-            const int cycles=int(links.size())-layout.roomCount+1;
+            const int cycles=int(links.size())-rooms+1;
             minCycles=std::min(minCycles,cycles);maxCycles=std::max(maxCycles,cycles);
         }
-        std::cout<<size.width<<"x"<<size.depth<<","<<maxTurns<<","<<maxTriangles<<","<<minCycles<<","<<maxCycles<<"\n";
+        std::cout<<size.width<<"x"<<size.depth<<","<<maxTurns<<","<<maxSectors<<","<<maxTriangles<<","<<minCycles<<","<<maxCycles<<"\n";
     }
 }
 
@@ -161,17 +173,24 @@ int main(int argc,char** argv)try{
     size_t low=~size_t{},high=0,checked=0;
     for(auto seed:{19u,137u})for(auto area:{dungeon::Playspace{.8f,.95f},dungeon::Playspace{2.4f,2.4f},dungeon::Playspace{4.1f,2.8f},dungeon::Playspace{8.f,8.f}}){
         dungeon::DungeonLayout grid(seed,area);
-        for(int id=0;id<grid.roomCount;++id){grid.enter(id);audit(grid.room(),low,high);++checked;}
+        for(int id=0;id<grid.landmarkCount;++id){grid.enter(id);audit(grid.room(),low,high);++checked;}
     }
     for(auto size:{dungeon::Playspace{1,1},dungeon::Playspace{1,2},dungeon::Playspace{2,1}}){
         dungeon::DungeonLayout grid(137,size);
-        for(int id=0;id<grid.roomCount;++id){grid.enter(id);audit(grid.room(),low,high,true);++checked;}
+        for(int id=0;id<grid.landmarkCount;++id){grid.enter(id);audit(grid.room(),low,high,true);++checked;}
+    }
+    for(auto area:{dungeon::Playspace{1,2},dungeon::Playspace{2,1.5f},dungeon::Playspace{4,4},dungeon::Playspace{5,5}}){
+        dungeon::DungeonLayout grid(137,area);
+        for(int wing=0;wing<16;++wing)for(int n:{0,1,2}){
+            grid.enter(grid.passage(wing,n));audit(grid.room(),low,high,area.width==1);
+            ++checked;
+        }
     }
     // Recovery can add an extra corner when the current physical position is
     // outside the nominal aisle. It must have the same walls and roof.
     for(auto area:{dungeon::Playspace{1.4f,3.1f},dungeon::Playspace{5.f,5.2f}}){
         dungeon::DungeonLayout grid(53,area);
-        for(int id=0;id<grid.roomCount;id+=7){
+        for(int id=0;id<grid.landmarkCount;id+=7){
             grid.enter(id);grid.step({-.34f*area.width,1.57f,.36f*area.depth});
             audit(grid.room(),low,high);++checked;
         }

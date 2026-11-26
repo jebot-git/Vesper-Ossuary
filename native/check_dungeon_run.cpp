@@ -132,6 +132,7 @@ void defeatAndReturn(const char* root) {
         w.tick();
     }
 
+    const auto beforeItems=w.scene.checkpoint().at("items").size();
     const int before=w.scene.targetHealth();
     bool checkedInjury=false;
     for(int shot=0;shot<35 && w.scene.targetHealth()>0;++shot) {
@@ -161,8 +162,10 @@ void defeatAndReturn(const char* root) {
     require(w.cues[sound.at("weapons").at("baroness_glass").at("fire").get<std::string>()]>0,"Tracked weapon emitted no shot");
     require(w.cues[sound.at("enemies").at("bridle_hound").at("death").get<std::string>()]==1,"Expected one positioned death cue");
     auto save=w.scene.checkpoint();
+    require(save.at("items").size()==beforeItems+1,"missing resident drop");
     require(save.at("dungeon").at("cleared")==Json::array({1}),"resident clearance was not recorded");
     w.scene.restore(save);w.tick(2);
+    require(w.scene.checkpoint().at("items").size()==save.at("items").size(),"corpse duplicated loot");
     require(w.scene.targetHealth()==0 && w.scene.residentInjury()==4,"defeated resident revived on restore");
     require(save.at("dungeon").at("wounds").at(0).contains("detached"),"missing severed part in corpse record");
     auto old=save;old.at("dungeon").erase("wounds");w.scene.restore(old);w.tick();
@@ -221,7 +224,8 @@ void run(const char* root) {
     std::set<std::string> styles;
     std::set<int> chartYaws;
     float highest=0;
-    for(int i=0;i>=0;i=dungeon::DungeonLayout::nextRoom(i)){
+    dungeon::DungeonLayout layout(routeSeed,{width,depth});
+    for(int i=0;i>=0;i=layout.nextRoom(i)){
         auto& scene=walker.scene;
         require(scene.chamber()==i,"did not enter chamber "+std::to_string(i));
         require(scene.architecture() && scene.architecture()->size()>250,"empty architecture");
@@ -236,11 +240,11 @@ void run(const char* root) {
         if(i!=dungeon::DungeonLayout::finalRoom)require(scene.geometryRevision()>rev,"geometry did not update after portal in room "+std::to_string(i));
         if(i==10){
             auto saved=scene.checkpoint();
-            require(saved.at("dungeon").at("seed")==routeSeed && saved.at("dungeon").at("chamber")==dungeon::DungeonLayout::nextRoom(i),"seed/chamber checkpoint mismatch");
+            require(saved.at("dungeon").at("seed")==routeSeed && saved.at("dungeon").at("chamber")==layout.nextRoom(i),"seed/chamber checkpoint mismatch");
             auto path=scene.physicalRoute();
             scene.startDungeon(91,width,depth,3);walker.tick(2);
             scene.restore(saved);walker.tick(2);
-            require(scene.chamber()==dungeon::DungeonLayout::nextRoom(i),"resume did not restore chamber");
+            require(scene.chamber()==layout.nextRoom(i),"resume did not restore chamber");
             auto restored=scene.physicalRoute();
             require(restored.size()==path.size() && std::equal(restored.begin(),restored.end(),path.begin(),near),"resume regenerated a different route");
             walker.checkEmitter(1,LampKind::BlueSalt);
@@ -258,7 +262,23 @@ void run(const char* root) {
 }
 int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_dungeon_run ROOT");
+    {
+        Walkthrough w(argv[1]);w.scene.startDungeon(137,1,2);w.tick(2);
+        const auto latch=w.scene.chestLatch().value();const auto before=w.scene.checkpoint();
+        w.handWorld(1,latch,false);w.handWorld(1,latch,true);w.tick(30);
+        const auto opened=w.scene.checkpoint();
+        require(opened.at("items").size()==before.at("items").size()+2 && opened["dungeon"]["openedChests"]==Json::array({0}),"chest failed to release two items");
+        w.scene.restore(opened);w.tick(2);w.handWorld(1,latch,false);w.handWorld(1,latch,true);
+        require(w.scene.checkpoint().at("items").size()==opened.at("items").size(),"reloaded chest rerolled loot");
+        const auto loot=opened.at("items").at(before.at("items").size());
+        auto p=loot.at("position").get<std::array<float,3>>();
+        w.handWorld(1,{p[0],p[1]+.035f,p[2]},false);w.handWorld(1,{p[0],p[1]+.035f,p[2]},true);
+        auto taken=w.scene.checkpoint();
+        bool picked=false;for(const auto& item:taken.at("items"))
+            if(item.at("id")==loot.at("id") && item.at("place")=="hand" && item.at("slot")==1)picked=true;
+        require(picked,"chest loot could not be collected");
+    }
     protectedArrival(argv[1]);run(argv[1]);defeatAndReturn(argv[1]);lethalEncounter(argv[1]);
-    std::cout<<"Eight districts, 80 main-route spans, physical lamp handling, lift, checkpoints and combat clearance passed\n";
+    std::cout<<"Eight extended districts, chest and enemy loot, physical lamp handling, lift, checkpoints and combat clearance passed\n";
     return 0;
 } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

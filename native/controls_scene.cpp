@@ -356,6 +356,33 @@ struct ControlsScene::State {
                         actions.at("rearm").at("durationFrames").get<float>())/30;
         }
     }
+    void loot(const std::string& key,Vec3 p){
+        auto& run=*dungeon;
+        auto floor=run.layout.room().closest(p);
+        floor.y=std::max(floor.y+.035f,p.y);
+        const auto id=inv.spawn(key,floor);
+        run.groundRooms[id]=run.layout.index();falling[id]=0;
+    }
+    uint32_t lootRoll()const{
+        uint32_t roll=dungeon->seed ^ (uint32_t(dungeon->layout.index()+1)*0x9e3779b9u);
+        roll^=roll>>16;roll*=0x7feb352du;return roll^(roll>>15);
+    }
+    bool openChest(Vec3 hand){
+        if(!dungeon || !dungeon->art.chest)return false;
+        auto& run=*dungeon;
+        const auto mount=*run.art.chest;
+        if(length(hand-mount.latch)>.16f || iron::dot(hand-mount.latch,mount.inward)<-.04f ||
+           run.openedChests.contains(run.layout.index()))return false;
+        const auto roll=lootRoll();
+        const auto p=mount.latch+mount.inward*.22f;
+        constexpr std::array supplies{"mercy_phial","salt_purse","suture_spool","incense_cone"};
+        constexpr std::array goods{"sainted_sabre","baroness_glass","rook_courier/body","gilded_scarab/arms","bone_ladder","wax_pass"};
+        loot(supplies[roll%supplies.size()],p-mount.along*.10f);
+        loot(goods[(roll>>8)%goods.size()],p+mount.along*.10f);
+        run.openedChests.insert(run.layout.index());
+        run.art=buildDungeonArt(run.layout.room(),true);++meshSerial;
+        foley("pack_open",mount.latch);hint("CHEST OPEN");return true;
+    }
     void press(int h) {
         auto& g=grip[h]; auto p=hands[h]->p;
         auto held=inv.at(Place::Hand,h);
@@ -370,6 +397,7 @@ struct ControlsScene::State {
             if (open || def.kind!=Kind::Weapon) g.drag=true;
             return;
         }
+        if(!open && openChest(p))return;
         if(!open && inv.at(Place::Hand,1-h) && !player.weapon(1-h).empty() && !grip[1-h].drag){
             const auto& forwardGrip=profile(1-h).at("contacts").at("supportGrip");
             if(!forwardGrip.is_null() && grip[1-h].spring.initialized() &&
@@ -394,6 +422,7 @@ struct ControlsScene::State {
             if (id && inv.move(id,{Place::Hand,h})) {
                 foley(loc.place==Place::Hip?"holster_draw":itemCue(inv.items().at(id).key,"pickup"),p);
                 falling.erase(id);
+                if(dungeon)dungeon->groundRooms.erase(id);
                 switches()[h]=true;
                 // Hip draws latch the weapon. All inventory picks are held for drag and drop.
                 g.drag=!(loc.place==Place::Hip && length(p-hip(loc.slot))<.105f);
@@ -526,6 +555,17 @@ struct ControlsScene::State {
             const bool entered=dungeon->builtRoom!=dungeon->layout.index();
             changed=dungeon->refresh(art);
             if(changed){
+                // A restored slot can use different measured bounds. Return
+                // loose objects to the new floor before offering grip targets.
+                for(const auto& [id,item]:inv.items()){
+                    if(item.location.place!=Place::Ground || !dungeon->inRoom(id))continue;
+                    const auto p=item.location.position;
+                    auto floor=dungeon->layout.room().closest(p);
+                    floor.y=std::max(floor.y,p.y);
+                    if(length(floor-p)>.0001f){
+                        inv.move(id,{Place::Ground,0,floor});falling[id]=0;
+                    }
+                }
                 ++meshSerial;interrupt();open=false;bolts.clear();counterWeapon.clear();mark=0;torsoYaw=0;
                 if(entered){
                     target.emplace(player,dungeonDenizen(dungeon->layout.room().level));
@@ -721,7 +761,10 @@ struct ControlsScene::State {
                     next.y<room.floorAt(next) || next.x<room.minX || next.x>room.maxX || next.z<room.minZ || next.z>room.maxZ)){target->miss(i->ticket);i=bolts.erase(i);}
                 else ++i;
             }
-            if(dungeon && target->health()==0)dungeon->cleared.insert(dungeon->layout.index());
+            if(dungeon && dungeon->inhabited && target->health()==0 && dungeon->cleared.insert(dungeon->layout.index()).second){
+                constexpr std::array spoils{"mercy_phial","suture_spool","salt_purse","mourning_coin"};
+                loot(spoils[lootRoll()%spoils.size()],dungeon->denizen+Vec3{0,.22f,0});
+            }
             if(!dungeon && target->health()==0) {
                 // End the defeated target's outstanding tickets before the next trial.
                 bolts.clear();
@@ -1085,8 +1128,8 @@ Json ControlsScene::checkpoint()const{
     auto doc=state->inv.save();
     if(inDungeon()){
         const auto& run=*state->dungeon;
-        doc["dungeon"]={{"seed",run.seed},{"chamber",chamber()},{"complete",dungeonComplete()},
-            {"cleared",run.cleared},{"groundRooms",run.groundRooms},{"burning",run.burning},{"seconds",run.time}};
+        doc["dungeon"]={{"seed",run.seed},{"chamber",chamber()},{"wings",run.layout.wingCounts()},{"complete",dungeonComplete()},
+            {"cleared",run.cleared},{"openedChests",run.openedChests},{"groundRooms",run.groundRooms},{"burning",run.burning},{"seconds",run.time}};
         auto& wounds=doc["dungeon"]["wounds"]=Json::array();
         for(const auto& [room,w]:run.wounds){
             Json row={{"room",room},{"hp",w.health},{"x",w.x},{"z",w.z},{"yaw",w.yaw}};
@@ -1106,16 +1149,20 @@ void ControlsScene::restore(const Json& saved){
     if(inDungeon() && saved.contains("dungeon")){
         const auto& d=saved.at("dungeon");
         auto size=state->dungeon->bounds;
-        resume=std::make_unique<DungeonRun>(state->assetsRoot,d.at("seed"),size.width,size.depth,d.at("chamber"),state->dungeon->layout.expandedFootprint());
+        std::optional<dungeon::DungeonLayout::WingCounts> savedWings;
+        if(d.contains("wings"))savedWings=d.at("wings").get<dungeon::DungeonLayout::WingCounts>();
+        resume=std::make_unique<DungeonRun>(state->assetsRoot,d.at("seed"),size.width,size.depth,d.at("chamber"),state->dungeon->layout.expandedFootprint(),savedWings?&*savedWings:nullptr);
         resume->layout.enter(d.at("chamber"),d.at("complete"));
         if(d.contains("carrier")){
             const auto& c=d.at("carrier");resume->layout.restoreCarrier(c.at("progress"),c.at("upper"),c.at("aboard"));
         }
         resume->cleared=d.at("cleared").get<std::set<int>>();
+        resume->openedChests=d.value("openedChests",std::set<int>{});
+        for(int id:resume->openedChests)if(!resume->layout.containsRoom(id) || !chestRoom(id))throw std::invalid_argument("Invalid chest checkpoint");
         resume->groundRooms=d.at("groundRooms").get<std::map<uint64_t,int>>();
         resume->burning=d.at("burning").get<std::array<bool,2>>();
         resume->time=d.at("seconds");
-        auto valid=[](int i){return i>=0 && i<dungeon::DungeonLayout::roomCount;};
+        auto valid=[&](int i){return resume->layout.containsRoom(i);};
         if(d.contains("wounds"))for(const auto& row:d.at("wounds")){
             const int room=row.at("room");
             ResidentWound w{row.at("hp"),row.at("x"),row.at("z"),row.at("yaw"),{}};
@@ -1151,6 +1198,10 @@ Vec3 ControlsScene::dollHolsterPosition(int h)const{return state->rack(h);}
 Vec3 ControlsScene::hipPosition(int h)const{return state->hip(h);}
 Vec3 ControlsScene::shoulderPosition(int h)const{return state->shoulder(h);}
 int ControlsScene::targetGuard()const{return state->target->guard();}
+std::optional<Vec3> ControlsScene::chestLatch()const{
+    if(inDungeon() && state->dungeon->art.chest)return state->dungeon->art.chest->latch;
+    return {};
+}
 bool ControlsScene::residentPresent()const{return state->hasTarget();}
 int ControlsScene::residentInjury()const{return state->residentStage();}
 Vec3 ControlsScene::residentCenter()const{return state->targetCenter();}

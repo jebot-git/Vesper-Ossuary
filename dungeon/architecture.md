@@ -1,6 +1,6 @@
 # Architecture of the first descent
 
-Each district has sixteen connected spaces. The chart’s floor union determines the interior of every corridor, stair, landing and junction. Walls follow its collision edges from the floor to the vault. They mask the next aisle around a corner. Higher window openings on the outer edges frame the district landmarks. Window glass, sills and reveals sit in real apertures.
+Each district has sixteen fixed landmarks and two measured gallery wings. Curved galleries use a swept floor strip shared by rendering and collision. Successive rotunda halves wrap around an impassable central island. The chart’s floor union determines the interior of every corridor, stair, landing and junction. Walls follow its collision edges from the floor to the vault. They mask the next aisle around a corner. Higher window openings on the outer edges frame the district landmarks. Window glass, sills and reveals sit in real apertures.
 
 The stone vault rises with distance from the nearest solid edge. Its ridge forks over a junction and meets the eaves on the adjacent landings. A continuous roof over the pump cage clears its upper stop. Stair treads follow the collision ramp. Iron parapets carry the sidewall on a bridge.
 
@@ -19,7 +19,7 @@ Follow the brass chevrons to advance or return through the iron arch. A branchin
 
 Layered skylines, window openings, visible district fittings and broken greenhouse panes are geometry. Tread lines follow the generated rise. Floor-joint textures, embossed borders, wood grain and leaded glazing share one 512 × 512 atlas. The openings, ironwork and principal landmarks hold their silhouettes under dim light. Selected pane groups and street fittings supply the positions for the simulated light pools. [Room assembly](../native/dungeon_art.hpp) · [Atlas recipe](../tools/build_dungeon_textures.py)
 
-The existing gallery shows the eight architectural landmarks in the earlier open galleries. Current corridors reveal them through side windows, bridged openings and doorways. [District landmark gallery](../review/dungeon-districts.jpg)
+The eight districts reveal their landmarks through side windows, bridged openings and doorways. [District landmark gallery](../review/dungeon-districts.jpg)
 
 Regenerate the architectural texture with `python3 tools/build_dungeon_textures.py` from the repository root. The native room builder creates geometry directly from the current layout and binds the shared atlas as a single static batch on chamber entry.
 
