@@ -1,4 +1,4 @@
-"""Bake the eight district denizens' glTF idle and travel cycles at their authored 30 Hz."""
+"""Bake the eight district denizens' gait, offense and rupture variants at 30 Hz."""
 import json
 from pathlib import Path
 import struct
@@ -25,7 +25,7 @@ def matrix(node, values):
     return result
 
 
-def bake(skin, clip):
+def bake(skin, clip, loop):
     animation = skin.clips[clip]
     frames = skin.duration_frames(clip)
     tracks = []
@@ -67,14 +67,17 @@ def bake(skin, clip):
             reference = skin.pose_point(clip, frame, {'joint': skin.names[j], 'offsetM': local})
             assert np.allclose(actual, reference, atol=1e-5), clip
     poses = np.asarray(poses, dtype='<f4')
-    assert np.isfinite(poses).all() and np.max(np.abs(poses[-1]-poses[0])) < .001, clip
+    assert np.isfinite(poses).all(), clip
+    if loop:
+        assert np.max(np.abs(poses[-1]-poses[0])) < .001, clip
     assert np.max(np.abs(poses-poses[0])) > .001, clip
     return poses
 
 
 def main():
     catalogue = json.loads((ROOT/'review/catalog.json').read_text())
-    output = bytearray(b'VDM1'+struct.pack('<I', len(DENIZENS)))
+    attacks=json.loads((ROOT/'combat/attacks.json').read_text())['actors']
+    output = bytearray(b'VDM2'+struct.pack('<I', len(DENIZENS)))
     for enemy in DENIZENS:
         path = catalogue[enemy]['file']
         skin = Skin(ROOT/path)
@@ -91,15 +94,24 @@ def main():
         output.extend(struct.pack('<H', len(key))+key)
         output.extend(struct.pack('<II', len(membership), len(skin.names)))
         output.extend(membership.astype('u1').tobytes())
+        sockets=attacks[enemy]['sockets']
+        output.extend(struct.pack('<B',len(sockets)))
+        for name,socket in sockets.items():
+            label=name.encode()
+            j=skin.names.index(socket['joint'])
+            point=np.linalg.inv(skin.inverse[j]) @ [*socket['offsetM'],1]
+            output.extend(struct.pack('<B',len(label))+label+struct.pack('<B3f',j,*point[:3]))
         clips = ('vigil', 'procession') if enemy == 'warden' else ('idle', 'advance')
-        for clip in clips:
-            frames = bake(skin, clip)
+        attack = next(name for name in skin.clips if name.startswith('attack_'))
+        clips += (attack, 'counter', 'rupture_idle', 'rupture_advance', 'rupture_attack', 'rupture_counter')
+        for index, clip in enumerate(clips):
+            frames = bake(skin, clip, loop=index % 4 < 2)
             output.extend(struct.pack('<I', len(frames)))
             output.extend(frames.tobytes())
     path = ROOT/'dungeon/denizen-motion.bin'
     path.parent.mkdir(exist_ok=True)
     path.write_bytes(output)
-    print(f'{len(DENIZENS)} denizens, 16 gait loops, {len(output):,} bytes')
+    print(f'{len(DENIZENS)} denizens, 64 gait and offensive takes, {len(output):,} bytes')
 
 
 if __name__ == '__main__':

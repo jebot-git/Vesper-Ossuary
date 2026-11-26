@@ -3,6 +3,7 @@
 #include "vr_inventory.hpp"
 #include "vr_motion.hpp"
 #include "dungeon_run.hpp"
+#include "injury_art.hpp"
 
 namespace vesper::vr {
 namespace {
@@ -16,7 +17,7 @@ bool touches(Vec3 p,Vec3 a,Vec3 b,float radius) {
 }
 struct Grip {
     hands::Source source=hands::Source::Lost;
-    bool pressed=false,armed=false,drag=false,climb=false,rearming=false;
+    bool pressed=false,armed=false,drag=false,climb=false,rearming=false,returning=false;
     uint64_t weapon=0,ticket=0;
     WeightedWeapon spring;
     Pose displayed{};
@@ -31,7 +32,9 @@ struct ControlsScene::State {
     Inventory inv;
     Avatar avatar;
     ControlsArt art;
-    Json profiles, soundIndex;
+    InjuryArt injuries;
+    Json profiles, soundIndex, attacks;
+    uint64_t contactSerial=0;
     std::vector<SoundEvent> sounds;
     float stride=0, enemyStride=0, exertionDelay=0;
     unsigned foot=0;
@@ -47,16 +50,124 @@ struct ControlsScene::State {
     void combat(const char* group,const std::string& id,const char* cue,Vec3 p,float gain=1){
         const std::string_view action=cue;
         const auto priority=action=="step"?SoundPriority::Background:
-            (action=="counter" || action=="weakpoint" || action=="alert" || action=="open" || action=="death")?
+            (action=="tell" || action=="counter_tell" || action=="counter" || action=="weakpoint" || action=="alert" || action=="open" || action=="death")?
                 SoundPriority::Foreground:SoundPriority::Normal;
         emit(soundIndex.at(group).at(id).at(cue).get<std::string>(),p,gain,priority);
     }
     void enemySound(const char* cue,float gain=1){
         combat("enemies",dungeon?dungeonDenizen(dungeon->layout.room().level):"warden",cue,targetCenter(),gain);
     }
+    int residentStage()const{return injuryStage(target->health(),target->maximumHealth());}
+    void rememberWound(){
+        if(!dungeon || !dungeon->inhabited)return;
+        auto& wound=dungeon->wounds[dungeon->layout.index()];
+        wound.health=target->health();wound.x=dungeon->denizen.x;wound.z=dungeon->denizen.z;wound.yaw=dungeon->enemyYaw;
+        if(residentStage()>=3 && !wound.severedAt)
+            wound.severedAt=Pose{dungeon->denizen,iron::angles(dungeon->enemyYaw)};
+    }
+    void enemyAttacks(float dt){
+        auto& run=*dungeon;
+        auto& clock=run.attack;
+        if(!run.enemyPresent() || !player.champion.alive()){clock.interrupt();return;}
+        const std::string id=dungeonDenizen(run.layout.room().level);
+        const auto& actor=attacks.at("actors").at(id);
+        const Vec3 chest=motion.head.p-Vec3{0,.26f,0};
+        const auto& room=run.layout.room();
+        const bool visible=room.lineOfSight(run.denizen,chest);
+        const float range=std::hypot(chest.x-run.denizen.x,chest.z-run.denizen.z);
+        if(clock.seconds<0){
+            clock.rest-=dt;
+            const bool nextCounter=residentStage()>=2 && clock.serial%2==1;
+            const auto& next=actor.at(nextCounter?"counter":"attack");
+            const float reach=next.contains("pattern")?attacks.at("maxCastRangeM").get<float>():1.20f;
+            if(clock.rest<=0 && visible && range<=reach &&
+               (run.reaction.mode==LightBehaviour::Pursue || run.reaction.mode==LightBehaviour::Investigate)){
+                clock.seconds=0;clock.counter=nextCounter;clock.aim=chest;clock.locked=false;clock.released=false;
+                run.enemyYaw=std::atan2(chest.x-run.denizen.x,chest.z-run.denizen.z);
+                combat("enemies",id,clock.counter?"counter_tell":"tell",run.motion.socket(run.enemyAsset(),
+                    {run.denizen,iron::angles(run.enemyYaw)},residentStage(),0,clock.counter,"weapon"));
+            }
+        }
+        if(clock.seconds>=0){
+            const auto& move=actor.at(clock.counter?"counter":"attack");
+            const float frame=static_cast<float>((clock.seconds+=dt)*30);
+            const float release=move.at("activeFrames")[0];
+            if(!clock.locked){
+                clock.aim=chest;run.enemyYaw=std::atan2(chest.x-run.denizen.x,chest.z-run.denizen.z);
+                clock.locked=frame>=move.value("aimLockFrame",int(release*.57f));
+            }
+            if(!clock.released && frame>=release){
+                clock.released=true;++clock.serial;
+                combat("enemies",id,clock.counter?"counter":"attack",run.motion.socket(run.enemyAsset(),
+                    {run.denizen,iron::angles(run.enemyYaw)},residentStage(),clock.seconds,clock.counter,"weapon"));
+                if(move.contains("pattern")){
+                    const Vec3 side=rotate(iron::angles(run.enemyYaw),{1,0,0});
+                    for(const auto& shot:attacks.at("patterns").at(move.at("pattern").get<std::string>()).at("shots")){
+                        const auto& offset=shot.at("targetOffsetM");
+                        const bool marked=shot.at("projectile")=="catch";
+                        const float r=attacks.at("projectiles").at(marked?"catch":"hazard").at("radiusM");
+                        const Vec3 origin=run.motion.socket(run.enemyAsset(),{run.denizen,iron::angles(run.enemyYaw)},
+                            residentStage(),clock.seconds,clock.counter,shot.at("source").get<std::string>());
+                        const auto destination=clock.aim+side*offset[0].get<float>()+Vec3{0,offset[1].get<float>(),0};
+                        clock.bolts.push_back({origin,destination,origin,shot.at("delayFrames").get<float>()/30,
+                            shot.at("flightSeconds"),0,r,marked,clock.counter,++contactSerial});
+                    }
+                }else if(visible && range<=1.35f && length(chest-clock.aim)<.32f){
+                    auto defence=Defence::Exposed;
+                    size_t hand=0;
+                    if(move.contains("guardAxis")){
+                        const auto axis=rotate(iron::angles(torsoYaw),vec(move.at("guardAxisByInjuryStage").at(std::min(3,residentStage()))));
+                        for(int h=0;h<2;++h){
+                            if(!hands[h] || player.weapon(h).empty() || !profile(h).at("contacts").contains("guardSegment"))continue;
+                            const auto& guard=profile(h).at("contacts").at("guardSegment");
+                            auto a=hands::apply(grip[h].displayed,vec(guard[0])),b=hands::apply(grip[h].displayed,vec(guard[1]));
+                            if(touches(chest,a,b,.5f) && std::abs(iron::dot(iron::unit(b-a),axis))>.65f){
+                                hand=h;defence=Defence::MatchedGuard;break;
+                            }
+                        }
+                    }
+                    target->receive(++contactSerial,BodyPart(clock.serial%4),clock.counter?"counter":"attack",defence,hand);
+                    if(defence==Defence::MatchedGuard)combat("weapons",player.weapon(hand),"guard",grip[hand].displayed.p);
+                }
+            }
+            if(frame>=move.at("recoveryFrames")[1].get<float>()){
+                clock.seconds=-1;clock.rest=residentStage()>=2?1.25f:1.85f;
+            }
+        }
+        for(auto it=clock.bolts.begin();it!=clock.bolts.end();){
+            auto& b=*it;b.age+=dt;
+            if(b.age<b.delay){++it;continue;}
+            const Vec3 previous=b.position;
+            const Vec3 next=b.from+(b.to-b.from)*std::min(1.f,(b.age-b.delay)/b.duration);
+            bool ended=!room.lineOfSight(previous,next);
+            if(!ended && b.marked){
+                for(int h=0;h<2;++h){
+                    if(!hands[h] || player.weapon(h).empty() || !profile(h).at("contacts").contains("interceptDisk"))continue;
+                    const auto& disk=profile(h).at("contacts").at("interceptDisk");
+                    const auto centre=hands::apply(grip[h].displayed,vec(disk.at("center")));
+                    if(!touches(centre,previous,next,b.radius+disk.at("radius").get<float>()))continue;
+                    if(target->charged(h))continue;
+                    target->receive(b.contact,BodyPart::Arms,b.counter?"counter":"attack",Defence::Catch,h,true);
+                    if(target->charged(h)){combat("weapons",player.weapon(h),"intercept",centre);ended=true;break;}
+                }
+            }
+            if(!ended && touches(chest,previous,next,.18f+b.radius)){
+                target->receive(b.contact,BodyPart::Body,b.counter?"counter":"attack",Defence::Exposed);
+                ended=true;
+            }
+            b.position=next;
+            if(ended || b.age>=b.delay+b.duration)it=clock.bolts.erase(it);else ++it;
+        }
+    }
     void impact(const std::string& weapon,Vec3 contact,const HitResult& result,bool precision){
         if(!result.healthLoss && !result.guardLoss)return;
         hitSignal=.2f;
+        if(dungeon && result.opened)dungeon->attack.interrupt();
+        if(dungeon && result.healthLoss){
+            rememberWound();
+            dungeon->spray.burst(contact,iron::unit(contact-motion.head.p),dungeon->denizen.y,residentStage());
+            if(target->health()==0)dungeon->attack.interrupt();
+        }
         combat("weapons",weapon,precision?"weakpoint":"hit",contact);
         if(target->health()==0)enemySound("death");
         else if(result.opened)enemySound("open");
@@ -69,6 +180,12 @@ struct ControlsScene::State {
     uint64_t meshSerial=0;
     std::filesystem::path assetsRoot;
     Vec3 targetCenter()const{return dungeon?dungeon->enemyCenter():practiceCenter;}
+    Vec3 weakpointCenter()const{
+        if(!dungeon)return practiceCenter;
+        const auto& r=*dungeon;
+        return r.motion.socket(r.enemyAsset(),{r.denizen,iron::angles(r.enemyYaw)},
+            residentStage(),r.attack.seconds,r.attack.counter,"weakpoint",1.f,r.phase,r.gait);
+    }
     bool hasTarget()const{return !dungeon || dungeon->enemyPresent();}
     std::array<WorldMesh,5> meshes;
     std::array<Grip,2> grip;
@@ -83,8 +200,8 @@ struct ControlsScene::State {
     float walked=0;
     float torsoYaw=0,metabolic=0,errorSignal=0,hitSignal=0;
     std::string counterWeapon;
-    explicit State(const std::filesystem::path& root):balance(root),player(balance),inv(root,player),avatar(root),art(root),
-        profiles(Json::parse(std::ifstream(root/"combat/player-weapons.json"))),soundIndex(Json::parse(std::ifstream(root/"audio/combat/index.json"))),target(std::in_place,player,"warden"),assetsRoot(root) {
+    explicit State(const std::filesystem::path& root):balance(root),player(balance),inv(root,player),avatar(root),art(root),injuries(root),
+        profiles(Json::parse(std::ifstream(root/"combat/player-weapons.json"))),soundIndex(Json::parse(std::ifstream(root/"audio/combat/index.json"))),attacks(Json::parse(std::ifstream(root/"combat/attacks.json"))),target(std::in_place,player,"warden"),assetsRoot(root) {
         auto give=[&](std::string key,Place place,int slot) {
             if (!inv.move(inv.spawn(key,{}),{place,slot})) throw std::runtime_error("Cannot place starter "+key);
         };
@@ -175,8 +292,10 @@ struct ControlsScene::State {
             if (open || def.kind!=Kind::Weapon) {g.drag=true;return;}
             if (profiles["weapons"].at(inv.items().at(held).key)["role"]=="ranged" && g.cooldown<=0 && supportReady(h)) {
                 const auto& actions=profile(h).at("actions");
-                g.release=actions.at("fire").at("releaseFrame").get<float>()/30;
-                g.cooldown=(actions.at("fire").at("durationFrames").get<float>()+
+                g.returning=target->charged(h);
+                const auto& shot=actions.at(g.returning?"riposte":"fire");
+                g.release=shot.at("releaseFrame").get<float>()/30;
+                g.cooldown=(shot.at("durationFrames").get<float>()+
                             actions.at("rearm").at("durationFrames").get<float>())/30;
             }
             return;
@@ -252,11 +371,12 @@ struct ControlsScene::State {
                                       inv.definition(player.weapon(h)).kg,secondary,bodyDelta,dungeon?nullptr:&room).pose;
             if(g.release>=0 && (!ready || (g.release-=dt)<=0)) {
                 g.release=-1;
-                auto token=ready?target->begin(h,"fire"):0;
+                const bool returning=g.returning;
+                auto token=ready?target->begin(h,returning?"riposte":"fire"):0;
                 if(token) {
                     g.rearming=true;
-                    combat("weapons",player.weapon(h),"fire",hands::apply(g.displayed,vec(socket.at("center"))));
-                    const auto& stats=profiles.at("projectiles").at(w.at("actions").at("fire").at("projectile").get<std::string>());
+                    combat("weapons",player.weapon(h),returning?"riposte":"fire",hands::apply(g.displayed,vec(socket.at("center"))));
+                    const auto& stats=profiles.at("projectiles").at(w.at("actions").at(returning?"riposte":"fire").at("projectile").get<std::string>());
                     bolts.push_back({hands::apply(g.displayed,vec(socket.at("center"))),
                         rotate(g.displayed.q,vec(socket.at("direction")))*stats.at("speedMps").get<float>(),
                         stats.at("maxRangeM").get<float>(),stats.at("radiusM").get<float>(),token,player.weapon(h)});
@@ -298,22 +418,28 @@ struct ControlsScene::State {
     Vec3 bodyDelta{};
     void step(float dt,Pose head,std::array<hands::Input,2> input,bool menu) {
         if (!std::isfinite(dt)||dt<0||dt>.15f){interrupt();dt=0;}
-        if(menu && !menuHeld){paused=!paused;sounds.clear();interrupt();}
+        if(menu && !menuHeld){paused=!paused;sounds.clear();interrupt();if(dungeon)dungeon->attack.interrupt();}
         menuHeld=menu;
         bool changed=false;
         const int healthAtStart=player.champion.health.current;
+        const bool living=player.champion.alive();
         const float physicalHeight=head.p.y;
         if(dungeon){
             const int oldRoom=dungeon->builtRoom;
             const bool wasComplete=dungeon->layout.complete();
             const auto* previousCar=dungeon->layout.carrier();
             const bool wasMoving=previousCar && previousCar->moving;
-            dungeon->layout.step(head.p,paused?0.f:dt,!paused);
+            dungeon->layout.step(head.p,paused || !living?0.f:dt,!paused && living);
             const bool entered=dungeon->builtRoom!=dungeon->layout.index();
             changed=dungeon->refresh(art);
             if(changed){
                 ++meshSerial;interrupt();open=false;bolts.clear();counterWeapon.clear();mark=0;torsoYaw=0;
-                if(entered)target.emplace(player,dungeonDenizen(dungeon->layout.room().level));
+                if(entered){
+                    target.emplace(player,dungeonDenizen(dungeon->layout.room().level));
+                    if(auto it=dungeon->wounds.find(dungeon->layout.index());it!=dungeon->wounds.end())
+                        target->restoreHealth(it->second.health);
+                    else if(dungeon->cleared.contains(dungeon->layout.index()))target->restoreHealth(0);
+                }
             }
             head=dungeon->layout.world(head);
             if(!paused){
@@ -363,7 +489,7 @@ struct ControlsScene::State {
         }else motion.step(dt,head,stageHands,climbing,room);
         bodyDelta=motionContinuous?motion.head.p-previous:Vec3{};
         motionContinuous=true;
-        if(!paused && length(bodyDelta)<.55f){
+        if(!paused && living && length(bodyDelta)<.55f){
             if(continuous && !dungeon && motion.airborne!=wasAirborne)
                 foley(motion.airborne?"jump":"land",motion.head.p-Vec3{0,physicalHeight,0});
             if(continuous && !motion.climbing && !motion.airborne){
@@ -404,7 +530,7 @@ struct ControlsScene::State {
             }
         };
         movePack();
-        if(!paused) {
+        if(!paused && living) {
             target->advance(dt);metabolic+=dt;
             while(metabolic>=Champion::metabolicPeriodSeconds){player.champion.tick(false);metabolic-=Champion::metabolicPeriodSeconds;}
             errorSignal=std::max(0.f,errorSignal-dt);hitSignal=std::max(0.f,hitSignal-dt);
@@ -421,10 +547,10 @@ struct ControlsScene::State {
                 if(length(travel)>i->remaining) travel=iron::unit(travel)*i->remaining;
                 const float fraction=dungeon?dungeon->layout.room().traversableFraction(i->p,i->p+travel):1.f;
                 auto next=i->p+travel*fraction;
-                if(hasTarget() && touches(targetCenter(),i->p,next,.28f+i->radius)) {
-                    const bool weakpoint=target->exposed() && touches(targetCenter(),i->p,next,.12f+i->radius);
+                const bool weakpoint=hasTarget() && target->exposed() && touches(weakpointCenter(),i->p,next,.12f+i->radius);
+                if(weakpoint || (hasTarget() && touches(targetCenter(),i->p,next,.28f+i->radius))) {
                     const auto result=target->hit(i->ticket,weakpoint);
-                    impact(i->weapon,targetCenter(),result,weakpoint && result.healthLoss);
+                    impact(i->weapon,weakpoint?weakpointCenter():targetCenter(),result,weakpoint && result.healthLoss);
                     i=bolts.erase(i);continue;
                 }
                 i->p=next;i->remaining-=length(travel);
@@ -479,6 +605,7 @@ struct ControlsScene::State {
                     l.addHand(*kind,hands::apply(*hands[h],{0,.06f,-.07f}),iron::rotate(hands[h]->q,{0,0,-1}));
             }
             if(!paused){
+                dungeon->spray.step(dt);
                 if(!changed && l.flash>0 && oldFlash<=0){
                     auto source=dungeon->layout.room().exit.center+Vec3{0,3,0};
                     for(const auto& f:dungeon->art.fixtures)if(f.kind==FixtureKind::Window){source=f.position-f.inward*3.6f;break;}
@@ -486,7 +613,9 @@ struct ControlsScene::State {
                 }
                 const auto previousMode=dungeon->reaction.mode;
                 const auto previousPos=dungeon->denizen;
-                dungeon->updateEnemy(dt,motion.head.p);
+                if(living)dungeon->updateEnemy(dt,motion.head.p);
+                if(dungeon->enemyPresent() && dungeon->wounds.contains(dungeon->layout.index()))rememberWound();
+                enemyAttacks(dt);
                 if(dungeon->enemyPresent()){
                     const auto mode=dungeon->reaction.mode;
                     if(mode!=previousMode && mode!=LightBehaviour::Idle)
@@ -497,14 +626,29 @@ struct ControlsScene::State {
             }
         }
         if(!paused){
-            if(player.champion.health.current<healthAtStart)foley("hurt",motion.head.p,.85f,SoundPriority::Foreground);
+            if(player.champion.health.current<healthAtStart){
+                foley("hurt",motion.head.p,.85f,SoundPriority::Foreground);
+                if(dungeon)dungeon->spray.burst(body({0,-.28f,-.16f}),{0,0,0},dungeon->layout.room().height(motion.head.p.x,motion.head.p.z),2);
+                if(!player.champion.alive()){
+                    for(int h=0;h<2;++h)if(auto id=inv.at(Place::Hand,h)){
+                        auto drop=hands[h]?hands[h]->p:motion.head.p;
+                        if(dungeon){
+                            drop=dungeon->layout.room().closest(drop);
+                            dungeon->groundRooms[id]=dungeon->layout.index();
+                        }else drop.y=room.floorAt(drop);
+                        inv.move(id,{Place::Ground,0,drop});
+                        foley(itemCue(inv.items().at(id).key,"drop"),drop,.65f);
+                    }
+                    interrupt();open=false;bolts.clear();
+                }
+            }
             exertionDelay=std::max(0.f,exertionDelay-dt);
             const auto& stamina=player.champion.stamina;
             if(!exertionDelay && stamina.current<stamina.maximum*.3f && length(bodyDelta)>.018f){
                 foley("exert",motion.head.p,.65f);exertionDelay=3.5f;
             }
         }
-        avatar.update(player,input,motion.head.p,torsoYaw);
+        avatar.update(player,input,motion.head.p,torsoYaw,paused?0.f:dt,dungeon?dungeon->layout.room().height(motion.head.p.x,motion.head.p.z):room.floorAt(motion.head.p));
         draw();
     }
     void drawPack() {
@@ -570,12 +714,34 @@ struct ControlsScene::State {
                 {(p.maxX-p.minX)/2,p.top/2,(p.maxZ-p.minZ)/2},{.18f,.165f,.16f});
         for(auto p:room.holds) box(flat,{},p,{.070f,.026f,.047f},brass);
         art.draw(meshes[0],"assets/warden.glb",{practiceBase,{}});
-        }else if(dungeon->enemyPresent()){
-            dungeon->motion.draw(meshes[0],art,dungeon->enemyAsset(),{dungeon->denizen,iron::angles(dungeon->enemyYaw)},
-                                 1.f,dungeon->phase,dungeon->gait);
+        }else if(dungeon->inhabited){
+            const auto& run=*dungeon;
+            const int stage=residentStage();
+            const Pose pose{run.denizen,iron::angles(run.enemyYaw)};
+            const auto start=meshes[0].size();
+            run.motion.draw(meshes[0],art,run.enemyAsset(),pose,1.f,stage==4?0:run.phase,stage==4?0:run.gait,std::min(3,stage),run.attack.seconds,run.attack.counter);
+            const auto found=run.wounds.find(run.layout.index());
+            const Pose* detached=found!=run.wounds.end() && found->second.severedAt?&*found->second.severedAt:nullptr;
+            const float peak=run.attack.counter?20.f:28.f;
+            const float reach=std::max(0.f,1.f-std::abs(float(run.attack.seconds*30)-peak)/8.f);
+            injuries.apply(meshes[0],start,dungeonDenizen(run.layout.room().level),pose,stage,run.time,reach,detached);
+            if(run.attack.seconds>=0 && !run.attack.released){
+                const auto& move=attacks.at("actors").at(dungeonDenizen(run.layout.room().level)).at(run.attack.counter?"counter":"attack");
+                if(move.contains("guardAxisByInjuryStage")){
+                    const auto axis=rotate(iron::angles(torsoYaw),vec(move.at("guardAxisByInjuryStage").at(std::min(stage,3))));
+                    const auto center=run.motion.socket(run.enemyAsset(),pose,stage,run.attack.seconds,run.attack.counter,"weapon");
+                    rod(flat,center-axis*.17f,center+axis*.17f,.012f,chalk);
+                }
+            }
+            for(const auto& b:run.attack.bolts)if(b.age>=b.delay){
+                const auto n=flat.size();
+                box(flat,{},b.position,{b.radius*.7f,b.radius*.85f,b.radius},b.marked?Vec3{.08f,.8f,.73f}:Vec3{.8f,.08f,.11f});
+                for(auto i=n;i<flat.size();++i)flat[i].textured=3;
+            }
         }
+        if(dungeon)dungeon->spray.draw(flat);
         if(hasTarget() && target->health()>0 && (!dungeon || target->exposed() || hitSignal>0)){
-            box(flat,{},targetCenter()+Vec3{0,0,.19f},{.06f,.06f,.013f},target->exposed()||hitSignal>0?chalk:ghost);
+            box(flat,{},dungeon && target->exposed()?weakpointCenter():targetCenter()+Vec3{0,0,.19f},{.06f,.06f,.013f},target->exposed()||hitSignal>0?chalk:ghost);
             if(target->exposed()&&!counterWeapon.empty()){
                 const auto& marks=profiles.at("weapons").at(counterWeapon).at("actions").at("counter").at("marks");
                 auto dir=vec(profiles.at("actionSets").at("melee").at("markDirections").at(marks.at(mark%marks.size()).get<std::string>()));
@@ -692,7 +858,8 @@ std::string ControlsScene::soundBed()const{
 void ControlsScene::trackingLost(){
     state->sounds.clear();
     state->interrupt();
-    if(state->dungeon)state->dungeon->layout.interrupt();
+    state->avatar.resetInjuryMotion();
+    if(state->dungeon){state->dungeon->layout.interrupt();state->dungeon->attack.interrupt();}
 }
 Vec3 ControlsScene::offset()const{return state->motion.offset;}
 const std::array<WorldMesh,5>& ControlsScene::batches() const{return state->meshes;}
@@ -739,6 +906,15 @@ Json ControlsScene::checkpoint()const{
         const auto& run=*state->dungeon;
         doc["dungeon"]={{"seed",run.seed},{"chamber",chamber()},{"complete",dungeonComplete()},
             {"cleared",run.cleared},{"groundRooms",run.groundRooms},{"burning",run.burning},{"seconds",run.time}};
+        auto& wounds=doc["dungeon"]["wounds"]=Json::array();
+        for(const auto& [room,w]:run.wounds){
+            Json row={{"room",room},{"hp",w.health},{"x",w.x},{"z",w.z},{"yaw",w.yaw}};
+            if(w.severedAt){
+                const auto& pose=*w.severedAt;auto forward=iron::rotate(pose.q,{0,0,1});
+                row["detached"]={pose.p.x,pose.p.y,pose.p.z,std::atan2(forward.x,forward.z)};
+            }
+            wounds.push_back(row);
+        }
         if(auto c=run.layout.carrier())
             doc["dungeon"]["carrier"]={{"progress",c->progress},{"upper",c->targetUpper},{"aboard",c->aboard}};
     }
@@ -759,6 +935,19 @@ void ControlsScene::restore(const Json& saved){
         resume->burning=d.at("burning").get<std::array<bool,2>>();
         resume->time=d.at("seconds");
         auto valid=[](int i){return i>=0 && i<dungeon::DungeonLayout::roomCount;};
+        if(d.contains("wounds"))for(const auto& row:d.at("wounds")){
+            const int room=row.at("room");
+            ResidentWound w{row.at("hp"),row.at("x"),row.at("z"),row.at("yaw"),{}};
+            if(!valid(room) || room%3!=1 || w.health<0 || w.health>state->balance.enemy(dungeonDenizen(room/3)).at("health").get<int>() ||
+               !std::isfinite(w.x+w.z+w.yaw) || (w.health==0)!=resume->cleared.contains(room))
+                throw std::invalid_argument("Invalid resident wound");
+            if(row.contains("detached")){
+                const auto a=row.at("detached").get<std::array<float,4>>();
+                if(!std::isfinite(a[0]+a[1]+a[2]+a[3]))throw std::invalid_argument("Invalid severance pose");
+                w.severedAt=Pose{{a[0],a[1],a[2]},iron::angles(a[3])};
+            }
+            if(!resume->wounds.emplace(room,w).second)throw std::invalid_argument("Duplicate wound record");
+        }
         if(!std::isfinite(resume->time) || resume->time<0 ||
            std::any_of(resume->cleared.begin(),resume->cleared.end(),[&](int i){return !valid(i);}) ||
            std::any_of(resume->groundRooms.begin(),resume->groundRooms.end(),[&](auto pair){return !valid(pair.second);}))
@@ -766,7 +955,7 @@ void ControlsScene::restore(const Json& saved){
     }
     state->inv.restore(saved);
     if(resume)state->dungeon=std::move(resume);
-    state->interrupt();state->open=false;state->falling.clear();
+    state->avatar.resetInjuryMotion();state->interrupt();state->open=false;state->falling.clear();
     for(auto& b:state->bolts)state->target->miss(b.ticket);
     state->bolts.clear();state->target->restart();state->counterWeapon.clear();
     state->sounds.clear();state->exertionDelay=0;
@@ -781,5 +970,7 @@ Vec3 ControlsScene::dollHolsterPosition(int h)const{return state->rack(h);}
 Vec3 ControlsScene::hipPosition(int h)const{return state->hip(h);}
 Vec3 ControlsScene::shoulderPosition(int h)const{return state->shoulder(h);}
 int ControlsScene::targetGuard()const{return state->target->guard();}
+int ControlsScene::residentInjury()const{return state->residentStage();}
+Vec3 ControlsScene::residentCenter()const{return state->targetCenter();}
 int ControlsScene::targetHealth()const{return state->target->health();}
 } // namespace vesper::vr

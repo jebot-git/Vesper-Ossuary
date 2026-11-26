@@ -1,0 +1,1244 @@
+{
+ "ambulance_star": {
+  "form": "siphon",
+  "part": "ray3",
+  "corners": 2952,
+  "core": 134,
+  "weapon": 628,
+  "stump": 1705,
+  "wound": 941,
+  "size": 0.32155,
+  "side": 1,
+  "height": 0.59554,
+  "runs": [
+   [
+    480,
+    168
+   ]
+  ]
+ },
+ "bridle_hound": {
+  "form": "mandible",
+  "part": "fore.R",
+  "corners": 3600,
+  "core": 194,
+  "weapon": 3101,
+  "stump": 1612,
+  "wound": 140,
+  "size": 0.33143,
+  "side": 1,
+  "height": 1.27473,
+  "runs": [
+   [
+    536,
+    132
+   ]
+  ]
+ },
+ "candle_ewe": {
+  "form": "crown",
+  "part": "head2",
+  "corners": 3960,
+  "core": 134,
+  "weapon": 3080,
+  "stump": 2954,
+  "wound": 1163,
+  "size": 0.2977,
+  "side": 1,
+  "height": 1.145,
+  "runs": [
+   [
+    984,
+    168
+   ]
+  ]
+ },
+ "carrion_chandler": {
+  "form": "bellows",
+  "part": "WickHead",
+  "corners": 1752,
+  "core": 572,
+  "weapon": 872,
+  "stump": 617,
+  "wound": 128,
+  "size": 0.2314,
+  "side": -1,
+  "height": 0.89,
+  "runs": [
+   [
+    204,
+    236
+   ]
+  ]
+ },
+ "catafalque_kite": {
+  "form": "sail",
+  "part": "wing.R",
+  "corners": 2076,
+  "core": 104,
+  "weapon": 1733,
+  "stump": 784,
+  "wound": 77,
+  "size": 0.19613,
+  "side": 1,
+  "height": 0.75434,
+  "runs": [
+   [
+    260,
+    196
+   ]
+  ]
+ },
+ "chasuble_ray": {
+  "form": "siphon",
+  "part": "ribbon2",
+  "corners": 1656,
+  "core": 128,
+  "weapon": 668,
+  "stump": 1369,
+  "wound": 1224,
+  "size": 0.33194,
+  "side": -1,
+  "height": 0.76488,
+  "runs": [
+   [
+    456,
+    48
+   ]
+  ]
+ },
+ "choir_clam": {
+  "form": "bloom",
+  "part": "valve2",
+  "corners": 2064,
+  "core": 2007,
+  "weapon": 455,
+  "stump": 720,
+  "wound": 4,
+  "size": 0.234,
+  "side": 1,
+  "height": 0.94,
+  "runs": [
+   [
+    212,
+    140
+   ]
+  ]
+ },
+ "choir_twin": {
+  "form": "harp",
+  "part": "Forearm.R",
+  "corners": 3984,
+  "core": 164,
+  "weapon": 2816,
+  "stump": 2365,
+  "wound": 2183,
+  "size": 0.26289,
+  "side": -1,
+  "height": 1.5372,
+  "runs": [
+   [
+    786,
+    66
+   ]
+  ]
+ },
+ "cistern_cantor": {
+  "form": "bellows",
+  "part": "hind.R",
+  "corners": 4044,
+  "core": 152,
+  "weapon": 3077,
+  "stump": 1939,
+  "wound": 110,
+  "size": 0.26793,
+  "side": -1,
+  "height": 0.702,
+  "runs": [
+   [
+    644,
+    132
+   ]
+  ]
+ },
+ "cistern_diver": {
+  "form": "siphon",
+  "part": "Shin.L",
+  "corners": 4272,
+  "core": 167,
+  "weapon": 4228,
+  "stump": 1514,
+  "wound": 1760,
+  "size": 0.34434,
+  "side": 1,
+  "height": 1.3244,
+  "runs": [
+   [
+    504,
+    72
+   ]
+  ]
+ },
+ "clockglass_widow": {
+  "form": "lancet",
+  "part": "leg3.L",
+  "corners": 3396,
+  "core": 158,
+  "weapon": 3328,
+  "stump": 1589,
+  "wound": 38,
+  "size": 0.31797,
+  "side": 1,
+  "height": 1.22295,
+  "runs": [
+   [
+    528,
+    72
+   ]
+  ]
+ },
+ "cradle_widow": {
+  "form": "mandible",
+  "part": "Shin1.L",
+  "corners": 5088,
+  "core": 98,
+  "weapon": 4489,
+  "stump": 2899,
+  "wound": 2844,
+  "size": 0.38674,
+  "side": -1,
+  "height": 0.98006,
+  "runs": [
+   [
+    964,
+    68
+   ]
+  ]
+ },
+ "flue_keeper": {
+  "form": "bellows",
+  "part": "Forearm.R",
+  "corners": 3492,
+  "core": 284,
+  "weapon": 3098,
+  "stump": 2178,
+  "wound": 2000,
+  "size": 0.22293,
+  "side": 1,
+  "height": 2.23871,
+  "runs": [
+   [
+    726,
+    66
+   ]
+  ]
+ },
+ "font_hydra": {
+  "form": "bloom",
+  "part": "neck3",
+  "corners": 2358,
+  "core": 202,
+  "weapon": 1394,
+  "stump": 1724,
+  "wound": 1091,
+  "size": 0.2157,
+  "side": -1,
+  "height": 1.452,
+  "runs": [
+   [
+    574,
+    212
+   ]
+  ]
+ },
+ "glass_lecturer": {
+  "form": "crown",
+  "part": "Shin.R",
+  "corners": 3732,
+  "core": 167,
+  "weapon": 3367,
+  "stump": 1080,
+  "wound": 1024,
+  "size": 0.21055,
+  "side": 1,
+  "height": 2.49722,
+  "runs": [
+   [
+    360,
+    88
+   ]
+  ]
+ },
+ "grave_shingle": {
+  "form": "crown",
+  "part": "tail",
+  "corners": 3264,
+  "core": 128,
+  "weapon": 2707,
+  "stump": 3050,
+  "wound": 38,
+  "size": 0.2314,
+  "side": -1,
+  "height": 0.89,
+  "runs": [
+   [
+    1016,
+    72
+   ]
+  ]
+ },
+ "hearse_crab": {
+  "form": "mandible",
+  "part": "leg3.L",
+  "corners": 3468,
+  "core": 3211,
+  "weapon": 2890,
+  "stump": 1268,
+  "wound": 62,
+  "size": 0.29532,
+  "side": 1,
+  "height": 0.87389,
+  "runs": [
+   [
+    420,
+    72
+   ]
+  ]
+ },
+ "hearth_chimera": {
+  "form": "bellows",
+  "part": "Shin1.R",
+  "corners": 1728,
+  "core": 1303,
+  "weapon": 1358,
+  "stump": 1012,
+  "wound": 965,
+  "size": 0.32339,
+  "side": -1,
+  "height": 1.25358,
+  "runs": [
+   [
+    336,
+    68
+   ]
+  ]
+ },
+ "hem_threader": {
+  "form": "siphon",
+  "part": "segment09",
+  "corners": 3012,
+  "core": 2737,
+  "weapon": 2677,
+  "stump": 2160,
+  "wound": 1942,
+  "size": 0.25299,
+  "side": -1,
+  "height": 1.0,
+  "runs": [
+   [
+    720,
+    80
+   ]
+  ]
+ },
+ "incense_train": {
+  "form": "bellows",
+  "part": "car5",
+  "corners": 3648,
+  "core": 356,
+  "weapon": 968,
+  "stump": 2752,
+  "wound": 2438,
+  "size": 0.25381,
+  "side": -1,
+  "height": 0.62389,
+  "runs": [
+   [
+    912,
+    192
+   ]
+  ]
+ },
+ "ink_surgeon": {
+  "form": "lancet",
+  "part": "AuxForearm.L",
+  "corners": 4464,
+  "core": 244,
+  "weapon": 3178,
+  "stump": 3871,
+  "wound": 3811,
+  "size": 0.34875,
+  "side": -1,
+  "height": 1.55736,
+  "runs": [
+   [
+    1288,
+    88
+   ]
+  ]
+ },
+ "knuckle_pilgrim": {
+  "form": "mandible",
+  "part": "Forearm.L",
+  "corners": 3744,
+  "core": 164,
+  "weapon": 2719,
+  "stump": 1784,
+  "wound": 1601,
+  "size": 0.32826,
+  "side": -1,
+  "height": 1.26252,
+  "runs": [
+   [
+    594,
+    66
+   ],
+   [
+    792,
+    128
+   ]
+  ]
+ },
+ "lamp_medusa": {
+  "form": "siphon",
+  "part": "tentacle03",
+  "corners": 6012,
+  "core": 224,
+  "weapon": 1688,
+  "stump": 3797,
+  "wound": 56,
+  "size": 0.3146,
+  "side": -1,
+  "height": 1.33,
+  "runs": [
+   [
+    1264,
+    148
+   ]
+  ]
+ },
+ "lantern_garpike": {
+  "form": "lancet",
+  "part": "fin.R",
+  "corners": 2184,
+  "core": 128,
+  "weapon": 1183,
+  "stump": 581,
+  "wound": 710,
+  "size": 0.1976,
+  "side": -1,
+  "height": 0.71896,
+  "runs": [
+   [
+    192,
+    12
+   ]
+  ]
+ },
+ "last_archivist": {
+  "form": "crown",
+  "part": "IndexArm",
+  "corners": 1656,
+  "core": 978,
+  "weapon": 1265,
+  "stump": 1301,
+  "wound": 1235,
+  "size": 0.25851,
+  "side": -1,
+  "height": 1.025,
+  "runs": [
+   [
+    432,
+    120
+   ]
+  ]
+ },
+ "last_visitor": {
+  "form": "harp",
+  "part": "Arm5",
+  "corners": 5874,
+  "core": 116,
+  "weapon": 5161,
+  "stump": 5310,
+  "wound": 183,
+  "size": 0.37773,
+  "side": 1,
+  "height": 1.93,
+  "runs": [
+   [
+    1770,
+    100
+   ]
+  ]
+ },
+ "latch_bailiff": {
+  "form": "harp",
+  "part": "Shin.L",
+  "corners": 4668,
+  "core": 164,
+  "weapon": 3664,
+  "stump": 1514,
+  "wound": 1760,
+  "size": 0.33665,
+  "side": -1,
+  "height": 2.153,
+  "runs": [
+   [
+    504,
+    72
+   ]
+  ]
+ },
+ "margin_mantis": {
+  "form": "lancet",
+  "part": "scythe.R",
+  "corners": 2676,
+  "core": 104,
+  "weapon": 2091,
+  "stump": 2347,
+  "wound": 1129,
+  "size": 0.33026,
+  "side": 1,
+  "height": 1.493,
+  "runs": [
+   [
+    780,
+    112
+   ]
+  ]
+ },
+ "marrow_notary": {
+  "form": "lancet",
+  "part": "QuillArm",
+  "corners": 1416,
+  "core": 1193,
+  "weapon": 1357,
+  "stump": 1225,
+  "wound": 332,
+  "size": 0.2587,
+  "side": -1,
+  "height": 1.01794,
+  "runs": [
+   [
+    408,
+    64
+   ]
+  ]
+ },
+ "marrow_parasol": {
+  "form": "bloom",
+  "part": "stilt2",
+  "corners": 2418,
+  "core": 1159,
+  "weapon": 2024,
+  "stump": 343,
+  "wound": 1631,
+  "size": 0.234,
+  "side": 1,
+  "height": 1.36091,
+  "runs": [
+   [
+    114,
+    114
+   ]
+  ]
+ },
+ "mirrorgraft": {
+  "form": "bloom",
+  "part": "MirrorLid.R",
+  "corners": 4470,
+  "core": 167,
+  "weapon": 3217,
+  "stump": 3973,
+  "wound": 3731,
+  "size": 0.3546,
+  "side": 1,
+  "height": 2.158,
+  "runs": [
+   [
+    1322,
+    56
+   ]
+  ]
+ },
+ "mortuary_bellows": {
+  "form": "bellows",
+  "part": "Forearm.L",
+  "corners": 3348,
+  "core": 164,
+  "weapon": 3304,
+  "stump": 1784,
+  "wound": 1607,
+  "size": 0.38745,
+  "side": -1,
+  "height": 1.50744,
+  "runs": [
+   [
+    594,
+    66
+   ]
+  ]
+ },
+ "night_cartographer": {
+  "form": "harp",
+  "part": "Forearm.R",
+  "corners": 3072,
+  "core": 290,
+  "weapon": 2875,
+  "stump": 2179,
+  "wound": 1996,
+  "size": 0.17498,
+  "side": 1,
+  "height": 1.3716,
+  "runs": [
+   [
+    726,
+    66
+   ],
+   [
+    956,
+    68
+   ]
+  ]
+ },
+ "obol_wasp": {
+  "form": "lancet",
+  "part": "wing.R",
+  "corners": 2652,
+  "core": 104,
+  "weapon": 478,
+  "stump": 1152,
+  "wound": 192,
+  "size": 0.28921,
+  "side": -1,
+  "height": 0.79045,
+  "runs": [
+   [
+    384,
+    208
+   ]
+  ]
+ },
+ "organ_votary": {
+  "form": "bellows",
+  "part": "Shin1.R",
+  "corners": 3792,
+  "core": 3499,
+  "weapon": 1940,
+  "stump": 890,
+  "wound": 847,
+  "size": 0.25267,
+  "side": 1,
+  "height": 1.39894,
+  "runs": [
+   [
+    296,
+    68
+   ]
+  ]
+ },
+ "ossuary_surrogate": {
+  "form": "crown",
+  "part": "AuxForearm.R",
+  "corners": 4428,
+  "core": 338,
+  "weapon": 4400,
+  "stump": 4320,
+  "wound": 4264,
+  "size": 0.28142,
+  "side": 1,
+  "height": 2.35765,
+  "runs": [
+   [
+    1440,
+    36
+   ]
+  ]
+ },
+ "pall_crane": {
+  "form": "sail",
+  "part": "wing.R",
+  "corners": 2184,
+  "core": 134,
+  "weapon": 1862,
+  "stump": 1204,
+  "wound": 1444,
+  "size": 0.41067,
+  "side": 1,
+  "height": 1.83054,
+  "runs": [
+   [
+    400,
+    80
+   ]
+  ]
+ },
+ "pallbearer_sow": {
+  "form": "mandible",
+  "part": "hind.L",
+  "corners": 3324,
+  "core": 224,
+  "weapon": 3085,
+  "stump": 1180,
+  "wound": 134,
+  "size": 0.2912,
+  "side": -1,
+  "height": 1.12,
+  "runs": [
+   [
+    392,
+    100
+   ]
+  ]
+ },
+ "peal_bat": {
+  "form": "sail",
+  "part": "wing.R",
+  "corners": 1860,
+  "core": 104,
+  "weapon": 1822,
+  "stump": 468,
+  "wound": 77,
+  "size": 0.20604,
+  "side": -1,
+  "height": 0.79245,
+  "runs": [
+   [
+    156,
+    92
+   ]
+  ]
+ },
+ "processional_hart": {
+  "form": "crown",
+  "part": "fore.R",
+  "corners": 3408,
+  "core": 188,
+  "weapon": 1700,
+  "stump": 679,
+  "wound": 140,
+  "size": 0.32386,
+  "side": -1,
+  "height": 2.2114,
+  "runs": [
+   [
+    224,
+    100
+   ]
+  ]
+ },
+ "pulpit_runner": {
+  "form": "harp",
+  "part": "Lectern",
+  "corners": 774,
+  "core": 256,
+  "weapon": 715,
+  "stump": 481,
+  "wound": 73,
+  "size": 0.27463,
+  "side": 1,
+  "height": 1.85,
+  "runs": [
+   [
+    120,
+    72
+   ]
+  ]
+ },
+ "quay_knocker": {
+  "form": "mandible",
+  "part": "Forearm.R",
+  "corners": 3648,
+  "core": 3618,
+  "weapon": 3466,
+  "stump": 2185,
+  "wound": 1999,
+  "size": 0.37744,
+  "side": -1,
+  "height": 1.4517,
+  "runs": [
+   [
+    726,
+    66
+   ],
+   [
+    1028,
+    76
+   ]
+  ]
+ },
+ "reliquary_snail": {
+  "form": "bloom",
+  "part": "shell",
+  "corners": 4236,
+  "core": 128,
+  "weapon": 3764,
+  "stump": 1934,
+  "wound": 212,
+  "size": 0.3016,
+  "side": -1,
+  "height": 1.16,
+  "runs": [
+   [
+    80,
+    1008
+   ]
+  ]
+ },
+ "rosary_asp": {
+  "form": "siphon",
+  "part": "head",
+  "corners": 3948,
+  "core": 924,
+  "weapon": 3365,
+  "stump": 3304,
+  "wound": 3109,
+  "size": 0.2095,
+  "side": 1,
+  "height": 1.18309,
+  "runs": [
+   [
+    1100,
+    216
+   ]
+  ]
+ },
+ "sacristy_terrapin": {
+  "form": "crown",
+  "part": "hind.L",
+  "corners": 2940,
+  "core": 544,
+  "weapon": 2480,
+  "stump": 1560,
+  "wound": 50,
+  "size": 0.34627,
+  "side": -1,
+  "height": 1.49,
+  "runs": [
+   [
+    520,
+    132
+   ]
+  ]
+ },
+ "salter_of_names": {
+  "form": "crown",
+  "part": "Claw.R",
+  "corners": 2850,
+  "core": 2396,
+  "weapon": 1926,
+  "stump": 1979,
+  "wound": 430,
+  "size": 0.2379,
+  "side": -1,
+  "height": 0.6,
+  "runs": [
+   [
+    658,
+    76
+   ]
+  ]
+ },
+ "scarlet_almoner": {
+  "form": "bloom",
+  "part": "Forearm.R",
+  "corners": 4158,
+  "core": 4076,
+  "weapon": 2845,
+  "stump": 2360,
+  "wound": 2183,
+  "size": 0.23119,
+  "side": 1,
+  "height": 1.42074,
+  "runs": [
+   [
+    786,
+    66
+   ],
+   [
+    1140,
+    202
+   ]
+  ]
+ },
+ "sexton_scorpion": {
+  "form": "lancet",
+  "part": "leg2.R",
+  "corners": 4116,
+  "core": 134,
+  "weapon": 3688,
+  "stump": 1472,
+  "wound": 302,
+  "size": 0.30371,
+  "side": 1,
+  "height": 1.16811,
+  "runs": [
+   [
+    488,
+    72
+   ]
+  ]
+ },
+ "shutter_saint": {
+  "form": "sail",
+  "part": "Shutter.R",
+  "corners": 876,
+  "core": 187,
+  "weapon": 446,
+  "stump": 738,
+  "wound": 178,
+  "size": 0.3224,
+  "side": 1,
+  "height": 1.4,
+  "runs": [
+   [
+    210,
+    82
+   ]
+  ]
+ },
+ "siphon_courser": {
+  "form": "siphon",
+  "part": "mid.L",
+  "corners": 4032,
+  "core": 134,
+  "weapon": 3346,
+  "stump": 1033,
+  "wound": 56,
+  "size": 0.31004,
+  "side": 1,
+  "height": 1.19246,
+  "runs": [
+   [
+    344,
+    132
+   ]
+  ]
+ },
+ "sluice_beetle": {
+  "form": "sail",
+  "part": "case.R",
+  "corners": 3216,
+  "core": 104,
+  "weapon": 2806,
+  "stump": 755,
+  "wound": 170,
+  "size": 0.22801,
+  "side": 1,
+  "height": 0.7314,
+  "runs": [
+   [
+    216,
+    152
+   ]
+  ]
+ },
+ "thorn_abbess": {
+  "form": "crown",
+  "part": "BoughArm3",
+  "corners": 1812,
+  "core": 22,
+  "weapon": 1285,
+  "stump": 1315,
+  "wound": 1538,
+  "size": 0.4316,
+  "side": -1,
+  "height": 2.40513,
+  "runs": [
+   [
+    438,
+    62
+   ]
+  ]
+ },
+ "tide_chorister": {
+  "form": "bellows",
+  "part": "Throat",
+  "corners": 2316,
+  "core": 104,
+  "weapon": 2228,
+  "stump": 422,
+  "wound": 353,
+  "size": 0.29562,
+  "side": -1,
+  "height": 1.26,
+  "runs": [
+   [
+    140,
+    632
+   ]
+  ]
+ },
+ "tithe_weight": {
+  "form": "mandible",
+  "part": "Forearm.L",
+  "corners": 4788,
+  "core": 167,
+  "weapon": 4522,
+  "stump": 2072,
+  "wound": 1889,
+  "size": 0.45876,
+  "side": 1,
+  "height": 1.888,
+  "runs": [
+   [
+    690,
+    66
+   ],
+   [
+    1344,
+    188
+   ]
+  ]
+ },
+ "triptych_lynx": {
+  "form": "crown",
+  "part": "tail2",
+  "corners": 3972,
+  "core": 119,
+  "weapon": 3740,
+  "stump": 701,
+  "wound": 1180,
+  "size": 0.2909,
+  "side": 1,
+  "height": 1.35758,
+  "runs": [
+   [
+    232,
+    160
+   ]
+  ]
+ },
+ "undertow_usher": {
+  "form": "siphon",
+  "part": "Forearm.R",
+  "corners": 3672,
+  "core": 164,
+  "weapon": 3196,
+  "stump": 2358,
+  "wound": 2176,
+  "size": 0.3084,
+  "side": -1,
+  "height": 2.04643,
+  "runs": [
+   [
+    786,
+    66
+   ],
+   [
+    1080,
+    120
+   ]
+  ]
+ },
+ "urn_groom": {
+  "form": "bloom",
+  "part": "Shin.L",
+  "corners": 4464,
+  "core": 166,
+  "weapon": 4292,
+  "stump": 1555,
+  "wound": 1499,
+  "size": 0.1992,
+  "side": -1,
+  "height": 1.0647,
+  "runs": [
+   [
+    516,
+    72
+   ]
+  ]
+ },
+ "vault_louse": {
+  "form": "harp",
+  "part": "leg5.L",
+  "corners": 4080,
+  "core": 194,
+  "weapon": 4024,
+  "stump": 2348,
+  "wound": 1908,
+  "size": 0.19673,
+  "side": 1,
+  "height": 0.60713,
+  "runs": [
+   [
+    780,
+    72
+   ]
+  ]
+ },
+ "velum_dancer": {
+  "form": "sail",
+  "part": "Shin.R",
+  "corners": 3336,
+  "core": 167,
+  "weapon": 3097,
+  "stump": 1082,
+  "wound": 1027,
+  "size": 0.46,
+  "side": 1,
+  "height": 2.35124,
+  "runs": [
+   [
+    360,
+    72
+   ]
+  ]
+ },
+ "vesper_astronomer": {
+  "form": "harp",
+  "part": "Forearm.R",
+  "corners": 4620,
+  "core": 164,
+  "weapon": 4502,
+  "stump": 2274,
+  "wound": 2092,
+  "size": 0.18975,
+  "side": -1,
+  "height": 2.2616,
+  "runs": [
+   [
+    758,
+    66
+   ]
+  ]
+ },
+ "vestry_porter": {
+  "form": "bellows",
+  "part": "Forearm.R",
+  "corners": 3432,
+  "core": 2784,
+  "weapon": 3257,
+  "stump": 2180,
+  "wound": 2003,
+  "size": 0.34318,
+  "side": -1,
+  "height": 1.96,
+  "runs": [
+   [
+    726,
+    66
+   ],
+   [
+    944,
+    200
+   ]
+  ]
+ },
+ "votive_flea": {
+  "form": "lancet",
+  "part": "spring.R",
+  "corners": 3108,
+  "core": 128,
+  "weapon": 3058,
+  "stump": 1195,
+  "wound": 92,
+  "size": 0.2375,
+  "side": -1,
+  "height": 1.11304,
+  "runs": [
+   [
+    396,
+    132
+   ]
+  ]
+ },
+ "warden": {
+  "form": "bloom",
+  "part": "Elbow.R",
+  "corners": 7020,
+  "core": 5402,
+  "weapon": 6713,
+  "stump": 4630,
+  "wound": 4571,
+  "size": 0.28038,
+  "side": 1,
+  "height": 2.31298,
+  "runs": [
+   [
+    1540,
+    256
+   ]
+  ]
+ },
+ "wax_arbitrator": {
+  "form": "mandible",
+  "part": "Forearm.L",
+  "corners": 3588,
+  "core": 244,
+  "weapon": 3289,
+  "stump": 1969,
+  "wound": 1783,
+  "size": 0.35894,
+  "side": 1,
+  "height": 1.767,
+  "runs": [
+   [
+    654,
+    66
+   ],
+   [
+    1076,
+    48
+   ]
+  ]
+ },
+ "wheel_penitent": {
+  "form": "harp",
+  "part": "Forearm.L",
+  "corners": 5124,
+  "core": 167,
+  "weapon": 4416,
+  "stump": 3188,
+  "wound": 3011,
+  "size": 0.3098,
+  "side": 1,
+  "height": 1.3716,
+  "runs": [
+   [
+    1062,
+    66
+   ],
+   [
+    1472,
+    20
+   ]
+  ]
+ },
+ "widows_oculus": {
+  "form": "bloom",
+  "part": "LowerLid",
+  "corners": 6987,
+  "core": 4429,
+  "weapon": 6671,
+  "stump": 6250,
+  "wound": 4123,
+  "size": 0.32731,
+  "side": 1,
+  "height": 1.46,
+  "runs": [
+   [
+    2069,
+    108
+   ]
+  ]
+ },
+ "window_moth": {
+  "form": "sail",
+  "part": "hindwing.R",
+  "corners": 2376,
+  "core": 56,
+  "weapon": 581,
+  "stump": 1326,
+  "wound": 302,
+  "size": 0.29407,
+  "side": 1,
+  "height": 1.13105,
+  "runs": [
+   [
+    442,
+    154
+   ]
+  ]
+ }
+}

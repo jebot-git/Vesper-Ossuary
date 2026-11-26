@@ -46,6 +46,7 @@ class Skin:
             return np.ndarray((a['count'],n), dtype=dtype, buffer=binary,
                               offset=v.get('byteOffset',0)+a.get('byteOffset',0),
                               strides=(v.get('byteStride',n*dtype.itemsize),dtype.itemsize))
+        self.injury = doc['asset'].get('extras',{}).get('injuryMotion')
         skin = doc['skins'][0]
         self.names = [doc['nodes'][i]['name'] for i in skin['joints']]
         self.inverse = array(skin['inverseBindMatrices']).astype(float).reshape(-1,4,4).transpose(0,2,1)
@@ -200,10 +201,31 @@ def actor(slug, model):
             axis = skin.guard_axis(action['clip'],start,hit,sockets['weapon'])
             action.update(response='directional_guard',guardAxis=axis)
             action['events'].append(cue(hit,'melee_arc','weapon'))
+    if not skin.injury:
+        raise ValueError(f'{slug}: run build_injury_motion.py before baking combat sockets')
+    for name, action in (('attack',attack),('counter',counter)):
+        hurt='rupture_'+name
+        action['injuryClip']=hurt
+        assert skin.duration_frames(hurt)==skin.duration_frames(action['clip'])
+        if guard:
+            start, hit=action['tellFrames'][1],action['activeFrames'][0]
+            def travel(clip):
+                return skin.pose_point(clip,hit,sockets['weapon'])-skin.pose_point(clip,start,sockets['weapon'])
+            base,torn=travel(action['clip']),travel(hurt)
+            axes=[]
+            for mix in (0.,.32,.68,1.):
+                delta=base*(1-mix)+torn*mix
+                axis=np.array([-delta[1],delta[0]])
+                axis=axis/np.linalg.norm(axis) if np.linalg.norm(axis)>=.02 else np.array([1.,0.])
+                if axis[0]<0:axis=-axis
+                axes.append([round(float(v),5) for v in axis]+[0.])
+            action['guardAxisByInjuryStage']=axes
     movement = {'clip':p.movement,'activeFrames':[12,18],
                 'events':[cue(6,'dodge_wake','weapon')] if p.movement=='dodge' else []}
     data = {
         'asset': model, 'sockets':sockets, 'attack':attack, 'movement':movement,
+        'injuryMotion':{'physiology':skin.injury['physiology'],'joints':skin.injury['muscleRoles'],
+                        'idle':'rupture_idle','advance':'rupture_advance','stageBlend':[0,.32,.68,1]},
         'stagger':{'clip':'stagger','weakpointFrames':[8,24], 'holdFrameOnIntercept':12,
                    'riposteHoldSeconds':1.1,'weakpointRadiusM':.10,
                    'events':[cue(4,'stagger_break','weakpoint'),cue(8,'counter_open','weakpoint')]},

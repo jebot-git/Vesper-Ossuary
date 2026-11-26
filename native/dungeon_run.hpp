@@ -4,6 +4,7 @@
 #include "dungeon_light.hpp"
 #include "dungeon_art.hpp"
 #include "dungeon_motion.hpp"
+#include "injury_encounter.hpp"
 #include <set>
 
 namespace vesper::vr {
@@ -18,6 +19,9 @@ struct DungeonRun {
     LightReaction reaction;
     uint64_t generation=0;
     std::set<int> cleared;
+    std::map<int,ResidentWound> wounds;
+    InjuryAttack attack;
+    WoundSpray spray;
     std::map<uint64_t,int> groundRooms;
     std::array<bool,2> burning{true,true};
     Vec3 denizen{};
@@ -55,6 +59,10 @@ struct DungeonRun {
         auto toward=path.front()-denizen;
         enemyYaw=std::atan2(toward.x,toward.z);
         awareness={};reaction={};gait=0;phase=0;
+        attack.interrupt();spray.clear();
+        if(auto it=wounds.find(layout.index());it!=wounds.end()){
+            denizen=cell.closest({it->second.x,0,it->second.z});enemyYaw=it->second.yaw;
+        }
         inhabited=cell.part==1;
         builtRoom=layout.index();generation=layout.revision();
         return true;
@@ -64,7 +72,7 @@ struct DungeonRun {
         const auto& cell=layout.room();
         const auto eye=enemyCenter();
         reaction=awareness.step(dt,cell.level,light,eye,head-Vec3{0,.24f,0},cell.lineOfSight(eye,head));
-        auto next=denizen+reaction.heading*(dt*reaction.speed);
+        auto next=denizen+reaction.heading*(attack.seconds>=0?0.f:dt*reaction.speed);
         if(reaction.mode==LightBehaviour::Pursue && std::hypot(head.x-denizen.x,head.z-denizen.z)<.48f)
             next=denizen;
         next=cell.walk(denizen,next);

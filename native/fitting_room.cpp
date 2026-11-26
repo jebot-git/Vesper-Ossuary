@@ -32,7 +32,7 @@ struct Fitting {
     std::array<int,2> gestures{Point,Open};
     std::array<Vec3,2> offsets{};
     explicit Fitting(const fs::path& path):root(path),balance(path),player(balance),avatar(path) {}
-    void pose() {
+    void pose(float dt=0) {
         std::array<hands::Input,2> inputs;
         for (int i=0;i<2;++i) {
             const float s=i?1.f:-1.f;
@@ -47,7 +47,7 @@ struct Fitting {
             in.triggerTouched=in.trigger>0;
             in.thumbTouched=g==Point||g==Fist||g==Pinch;
         }
-        avatar.update(player,inputs,eye,0);
+        avatar.update(player,inputs,eye,0,dt);
     }
 };
 
@@ -206,7 +206,7 @@ public:
 };
 
 // Surfaceless EGL keeps batch previews independent of Wayland, X11 and the HMD.
-void review(Fitting& f,const fs::path& dest) {
+void review(Fitting& f,const fs::path& dest,bool injuries) {
     constexpr int width=560,height=520;
     auto display=eglGetPlatformDisplay(EGL_PLATFORM_SURFACELESS_MESA,EGL_DEFAULT_DISPLAY,nullptr);
     if (display==EGL_NO_DISPLAY || !eglInitialize(display,nullptr,nullptr) || !eglBindAPI(EGL_OPENGL_API))
@@ -222,8 +222,7 @@ void review(Fitting& f,const fs::path& dest) {
     if (!eglMakeCurrent(display,surface,surface,context)) throw std::runtime_error("Cannot bind EGL pbuffer");
     Renderer renderer;
     fs::create_directories(dest);
-    for (const std::string id:{"","candle_novice","gilded_scarab"}) {
-        f.player.wear(BodyPart::Arms,id);
+    auto capture=[&](const std::string& name){
         renderer.draw(f,width,height);
         std::vector<unsigned char> rgb(width*height*3);
         glReadPixels(0,0,width,height,GL_RGB,GL_UNSIGNED_BYTE,rgb.data());
@@ -231,8 +230,21 @@ void review(Fitting& f,const fs::path& dest) {
         png_image im{};
         im.version=PNG_IMAGE_VERSION;
         im.width=width; im.height=height; im.format=PNG_FORMAT_RGB;
-        auto filename=dest/((id.empty()?"bare":id)+".png");
+        auto filename=dest/(name+".png");
         if (!png_image_write_to_file(&im,filename.c_str(),0,rgb.data(),-width*3,nullptr)) throw std::runtime_error(im.message);
+    };
+    if(injuries) {
+        for(const std::string id:{"","gilded_scarab"}){
+            f.player.wear(BodyPart::Arms,id);
+            for(int health:{75,54,34,15,0}){
+                f.player.champion.health.current=health;
+                if(!health){f.pose();f.pose(.125f);}
+                capture((id.empty()?"bare":id)+"-"+std::to_string(health));
+            }
+        }
+    }else for(const std::string id:{"","candle_novice","gilded_scarab"}){
+        f.player.wear(BodyPart::Arms,id);
+        capture(id.empty()?"bare":id);
     }
     eglMakeCurrent(display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
     eglDestroyContext(display,context);
@@ -260,14 +272,16 @@ void bitmapFont() {
 }
 
 int main(int argc,char** argv) try {
-    fs::path root=".",dest;
+    fs::path root=".",dest;bool injuries=false;
     for (int i=1;i<argc;i++) {
         const std::string arg=argv[i];
-        if ((arg=="--root"||arg=="--review")&&i+1<argc) (arg=="--root"?root:dest)=argv[++i];
-        else {std::cerr<<"Usage: fitting_room [--root PATH] [--review DIRECTORY]\n";return 2;}
+        if ((arg=="--root"||arg=="--review"||arg=="--review-injuries")&&i+1<argc){
+            if(arg=="--root")root=argv[++i];else{injuries=arg=="--review-injuries";dest=argv[++i];}
+        }
+        else {std::cerr<<"Usage: fitting_room [--root PATH] [--review DIRECTORY | --review-injuries DIRECTORY]\n";return 2;}
     }
     Fitting fitting(root);
-    if (!dest.empty()) {review(fitting,dest);return 0;}
+    if (!dest.empty()) {review(fitting,dest,injuries);return 0;}
     bitmapFont();
     Window window(fitting);
     window.show();

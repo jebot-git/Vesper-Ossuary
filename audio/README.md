@@ -12,7 +12,7 @@ The dungeon uses close, dry contact sounds for the hands and lets the headset mi
 
 The native OpenXR hosts use Mecha Hack XR’s 48 kHz spatial renderer and measured KEMAR head-related transfer functions. Up to 24 positional voices share a priority budget. Footsteps yield to alerts and confirmed counters. District beds crossfade over 120 ms. Chamber changes clear voices in the old coordinate frame, and pause or tracking loss suspends playback.
 
-Dungeon play currently triggers awareness, travel, impact and defeat, plus tracked weapon and inventory actions. The combat index also supplies tells, attack releases, guards, interceptions and ripostes for the authored encounters. The listening rehearsal includes these authored exchanges.
+Dungeon play triggers awareness, travel, impact and defeat, plus tracked weapon and inventory actions. Resident attacks also trigger tells, releases, guards, interceptions and ripostes. The listening rehearsal includes these authored exchanges.
 
 The 250 new clips and the existing dry bell occupy about 32.6 MiB as predecoded 48 kHz mono floats. Distributions using this mixer should carry the measured-filter notice from `Mecha-Hack-XR/data/hrtf/LICENSE.txt`, the JPLSpatial and libmysofa notices, and the recording credits in both bank directories.
 

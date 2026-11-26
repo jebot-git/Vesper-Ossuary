@@ -172,10 +172,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 188188,
-    "sha256": "d5c9eef586704a882f363d7617f1b2465c78cc615d42aacd5e34dfbb9dfc034e"
+    "bytes": 202360,
+    "sha256": "9c8ed4deeefa55b2473650a79633f054943fe8edf9e4a32788e339cfaf87e15a"
   },
   "bridle_hound": {
     "name": "Bridle Hound",
@@ -194,10 +198,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 203840,
-    "sha256": "43ba143582dd1bad9ed3b900bcfa93c4f3705585552a8d4d039ab1a152ba590a"
+    "bytes": 218104,
+    "sha256": "6092b36cc379ca81ff6663995730060c5f65211c28f0aca097cea333da59a578"
   },
   "candle_ewe": {
     "name": "Candle Ewe",
@@ -216,10 +224,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 244380,
-    "sha256": "879e671d61edb66dd7a672c1f01623cb928e0a701112f5e3af975a7ca60dd3dd"
+    "bytes": 262756,
+    "sha256": "ed6ef917b38a503290391c5be252bcf69bf8f8775ee1b150a93720589843ecb5"
   },
   "carrion_chandler": {
     "name": "Carrion Chandler",
@@ -238,10 +250,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 105568,
-    "sha256": "8bf911fab716c34b25354f2ce64798a74c39e6f1632625c0e29839908d93ce6d"
+    "bytes": 112972,
+    "sha256": "96b86c6f5aacc0f771febcb0bf3919fa2d2d6d57e7c59cf7c298bf77f0cec6a3"
   },
   "catafalque_kite": {
     "name": "Catafalque Kite",
@@ -260,10 +276,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 131988,
-    "sha256": "5539cdbee6a667e1c9c45684197aaf41cce6579ca1c5ff430414c5296403f2b9"
+    "bytes": 143880,
+    "sha256": "0a1242a2530b3271f4bd0894f009063f95f35e6e8a7565ebe020365160371b50"
   },
   "chasuble_ray": {
     "name": "Chasuble Ray",
@@ -282,10 +302,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 125096,
-    "sha256": "9bb1564da7bef2fc87a72d595997d07de24cfcd03e61bac74e47bfb38883229a"
+    "bytes": 140364,
+    "sha256": "be75c91fe0867fef07460e88bcb94b4af5dcfccde71bd076a0bc0ca027f9bedb"
   },
   "choir_clam": {
     "name": "Choir Clam",
@@ -304,10 +328,14 @@
       "fold",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 119764,
-    "sha256": "15b0f95528b686e30cb4e90090cb28092edd3bbc90c07d333c9499914150b037"
+    "bytes": 130392,
+    "sha256": "0c776debb00bf8f6b2291cdcaf8d90b034439c68ca0ffd69cd2106c1aac1aced"
   },
   "choir_twin": {
     "name": "Choir Twin",
@@ -326,10 +354,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 266364,
-    "sha256": "2738580bab901a0d6e94e6fa8b9f8cf2ee8a269bce94db2b72447d4a18ca6248"
+    "bytes": 287784,
+    "sha256": "2595a2e027d43cab7543402864c7e60fbbf11ce5d0a7b5c0c9a63cabdd6f8586"
   },
   "cistern_cantor": {
     "name": "Cistern Cantor",
@@ -348,10 +380,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 234316,
-    "sha256": "9148f0f0061c01c74e0e604e52a5386bf8358141e8890880011f94e2c30533f4"
+    "bytes": 248424,
+    "sha256": "e3efab7bb131a6c610f8f08b680d8e1d2b5f5dd0e724f4cbaf9abc88b38e7162"
   },
   "cistern_diver": {
     "name": "Cistern Diver",
@@ -370,10 +406,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 284160,
-    "sha256": "e6ca0308f0d8e70b253c1c785e6493c8576ebdeb04bc74e4632e975444e673cf"
+    "bytes": 307420,
+    "sha256": "b6bbe618591291039d4b965365296563964cc0fbfadb116f7927cbe87a6c3f78"
   },
   "clockglass_widow": {
     "name": "Clockglass Widow",
@@ -392,10 +432,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 209852,
-    "sha256": "1e3575994b3f826bf632176785a1b79e7a8471a665ebcd6b1a7ada219ca9d406"
+    "bytes": 228884,
+    "sha256": "f14277ef38fdf3d8935adc3c3b58bebb633c3b1faffae61e9cf659f64580cf3b"
   },
   "cradle_widow": {
     "name": "Cradle Widow",
@@ -414,10 +458,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 292728,
-    "sha256": "e3524da5fb4239c625797fdbe997c486b8dd1556234a245125b187e7457272c9"
+    "bytes": 321536,
+    "sha256": "c3f50289d0cf762fccfcb430d606a99c96570b3b7e3bf014b7e58380213b5b12"
   },
   "flue_keeper": {
     "name": "Flue Keeper",
@@ -436,10 +484,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 244080,
-    "sha256": "365b966071771197900c5e9fe2fb1a2a9692c3671c5910f02dfe1fd6ddf05f04"
+    "bytes": 267344,
+    "sha256": "b0541d1194319206ec10750a016bc0d0f946d2324727dad8347c317d38118aa9"
   },
   "font_hydra": {
     "name": "Font Hydra",
@@ -458,10 +510,14 @@
       "fold",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 140536,
-    "sha256": "81e41602a1d7f975aab04832cb04e8a316c67bf5bc40e5efc0b280b9a9200e49"
+    "bytes": 150472,
+    "sha256": "49b4d11af36735f9d4b26520204d3eb3a87c78cda6f95691aa9e01da90dc8770"
   },
   "glass_lecturer": {
     "name": "Glass Lecturer",
@@ -480,10 +536,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 253484,
-    "sha256": "15b03add6063a19efac391f97292334748c669a3ab7f4e5f59125461d285063d"
+    "bytes": 276612,
+    "sha256": "defe11485348cca2c69273003ad05351855bb9217b208b738c7877fc465bf395"
   },
   "grave_shingle": {
     "name": "Grave Shingle",
@@ -502,10 +562,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 193060,
-    "sha256": "fe93702f8a01ef0fff99c44c709b41eb6ac988bde83955614e127993e5b7f651"
+    "bytes": 208576,
+    "sha256": "58df8e3863502675adf013083b8922174495c306e0df7ca66a623d269f81f3d9"
   },
   "hearse_crab": {
     "name": "Hearse Crab",
@@ -524,10 +588,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 204112,
-    "sha256": "899aa9be57c0ad246ad388b3c8dcccbfb107da41cdcc7c97ff172ea9dfcf4d71"
+    "bytes": 222028,
+    "sha256": "58df051798ec77fdd6e06bb5fff1797b0c1bf5681a0328801a168797f2bc2b37"
   },
   "hearth_chimera": {
     "name": "Hearth Chimera",
@@ -546,10 +614,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 123724,
-    "sha256": "f988c2af6814bdeb0a5c75e7d95e1bb64c7e99b11dc3746cfed77289b377cd62"
+    "bytes": 142792,
+    "sha256": "cffed2edcfc0babe63e5b8db0ba68b1372816d8eb2bfc5ce720a8e0e9eb2b191"
   },
   "hem_threader": {
     "name": "Hem Threader",
@@ -568,10 +640,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 225008,
-    "sha256": "f3a3cc38bd7162a312fd834eefae952c84847c7a4c1f844d09b771dfeb2f4a18"
+    "bytes": 246608,
+    "sha256": "f39ab57da59bf1bc6b98db86c2deabe20df80e789ae99e32c67230acadaf2266"
   },
   "incense_train": {
     "name": "Incense Train",
@@ -590,10 +666,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 212740,
-    "sha256": "811b5080c30f3ca3a71c60f5b2a53140e89397a15302640f995e704f1711bd53"
+    "bytes": 231068,
+    "sha256": "2da2204478f5d13e3ed727c95f95563adae01946c1a03d6eefa6c13bca510350"
   },
   "ink_surgeon": {
     "name": "Ink Surgeon",
@@ -612,10 +692,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 309416,
-    "sha256": "20eb7de71e1af1df815e9dc8373310c230613ea8c3482e6c5b26195098de1cd2"
+    "bytes": 337940,
+    "sha256": "e4e2f6a93b7b0be86b734a322de8bc263921cc6ab29d9f70dc66492dc8a47b25"
   },
   "knuckle_pilgrim": {
     "name": "Knuckle Pilgrim",
@@ -634,10 +718,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 258884,
-    "sha256": "78af0d3df0574da4d4a0f198291700e0c659bf3c5b8c213903e6602acc4a96fe"
+    "bytes": 282404,
+    "sha256": "d8d2c4e8a9e439c01fc016e15f5f0b4d906c086c56a4c5f025b6085a3a4544e2"
   },
   "lamp_medusa": {
     "name": "Lamp Medusa",
@@ -656,10 +744,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 362396,
-    "sha256": "8b6f0581c5e40cda89cda1e04ea0773048b6cfe4031d14d441dc276e5a93024a"
+    "bytes": 388644,
+    "sha256": "15b7e32ae8f73f79834a0136f0630477365ab8d09ea7bf682477112ff750b710"
   },
   "lantern_garpike": {
     "name": "Lantern Garpike",
@@ -678,10 +770,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 141356,
-    "sha256": "fa23471920230401f3bc4e6f54d44bf6800f42b0cf2401048d7201a1711f557d"
+    "bytes": 154348,
+    "sha256": "d9f3d9968c45b55063fadce03c1098515a5a7012e8c97f79402830b58b25962d"
   },
   "last_archivist": {
     "name": "Last Archivist",
@@ -700,10 +796,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 91588,
-    "sha256": "b061acf6c0da4f2eb72b1aef6a5c579f98d074047e85c4131c726df490a2c847"
+    "bytes": 102184,
+    "sha256": "0a3524cb966b51d2a8572c2f65681b0aedc2185833690f957c0548b11c9b364e"
   },
   "last_visitor": {
     "name": "The Last Visitor",
@@ -722,10 +822,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 338348,
-    "sha256": "227a0e7a7b101dc97675d6bbdca370b245ac63ad27c8db57acbc870cb0a90194"
+    "bytes": 356904,
+    "sha256": "8dd7f877c06ac7206cf4ef008fa2141c0168978f7197f68a06e44bc3fd6d70c7"
   },
   "latch_bailiff": {
     "name": "Latch Bailiff",
@@ -744,10 +848,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 319348,
-    "sha256": "7a1603a5e5ed6fb53d67cd6fb20ce2239a4050bb91bd4cd05ad124631a6cc5ef"
+    "bytes": 346388,
+    "sha256": "b65e0f24ffd9f45e7f5ffc9720d51abf35485a8eac4c60ca5e4478dc1cc8c183"
   },
   "margin_mantis": {
     "name": "Margin Mantis",
@@ -766,10 +874,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 169992,
-    "sha256": "689ebaae9a699ea0b7785e2d66cee05890fb993ae71a4d5101a8f515b2b690c8"
+    "bytes": 188320,
+    "sha256": "0e65ebce4acc60c8f9b9b9fad855d541951e7f30adc0c5b8b577c8cf33966fab"
   },
   "marrow_notary": {
     "name": "Marrow Notary",
@@ -788,10 +900,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 79784,
-    "sha256": "89a87668ce0e8a551a333c11d787bdb87918d9cbe9f2faf9dc8ae1595cd1d934"
+    "bytes": 87272,
+    "sha256": "e2f9921a87bfc4eb14dbf4da8864ff1621d3efd9d9b86824aec3d7a9cb2ac70e"
   },
   "marrow_parasol": {
     "name": "Marrow Parasol",
@@ -810,10 +926,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 143960,
-    "sha256": "e7ce9891d060529ed98571c8be9ea41743d42c8aa7e1d061e636ec4924e63667"
+    "bytes": 154904,
+    "sha256": "23caa55080668e86eb535cfec9631505a252d7bb6b69c372e2ba3a9dc6ed0f03"
   },
   "mirrorgraft": {
     "name": "Mirrorgraft",
@@ -832,10 +952,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 333428,
-    "sha256": "7c1e2a31acbd29f4122f3e12f4a8288d1963aa99cc6a1caeea1b24af414793f5"
+    "bytes": 364220,
+    "sha256": "0fd687c2c173714661581166251b7e8425c23e68b0bc1827b10eb4e1ae61ad3f"
   },
   "mortuary_bellows": {
     "name": "Mortuary Bellows",
@@ -854,10 +978,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 245000,
-    "sha256": "fe7f88f1ecf4ba15b110f0b68da23bec516d7cb6bbcb49a7c564412bcf8cef85"
+    "bytes": 268392,
+    "sha256": "411a49d4e6a906152bf853e46e1726d5d0cacb56d8ba0bcda3c45a64e2f6fcf2"
   },
   "night_cartographer": {
     "name": "Night Cartographer",
@@ -876,10 +1004,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 230796,
-    "sha256": "7533414e82aa752c1d6e03af69aed4bae37527c6ef3550fcd3bc6552afec7147"
+    "bytes": 254328,
+    "sha256": "7d88af2f2335ee4ff24cab7c79cc27f04497dcb65703cb66eb7a02a1680b96f7"
   },
   "obol_wasp": {
     "name": "Obol Wasp",
@@ -898,10 +1030,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 167152,
-    "sha256": "f955783096f0080fab8280bdcb3f5bf21a61c9f4af90f25e0eb6cbe6f221c8cb"
+    "bytes": 182108,
+    "sha256": "90791e414970fba1f039058ff6c5a3b3e7d622028ef05f7a5d74277cd1249015"
   },
   "organ_votary": {
     "name": "Organ Votary",
@@ -920,10 +1056,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 215272,
-    "sha256": "919c9b2f08e8ff7c1e78d930d070c7ca7a098c1dc206a26ef6315fa001f29852"
+    "bytes": 234252,
+    "sha256": "ba1f18da69d745b35bbf54c296aff6ef2617dee6c9ccdef79d1f07d980e44c05"
   },
   "ossuary_surrogate": {
     "name": "Ossuary Surrogate",
@@ -942,10 +1082,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 303164,
-    "sha256": "13882ed0e3a058107d0557b93ba9db4d6dea55c8e1cb4ef8ee79fcf96ea9af65"
+    "bytes": 331364,
+    "sha256": "10d27d5664215c3084a69d10e7dc8ab56103592d129501f3f625c52f9a3bb9fb"
   },
   "pall_crane": {
     "name": "Pall Crane",
@@ -964,10 +1108,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 141020,
-    "sha256": "b82b310da97bc5ed348334a81b232fa00adf63ac5bb81387ea9fed6365ca2fb5"
+    "bytes": 155176,
+    "sha256": "feb376f98bd6f1350ae12d06d769a0e3f697fccabcd21e2b9100ec2002a76996"
   },
   "pallbearer_sow": {
     "name": "Pallbearer Sow",
@@ -986,10 +1134,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 199816,
-    "sha256": "d4e1515515145b4ce763989857252f21f1101b2fa0497b92e8f1667ef49f0f5a"
+    "bytes": 218220,
+    "sha256": "affd987910554e45f9e02cec45ab97052f57b85437502f710d629c7d6124fbf4"
   },
   "peal_bat": {
     "name": "Peal Bat",
@@ -1008,10 +1160,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 120908,
-    "sha256": "d1e928b1a173eed9d4012b4e77c07c6eb47a3c54163ad5981c6cec4f97d108bb"
+    "bytes": 132520,
+    "sha256": "7134134a1f25fa71e15c7409c8893091285957d9b018e77ff8a51f82036383b1"
   },
   "processional_hart": {
     "name": "Processional Hart",
@@ -1030,10 +1186,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 196372,
-    "sha256": "d28bb0680bbab03909c691ed9d6a7f43ab895da59d8a72315194d59a82ced1d8"
+    "bytes": 210684,
+    "sha256": "748c4d00ce8879ac93e4d211dfc5dc0b938f75e9244946c33907a1356b5729ec"
   },
   "pulpit_runner": {
     "name": "Pulpit Runner",
@@ -1052,10 +1212,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 59624,
-    "sha256": "d1ae7cf625b0ac19803b99794a272708269ece9695dce102b2ba363d8ebf6791"
+    "bytes": 70332,
+    "sha256": "2fa6ee55609012fa9b1cb2d227b0128098ac9d00ff6033503864129898bc1aeb"
   },
   "quay_knocker": {
     "name": "Quay Knocker",
@@ -1074,10 +1238,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 254012,
-    "sha256": "c4fc26585435e10d9e7f4c006fdb4cc568963dc0795af6c75b0680909d1a2e34"
+    "bytes": 277480,
+    "sha256": "f44f316b2f810f25c5fa32d7e15afeaaf0fc2ce7fe0d068188c1a3506e9e9b24"
   },
   "reliquary_snail": {
     "name": "Reliquary Snail",
@@ -1096,10 +1264,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 216704,
-    "sha256": "9165f8e87c9244c0ae0b078cf3228cca501f838845ef685cba489504cda898f1"
+    "bytes": 227004,
+    "sha256": "6aad5046aca22cf08c25d0a7fa9d5c3f059c806e329a4ea2ccc46d6c53b7398c"
   },
   "rosary_asp": {
     "name": "Rosary Asp",
@@ -1118,10 +1290,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 208092,
-    "sha256": "983868feb0d7c005aab045a6256ed2739103d0a2eaaf9aa178fc2cfad13f11ae"
+    "bytes": 218820,
+    "sha256": "abf1dd4aff2db35406df9ab8aa3e9ba0aa6e9df04bab1baa189f5ec737b488f3"
   },
   "sacristy_terrapin": {
     "name": "Sacristy Terrapin",
@@ -1140,10 +1316,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 177136,
-    "sha256": "17b07fe4f4c1369166c29fe1249c8a87f03aaed1c326eec536efe2ee6298651b"
+    "bytes": 191144,
+    "sha256": "d1ae7c6f7b55e381ced8ed85a053850c96aa124610e57235c1961874eaf7b8e0"
   },
   "salter_of_names": {
     "name": "Salter of Names",
@@ -1162,10 +1342,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 198400,
-    "sha256": "dcfe10381809f1a70e633855576eeae7caf7346e3f14aaec3eb494dab7b096d3"
+    "bytes": 223500,
+    "sha256": "85e8d4b7c99f6cae085421fee0db67924a08e06d5832ca9fd08c11f3e37f252a"
   },
   "scarlet_almoner": {
     "name": "Scarlet Almoner",
@@ -1184,10 +1368,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 276516,
-    "sha256": "4df3ac5e01731e1b61b3e1a744e41f383496e0ff6e3223cac1a7322b8aa20ad3"
+    "bytes": 299980,
+    "sha256": "dac32d5ef023065c99eeb68ede029b25d9c162b71aa9276a12ceec72232cbd02"
   },
   "sexton_scorpion": {
     "name": "Sexton Scorpion",
@@ -1206,10 +1394,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 248820,
-    "sha256": "6faf95c03645a9591cbaef872b9ea035ddd82bfcab5443121ed41ea45e5e99cf"
+    "bytes": 270244,
+    "sha256": "38095d88ce48d9124a6f66d82dfdc7655d72217d7998e26ae567caf146e7982a"
   },
   "shutter_saint": {
     "name": "Shutter Saint",
@@ -1228,10 +1420,14 @@
       "fold",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 62852,
-    "sha256": "ffcaaf1dd7ba50bbd7bdb65e910ea5b589e993e6aaf0056c79e654a4c6c3a2a7"
+    "bytes": 71464,
+    "sha256": "68fcd55b15c878d9eed0def9f18aaa5b4caebefeb2ca6c22eca90750c8ca4bec"
   },
   "siphon_courser": {
     "name": "Siphon Courser",
@@ -1250,10 +1446,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 235072,
-    "sha256": "e3ae7b05e039de411e2b69be8337abeaf2b86d7c59a674b8e4f257cc72cf87cd"
+    "bytes": 252932,
+    "sha256": "301a6b5d9eec275923a0a4d3209809328bc766d591470d097976b2a9634fdcb1"
   },
   "sluice_beetle": {
     "name": "Sluice Beetle",
@@ -1272,10 +1472,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 203008,
-    "sha256": "76231f2a437c3489cc80f8c41aa0b37292308e40028f5b91c656dd7f3268167c"
+    "bytes": 222032,
+    "sha256": "62f4b998e1becd823c121aaa2a5069310d0b6d7f554db7f892191cd8a08d2d49"
   },
   "thorn_abbess": {
     "name": "Thorn Abbess",
@@ -1294,10 +1498,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 127296,
-    "sha256": "e62bfa2158ff3ef400ff0ba68e8e48296a85b20cff4559bcf78e7f74a79bdb27"
+    "bytes": 146244,
+    "sha256": "7529fe4916859c9969b29acc585cc312621f7895e1ecbc5f4026eb052fa0fb9e"
   },
   "tide_chorister": {
     "name": "Tide Chorister",
@@ -1316,10 +1524,14 @@
       "fold",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 124984,
-    "sha256": "ac0a772ac522c413affcc5e7e421b43bbb4740839fe9adb57be8f2b3c404fac3"
+    "bytes": 132336,
+    "sha256": "c90ebcc4fc2a37bb5c442e611a247f1c591ab9dcb342efcbbe648c7cd3b4f1a6"
   },
   "tithe_weight": {
     "name": "Tithe Weight",
@@ -1338,10 +1550,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 303620,
-    "sha256": "235f6e49884d8d307a0bff1c5f679f4a00a20d557500ad4b6e9035b5023b97bd"
+    "bytes": 325276,
+    "sha256": "2b8f67bc6bbc7477303ecad3dcc68fa9b5d1e5f9baa5d29400203fcb185fb012"
   },
   "triptych_lynx": {
     "name": "Triptych Lynx",
@@ -1360,10 +1576,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 235344,
-    "sha256": "8dc37277e132a2f9024d54cc98f6485fdcfe00b3a993d51d85fa8243f0629b4d"
+    "bytes": 252820,
+    "sha256": "42417291870bae9882eb64089ff610073940f0ef86b2d9c8e6de9a6a86d40878"
   },
   "undertow_usher": {
     "name": "Undertow Usher",
@@ -1382,10 +1602,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 258964,
-    "sha256": "60c62270cc8a9c8e0834c6f034a995c1323875673170f259d258e1b0d22668b4"
+    "bytes": 282436,
+    "sha256": "963abb1ab998ac6f7b1c797eff954f57afffe71b788e1ea60cb8d291135f5390"
   },
   "urn_groom": {
     "name": "Urn Groom",
@@ -1404,10 +1628,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 284252,
-    "sha256": "b05b3cce39a5d2093e522f376e228b7826c11be941e553f5f3b3a1dfaa42d5f2"
+    "bytes": 307512,
+    "sha256": "a2e5c456bc1872847549c6ee31ccda7ba30f4907afabca0fbe8288806389bdda"
   },
   "vault_louse": {
     "name": "Vault Louse",
@@ -1426,10 +1654,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 248920,
-    "sha256": "2f8b51ce39f644dea5c9d4879fb3a154702b896d05e00fa3e046f9de375b0faf"
+    "bytes": 272804,
+    "sha256": "b0e52ff6229bbf10b2c4f665b289fcf9ca98c455a72e3bf1ca61e0c07f3477e8"
   },
   "velum_dancer": {
     "name": "Velum Dancer",
@@ -1448,10 +1680,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 240980,
-    "sha256": "5d2d58169668acf48964ba84360fa465a998afeaeed6ac74b2d3e9157784a874"
+    "bytes": 264236,
+    "sha256": "365eab39bc7ebdf7ba01fd5132a30b86762f4f290126cfddcbb2add728f99696"
   },
   "vesper_astronomer": {
     "name": "Vesper Astronomer",
@@ -1470,10 +1706,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 290864,
-    "sha256": "96f1231ff21205e5937277db218c87dd65805f2fa6749168b21a7e2180439843"
+    "bytes": 314128,
+    "sha256": "694402938d597b5009038b3cb580f64dd150f146170acb9c53ff82debc1d58f2"
   },
   "vestry_porter": {
     "name": "Vestry Porter",
@@ -1492,10 +1732,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 246740,
-    "sha256": "0fa29bfa6d3465042bb656916420888948ecc34b958dde8d2245925347bf1602"
+    "bytes": 268460,
+    "sha256": "2a187bb9515acbfa6d22b95292255664e4a0bae397fcc6954a298eb657968aae"
   },
   "votive_flea": {
     "name": "Votive Flea",
@@ -1514,10 +1758,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 194348,
-    "sha256": "0e2343b007907d0ee55fed996ae8c454e784559df10e305f26a1902a49b30259"
+    "bytes": 211052,
+    "sha256": "ea0e45a4890e0b60ed0e454ed01d78ce38eba773378d719b163ba8254af7d14d"
   },
   "wax_arbitrator": {
     "name": "Wax Arbitrator",
@@ -1536,10 +1784,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 252424,
-    "sha256": "03744019deb2fe2cca8171c3ddc97308706665bc0d572ac6d78957b25682dbb5"
+    "bytes": 275552,
+    "sha256": "723ea82810bf13d336af1b81a533f9a9ef6213aba6a7d578db23c9cd7bd8b9ae"
   },
   "wheel_penitent": {
     "name": "Wheel Penitent",
@@ -1558,10 +1810,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 286136,
-    "sha256": "8b88674b8dd0e6360e4dc56a3b63c6ed64f497ec6e1686223753f8087931ea12"
+    "bytes": 302632,
+    "sha256": "26a768845b333d84e53ca1d12c911a887a845410a27c2f3e108e6e123f7afa30"
   },
   "widows_oculus": {
     "name": "Widow\u2019s Oculus",
@@ -1580,10 +1836,14 @@
       "fold",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 351088,
-    "sha256": "dac6043fc7a012106c2b4acff0018591d441717a513808adc242188751f4a5e7"
+    "bytes": 367176,
+    "sha256": "600fdb4ce4cc17ec6b48c182ec5c25c52640f29dd2231cf9b56b1edc1520350e"
   },
   "window_moth": {
     "name": "Window Moth",
@@ -1602,10 +1862,14 @@
       "dodge",
       "idle",
       "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger"
     ],
-    "bytes": 157520,
-    "sha256": "dd8b3340c4c5b76b68488f349fe9c5f4d86c69b4bb5f7ddff337fd8a4b619331"
+    "bytes": 173432,
+    "sha256": "ac6515affbb5a6f9fad6b43f721ea68b82c392e8aab5480216d3e59352f7603d"
   },
   "gallery_bay": {
     "name": "Gallery Bay",
@@ -1812,11 +2076,15 @@
       "dodge",
       "knell",
       "procession",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
       "stagger",
       "vigil"
     ],
-    "bytes": 371904,
-    "sha256": "a189e5d4e436e5242fcd53cb8028def4d8b4258634414bf4bc4cca824a1dc695"
+    "bytes": 392552,
+    "sha256": "082bf97bdb63e0f5ccd41bb6776f5ded5eed4a75cc5312db03a5577f6e02eb0c"
   },
   "abbey_positive": {
     "name": "Abbey Positive",

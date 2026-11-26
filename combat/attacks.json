@@ -436,6 +436,29 @@
           0.1092,
           0.99402,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.1092,
+            0.99402,
+            0.0
+          ],
+          [
+            0.09991,
+            0.995,
+            0.0
+          ],
+          [
+            0.07274,
+            0.99735,
+            0.0
+          ],
+          [
+            0.10365,
+            -0.99461,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -450,6 +473,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split casing",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "ray3": [
+            "drag"
+          ],
+          "ray1": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -505,6 +550,29 @@
           0.42203,
           -0.90658,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.42203,
+            -0.90658,
+            0.0
+          ],
+          [
+            0.29024,
+            -0.95695,
+            0.0
+          ],
+          [
+            0.18046,
+            -0.98358,
+            0.0
+          ],
+          [
+            0.10781,
+            -0.99417,
+            0.0
+          ]
         ]
       }
     },
@@ -561,7 +629,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -575,6 +644,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split jaw",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "fore.L": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -632,7 +723,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_counter"
       }
     },
     "candle_ewe": {
@@ -727,7 +819,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "hanging_bells",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -741,6 +834,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split jaw",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "fore.R": [
+            "drag"
+          ],
+          "head2": [
+            "organ"
+          ],
+          "head1": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -793,7 +911,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "carrion_chandler": {
@@ -873,7 +992,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "candles_in_pairs",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -887,6 +1007,26 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split casing",
+        "joints": {
+          "Root": [
+            "core"
+          ],
+          "WickHead": [
+            "drag",
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -939,7 +1079,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "catafalque_kite": {
@@ -995,7 +1136,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -1009,6 +1151,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "torn sail",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "wing.R": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -1066,7 +1230,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_counter"
       }
     },
     "chasuble_ray": {
@@ -1146,7 +1311,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "hanging_bells",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -1160,6 +1326,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "torn sail",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "ribbon1": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -1212,7 +1400,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "choir_clam": {
@@ -1292,7 +1481,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "candles_in_pairs",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "fold",
@@ -1301,6 +1491,28 @@
           18
         ],
         "events": []
+      },
+      "injuryMotion": {
+        "physiology": "inverted mantle",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "valve2": [
+            "drag"
+          ],
+          "valve1": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
+        ]
       },
       "stagger": {
         "clip": "stagger",
@@ -1352,7 +1564,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "choir_twin": {
@@ -1432,7 +1645,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "split_chorus",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -1446,6 +1660,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Forearm.L": [
+            "drag"
+          ],
+          "Head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -1498,7 +1734,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "cistern_cantor": {
@@ -1578,7 +1815,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "candles_in_pairs",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -1592,6 +1830,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split jaw",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "fore.L": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -1644,7 +1904,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "cistern_diver": {
@@ -1724,7 +1985,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "opening_gate",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -1738,6 +2000,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Forearm.L": [
+            "drag"
+          ],
+          "Forearm.R": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -1790,7 +2077,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "clockglass_widow": {
@@ -1870,7 +2158,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "broken_crown",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -1884,6 +2173,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted carapace",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "leg1.L": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -1936,7 +2247,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "cradle_widow": {
@@ -1990,6 +2302,29 @@
           0.69766,
           0.71643,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.69766,
+            0.71643,
+            0.0
+          ],
+          [
+            0.35297,
+            0.93564,
+            0.0
+          ],
+          [
+            0.17448,
+            0.98466,
+            0.0
+          ],
+          [
+            0.0928,
+            0.99569,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -2004,6 +2339,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted carapace",
+        "joints": {
+          "Root": [
+            "core"
+          ],
+          "Leg1.L": [
+            "drag"
+          ],
+          "Jaw": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -2059,6 +2416,29 @@
           0.54314,
           0.83964,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.54314,
+            0.83964,
+            0.0
+          ],
+          [
+            0.26468,
+            0.96434,
+            0.0
+          ],
+          [
+            0.14383,
+            0.9896,
+            0.0
+          ],
+          [
+            0.0901,
+            0.99593,
+            0.0
+          ]
         ]
       }
     },
@@ -2139,7 +2519,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "hanging_bells",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -2153,6 +2534,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Thigh.L": [
+            "drag"
+          ],
+          "Forearm.L": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -2205,7 +2611,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "font_hydra": {
@@ -2300,7 +2707,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "split_chorus",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "fold",
@@ -2309,6 +2717,26 @@
           18
         ],
         "events": []
+      },
+      "injuryMotion": {
+        "physiology": "visceral whip",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "neck2": [
+            "drag",
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
+        ]
       },
       "stagger": {
         "clip": "stagger",
@@ -2360,7 +2788,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "glass_lecturer": {
@@ -2440,7 +2869,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "hanging_bells",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -2454,6 +2884,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Arm.L": [
+            "drag"
+          ],
+          "Forearm.R": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -2506,7 +2961,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "grave_shingle": {
@@ -2560,6 +3016,29 @@
           0.99773,
           0.06734,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.99773,
+            0.06734,
+            0.0
+          ],
+          [
+            0.88167,
+            -0.47187,
+            0.0
+          ],
+          [
+            0.47888,
+            -0.87788,
+            0.0
+          ],
+          [
+            0.20238,
+            -0.97931,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -2574,6 +3053,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "visceral whip",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "fore.L": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -2629,6 +3130,29 @@
           0.99715,
           0.07548,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.99715,
+            0.07548,
+            0.0
+          ],
+          [
+            0.88039,
+            -0.47426,
+            0.0
+          ],
+          [
+            0.49353,
+            -0.86973,
+            0.0
+          ],
+          [
+            0.23352,
+            -0.97235,
+            0.0
+          ]
         ]
       }
     },
@@ -2683,6 +3207,29 @@
           0.99952,
           -0.03087,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.99952,
+            -0.03087,
+            0.0
+          ],
+          [
+            0.95437,
+            -0.29864,
+            0.0
+          ],
+          [
+            0.83313,
+            -0.55308,
+            0.0
+          ],
+          [
+            0.70336,
+            -0.71084,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -2697,6 +3244,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted carapace",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "leg1.R": [
+            "drag"
+          ],
+          "claw.R": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -2752,6 +3321,29 @@
           0.30388,
           -0.95271,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.30388,
+            -0.95271,
+            0.0
+          ],
+          [
+            0.36991,
+            -0.92907,
+            0.0
+          ],
+          [
+            0.51869,
+            -0.85496,
+            0.0
+          ],
+          [
+            0.82606,
+            -0.56359,
+            0.0
+          ]
         ]
       }
     },
@@ -2832,7 +3424,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "opening_gate",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -2846,6 +3439,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted carapace",
+        "joints": {
+          "Root": [
+            "core"
+          ],
+          "Leg1.R": [
+            "drag"
+          ],
+          "FurnaceJaw": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -2898,7 +3513,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "hem_threader": {
@@ -2952,6 +3568,29 @@
           0.55384,
           0.83262,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.55384,
+            0.83262,
+            0.0
+          ],
+          [
+            0.40956,
+            0.91228,
+            0.0
+          ],
+          [
+            0.28059,
+            0.95983,
+            0.0
+          ],
+          [
+            0.19198,
+            0.9814,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -2966,6 +3605,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "visceral whip",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "segment03": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -3021,6 +3682,29 @@
           0.5242,
           0.8516,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.5242,
+            0.8516,
+            0.0
+          ],
+          [
+            0.39437,
+            0.91895,
+            0.0
+          ],
+          [
+            0.27911,
+            0.96026,
+            0.0
+          ],
+          [
+            0.19952,
+            0.97989,
+            0.0
+          ]
         ]
       }
     },
@@ -3106,7 +3790,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "organ_steps",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -3120,6 +3805,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "visceral whip",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "car3": [
+            "drag"
+          ],
+          "car1": [
+            "organ"
+          ],
+          "head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -3172,7 +3882,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "ink_surgeon": {
@@ -3226,6 +3937,29 @@
           0.4112,
           0.91154,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.4112,
+            0.91154,
+            0.0
+          ],
+          [
+            0.31849,
+            0.94793,
+            0.0
+          ],
+          [
+            0.17603,
+            0.98439,
+            0.0
+          ],
+          [
+            0.00594,
+            0.99998,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -3240,6 +3974,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "thoracic hinge",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "AuxArm.L": [
+            "drag"
+          ],
+          "Forearm.R": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -3295,6 +4054,29 @@
           0.00593,
           -0.99998,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.00593,
+            -0.99998,
+            0.0
+          ],
+          [
+            0.18293,
+            0.98313,
+            0.0
+          ],
+          [
+            0.33118,
+            0.94357,
+            0.0
+          ],
+          [
+            0.42268,
+            0.90628,
+            0.0
+          ]
         ]
       }
     },
@@ -3351,7 +4133,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -3365,6 +4148,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Thigh.L": [
+            "drag"
+          ],
+          "Forearm.L": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -3422,7 +4230,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_counter"
       }
     },
     "lamp_medusa": {
@@ -3512,7 +4321,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "split_chorus",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -3526,6 +4336,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "visceral whip",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "tentacle06": [
+            "drag"
+          ],
+          "emitter.L": [
+            "organ"
+          ],
+          "lens": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -3578,7 +4413,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "lantern_garpike": {
@@ -3634,7 +4470,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -3648,6 +4485,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "visceral whip",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "tail": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -3705,7 +4564,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_counter"
       }
     },
     "last_archivist": {
@@ -3759,6 +4619,29 @@
           1.0,
           0.0,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.72195,
+            0.69194,
+            0.0
+          ],
+          [
+            0.51465,
+            0.8574,
+            0.0
+          ],
+          [
+            0.42847,
+            0.90355,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -3773,6 +4656,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split casing",
+        "joints": {
+          "Root": [
+            "core"
+          ],
+          "IndexArm": [
+            "drag"
+          ],
+          "PressJaw": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -3828,6 +4733,29 @@
           1.0,
           0.0,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.7176,
+            0.69646,
+            0.0
+          ],
+          [
+            0.49812,
+            0.86711,
+            0.0
+          ],
+          [
+            0.4064,
+            0.91369,
+            0.0
+          ]
         ]
       }
     },
@@ -3923,7 +4851,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "split_chorus",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -3937,6 +4866,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split casing",
+        "joints": {
+          "Body": [
+            "core"
+          ],
+          "Arm1": [
+            "drag"
+          ],
+          "Arm4": [
+            "organ"
+          ],
+          "Pendulum": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -3989,7 +4943,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "latch_bailiff": {
@@ -4043,6 +4998,29 @@
           0.40482,
           0.9144,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.40482,
+            0.9144,
+            0.0
+          ],
+          [
+            0.50734,
+            0.86174,
+            0.0
+          ],
+          [
+            0.67592,
+            0.73697,
+            0.0
+          ],
+          [
+            0.86941,
+            0.49409,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -4057,6 +5035,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "thoracic hinge",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Arm.L": [
+            "drag"
+          ],
+          "KeyBit": [
+            "organ"
+          ],
+          "WardSeal": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -4112,6 +5115,29 @@
           0.61849,
           0.78579,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.61849,
+            0.78579,
+            0.0
+          ],
+          [
+            0.86785,
+            0.49682,
+            0.0
+          ],
+          [
+            0.9981,
+            0.06155,
+            0.0
+          ],
+          [
+            0.96874,
+            -0.24809,
+            0.0
+          ]
         ]
       }
     },
@@ -4166,6 +5192,29 @@
           0.60672,
           -0.79491,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.60672,
+            -0.79491,
+            0.0
+          ],
+          [
+            0.64755,
+            -0.76202,
+            0.0
+          ],
+          [
+            0.6682,
+            -0.74398,
+            0.0
+          ],
+          [
+            0.6785,
+            -0.7346,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -4180,6 +5229,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted carapace",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "leg1.L": [
+            "drag"
+          ],
+          "scythe.L": [
+            "organ"
+          ],
+          "head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -4235,6 +5309,29 @@
           0.99989,
           0.01483,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.99989,
+            0.01483,
+            0.0
+          ],
+          [
+            0.97889,
+            -0.20439,
+            0.0
+          ],
+          [
+            0.88193,
+            -0.47137,
+            0.0
+          ],
+          [
+            0.73484,
+            -0.67824,
+            0.0
+          ]
         ]
       }
     },
@@ -4289,6 +5386,29 @@
           0.87474,
           0.4846,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.87474,
+            0.4846,
+            0.0
+          ],
+          [
+            0.90083,
+            0.43417,
+            0.0
+          ],
+          [
+            0.90226,
+            0.43118,
+            0.0
+          ],
+          [
+            0.9027,
+            0.43027,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -4303,6 +5423,26 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split casing",
+        "joints": {
+          "Root": [
+            "core",
+            "drag"
+          ],
+          "QuillArm": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -4358,6 +5498,29 @@
           0.80923,
           0.58749,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.80923,
+            0.58749,
+            0.0
+          ],
+          [
+            0.87812,
+            0.47845,
+            0.0
+          ],
+          [
+            0.88132,
+            0.47252,
+            0.0
+          ],
+          [
+            0.88229,
+            0.47071,
+            0.0
+          ]
         ]
       }
     },
@@ -4438,7 +5601,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "hanging_bells",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -4452,6 +5616,26 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted mantle",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "hood": [
+            "drag",
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -4504,7 +5688,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "mirrorgraft": {
@@ -4599,7 +5784,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "split_chorus",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -4613,6 +5799,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Arm.L": [
+            "drag"
+          ],
+          "ChoirEye2": [
+            "organ"
+          ],
+          "ReturnIris": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -4665,7 +5876,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "mortuary_bellows": {
@@ -4745,7 +5957,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "opening_gate",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -4759,6 +5972,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Forearm.L": [
+            "drag"
+          ],
+          "Forearm.R": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -4811,7 +6049,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "night_cartographer": {
@@ -4865,6 +6104,29 @@
           0.21438,
           -0.97675,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.21438,
+            -0.97675,
+            0.0
+          ],
+          [
+            0.46403,
+            -0.88582,
+            0.0
+          ],
+          [
+            0.07109,
+            0.99747,
+            0.0
+          ],
+          [
+            0.03263,
+            -0.99947,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -4879,6 +6141,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "thoracic hinge",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Thigh.R": [
+            "drag"
+          ],
+          "Forearm.R": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -4934,6 +6221,29 @@
           0.05409,
           -0.99854,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.05409,
+            -0.99854,
+            0.0
+          ],
+          [
+            0.0622,
+            -0.99806,
+            0.0
+          ],
+          [
+            0.04513,
+            -0.99898,
+            0.0
+          ],
+          [
+            0.04848,
+            -0.99882,
+            0.0
+          ]
         ]
       }
     },
@@ -4988,6 +6298,29 @@
           0.97807,
           0.2083,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.97807,
+            0.2083,
+            0.0
+          ],
+          [
+            0.91221,
+            0.40972,
+            0.0
+          ],
+          [
+            0.8006,
+            0.5992,
+            0.0
+          ],
+          [
+            0.68957,
+            0.72422,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -5002,6 +6335,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "torn sail",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "wing.L": [
+            "drag"
+          ],
+          "tail": [
+            "organ"
+          ],
+          "head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -5057,6 +6415,29 @@
           0.97241,
           0.23329,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.97241,
+            0.23329,
+            0.0
+          ],
+          [
+            0.90701,
+            0.42111,
+            0.0
+          ],
+          [
+            0.80181,
+            0.59758,
+            0.0
+          ],
+          [
+            0.69834,
+            0.71576,
+            0.0
+          ]
         ]
       }
     },
@@ -5142,7 +6523,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "organ_steps",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -5156,6 +6538,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted carapace",
+        "joints": {
+          "Root": [
+            "core"
+          ],
+          "Shin0.L": [
+            "drag"
+          ],
+          "PipeBank": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -5208,7 +6612,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "ossuary_surrogate": {
@@ -5262,6 +6667,29 @@
           0.79186,
           0.61071,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.79186,
+            0.61071,
+            0.0
+          ],
+          [
+            0.93371,
+            -0.35802,
+            0.0
+          ],
+          [
+            0.78957,
+            -0.61366,
+            0.0
+          ],
+          [
+            0.72734,
+            -0.68627,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -5276,6 +6704,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "thoracic hinge",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Arm.L": [
+            "drag"
+          ],
+          "AuxForearm.R": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -5331,6 +6784,29 @@
           0.61177,
           -0.79103,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.61177,
+            -0.79103,
+            0.0
+          ],
+          [
+            0.59244,
+            -0.80561,
+            0.0
+          ],
+          [
+            0.55822,
+            -0.82969,
+            0.0
+          ],
+          [
+            0.50437,
+            -0.86349,
+            0.0
+          ]
         ]
       }
     },
@@ -5385,6 +6861,29 @@
           0.99464,
           0.10336,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.99464,
+            0.10336,
+            0.0
+          ],
+          [
+            0.99991,
+            0.01337,
+            0.0
+          ],
+          [
+            0.99541,
+            -0.09571,
+            0.0
+          ],
+          [
+            0.98038,
+            -0.19714,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -5399,6 +6898,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "torn sail",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "wing.L": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -5454,6 +6975,29 @@
           0.99305,
           0.11765,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.99305,
+            0.11765,
+            0.0
+          ],
+          [
+            0.99956,
+            0.02951,
+            0.0
+          ],
+          [
+            0.9969,
+            -0.07862,
+            0.0
+          ],
+          [
+            0.98357,
+            -0.18052,
+            0.0
+          ]
         ]
       }
     },
@@ -5508,6 +7052,29 @@
           0.57377,
           0.81902,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.57377,
+            0.81902,
+            0.0
+          ],
+          [
+            0.41407,
+            0.91024,
+            0.0
+          ],
+          [
+            0.20365,
+            -0.97904,
+            0.0
+          ],
+          [
+            0.95471,
+            -0.29753,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -5522,6 +7089,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split jaw",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "fore.L": [
+            "drag"
+          ],
+          "sweep_tusk": [
+            "organ"
+          ],
+          "head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -5577,6 +7169,29 @@
           0.97382,
           0.22733,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.97382,
+            0.22733,
+            0.0
+          ],
+          [
+            0.98551,
+            0.16962,
+            0.0
+          ],
+          [
+            0.99525,
+            0.09731,
+            0.0
+          ],
+          [
+            0.99965,
+            0.02637,
+            0.0
+          ]
         ]
       }
     },
@@ -5662,7 +7277,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "organ_steps",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -5676,6 +7292,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "torn sail",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "wing.R": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -5728,7 +7366,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "processional_hart": {
@@ -5784,7 +7423,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -5798,6 +7438,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split jaw",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "fore.R": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -5855,7 +7517,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_counter"
       }
     },
     "pulpit_runner": {
@@ -5909,6 +7572,29 @@
           0.25397,
           0.96721,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.25397,
+            0.96721,
+            0.0
+          ],
+          [
+            0.064,
+            -0.99795,
+            0.0
+          ],
+          [
+            0.21764,
+            -0.97603,
+            0.0
+          ],
+          [
+            0.28816,
+            -0.95758,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -5923,6 +7609,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split casing",
+        "joints": {
+          "Root": [
+            "core"
+          ],
+          "Lectern": [
+            "drag"
+          ],
+          "LanceArm": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -5978,6 +7686,29 @@
           0.34045,
           0.94026,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.34045,
+            0.94026,
+            0.0
+          ],
+          [
+            0.09596,
+            0.99539,
+            0.0
+          ],
+          [
+            0.02692,
+            -0.99964,
+            0.0
+          ],
+          [
+            0.08579,
+            -0.99631,
+            0.0
+          ]
         ]
       }
     },
@@ -6032,6 +7763,29 @@
           0.93859,
           -0.34505,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.93859,
+            -0.34505,
+            0.0
+          ],
+          [
+            0.94528,
+            -0.32625,
+            0.0
+          ],
+          [
+            0.95469,
+            -0.2976,
+            0.0
+          ],
+          [
+            0.96523,
+            -0.26139,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -6046,6 +7800,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Thigh.R": [
+            "drag"
+          ],
+          "Forearm.L": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -6101,6 +7880,29 @@
           0.99821,
           0.05977,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.99821,
+            0.05977,
+            0.0
+          ],
+          [
+            0.99242,
+            0.12287,
+            0.0
+          ],
+          [
+            0.98146,
+            0.19169,
+            0.0
+          ],
+          [
+            0.96817,
+            0.25028,
+            0.0
+          ]
         ]
       }
     },
@@ -6181,7 +7983,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "candles_in_pairs",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -6195,6 +7998,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted mantle",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "shell": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -6247,7 +8072,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "rosary_asp": {
@@ -6301,6 +8127,29 @@
           0.94688,
           0.32158,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.94688,
+            0.32158,
+            0.0
+          ],
+          [
+            0.97535,
+            -0.22066,
+            0.0
+          ],
+          [
+            0.65238,
+            -0.75789,
+            0.0
+          ],
+          [
+            0.37209,
+            -0.9282,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -6315,6 +8164,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "visceral whip",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "neck": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -6370,6 +8241,29 @@
           0.92446,
           0.38128,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.92446,
+            0.38128,
+            0.0
+          ],
+          [
+            0.98205,
+            -0.18863,
+            0.0
+          ],
+          [
+            0.61436,
+            -0.78903,
+            0.0
+          ],
+          [
+            0.30895,
+            -0.95108,
+            0.0
+          ]
         ]
       }
     },
@@ -6426,7 +8320,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -6440,6 +8335,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "split jaw",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "fore.L": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -6497,7 +8414,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_counter"
       }
     },
     "salter_of_names": {
@@ -6551,6 +8469,29 @@
           0.32457,
           0.94586,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.32457,
+            0.94586,
+            0.0
+          ],
+          [
+            0.17825,
+            0.98398,
+            0.0
+          ],
+          [
+            0.00589,
+            -0.99998,
+            0.0
+          ],
+          [
+            0.17389,
+            -0.98477,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -6565,6 +8506,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted carapace",
+        "joints": {
+          "Root": [
+            "core"
+          ],
+          "Leg1.R": [
+            "drag"
+          ],
+          "Claw.L": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -6620,6 +8583,29 @@
           0.96234,
           0.27185,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.96234,
+            0.27185,
+            0.0
+          ],
+          [
+            0.84383,
+            0.53661,
+            0.0
+          ],
+          [
+            0.58796,
+            0.80889,
+            0.0
+          ],
+          [
+            0.31767,
+            0.9482,
+            0.0
+          ]
         ]
       }
     },
@@ -6700,7 +8686,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "broken_crown",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -6714,6 +8701,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Arm.L": [
+            "drag"
+          ],
+          "Forearm.L": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -6766,7 +8778,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "sexton_scorpion": {
@@ -6820,6 +8833,29 @@
           0.20235,
           0.97931,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.20235,
+            0.97931,
+            0.0
+          ],
+          [
+            0.98445,
+            -0.17564,
+            0.0
+          ],
+          [
+            0.24878,
+            -0.96856,
+            0.0
+          ],
+          [
+            0.15867,
+            -0.98733,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -6834,6 +8870,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "visceral whip",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "leg1.R": [
+            "drag"
+          ],
+          "tail": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -6889,6 +8947,29 @@
           0.19137,
           -0.98152,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.19137,
+            -0.98152,
+            0.0
+          ],
+          [
+            0.13574,
+            -0.99074,
+            0.0
+          ],
+          [
+            0.11366,
+            -0.99352,
+            0.0
+          ],
+          [
+            0.10378,
+            -0.9946,
+            0.0
+          ]
         ]
       }
     },
@@ -6969,7 +9050,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "opening_gate",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "fold",
@@ -6978,6 +9060,26 @@
           18
         ],
         "events": []
+      },
+      "injuryMotion": {
+        "physiology": "inverted mantle",
+        "joints": {
+          "Root": [
+            "core",
+            "drag"
+          ],
+          "Shutter.L": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
+        ]
       },
       "stagger": {
         "clip": "stagger",
@@ -7029,7 +9131,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "siphon_courser": {
@@ -7085,7 +9188,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -7099,6 +9203,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "visceral whip",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "fore.R": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -7156,7 +9282,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_counter"
       }
     },
     "sluice_beetle": {
@@ -7212,7 +9339,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -7226,6 +9354,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted carapace",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "leg1.R": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -7283,7 +9433,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_counter"
       }
     },
     "thorn_abbess": {
@@ -7337,6 +9488,29 @@
           0.66301,
           -0.74861,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.66301,
+            -0.74861,
+            0.0
+          ],
+          [
+            0.63672,
+            -0.77109,
+            0.0
+          ],
+          [
+            0.60976,
+            -0.79259,
+            0.0
+          ],
+          [
+            0.5879,
+            -0.80893,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -7351,6 +9525,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted carapace",
+        "joints": {
+          "Root": [
+            "core"
+          ],
+          "BoughArm1": [
+            "drag"
+          ],
+          "BoughArm2": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -7406,6 +9602,29 @@
           0.14256,
           0.98979,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.14256,
+            0.98979,
+            0.0
+          ],
+          [
+            0.99895,
+            -0.04582,
+            0.0
+          ],
+          [
+            0.97251,
+            -0.23287,
+            0.0
+          ],
+          [
+            0.95875,
+            -0.28425,
+            0.0
+          ]
         ]
       }
     },
@@ -7491,7 +9710,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "organ_steps",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "fold",
@@ -7500,6 +9720,26 @@
           18
         ],
         "events": []
+      },
+      "injuryMotion": {
+        "physiology": "split casing",
+        "joints": {
+          "Root": [
+            "core"
+          ],
+          "Throat": [
+            "drag",
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
+        ]
       },
       "stagger": {
         "clip": "stagger",
@@ -7551,7 +9791,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "tithe_weight": {
@@ -7605,6 +9846,29 @@
           0.98188,
           0.18949,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.98188,
+            0.18949,
+            0.0
+          ],
+          [
+            0.93656,
+            0.3505,
+            0.0
+          ],
+          [
+            0.80468,
+            0.59371,
+            0.0
+          ],
+          [
+            0.56463,
+            0.82534,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -7619,6 +9883,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Arm.L": [
+            "drag"
+          ],
+          "Forearm.L": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -7674,6 +9960,29 @@
           0.76971,
           0.63839,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.76971,
+            0.63839,
+            0.0
+          ],
+          [
+            0.80418,
+            0.59438,
+            0.0
+          ],
+          [
+            0.8561,
+            0.51682,
+            0.0
+          ],
+          [
+            0.91677,
+            0.39942,
+            0.0
+          ]
         ]
       }
     },
@@ -7730,7 +10039,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -7744,6 +10054,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "visceral whip",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "tail1": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -7801,7 +10133,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_counter"
       }
     },
     "undertow_usher": {
@@ -7855,6 +10188,29 @@
           0.91469,
           0.40415,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.91469,
+            0.40415,
+            0.0
+          ],
+          [
+            0.24461,
+            0.96962,
+            0.0
+          ],
+          [
+            0.2922,
+            0.95636,
+            0.0
+          ],
+          [
+            0.30492,
+            0.95238,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -7869,6 +10225,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "thoracic hinge",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Forearm.R": [
+            "drag"
+          ],
+          "Forearm.L": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -7924,6 +10305,29 @@
           0.94078,
           -0.33903,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.94078,
+            -0.33903,
+            0.0
+          ],
+          [
+            0.18334,
+            0.98305,
+            0.0
+          ],
+          [
+            0.21955,
+            0.9756,
+            0.0
+          ],
+          [
+            0.22986,
+            0.97322,
+            0.0
+          ]
         ]
       }
     },
@@ -8004,7 +10408,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "candles_in_pairs",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -8018,6 +10423,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Thigh.R": [
+            "drag"
+          ],
+          "Forearm.L": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -8070,7 +10500,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "vault_louse": {
@@ -8126,7 +10557,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -8140,6 +10572,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted carapace",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "leg1.R": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -8197,7 +10651,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_counter"
       }
     },
     "velum_dancer": {
@@ -8251,6 +10706,29 @@
           0.1844,
           0.98285,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.1844,
+            0.98285,
+            0.0
+          ],
+          [
+            0.13664,
+            0.99062,
+            0.0
+          ],
+          [
+            0.02517,
+            0.99968,
+            0.0
+          ],
+          [
+            0.26137,
+            -0.96524,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -8265,6 +10743,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "thoracic hinge",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Forearm.R": [
+            "drag"
+          ],
+          "Forearm.L": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -8320,6 +10823,29 @@
           0.65693,
           -0.75395,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.65693,
+            -0.75395,
+            0.0
+          ],
+          [
+            0.5981,
+            -0.80142,
+            0.0
+          ],
+          [
+            0.54538,
+            -0.83819,
+            0.0
+          ],
+          [
+            0.50771,
+            -0.86153,
+            0.0
+          ]
         ]
       }
     },
@@ -8400,7 +10926,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "broken_crown",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -8414,6 +10941,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Thigh.L": [
+            "drag"
+          ],
+          "Forearm.L": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -8466,7 +11018,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "vestry_porter": {
@@ -8520,6 +11073,29 @@
           0.54005,
           -0.84163,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.54005,
+            -0.84163,
+            0.0
+          ],
+          [
+            0.62477,
+            -0.78081,
+            0.0
+          ],
+          [
+            0.72379,
+            -0.69002,
+            0.0
+          ],
+          [
+            0.80925,
+            -0.58747,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -8534,6 +11110,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Arm.R": [
+            "drag"
+          ],
+          "Forearm.R": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -8589,6 +11187,29 @@
           0.74938,
           0.66215,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.74938,
+            0.66215,
+            0.0
+          ],
+          [
+            0.94473,
+            0.32784,
+            0.0
+          ],
+          [
+            0.99882,
+            -0.0485,
+            0.0
+          ],
+          [
+            0.9589,
+            -0.28373,
+            0.0
+          ]
         ]
       }
     },
@@ -8645,7 +11266,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -8659,6 +11281,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "inverted carapace",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "leg1.R": [
+            "drag"
+          ],
+          "head": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -8716,7 +11360,8 @@
           0,
           0
         ],
-        "sweptRadiusM": 0.25
+        "sweptRadiusM": 0.25,
+        "injuryClip": "rupture_counter"
       }
     },
     "warden": {
@@ -8770,6 +11415,29 @@
           0.99097,
           -0.13405,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.99097,
+            -0.13405,
+            0.0
+          ],
+          [
+            0.96927,
+            -0.24599,
+            0.0
+          ],
+          [
+            0.90741,
+            -0.42025,
+            0.0
+          ],
+          [
+            0.78311,
+            -0.62189,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -8784,6 +11452,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Thigh.R": [
+            "drag"
+          ],
+          "Elbow.L": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -8839,6 +11529,29 @@
           0.90792,
           0.41915,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.90792,
+            0.41915,
+            0.0
+          ],
+          [
+            0.85286,
+            0.52214,
+            0.0
+          ],
+          [
+            0.73061,
+            0.6828,
+            0.0
+          ],
+          [
+            0.51353,
+            0.85807,
+            0.0
+          ]
         ]
       }
     },
@@ -8893,6 +11606,29 @@
           0.98108,
           0.1936,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.98108,
+            0.1936,
+            0.0
+          ],
+          [
+            0.99996,
+            -0.00938,
+            0.0
+          ],
+          [
+            0.77691,
+            -0.62961,
+            0.0
+          ],
+          [
+            0.09901,
+            0.99509,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -8907,6 +11643,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "rib bellows",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Arm.L": [
+            "drag"
+          ],
+          "Forearm.L": [
+            "organ"
+          ],
+          "Head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -8962,6 +11723,29 @@
           0.8857,
           -0.46426,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.8857,
+            -0.46426,
+            0.0
+          ],
+          [
+            0.81971,
+            -0.57277,
+            0.0
+          ],
+          [
+            0.6394,
+            -0.76888,
+            0.0
+          ],
+          [
+            0.22604,
+            -0.97412,
+            0.0
+          ]
         ]
       }
     },
@@ -9016,6 +11800,29 @@
           0.20588,
           0.97858,
           0.0
+        ],
+        "injuryClip": "rupture_attack",
+        "guardAxisByInjuryStage": [
+          [
+            0.20588,
+            0.97858,
+            0.0
+          ],
+          [
+            0.24366,
+            -0.96986,
+            0.0
+          ],
+          [
+            0.97119,
+            -0.2383,
+            0.0
+          ],
+          [
+            0.95868,
+            0.28448,
+            0.0
+          ]
         ]
       },
       "movement": {
@@ -9030,6 +11837,28 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "thoracic hinge",
+        "joints": {
+          "Chest": [
+            "core"
+          ],
+          "Arm.L": [
+            "drag"
+          ],
+          "Forearm.L": [
+            "organ"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -9085,6 +11914,29 @@
           0.08802,
           0.99612,
           0.0
+        ],
+        "injuryClip": "rupture_counter",
+        "guardAxisByInjuryStage": [
+          [
+            0.08802,
+            0.99612,
+            0.0
+          ],
+          [
+            0.34489,
+            -0.93864,
+            0.0
+          ],
+          [
+            0.9755,
+            -0.22001,
+            0.0
+          ],
+          [
+            0.9496,
+            0.31347,
+            0.0
+          ]
         ]
       }
     },
@@ -9170,7 +12022,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "opening_gate",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "fold",
@@ -9179,6 +12032,31 @@
           18
         ],
         "events": []
+      },
+      "injuryMotion": {
+        "physiology": "inverted mantle",
+        "joints": {
+          "Masonry": [
+            "core"
+          ],
+          "UpperLid": [
+            "drag"
+          ],
+          "Emitter.L": [
+            "organ"
+          ],
+          "Lens": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
+        ]
       },
       "stagger": {
         "clip": "stagger",
@@ -9230,7 +12108,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     },
     "window_moth": {
@@ -9310,7 +12189,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "broken_crown",
-        "aimLockFrame": 18
+        "aimLockFrame": 18,
+        "injuryClip": "rupture_attack"
       },
       "movement": {
         "clip": "dodge",
@@ -9324,6 +12204,31 @@
             "fx": "dodge_wake",
             "socket": "weapon"
           }
+        ]
+      },
+      "injuryMotion": {
+        "physiology": "torn sail",
+        "joints": {
+          "body": [
+            "core"
+          ],
+          "hindwing.L": [
+            "drag"
+          ],
+          "forewing.L": [
+            "organ"
+          ],
+          "head": [
+            "vent"
+          ]
+        },
+        "idle": "rupture_idle",
+        "advance": "rupture_advance",
+        "stageBlend": [
+          0,
+          0.32,
+          0.68,
+          1
         ]
       },
       "stagger": {
@@ -9376,7 +12281,8 @@
         ],
         "response": "intercept_and_return",
         "pattern": "single_note",
-        "aimLockFrame": 13
+        "aimLockFrame": 13,
+        "injuryClip": "rupture_counter"
       }
     }
   }

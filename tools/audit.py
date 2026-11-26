@@ -105,7 +105,7 @@ def audit(path,entry,base_texture='ward_detail'):
                'max_grip_extent_m':round(max(dist(p,spec['grip']) for p in pos),3)}
     elif entry['role']=='denizen':
         entry={**entry,'rest_height_m':round(max(p[1] for p in pos)-min(p[1] for p in pos),3)}
-    return {**entry,'geometry_sha256':geometry.hexdigest(),'atlas_tiles':len(tiles),'triangles':tris,'triangle_cap':cap,'surfaces':surfaces,'clips':anim,
+    return {**entry,'geometry_sha256':geometry.hexdigest(),'atlas_tiles':len(tiles),'triangles':tris,'triangle_cap':cap,'surfaces':surfaces,'clips':sorted(anim),
             'bytes':len(data),'sha256':sha256(data).hexdigest()}
 
 def main():

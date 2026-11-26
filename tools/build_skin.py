@@ -177,6 +177,17 @@ def main():
             for atlas,tile in zip((colour,orm),region_image(side,region)):
                 # Duplicate the edge texels, including the wrap seam, into gutters.
                 atlas[y-2:y+h+2,x-2:x+w+2]=np.pad(tile,((2,2),(2,2),(0,0)),mode='edge')
+    # Four five-pixel injury ribbons fit between the padded arm and palm UV islands.
+    # Lengthwise streaks keep tendon and muscle legible at first-person distances.
+    for index,(base,striation,roughness) in enumerate((
+            ((117,32,41),(64,28,23),108), ((164,119,98),(59,49,40),125),
+            ((186,161,120),(41,38,29),165), ((83,14,22),(66,27,27),70))):
+        y,x=np.mgrid[:5,:128]
+        filaments=(1+np.sin(.105*x+2.1*y+.8*np.sin(x*.13)))*.5
+        pores=np.cos(.84*x+y*1.82)*.13
+        colour[255:260,index*128:(index+1)*128]=np.clip(
+            np.array(base)+(filaments+pores)[:,:,None]*striation,0,255).astype('uint8')
+        orm[255:260,index*128:(index+1)*128]=[255,roughness,0]
     for filename,atlas in [('player_skin',colour),('player_skin_orm',orm)]:
         Image.fromarray(atlas).save(ROOT/'textures'/f'{filename}.png',compress_level=9)
 

@@ -133,7 +133,16 @@ public:
         pending.clear();incomingContacts.clear();charges={};
         openUntil=now;marksLeft=0;secondsPerMark=0;++opening;
     }
+    bool charged(size_t hand)const{
+        const auto& charge=charges.at(hand);
+        return charge && charge->revision==player.equipmentRevision(hand) && now<charge->until;
+    }
     int health() const {return hp;}
+    int maximumHealth() const {return enemy.at("health").get<int>();}
+    void restoreHealth(int remaining){
+        if(remaining<0 || remaining>maximumHealth())throw std::invalid_argument("Invalid resident health");
+        hp=remaining;
+    }
     int guard() const {return guardPoints;}
     bool exposed() const {return hp>0 && now<openUntil;}
     void advance(double seconds) {

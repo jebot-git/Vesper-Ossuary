@@ -20,10 +20,12 @@ class DungeonMotion {
         unsigned frames;
         std::vector<Transform> bones;
     };
+    struct Socket {unsigned joint;Vec3 bind;};
     struct Actor {
         unsigned joints;
         std::vector<uint8_t> jointAtCorner;
-        std::array<Clip,2> clips;
+        std::array<Clip,8> clips;
+        std::map<std::string,Socket> sockets;
     };
     std::map<std::string,Actor> actors;
     template<class T> static T read(std::istream& in) {
@@ -40,12 +42,35 @@ class DungeonMotion {
         const Transform *a,*b;
         float alpha;
     };
-    static Sample sample(const Clip& clip,unsigned joints,double seconds) {
+    static Sample sample(const Clip& clip,unsigned joints,double seconds,bool loop=true) {
         const auto period=(clip.frames-1)/30.;
-        const double cursor=std::fmod(seconds,period)*30.;
+        const double cursor=(loop?std::fmod(seconds,period):std::min(seconds,period))*30.;
         const auto first=std::min(clip.frames-2,static_cast<unsigned>(cursor));
         auto base=clip.bones.data()+first*joints;
         return {base,base+joints,static_cast<float>(cursor-first)};
+    }
+    static auto poseEvaluator(const Actor& actor,double seconds,float gait,int injuryStage,double attackSeconds,bool counter){
+        const double time=std::isfinite(seconds)?std::max(0.,seconds):0.;
+        const bool striking=std::isfinite(attackSeconds) && attackSeconds>=0;
+        const auto poseTime=striking?attackSeconds:time;
+        const unsigned first=striking?(counter?3u:2u):0u;
+        const unsigned second=striking?first:1u;
+        const auto base=sample(actor.clips[first],actor.joints,poseTime,!striking);
+        const auto travel=sample(actor.clips[second],actor.joints,poseTime,!striking);
+        const auto torn=sample(actor.clips[first+4],actor.joints,poseTime,!striking);
+        const auto drag=sample(actor.clips[second+4],actor.joints,poseTime,!striking);
+        static constexpr float injuryBlend[]{0,.32f,.68f,1.f};
+        const float injury=injuryBlend[std::clamp(injuryStage,0,3)];
+        const float blend=std::clamp(gait,0.f,1.f);
+        return [=](unsigned j) {
+            auto sampleAt=[j](const Sample& s){return interpolate(s.a[j],s.b[j],s.alpha);};
+            auto locomote=[&](const Sample& idle,const Sample& advance){
+                const auto pose=sampleAt(idle);
+                return striking || blend==0?pose:interpolate(pose,sampleAt(advance),blend);
+            };
+            const auto normal=locomote(base,travel);
+            return injury>0?interpolate(normal,locomote(torn,drag),injury):normal;
+        };
     }
 public:
     explicit DungeonMotion(const std::filesystem::path& root) {
@@ -53,7 +78,7 @@ public:
         std::ifstream in(root/"dungeon/denizen-motion.bin",std::ios::binary);
         in.exceptions(std::ios::badbit|std::ios::failbit);
         char tag[4];in.read(tag,4);
-        if(std::memcmp(tag,"VDM1",4))throw std::runtime_error("Unknown dungeon motion archive");
+        if(std::memcmp(tag,"VDM2",4))throw std::runtime_error("Unknown dungeon motion archive");
         const auto count=read<uint32_t>(in);
         if(!count || count>128)throw std::runtime_error("Invalid dungeon actor count");
         for(unsigned i=0;i<count;++i) {
@@ -69,6 +94,16 @@ public:
             in.read(reinterpret_cast<char*>(actor.jointAtCorner.data()),corners);
             if(*std::max_element(actor.jointAtCorner.begin(),actor.jointAtCorner.end())>=joints)
                 throw std::runtime_error("Invalid dungeon bone index");
+            const auto numSockets=read<uint8_t>(in);
+            if(!numSockets || numSockets>16)throw std::runtime_error("Invalid dungeon socket count");
+            for(unsigned n=0;n<numSockets;++n){
+                std::string name(read<uint8_t>(in),'\0');
+                in.read(name.data(),name.size());
+                const auto j=read<uint8_t>(in);
+                const Vec3 position{read<float>(in),read<float>(in),read<float>(in)};
+                if(j>=joints || !actor.sockets.emplace(name,Socket{j,position}).second)
+                    throw std::runtime_error("Invalid dungeon socket");
+            }
             for(auto& clip:actor.clips) {
                 clip.frames=read<uint32_t>(in);
                 if(clip.frames<2 || clip.frames>600)throw std::runtime_error("Invalid dungeon clip duration");
@@ -77,19 +112,19 @@ public:
             }
         }
     }
-    void draw(WorldMesh& out,const ControlsArt& art,const std::string& asset,Pose world,
-              float scale,double seconds,float gait) const {
+    Vec3 socket(const std::string& asset,Pose world,int injuryStage,double attackSeconds,bool counter,
+                const std::string& name,float scale=1,double seconds=0,float gait=0) const {
         const auto& actor=actors.at(asset);
-        const double time=std::isfinite(seconds)?std::max(0.,seconds):0.;
-        const auto idle=sample(actor.clips[0],actor.joints,time);
-        const auto advance=sample(actor.clips[1],actor.joints,time);
-        const float blend=std::clamp(gait,0.f,1.f);
+        const auto& socket=actor.sockets.at(name);
+        const auto joint=poseEvaluator(actor,seconds,gait,injuryStage,attackSeconds,counter);
+        return hands::apply(world,joint(socket.joint).point(socket.bind)*scale);
+    }
+    void draw(WorldMesh& out,const ControlsArt& art,const std::string& asset,Pose world,
+              float scale,double seconds,float gait,int injuryStage=0,double attackSeconds=-1,bool counter=false) const {
+        const auto& actor=actors.at(asset);
+        const auto joint=poseEvaluator(actor,seconds,gait,injuryStage,attackSeconds,counter);
         std::array<Transform,255> skin;
-        for(unsigned j=0;j<actor.joints;++j) {
-            const auto a=interpolate(idle.a[j],idle.b[j],idle.alpha);
-            const auto b=interpolate(advance.a[j],advance.b[j],advance.alpha);
-            skin[j]=interpolate(a,b,blend);
-        }
+        for(unsigned j=0;j<actor.joints;++j)skin[j]=joint(j);
         size_t start=out.size();
         art.draw(out,asset,Pose{});
         if(out.size()-start!=actor.jointAtCorner.size())

@@ -39,6 +39,8 @@ public:
     iron::Vec3 hipPosition(int hand) const;
     iron::Vec3 shoulderPosition(int hand) const;
     int targetHealth() const;
+    int residentInjury() const;
+    iron::Vec3 residentCenter() const;
     int targetGuard() const;
 private:
     struct State;

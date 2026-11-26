@@ -1,5 +1,6 @@
 #pragma once
 #include "encounter.hpp"
+#include "champion_injury.hpp"
 #include "xr_hands.hpp"
 #include "simulation.hpp"
 #include <bit>
@@ -21,12 +22,16 @@ class Avatar {
         std::vector<uint32_t> indices;
         std::vector<iron::Vec3> positions;
         std::vector<uint8_t> visible;
+        std::vector<injury::Section> sections;
     };
     hands::Skeleton rig;
     std::map<std::string,Surface> skins;
     std::array<hands::ArmPose,2> solved{};
     iron::WorldMesh posed;
     size_t bareCount=0;
+    float injuryClock=0;
+    injury::Stage condition=injury::Stage::Whole;
+    injury::Remains remains;
 
     static uint32_t count(std::istream& in,uint32_t limit) {
         uint32_t value=0;
@@ -43,7 +48,7 @@ class Avatar {
         return text;
     }
 
-    void append(Surface& skin,hands::Pose torso) {
+    void append(Surface& skin,hands::Pose torso,bool armour,bool capture) {
         for (size_t i=0;i<skin.vertices.size();++i) {
             const auto& v=skin.vertices[i];
             iron::Vec3 p{};
@@ -59,10 +64,16 @@ class Avatar {
         }
         for (size_t i=0;i<skin.indices.size();i+=3) {
             if (!(skin.visible[skin.indices[i]] && skin.visible[skin.indices[i+1]] && skin.visible[skin.indices[i+2]])) continue;
+            const auto region=injury::region(skin.sections[i/3],condition);
+            if(region==injury::Region::Opening || (region==injury::Region::Detached && !capture))continue;
+            auto& out=region==injury::Region::Detached?(armour?remains.armour:remains.skin):posed;
             for (int corner=0;corner<3;++corner) {
                 const auto index=skin.indices[i+corner];
                 const auto& v=skin.vertices[index];
-                posed.push_back({skin.positions[index],{v.tint[0],v.tint[1],v.tint[2]},v.uv[0],v.uv[1],2.f});
+                iron::Vec3 tint{v.tint[0],v.tint[1],v.tint[2]};
+                if(region==injury::Region::Bruise)
+                    tint={tint.x*.65f,tint.y*(armour?.56f:.28f),tint.z*(armour?.51f:.48f)};
+                out.push_back({skin.positions[index],tint,v.uv[0],v.uv[1],2.f});
             }
         }
     }
@@ -90,6 +101,22 @@ public:
             for (const auto& v:skin.vertices) for (auto j:v.joint)
                 if (j>=nb) throw std::runtime_error("Invalid arm joint in "+path);
             for (auto j:skin.indices) if (j>=nv) throw std::runtime_error("Invalid arm index in "+path);
+            const std::array<injury::ForearmFrame,2> frames{injury::ForearmFrame(rig,0),injury::ForearmFrame(rig,1)};
+            for(size_t i=0;i<skin.indices.size();i+=3){
+                iron::Vec3 centre{};
+                std::array<float,2*hands::Count> votes{};
+                for(int corner=0;corner<3;++corner){
+                    const auto& v=skin.vertices[skin.indices[i+corner]];
+                    centre=centre+iron::Vec3{v.p[0],v.p[1],v.p[2]};
+                    for(int j=0;j<4;++j){
+                        const auto b=skin.bones[v.joint[j]];
+                        if(b.side>=0)votes[b.side*hands::Count+b.joint]+=v.weight[j];
+                    }
+                }
+                auto best=std::max_element(votes.begin(),votes.end());
+                const int index=int(best-votes.begin()),side=index/hands::Count;
+                skin.sections.push_back(frames[side].section(centre*(1.f/3),*best>0?side:-1,index%hands::Count));
+            }
             if (!skins.emplace(path,std::move(skin)).second) throw std::runtime_error("Duplicate arm skin "+path);
         }
     }
@@ -97,16 +124,31 @@ public:
     size_t bareVertexCount() const {return bareCount;}
     const iron::WorldMesh& mesh() const {return posed;}
     const std::array<hands::ArmPose,2>& poses() const {return solved;}
+    void resetInjuryMotion(){remains.clear();injuryClock=0;}
+    injury::Stage injuryStage()const{return condition;}
     // Update once at the predicted display time and draw the resulting shared pose in both eyes.
-    void update(const Adventurer& player,const std::array<hands::Input,2>& input,iron::Vec3 eye,float torsoYaw) {
+    void update(const Adventurer& player,const std::array<hands::Input,2>& input,iron::Vec3 eye,float torsoYaw,float dt=0,float floorY=0) {
         for (size_t i=0;i<2;++i)
             solved[i]=hands::solve(rig,static_cast<hands::Side>(i),input[i],eye,torsoYaw);
         const hands::Pose torso{eye-iron::Vec3{0,rig.eyeHeight,0},iron::angles(torsoYaw)};
         posed.clear();
-        append(skins.at("player/arms.glb"),torso);
+        condition=injury::stage(player.champion);
+        if(condition!=injury::Stage::Dead)remains.clear();
+        const float tick=std::isfinite(dt)?std::clamp(dt,0.f,.15f):0.f;
+        injuryClock=std::fmod(injuryClock+tick,60.f);
+        const bool capture=condition==injury::Stage::Dead && remains.skin.empty() && solved[1].source!=hands::Source::Lost;
+        if(capture)remains.pivot=solved[1].bones[hands::Wrist].pose.p;
+        else if(!remains.skin.empty())remains.elapsed=std::min(3.f,remains.elapsed+tick);
+        append(skins.at("player/arms.glb"),torso,false,capture);
+        for(int side=0;side<2;++side)injury::exposedArm(posed,rig,solved[side],side,condition,injuryClock,floorY);
+        if(condition==injury::Stage::Avulsed || capture)
+            injury::exposedPalm(capture?remains.skin:posed,rig,solved[1],injuryClock);
+        remains.append(posed,remains.skin,floorY);
+        remains.pool(posed,floorY);
         bareCount=posed.size();
         const auto layer=player.armourMesh(BodyPart::Arms);
-        if (!layer.empty()) append(skins.at(layer),torso);
+        if (!layer.empty()) append(skins.at(layer),torso,true,capture);
+        remains.append(posed,remains.armour,floorY);
     }
 };
 } // namespace vesper

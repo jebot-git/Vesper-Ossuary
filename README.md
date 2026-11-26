@@ -10,6 +10,8 @@ The [game design rules](DESIGN.md) define directional VR melee, ranged weak-poin
 
 Run `./build/dungeon_xr` from the repository root for a seeded 24-chamber descent. Eight Gothic and Victorian districts reuse the measured OpenXR playspace through walking routes, impossible doorways, stairways, bridges and a working pump cage. Handheld lights change what you see and how each resident responds. [Launch and play](dungeon/README.md) · [District gallery](review/dungeon-districts.jpg) · [Light comparison](review/dungeon-lighting.jpg)
 
+The eight dungeon residents can attack and kill the champion. Their changing gait, exposed organic weapons and detached parts track actual damage. The full roster carries the new motion clips. [Injury and transformation](combat/physiology.md)
+
 ## VR controls
 
 Run `./build/controls_xr` for the OpenXR practice room. Reach behind a shoulder to pull out the backpack, drag armour and weapons onto the holographic paper doll, or draw directly from either hip. The sack has a weathered canvas body, leather harness and lashed bedroll. The room includes a practice Warden and a climbable ledge. [Controls and launch options](player/vr-controls.md) · [Spatial inventory preview](review/spatial-inventory.jpg) · [Trail sack model sheet](review/trail-sack.jpg)

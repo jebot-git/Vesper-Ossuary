@@ -130,19 +130,11 @@ void defeatAndReturn(const char* root) {
         for(int j=1;j<=count;++j){w.head.p=from+(dest-from)*(float(j)/count);w.tick();}
         w.tick();
     }
-    const auto catalog=Json::parse(std::ifstream(std::filesystem::path(root)/"review/catalog.json"));
-    const auto corners=catalog.at("bridle_hound").at("triangles").get<size_t>()*3;
+
     const int before=w.scene.targetHealth();
+    bool checkedInjury=false;
     for(int shot=0;shot<35 && w.scene.targetHealth()>0;++shot) {
-        const auto& mesh=w.scene.batches()[0];
-        require(mesh.size()>=corners,"resident missing from scene");
-        Vec3 lo=mesh.front().position,hi=lo;
-        for(size_t i=1;i<corners;++i) {
-            auto p=mesh[i].position;
-            lo={std::min(lo.x,p.x),std::min(lo.y,p.y),std::min(lo.z,p.z)};
-            hi={std::max(hi.x,p.x),std::max(hi.y,p.y),std::max(hi.z,p.z)};
-        }
-        const auto aim=(lo+hi)*.5f;
+        const auto aim=w.scene.residentCenter();
         const auto eye=w.scene.worldView(w.head);
         w.offsets[1]={.12f,-.45f,-.09f};
         const auto grip=eye.p+iron::rotate(eye.q,w.offsets[1]);
@@ -153,7 +145,15 @@ void defeatAndReturn(const char* root) {
         w.inputs[1].grip->q=iron::compose(hands::inverse(eye.q),rotation);
         w.inputs[1].trigger=0;w.tick(12);
         w.inputs[1].trigger=1;w.tick();w.inputs[1].trigger=0;w.tick(19);
+        if(!checkedInjury && w.scene.residentInjury()>0 && w.scene.targetHealth()>0){
+            const int hp=w.scene.targetHealth(),stage=w.scene.residentInjury();
+            const auto wound=w.scene.checkpoint();
+            w.scene.restore(wound);w.tick(2);
+            require(w.scene.targetHealth()==hp && w.scene.residentInjury()==stage,"Wounded resident lost injury on resume");
+            checkedInjury=true;
+        }
     }
+    require(checkedInjury,"no living injury persisted");
     require(before>0 && w.scene.targetHealth()==0,"tracked shots failed to clear the resident");
     const auto sound=Json::parse(std::ifstream(std::filesystem::path(root)/"audio/combat/index.json"));
     require(w.cues[sound.at("weapons").at("baroness_glass").at("fire").get<std::string>()]>0,"Tracked weapon emitted no shot");
@@ -161,8 +161,35 @@ void defeatAndReturn(const char* root) {
     auto save=w.scene.checkpoint();
     require(save.at("dungeon").at("cleared")==Json::array({1}),"resident clearance was not recorded");
     w.scene.restore(save);w.tick(2);
-    require(w.scene.batches()[0].size()<corners,"defeated resident reappeared on resume");
+    require(w.scene.targetHealth()==0 && w.scene.residentInjury()==4,"defeated resident revived on restore");
+    require(save.at("dungeon").at("wounds").at(0).contains("detached"),"missing severed part in corpse record");
+    auto old=save;old.at("dungeon").erase("wounds");w.scene.restore(old);w.tick();
+    require(w.scene.residentInjury()==4,"legacy clearance did not restore a corpse");
     require(w.scene.checkpoint().at("dungeon").at("cleared")==Json::array({1}),"clearance changed on resume");
+}
+void lethalEncounter(const char* root) {
+    Walkthrough w(root);
+    w.scene.startDungeon(824,2.8f,2.6f,19); // Warden in the viaduct
+    auto route=w.scene.physicalRoute();
+    w.head.p=route.front();w.head.p.y=1.66f;w.tick(2);
+    auto save=w.scene.checkpoint();
+    save["champion"]["health"]["current"]=1;
+    w.scene.restore(save);w.tick(2);
+    // Approach the resident along the chart without crossing its exit.
+    for(size_t i=1;i<route.size();++i){
+        auto to=route[i];
+        if(i+1==route.size())to=route[i-1]+(to-route[i-1])*.57f;
+        to.y=1.66f;auto from=w.head.p;
+        int n=std::max(1,int(std::ceil(iron::length(from-to)/.08f)));
+        for(int j=1;j<=n;++j){w.head.p=from+(to-from)*(float(j)/n);w.tick();}
+    }
+    w.tick(190);
+    auto dead=w.scene.checkpoint();
+    require(dead.at("champion").at("health").at("current")==0,"A committed unguarded Warden attack failed to kill the injured player");
+    require(w.cues["audio/foley/hurt.wav"]>0,"Lethal damage emitted no player cue");
+    for(const auto& item:dead.at("items"))require(item.at("place")!="hand","Dead player retained a held item");
+    w.scene.restore(dead);w.tick(6);
+    require(w.scene.checkpoint().at("champion").at("health").at("current")==0,"Dead checkpoint revived player");
 }
 void run(const char* root) {
     constexpr uint32_t routeSeed=72391;
@@ -216,7 +243,7 @@ void run(const char* root) {
 }
 int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_dungeon_run ROOT");
-    run(argv[1]);defeatAndReturn(argv[1]);
+    run(argv[1]);defeatAndReturn(argv[1]);lethalEncounter(argv[1]);
     std::cout<<"Eight districts, 24 rooms, physical lamp handling, lift, checkpoints and combat clearance passed\n";
     return 0;
 } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
