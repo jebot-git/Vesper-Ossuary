@@ -4,6 +4,10 @@ import json
 from math import cos, pi, radians, sin
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from library.finish import legacy_uv, bind_atlas
+
 import bpy
 from mathutils import Vector
 
@@ -463,6 +467,7 @@ for p in rig.pose.bones:
 scene.frame_set(0)
 mesh.calc_loop_triangles()
 assert len(mesh.loop_triangles) <= 3000
+legacy_uv(mesh, 'warden')
 bpy.ops.export_scene.gltf(
     filepath=str(ROOT / "assets" / "warden.glb"),
     export_format="GLB",
@@ -472,3 +477,5 @@ bpy.ops.export_scene.gltf(
     export_yup=True,
 )
 print(f"Warden export: {len(mesh.loop_triangles)} triangles, {len(pivots)} bones")
+
+bind_atlas(Path(__file__).resolve().parents[1] / "assets" / ('warden' + ".glb"))

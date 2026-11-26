@@ -1,6 +1,10 @@
 """Build a repeatable two-metre passage bay. Run in a fresh background Blender."""
 from pathlib import Path
 from math import sqrt
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from library.finish import legacy_uv, bind_atlas
+
 import bpy
 
 root = Path(__file__).resolve().parents[1]
@@ -76,4 +80,7 @@ mat.node_tree.links.new(col.outputs['Color'],shader.inputs['Base Color'])
 shader.inputs['Roughness'].default_value=.93
 mat.use_backface_culling=True
 mesh.materials.append(mat)
+legacy_uv(mesh, 'gallery_bay')
 bpy.ops.export_scene.gltf(filepath=str(root/'assets/gallery_bay.glb'), export_yup=True)
+
+bind_atlas(Path(__file__).resolve().parents[1] / "assets" / ('gallery_bay' + ".glb"))

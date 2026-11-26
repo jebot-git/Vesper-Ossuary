@@ -72,10 +72,12 @@ def encounter():
     render(scene,ROOT/'review/encounter.jpg',1100,700)
 
 def icon(name):
+    short=Path(name).name
+    folder=Path(name).parent.name
     scene=setup()
     scene.render.film_transparent=True
     group=place(name,(0,0,0))
-    if name=='vesper_tollfork':
+    if name=='vesper_tollfork' or folder=='weapons':
         group.rotation_euler=(radians(58),radians(14),radians(-35))
     bpy.context.view_layer.update()
     deps = bpy.context.evaluated_depsgraph_get()
@@ -93,11 +95,18 @@ def icon(name):
     cam.clip_start=.001
     for d,power,col in [((-.9,-1.25,1.7),84,(1,.80,.62)),((1.4,-.65,.8),53,(.67,.82,1)),((0,1.2,1.1),90,(1,.67,.40))]:
         lamp(mid+Vector(d)*span,mid,power*span**2,col,span)
-    out=ROOT/('icons' if name in ('mercy_phial','lancet_key','wake_register','vesper_tollfork') else 'review/cutouts')
+    out=ROOT/('icons' if folder in ('weapons','items') or name in ('mercy_phial','lancet_key','wake_register','vesper_tollfork') else 'review/cutouts')
     out.mkdir(parents=True,exist_ok=True)
-    render(scene,out/f'{name}.png',320,320)
+    if folder:
+        out=out/folder
+        out.mkdir(exist_ok=True)
+    render(scene,out/f'{short}.png',320,320)
 
 if __name__=='__main__':
-    encounter()
-    for file in sorted((ROOT/'assets').glob('*.glb')):
-        icon(file.stem)
+    import sys
+    groups=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['base','enemies','weapons','dungeon','items']
+    for group in groups:
+        if group=='base': encounter()
+        folder=ROOT/'assets' if group=='base' else ROOT/'assets'/group
+        for file in sorted(folder.glob('*.glb')):
+            icon(file.relative_to(ROOT/'assets').with_suffix('').as_posix())

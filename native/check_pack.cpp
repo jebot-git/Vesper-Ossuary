@@ -56,6 +56,7 @@ iron::WorldMesh assemble(const aiScene& scene, const aiAnimation* clip, double t
     Globals globals;
     evaluate(*scene.mRootNode,Matrix(),clip,tick,globals);
     const auto& mesh = *scene.mMeshes[0];
+    if (!mesh.HasTextureCoords(0)) throw std::runtime_error("Missing atlas UVs");
     if (!mesh.HasVertexColors(0)) throw std::runtime_error("Missing palette");
     std::vector<aiVector3D> positions(mesh.mNumVertices);
     if (mesh.HasBones()) {
@@ -82,7 +83,8 @@ iron::WorldMesh assemble(const aiScene& scene, const aiAnimation* clip, double t
             if (actor) {p.x=-p.x; p.z=-p.z;} // Face native -Z, preserve winding.
             if (!std::isfinite(p.x+p.y+p.z)) throw std::runtime_error("Invalid pose");
             const auto c=mesh.mColors[0][index];
-            result.push_back({{p.x,p.y,p.z},{c.r,c.g,c.b}});
+            const auto uv=mesh.mTextureCoords[0][index];
+            result.push_back({{p.x,p.y,p.z},{c.r,c.g,c.b},uv.x,uv.y,2.f});
         }
     }
     return result;
@@ -94,9 +96,15 @@ int main(int argc, char** argv) try {
     const auto catalog=nlohmann::json::parse(std::ifstream(root/"review/catalog.json"));
     for (const auto& [id,entry]: catalog.items()) {
         Assimp::Importer importer;
-        auto scene=importer.ReadFile((root/"assets"/(id+".glb")).string(),aiProcess_ValidateDataStructure);
+        const auto path=root/entry.at("file").get<std::string>();
+        auto scene=importer.ReadFile(path.string(),aiProcess_ValidateDataStructure);
         if (!scene || scene->mNumMeshes!=1) throw std::runtime_error(id+" "+importer.GetErrorString());
-        const bool actor=id=="warden";
+        auto material=scene->mMaterials[scene->mMeshes[0]->mMaterialIndex];
+        aiString texture;
+        if (material->GetTexture(aiTextureType_BASE_COLOR,0,&texture)!=AI_SUCCESS ||
+            !fs::equivalent(path.parent_path()/texture.C_Str(),root/"textures/ward_detail.png"))
+            throw std::runtime_error(id+" missing shared base atlas");
+        const bool actor=scene->mMeshes[0]->HasBones();
         auto geometry=assemble(*scene,nullptr,0,actor);
         if (geometry.size()!=3*entry.at("triangles").get<size_t>())
             throw std::runtime_error(id+" count mismatch");

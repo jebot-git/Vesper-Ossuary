@@ -11,7 +11,7 @@ The chapel uses the same cut-glass teardrop on its medicine, key, register and w
 | `vigil_arch.glb` | Freestanding threshold. Place its ground-center origin on a tile boundary with local X along the boundary. Outer width 2 m, crown 2.77 m. Use separate jamb colliders to preserve the opening. | 708 |
 | `ward_sconce.glb` | Twin candles cast in an iron bracket. Snap the middle of its backplate to the wall plane, with glTF +Z toward the room. Projects 21.3 cm. Candlelight is painted into the mesh. | 400 |
 
-Each GLB contains one indexed primitive with vertex colors and one opaque material. Runtime lighting, triggers and collision belong to the consuming scene. The palette and measured geometry budget follow the Mecha Hack XR production brief. The source profiles use independently closed, intersecting pieces for fine fittings. Each finished prop occupies a single mesh.
+Each GLB contains one indexed primitive with vertex colors and one opaque material. UV-mapped surface detail and roughness/metalness come from the shared ward textures. Runtime lighting, triggers and collision belong to the consuming scene. The palette and measured geometry budget follow the Mecha Hack XR production brief. The source profiles use independently closed, intersecting pieces for fine fittings. Each finished prop occupies a single mesh.
 
 Rebuild from the repository root with Blender 5.4:
 

@@ -1,48 +1,57 @@
 # Vesper Ossuary
 
-A plague infirmary beneath a chapel still keeps its rounds. Its warden wears the ward bell in place of a head. The player carries a fork tuned to the same bell and can recover a dose of medicine, the ward key and the register of the dead.
+An original gothic infirmary for a first-person, grid-based dungeon crawler. The production game targets a custom C++ engine based on Mecha Hack XR, with desktop and standalone Quest OpenXR in mind. Godot is an optional initial prototype tool.
 
-![First-person encounter in the infirmary](review/encounter.jpg)
+![Approaching the bell-headed warden](review/encounter.jpg)
 
-Production targets a custom C++ engine based on Mecha Hack XR. Godot is confined to initial prototyping. [Asset contact sheet](review/asset-sheet.jpg) · [Warden motion sources and clips](motion/README.md)
+## Game asset library
 
-## Pack
+| Collection | Models | Design range | Triangles per model |
+|---|---:|---|---:|
+| [Ward denizens and the Last Visitor](review/denizens.jpg) | 34 | The ink surgeon, wheel penitent, founding bell-headed warden and a suspended porcelain reliquary | 952–2,340 |
+| [Nonhumanoid bestiary](review/beasts.jpg) | 32 | Quadrupeds, arthropods, flying, swimming and crawling creatures | 552–1,540 |
+| [Melee relics](review/melee.jpg) | 33 | Grip-centered forks, tines, blades, ceremonial implements and hooked silhouettes | 156–484 |
+| [Ranged relics](review/ranged.jpg) | 32 | Harpbows, arc casters, lenses, projectors and occult instruments | 216–1,148 |
+| [Inventory](review/dungeon.jpg) | 9 | Ward key, medicine, register, suture spool, seal, coin, salt and pilgrim supplies | 48–228 |
+| [Dungeon kit](review/dungeon.jpg) | 16 | Two-metre tile, corner, crossing, threshold, gate, stair, pressure plate, fixtures and furniture | 52–1,720 |
 
-Nine engine-neutral GLBs share a two-metre grid and real-world scale. A complete set totals 6,912 triangles. All nine have one vertex-colored surface apiece and use no textures. The glTF files use Y up. The warden faces +Z and the held weapon points toward −Z. The three mono audio cues can be positioned at the warden, the ward clock or an interactive fitting.
+The **156 models** contain 109,704 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **66 enemies** has an articulated rig and three baked clips. Inventory and weapon icons are transparent renders of the shipping models.
 
-| Asset | Role | Triangles |
-|---|---|---:|
-| Bell-headed warden | Skinned enemy with vigil, procession and knell clips | 2,340 |
-| Vesper tollfork | Grip-centered fantasy weapon | 440 |
-| Mercy phial | Restorative pickup | 216 |
-| Lancet key | Ward access | 228 |
-| Wake register | Inventory clue | 200 |
-| Vigil arch | Freestanding threshold | 708 |
-| Ward sconce | Wall-mounted candle pair | 400 |
-| Gallery bay | Repeatable vaulted passage, floor at zero, snap every 2 m along Z | 660 |
-| Offering font | Waist-high shrine | 1,720 |
+The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. Keep the sibling **assets/** and **textures/** directories together when staging the pack. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) describes the three mono bell cues.
 
-Runtime models live in [assets](assets/), transparent equipment and pickup art in [icons](icons/), and the [audio guide](audio/README.md) describes the clock, warning and interaction cues. The [prop catalog](props.md) gives grips and placement. The [measured catalog](review/catalog.json) records triangle counts, byte sizes, surfaces, clips and hashes.
+## Production routine
 
-## Rebuild and verify
+1. Choose a named recipe in library/beasts.py, denizens.py, melee.py, ranged.py or wards.py. Each recipe authors geometry and picks its material swatches. Enemy joints use named pivots and rigid vertex membership. The builder combines pieces into a single surface.
+2. Build the surface maps with tools/build_textures.py. The neutral base-color tile carries detail such as seam stitching, chased brass, cracked ceramic, overlapping scales or bone striations. The vertex palette supplies color. The ORM map reserves red for neutral occlusion, green for roughness and blue for metalness. Cylinders unwrap along their axes, ellipsoids along longitude and latitude, and profiles project onto their broad planes. Planar side caps have separate islands. Atlas cells have six duplicated edge texels.
+3. Bake the enemy clips. New rigs use **idle**, **advance** and **omen**. The first warden retains **vigil**, **procession** and **knell**. Locomotion uses in-place motion, with controller-owned square travel. The authored attack rotations drive the creature's signature parts. The rig builder retargets the archived Kimodo lateral shift and MotionBricks anticipation curves described in the [motion notes](motion/README.md).
+4. Rebuild with the command below and review the rendered sheets at inventory size and one-square encounter distance. Consult the [agent workflow](AGENTS.md) for expanding the roster.
 
-Run from this repository with Blender 5.4, Python 3, Pillow, a C++20 compiler, Assimp development headers and library, nlohmann/json, and a sibling Mecha-Hack-XR checkout. The render uses CPU Cycles. Mesh and icon rebuilds use checked-in inputs. The native check compiles against the sibling engine headers.
+The shared tile atlas, padded UV cells, vertex tint, offline motion sampling, rigid parts and ground/grip pivots follow the earlier Mecha Hack XR production practices. The surface maps and roster designs are original to this project. [Mecha Hack XR art notes](../Mecha-Hack-XR/docs/MECHA_ART.md)
+
+### Rebuild and verify
+
+Use Blender 5.4, Python 3 with Pillow and NumPy, and the checked-in inputs. For the native smoke test use a C++20 compiler, Assimp, nlohmann/json and the sibling Mecha-Hack-XR headers.
 
 ```sh
-for group in build_props build_font build_gallery_bay build_warden; do
-    blender -b --factory-startup --python-exit-code 1 -P "tools/$group.py" || exit 1
-done
-python3 tools/audit.py
+python3 tools/rebuild.py
 c++ -std=c++20 -O2 -I../Mecha-Hack-XR/include native/check_pack.cpp -lassimp -o /tmp/vesper-check
 /tmp/vesper-check "$PWD"
 blender -b --factory-startup --python-exit-code 1 -P tools/render_review.py
 python3 tools/contact_sheet.py
+python3 tools/roster_sheets.py
 ```
 
-The native desktop checker assembles every GLB into the actual Mecha Hack XR `iron::WorldMesh` type. It converts the warden to native −Z forward, samples each clip through its bone hierarchy and inverse bind matrices, and checks motion and seam displacement. This exercises native data interchange. Game-side batching, animation playback and OpenXR device qualification belong to the production engine. For an additional prototype import check, run `godot --headless --path tools/import_check --script res://check.gd -- "$PWD"/assets/*.glb`. Blender renders the encounter at 1.56 m eye height and exports individual asset views. The shot's area lights are presentation lighting. Reuse baked lighting or simple local lighting in the game. PC and Quest OpenXR device timing remains to be measured.
+For a single roster group, run the Blender build script with its group name, e.g. `blender -b --factory-startup --python-exit-code 1 -P tools/build_library.py -- beasts`. Other groups are `denizens`, `visitor`, `armory` and `wards`. After a deliberate model change, use `python3 tools/audit.py --record` to refresh the catalog and rerun the checker. The default rebuild compares to the recorded catalog.
 
-## Production sources
+The native checker loads every GLB into Mecha Hack XR’s actual `iron::WorldMesh` vertex format, resolves its base-color atlas, carries the UVs into native vertices and rotates enemies to native −Z forward. It evaluates the joint hierarchy and inverse bind matrices at eight intermediate poses plus both endpoints of every clip. The offline audit verifies both map bindings, triangle area, UV area, atlas gutters, roster counts, mesh hashes and individual budgets.
 
-The artists used Mecha Hack XR's meter-scale geometry, grip and ground pivots, broad vertex-colored facets, isolated presentation transforms and offline motion retargeting. The rendering tools reconstruct the encounter from the same files a game loads. [Mecha Hack XR art notes](../Mecha-Hack-XR/docs/MECHA_ART.md)
+For engine integration, cache the two atlas resources once, upload mip chains, keep base color in sRGB and roughness/metalness in linear space. As in Mecha Hack XR, cap the mip chain before unrelated cells bleed into a surface. Use simple collision volumes and split doorway jambs to preserve clearance. The pack has been checked on desktop. PC OpenXR and standalone Quest frame times remain unmeasured.
 
-The offering font came from a single approved Tripo P2 text-to-model call, billed at 100 credits. The bare FBX has 752 quads and 216 triangles. The local converter seats it on the floor at 0.88 m high and assigns the palette. The other meshes are locally authored. The original FBX, preview and generation receipt accompany the [Tripo plan](reference/tripo-plan.json). The [agent workflow](AGENTS.md) covers future production, validation and headset handoff.
+## Tripo sources
+
+| Source | P2 task | Returned source topology | Generation charge |
+|---|---|---|---:|
+| Offering font | `1ad392a9-b678-4b32-a754-ed9c6bf82189` | 752 quads and 216 triangles | 100 credits, original pack |
+| Last Visitor lantern core | `9be304a3-7750-477c-b75b-462eb7b6b25b` | 522 quads and 226 triangles | 100 credits, expansion |
+
+Both use **P2-20260801**. Raw FBXs, previews and receipts live in reference/tripo-out. The Visitor's core is fitted to an original eight-joint hovering rig with six folding arms and a separate pendulum. Local rigging and texturing require no service calls to rebuild. [Visitor plan](reference/visitor-plan.json) · [Offering font plan](reference/tripo-plan.json)

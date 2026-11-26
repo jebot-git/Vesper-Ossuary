@@ -5,13 +5,15 @@ import json
 from math import isfinite
 from pathlib import Path
 import struct
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-CAPS = {'warden': 3000, 'vesper_tollfork': 500, 'mercy_phial': 500,
-        'lancet_key': 500, 'wake_register': 500, 'vigil_arch': 800,
-        'ward_sconce': 800, 'gallery_bay': 800, 'offering_font': 1800}
+sys.path.insert(0,str(ROOT))
+from library.roster import all_assets
+from library.materials import CELL,SIZE,GUTTER
+from library.kit import cross
 
-def audit(path):
+def audit(path,entry):
     data = path.read_bytes()
     magic, version, total, size, chunk = struct.unpack_from('<4sIII4s', data)
     assert (magic,version,total,chunk) == (b'glTF',2,len(data),b'JSON')
@@ -20,13 +22,15 @@ def audit(path):
     def rows(index):
         a = doc['accessors'][index]
         v = doc['bufferViews'][a['bufferView']]
-        count = {'VEC3':3,'SCALAR':1}[a['type']]
+        count = {'VEC2':2,'VEC3':3,'SCALAR':1}[a['type']]
         fmt = struct.Struct('<'+{5121:'B',5123:'H',5125:'I',5126:'f'}[a['componentType']]*count)
         offset = v.get('byteOffset',0) + a.get('byteOffset',0)
         stride = v.get('byteStride',fmt.size)
         return [fmt.unpack_from(binary,offset+i*stride) for i in range(a['count'])]
     tris = 0
     surfaces = 0
+    geometry=sha256()
+    tiles=set()
     for mesh in doc['meshes']:
         for p in mesh['primitives']:
             assert p.get('mode',4)==4 and 'COLOR_0' in p['attributes']
@@ -34,24 +38,52 @@ def audit(path):
             assert all(isfinite(x) for v in pos for x in v)
             indices = [v[0] for v in rows(p['indices'])]
             assert len(indices)%3==0 and max(indices)<len(pos)
+            uv=rows(p['attributes']['TEXCOORD_0'])
+            assert len(uv)==len(pos) and all(0<=n<=1 for pair in uv for n in pair)
+            for j in range(0,len(indices),3):
+                pts=[pos[i] for i in indices[j:j+3]]
+                edge1=[b-a for a,b in zip(pts[0],pts[1])]
+                edge2=[c-a for a,c in zip(pts[0],pts[2])]
+                assert any(abs(t)>1e-13 for t in cross(edge1,edge2)),(path,'collapsed face',j//3)
+                a,b,c=[uv[i] for i in indices[j:j+3]]
+                assert all(GUTTER<=n*SIZE%CELL<=CELL-GUTTER for v in (a,b,c) for n in v)
+                area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+                assert abs(area)>1e-14, (path,'collapsed UV',j//3)
+                corners={(int(x*SIZE)//CELL,int(y*SIZE)//CELL) for x,y in (a,b,c)}
+                assert len(corners)==1, (path,'atlas seam inside triangle')
+                tiles.update(corners)
+            for index in indices: geometry.update(struct.pack('<3f',*pos[index]))
             tris += len(indices)//3
             surfaces += 1
-    cap = CAPS[path.stem]
+    cap=entry['triangle_cap']
     assert 0 < tris <= cap and surfaces==1, (path,tris,cap,surfaces)
-    assert len(doc.get('images',[]))==0
+    assert len(doc['materials'])==1
+    material=doc['materials'][0]['pbrMetallicRoughness']
+    for slot,name in [('baseColorTexture','ward_detail'),('metallicRoughnessTexture','ward_orm')]:
+        tex=doc['textures'][material[slot]['index']]
+        uri=doc['images'][tex['source']]['uri']
+        target=(path.parent/uri).resolve()
+        assert target==ROOT/'textures'/(name+'.png') and target.is_file()
+        png=target.read_bytes()[:24]
+        assert png[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',png[16:24])==(SIZE,SIZE)
+
     anim = [a.get('name','') for a in doc.get('animations',[])]
-    if path.stem=='warden':
+    if entry['role'] in ('beast','denizen','apparition'):
         assert doc.get('skins') and len(anim)>=2
-    return {'triangles':tris,'triangle_cap':cap,'surfaces':surfaces,'clips':anim,
+    return {**entry,'geometry_sha256':geometry.hexdigest(),'atlas_tiles':len(tiles),'triangles':tris,'triangle_cap':cap,'surfaces':surfaces,'clips':anim,
             'bytes':len(data),'sha256':sha256(data).hexdigest()}
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--record', action='store_true')
     args=parser.parse_args()
-    files=sorted((ROOT/'assets').glob('*.glb'))
-    assert set(p.stem for p in files)==set(CAPS), 'Asset list and declared budgets must match'
-    catalog={p.stem:audit(p) for p in files}
+    roster=all_assets()
+    files=sorted((ROOT/'assets').rglob('*.glb'))
+    assert {p.relative_to(ROOT).as_posix() for p in files}=={r['file'] for r in roster.values()}
+    catalog={p.stem:audit(p,roster[p.stem]) for p in files}
+    assert len({v['geometry_sha256'] for v in catalog.values()})==len(catalog),'Duplicate geometry'
+    for roles in [('beast','denizen','apparition'),('melee','ranged')]:
+        assert sum(v['role'] in roles for v in catalog.values())>=64
     record=ROOT/'review/catalog.json'
     if args.record:
         record.write_text(json.dumps(catalog,indent=2)+'\n')

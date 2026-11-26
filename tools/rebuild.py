@@ -1,0 +1,12 @@
+"""Rebuild the complete library from editable inputs. Run with Python 3."""
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+subprocess.run([sys.executable,'tools/build_textures.py'],cwd=ROOT,check=True)
+(ROOT/'assets').mkdir(exist_ok=True)
+for build in ['build_props','build_font','build_gallery_bay','build_warden','build_library']:
+    subprocess.run(['blender','-b','--factory-startup','-t','4','--python-exit-code','1',
+                    '-P',f'tools/{build}.py'],cwd=ROOT,check=True)
+subprocess.run([sys.executable,'tools/audit.py'],cwd=ROOT,check=True)

@@ -1,6 +1,10 @@
 """Fit the archived P2 offering font to the chapel and bake its stone palette."""
 from pathlib import Path
 from collections import Counter
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from library.finish import legacy_uv, bind_atlas
+
 import bpy
 from mathutils import Matrix, Vector
 
@@ -44,4 +48,7 @@ col.layer_name=attr.name
 mat.node_tree.links.new(col.outputs['Color'], shader.inputs['Base Color'])
 shader.inputs['Roughness'].default_value=.90
 mesh.materials.append(mat)
-bpy.ops.export_scene.gltf(filepath=str(root/'assets/offering_font.glb'), export_texcoords=False)
+legacy_uv(mesh, 'offering_font')
+bpy.ops.export_scene.gltf(filepath=str(root/'assets/offering_font.glb'), export_texcoords=True)
+
+bind_atlas(Path(__file__).resolve().parents[1] / "assets" / ('offering_font' + ".glb"))

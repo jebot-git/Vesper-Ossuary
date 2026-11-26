@@ -6,6 +6,10 @@ Coordinates are metres. Profile parts are drawn in X/Z with their front at -Y.
 from math import cos, sin, tau
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from library.finish import legacy_uv, bind_atlas
+
 import bpy
 import bmesh
 from mathutils import Vector
@@ -122,9 +126,11 @@ class Shape:
         material.node_tree.links.new(color.outputs['Color'], shader.inputs['Base Color'])
         shader.inputs['Roughness'].default_value = 0.79
         mesh.materials.append(material)
+        legacy_uv(mesh, name)
         bpy.ops.export_scene.gltf(filepath=str(OUT / f'{name}.glb'), export_format='GLB',
-                                  export_texcoords=False, export_tangents=False,
+                                  export_texcoords=True, export_tangents=False,
                                   export_animations=False, export_cameras=False, export_lights=False)
+        bind_atlas(OUT / f'{name}.glb')
         print(f'{name}: {count}/{cap} triangles')
 
 
