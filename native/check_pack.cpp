@@ -4,6 +4,8 @@
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 #include <nlohmann/json.hpp>
+#include <array>
+#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -90,10 +92,37 @@ iron::WorldMesh assemble(const aiScene& scene, const aiAnimation* clip, double t
     return result;
 }
 
+// Resolve the same posed joint matrix a game would use to attach a tell, bolt or weak point.
+aiVector3D socketPosition(const nlohmann::json& socket, const Globals& globals) {
+    const auto offset=socket.at("offsetM").get<std::array<float,3>>();
+    const auto at=globals.at(socket.at("joint").get<std::string>())*aiVector3D(offset[0],offset[1],offset[2]);
+    if (!std::isfinite(at.x+at.y+at.z)) throw std::runtime_error("Invalid combat attachment");
+    return {-at.x,at.y,-at.z};
+}
+
+void checkEncounter(const aiScene& scene,const nlohmann::json& actor,const std::string& id) {
+    const auto& sockets=actor.at("sockets");
+    for (auto key:{"attack","movement","stagger","counter"}) {
+        auto name=actor.at(key).at("clip").get<std::string>();
+        const aiAnimation* clip=nullptr;
+        for (unsigned i=0;i<scene.mNumAnimations;++i)
+            if (name==scene.mAnimations[i]->mName.C_Str()) clip=scene.mAnimations[i];
+        if (!clip) throw std::runtime_error(id+" missing action "+name);
+        if (clip->mTicksPerSecond<=0) throw std::runtime_error(id+" invalid clip clock "+name);
+        const long lastFrame=std::lround(clip->mDuration*30/clip->mTicksPerSecond);
+        for (long f=0;f<=lastFrame;++f) {
+            Globals globals;
+            evaluate(*scene.mRootNode,Matrix(),clip,f*clip->mTicksPerSecond/30,globals);
+            for (const auto& socket:sockets) socketPosition(socket,globals);
+        }
+    }
+}
+
 int main(int argc, char** argv) try {
     if (argc!=2) throw std::runtime_error("Usage: check-pack REPOSITORY");
     const fs::path root=argv[1];
     const auto catalog=nlohmann::json::parse(std::ifstream(root/"review/catalog.json"));
+    const auto attacks=nlohmann::json::parse(std::ifstream(root/"combat/attacks.json"));
     for (const auto& [id,entry]: catalog.items()) {
         Assimp::Importer importer;
         const auto path=root/entry.at("file").get<std::string>();
@@ -105,6 +134,7 @@ int main(int argc, char** argv) try {
             !fs::equivalent(path.parent_path()/texture.C_Str(),root/"textures/ward_detail.png"))
             throw std::runtime_error(id+" missing shared base atlas");
         const bool actor=scene->mMeshes[0]->HasBones();
+        if (actor) checkEncounter(*scene,attacks.at("actors").at(id),id);
         auto geometry=assemble(*scene,nullptr,0,actor);
         if (geometry.size()!=3*entry.at("triangles").get<size_t>())
             throw std::runtime_error(id+" count mismatch");

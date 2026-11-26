@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from library.finish import legacy_uv, bind_atlas
+from library.combat_motion import bake_combat
 
 import bpy
 from mathutils import Vector
@@ -459,6 +460,9 @@ for clip, duration in [("vigil", 90), ("procession", 44), ("knell", 52)]:
     track.strips.new(clip, 0, action)
     track.mute = True
     rig.animation_data.action = None
+
+bake_combat(rig,model,'warden',{'Arm.L':(-29,15,0), 'Arm.R':(-18,-12,0),
+                               'Elbow.L':(-23,0,0), 'Chest':(8,-5,0), 'Head':(-15,0,0)})
 
 # Reset the rest transform so static previews show a consistent pose.
 for p in rig.pose.bones:

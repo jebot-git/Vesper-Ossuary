@@ -1,0 +1,670 @@
+{
+  "version": 1,
+  "atlas": "combat-atlas.png",
+  "emissionAtlas": "combat-emission.png",
+  "atlasSizePx": [
+    512,
+    512
+  ],
+  "uvOrigin": "top-left",
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "limits": {
+    "maxProjectileQuads": 32,
+    "maxCueQuads": 16,
+    "maxTransientQuads": 32
+  },
+  "sprites": {
+    "tell_guard": {
+      "framesPx": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ]
+      ],
+      "playback": "once",
+      "fps": 7
+    },
+    "tell_dodge": {
+      "framesPx": [
+        [
+          256,
+          0,
+          64,
+          64
+        ],
+        [
+          320,
+          0,
+          64,
+          64
+        ],
+        [
+          384,
+          0,
+          64,
+          64
+        ],
+        [
+          448,
+          0,
+          64,
+          64
+        ]
+      ],
+      "playback": "once",
+      "fps": 7
+    },
+    "tell_volley": {
+      "framesPx": [
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ]
+      ],
+      "playback": "once",
+      "fps": 7
+    },
+    "bolt_catch": {
+      "framesPx": [
+        [
+          256,
+          64,
+          64,
+          64
+        ],
+        [
+          320,
+          64,
+          64,
+          64
+        ],
+        [
+          384,
+          64,
+          64,
+          64
+        ],
+        [
+          448,
+          64,
+          64,
+          64
+        ]
+      ],
+      "playback": "loop",
+      "fps": 10
+    },
+    "bolt_hazard": {
+      "framesPx": [
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ],
+        [
+          128,
+          128,
+          64,
+          64
+        ],
+        [
+          192,
+          128,
+          64,
+          64
+        ]
+      ],
+      "playback": "loop",
+      "fps": 9
+    },
+    "bolt_return": {
+      "framesPx": [
+        [
+          256,
+          128,
+          64,
+          64
+        ],
+        [
+          320,
+          128,
+          64,
+          64
+        ],
+        [
+          384,
+          128,
+          64,
+          64
+        ],
+        [
+          448,
+          128,
+          64,
+          64
+        ]
+      ],
+      "playback": "loop",
+      "fps": 12
+    },
+    "weapon_release": {
+      "framesPx": [
+        [
+          0,
+          192,
+          64,
+          64
+        ],
+        [
+          64,
+          192,
+          64,
+          64
+        ],
+        [
+          128,
+          192,
+          64,
+          64
+        ],
+        [
+          192,
+          192,
+          64,
+          64
+        ]
+      ],
+      "playback": "once",
+      "fps": 20
+    },
+    "melee_arc": {
+      "framesPx": [
+        [
+          256,
+          192,
+          64,
+          64
+        ],
+        [
+          320,
+          192,
+          64,
+          64
+        ],
+        [
+          384,
+          192,
+          64,
+          64
+        ],
+        [
+          448,
+          192,
+          64,
+          64
+        ]
+      ],
+      "playback": "once",
+      "fps": 17
+    },
+    "dodge_wake": {
+      "framesPx": [
+        [
+          0,
+          256,
+          64,
+          64
+        ],
+        [
+          64,
+          256,
+          64,
+          64
+        ],
+        [
+          128,
+          256,
+          64,
+          64
+        ],
+        [
+          192,
+          256,
+          64,
+          64
+        ]
+      ],
+      "playback": "once",
+      "fps": 13
+    },
+    "tackle_dust": {
+      "framesPx": [
+        [
+          256,
+          256,
+          64,
+          64
+        ],
+        [
+          320,
+          256,
+          64,
+          64
+        ],
+        [
+          384,
+          256,
+          64,
+          64
+        ],
+        [
+          448,
+          256,
+          64,
+          64
+        ]
+      ],
+      "playback": "once",
+      "fps": 11
+    },
+    "stagger_break": {
+      "framesPx": [
+        [
+          0,
+          320,
+          64,
+          64
+        ],
+        [
+          64,
+          320,
+          64,
+          64
+        ],
+        [
+          128,
+          320,
+          64,
+          64
+        ],
+        [
+          192,
+          320,
+          64,
+          64
+        ]
+      ],
+      "playback": "once",
+      "fps": 11
+    },
+    "counter_open": {
+      "framesPx": [
+        [
+          256,
+          320,
+          64,
+          64
+        ],
+        [
+          320,
+          320,
+          64,
+          64
+        ],
+        [
+          384,
+          320,
+          64,
+          64
+        ],
+        [
+          448,
+          320,
+          64,
+          64
+        ]
+      ],
+      "playback": "loop",
+      "fps": 8
+    },
+    "intercept_spark": {
+      "framesPx": [
+        [
+          0,
+          384,
+          64,
+          64
+        ],
+        [
+          64,
+          384,
+          64,
+          64
+        ],
+        [
+          128,
+          384,
+          64,
+          64
+        ],
+        [
+          192,
+          384,
+          64,
+          64
+        ]
+      ],
+      "playback": "once",
+      "fps": 17
+    },
+    "weakpoint_hit": {
+      "framesPx": [
+        [
+          256,
+          384,
+          64,
+          64
+        ],
+        [
+          320,
+          384,
+          64,
+          64
+        ],
+        [
+          384,
+          384,
+          64,
+          64
+        ],
+        [
+          448,
+          384,
+          64,
+          64
+        ]
+      ],
+      "playback": "once",
+      "fps": 16
+    },
+    "chip": {
+      "framesPx": [
+        [
+          0,
+          448,
+          64,
+          64
+        ],
+        [
+          64,
+          448,
+          64,
+          64
+        ],
+        [
+          128,
+          448,
+          64,
+          64
+        ],
+        [
+          192,
+          448,
+          64,
+          64
+        ]
+      ],
+      "playback": "loop",
+      "fps": 12
+    },
+    "cinder": {
+      "framesPx": [
+        [
+          256,
+          448,
+          64,
+          64
+        ],
+        [
+          320,
+          448,
+          64,
+          64
+        ],
+        [
+          384,
+          448,
+          64,
+          64
+        ],
+        [
+          448,
+          448,
+          64,
+          64
+        ]
+      ],
+      "playback": "loop",
+      "fps": 12
+    }
+  },
+  "presets": {
+    "tell_guard": {
+      "sprite": "tell_guard",
+      "diameterM": 0.5,
+      "lifeS": 0.72,
+      "orientation": "guard_line",
+      "emissionGain": 0.65,
+      "burst": []
+    },
+    "tell_dodge": {
+      "sprite": "tell_dodge",
+      "diameterM": 0.47,
+      "lifeS": 0.8,
+      "orientation": "dodge_direction",
+      "emissionGain": 0.65,
+      "burst": []
+    },
+    "tell_volley": {
+      "sprite": "tell_volley",
+      "diameterM": 0.45,
+      "lifeS": 0.75,
+      "orientation": "camera",
+      "emissionGain": 0.68,
+      "burst": []
+    },
+    "bolt_catch": {
+      "sprite": "bolt_catch",
+      "diameterM": 0.44,
+      "lifeS": 2.4,
+      "orientation": "camera",
+      "emissionGain": 0.9,
+      "burst": []
+    },
+    "bolt_hazard": {
+      "sprite": "bolt_hazard",
+      "diameterM": 0.48,
+      "lifeS": 2.4,
+      "orientation": "camera",
+      "emissionGain": 0.85,
+      "burst": []
+    },
+    "bolt_return": {
+      "sprite": "bolt_return",
+      "diameterM": 0.41,
+      "lifeS": 1.5,
+      "orientation": "velocity",
+      "emissionGain": 0.95,
+      "burst": []
+    },
+    "weapon_release": {
+      "sprite": "weapon_release",
+      "diameterM": 0.32,
+      "lifeS": 0.2,
+      "orientation": "camera",
+      "emissionGain": 0.9,
+      "burst": [
+        {
+          "sprite": "cinder",
+          "count": 3,
+          "diameterM": 0.07,
+          "lifeS": 0.18,
+          "speedMps": 0.48,
+          "gravityMps2": 0.3,
+          "spreadDeg": 65,
+          "emissionGain": 0.65
+        }
+      ]
+    },
+    "melee_arc": {
+      "sprite": "melee_arc",
+      "diameterM": 0.67,
+      "lifeS": 0.24,
+      "orientation": "swing_plane",
+      "emissionGain": 0.58,
+      "burst": []
+    },
+    "dodge_wake": {
+      "sprite": "dodge_wake",
+      "diameterM": 0.42,
+      "lifeS": 0.32,
+      "orientation": "velocity",
+      "emissionGain": 0.12,
+      "burst": []
+    },
+    "tackle_dust": {
+      "sprite": "tackle_dust",
+      "diameterM": 0.6,
+      "lifeS": 0.38,
+      "orientation": "camera_upright",
+      "emissionGain": 0,
+      "burst": [
+        {
+          "sprite": "chip",
+          "count": 4,
+          "diameterM": 0.09,
+          "lifeS": 0.32,
+          "speedMps": 0.65,
+          "gravityMps2": 2.4,
+          "spreadDeg": 65,
+          "emissionGain": 0
+        }
+      ]
+    },
+    "stagger_break": {
+      "sprite": "stagger_break",
+      "diameterM": 0.51,
+      "lifeS": 0.38,
+      "orientation": "camera",
+      "emissionGain": 0.54,
+      "burst": [
+        {
+          "sprite": "chip",
+          "count": 3,
+          "diameterM": 0.1,
+          "lifeS": 0.28,
+          "speedMps": 0.52,
+          "gravityMps2": 1.8,
+          "spreadDeg": 65,
+          "emissionGain": 0
+        }
+      ]
+    },
+    "counter_open": {
+      "sprite": "counter_open",
+      "diameterM": 0.39,
+      "lifeS": 0.68,
+      "orientation": "camera",
+      "emissionGain": 0.68,
+      "burst": []
+    },
+    "intercept_spark": {
+      "sprite": "intercept_spark",
+      "diameterM": 0.38,
+      "lifeS": 0.24,
+      "orientation": "camera",
+      "emissionGain": 0.95,
+      "burst": [
+        {
+          "sprite": "cinder",
+          "count": 3,
+          "diameterM": 0.06,
+          "lifeS": 0.19,
+          "speedMps": 0.8,
+          "gravityMps2": 0.3,
+          "spreadDeg": 65,
+          "emissionGain": 0.65
+        }
+      ]
+    },
+    "weakpoint_hit": {
+      "sprite": "weakpoint_hit",
+      "diameterM": 0.42,
+      "lifeS": 0.26,
+      "orientation": "camera",
+      "emissionGain": 0.88,
+      "burst": [
+        {
+          "sprite": "cinder",
+          "count": 4,
+          "diameterM": 0.07,
+          "lifeS": 0.22,
+          "speedMps": 0.75,
+          "gravityMps2": 0.5,
+          "spreadDeg": 65,
+          "emissionGain": 0.65
+        }
+      ]
+    }
+  }
+}

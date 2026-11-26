@@ -13,6 +13,7 @@ from library.roster import all_assets
 from library.materials import CELL,SIZE,GUTTER
 from library.kit import cross
 from library.weapon_profiles import profiles
+from library.combat_motion import PROFILES
 
 def audit(path,entry):
     data = path.read_bytes()
@@ -70,7 +71,17 @@ def audit(path,entry):
 
     anim = [a.get('name','') for a in doc.get('animations',[])]
     if entry['role'] in ('beast','denizen','apparition'):
-        assert doc.get('skins') and len(anim)>=2
+        design=PROFILES[path.stem]
+        expected={'attack_'+design.attack:48,design.movement:30,'stagger':36,'counter':36}
+        joints={doc['nodes'][i]['name'] for skin in doc['skins'] for i in skin['joints']}
+        assert {design.weapon,design.weak}<=joints, (path,'combat joint')
+        assert set(expected)<=set(anim), (path,'combat actions',anim)
+        for action in doc['animations']:
+            name=action['name']
+            if name in expected:
+                inputs=[doc['accessors'][s['input']] for s in action['samplers']]
+                duration=max(a['max'][0] for a in inputs)-min(a['min'][0] for a in inputs)
+                assert isclose(duration,expected[name]/30,abs_tol=.001), (path,name,duration)
     if entry['role'] in ('melee','ranged'):
         spec=doc['meshes'][0]['extras']['vesperCombat']
         assert spec==profiles()[path.stem], (path,'incorrect weapon data')

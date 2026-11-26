@@ -17,9 +17,17 @@ The [game design rules](DESIGN.md) define directional VR melee, ranged weak-poin
 | [Inventory](review/dungeon.jpg) | 9 | Ward key, medicine, register, suture spool, seal, coin, salt and pilgrim supplies | 48–228 |
 | [Dungeon kit](review/dungeon.jpg) | 16 | Two-metre tile, corner, crossing, threshold, gate, stair, pressure plate, fixtures and furniture | 52–1,720 |
 
-The **157 models** contain 110,133 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **67 enemies** has an articulated rig and three baked clips. Inventory and weapon icons are transparent renders of the shipping models.
+The **157 models** contain 110,133 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **67 enemies** has an articulated rig and seven baked clips. Inventory and weapon icons are transparent renders of the shipping models.
 
-The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. Keep the sibling **assets/** and **textures/** directories together when staging the pack. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) describes the three mono bell cues.
+The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. Stage **assets/**, **textures/**, **combat/** and **effects/** together for combat playback. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) describes the three mono bell cues.
+
+## Enemy attacks and effects
+
+At one square’s distance, the Latch Bailiff raises its key before sweeping, the Bridle Hound gathers itself for a tackle, and the fixed Widow’s Oculus opens its shutters before firing. Each of the 67 enemies has a primary attack, a movement or defensive fold, a stagger and a counter. The 268 new clips join the original 201. The Last Archivist lifts and drives its platen along the guide rods, and the Organ Votary’s pipe rank rises and recoils on its bed. The held tell, release, exposed target and return to guard have explicit frames at 30 Hz. [Attack poses](review/enemy-attacks.jpg) · [Motion comparison](review/enemy-motion.webp)
+
+The ranged roster uses six opening volleys and a single-bolt counter. A hollow ring marks a catchable bolt, three thorns mark a dodge-only shot, and an ivory lozenge marks the player's return. The preview shows the Oculus firing from its two emitters, the Rose Window catching a ring, and the return reaching the exposed lens. [Dungeon-lane playback](review/oculus-volley.webp) · [Animated effects](review/combat-particles.gif)
+
+For native playback, sample a socket on the posed skeleton. Fire the attack’s frame events once, release projectiles into world space and advance their trajectories independently of the enemy’s recovery. The attack manifest defines timings, guard directions, escape paths and weak-point openings. The effects manifest supplies flipbook rectangles, emissive masks and bounded bursts. [Attack handoff](combat/README.md) · [Effects handoff](effects/README.md)
 
 ## Comparing sizes and grips
 
@@ -55,6 +63,7 @@ Use Blender 5.4, Python 3 with Pillow and NumPy, and the checked-in inputs. For 
 
 ```sh
 python3 tools/rebuild.py
+python3 tools/build_attacks.py --check
 c++ -std=c++20 -O2 -I../Mecha-Hack-XR/include native/check_pack.cpp -lassimp -o /tmp/vesper-check
 /tmp/vesper-check "$PWD"
 blender -b --factory-startup --python-exit-code 1 -P tools/render_review.py
@@ -64,6 +73,8 @@ done
 python3 tools/contact_sheet.py
 python3 tools/roster_sheets.py
 ```
+
+Regenerate the motion sheet and animated comparison with `blender -b --factory-startup --python-exit-code 1 -P tools/render_combat.py`. Regenerate the dungeon-lane preview with `tools/render_volley.py` using the same Blender command and an FFmpeg build with animated WebP support.
 
 For a single roster group, run the Blender build script with its group name, e.g. `blender -b --factory-startup --python-exit-code 1 -P tools/build_library.py -- beasts`. Other groups are `denizens`, `visitor`, `oculus`, `armory` and `wards`. After a deliberate model change, use `python3 tools/audit.py --record` to refresh the catalog and rerun the checker. The default rebuild compares to the recorded catalog.
 

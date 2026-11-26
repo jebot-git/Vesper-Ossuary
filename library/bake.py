@@ -7,6 +7,7 @@ import bpy
 from mathutils import Vector
 from .materials import SURFACES,atlas_uv
 from .finish import bind_atlas
+from .combat_motion import bake_combat
 
 ROOT=Path(__file__).resolve().parents[1]
 SWAY=json.loads((ROOT/'motion/kimodo-sway.json').read_text())['lateral']
@@ -90,6 +91,7 @@ def animate(obj,k,slug):
         track.strips.new(clip,0,action)
         track.mute=True
         rig.animation_data.action=None
+    bake_combat(rig,obj,slug,k.motion)
     for p in rig.pose.bones:
         p.location=(0,0,0); p.rotation_euler=(0,0,0)
     scene.frame_set(0)

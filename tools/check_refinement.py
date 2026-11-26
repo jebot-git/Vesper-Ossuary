@@ -6,17 +6,24 @@ from mathutils import Vector
 
 ROOT=Path(__file__).resolve().parents[1]
 
-def check(slug,target,guard):
+def check(slug,target,guard,clip_name='omen'):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
+    scene.render.fps=30
     bpy.ops.import_scene.gltf(filepath=str(ROOT/'assets/enemies'/f'{slug}.glb'))
     obj=next(o for o in scene.objects if o.type=='MESH')
     rig=obj.parent
-    clip=bpy.data.actions['omen']
+    clip=bpy.data.actions[clip_name]
     rig.animation_data.action=clip
     rig.animation_data.action_slot=clip.slots[0]
     heights=[]
-    for phase in (0,.35,.5,.625,.75,.875,1):
+    if clip_name=='stagger':
+        # Hold frame 12 while the intercepted bolt travels back to the target.
+        # Check the complete usable interval on the authored 30 Hz timeline.
+        phases=[0,*(frame/36 for frame in range(8,25)),1]
+    else:
+        phases=(0,.35,.5,.625,.75,.875,1)
+    for phase in phases:
         f=clip.frame_range[0]+phase*(clip.frame_range[1]-clip.frame_range[0])
         scene.frame_set(floor(f),subframe=f%1)
         deps=bpy.context.evaluated_depsgraph_get()
@@ -44,12 +51,12 @@ def check(slug,target,guard):
             assert hit and hit_object==obj,(slug,phase,'miss')
             first=groups[mesh.data.polygons[poly].vertices[0]]
             if phase in (0,1):
-                assert first in guard,(slug,phase,first)
-            elif phase==.625:
-                assert first==target,(slug,phase,first)
+                assert first in guard,(slug,clip_name,phase,first)
+            elif phase==.625 or clip_name=='stagger':
+                assert first==target,(slug,clip_name,phase,first)
     if heights:
         assert heights[3]-heights[0]>.30,(slug,heights)
-    print('POSE PASS',slug)
+    print('POSE PASS',slug,clip_name)
 
 for slug,target,guard in [
     ('pallbearer_sow',None,()),
@@ -59,6 +66,8 @@ for slug,target,guard in [
     ('widows_oculus','Lens',('UpperLid','LowerLid')),
 ]:
     check(slug,target,guard)
+    if target:
+        check(slug,target,guard,'stagger')
 
 def check_weapon(path):
     import json
@@ -96,3 +105,25 @@ def check_weapon(path):
 
 for weapon in [ROOT/'assets/vesper_tollfork.glb',*sorted((ROOT/'assets/weapons').glob('*.glb'))]:
     check_weapon(weapon)
+
+# Measure actual guide travel after GLB import, independently of parent recoil.
+for slug,part,attack,travel in [('last_archivist','PressJaw','crush',.148),
+                                ('organ_votary','PipeBank','volley',.100)]:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene=bpy.context.scene
+    scene.render.fps=30
+    bpy.ops.import_scene.gltf(filepath=str(ROOT/'assets/enemies'/f'{slug}.glb'))
+    rig=next(o for o in scene.objects if o.type=='ARMATURE')
+    for action_name,ready,release in [('attack_'+attack,24,28),('counter',15,20)]:
+        clip=bpy.data.actions[action_name]
+        rig.animation_data.action=clip
+        rig.animation_data.action_slot=clip.slots[0]
+        positions=[]
+        for tick in (0,ready,release,round(clip.frame_range[1])):
+            scene.frame_set(tick)
+            bone=rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones[part]
+            positions.append(bone.matrix_basis.translation.copy())
+        rest,lift,impact,end=positions
+        assert (rest-end).length<.001 and abs((lift-impact).length-travel)<.001,(slug,positions)
+        assert (lift-rest).dot(impact-rest)<0,(slug,'slide direction')
+        print('SLIDE PASS',slug,action_name)
