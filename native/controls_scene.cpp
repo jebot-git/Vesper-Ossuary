@@ -229,7 +229,11 @@ struct ControlsScene::State {
         }
         return pose;
     }
-    bool open=false,paused=false,menuHeld=false;
+    bool open=false,paused=false,menuHeld=false,muted=false;
+    int volume=100;
+    PauseMenu pauseMenu;
+    MenuAction pendingMenu=MenuAction::None;
+    std::optional<int> requestedFloor;
     int packHand=-1,packFace=1,mark=0;
     int obscuredPackHand=-1;float reacquirePack=0;
     bool motionContinuous=false;
@@ -505,6 +509,7 @@ struct ControlsScene::State {
     void step(float dt,Pose head,std::array<hands::Input,2> input,bool menu) {
         if (!std::isfinite(dt)||dt<0||dt>.15f){interrupt();dt=0;}
         if(!menu)menuReady=true;
+        const bool openedMenu=!paused && menuReady && menu && !menuHeld;
         if(menuReady && menu && !menuHeld){paused=!paused;sounds.clear();interrupt();if(dungeon)dungeon->attack.interrupt();}
         menuHeld=menu;
         bool changed=false;
@@ -512,6 +517,7 @@ struct ControlsScene::State {
         const bool living=player.champion.alive();
         const float physicalHeight=head.p.y;
         if(dungeon){
+            if(requestedFloor){dungeon->layout.enter(dungeon::DungeonLayout::roomId(*requestedFloor,0));requestedFloor.reset();}
             const int oldRoom=dungeon->builtRoom;
             const bool wasComplete=dungeon->layout.complete();
             const auto* previousCar=dungeon->layout.carrier();
@@ -622,6 +628,25 @@ struct ControlsScene::State {
             if(hands[h]) hands[h]->p=hands[h]->p+motion.offset;
             if(input[h].grip) input[h].grip->p=input[h].grip->p+motion.offset;
             for(auto& joint:input[h].optical) if(joint.positionValid) joint.pose.p=joint.pose.p+motion.offset;
+        }
+        if(paused){
+            if(openedMenu)pauseMenu.open(motion.head);
+            else if(changed){pauseMenu.anchor=motion.head;pauseMenu.resetInput();}
+            auto pointers=input;
+            if(!dungeon)for(auto& hand:pointers)if(hand.aim)hand.aim->p=hand.aim->p+motion.offset;
+            auto action=pauseMenu.sample(pointers,fire,bool(dungeon));
+            if(action==MenuAction::Mute)muted=!muted;
+            else if(action==MenuAction::Quieter || action==MenuAction::Louder){
+                volume=std::clamp(volume+(action==MenuAction::Louder?25:-25),0,100);muted=false;
+            }
+            else if(action==MenuAction::Resume){paused=false;interrupt();}
+            else if(action==MenuAction::Previous || action==MenuAction::Next){
+                int level=dungeon->layout.room().level+(action==MenuAction::Next?1:-1);
+                if(level>=0 && level<8){
+                    requestedFloor=level;paused=false;interrupt();return;
+                }
+                pauseMenu.report(level<0?"FIRST FLOOR":"LAST FLOOR");
+            }else if(action!=MenuAction::None)pendingMenu=action;
         }
         if(reacquirePack>0 && obscuredPackHand>=0 && hands[obscuredPackHand] && open && !paused){
             auto h=obscuredPackHand;obscuredPackHand=-1;
@@ -990,9 +1015,7 @@ struct ControlsScene::State {
         }
         for(int h=0;h<2;++h) if(hands[h] && errorSignal>0)
             box(flat,*hands[h],{0,.025f,-.04f},{.013f,.013f,.013f},{.95f,.16f,.06f});
-        if(paused && dungeon)bitmapLine(flat,motion.head,"HOLD BOTH GRIPS TO REDRAW ROOM",-.16f);
-        if(paused)for(float x:{-.023f,.023f})
-            box(flat,{body({x,-.02f,-.48f}),iron::angles(torsoYaw)},{},{.012f,.043f,.008f},chalk);
+        if(paused)pauseMenu.draw(meshes[menuBatch],bool(dungeon),dungeon?dungeon->layout.room().level:0,muted,volume);
         auto& skinned=avatar.mesh();auto split=skinned.begin()+avatar.bareVertexCount();
         meshes[3].insert(meshes[3].end(),skinned.begin(),split);
         meshes[1].insert(meshes[1].end(),split,skinned.end());
@@ -1003,13 +1026,17 @@ ControlsScene::~ControlsScene()=default;
 void ControlsScene::frame(float dt,Pose head,const std::array<hands::Input,2>& inputs,bool menu){state->step(dt,head,inputs,menu);}
 std::vector<SoundEvent> ControlsScene::takeSounds(){std::vector<SoundEvent> out;out.swap(state->sounds);return out;}
 void ControlsScene::finishRoomSetup(){state->paused=false;state->menuReady=false;state->menuHeld=true;state->interrupt();}
+float ControlsScene::soundGain()const{return state->muted?0.f:state->volume*.01f;}
+bool ControlsScene::soundMuted()const{return state->muted;}
+MenuAction ControlsScene::takeMenuAction(){return std::exchange(state->pendingMenu,MenuAction::None);}
+void ControlsScene::menuFeedback(std::string text){state->pauseMenu.report(std::move(text));}
 bool ControlsScene::soundPaused()const{return state->paused;}
 std::string ControlsScene::soundBed()const{
     if(!inDungeon() || state->dungeon->builtRoom<0 || soundPaused()) return {};
     return "audio/foley/district_"+std::to_string(state->dungeon->layout.room().level)+".wav";
 }
 void ControlsScene::trackingLost(){
-    state->menuReady=false;
+    state->menuReady=false;state->pauseMenu.resetInput();
     state->sounds.clear();
     state->interrupt();
     state->avatar.resetInjuryMotion();

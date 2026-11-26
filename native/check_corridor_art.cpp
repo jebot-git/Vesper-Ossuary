@@ -3,6 +3,7 @@
 #include "dungeon_art.hpp"
 #include <iostream>
 #include <stdexcept>
+#include <set>
 
 namespace {
 using namespace vesper;
@@ -108,12 +109,55 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
     }
     if(art.fixtures.empty() || art.fixtures.size()>6 || art.mesh.size()%3)fail("violates the room batch budget");
     for(auto& v:art.mesh)if(!std::isfinite(v.position.x+v.position.y+v.position.z+v.u+v.v) ||
-        v.u<0 || v.u>1 || v.v<0 || v.v>1)fail("has an invalid atlas vertex");
+        (v.textured>=16 ? v.textured>31 : v.u<0 || v.u>1 || v.v<0 || v.v>1))fail("has an invalid atlas vertex");
     low=std::min(low,art.mesh.size()/3);high=std::max(high,art.mesh.size()/3);
 }
 }
 
-int main()try{
+// Optional generation sweep used for the floor-plan assessment.
+void reportCapacity(){
+    using namespace vesper;
+    std::cout<<"footprint_m,max_turns,max_static_triangles,min_cycles,max_cycles\n";
+    for(auto size:{dungeon::Playspace{1,2},dungeon::Playspace{2,1.5f},dungeon::Playspace{4,4},
+                   dungeon::Playspace{5,5},dungeon::Playspace{8,8}}){
+        int maxTurns=0,minCycles=dungeon::DungeonLayout::roomCount,maxCycles=0;
+        size_t maxTriangles=0;
+        for(auto seed:{19u,137u,824u}){
+            dungeon::DungeonLayout layout(seed,size);
+            std::set<std::pair<int,int>> links;
+            for(int id=0;id<layout.roomCount;++id){
+                layout.enter(id);
+                const auto& room=layout.room();
+                for(int next:{room.entry.destination,room.exit.destination,room.branch?room.branch->destination:-1})
+                    if(next>=0)links.insert(std::minmax(id,next));
+                int turns=0;
+                for(size_t i=2;i<room.path.size();++i){
+                    auto a=room.path[i-1]-room.path[i-2],b=room.path[i]-room.path[i-1];
+                    if(std::abs(a.x*b.z-a.z*b.x)>.0001f)++turns;
+                }
+                maxTurns=std::max(maxTurns,turns);
+                maxTriangles=std::max(maxTriangles,vr::buildDungeonArt(room).mesh.size()/3);
+            }
+            const int cycles=int(links.size())-layout.roomCount+1;
+            minCycles=std::min(minCycles,cycles);maxCycles=std::max(maxCycles,cycles);
+        }
+        std::cout<<size.width<<"x"<<size.depth<<","<<maxTurns<<","<<maxTriangles<<","<<minCycles<<","<<maxCycles<<"\n";
+    }
+}
+
+int main(int argc,char** argv)try{
+    if(argc==2 && std::string_view(argv[1])=="--capacity"){reportCapacity();return 0;}
+
+    // Independently cut faces at different mesh origins share a texel at the seam.
+    vr::masonry::Workshop left({0,0,0},{0,0,1}),right({.37f,0,0},{0,0,1});
+    auto face=[](auto& w,float x0,float x1){
+        w.tiledQuad(w.local({x0,0,0}),w.local({x1,0,0}),w.local({x1,1,0}),w.local({x0,1,0}),vr::masonry::stone,1.f);
+        return w.take().mesh;
+    };
+    const auto a=face(left,-2.4f,.3f),b=face(right,.3f,.34f);
+    if(std::abs(a[1].u-b[0].u)>.0001f || a[1].v!=b[0].v ||
+       std::abs(a[1].u-a[0].u-2.7f)>.0001f || a[1].textured!=b[0].textured)
+        throw std::runtime_error("Architectural repeat changed scale or phase at a cell seam");
     size_t low=~size_t{},high=0,checked=0;
     for(auto seed:{19u,137u})for(auto area:{dungeon::Playspace{.8f,.95f},dungeon::Playspace{2.4f,2.4f},dungeon::Playspace{4.1f,2.8f},dungeon::Playspace{8.f,8.f}}){
         dungeon::DungeonLayout grid(seed,area);

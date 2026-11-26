@@ -1,13 +1,14 @@
 #pragma once
 #include "avatar.hpp"
+#include "pause_menu.hpp"
 #include "dungeon_light.hpp"
 #include <memory>
 
 namespace vesper::vr {
 enum class SoundPriority { Background, Normal, Foreground };
 struct SoundEvent {std::string path; iron::Vec3 position; float gain=1; SoundPriority priority=SoundPriority::Normal;};
-inline constexpr size_t combatEffectBatch=5,playerEffectBatch=6;
-using SceneBatches=std::array<iron::WorldMesh,playerEffectBatch+1>;
+inline constexpr size_t combatEffectBatch=5,playerEffectBatch=6,menuBatch=7;
+using SceneBatches=std::array<iron::WorldMesh,menuBatch+1>;
 class ControlsScene {
 public:
     explicit ControlsScene(const std::filesystem::path& root);
@@ -17,6 +18,10 @@ public:
     std::vector<SoundEvent> takeSounds();
     std::string soundBed() const;
     bool soundPaused() const;
+    bool soundMuted() const;
+    float soundGain() const;
+    MenuAction takeMenuAction();
+    void menuFeedback(std::string text);
     void finishRoomSetup();
     void startDungeon(uint32_t seed,float width,float depth,int chamber=0,
                       std::optional<LampKind> startingLamp=LampKind::WatchBeam,bool expanded=false);

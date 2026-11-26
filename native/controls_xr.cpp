@@ -1,6 +1,7 @@
 // Native Linux OpenXR controls room. The same simulation drives the preview and the headset.
 #define GL_GLEXT_PROTOTYPES 1
 #include "controls_scene.hpp"
+#include "save_slot.hpp"
 #include "dungeon_audio.hpp"
 #include <unistd.h>
 #include "xr_hand_input.hpp"
@@ -131,7 +132,6 @@ struct RoomXR {
     XrTime lastTime{};
     std::vector<XrEventDataReferenceSpaceChangePending> referenceChanges;
     std::optional<hands::Pose> definedOrigin;
-    float redrawHold=0;
     bool stageFloor=false;
     std::optional<dungeon::Playspace> measured() const {
         if(!stageFloor)return {};
@@ -144,6 +144,7 @@ struct RoomXR {
         if(r==XR_SUCCESS && bounds.valid())return bounds;
         return {};
     }
+    float redrawHold=0;
     bool autoBounds=false,requestRedraw=false;
     std::optional<RoomDefinition> setup;
     iron::WorldMesh setupMesh;
@@ -260,8 +261,7 @@ struct RoomXR {
         for (size_t i=0;i<eyes.size();++i) eyes[i].create(session,sizes[i],format);
     }
     void reset(ControlsScene& scene) {
-        audio.suspend();
-        redrawHold=0;
+        audio.suspend();redrawHold=0;
         if(setup)setup->interrupt();
         if (activeInput) scene.trackingLost();
         activeInput=false;
@@ -351,11 +351,9 @@ struct RoomXR {
                             audio.update(scene,scene.worldView(listener));
                             if(scene.inDungeon() && scene.soundPaused() && RoomDefinition::grab(input[0]) && RoomDefinition::grab(input[1])){
                                 redrawHold+=dt;
-                                if(redrawHold>=1.2f){
-                                    // Rebuild the reference space between frames, after submitting these views.
-                                    requestRedraw=true;
-                                }
+                                if(redrawHold>=1.2f)requestRedraw=true;
                             }else redrawHold=0;
+
                         }
                         activeInput=true; lastTime=time;
                     } else reset(scene);
@@ -527,8 +525,7 @@ int main(int argc,char** argv) try {
         return 0;
     }
     auto restore=[&]{
-        if(!inventoryFile.empty() && fs::exists(inventoryFile))
-            scene.restore(vesper::Json::parse(std::ifstream(inventoryFile)));
+        if(!inventoryFile.empty())readSlot(inventoryFile,scene);
     };
     if(!dungeonMode)restore();
     DungeonAudio audio(root);
@@ -537,7 +534,7 @@ int main(int argc,char** argv) try {
     xr.autoBounds=dungeonMode && !area;
     int previousChamber=-1;
     bool completed=false;
-    bool requested=false;
+    bool requested=false,menuQuit=false;
     while (!xr.done) {
         if (window.closeRequested() && !requested) {
             if (!xr.running) break;
@@ -563,6 +560,21 @@ int main(int argc,char** argv) try {
                 }
             }
             if (xr.frame(scene,renderer,window.window) && limit && --limit==0)break;
+            const auto action=scene.takeMenuAction();
+            if(action==MenuAction::Redraw)xr.requestRedraw=true;
+            if(action==MenuAction::Quit && !requested){
+                XR_CALL(xrRequestExitSession(xr.session));requested=true;menuQuit=true;
+            }
+            if(action==MenuAction::Save || action==MenuAction::Load){
+                try{
+                    const auto path=inventoryFile.empty()?defaultSlot():inventoryFile;
+                    if(action==MenuAction::Save){writeSlot(path,scene);scene.menuFeedback("GAME SAVED");}
+                    else scene.menuFeedback(readSlot(path,scene)?"GAME LOADED":"SLOT EMPTY");
+                }catch(const std::exception& e){
+                    scene.menuFeedback(action==MenuAction::Save?"SAVE FAILED":"LOAD FAILED");
+                    std::cerr<<"Save slot: "<<e.what()<<'\n';
+                }
+            }
             if(scene.inDungeon() && previousChamber!=scene.chamber()){
                 previousChamber=scene.chamber();
                 std::cout<<"Chamber "<<(previousChamber+1)<<" / "<<dungeon::DungeonLayout::roomCount<<"  "<<scene.districtName()<<std::endl;
@@ -571,20 +583,6 @@ int main(int argc,char** argv) try {
         }
         else std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    if(!inventoryFile.empty() && (!dungeonMode || scene.inDungeon())) {
-        auto staged=inventoryFile;
-        staged+=".tmp."+std::to_string(getpid());
-        try {
-            std::ofstream out;
-            out.exceptions(std::ios::badbit|std::ios::failbit);
-            out.open(staged);
-            out<<scene.checkpoint().dump(2)<<'\n';
-            out.close();
-            fs::rename(staged,inventoryFile);
-        } catch (...) {
-            std::error_code error;fs::remove(staged,error);
-            throw;
-        }
-    }
+    if(!menuQuit && !inventoryFile.empty() && (!dungeonMode || scene.inDungeon()))writeSlot(inventoryFile,scene);
     return 0;
 } catch(const std::exception& e) {std::cerr<<"Vesper controls: "<<e.what()<<'\n';return 1;}

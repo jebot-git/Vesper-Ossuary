@@ -1,4 +1,5 @@
 #include "controls_scene.hpp"
+#include "save_slot.hpp"
 #include <iostream>
 using namespace vesper;
 using namespace vesper::vr;
@@ -28,6 +29,37 @@ struct Trace {
 }
 int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_controls ROOT");
+    {
+        Trace menu(argv[1]);
+        auto& scene=menu.scene;scene.startDungeon(137,1,2);menu.tick();menu.tick(1,true);menu.tick();
+        auto select=[&](int row){
+            // Controller aim is independent of the equipped grip pose.
+            menu.input[1].aim=hands::Pose{menu.head.p+iron::Vec3{0,.126f-.05f*row,0},{}};
+            menu.input[1].trigger=0;menu.tick();
+            menu.input[1].trigger=1;menu.tick();
+        };
+        require(!scene.batches()[menuBatch].empty(),"pause menu was not drawn");
+        select(2);select(0);require(scene.soundGain()==.75f,"volume adjustment");
+        select(2);require(scene.soundMuted(),"sound option did not mute");
+        menu.tick(8);require(scene.soundMuted(),"held trigger repeated menu action");
+        select(3);select(3);require(scene.takeMenuAction()==MenuAction::Save,"save option");
+        auto slot=std::filesystem::temp_directory_path()/("vesper-menu-"+std::to_string(getpid())+".json");
+        require(!readSlot(slot,scene),"expected empty slot");
+        writeSlot(slot,scene);
+        select(1);select(1);menu.tick();require(scene.chamber()==3 && !scene.soundPaused(),"next floor");
+        menu.input[1].trigger=0;menu.tick();menu.tick(1,true);menu.tick();
+        select(4);require(scene.takeMenuAction()==MenuAction::Load,"load option");
+        require(readSlot(slot,scene) && scene.chamber()==0,"load did not restore saved floor");
+        menu.tick();writeSlot(slot,scene);require(readSlot(slot,scene),"slot overwrite");
+        const auto before=scene.checkpoint();
+        std::ofstream(slot)<<"{";
+        bool rejected=false;
+        try{readSlot(slot,scene);}catch(const Json::parse_error&){rejected=true;}
+        require(rejected && scene.checkpoint()==before,"corrupt slot changed the live run");
+        std::filesystem::remove(slot);
+        menu.tick();select(1);select(2);require(scene.takeMenuAction()==MenuAction::Redraw,"define floor option");
+        select(3);select(5);require(scene.takeMenuAction()==MenuAction::Quit,"quit option");
+    }
     Trace t(argv[1]);
     {
         Trace carry(argv[1]);

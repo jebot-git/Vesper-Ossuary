@@ -13,7 +13,7 @@ Run `./build/controls_xr` from the repository root with a Linux OpenXR runtime a
 | Use an item | Press the trigger while holding it, including while the sack is open. A Mercy Phial or salt ration is prepared first. Bring it to the mouth after activation to consume exactly one. A suture spool binds a wound, the register shows vitals, the coin rings, and the key or pass highlights the ward exit. |
 | Move | Physically walk, turn, lower into a crouch or prone posture, or jump. A two-metre walk charges stamina using carried load. Natural head movement supplies the view. |
 | Climb | Hold the grip with an empty hand on a brass wall grip. Pull down and alternate hands to ascend. Release both to land on the ledge or fall to the floor. |
-| Pause and resume | Press the left Touch menu button. Tracking continues in the pause view. Release the grip and trigger before initiating a new interaction after resume or tracking loss. |
+| Pause and resume | Press the left Touch menu button. Aim at a highlighted pause-menu row and press the trigger or pinch to select it. Dungeon options include Floor, Sound, Save, Load and Quit. Tracking continues in the pause view. Release the grip and trigger before initiating a new interaction after resume or tracking loss. |
 
 Optical hands use a thumb–middle pinch for grabbing and a thumb–index pinch for firing or switching a lamp. Controllers use squeeze for grabbing and the index trigger for using the held item. Each action requires a fresh press after tracking resumes. The controller grip position anchors the palm and weapon handle. The pointing pose supplies their forward direction.
 

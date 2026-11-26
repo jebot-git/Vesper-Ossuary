@@ -17,12 +17,14 @@ def paint(name, seed):
     n = np.random.default_rng(seed)
     y,x = np.mgrid[:TILE,:TILE]
     noise = n.normal(0, 5, (TILE,TILE))
-    coarse = np.asarray(Image.fromarray(n.integers(0,255,(8,8),dtype='uint8')).resize((TILE,TILE), Image.Resampling.BICUBIC))
+    patch = n.integers(0,255,(8,8),dtype='uint8')
+    field = Image.fromarray(np.tile(patch,(3,3))).resize((3*TILE,3*TILE),Image.Resampling.BICUBIC)
+    coarse = np.asarray(field.crop((TILE,TILE,2*TILE,2*TILE)))
     base = 200 + noise + (coarse.astype(float)-127)*.16
     if name in ('oak','linen','ribs','copper'):
-        base += np.sin(x*.7 + np.sin(y*.08)*2.1)*8
+        base += np.sin(2*np.pi*13*x/TILE + np.sin(2*np.pi*y/TILE)*2.1)*8
     if name in ('linen','water'):
-        base += np.sin(y*.58+np.sin(x*.13))*9
+        base += np.sin(2*np.pi*11*y/TILE+np.sin(4*np.pi*x/TILE))*9
     image = Image.fromarray(np.uint8(np.clip(base, 0,255))).convert('RGB')
     d = ImageDraw.Draw(image)
 
@@ -32,7 +34,7 @@ def paint(name, seed):
 
     if name in ('ashlar','clinker','slate'):
         rows = {'ashlar':4,'clinker':8,'slate':6}[name]
-        w = {'ashlar':48,'clinker':30,'slate':28}[name]
+        w = {'ashlar':58,'clinker':29,'slate':29}[name]
         for j in range(rows):
             top,bottom = j*TILE//rows,(j+1)*TILE//rows
             for i in range(-1, TILE//w+1):
@@ -73,10 +75,13 @@ def paint(name, seed):
                 line([(xx0,yy),(xx0-1,yy+14),(xx0+1,yy+23)],rng.randrange(127,201))
     elif name=='marble':
         for _ in range(16):
-            xx=rng.randrange(-45,140);yy=0;pts=[(xx,yy)]
-            while yy<116:
-                xx+=rng.randrange(-5,13);yy+=rng.randrange(4,13);pts.append((xx,yy))
-            line(pts,rng.randrange(120,172),1)
+            offset,phase=rng.randrange(TILE),rng.random()*math.tau
+            amp=rng.uniform(4,12)
+            tone=rng.randrange(120,172)
+            for repeat in (-1,0,1):
+                pts=[(offset+repeat*TILE+y+amp*math.sin(math.tau*y/TILE+phase)
+                      +3*math.sin(3*math.tau*y/TILE-phase),y) for y in range(0,TILE+1,2)]
+                line(pts,tone,1)
     elif name in ('lancet','lozenge','star'):
         # Coloured leaded panels can also break up the flash from a storm outside.
         palette={'lancet':[(171,203,214),(214,175,112),(98,138,153),(141,74,68)],
@@ -107,5 +112,5 @@ if __name__=='__main__':
     atlas=np.zeros((512,512,3),np.uint8)
     for i,name in enumerate(SWATCHES):
         px,py=(i%4)*SIDE,(i//4)*SIDE
-        atlas[py:py+SIDE,px:px+SIDE]=np.pad(np.asarray(paint(name,1423+i)),((PAD,PAD),(PAD,PAD),(0,0)),mode='edge')
+        atlas[py:py+SIDE,px:px+SIDE]=np.pad(np.asarray(paint(name,1423+i)),((PAD,PAD),(PAD,PAD),(0,0)),mode='wrap')
     Image.fromarray(atlas).save(ROOT/'textures/dungeon_detail.png',compress_level=9)

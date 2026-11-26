@@ -79,7 +79,13 @@ public:
             out vec4 frag;
             void main(){
                 vec3 n=normalize(cross(dFdx(point),dFdy(point)));
-                vec4 texel=painted!=0 ? texture(atlas,uv) : vec4(1);
+                vec4 texel=vec4(1);
+                if(glow>=16. && painted==1){
+                    int tile=int(glow)-16;
+                    vec2 cell=vec2(tile%4,tile/4)*128.;
+                    vec2 wrapped=(cell+6.+fract(uv)*116.)/512.;
+                    texel=textureGrad(atlas,wrapped,dFdx(uv)*(116./512.),dFdy(uv)*(116./512.));
+                }else if(painted!=0)texel=texture(atlas,uv);
                 bool sprite=painted==2;
                 if(sprite && texel.a<.24)discard;
                 float emission=sprite?glow*texture(emissionAtlas,uv).r:float(glow==3.0);
@@ -202,14 +208,17 @@ public:
         GLint first=0;
         for (size_t i=0;i<count.size();++i) {
             if(!count[i])continue;
-            if(i>=combatEffectBatch){
+            const bool spriteBatch=i==combatEffectBatch || i==playerEffectBatch;
+            if(i==menuBatch){glDisable(GL_DEPTH_TEST);glUniform1i(dungeonLocation,0);}
+            if(spriteBatch){
                 glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,emissionMaps[i-combatEffectBatch]);
                 glActiveTexture(GL_TEXTURE0);
             }
-            glUniform1i(textureLocation,i>=combatEffectBatch?2:int(textures[i]!=0));
+            glUniform1i(textureLocation,spriteBatch?2:int(textures[i]!=0));
             glBindTexture(GL_TEXTURE_2D,textures[i]);
             glDrawArrays(GL_TRIANGLES,first,count[i]);
             first+=count[i];
+            if(i==menuBatch)glEnable(GL_DEPTH_TEST);
         }
     }
 };

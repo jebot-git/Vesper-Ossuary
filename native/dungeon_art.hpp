@@ -57,13 +57,22 @@ public:
         vertex(a,m,0,1);vertex(b,m,1,1);vertex(c,m,1,0);
         vertex(a,m,0,1);vertex(c,m,1,0);vertex(d,m,0,0);
     }
-    void panel(Vec3 o,Vec3 width,Vec3 height,Paint p,float tileM) {
-        const int nx=std::max(1,int(std::ceil(length(width)/tileM)));
-        const int ny=std::max(1,int(std::ceil(length(height)/tileM)));
-        auto u=width*(1.f/nx), v=height*(1.f/ny);
-        for(int y=0;y<ny;++y)for(int x=0;x<nx;++x) {
-            auto a=o+u*x+v*y;quad(a,a+u,a+u+v,a+v,p);
+    // Unwrapped coordinates are in repeats. The architecture shader wraps
+    // inside the selected swatch, keeping the phase across collision cells.
+    void tiledVertex(Vec3 p,Paint paint,float u,float v){
+        data.mesh.push_back({world(p),paint.color,u,v,float(16+int(paint.tile))});
+    }
+    void tiledQuad(Vec3 a,Vec3 b,Vec3 c,Vec3 d,Paint paint,float metres){
+        const auto normal=cross(world(b)-world(a),world(d)-world(a));
+        const bool horizontal=std::abs(normal.y)>=std::max(std::abs(normal.x),std::abs(normal.z));
+        for(auto p:{a,b,c,a,c,d}){
+            const auto at=world(p);
+            const float u=horizontal || std::abs(normal.z)>std::abs(normal.x)?at.x:at.z;
+            tiledVertex(p,paint,u/metres,(horizontal?at.z:-at.y)/metres);
         }
+    }
+    void panel(Vec3 o,Vec3 width,Vec3 height,Paint p,float tileM) {
+        tiledQuad(o,o+width,o+width+height,o+height,p,tileM);
     }
     void block(Vec3 c,Vec3 half,Paint p) {
         auto a=c-half,b=c+half;
@@ -620,7 +629,7 @@ inline void paving(Workshop& w,const dungeon::DungeonRoom& room) {
                 w.quad(p0,p1,p1-up*rise,p0-up*rise,stone);
                 w.rod(p0+up*.002f,p1+up*.002f,.008f,brass);
             }
-            w.quad(a,b,c,d,p);
+            w.tiledQuad(a,b,c,d,p,.8f);
         }
     }
     // Physical boundaries have a toe curb. On a suspended bridge their open
@@ -686,7 +695,7 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
                 Vec3 l=point(t0+(t1-t0)*n/bays),r=point(t0+(t1-t0)*(n+1)/bays);
                 Vec3 beltL=l+up*.78f,beltR=r+up*.78f;
                 // Below the rail an iron bridge gets a solid riveted parapet.
-                w.quad(l-up*.05f,r-up*.05f,beltR,beltL,edge.surface==dungeon::Surface::Bridge?ironwork:deck[room.level]);
+                w.tiledQuad(l-up*.05f,r-up*.05f,beltR,beltL,edge.surface==dungeon::Surface::Bridge?ironwork:deck[room.level],.8f);
                 const Vec3 left=beltL+inward*.009f,right=beltR+inward*.009f;
                 w.quad(left-up*.042f,right-up*.042f,right,left,trim);
                 auto highL=l,highR=r;
@@ -694,8 +703,8 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
                 const int courses=std::max(1,int(std::ceil(std::max(highL.y-beltL.y,highR.y-beltR.y)/1.15f)));
                 for(int k=0;k<courses;++k){
                     const float low=float(k)/courses,high=float(k+1)/courses;
-                    w.quad(beltL+(highL-beltL)*low,beltR+(highR-beltR)*low,
-                           beltR+(highR-beltR)*high,beltL+(highL-beltL)*high,masonry);
+                    w.tiledQuad(beltL+(highL-beltL)*low,beltR+(highR-beltR)*low,
+                           beltR+(highR-beltR)*high,beltL+(highL-beltL)*high,masonry,1.f);
                 }
             }
         };
@@ -735,11 +744,9 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
             std::array<Vec3,8> ring{crown(x0,z0),crown(xm,z0),crown(x1,z0),crown(x1,zm),
                                     crown(x1,z1),crown(xm,z1),crown(x0,z1),crown(x0,zm)};
             auto key=crown(xm,zm);
-            constexpr std::array<float,8> u{0,.5f,1,1,1,.5f,0,0},v{0,0,0,.5f,1,1,1,.5f};
             for(int j=0;j<8;++j){
-                int k=(j+1)%8;
-                w.vertex(ring[j],ceiling,u[j],v[j]);w.vertex(ring[k],ceiling,u[k],v[k]);
-                w.vertex(key,ceiling,.5f,.5f);
+                const auto k=(j+1)%8;
+                for(auto p:{ring[j],ring[k],key}){auto at=w.world(p);w.tiledVertex(p,ceiling,at.x,at.z);}
             }
         }
     }

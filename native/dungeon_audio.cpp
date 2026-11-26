@@ -121,7 +121,7 @@ void DungeonMixer::mix(std::span<float> stereo){
         const float peak=std::max(std::abs(l),std::abs(r));
         const float target=peak>.92f?.92f/peak:1.f;
         limiterGain=std::min(target,limiterGain+(1-limiterGain)*.0002f);
-        l*=limiterGain; r*=limiterGain;
+        l*=limiterGain*masterGain; r*=limiterGain*masterGain;
     }
 }
 
@@ -153,9 +153,10 @@ DungeonAudio::~DungeonAudio(){
 void DungeonAudio::update(ControlsScene& scene,const hands::Pose& listener){
     auto events=scene.takeSounds();
     if(!device) return;
-    if(scene.soundPaused()){suspend(); return;}
+    if(scene.soundPaused() || scene.soundGain()==0){suspend(); return;}
     const auto bedPath=scene.soundBed();
     SDL_LockAudioDevice(device);
+    mixer->setGain(scene.soundGain());
     mixer->update(listener,events,bedPath,scene.chamber());
     SDL_UnlockAudioDevice(device);
     if(!active){

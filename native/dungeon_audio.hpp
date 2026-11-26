@@ -11,6 +11,7 @@ public:
     void update(const hands::Pose& listener, std::span<const SoundEvent> events,
                 const std::string& bedPath, int chamber);
     void silence();
+    void setGain(float gain){masterGain=gain;}
     void mix(std::span<float> stereo);
     auto statistics() const { return spatial.statistics(); }
 private:
@@ -22,7 +23,7 @@ private:
         float gain=0;
     } bed, previousBed;
     int currentChamber=-2;
-    float limiterGain=1;
+    float limiterGain=1,masterGain=1;
 };
 
 // An unavailable audio device must not prevent a headset session.
