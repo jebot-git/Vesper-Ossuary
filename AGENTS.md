@@ -43,3 +43,5 @@ The spatial inventory uses pack-local metres. Preserve the grab handle and the u
 ## Playable dungeon
 
 Build and exercise dungeon_xr for changes to rooms or light. Architecture uses the collision layout’s floors, edges and gate openings. Apply one stage-to-world pose to the stereo views and both hands, and keep the static architecture buffer across frames. Use the same lamp positions and environmental parameters in shading and enemy perception. Check the measured-bounds and explicit-dimensions launch paths and regenerate the district gallery after visual changes. [Dungeon stage](dungeon/README.md)
+
+For audio changes, bind cues to the confirmed action or animation event and use the matching hand, contact or world fixture as the emitter. Rebuild both offline banks from their archived sources, run the dungeon and audio tests, and keep the sample and recording credits with distributed builds. [Audio workflow](audio/README.md)

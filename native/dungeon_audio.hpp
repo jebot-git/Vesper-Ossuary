@@ -1,0 +1,43 @@
+#pragma once
+#include "controls_scene.hpp"
+#include "spatial_audio.hpp"
+#include <map>
+
+namespace vesper::vr {
+// update() prepares HRTF filters on the control thread. mix() only uses resident samples.
+class DungeonMixer {
+public:
+    explicit DungeonMixer(const std::filesystem::path& root);
+    void update(const hands::Pose& listener, std::span<const SoundEvent> events,
+                const std::string& bedPath, int chamber);
+    void silence();
+    void mix(std::span<float> stereo);
+    auto statistics() const { return spatial.statistics(); }
+private:
+    std::map<std::string,std::vector<float>> samples;
+    iron::SpatialAudio spatial;
+    struct Bed {
+        const std::vector<float>* data=nullptr;
+        size_t cursor=0;
+        float gain=0;
+    } bed, previousBed;
+    int currentChamber=-2;
+    float limiterGain=1;
+};
+
+// An unavailable audio device must not prevent a headset session.
+class DungeonAudio {
+public:
+    explicit DungeonAudio(const std::filesystem::path& root);
+    ~DungeonAudio();
+    DungeonAudio(const DungeonAudio&)=delete;
+    DungeonAudio& operator=(const DungeonAudio&)=delete;
+    void update(ControlsScene& scene, const hands::Pose& listener);
+    void suspend();
+    bool available() const { return device!=0; }
+private:
+    uint32_t device=0;
+    bool active=false;
+    std::unique_ptr<DungeonMixer> mixer;
+};
+}

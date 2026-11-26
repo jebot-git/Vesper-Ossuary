@@ -16,13 +16,13 @@ bool touches(Vec3 p,Vec3 a,Vec3 b,float radius) {
 }
 struct Grip {
     hands::Source source=hands::Source::Lost;
-    bool pressed=false,armed=false,drag=false,climb=false;
+    bool pressed=false,armed=false,drag=false,climb=false,rearming=false;
     uint64_t weapon=0,ticket=0;
     WeightedWeapon spring;
     Pose displayed{};
     float release=-1,cooldown=0;
 };
-struct Bolt {Vec3 p,velocity; float remaining,radius; uint64_t ticket;};
+struct Bolt {Vec3 p,velocity; float remaining,radius; uint64_t ticket; std::string weapon;};
 struct Target { Location location; Vec3 p; float radius; };
 }
 struct ControlsScene::State {
@@ -31,7 +31,37 @@ struct ControlsScene::State {
     Inventory inv;
     Avatar avatar;
     ControlsArt art;
-    Json profiles;
+    Json profiles, soundIndex;
+    std::vector<SoundEvent> sounds;
+    float stride=0, enemyStride=0, exertionDelay=0;
+    unsigned foot=0;
+    void emit(std::string path,Vec3 p,float gain,SoundPriority priority){
+        if(sounds.size()<64)sounds.push_back({std::move(path),p,gain,priority});
+    }
+    void foley(const std::string& cue,Vec3 p,float gain=1,SoundPriority priority=SoundPriority::Normal){
+        emit("audio/foley/"+cue+".wav",p,gain,priority);
+    }
+    std::string itemCue(const std::string& key,const char* event) const{
+        return (inv.definition(key).kind==Kind::Item?"item_"+key:"item")+"_"+event;
+    }
+    void combat(const char* group,const std::string& id,const char* cue,Vec3 p,float gain=1){
+        const std::string_view action=cue;
+        const auto priority=action=="step"?SoundPriority::Background:
+            (action=="counter" || action=="weakpoint" || action=="alert" || action=="open" || action=="death")?
+                SoundPriority::Foreground:SoundPriority::Normal;
+        emit(soundIndex.at(group).at(id).at(cue).get<std::string>(),p,gain,priority);
+    }
+    void enemySound(const char* cue,float gain=1){
+        combat("enemies",dungeon?dungeonDenizen(dungeon->layout.room().level):"warden",cue,targetCenter(),gain);
+    }
+    void impact(const std::string& weapon,Vec3 contact,const HitResult& result,bool precision){
+        if(!result.healthLoss && !result.guardLoss)return;
+        hitSignal=.2f;
+        combat("weapons",weapon,precision?"weakpoint":"hit",contact);
+        if(target->health()==0)enemySound("death");
+        else if(result.opened)enemySound("open");
+        else if(result.healthLoss)enemySound("stagger",.65f);
+    }
     MotionRoom room;
     Locomotion motion;
     std::optional<Encounter> target;
@@ -54,7 +84,7 @@ struct ControlsScene::State {
     float torsoYaw=0,metabolic=0,errorSignal=0,hitSignal=0;
     std::string counterWeapon;
     explicit State(const std::filesystem::path& root):balance(root),player(balance),inv(root,player),avatar(root),art(root),
-        profiles(Json::parse(std::ifstream(root/"combat/player-weapons.json"))),target(std::in_place,player,"warden"),assetsRoot(root) {
+        profiles(Json::parse(std::ifstream(root/"combat/player-weapons.json"))),soundIndex(Json::parse(std::ifstream(root/"audio/combat/index.json"))),target(std::in_place,player,"warden"),assetsRoot(root) {
         auto give=[&](std::string key,Place place,int slot) {
             if (!inv.move(inv.spawn(key,{}),{place,slot})) throw std::runtime_error("Cannot place starter "+key);
         };
@@ -113,24 +143,35 @@ struct ControlsScene::State {
     }
     void resetWeapon(int h) {
         auto& g=grip[h]; if(g.ticket) target->miss(g.ticket);
-        g.ticket=0; g.release=-1; g.cooldown=0; g.spring.reset(); g.weapon=0;
+        g.ticket=0; g.rearming=false; g.release=-1; g.cooldown=0; g.spring.reset(); g.weapon=0;
     }
     void interrupt() {
-        motion.interrupt(); motionContinuous=false; packHand=-1;
+        motion.interrupt(); motionContinuous=false;stride=0;enemyStride=0; packHand=-1;
         for(int h=0;h<2;++h){resetWeapon(h); grip[h].armed=false;grip[h].drag=false;grip[h].climb=false;}
+    }
+    void inventoryFeedback(bool success,Place destination,Vec3 p){
+        if(!success){errorSignal=.38f;foley("inventory_full",p);return;}
+        const char* cue=destination==Place::Hip?"holster_seat":destination==Place::Worn?"armour_equip":"stash";
+        foley(cue,p);
     }
     void press(int h) {
         auto& g=grip[h]; auto p=hands[h]->p;
         auto held=inv.at(Place::Hand,h);
         if (held) {
-            if (overShoulder(p)) {if(!inv.stash(held)) errorSignal=.38f; return;}
+            if (overShoulder(p)) {inventoryFeedback(inv.stash(held),Place::Pack,p); return;}
             auto to=nearest(p,false);
             if (to) {
-                if(!inv.move(held,to->location)) errorSignal=.38f;
+                inventoryFeedback(inv.move(held,to->location),to->location.place,p);
                 return;
             }
             const auto& def=inv.definition(inv.items().at(held).key);
-            if(dungeon && !open && lampFor(inv.items().at(held).key)){dungeon->burning[h]=!dungeon->burning[h];return;}
+            if(dungeon && !open){
+                if(auto kind=lampFor(inv.items().at(held).key)){
+                    dungeon->burning[h]=!dungeon->burning[h];
+                    const std::string lamp=*kind==LampKind::Tallow?"tallow":*kind==LampKind::BlueSalt?"salt":"watch";
+                    foley(lamp+(dungeon->burning[h]?"_on":"_off"),p);return;
+                }
+            }
             if (open || def.kind!=Kind::Weapon) {g.drag=true;return;}
             if (profiles["weapons"].at(inv.items().at(held).key)["role"]=="ranged" && g.cooldown<=0 && supportReady(h)) {
                 const auto& actions=profile(h).at("actions");
@@ -141,7 +182,7 @@ struct ControlsScene::State {
             return;
         }
         if ((!open && overShoulder(p)) || (open && packHand<0 && length(p-handle())<.068f)) {
-            if (!open) {open=true;packFace=h==0?1:-1;pack.q=iron::angles(torsoYaw);}
+            if (!open) {foley("pack_open",p);open=true;packFace=h==0?1:-1;pack.q=iron::angles(torsoYaw);}
             packFromGrip=iron::compose(hands::inverse(hands[h]->q),pack.q);
             packHand=h;return;
         }
@@ -152,25 +193,26 @@ struct ControlsScene::State {
             if(loc.place==Place::Ground) for(auto& [key,value]:inv.items())
                 if(value.location.place==Place::Ground && (!dungeon || dungeon->inRoom(key)) && length(value.location.position-loc.position)<.0001f){id=key;break;}
             if (id && inv.move(id,{Place::Hand,h})) {
+                foley(loc.place==Place::Hip?"holster_draw":itemCue(inv.items().at(id).key,"pickup"),p);
                 falling.erase(id);
                 if(dungeon)dungeon->burning[h]=true;
                 // Hip draws latch the weapon. All inventory picks are held for drag and drop.
                 g.drag=!(loc.place==Place::Hip && length(p-hip(loc.slot))<.105f);
-            } else errorSignal=.38f;
+            } else {errorSignal=.38f;foley("inventory_full",p);}
             return;
         }
-        if (!dungeon && packHand!=h && room.canGrab(p)) g.climb=true;
+        if (!dungeon && packHand!=h && room.canGrab(p)){g.climb=true;foley("climb",p);}
     }
     void release(int h) {
         auto& g=grip[h]; g.climb=false;
         Vec3 p=hands[h]->p;
-        if(packHand==h){if(overShoulder(p)) open=false;packHand=-1;return;}
+        if(packHand==h){if(overShoulder(p)){open=false;foley("pack_close",p);}packHand=-1;return;}
         if(!g.drag) return;
         g.drag=false;
         auto id=inv.at(Place::Hand,h);
         if(!id) return;
-        if(overShoulder(p)){if(!inv.stash(id)) errorSignal=.38f;return;}
-        if(auto to=nearest(p,false)) {if(!inv.move(id,to->location)) errorSignal=.38f;return;}
+        if(overShoulder(p)){inventoryFeedback(inv.stash(id),Place::Pack,p);return;}
+        if(auto to=nearest(p,false)) {inventoryFeedback(inv.move(id,to->location),to->location.place,p);return;}
         if(dungeon){
             if(lampFor(inv.items().at(id).key) && length(p-body({0,-.26f,-.18f}))<.17f)return;
             auto walk=dungeon->layout.room().closest(p);
@@ -202,6 +244,9 @@ struct ControlsScene::State {
         auto secondary=support(h); bool ready=supportReady(h);
         g.cooldown=std::max(0.f,g.cooldown-dt);
         if(w.at("role")=="ranged") {
+            if(g.rearming && g.cooldown<=w.at("actions").at("rearm").at("durationFrames").get<float>()/30){
+                combat("weapons",player.weapon(h),"rearm",g.displayed.p,.7f);g.rearming=false;
+            }
             const auto& socket=contacts.at("returnSocket");
             g.displayed=g.spring.step(dt,*hands[h],vec(socket.at("center")),
                                       inv.definition(player.weapon(h)).kg,secondary,bodyDelta,dungeon?nullptr:&room).pose;
@@ -209,10 +254,12 @@ struct ControlsScene::State {
                 g.release=-1;
                 auto token=ready?target->begin(h,"fire"):0;
                 if(token) {
+                    g.rearming=true;
+                    combat("weapons",player.weapon(h),"fire",hands::apply(g.displayed,vec(socket.at("center"))));
                     const auto& stats=profiles.at("projectiles").at(w.at("actions").at("fire").at("projectile").get<std::string>());
                     bolts.push_back({hands::apply(g.displayed,vec(socket.at("center"))),
                         rotate(g.displayed.q,vec(socket.at("direction")))*stats.at("speedMps").get<float>(),
-                        stats.at("maxRangeM").get<float>(),stats.at("radiusM").get<float>(),token});
+                        stats.at("maxRangeM").get<float>(),stats.at("radiusM").get<float>(),token,player.weapon(h)});
                 }
             }
             return;
@@ -227,6 +274,7 @@ struct ControlsScene::State {
         if(swing.started) {
             if(g.ticket) target->miss(g.ticket);
             g.ticket=target->begin(h,target->exposed()?"counter":"strike");
+            if(g.ticket)combat("weapons",player.weapon(h),"swing",swing.to);
         }
         if(!g.ticket)return;
         const bool exposed=target->exposed();
@@ -242,18 +290,24 @@ struct ControlsScene::State {
             auto result=target->hit(g.ticket,matched);g.ticket=0;
             if(result.opened){counterWeapon=player.weapon(h);mark=0;}
             if(result.healthLoss && exposed)++mark;
-            if(result.healthLoss || result.guardLoss)hitSignal=.2f;
+            impact(player.weapon(h),targetCenter(),result,false);
+            if(matched && result.healthLoss)combat("weapons",player.weapon(h),"counter",targetCenter(),.72f);
         }
     }
     float dungeonHipHeight=1.66f;
     Vec3 bodyDelta{};
     void step(float dt,Pose head,std::array<hands::Input,2> input,bool menu) {
         if (!std::isfinite(dt)||dt<0||dt>.15f){interrupt();dt=0;}
-        if(menu && !menuHeld){paused=!paused;interrupt();}
+        if(menu && !menuHeld){paused=!paused;sounds.clear();interrupt();}
         menuHeld=menu;
         bool changed=false;
+        const int healthAtStart=player.champion.health.current;
         const float physicalHeight=head.p.y;
         if(dungeon){
+            const int oldRoom=dungeon->builtRoom;
+            const bool wasComplete=dungeon->layout.complete();
+            const auto* previousCar=dungeon->layout.carrier();
+            const bool wasMoving=previousCar && previousCar->moving;
             dungeon->layout.step(head.p,paused?0.f:dt,!paused);
             const bool entered=dungeon->builtRoom!=dungeon->layout.index();
             changed=dungeon->refresh(art);
@@ -262,6 +316,17 @@ struct ControlsScene::State {
                 if(entered)target.emplace(player,dungeonDenizen(dungeon->layout.room().level));
             }
             head=dungeon->layout.world(head);
+            if(!paused){
+                if(entered && oldRoom>=0){
+                    sounds.clear();
+                    const auto& room=dungeon->layout.room();
+                    foley("gate",(dungeon->layout.index()>oldRoom?room.entry:room.exit).center);
+                }
+                if(!wasComplete && dungeon->layout.complete())foley("descent_complete",dungeon->layout.room().exit.center);
+                auto car=dungeon->layout.carrier();
+                if(!entered && car && car->moving!=wasMoving)
+                    foley(car->moving?"lift_start":"lift_dock",Vec3{car->center.x,car->deckY,car->center.z});
+            }
             const auto q=iron::angles(dungeon->layout.yaw());
             for(auto& hand:input){
                 if(hand.grip)hand.grip=dungeon->layout.world(*hand.grip);
@@ -288,6 +353,7 @@ struct ControlsScene::State {
             climbing[h]=grip[h].climb && down[h] && !paused;
         }
         auto previous=motion.head.p;
+        const bool continuous=motionContinuous,wasAirborne=motion.airborne;
         if(dungeon){
             motion.head=head;motion.offset={};motion.climbing=false;
             const auto look=iron::rotate(head.q,{0,0,-1});
@@ -298,6 +364,28 @@ struct ControlsScene::State {
         bodyDelta=motionContinuous?motion.head.p-previous:Vec3{};
         motionContinuous=true;
         if(!paused && length(bodyDelta)<.55f){
+            if(continuous && !dungeon && motion.airborne!=wasAirborne)
+                foley(motion.airborne?"jump":"land",motion.head.p-Vec3{0,physicalHeight,0});
+            if(continuous && !motion.climbing && !motion.airborne){
+                stride+=std::hypot(bodyDelta.x,bodyDelta.z);
+                if(stride>=.60f){
+                    stride-=.60f;
+                    const char* surface="stone";
+                    auto feet=motion.head.p;
+                    feet.y=dungeon?dungeon->layout.room().height(feet.x,feet.z):room.floorAt(feet);
+                    if(dungeon){
+                        const auto& cell=dungeon->layout.room();
+                        if(cell.carrier && cell.carrier->contains(feet))surface="iron";
+                        else for(const auto& floor:cell.floors)if(floor.contains(feet)){
+                            if(floor.surface==dungeon::Surface::Bridge && (cell.level==1||cell.level==5))surface="wood";
+                            else if(cell.level==2)surface="iron";
+                            break;
+                        }
+                    }
+                    feet=feet+rotate(iron::angles(torsoYaw),{foot%2?.085f:-.085f,0,0});
+                    foley("step_"+std::string(surface)+"_"+std::to_string(1+(foot++%3)),feet,.82f,SoundPriority::Background);
+                }
+            }
             walked+=motion.climbing?length(bodyDelta):std::hypot(bodyDelta.x,bodyDelta.z);
             while(walked>=2.f){player.champion.walk(inv.carriedKg());walked-=2.f;}
         }
@@ -334,8 +422,10 @@ struct ControlsScene::State {
                 const float fraction=dungeon?dungeon->layout.room().traversableFraction(i->p,i->p+travel):1.f;
                 auto next=i->p+travel*fraction;
                 if(hasTarget() && touches(targetCenter(),i->p,next,.28f+i->radius)) {
-                    target->hit(i->ticket,touches(targetCenter(),i->p,next,.12f+i->radius));
-                    hitSignal=.2f;i=bolts.erase(i);continue;
+                    const bool weakpoint=target->exposed() && touches(targetCenter(),i->p,next,.12f+i->radius);
+                    const auto result=target->hit(i->ticket,weakpoint);
+                    impact(i->weapon,targetCenter(),result,weakpoint && result.healthLoss);
+                    i=bolts.erase(i);continue;
                 }
                 i->p=next;i->remaining-=length(travel);
                 if(fraction<1.f || i->remaining<=.001f || (dungeon?!dungeon->layout.room().walkable(next) ||
@@ -368,11 +458,16 @@ struct ControlsScene::State {
                 if(dungeon && !dungeon->inRoom(it->first)){++it;continue;}
                 float floor=dungeon?dungeon->layout.room().height(pos.x,pos.z):room.floorAt(pos);
                 it->second+=9.81f*dt;pos.y=std::max(floor,pos.y-it->second*dt);
+                const auto priorY=item.location.position.y;
                 inv.move(it->first,{Place::Ground,0,pos});
-                if(pos.y<=floor)it=falling.erase(it);else ++it;
+                if(pos.y<=floor){
+                    if(priorY>floor+.001f || it->second>1.f)foley(itemCue(item.key,"drop"),pos,.8f);
+                    it=falling.erase(it);
+                }else ++it;
             }
         }
         if(dungeon){
+            const float oldFlash=dungeon->light.flash;
             if(!paused)dungeon->time+=dt;
             auto& l=dungeon->light;
             l=dungeonLighting(dungeon->layout.room().level,dungeon->seed,dungeon->time);
@@ -383,7 +478,31 @@ struct ControlsScene::State {
                 if(auto kind=lampFor(inv.items().at(id).key))
                     l.addHand(*kind,hands::apply(*hands[h],{0,.06f,-.07f}),iron::rotate(hands[h]->q,{0,0,-1}));
             }
-            if(!paused)dungeon->updateEnemy(dt,motion.head.p);
+            if(!paused){
+                if(!changed && l.flash>0 && oldFlash<=0){
+                    auto source=dungeon->layout.room().exit.center+Vec3{0,3,0};
+                    for(const auto& f:dungeon->art.fixtures)if(f.kind==FixtureKind::Window){source=f.position-f.inward*3.6f;break;}
+                    foley("thunder",source);
+                }
+                const auto previousMode=dungeon->reaction.mode;
+                const auto previousPos=dungeon->denizen;
+                dungeon->updateEnemy(dt,motion.head.p);
+                if(dungeon->enemyPresent()){
+                    const auto mode=dungeon->reaction.mode;
+                    if(mode!=previousMode && mode!=LightBehaviour::Idle)
+                        enemySound(mode==LightBehaviour::Retreat?"retreat":"alert",.78f);
+                    enemyStride+=length(dungeon->denizen-previousPos);
+                    if(enemyStride>=.65f){enemyStride-=.65f;enemySound("step",.58f);}
+                }
+            }
+        }
+        if(!paused){
+            if(player.champion.health.current<healthAtStart)foley("hurt",motion.head.p,.85f,SoundPriority::Foreground);
+            exertionDelay=std::max(0.f,exertionDelay-dt);
+            const auto& stamina=player.champion.stamina;
+            if(!exertionDelay && stamina.current<stamina.maximum*.3f && length(bodyDelta)>.018f){
+                foley("exert",motion.head.p,.65f);exertionDelay=3.5f;
+            }
         }
         avatar.update(player,input,motion.head.p,torsoYaw);
         draw();
@@ -564,7 +683,14 @@ struct ControlsScene::State {
 ControlsScene::ControlsScene(const std::filesystem::path& root):state(std::make_unique<State>(root)){}
 ControlsScene::~ControlsScene()=default;
 void ControlsScene::frame(float dt,Pose head,const std::array<hands::Input,2>& inputs,bool menu){state->step(dt,head,inputs,menu);}
+std::vector<SoundEvent> ControlsScene::takeSounds(){std::vector<SoundEvent> out;out.swap(state->sounds);return out;}
+bool ControlsScene::soundPaused()const{return state->paused;}
+std::string ControlsScene::soundBed()const{
+    if(!inDungeon() || state->dungeon->builtRoom<0 || soundPaused()) return {};
+    return "audio/foley/district_"+std::to_string(state->dungeon->layout.room().level)+".wav";
+}
 void ControlsScene::trackingLost(){
+    state->sounds.clear();
     state->interrupt();
     if(state->dungeon)state->dungeon->layout.interrupt();
 }
@@ -643,6 +769,7 @@ void ControlsScene::restore(const Json& saved){
     state->interrupt();state->open=false;state->falling.clear();
     for(auto& b:state->bolts)state->target->miss(b.ticket);
     state->bolts.clear();state->target->restart();state->counterWeapon.clear();
+    state->sounds.clear();state->exertionDelay=0;
     state->metabolic=0;state->walked=0;
     for(const auto& [id,item]:state->inv.items())
         if(item.location.place==Place::Ground)state->falling[id]=0;

@@ -18,6 +18,8 @@ Run `./build/controls_xr` for the OpenXR practice room. Reach behind a shoulder 
 
 One champion grows through practice as a Fighter, Ninja, Priest and Wizard. Stamina, wounds and carried weight affect movement and combat. Equip head, body, arms and legs independently from 32 outfits. The first-person arms wear the selected sleeves and gauntlets and follow optical finger tracking or Oculus Touch gestures. [Champion rules](combat/champions.md) · [Equipment and combat](combat/equipment.md) · [Armour roster](review/armour-sets.jpg) · [First-person comparison](review/first-person-armour.jpg)
 
+The OpenXR hosts also use Mecha’s prepared JPLSpatial and libmysofa sources, zlib, and the filter bank in its data/hrtf directory. CMake discovers the sibling portable dependency cache, or takes its location via `-DVESPER_IRON_DEPS=/path/to/.deps/src`. Use CMake 3.28 or newer for XR builds.
+
 Build the native tools from this directory with CMake, C++20, the sibling Mecha Hack XR headers, nlohmann/json, OpenXR, Assimp, FLTK 1.4, OpenGL/EGL, Fontconfig, libpng, SDL2 and the X11/GLX development libraries.
 
 ```sh
@@ -43,7 +45,7 @@ Drag each hand in the fitting room, change its gesture and equip different arms 
 
 The **157 models** contain 110,133 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **67 enemies** has an articulated rig and seven baked clips. Inventory and weapon icons are transparent renders of the shipping models.
 
-The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. For a player build, also stage **armour/** and **player/**. Stage **assets/**, **textures/**, **combat/** and **effects/** together for combat playback. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) describes the three mono bell cues.
+The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. For a player build, also stage **armour/** and **player/**. Stage **assets/**, **textures/**, **combat/** and **effects/** together for combat playback. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) covers enemy voices, weapon signatures, player and item foley, eight district beds, the chapel bells and positional playback. Stage **audio/combat/**, **audio/foley/** and **audio/ward_bell.wav** with the native XR hosts. [Listening reel](review/dungeon-sfx.flac)
 
 ## Player weapon attacks
 

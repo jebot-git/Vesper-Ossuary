@@ -1,6 +1,7 @@
 // Native Linux OpenXR controls room. The same simulation drives the preview and the headset.
 #define GL_GLEXT_PROTOTYPES 1
 #include "controls_scene.hpp"
+#include "dungeon_audio.hpp"
 #include <unistd.h>
 #include "xr_hand_input.hpp"
 #include "openxr_gl_platform.hpp"
@@ -115,6 +116,8 @@ struct Eye {
 };
 
 struct RoomXR {
+    DungeonAudio& audio;
+    explicit RoomXR(DungeonAudio& device):audio(device){}
     XrInstance instance{};
     XrSession session{};
     XrActionSet actions{};
@@ -238,6 +241,7 @@ struct RoomXR {
         for (size_t i=0;i<eyes.size();++i) eyes[i].create(session,sizes[i],format);
     }
     void reset(ControlsScene& scene) {
+        audio.suspend();
         if (activeInput) scene.trackingLost();
         activeInput=false;
         lastTime=0;
@@ -309,7 +313,9 @@ struct RoomXR {
                         const auto& q=tracked.pose.orientation;
                         std::array<hands::Input,2> input;
                         for (int i=0;i<2;++i) input[i]=hands->sample(static_cast<hands::Side>(i),floor,time);
-                        scene.frame(dt,{{p.x,p.y,p.z},{q.x,q.y,q.z,q.w}},input,input[0].menuDown);
+                        const hands::Pose listener{{p.x,p.y,p.z},{q.x,q.y,q.z,q.w}};
+                        scene.frame(dt,listener,input,input[0].menuDown);
+                        audio.update(scene,scene.worldView(listener));
                         activeInput=true; lastTime=time;
                     } else reset(scene);
                 }
@@ -479,7 +485,8 @@ int main(int argc,char** argv) try {
             scene.restore(vesper::Json::parse(std::ifstream(inventoryFile)));
     };
     if(!dungeonMode)restore();
-    RoomXR xr;
+    DungeonAudio audio(root);
+    RoomXR xr(audio);
     xr.open(window.window,height);
     xr.autoBounds=dungeonMode && !area;
     int previousChamber=-1;

@@ -1,0 +1,1402 @@
+{
+  "version": 1,
+  "sampleRate": 32000,
+  "bindings": {
+    "enemyFx": {
+      "tell_guard": "tell",
+      "tell_dodge": "tell",
+      "tell_volley": "tell",
+      "melee_arc": "attack",
+      "tackle_dust": "attack",
+      "weapon_release": "attack",
+      "dodge_wake": "retreat",
+      "stagger_break": "stagger",
+      "counter_open": "open"
+    },
+    "enemyCounterFx": {
+      "tell_guard": "counter_tell",
+      "tell_volley": "counter_tell",
+      "tell_dodge": "counter_tell",
+      "melee_arc": "counter",
+      "tackle_dust": "counter",
+      "weapon_release": "counter"
+    },
+    "playerOn": {
+      "stroke_qualified": "swing",
+      "block_confirmed": "guard",
+      "counter_hit": "counter",
+      "bolt_caught": "intercept"
+    },
+    "playerFrameAction": {
+      "fire": "fire",
+      "rearm": "rearm",
+      "riposte": "riposte"
+    },
+    "impact": {
+      "confirmed_contact": "hit",
+      "confirmed_weakpoint": "weakpoint"
+    }
+  },
+  "enemies": {
+    "ambulance_star": {
+      "alert": "audio/combat/enemy/ambulance_star-alert.wav",
+      "step": "audio/combat/enemy/brine-step.wav",
+      "hit": "audio/combat/enemy/brine-hit.wav",
+      "retreat": "audio/combat/enemy/brine-retreat.wav",
+      "stagger": "audio/combat/enemy/brine-stagger.wav",
+      "death": "audio/combat/enemy/brine-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-sweep.wav",
+      "counter": "audio/combat/enemy/attack-sweep.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "bridle_hound": {
+      "alert": "audio/combat/enemy/bridle_hound-alert.wav",
+      "step": "audio/combat/enemy/jaw-step.wav",
+      "hit": "audio/combat/enemy/jaw-hit.wav",
+      "retreat": "audio/combat/enemy/jaw-retreat.wav",
+      "stagger": "audio/combat/enemy/jaw-stagger.wav",
+      "death": "audio/combat/enemy/jaw-death.wav",
+      "tell": "audio/combat/enemy/tell-tackle.wav",
+      "attack": "audio/combat/enemy/attack-tackle.wav",
+      "counter": "audio/combat/enemy/attack-tackle.wav",
+      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "candle_ewe": {
+      "alert": "audio/combat/enemy/candle_ewe-alert.wav",
+      "step": "audio/combat/enemy/jaw-step.wav",
+      "hit": "audio/combat/enemy/jaw-hit.wav",
+      "retreat": "audio/combat/enemy/jaw-retreat.wav",
+      "stagger": "audio/combat/enemy/jaw-stagger.wav",
+      "death": "audio/combat/enemy/jaw-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "carrion_chandler": {
+      "alert": "audio/combat/enemy/carrion_chandler-alert.wav",
+      "step": "audio/combat/enemy/boot-step.wav",
+      "hit": "audio/combat/enemy/boot-hit.wav",
+      "retreat": "audio/combat/enemy/boot-retreat.wav",
+      "stagger": "audio/combat/enemy/boot-stagger.wav",
+      "death": "audio/combat/enemy/boot-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "catafalque_kite": {
+      "alert": "audio/combat/enemy/catafalque_kite-alert.wav",
+      "step": "audio/combat/enemy/wing-step.wav",
+      "hit": "audio/combat/enemy/wing-hit.wav",
+      "retreat": "audio/combat/enemy/wing-retreat.wav",
+      "stagger": "audio/combat/enemy/wing-stagger.wav",
+      "death": "audio/combat/enemy/wing-death.wav",
+      "tell": "audio/combat/enemy/tell-tackle.wav",
+      "attack": "audio/combat/enemy/attack-tackle.wav",
+      "counter": "audio/combat/enemy/attack-tackle.wav",
+      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "chasuble_ray": {
+      "alert": "audio/combat/enemy/chasuble_ray-alert.wav",
+      "step": "audio/combat/enemy/wing-step.wav",
+      "hit": "audio/combat/enemy/wing-hit.wav",
+      "retreat": "audio/combat/enemy/wing-retreat.wav",
+      "stagger": "audio/combat/enemy/wing-stagger.wav",
+      "death": "audio/combat/enemy/wing-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "choir_clam": {
+      "alert": "audio/combat/enemy/choir_clam-alert.wav",
+      "step": "audio/combat/enemy/brine-step.wav",
+      "hit": "audio/combat/enemy/brine-hit.wav",
+      "retreat": "audio/combat/enemy/brine-retreat.wav",
+      "stagger": "audio/combat/enemy/brine-stagger.wav",
+      "death": "audio/combat/enemy/brine-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "choir_twin": {
+      "alert": "audio/combat/enemy/choir_twin-alert.wav",
+      "step": "audio/combat/enemy/veil-step.wav",
+      "hit": "audio/combat/enemy/veil-hit.wav",
+      "retreat": "audio/combat/enemy/veil-retreat.wav",
+      "stagger": "audio/combat/enemy/veil-stagger.wav",
+      "death": "audio/combat/enemy/veil-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "cistern_cantor": {
+      "alert": "audio/combat/enemy/cistern_cantor-alert.wav",
+      "step": "audio/combat/enemy/brine-step.wav",
+      "hit": "audio/combat/enemy/brine-hit.wav",
+      "retreat": "audio/combat/enemy/brine-retreat.wav",
+      "stagger": "audio/combat/enemy/brine-stagger.wav",
+      "death": "audio/combat/enemy/brine-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "cistern_diver": {
+      "alert": "audio/combat/enemy/cistern_diver-alert.wav",
+      "step": "audio/combat/enemy/brine-step.wav",
+      "hit": "audio/combat/enemy/brine-hit.wav",
+      "retreat": "audio/combat/enemy/brine-retreat.wav",
+      "stagger": "audio/combat/enemy/brine-stagger.wav",
+      "death": "audio/combat/enemy/brine-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "clockglass_widow": {
+      "alert": "audio/combat/enemy/clockglass_widow-alert.wav",
+      "step": "audio/combat/enemy/shell-step.wav",
+      "hit": "audio/combat/enemy/shell-hit.wav",
+      "retreat": "audio/combat/enemy/shell-retreat.wav",
+      "stagger": "audio/combat/enemy/shell-stagger.wav",
+      "death": "audio/combat/enemy/shell-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "cradle_widow": {
+      "alert": "audio/combat/enemy/cradle_widow-alert.wav",
+      "step": "audio/combat/enemy/shell-step.wav",
+      "hit": "audio/combat/enemy/shell-hit.wav",
+      "retreat": "audio/combat/enemy/shell-retreat.wav",
+      "stagger": "audio/combat/enemy/shell-stagger.wav",
+      "death": "audio/combat/enemy/shell-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-thrust.wav",
+      "counter": "audio/combat/enemy/attack-thrust.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "flue_keeper": {
+      "alert": "audio/combat/enemy/flue_keeper-alert.wav",
+      "step": "audio/combat/enemy/iron-step.wav",
+      "hit": "audio/combat/enemy/iron-hit.wav",
+      "retreat": "audio/combat/enemy/iron-retreat.wav",
+      "stagger": "audio/combat/enemy/iron-stagger.wav",
+      "death": "audio/combat/enemy/iron-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "font_hydra": {
+      "alert": "audio/combat/enemy/font_hydra-alert.wav",
+      "step": "audio/combat/enemy/brine-step.wav",
+      "hit": "audio/combat/enemy/brine-hit.wav",
+      "retreat": "audio/combat/enemy/brine-retreat.wav",
+      "stagger": "audio/combat/enemy/brine-stagger.wav",
+      "death": "audio/combat/enemy/brine-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "glass_lecturer": {
+      "alert": "audio/combat/enemy/glass_lecturer-alert.wav",
+      "step": "audio/combat/enemy/glass-step.wav",
+      "hit": "audio/combat/enemy/glass-hit.wav",
+      "retreat": "audio/combat/enemy/glass-retreat.wav",
+      "stagger": "audio/combat/enemy/glass-stagger.wav",
+      "death": "audio/combat/enemy/glass-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "grave_shingle": {
+      "alert": "audio/combat/enemy/grave_shingle-alert.wav",
+      "step": "audio/combat/enemy/iron-step.wav",
+      "hit": "audio/combat/enemy/iron-hit.wav",
+      "retreat": "audio/combat/enemy/iron-retreat.wav",
+      "stagger": "audio/combat/enemy/iron-stagger.wav",
+      "death": "audio/combat/enemy/iron-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-thrust.wav",
+      "counter": "audio/combat/enemy/attack-thrust.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "hearse_crab": {
+      "alert": "audio/combat/enemy/hearse_crab-alert.wav",
+      "step": "audio/combat/enemy/shell-step.wav",
+      "hit": "audio/combat/enemy/shell-hit.wav",
+      "retreat": "audio/combat/enemy/shell-retreat.wav",
+      "stagger": "audio/combat/enemy/shell-stagger.wav",
+      "death": "audio/combat/enemy/shell-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-sweep.wav",
+      "counter": "audio/combat/enemy/attack-sweep.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "hearth_chimera": {
+      "alert": "audio/combat/enemy/hearth_chimera-alert.wav",
+      "step": "audio/combat/enemy/jaw-step.wav",
+      "hit": "audio/combat/enemy/jaw-hit.wav",
+      "retreat": "audio/combat/enemy/jaw-retreat.wav",
+      "stagger": "audio/combat/enemy/jaw-stagger.wav",
+      "death": "audio/combat/enemy/jaw-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "hem_threader": {
+      "alert": "audio/combat/enemy/hem_threader-alert.wav",
+      "step": "audio/combat/enemy/veil-step.wav",
+      "hit": "audio/combat/enemy/veil-hit.wav",
+      "retreat": "audio/combat/enemy/veil-retreat.wav",
+      "stagger": "audio/combat/enemy/veil-stagger.wav",
+      "death": "audio/combat/enemy/veil-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-thrust.wav",
+      "counter": "audio/combat/enemy/attack-thrust.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "incense_train": {
+      "alert": "audio/combat/enemy/incense_train-alert.wav",
+      "step": "audio/combat/enemy/iron-step.wav",
+      "hit": "audio/combat/enemy/iron-hit.wav",
+      "retreat": "audio/combat/enemy/iron-retreat.wav",
+      "stagger": "audio/combat/enemy/iron-stagger.wav",
+      "death": "audio/combat/enemy/iron-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "ink_surgeon": {
+      "alert": "audio/combat/enemy/ink_surgeon-alert.wav",
+      "step": "audio/combat/enemy/boot-step.wav",
+      "hit": "audio/combat/enemy/boot-hit.wav",
+      "retreat": "audio/combat/enemy/boot-retreat.wav",
+      "stagger": "audio/combat/enemy/boot-stagger.wav",
+      "death": "audio/combat/enemy/boot-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-sweep.wav",
+      "counter": "audio/combat/enemy/attack-sweep.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "knuckle_pilgrim": {
+      "alert": "audio/combat/enemy/knuckle_pilgrim-alert.wav",
+      "step": "audio/combat/enemy/jaw-step.wav",
+      "hit": "audio/combat/enemy/jaw-hit.wav",
+      "retreat": "audio/combat/enemy/jaw-retreat.wav",
+      "stagger": "audio/combat/enemy/jaw-stagger.wav",
+      "death": "audio/combat/enemy/jaw-death.wav",
+      "tell": "audio/combat/enemy/tell-tackle.wav",
+      "attack": "audio/combat/enemy/attack-tackle.wav",
+      "counter": "audio/combat/enemy/attack-tackle.wav",
+      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "lamp_medusa": {
+      "alert": "audio/combat/enemy/lamp_medusa-alert.wav",
+      "step": "audio/combat/enemy/glass-step.wav",
+      "hit": "audio/combat/enemy/glass-hit.wav",
+      "retreat": "audio/combat/enemy/glass-retreat.wav",
+      "stagger": "audio/combat/enemy/glass-stagger.wav",
+      "death": "audio/combat/enemy/glass-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "lantern_garpike": {
+      "alert": "audio/combat/enemy/lantern_garpike-alert.wav",
+      "step": "audio/combat/enemy/brine-step.wav",
+      "hit": "audio/combat/enemy/brine-hit.wav",
+      "retreat": "audio/combat/enemy/brine-retreat.wav",
+      "stagger": "audio/combat/enemy/brine-stagger.wav",
+      "death": "audio/combat/enemy/brine-death.wav",
+      "tell": "audio/combat/enemy/tell-tackle.wav",
+      "attack": "audio/combat/enemy/attack-tackle.wav",
+      "counter": "audio/combat/enemy/attack-tackle.wav",
+      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "last_archivist": {
+      "alert": "audio/combat/enemy/last_archivist-alert.wav",
+      "step": "audio/combat/enemy/boot-step.wav",
+      "hit": "audio/combat/enemy/boot-hit.wav",
+      "retreat": "audio/combat/enemy/boot-retreat.wav",
+      "stagger": "audio/combat/enemy/boot-stagger.wav",
+      "death": "audio/combat/enemy/boot-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-crush.wav",
+      "counter": "audio/combat/enemy/attack-crush.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "last_visitor": {
+      "alert": "audio/combat/enemy/last_visitor-alert.wav",
+      "step": "audio/combat/enemy/glass-step.wav",
+      "hit": "audio/combat/enemy/glass-hit.wav",
+      "retreat": "audio/combat/enemy/glass-retreat.wav",
+      "stagger": "audio/combat/enemy/glass-stagger.wav",
+      "death": "audio/combat/enemy/glass-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "latch_bailiff": {
+      "alert": "audio/combat/enemy/latch_bailiff-alert.wav",
+      "step": "audio/combat/enemy/iron-step.wav",
+      "hit": "audio/combat/enemy/iron-hit.wav",
+      "retreat": "audio/combat/enemy/iron-retreat.wav",
+      "stagger": "audio/combat/enemy/iron-stagger.wav",
+      "death": "audio/combat/enemy/iron-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-sweep.wav",
+      "counter": "audio/combat/enemy/attack-sweep.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "margin_mantis": {
+      "alert": "audio/combat/enemy/margin_mantis-alert.wav",
+      "step": "audio/combat/enemy/shell-step.wav",
+      "hit": "audio/combat/enemy/shell-hit.wav",
+      "retreat": "audio/combat/enemy/shell-retreat.wav",
+      "stagger": "audio/combat/enemy/shell-stagger.wav",
+      "death": "audio/combat/enemy/shell-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-sweep.wav",
+      "counter": "audio/combat/enemy/attack-sweep.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "marrow_notary": {
+      "alert": "audio/combat/enemy/marrow_notary-alert.wav",
+      "step": "audio/combat/enemy/boot-step.wav",
+      "hit": "audio/combat/enemy/boot-hit.wav",
+      "retreat": "audio/combat/enemy/boot-retreat.wav",
+      "stagger": "audio/combat/enemy/boot-stagger.wav",
+      "death": "audio/combat/enemy/boot-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-thrust.wav",
+      "counter": "audio/combat/enemy/attack-thrust.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "marrow_parasol": {
+      "alert": "audio/combat/enemy/marrow_parasol-alert.wav",
+      "step": "audio/combat/enemy/glass-step.wav",
+      "hit": "audio/combat/enemy/glass-hit.wav",
+      "retreat": "audio/combat/enemy/glass-retreat.wav",
+      "stagger": "audio/combat/enemy/glass-stagger.wav",
+      "death": "audio/combat/enemy/glass-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "mirrorgraft": {
+      "alert": "audio/combat/enemy/mirrorgraft-alert.wav",
+      "step": "audio/combat/enemy/glass-step.wav",
+      "hit": "audio/combat/enemy/glass-hit.wav",
+      "retreat": "audio/combat/enemy/glass-retreat.wav",
+      "stagger": "audio/combat/enemy/glass-stagger.wav",
+      "death": "audio/combat/enemy/glass-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "mortuary_bellows": {
+      "alert": "audio/combat/enemy/mortuary_bellows-alert.wav",
+      "step": "audio/combat/enemy/iron-step.wav",
+      "hit": "audio/combat/enemy/iron-hit.wav",
+      "retreat": "audio/combat/enemy/iron-retreat.wav",
+      "stagger": "audio/combat/enemy/iron-stagger.wav",
+      "death": "audio/combat/enemy/iron-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "night_cartographer": {
+      "alert": "audio/combat/enemy/night_cartographer-alert.wav",
+      "step": "audio/combat/enemy/veil-step.wav",
+      "hit": "audio/combat/enemy/veil-hit.wav",
+      "retreat": "audio/combat/enemy/veil-retreat.wav",
+      "stagger": "audio/combat/enemy/veil-stagger.wav",
+      "death": "audio/combat/enemy/veil-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-thrust.wav",
+      "counter": "audio/combat/enemy/attack-thrust.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "obol_wasp": {
+      "alert": "audio/combat/enemy/obol_wasp-alert.wav",
+      "step": "audio/combat/enemy/wing-step.wav",
+      "hit": "audio/combat/enemy/wing-hit.wav",
+      "retreat": "audio/combat/enemy/wing-retreat.wav",
+      "stagger": "audio/combat/enemy/wing-stagger.wav",
+      "death": "audio/combat/enemy/wing-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-thrust.wav",
+      "counter": "audio/combat/enemy/attack-thrust.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "organ_votary": {
+      "alert": "audio/combat/enemy/organ_votary-alert.wav",
+      "step": "audio/combat/enemy/veil-step.wav",
+      "hit": "audio/combat/enemy/veil-hit.wav",
+      "retreat": "audio/combat/enemy/veil-retreat.wav",
+      "stagger": "audio/combat/enemy/veil-stagger.wav",
+      "death": "audio/combat/enemy/veil-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "ossuary_surrogate": {
+      "alert": "audio/combat/enemy/ossuary_surrogate-alert.wav",
+      "step": "audio/combat/enemy/boot-step.wav",
+      "hit": "audio/combat/enemy/boot-hit.wav",
+      "retreat": "audio/combat/enemy/boot-retreat.wav",
+      "stagger": "audio/combat/enemy/boot-stagger.wav",
+      "death": "audio/combat/enemy/boot-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-sweep.wav",
+      "counter": "audio/combat/enemy/attack-sweep.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "pall_crane": {
+      "alert": "audio/combat/enemy/pall_crane-alert.wav",
+      "step": "audio/combat/enemy/wing-step.wav",
+      "hit": "audio/combat/enemy/wing-hit.wav",
+      "retreat": "audio/combat/enemy/wing-retreat.wav",
+      "stagger": "audio/combat/enemy/wing-stagger.wav",
+      "death": "audio/combat/enemy/wing-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-thrust.wav",
+      "counter": "audio/combat/enemy/attack-thrust.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "pallbearer_sow": {
+      "alert": "audio/combat/enemy/pallbearer_sow-alert.wav",
+      "step": "audio/combat/enemy/jaw-step.wav",
+      "hit": "audio/combat/enemy/jaw-hit.wav",
+      "retreat": "audio/combat/enemy/jaw-retreat.wav",
+      "stagger": "audio/combat/enemy/jaw-stagger.wav",
+      "death": "audio/combat/enemy/jaw-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-sweep.wav",
+      "counter": "audio/combat/enemy/attack-sweep.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "peal_bat": {
+      "alert": "audio/combat/enemy/peal_bat-alert.wav",
+      "step": "audio/combat/enemy/wing-step.wav",
+      "hit": "audio/combat/enemy/wing-hit.wav",
+      "retreat": "audio/combat/enemy/wing-retreat.wav",
+      "stagger": "audio/combat/enemy/wing-stagger.wav",
+      "death": "audio/combat/enemy/wing-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "processional_hart": {
+      "alert": "audio/combat/enemy/processional_hart-alert.wav",
+      "step": "audio/combat/enemy/jaw-step.wav",
+      "hit": "audio/combat/enemy/jaw-hit.wav",
+      "retreat": "audio/combat/enemy/jaw-retreat.wav",
+      "stagger": "audio/combat/enemy/jaw-stagger.wav",
+      "death": "audio/combat/enemy/jaw-death.wav",
+      "tell": "audio/combat/enemy/tell-tackle.wav",
+      "attack": "audio/combat/enemy/attack-tackle.wav",
+      "counter": "audio/combat/enemy/attack-tackle.wav",
+      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "pulpit_runner": {
+      "alert": "audio/combat/enemy/pulpit_runner-alert.wav",
+      "step": "audio/combat/enemy/iron-step.wav",
+      "hit": "audio/combat/enemy/iron-hit.wav",
+      "retreat": "audio/combat/enemy/iron-retreat.wav",
+      "stagger": "audio/combat/enemy/iron-stagger.wav",
+      "death": "audio/combat/enemy/iron-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-thrust.wav",
+      "counter": "audio/combat/enemy/attack-thrust.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "quay_knocker": {
+      "alert": "audio/combat/enemy/quay_knocker-alert.wav",
+      "step": "audio/combat/enemy/iron-step.wav",
+      "hit": "audio/combat/enemy/iron-hit.wav",
+      "retreat": "audio/combat/enemy/iron-retreat.wav",
+      "stagger": "audio/combat/enemy/iron-stagger.wav",
+      "death": "audio/combat/enemy/iron-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-crush.wav",
+      "counter": "audio/combat/enemy/attack-crush.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "reliquary_snail": {
+      "alert": "audio/combat/enemy/reliquary_snail-alert.wav",
+      "step": "audio/combat/enemy/shell-step.wav",
+      "hit": "audio/combat/enemy/shell-hit.wav",
+      "retreat": "audio/combat/enemy/shell-retreat.wav",
+      "stagger": "audio/combat/enemy/shell-stagger.wav",
+      "death": "audio/combat/enemy/shell-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "rosary_asp": {
+      "alert": "audio/combat/enemy/rosary_asp-alert.wav",
+      "step": "audio/combat/enemy/brine-step.wav",
+      "hit": "audio/combat/enemy/brine-hit.wav",
+      "retreat": "audio/combat/enemy/brine-retreat.wav",
+      "stagger": "audio/combat/enemy/brine-stagger.wav",
+      "death": "audio/combat/enemy/brine-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-thrust.wav",
+      "counter": "audio/combat/enemy/attack-thrust.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "sacristy_terrapin": {
+      "alert": "audio/combat/enemy/sacristy_terrapin-alert.wav",
+      "step": "audio/combat/enemy/shell-step.wav",
+      "hit": "audio/combat/enemy/shell-hit.wav",
+      "retreat": "audio/combat/enemy/shell-retreat.wav",
+      "stagger": "audio/combat/enemy/shell-stagger.wav",
+      "death": "audio/combat/enemy/shell-death.wav",
+      "tell": "audio/combat/enemy/tell-tackle.wav",
+      "attack": "audio/combat/enemy/attack-tackle.wav",
+      "counter": "audio/combat/enemy/attack-tackle.wav",
+      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "salter_of_names": {
+      "alert": "audio/combat/enemy/salter_of_names-alert.wav",
+      "step": "audio/combat/enemy/veil-step.wav",
+      "hit": "audio/combat/enemy/veil-hit.wav",
+      "retreat": "audio/combat/enemy/veil-retreat.wav",
+      "stagger": "audio/combat/enemy/veil-stagger.wav",
+      "death": "audio/combat/enemy/veil-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-sweep.wav",
+      "counter": "audio/combat/enemy/attack-sweep.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "scarlet_almoner": {
+      "alert": "audio/combat/enemy/scarlet_almoner-alert.wav",
+      "step": "audio/combat/enemy/veil-step.wav",
+      "hit": "audio/combat/enemy/veil-hit.wav",
+      "retreat": "audio/combat/enemy/veil-retreat.wav",
+      "stagger": "audio/combat/enemy/veil-stagger.wav",
+      "death": "audio/combat/enemy/veil-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "sexton_scorpion": {
+      "alert": "audio/combat/enemy/sexton_scorpion-alert.wav",
+      "step": "audio/combat/enemy/shell-step.wav",
+      "hit": "audio/combat/enemy/shell-hit.wav",
+      "retreat": "audio/combat/enemy/shell-retreat.wav",
+      "stagger": "audio/combat/enemy/shell-stagger.wav",
+      "death": "audio/combat/enemy/shell-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-crush.wav",
+      "counter": "audio/combat/enemy/attack-crush.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "shutter_saint": {
+      "alert": "audio/combat/enemy/shutter_saint-alert.wav",
+      "step": "audio/combat/enemy/iron-step.wav",
+      "hit": "audio/combat/enemy/iron-hit.wav",
+      "retreat": "audio/combat/enemy/iron-retreat.wav",
+      "stagger": "audio/combat/enemy/iron-stagger.wav",
+      "death": "audio/combat/enemy/iron-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "siphon_courser": {
+      "alert": "audio/combat/enemy/siphon_courser-alert.wav",
+      "step": "audio/combat/enemy/jaw-step.wav",
+      "hit": "audio/combat/enemy/jaw-hit.wav",
+      "retreat": "audio/combat/enemy/jaw-retreat.wav",
+      "stagger": "audio/combat/enemy/jaw-stagger.wav",
+      "death": "audio/combat/enemy/jaw-death.wav",
+      "tell": "audio/combat/enemy/tell-tackle.wav",
+      "attack": "audio/combat/enemy/attack-tackle.wav",
+      "counter": "audio/combat/enemy/attack-tackle.wav",
+      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "sluice_beetle": {
+      "alert": "audio/combat/enemy/sluice_beetle-alert.wav",
+      "step": "audio/combat/enemy/shell-step.wav",
+      "hit": "audio/combat/enemy/shell-hit.wav",
+      "retreat": "audio/combat/enemy/shell-retreat.wav",
+      "stagger": "audio/combat/enemy/shell-stagger.wav",
+      "death": "audio/combat/enemy/shell-death.wav",
+      "tell": "audio/combat/enemy/tell-tackle.wav",
+      "attack": "audio/combat/enemy/attack-tackle.wav",
+      "counter": "audio/combat/enemy/attack-tackle.wav",
+      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "thorn_abbess": {
+      "alert": "audio/combat/enemy/thorn_abbess-alert.wav",
+      "step": "audio/combat/enemy/veil-step.wav",
+      "hit": "audio/combat/enemy/veil-hit.wav",
+      "retreat": "audio/combat/enemy/veil-retreat.wav",
+      "stagger": "audio/combat/enemy/veil-stagger.wav",
+      "death": "audio/combat/enemy/veil-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-sweep.wav",
+      "counter": "audio/combat/enemy/attack-sweep.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "tide_chorister": {
+      "alert": "audio/combat/enemy/tide_chorister-alert.wav",
+      "step": "audio/combat/enemy/brine-step.wav",
+      "hit": "audio/combat/enemy/brine-hit.wav",
+      "retreat": "audio/combat/enemy/brine-retreat.wav",
+      "stagger": "audio/combat/enemy/brine-stagger.wav",
+      "death": "audio/combat/enemy/brine-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "tithe_weight": {
+      "alert": "audio/combat/enemy/tithe_weight-alert.wav",
+      "step": "audio/combat/enemy/iron-step.wav",
+      "hit": "audio/combat/enemy/iron-hit.wav",
+      "retreat": "audio/combat/enemy/iron-retreat.wav",
+      "stagger": "audio/combat/enemy/iron-stagger.wav",
+      "death": "audio/combat/enemy/iron-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-crush.wav",
+      "counter": "audio/combat/enemy/attack-crush.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "triptych_lynx": {
+      "alert": "audio/combat/enemy/triptych_lynx-alert.wav",
+      "step": "audio/combat/enemy/jaw-step.wav",
+      "hit": "audio/combat/enemy/jaw-hit.wav",
+      "retreat": "audio/combat/enemy/jaw-retreat.wav",
+      "stagger": "audio/combat/enemy/jaw-stagger.wav",
+      "death": "audio/combat/enemy/jaw-death.wav",
+      "tell": "audio/combat/enemy/tell-tackle.wav",
+      "attack": "audio/combat/enemy/attack-tackle.wav",
+      "counter": "audio/combat/enemy/attack-tackle.wav",
+      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "undertow_usher": {
+      "alert": "audio/combat/enemy/undertow_usher-alert.wav",
+      "step": "audio/combat/enemy/brine-step.wav",
+      "hit": "audio/combat/enemy/brine-hit.wav",
+      "retreat": "audio/combat/enemy/brine-retreat.wav",
+      "stagger": "audio/combat/enemy/brine-stagger.wav",
+      "death": "audio/combat/enemy/brine-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-thrust.wav",
+      "counter": "audio/combat/enemy/attack-thrust.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "urn_groom": {
+      "alert": "audio/combat/enemy/urn_groom-alert.wav",
+      "step": "audio/combat/enemy/boot-step.wav",
+      "hit": "audio/combat/enemy/boot-hit.wav",
+      "retreat": "audio/combat/enemy/boot-retreat.wav",
+      "stagger": "audio/combat/enemy/boot-stagger.wav",
+      "death": "audio/combat/enemy/boot-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "vault_louse": {
+      "alert": "audio/combat/enemy/vault_louse-alert.wav",
+      "step": "audio/combat/enemy/shell-step.wav",
+      "hit": "audio/combat/enemy/shell-hit.wav",
+      "retreat": "audio/combat/enemy/shell-retreat.wav",
+      "stagger": "audio/combat/enemy/shell-stagger.wav",
+      "death": "audio/combat/enemy/shell-death.wav",
+      "tell": "audio/combat/enemy/tell-tackle.wav",
+      "attack": "audio/combat/enemy/attack-tackle.wav",
+      "counter": "audio/combat/enemy/attack-tackle.wav",
+      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "velum_dancer": {
+      "alert": "audio/combat/enemy/velum_dancer-alert.wav",
+      "step": "audio/combat/enemy/veil-step.wav",
+      "hit": "audio/combat/enemy/veil-hit.wav",
+      "retreat": "audio/combat/enemy/veil-retreat.wav",
+      "stagger": "audio/combat/enemy/veil-stagger.wav",
+      "death": "audio/combat/enemy/veil-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-sweep.wav",
+      "counter": "audio/combat/enemy/attack-sweep.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "vesper_astronomer": {
+      "alert": "audio/combat/enemy/vesper_astronomer-alert.wav",
+      "step": "audio/combat/enemy/veil-step.wav",
+      "hit": "audio/combat/enemy/veil-hit.wav",
+      "retreat": "audio/combat/enemy/veil-retreat.wav",
+      "stagger": "audio/combat/enemy/veil-stagger.wav",
+      "death": "audio/combat/enemy/veil-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "vestry_porter": {
+      "alert": "audio/combat/enemy/vestry_porter-alert.wav",
+      "step": "audio/combat/enemy/boot-step.wav",
+      "hit": "audio/combat/enemy/boot-hit.wav",
+      "retreat": "audio/combat/enemy/boot-retreat.wav",
+      "stagger": "audio/combat/enemy/boot-stagger.wav",
+      "death": "audio/combat/enemy/boot-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-crush.wav",
+      "counter": "audio/combat/enemy/attack-crush.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "votive_flea": {
+      "alert": "audio/combat/enemy/votive_flea-alert.wav",
+      "step": "audio/combat/enemy/shell-step.wav",
+      "hit": "audio/combat/enemy/shell-hit.wav",
+      "retreat": "audio/combat/enemy/shell-retreat.wav",
+      "stagger": "audio/combat/enemy/shell-stagger.wav",
+      "death": "audio/combat/enemy/shell-death.wav",
+      "tell": "audio/combat/enemy/tell-tackle.wav",
+      "attack": "audio/combat/enemy/attack-tackle.wav",
+      "counter": "audio/combat/enemy/attack-tackle.wav",
+      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "warden": {
+      "alert": "audio/combat/enemy/warden-alert.wav",
+      "step": "audio/combat/enemy/iron-step.wav",
+      "hit": "audio/combat/enemy/iron-hit.wav",
+      "retreat": "audio/combat/enemy/iron-retreat.wav",
+      "stagger": "audio/combat/enemy/iron-stagger.wav",
+      "death": "audio/combat/enemy/iron-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-crush.wav",
+      "counter": "audio/combat/enemy/attack-crush.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "wax_arbitrator": {
+      "alert": "audio/combat/enemy/wax_arbitrator-alert.wav",
+      "step": "audio/combat/enemy/boot-step.wav",
+      "hit": "audio/combat/enemy/boot-hit.wav",
+      "retreat": "audio/combat/enemy/boot-retreat.wav",
+      "stagger": "audio/combat/enemy/boot-stagger.wav",
+      "death": "audio/combat/enemy/boot-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-crush.wav",
+      "counter": "audio/combat/enemy/attack-crush.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "wheel_penitent": {
+      "alert": "audio/combat/enemy/wheel_penitent-alert.wav",
+      "step": "audio/combat/enemy/iron-step.wav",
+      "hit": "audio/combat/enemy/iron-hit.wav",
+      "retreat": "audio/combat/enemy/iron-retreat.wav",
+      "stagger": "audio/combat/enemy/iron-stagger.wav",
+      "death": "audio/combat/enemy/iron-death.wav",
+      "tell": "audio/combat/enemy/tell-guard.wav",
+      "attack": "audio/combat/enemy/attack-thrust.wav",
+      "counter": "audio/combat/enemy/attack-thrust.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "widows_oculus": {
+      "alert": "audio/combat/enemy/widows_oculus-alert.wav",
+      "step": "audio/combat/enemy/glass-step.wav",
+      "hit": "audio/combat/enemy/glass-hit.wav",
+      "retreat": "audio/combat/enemy/glass-retreat.wav",
+      "stagger": "audio/combat/enemy/glass-stagger.wav",
+      "death": "audio/combat/enemy/glass-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    },
+    "window_moth": {
+      "alert": "audio/combat/enemy/window_moth-alert.wav",
+      "step": "audio/combat/enemy/wing-step.wav",
+      "hit": "audio/combat/enemy/wing-hit.wav",
+      "retreat": "audio/combat/enemy/wing-retreat.wav",
+      "stagger": "audio/combat/enemy/wing-stagger.wav",
+      "death": "audio/combat/enemy/wing-death.wav",
+      "tell": "audio/combat/enemy/tell-volley.wav",
+      "attack": "audio/combat/enemy/attack-volley.wav",
+      "counter": "audio/combat/enemy/attack-volley.wav",
+      "counter_tell": "audio/combat/enemy/tell-volley.wav",
+      "open": "audio/combat/contact/open.wav"
+    }
+  },
+  "weapons": {
+    "abbey_positive": {
+      "fire": "audio/combat/weapon/abbey_positive-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "archivists_feather": {
+      "swing": "audio/combat/weapon/archivists_feather-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "auricle_hook": {
+      "swing": "audio/combat/weapon/auricle_hook-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "baroness_glass": {
+      "fire": "audio/combat/weapon/baroness_glass-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "bone_ladder": {
+      "swing": "audio/combat/weapon/bone_ladder-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "borrowed_minute": {
+      "fire": "audio/combat/weapon/borrowed_minute-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "cadaver_loom": {
+      "swing": "audio/combat/weapon/cadaver_loom-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "chimes_of_ice": {
+      "fire": "audio/combat/weapon/chimes_of_ice-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "choir_diadem": {
+      "fire": "audio/combat/weapon/choir_diadem-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "choir_rattle": {
+      "swing": "audio/combat/weapon/choir_rattle-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "circuit_censer": {
+      "fire": "audio/combat/weapon/circuit_censer-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "cistern_talon": {
+      "swing": "audio/combat/weapon/cistern_talon-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "cloister_mill": {
+      "swing": "audio/combat/weapon/cloister_mill-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "comet_brood": {
+      "fire": "audio/combat/weapon/comet_brood-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "condemned_visage": {
+      "fire": "audio/combat/weapon/condemned_visage-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "court_seal": {
+      "swing": "audio/combat/weapon/court_seal-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "dolmen_oracle": {
+      "fire": "audio/combat/weapon/dolmen_oracle-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "eclipse_monocle": {
+      "fire": "audio/combat/weapon/eclipse_monocle-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "embalmer_comb": {
+      "swing": "audio/combat/weapon/embalmer_comb-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "empty_bier": {
+      "swing": "audio/combat/weapon/empty_bier-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "fever_spur": {
+      "swing": "audio/combat/weapon/fever_spur-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "fog_horn": {
+      "fire": "audio/combat/weapon/fog_horn-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "hearse_lantern": {
+      "swing": "audio/combat/weapon/hearse_lantern-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "heart_of_rain": {
+      "fire": "audio/combat/weapon/heart_of_rain-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "hourhand_rapier": {
+      "swing": "audio/combat/weapon/hourhand_rapier-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "hypnotists_plumb": {
+      "fire": "audio/combat/weapon/hypnotists_plumb-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "iron_psalter": {
+      "swing": "audio/combat/weapon/iron_psalter-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "last_processional": {
+      "swing": "audio/combat/weapon/last_processional-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "matins_clapper": {
+      "swing": "audio/combat/weapon/matins_clapper-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "merchant_scales": {
+      "swing": "audio/combat/weapon/merchant_scales-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "monastic_fan": {
+      "swing": "audio/combat/weapon/monastic_fan-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "mortuary_orrery": {
+      "fire": "audio/combat/weapon/mortuary_orrery-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "mourning_oar": {
+      "swing": "audio/combat/weapon/mourning_oar-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "ossicle_hive": {
+      "fire": "audio/combat/weapon/ossicle_hive-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "oubliette_key": {
+      "swing": "audio/combat/weapon/oubliette_key-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "pallid_moon": {
+      "swing": "audio/combat/weapon/pallid_moon-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "pilgrims_compass": {
+      "fire": "audio/combat/weapon/pilgrims_compass-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "pilgrims_shell": {
+      "fire": "audio/combat/weapon/pilgrims_shell-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "rag_herald": {
+      "fire": "audio/combat/weapon/rag_herald-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "requiem_crook": {
+      "swing": "audio/combat/weapon/requiem_crook-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "rite_chalice": {
+      "fire": "audio/combat/weapon/rite_chalice-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "rook_of_frost": {
+      "fire": "audio/combat/weapon/rook_of_frost-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "rose_of_thorns": {
+      "swing": "audio/combat/weapon/rose_of_thorns-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "rose_window": {
+      "fire": "audio/combat/weapon/rose_window-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "sainted_sabre": {
+      "swing": "audio/combat/weapon/sainted_sabre-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "salt_wedge": {
+      "swing": "audio/combat/weapon/salt_wedge-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "sextons_knocker": {
+      "swing": "audio/combat/weapon/sextons_knocker-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "shrine_crown": {
+      "swing": "audio/combat/weapon/shrine_crown-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "shrouded_wheel": {
+      "fire": "audio/combat/weapon/shrouded_wheel-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "sigil_fingers": {
+      "fire": "audio/combat/weapon/sigil_fingers-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "signal_vesper": {
+      "fire": "audio/combat/weapon/signal_vesper-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "star_almanac": {
+      "fire": "audio/combat/weapon/star_almanac-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "sunken_abbot": {
+      "swing": "audio/combat/weapon/sunken_abbot-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "tide_conch": {
+      "fire": "audio/combat/weapon/tide_conch-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "tithe_chisel": {
+      "swing": "audio/combat/weapon/tithe_chisel-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "trinity_flame": {
+      "fire": "audio/combat/weapon/trinity_flame-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "triune_obelisk": {
+      "fire": "audio/combat/weapon/triune_obelisk-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "twilight_shear": {
+      "swing": "audio/combat/weapon/twilight_shear-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "vesper_bellows": {
+      "fire": "audio/combat/weapon/vesper_bellows-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "vesper_tollfork": {
+      "swing": "audio/combat/weapon/vesper_tollfork-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "vestry_shard": {
+      "swing": "audio/combat/weapon/vestry_shard-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "votive_moth": {
+      "fire": "audio/combat/weapon/votive_moth-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "widow_braid": {
+      "swing": "audio/combat/weapon/widow_braid-swing.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "guard": "audio/combat/contact/guard.wav",
+      "counter": "audio/combat/contact/counter.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav"
+    },
+    "witness_spindle": {
+      "fire": "audio/combat/weapon/witness_spindle-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    },
+    "writ_of_storms": {
+      "fire": "audio/combat/weapon/writ_of_storms-fire.wav",
+      "hit": "audio/combat/contact/hit.wav",
+      "intercept": "audio/combat/contact/intercept.wav",
+      "riposte": "audio/combat/contact/riposte.wav",
+      "weakpoint": "audio/combat/contact/weakpoint.wav",
+      "rearm": "audio/combat/contact/rearm.wav"
+    }
+  }
+}

@@ -4,12 +4,17 @@
 #include <memory>
 
 namespace vesper::vr {
+enum class SoundPriority { Background, Normal, Foreground };
+struct SoundEvent {std::string path; iron::Vec3 position; float gain=1; SoundPriority priority=SoundPriority::Normal;};
 class ControlsScene {
 public:
     explicit ControlsScene(const std::filesystem::path& root);
     ~ControlsScene();
     void frame(float dt,hands::Pose stageHead,const std::array<hands::Input,2>& inputs,bool menuDown);
     void trackingLost();
+    std::vector<SoundEvent> takeSounds();
+    std::string soundBed() const;
+    bool soundPaused() const;
     void startDungeon(uint32_t seed,float width,float depth,int chamber=0,
                       std::optional<LampKind> startingLamp=LampKind::WatchBeam);
     void resizeDungeon(float width,float depth);

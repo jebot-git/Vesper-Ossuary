@@ -17,16 +17,26 @@ void require(bool condition,const std::string& reason) {
 bool near(Vec3 a,Vec3 b) {return iron::length(a-b)<.0005f;}
 struct Walkthrough {
     ControlsScene scene;
+    std::filesystem::path root;
+    std::map<std::string,int> cues;
     Pose head{{0,1.66f,0},{}};
     std::array<hands::Input,2> inputs{};
     std::array<Vec3,2> offsets{{{-.27f,-.37f,-.33f},{.28f,-.32f,-.40f}}};
 
-    explicit Walkthrough(const char* root):scene(root) {
+    explicit Walkthrough(const char* path):scene(path),root(path) {
         inputs[0].grip=Pose{}; inputs[1].grip=Pose{};
     }
     void tick(int frames=1) {
         for(int i=0;i<2;++i)inputs[i].grip->p=head.p+offsets[i];
-        while(frames-->0)scene.frame(interval,head,inputs,false);
+        while(frames-->0){
+            scene.frame(interval,head,inputs,false);
+            for(const auto& e:scene.takeSounds()){
+                require(std::filesystem::is_regular_file(root/e.path),"Missing scene audio "+e.path);
+                require(std::isfinite(e.position.x+e.position.y+e.position.z) && e.gain>0,"Invalid emitter");
+                ++cues[e.path];
+            }
+            require(scene.takeSounds().empty(),"A sound was delivered twice");
+        }
     }
     void handWorld(int h,Vec3 world,bool down) {
         const auto eye=scene.worldView(head);
@@ -76,6 +86,8 @@ struct Walkthrough {
         require(!lamp(LampKind::BlueSalt),"phial did not latch and toggle");
         inputs[1].trigger=0;tick();inputs[1].trigger=1;tick();inputs[1].trigger=0;tick();
         checkEmitter(1,LampKind::BlueSalt);
+        for(const char* id:{"watch_off","watch_on","salt_off","salt_on","pack_open","pack_close","stash","item_mercy_phial_pickup"})
+            require(cues["audio/foley/"+std::string(id)+".wav"]==1,std::string("Unexpected cue count for ")+id);
     }
     void climbRoute(int chamber,float width,float depth,float& highest) {
         auto points=scene.physicalRoute();
@@ -143,6 +155,9 @@ void defeatAndReturn(const char* root) {
         w.inputs[1].trigger=1;w.tick();w.inputs[1].trigger=0;w.tick(19);
     }
     require(before>0 && w.scene.targetHealth()==0,"tracked shots failed to clear the resident");
+    const auto sound=Json::parse(std::ifstream(std::filesystem::path(root)/"audio/combat/index.json"));
+    require(w.cues[sound.at("weapons").at("baroness_glass").at("fire").get<std::string>()]>0,"Tracked weapon emitted no shot");
+    require(w.cues[sound.at("enemies").at("bridle_hound").at("death").get<std::string>()]==1,"Expected one positioned death cue");
     auto save=w.scene.checkpoint();
     require(save.at("dungeon").at("cleared")==Json::array({1}),"resident clearance was not recorded");
     w.scene.restore(save);w.tick(2);
@@ -154,6 +169,12 @@ void run(const char* root) {
     constexpr float width=2.8f,depth=2.15f;
     Walkthrough walker(root);
     walker.scene.startDungeon(routeSeed,width,depth);walker.tick(2);walker.lampGestures();
+    walker.scene.frame(interval,walker.head,walker.inputs,true);
+    require(walker.scene.soundPaused() && walker.scene.soundBed().empty() && walker.scene.takeSounds().empty(),"Pause left audible work");
+    walker.scene.frame(interval,walker.head,walker.inputs,false);
+    walker.scene.frame(interval,walker.head,walker.inputs,true);
+    walker.tick();
+    require(!walker.scene.soundPaused() && !walker.scene.soundBed().empty(),"Resume did not restore ambience");
     walker.inputs[1].grip->q=iron::angles(.45f,-.18f,.16f);walker.tick();
     std::set<std::string> styles;
     std::set<int> chartYaws;
@@ -163,6 +184,7 @@ void run(const char* root) {
         require(scene.chamber()==i,"did not enter chamber "+std::to_string(i));
         require(scene.architecture() && scene.architecture()->size()>250,"empty architecture");
         require(scene.lighting()->count<=8,"light budget exceeded");
+        require(scene.soundBed()=="audio/foley/district_"+std::to_string(i/3)+".wav","Wrong district bed");
         styles.insert(scene.districtName());
         const auto fwd=iron::rotate(scene.worldView(walker.head).q,{0,0,-1});
         chartYaws.insert(static_cast<int>(std::lround(std::atan2(-fwd.x,-fwd.z)/(iron::pi*.5f))));
@@ -184,6 +206,8 @@ void run(const char* root) {
     }
     require(styles.size()==8 && chartYaws.size()>1 && highest>.7f,"district, non-Euclidean turn or elevation missing");
     require(walker.scene.dungeonComplete(),"final gate missed");
+    for(const char* cue:{"gate","lift_start","lift_dock","descent_complete","step_wood_1","step_iron_2","step_stone_3"})
+        require(walker.cues["audio/foley/"+std::string(cue)+".wav"]>0,std::string("No route cue ")+cue);
     auto completed=walker.scene.checkpoint();
     walker.scene.startDungeon(91,width,depth);walker.tick();
     walker.scene.restore(completed);walker.tick();
