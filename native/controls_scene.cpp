@@ -1017,8 +1017,8 @@ void ControlsScene::trackingLost(){
 }
 Vec3 ControlsScene::offset()const{return state->motion.offset;}
 const SceneBatches& ControlsScene::batches() const{return state->meshes;}
-void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamber,std::optional<LampKind> startingLamp){
-    state->dungeon=std::make_unique<DungeonRun>(state->assetsRoot,seed,width,depth,chamber);
+void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamber,std::optional<LampKind> startingLamp,bool expanded){
+    state->dungeon=std::make_unique<DungeonRun>(state->assetsRoot,seed,width,depth,chamber,expanded);
     auto& bag=state->inv;
     bool lamp=false,incense=false;
     for(const auto& [id,item]:bag.items()){lamp|=item.key=="pilgrim_lantern";incense|=item.key=="incense_cone";}
@@ -1079,7 +1079,7 @@ void ControlsScene::restore(const Json& saved){
     if(inDungeon() && saved.contains("dungeon")){
         const auto& d=saved.at("dungeon");
         auto size=state->dungeon->bounds;
-        resume=std::make_unique<DungeonRun>(state->assetsRoot,d.at("seed"),size.width,size.depth,d.at("chamber"));
+        resume=std::make_unique<DungeonRun>(state->assetsRoot,d.at("seed"),size.width,size.depth,d.at("chamber"),state->dungeon->layout.expandedFootprint());
         resume->layout.enter(d.at("chamber"),d.at("complete"));
         if(d.contains("carrier")){
             const auto& c=d.at("carrier");resume->layout.restoreCarrier(c.at("progress"),c.at("upper"),c.at("aboard"));

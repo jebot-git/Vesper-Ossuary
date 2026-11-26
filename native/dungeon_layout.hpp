@@ -147,11 +147,14 @@ public:
         switch(n){case 1:return roomId(d,10);case 3:return roomId(d,12);
             case 6:return roomId(d,13);case 8:return roomId(d,15);default:return -1;}
     }
-    explicit DungeonLayout(uint32_t seed=1,Playspace bounds={}):key(seed){setBounds(bounds);}
+    explicit DungeonLayout(uint32_t seed=1,Playspace bounds={},bool expand=false):key(seed),expanded(expand){setBounds(bounds);}
     void setBounds(Playspace bounds){
         if(!bounds.valid())throw std::invalid_argument("Dungeon playspace axes must be between 0.60 and 64 metres");
         auto car=active.carrier;
         area=bounds;
+        const float extra=expanded?.5f:0.f;
+        visual={bounds.width+extra,bounds.depth+extra};
+        gainX=visual.width/bounds.width;gainZ=visual.depth/bounds.depth;
         generate();
         load(current);
         if(car)restoreCarrier(car->progress,car->targetUpper,car->aboard);
@@ -184,6 +187,7 @@ public:
         cabinArmed=!aboard;dockDelay=0;restoredCar=true;
         updateDeck(c);
     }
+    bool expandedFootprint() const{return expanded;}
     float yaw() const{return turn*iron::pi*.5f;}
     Vec3 translation() const{return offset;}
     Vec3 world(Vec3 stage) const{return offset+spin(stage);}
@@ -240,13 +244,17 @@ public:
         if(iron::dot(feet-active.entry.center,active.entry.forward)>band)canRetreat=true;
         if(active.branch && iron::dot(feet-active.branch->center,active.branch->forward)<-band)canBranch=true;
         previous=stageHead;
+        // Apply walking gain through the shared origin. Eye separation, hand reach
+        // and every other offset from this tracked head stay at physical scale.
         auto rotated=spin(stageHead);
         offset={feet.x-rotated.x,feet.y+std::max(0.f,.045f-stageHead.y),feet.z-rotated.z};
         return changed;
     }
 private:
     uint32_t key;
-    Playspace area;
+    const bool expanded;
+    Playspace area,visual;
+    float gainX=1,gainZ=1;
     int current=0,turn=0;
     uint64_t version=0;
     bool finished=false,canAdvance=false,canRetreat=false,canBranch=false;
@@ -261,10 +269,10 @@ private:
         switch(turn){case 1:return {p.z,p.y,-p.x};case 2:return {-p.x,p.y,-p.z};
         case 3:return {-p.z,p.y,p.x};default:return p;}
     }
-    Vec3 chart(Vec3 stage) const{return spin(Vec3{stage.x-origin.x,0,stage.z-origin.z});}
+    Vec3 chart(Vec3 stage) const{return spin(Vec3{(stage.x-origin.x)*gainX,0,(stage.z-origin.z)*gainZ});}
     Vec3 bound(Vec3 p) const {
-        return {std::clamp(p.x,-area.width*.5f+margin,area.width*.5f-margin),0,
-                std::clamp(p.z,-area.depth*.5f+margin,area.depth*.5f-margin)};
+        return {std::clamp(p.x,-area.width*.5f+margin/gainX,area.width*.5f-margin/gainX),0,
+                std::clamp(p.z,-area.depth*.5f+margin/gainZ,area.depth*.5f-margin/gainZ)};
     }
     bool crossed(const Gate& gate,Vec3 old,Vec3 next,float sign,float eyeHeight) const{
         if(eyeHeight<.06f || eyeHeight>2.75f)return false;
@@ -280,10 +288,10 @@ private:
         n^=n>>16;n*=0x7feb352d;n^=n>>15;n*=0x846ca68b;return n^(n>>16);
     }
     void generate(){
-        const float size=std::min(area.width,area.depth);
+        const float size=std::min(visual.width,visual.depth);
         margin=std::min(.16f,size*.07f);
         width=std::min(.70f,size*.10f+std::max(0.f,size-.60f)*.062f);
-        float x=area.width*.5f-margin-width,z=area.depth*.5f-margin-width;
+        float x=visual.width*.5f-margin-width,z=visual.depth*.5f-margin-width;
         // Main corridors alternate between the two sides of the physical floor.
         // Their end tangents match across portals. Two independently reversible
         // circuits per district meet the main passage through its centre, with
@@ -295,7 +303,7 @@ private:
             int rotation=int(mix(key)&3u)+(d>2?1:0);
             auto point=[&](float u,float v){
                 for(int i=0;i<(rotation%4);++i){const float old=u;u=-v;v=old;}
-                return Vec3{x*u,0,z*v};
+                return Vec3{x*u/gainX,0,z*v/gainZ};
             };
             // A transverse corridor extends a half-width on each side of its
             // centreline. Leave the complete footprint behind the gate plane

@@ -30,8 +30,8 @@ struct DungeonRun {
     int builtRoom=-1;
     bool inhabited=false,awaitingSpawn=false;
     float clearance=1.25f;
-    DungeonRun(const std::filesystem::path& root,uint32_t routeSeed,float width,float depth,int chamber)
-        :seed(routeSeed),bounds{width,depth},layout(seed,bounds),motion(root) { layout.enter(chamber); }
+    DungeonRun(const std::filesystem::path& root,uint32_t routeSeed,float width,float depth,int chamber,bool expanded)
+        :seed(routeSeed),bounds{width,depth},layout(seed,bounds,expanded),motion(root) { layout.enter(chamber); }
 
     std::string enemyAsset() const {
         const std::string name=dungeonDenizen(layout.room().level);

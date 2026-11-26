@@ -468,9 +468,11 @@ int main(int argc,char** argv) try {
         if(used!=value.size() || n>maximum)throw std::invalid_argument("Invalid integer "+value);
         return n;
     };
+    bool expanded=false;
     for (int i=1;i<argc;++i) {
         std::string arg=argv[i];
         if(arg=="--dungeon")dungeonMode=true;
+        else if(arg=="--expand-playspace"){expanded=true;dungeonMode=true;}
         else if(arg=="--lamp" && i+1<argc){
             std::string key=argv[++i];
             if(key=="off")startLamp.reset();
@@ -507,7 +509,7 @@ int main(int argc,char** argv) try {
             height=std::stof(argv[++i]);
             if (!std::isfinite(height)||height<.4f||height>2.5f) throw std::runtime_error("Expected LOCAL eye height in metres");
         } else {
-            std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH | --define-room] [--chamber ID] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
+            std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH | --define-room] [--expand-playspace] [--chamber ID] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
             return arg=="--help"?0:2;
         }
     }
@@ -519,7 +521,7 @@ int main(int argc,char** argv) try {
     if (!output.empty()){
         if(dungeonMode){
             const auto size=area.value_or(dungeon::Playspace{3.2f,3.f});
-            scene.startDungeon(seed,size.width,size.depth,chamber,startLamp);
+            scene.startDungeon(seed,size.width,size.depth,chamber,startLamp,expanded);
             dungeonPreview(scene,renderer,window,output,previewSeconds,fraction,pan,pitch);
         }else preview(scene,renderer,window,output);
         return 0;
@@ -549,14 +551,14 @@ int main(int argc,char** argv) try {
             if(xr.setup && xr.setup->result){
                 auto room=*xr.setup->result;xr.definedOrigin=room.origin;xr.setOrigin(room.origin);xr.reset(scene);xr.setup.reset();
                 if(scene.inDungeon()){scene.resizeDungeon(room.area.width,room.area.depth);scene.finishRoomSetup();}
-                else{scene.startDungeon(seed,room.area.width,room.area.depth,chamber,startLamp);restore();}
+                else{scene.startDungeon(seed,room.area.width,room.area.depth,chamber,startLamp,expanded);restore();}
                 std::cout<<"Defined room "<<room.area.width<<" x "<<room.area.depth<<" m"<<std::endl;
             }
             if(dungeonMode && !scene.inDungeon() && !xr.setup && xr.state==XR_SESSION_STATE_FOCUSED){
                 auto size=defineRoom?std::optional<dungeon::Playspace>{}:area?area:xr.measured();
                 if(!size)xr.defineRoom();
                 else{
-                    scene.startDungeon(seed,size->width,size->depth,chamber,startLamp);restore();
+                    scene.startDungeon(seed,size->width,size->depth,chamber,startLamp,expanded);restore();
                     std::cout<<(area?"Measured override ":"OpenXR STAGE ")<<size->width<<" x "<<size->depth<<" m"<<std::endl;
                 }
             }

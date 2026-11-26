@@ -24,6 +24,8 @@ In the **last main-route chamber of Cinder Pumpworks**, step into the brass pump
 
 The procedural doorway placement draws on *Tea for God*’s reuse of bounded floor space. The cage uses the physical boarding and world-relative platform movement explored in *Eye of the Temple*. [Void Room’s generation notes](https://void-room.itch.io/tea-for-god/devlog/76304/procedural-level-generation-using-impossible-spaces) · [Eye of the Temple developer press kit](https://eyeofthetemple.com/press/sheet.php?p=eye_of_the_temple)
 
+The experimental `--expand-playspace` option adds 0.50 m to both horizontal dimensions used to generate the dungeon. For a 2 × 1.5 m measured room this generates a 2.5 × 2 m footprint. Walking one metre along the measured width advances the viewpoint 1.25 m, and one metre along the depth advances it 1.33 m. Both eyes, hands, equipment and standing height use their tracked offsets from that viewpoint. The option applies to measured, manually defined and preview rooms.
+
 The checkpoint retains the seed, chamber, completion, defeated residents, pump-cage state, dropped items by chamber, champion loadout, lamp switches and weather time. Routes are regenerated for the current playspace. A wounded resident keeps its remaining health, wound stage and chamber position. A defeated resident leaves a grounded corpse. [Injury and transformation](../combat/physiology.md) Tracking reacquisition requires a fresh doorway approach.
 
 ## Review and verification

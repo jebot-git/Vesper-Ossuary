@@ -19,7 +19,7 @@ public:
     bool soundPaused() const;
     void finishRoomSetup();
     void startDungeon(uint32_t seed,float width,float depth,int chamber=0,
-                      std::optional<LampKind> startingLamp=LampKind::WatchBeam);
+                      std::optional<LampKind> startingLamp=LampKind::WatchBeam,bool expanded=false);
     void resizeDungeon(float width,float depth);
     bool inDungeon() const;
     int chamber() const;

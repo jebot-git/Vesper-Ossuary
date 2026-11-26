@@ -69,8 +69,8 @@ void pumpCage(){
     sample(lift,path[2],path[1]);sample(lift,path[1],path[2]);
     require(lift.index()==9,"could not dismount after a fresh physical step");
 }
-void run(Playspace area,uint32_t seed){
-    DungeonLayout layout(seed,area),same(seed,area);
+void run(Playspace area,uint32_t seed,bool expanded=false){
+    DungeonLayout layout(seed,area,expanded),same(seed,area,expanded);
     layout.step({0,1.66f,0});
     std::set<int> styles;
     int folds=0,stairRooms=0,bridges=0;
@@ -112,9 +112,9 @@ void run(Playspace area,uint32_t seed){
         follow(layout,i,true);require(layout.index()==DungeonLayout::previousRoom(i),"missed return gate");
     }
 }
-void forks(Playspace area,unsigned seed){
+void forks(Playspace area,unsigned seed,bool expanded=false){
     using L=DungeonLayout;
-    L layout(seed,area);
+    L layout(seed,area,expanded);
     std::set<int> reached;
     float networkLength=0;
     for(int id=0;id<L::roomCount;++id){
@@ -159,6 +159,19 @@ void forks(Playspace area,unsigned seed){
 
 }
 int main() try {
+    run({2,1.5f},137,true);
+    forks({2,1.5f},137,true);
+    DungeonLayout expanded(137,{2,1.5f},true),reference(137,{2.5f,2});
+    for(int id=0;id<DungeonLayout::roomCount;++id){
+        expanded.enter(id);reference.enter(id);
+        const auto& tracked=expanded.stagePath(id);
+        const auto& visual=reference.stagePath(id);
+        require(tracked.size()==visual.size(),"expanded corridor topology");
+        for(size_t i=0;i<tracked.size();++i){
+            require(near({tracked[i].x*1.25f,0,tracked[i].z*(2.f/1.5f)},visual[i]),"walking gain mismatch");
+            require(near(expanded.room().path[i],reference.room().path[i]),"expanded geometry mismatch");
+        }
+    }
     {
         vesper::vr::RoomDefinition setup;
         std::array<vesper::hands::Input,2> hands{};
