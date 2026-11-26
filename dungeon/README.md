@@ -1,0 +1,36 @@
+# The first descent
+
+The first playable stage is a 24-chamber descent through eight original Gothic and Victorian districts. Follow the brass thresholds forward and take the iron thresholds to retrace your steps. Each district has three chambers. Its resident occupies the middle one. Reaching the final arch in the Inverted Reliquary lights a circle of eight votives and records the completed descent. [Eight districts](../review/dungeon-districts.jpg) · [Architecture](architecture.md)
+
+## Enter the dungeon
+
+From the repository root, build and launch the native Linux OpenXR host.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target dungeon_xr --parallel
+./build/dungeon_xr --seed 137 --inventory descent.json
+```
+
+The host reads the width and depth of the runtime’s STAGE rectangle after the session gains focus. It checks the bounds again when the runtime changes its reference space. With a runtime that omits bounds, supply the measured width and depth yourself, for example `--playspace 2.4 3.1`. The rectangle is centred on the floor-space origin. For LOCAL-only tracking, initialise the local origin at the measured rectangle’s centre, facing along its depth. Supply `--local-eye-height METRES` if the local origin height differs from the default 1.66 m. The desktop mirror shows the left eye.
+
+Walking, looking around, the shoulder sack, armour and weapon holsters use the controls from the practice room. The left hand starts with the shuttered watch lantern. Press the trigger to shutter or relight a lamp. To change lamps, stash the held item over a shoulder, take the incense cone or blue-salt phial from the sack, and release it near your sternum to hold it ready. Return the bag to a shoulder to resume normal trigger use. Both hands can carry working lights. `--lamp amber`, `salt`, `beam` or `off` selects a fresh run’s initial lighting. A loaded checkpoint restores the carried equipment and its switches. [VR controls](../player/vr-controls.md) · [Lamp and storm comparison](../review/dungeon-lighting.jpg) · [Species responses](lighting.md)
+
+## How the floor is reused
+
+The seed selects a sequence of turns and doglegs scaled to the available physical rectangle. The floor mesh, walkable area, doorway openings and wall segments come from the same generated path. Passing through a doorway changes the active virtual coordinate frame. A physical patch can therefore serve as a pavement, an elevated bridge and a crypt on successive visits. The transformation applies to both eyes, both hands, weapon sockets and hand lights at the same predicted display time. Stair flights derive camera elevation from distance physically walked along their treads.
+
+In the **third chamber of Cinder Pumpworks**, step into the brass pump cage and stand on the deck. It carries the tracked viewpoint and hands 2.4 metres vertically in three seconds. Step out toward the upper landing after it docks. The cage also makes the return journey. View shifts and rotations are enabled for this prototype. [Layout and traversal](../native/dungeon_layout.hpp)
+
+The procedural doorway placement draws on *Tea for God*’s reuse of bounded floor space. The cage uses the physical boarding and world-relative platform movement explored in *Eye of the Temple*. [Void Room’s generation notes](https://void-room.itch.io/tea-for-god/devlog/76304/procedural-level-generation-using-impossible-spaces) · [Eye of the Temple developer press kit](https://eyeofthetemple.com/press/sheet.php?p=eye_of_the_temple)
+
+The checkpoint retains the seed, chamber, completion, defeated residents, pump-cage state, dropped items by chamber, champion loadout, lamp switches and weather time. Routes are regenerated for the current playspace. A living resident resumes at its chamber spawn. Tracking reacquisition requires a fresh doorway approach.
+
+## Review and verification
+
+```sh
+ctest --test-dir build --output-on-failure
+SDL_VIDEODRIVER=offscreen ./build/dungeon_xr --preview /tmp/chancel.png --chamber 13 --playspace 4 4 --lamp salt
+```
+
+Chamber indices for review run from zero through 23. The preview uses the same renderer, room geometry, lighting and animated denizens as the headset executable. `--view-fraction` positions the camera along the generated route, `--look-yaw` and `--look-pitch` take degrees, and `--time` advances the simulation in seconds. The layout tests walk every chamber in both directions across multiple measured rectangles and seeds. The integrated check exercises the carried lights, a defeated resident, the moving cage and checkpoint restoration.

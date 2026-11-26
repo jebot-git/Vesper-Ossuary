@@ -52,6 +52,7 @@ public:
             while(ni--) m.triangles.push_back(vertices.at(read<uint16_t>(in)));
         }
     }
+    float height(const std::string& asset) const {return models.at(asset).half.y*2;}
     // Lay long gear across the floor, with its lowest bound touching the surface.
     // Item placement is the floor contact point; the pick target is the visible centre.
     Pose onGround(const std::string& asset,Vec3 ground,bool layFlat) const {

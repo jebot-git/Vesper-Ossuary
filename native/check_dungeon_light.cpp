@@ -1,0 +1,89 @@
+#include "dungeon_light.hpp"
+#include <iostream>
+#include <set>
+#include <string>
+
+namespace {
+using namespace vesper::vr;
+using iron::Vec3;
+void require(bool ok,const char* reason) {
+    if(!ok) throw std::runtime_error(reason);
+}
+bool near(float a,float b) { return std::abs(a-b)<.0001f; }
+void checkSources() {
+    auto dark=dungeonLighting(7,123,8);
+    auto cool=dark;
+    cool.addHand(LampKind::BlueSalt,{0,1,0},{0,0,-1});
+    require(cool.sample({0,1,-.5f}).z>cool.sample({0,1,-.5f}).x,"salt lamp spectrum");
+    require(near(cool.sample({0,1,-.5f}).z,cool.sample({0,1,.5f}).z),"omni illumination");
+    auto focused=dark;
+    focused.addHand(LampKind::WatchBeam,{0,1,0},{0,0,-1});
+    require(focused.sample({0,1,-3}).x>dark.ambient.x+.2f,"beam reach");
+    require(near(focused.sample({0,1,1}).x,dark.ambient.x),"beam behind grip");
+    require(near(focused.sample({0,1,-7}).x,dark.ambient.x),"beam finite radius");
+    auto fog=dungeonLighting(4,123,8);
+    fog.addHand(LampKind::BlueSalt,{},{0,0,-1});
+    require(fog.points[0].radius>cool.points[0].radius*1.8f,"salt lamp in flooded chancel");
+    auto tallow=dark;tallow.addHand(LampKind::Tallow,{},{0,0,-1});
+    fog.addHand(LampKind::Tallow,{},{0,0,-1});
+    require(fog.points[1].radius<tallow.points[0].radius*.65f,"tallow loses throw in damp");
+    require(fog.transmission(4)<fog.transmission(2) && near(fog.transmission(0),1),"distance fog");
+    auto window=dark;
+    window.addFixture({FixtureKind::Window,{2,2,0},{-1,-.1f,0}});
+    require(window.sample({-1,1.8f,0}).z>dark.ambient.z+.1f,"window throws inwards");
+    require(near(window.sample({3,2,0}).z,dark.ambient.z),"window rear face");
+    auto budget=dark;
+    for(int i=0;i<6;++i)budget.addFixture(FixtureKind::Gas,{0,1,float(i)});
+    budget.addHand(LampKind::BlueSalt,{},{});budget.addHand(LampKind::WatchBeam,{},{});
+    bool rejected=false;
+    try { budget.addFixture(FixtureKind::Ember,{}); } catch(const std::length_error&) {rejected=true;}
+    require(rejected && budget.count==8,"light array overflow");
+}
+void checkWeather() {
+    const auto leading=dungeonLighting(6,0,17.01);
+    const auto tail=dungeonLighting(6,0,17.15);
+    const auto clear=dungeonLighting(6,0,17.21);
+    require(near(leading.flash,1) && near(tail.flash,.5f) && near(clear.flash,0),"strike timing");
+    require(near(leading.fogDensity,0) && tail.fogDensity<clear.fogDensity,"strike clears viaduct fog");
+    require(leading.ambient.z>clear.ambient.z+.5f,"lightning fill");
+    auto a=leading,b=clear;a.addFixture(FixtureKind::Window,{},{0,0,-1});b.addFixture(FixtureKind::Window,{},{0,0,-1});
+    require(a.sample({0,0,-2}).z>b.sample({0,0,-2}).z*2,"window lightning pool");
+    require(dungeonLighting(7,0,17.01).flash==0,"buried vault weather");
+    require(dungeonLighting(6,17,17.01).flash==0,"seeded storm offset");
+    std::set<std::string> enemies;
+    for(unsigned style=0;style<8;++style)enemies.emplace(dungeonDenizen(style));
+    require(enemies.size()==8,"district roster");
+}
+void checkDenizens() {
+    const Vec3 eye{0,1,-.95f},chest{0,1,0};
+    auto clear=dungeonLighting(2,0,2);
+    DungeonAwareness actor;
+    auto salt=clear;salt.addHand(LampKind::BlueSalt,chest,{0,0,-1});
+    auto retreat=actor.step(.01f,2,salt,eye,chest,true);
+    require(retreat.mode==LightBehaviour::Retreat && retreat.heading.z<0 && retreat.speed>0,"chimera salt aversion");
+    auto flame=clear;flame.addHand(LampKind::Tallow,chest,{0,0,-1});
+    auto investigate=actor.step(.01f,2,flame,eye,chest,true);
+    require(investigate.mode==LightBehaviour::Investigate && investigate.heading.z>0,"chimera tracks fire");
+    auto unlit=clear;
+    DungeonAwareness distant;
+    auto faceAway=distant.step(.01f,6,unlit,{0,1,-3},chest,true);
+    require(faceAway.mode==LightBehaviour::Idle,"warden dark range");
+    auto lantern=clear;lantern.addHand(LampKind::WatchBeam,{0,1,-.08f},{0,0,-1});
+    auto seen=distant.step(.01f,6,lantern,{0,1,-1.85f},chest,true);
+    require(seen.mode==LightBehaviour::Pursue && seen.detectionRange>faceAway.detectionRange,"searchlight exposes bearer");
+    auto last=distant.step(.2f,6,lantern,{0,1,-1.85f},{2,1,0},false);
+    require(last.mode==LightBehaviour::Investigate && near(last.heading.x,0),"lost sight uses last seen position");
+    require(distant.step(1.4f,6,lantern,eye,chest,false).mode==LightBehaviour::Idle,"memory expiry");
+    DungeonAwareness hidden;
+    require(hidden.step(.01f,2,salt,eye,chest,false).mode==LightBehaviour::Idle,"opaque wall blocks response");
+    auto quiet=dungeonLighting(6,0,1), strike=dungeonLighting(6,0,17.01);
+    auto before=hidden.step(.01f,6,quiet,{0,1,-3.4f},chest,true);
+    auto after=hidden.step(.01f,6,strike,{0,1,-3.4f},chest,true);
+    require(before.mode==LightBehaviour::Idle && after.mode==LightBehaviour::Pursue,"weather alters visibility");
+}
+}
+int main() try {
+    checkSources();checkWeather();checkDenizens();
+    std::cout<<"Eight atmospheres, portable and fixed emitters, storm clock, sight and phototaxis passed\n";
+    return 0;
+} catch(const std::exception& error) {std::cerr<<error.what()<<'\n';return 1;}

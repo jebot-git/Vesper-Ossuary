@@ -1,0 +1,106 @@
+"""Bake the eight district denizens' glTF idle and travel cycles at their authored 30 Hz."""
+import json
+from pathlib import Path
+import struct
+import numpy as np
+
+from build_attacks import Skin
+
+ROOT = Path(__file__).resolve().parents[1]
+DENIZENS = ('bridle_hound', 'ink_surgeon', 'hearth_chimera', 'window_moth',
+            'salter_of_names', 'lamp_medusa', 'warden', 'vesper_astronomer')
+
+
+def matrix(node, values):
+    if 'matrix' in node:
+        return np.array(node['matrix']).reshape(4, 4).T
+    q = np.asarray(values.get('rotation', node.get('rotation', [0, 0, 0, 1])), dtype=float)
+    x, y, z, w = q / np.linalg.norm(q)
+    basis = np.array([[1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)],
+                      [2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w)],
+                      [2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y)]])
+    result = np.eye(4)
+    result[:3, :3] = basis * values.get('scale', node.get('scale', [1, 1, 1]))
+    result[:3, 3] = values.get('translation', node.get('translation', [0, 0, 0]))
+    return result
+
+
+def bake(skin, clip):
+    animation = skin.clips[clip]
+    frames = skin.duration_frames(clip)
+    tracks = []
+    for channel in animation['channels']:
+        sampler = animation['samplers'][channel['sampler']]
+        interpolation = sampler.get('interpolation', 'LINEAR')
+        assert interpolation in ('STEP', 'LINEAR')
+        tracks.append((channel['target']['node'], channel['target']['path'],
+                       skin.array(sampler['input']).ravel(), skin.array(sampler['output']), interpolation))
+    poses = []
+    for frame in range(frames+1):
+        t = frame/30
+        values = [{} for _ in skin.nodes]
+        for node, prop, times, samples, interpolation in tracks:
+            if interpolation == 'STEP':
+                key = max(0, np.searchsorted(times, t+1e-7, side='right')-1)
+                values[node][prop] = samples[key]
+                continue
+            b = min(len(times)-1, int(np.searchsorted(times, t)))
+            a = max(b-1, 0)
+            blend = np.clip((t-times[a])/(times[b]-times[a]), 0, 1) if a != b else 0
+            start, end = samples[a], samples[b]
+            if prop == 'rotation' and np.dot(start, end) < 0:
+                end = -end
+            values[node][prop] = start + (end-start)*blend
+        world = {}
+        def transform(i):
+            if i not in world:
+                local = matrix(skin.nodes[i], values[i])
+                world[i] = transform(skin.parent[i]) @ local if i in skin.parent else local
+            return world[i]
+        bones = np.array([transform(i) for i in skin.node_ids])
+        poses.append((bones @ skin.inverse)[:, :3])
+        if frame in (0, frames//2):
+            # Cross-check against the same evaluator used to bake combat sockets.
+            j = len(skin.names)//2
+            local = [.023, .047, -.013]
+            actual = (bones[j] @ [*local, 1])[:3]
+            reference = skin.pose_point(clip, frame, {'joint': skin.names[j], 'offsetM': local})
+            assert np.allclose(actual, reference, atol=1e-5), clip
+    poses = np.asarray(poses, dtype='<f4')
+    assert np.isfinite(poses).all() and np.max(np.abs(poses[-1]-poses[0])) < .001, clip
+    assert np.max(np.abs(poses-poses[0])) > .001, clip
+    return poses
+
+
+def main():
+    catalogue = json.loads((ROOT/'review/catalog.json').read_text())
+    output = bytearray(b'VDM1'+struct.pack('<I', len(DENIZENS)))
+    for enemy in DENIZENS:
+        path = catalogue[enemy]['file']
+        skin = Skin(ROOT/path)
+        # The runtime meshes are rigid multipart skins. Refuse silently losing a
+        # second weighted influence if a future character changes that contract.
+        raw = (ROOT/path).read_bytes()
+        doc = json.loads(raw[20:20+struct.unpack_from('<I', raw, 12)[0]])
+        attrs = doc['meshes'][0]['primitives'][0]['attributes']
+        weights = skin.array(attrs['WEIGHTS_0'])
+        assert np.all((weights > 0).sum(axis=1) == 1) and np.allclose(weights.sum(axis=1), 1)
+        membership = skin.joint[skin.triangles].ravel()
+        assert membership.max() < len(skin.names) < 256
+        key = path.encode()
+        output.extend(struct.pack('<H', len(key))+key)
+        output.extend(struct.pack('<II', len(membership), len(skin.names)))
+        output.extend(membership.astype('u1').tobytes())
+        clips = ('vigil', 'procession') if enemy == 'warden' else ('idle', 'advance')
+        for clip in clips:
+            frames = bake(skin, clip)
+            output.extend(struct.pack('<I', len(frames)))
+            output.extend(frames.tobytes())
+    path = ROOT/'dungeon/denizen-motion.bin'
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(output)
+    print(f'{len(DENIZENS)} denizens, 16 gait loops, {len(output):,} bytes')
+
+
+if __name__ == '__main__':
+    main()

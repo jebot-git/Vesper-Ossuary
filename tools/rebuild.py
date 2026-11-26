@@ -15,5 +15,5 @@ for build in ['build_props','build_font','build_gallery_bay','build_warden','bui
 subprocess.run([sys.executable,'tools/build_attacks.py'],cwd=ROOT,check=True)
 subprocess.run([sys.executable,'tools/build_player_attacks.py'],cwd=ROOT,check=True)
 subprocess.run([sys.executable,'tools/audit.py'],cwd=ROOT,check=True)
-for build in ['build_armour','build_balance','build_trail_sack','cook_avatar','cook_controls','check_armour']:
+for build in ['build_armour','build_balance','build_trail_sack','build_dungeon_textures','cook_dungeon_motion','cook_avatar','cook_controls','check_armour']:
     subprocess.run([sys.executable,f'tools/{build}.py'],cwd=ROOT,check=True)

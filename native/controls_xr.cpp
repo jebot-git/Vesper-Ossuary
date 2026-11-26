@@ -5,6 +5,7 @@
 #include "xr_hand_input.hpp"
 #include "openxr_gl_platform.hpp"
 #include "controls_gl.hpp"
+#include "dungeon_layout.hpp"
 #include <iostream>
 #include <thread>
 #include <chrono>
@@ -16,6 +17,14 @@ namespace fs=std::filesystem;
 constexpr auto stereo=XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO;
 constexpr XrSpaceLocationFlags poseValid=XR_SPACE_LOCATION_POSITION_VALID_BIT|XR_SPACE_LOCATION_ORIENTATION_VALID_BIT;
 constexpr XrViewStateFlags viewsValid=XR_VIEW_STATE_POSITION_VALID_BIT|XR_VIEW_STATE_ORIENTATION_VALID_BIT;
+
+XrView worldEye(const ControlsScene& scene,XrView view){
+    const auto& p=view.pose.position;const auto& q=view.pose.orientation;
+    const auto mapped=scene.worldView({{p.x,p.y,p.z},{q.x,q.y,q.z,q.w}});
+    view.pose.position={mapped.p.x,mapped.p.y,mapped.p.z};
+    view.pose.orientation={mapped.q.x,mapped.q.y,mapped.q.z,mapped.q.w};
+    return view;
+}
 
 void check(XrResult r,const char* call) {
     if (XR_FAILED(r)) throw std::runtime_error(std::string(call)+" failed ("+std::to_string(r)+")");
@@ -116,6 +125,19 @@ struct RoomXR {
     std::array<Eye,2> eyes;
     bool running=false,done=false,activeInput=false;
     XrTime lastTime{},referenceChange{};
+    bool stageFloor=false;
+    std::optional<dungeon::Playspace> measured() const {
+        if(!stageFloor)return {};
+        XrExtent2Df size{};
+        PFN_xrGetReferenceSpaceBoundsRect query=nullptr;
+        if(XR_FAILED(xrGetInstanceProcAddr(instance,"xrGetReferenceSpaceBoundsRect",
+                                            reinterpret_cast<PFN_xrVoidFunction*>(&query))) || !query)return {};
+        const auto r=query(session,XR_REFERENCE_SPACE_TYPE_STAGE,&size);
+        dungeon::Playspace bounds{size.width,size.height};
+        if(r==XR_SUCCESS && bounds.valid())return bounds;
+        return {};
+    }
+    bool autoBounds=false;
 
     ~RoomXR() {
         hands.reset();
@@ -179,6 +201,7 @@ struct RoomXR {
             space.poseInReferenceSpace.position.y=-fallbackHeight;
             std::cerr<<"Using LOCAL space with assumed floor "<<fallbackHeight<<" m below the local origin.\n";
         }
+        stageFloor=space.referenceSpaceType==XR_REFERENCE_SPACE_TYPE_STAGE;
         XR_CALL(xrCreateReferenceSpace(session,&space,&floor));
         XrActionSetCreateInfo asi{XR_TYPE_ACTION_SET_CREATE_INFO};
         std::strcpy(asi.actionSetName,"ossuary"); std::strcpy(asi.localizedActionSetName,"Ossuary");
@@ -254,7 +277,14 @@ struct RoomXR {
         const auto* header=reinterpret_cast<const XrCompositionLayerBaseHeader*>(&layer);
         XrFrameEndInfo end{XR_TYPE_FRAME_END_INFO};
         end.displayTime=time; end.environmentBlendMode=blend;
-        if (referenceChange && time>=referenceChange) {reset(scene);referenceChange=0;}
+        if (referenceChange && time>=referenceChange) {
+            reset(scene);referenceChange=0;
+            if(autoBounds && scene.inDungeon()){
+                auto area=measured();
+                if(!area)throw std::runtime_error("STAGE bounds unavailable after recenter; supply --playspace WIDTH DEPTH");
+                scene.resizeDungeon(area->width,area->depth);
+            }
+        }
         if (frame.shouldRender) {
             std::array<XrView,2> views;
             views.fill({XR_TYPE_VIEW});
@@ -283,9 +313,9 @@ struct RoomXR {
                         activeInput=true; lastTime=time;
                     } else reset(scene);
                 }
-                renderer.upload(scene.batches());
+                renderer.upload(scene);
                 for (size_t i=0;i<eyes.size();++i) {
-                    eyes[i].draw(renderer,views[i],scene.offset(),i==0?mirror:nullptr);
+                    eyes[i].draw(renderer,worldEye(scene,views[i]),{},i==0?mirror:nullptr);
                     auto& view=projectionViews[i];
                     view.pose=views[i].pose; view.fov=views[i].fov;
                     view.subImage.swapchain=eyes[i].chain;
@@ -299,6 +329,44 @@ struct RoomXR {
         return end.layerCount!=0;
     }
 };
+
+void capture(const fs::path& file,int w,int h){
+    std::vector<uint8_t> pixels(size_t(w)*h*4);
+    glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
+    if (auto e=glGetError();e!=GL_NO_ERROR) throw std::runtime_error("OpenGL preview error "+std::to_string(e));
+    png_image image{};
+    image.version=PNG_IMAGE_VERSION; image.width=w; image.height=h; image.format=PNG_FORMAT_RGBA;
+    if (!png_image_write_to_file(&image,file.c_str(),0,pixels.data(),-4*w,nullptr)) throw std::runtime_error(image.message);
+}
+
+void dungeonPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,const fs::path& file,double seconds,float fraction,float pan,float pitch){
+    const auto path=scene.physicalRoute();
+    float total=0;
+    for(size_t i=1;i<path.size();++i)total+=iron::length(path[i]-path[i-1]);
+    float travel=std::clamp(total*fraction,.005f,total-.005f);
+    size_t edge=1;
+    while(edge+1<path.size() && travel>iron::length(path[edge]-path[edge-1])){
+        travel-=iron::length(path[edge]-path[edge-1]);++edge;
+    }
+    auto start=path[edge-1],end=path[edge];
+    const auto direction=iron::unit(end-start);
+    const auto yaw=std::atan2(-direction.x,-direction.z);
+    hands::Pose head{start+direction*travel+iron::Vec3{0,1.56f,0},iron::angles(yaw+pan*iron::pi/180,pitch*iron::pi/180)};
+    std::array<hands::Input,2> input{};
+    for(int i=0;i<2;++i){
+        input[i].grip=hands::Pose{hands::apply(head,{i?.23f:-.20f,-.29f,-.29f}),head.q};
+    }
+    scene.frame(0,head,input,false);
+    for(double t=0;t<seconds;t+=.1)
+        scene.frame(float(std::min(.1,seconds-t)),head,input,false);
+    renderer.upload(scene);
+    XrView view{XR_TYPE_VIEW};
+    auto q=head.q;view.pose={{q.x,q.y,q.z,q.w},{head.p.x,head.p.y,head.p.z}};
+    view.fov={-.79f,.79f,.64f,-.64f};
+    int w,h;SDL_GL_GetDrawableSize(window.window,&w,&h);
+    renderer.draw(worldEye(scene,view),{},w,h);
+    capture(file,w,h);
+}
 
 void preview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,const fs::path& file) {
     // Simulated Touch poses exercise the same shoulder/pack path as a tracked frame.
@@ -325,7 +393,7 @@ void preview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,cons
         input[0].grip->q=iron::angles(-.32f*(1-t),-.08f*(1-t));
         tick();
     }
-    renderer.upload(scene.batches());
+    renderer.upload(scene);
     int w,h;
     SDL_GL_GetDrawableSize(window.window,&w,&h);
     XrView view{XR_TYPE_VIEW};
@@ -333,22 +401,53 @@ void preview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,cons
     view.pose={{std::sin(pitch*.5f),0,0,std::cos(pitch*.5f)},{0,1.66f,0}};
     view.fov={-.69f,.69f,.56f,-.56f};
     renderer.draw(view,scene.offset(),w,h);
-    std::vector<uint8_t> pixels(size_t(w)*h*4);
-    glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
-    if (auto e=glGetError();e!=GL_NO_ERROR) throw std::runtime_error("OpenGL preview error "+std::to_string(e));
-    png_image image{};
-    image.version=PNG_IMAGE_VERSION; image.width=w; image.height=h; image.format=PNG_FORMAT_RGBA;
-    if (!png_image_write_to_file(&image,file.c_str(),0,pixels.data(),-4*w,nullptr)) throw std::runtime_error(image.message);
+    capture(file,w,h);
 }
 }
 
 int main(int argc,char** argv) try {
     fs::path root=".",output,inventoryFile;
     float height=1.66f;
-    int limit=0;
+    int limit=0,chamber=0;
+    uint32_t seed=137;
+    double previewSeconds=0;
+    float fraction=.035f,pan=0,pitch=-12;
+    bool dungeonMode=fs::path(argv[0]).stem()=="dungeon_xr";
+    std::optional<dungeon::Playspace> area;
+    std::optional<LampKind> startLamp=LampKind::WatchBeam;
+    auto integer=[](std::string value,uint64_t maximum){
+        size_t used=0;auto n=std::stoull(value,&used);
+        if(used!=value.size() || n>maximum)throw std::invalid_argument("Invalid integer "+value);
+        return n;
+    };
     for (int i=1;i<argc;++i) {
         std::string arg=argv[i];
-        if (arg=="--root" && i+1<argc) root=argv[++i];
+        if(arg=="--dungeon")dungeonMode=true;
+        else if(arg=="--lamp" && i+1<argc){
+            std::string key=argv[++i];
+            if(key=="off")startLamp.reset();
+            else if(key=="beam")startLamp=LampKind::WatchBeam;
+            else if(key=="amber")startLamp=LampKind::Tallow;
+            else if(key=="salt")startLamp=LampKind::BlueSalt;
+            else throw std::invalid_argument("Use --lamp off, amber, salt or beam");
+        }
+        else if(arg=="--seed" && i+1<argc)seed=integer(argv[++i],UINT32_MAX);
+        else if(arg=="--chamber" && i+1<argc)chamber=integer(argv[++i],23);
+        else if(arg=="--view-fraction" && i+1<argc){
+            fraction=std::stof(argv[++i]);if(!(fraction>=0 && fraction<=1))throw std::invalid_argument("View fraction outside [0,1]");
+        }
+        else if(arg=="--look-yaw" && i+1<argc)pan=std::stof(argv[++i]);
+        else if(arg=="--look-pitch" && i+1<argc)pitch=std::stof(argv[++i]);
+        else if(arg=="--time" && i+1<argc){
+            previewSeconds=std::stod(argv[++i]);
+            if(!std::isfinite(previewSeconds)||previewSeconds<0||previewSeconds>120)throw std::invalid_argument("Preview time must be 0–120 seconds");
+        }
+        else if(arg=="--playspace" && i+2<argc){
+            const float width=std::stof(argv[++i]),depth=std::stof(argv[++i]);
+            area=dungeon::Playspace{width,depth};
+            if(!area->valid())throw std::invalid_argument("Playspace axes must be 0.60–64 metres");
+        }
+        else if (arg=="--root" && i+1<argc) root=argv[++i];
         else if (arg=="--inventory" && i+1<argc) inventoryFile=argv[++i];
         else if (arg=="--preview" && i+1<argc) output=argv[++i];
         else if (arg=="--frames" && i+1<argc) {
@@ -359,7 +458,7 @@ int main(int argc,char** argv) try {
             height=std::stof(argv[++i]);
             if (!std::isfinite(height)||height<.4f||height>2.5f) throw std::runtime_error("Expected LOCAL eye height in metres");
         } else {
-            std::cout<<"Usage: controls_xr [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
+            std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH] [--chamber 0..23] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
             return arg=="--help"?0:2;
         }
     }
@@ -367,11 +466,24 @@ int main(int argc,char** argv) try {
     window.open(!output.empty());
     ControlsScene scene(root);
     ControlsGL renderer(root);
-    if (!output.empty()) {preview(scene,renderer,window,output);return 0;}
-    if(!inventoryFile.empty() && fs::exists(inventoryFile))
-        scene.restore(vesper::Json::parse(std::ifstream(inventoryFile)));
+    if (!output.empty()){
+        if(dungeonMode){
+            const auto size=area.value_or(dungeon::Playspace{3.2f,3.f});
+            scene.startDungeon(seed,size.width,size.depth,chamber,startLamp);
+            dungeonPreview(scene,renderer,window,output,previewSeconds,fraction,pan,pitch);
+        }else preview(scene,renderer,window,output);
+        return 0;
+    }
+    auto restore=[&]{
+        if(!inventoryFile.empty() && fs::exists(inventoryFile))
+            scene.restore(vesper::Json::parse(std::ifstream(inventoryFile)));
+    };
+    if(!dungeonMode)restore();
     RoomXR xr;
     xr.open(window.window,height);
+    xr.autoBounds=dungeonMode && !area;
+    int previousChamber=-1;
+    bool completed=false;
     bool requested=false;
     while (!xr.done) {
         if (window.closeRequested() && !requested) {
@@ -380,11 +492,22 @@ int main(int argc,char** argv) try {
         }
         xr.events(scene);
         if (xr.running && !xr.done) {
-            if (xr.frame(scene,renderer,window.window) && limit && --limit==0) break;
+            if(dungeonMode && !scene.inDungeon() && xr.state==XR_SESSION_STATE_FOCUSED){
+                auto size=area?area:xr.measured();
+                if(!size)throw std::runtime_error("The runtime did not report STAGE bounds. Pass --playspace WIDTH DEPTH with the measured floor rectangle in metres.");
+                scene.startDungeon(seed,size->width,size->depth,chamber,startLamp);restore();
+                std::cout<<(area?"Measured override ":"OpenXR STAGE ")<<size->width<<" x "<<size->depth<<" m\n";
+            }
+            if (xr.frame(scene,renderer,window.window) && (!dungeonMode || scene.inDungeon()) && limit && --limit==0)break;
+            if(scene.inDungeon() && previousChamber!=scene.chamber()){
+                previousChamber=scene.chamber();
+                std::cout<<"Chamber "<<(previousChamber+1)<<" / 24  "<<scene.districtName()<<std::endl;
+            }
+            if(scene.dungeonComplete() && !completed){completed=true;std::cout<<"Ossuary traversal complete."<<std::endl;}
         }
         else std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    if(!inventoryFile.empty()) {
+    if(!inventoryFile.empty() && (!dungeonMode || scene.inDungeon())) {
         auto staged=inventoryFile;
         staged+=".tmp."+std::to_string(getpid());
         try {

@@ -1,0 +1,198 @@
+#include "controls_scene.hpp"
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <set>
+
+namespace {
+using namespace vesper;
+using namespace vesper::vr;
+using iron::Vec3;
+using hands::Pose;
+constexpr float interval=.05f;
+
+void require(bool condition,const std::string& reason) {
+    if(!condition)throw std::runtime_error(reason);
+}
+bool near(Vec3 a,Vec3 b) {return iron::length(a-b)<.0005f;}
+struct Walkthrough {
+    ControlsScene scene;
+    Pose head{{0,1.66f,0},{}};
+    std::array<hands::Input,2> inputs{};
+    std::array<Vec3,2> offsets{{{-.27f,-.37f,-.33f},{.28f,-.32f,-.40f}}};
+
+    explicit Walkthrough(const char* root):scene(root) {
+        inputs[0].grip=Pose{}; inputs[1].grip=Pose{};
+    }
+    void tick(int frames=1) {
+        for(int i=0;i<2;++i)inputs[i].grip->p=head.p+offsets[i];
+        while(frames-->0)scene.frame(interval,head,inputs,false);
+    }
+    void handWorld(int h,Vec3 world,bool down) {
+        const auto eye=scene.worldView(head);
+        const auto toStage=hands::inverse(eye.q); // stage head orientation is identity
+        offsets[h]=iron::rotate(toStage,world-eye.p);
+        inputs[h].trigger=down;tick();
+    }
+    const LightPoint* lamp(LampKind k) const {
+        const auto l=scene.lighting();
+        require(l!=nullptr,"missing light snapshot");
+        for(unsigned i=0;i<l->count;++i)
+            if(l->points[i].handKind==static_cast<int>(k))return &l->points[i];
+        return nullptr;
+    }
+    void checkEmitter(int h,LampKind k) const {
+        const auto* beam=lamp(k);
+        require(beam!=nullptr,"equipped emitter missing from room");
+        auto pose=scene.worldView(*inputs[h].grip);
+        require(near(beam->direction,iron::rotate(pose.q,{0,0,-1})),"hand and eyes disagree on chamber yaw");
+        require(near(beam->position,hands::apply(pose,{0,.06f,-.07f})),"lamp diverged from physical hand");
+        const auto eye=scene.worldView(head);
+        require(near(pose.p-eye.p,iron::rotate(eye.q,offsets[h])),"tracking scale or hand translation changed");
+    }
+    void closeHandleWith(int hand,Vec3 handle) {
+        handWorld(hand,handle,true);
+        handWorld(hand,scene.shoulderPosition(hand),false);
+        require(!scene.backpackOpen(),"bag did not stow");
+    }
+    void lampGestures() {
+        checkEmitter(0,LampKind::WatchBeam);
+        inputs[0].trigger=1;tick();require(!lamp(LampKind::WatchBeam),"lantern toggle off");
+        tick(4);require(!lamp(LampKind::WatchBeam),"held trigger restarted lantern");
+        inputs[0].trigger=0;tick();inputs[0].trigger=1;tick();
+        checkEmitter(0,LampKind::WatchBeam);inputs[0].trigger=0;tick();
+        handWorld(1,scene.shoulderPosition(1),true);
+        auto eye=scene.worldView(head);
+        const auto handle=hands::apply(eye,{.20f,-.10f,-.57f});
+        handWorld(1,handle,true);handWorld(1,handle,false);
+        require(scene.backpackOpen(),"shoulder did not open pack");
+        handWorld(1,scene.slotPosition(0),true);
+        handWorld(1,hands::apply(eye,{0,-.26f,-.18f}),false); // latch phial to grip
+        checkEmitter(1,LampKind::BlueSalt);checkEmitter(0,LampKind::WatchBeam);
+        handWorld(0,scene.shoulderPosition(0),true);inputs[0].trigger=0;tick();
+        require(!lamp(LampKind::WatchBeam),"stashed oil lantern still shines");
+        closeHandleWith(0,handle);
+        handWorld(1,hands::apply(eye,{.27f,-.36f,-.44f}),true);
+        require(!lamp(LampKind::BlueSalt),"phial did not latch and toggle");
+        inputs[1].trigger=0;tick();inputs[1].trigger=1;tick();inputs[1].trigger=0;tick();
+        checkEmitter(1,LampKind::BlueSalt);
+    }
+    void climbRoute(int chamber,float width,float depth,float& highest) {
+        auto points=scene.physicalRoute();
+        require(points.size()>=2,"no walking route");
+        for(size_t i=0;i<points.size();++i){
+            auto dest=points[i];
+            require(std::abs(dest.x)<width*.5f && std::abs(dest.z)<depth*.5f,"route outside measured playspace");
+            dest.y=1.66f;
+            auto from=head.p;
+            int steps=std::max(1,int(std::ceil(iron::length(dest-from)/.09f)));
+            for(int k=1;k<=steps;++k) {
+                head.p=k==steps?dest:from+(dest-from)*(float(k)/steps);tick();
+                if(scene.chamber()!=chamber || scene.dungeonComplete())return;
+                highest=std::max(highest,scene.worldView(head).p.y-head.p.y);
+            }
+            if(chamber==8 && i==1) {
+                const auto low=scene.worldView(head);
+                tick(85); // the rider's measured stage pose stays fixed during the lift
+                require(scene.worldView(head).p.y-low.p.y>.8f,"pump cage did not carry the tracked view");
+            } else tick();
+            if(scene.chamber()!=chamber || scene.dungeonComplete())return;
+            checkEmitter(1,LampKind::BlueSalt);
+        }
+    }
+};
+void defeatAndReturn(const char* root) {
+    Walkthrough w(root);
+    w.scene.startDungeon(72391,2.8f,2.15f,1);
+    auto route=w.scene.physicalRoute();
+    w.head.p=route.front();w.head.p.y=1.66f;w.tick(2);
+    w.handWorld(1,w.scene.hipPosition(1),true);
+    w.inputs[1].trigger=0;w.offsets[1]={.20f,-.26f,-.29f};w.tick();
+    // Walk into the resident's bay and aim at its actual animated, rendered hull.
+    for(size_t i=1;i<route.size();++i) {
+        auto dest=route[i];
+        if(i==route.size()-1)dest=route[i-1]+(dest-route[i-1])*.42f;
+        dest.y=1.66f;
+        auto from=w.head.p;
+        const int count=std::max(1,int(std::ceil(iron::length(dest-from)/.10f)));
+        for(int j=1;j<=count;++j){w.head.p=from+(dest-from)*(float(j)/count);w.tick();}
+        w.tick();
+    }
+    const auto catalog=Json::parse(std::ifstream(std::filesystem::path(root)/"review/catalog.json"));
+    const auto corners=catalog.at("bridle_hound").at("triangles").get<size_t>()*3;
+    const int before=w.scene.targetHealth();
+    for(int shot=0;shot<35 && w.scene.targetHealth()>0;++shot) {
+        const auto& mesh=w.scene.batches()[0];
+        require(mesh.size()>=corners,"resident missing from scene");
+        Vec3 lo=mesh.front().position,hi=lo;
+        for(size_t i=1;i<corners;++i) {
+            auto p=mesh[i].position;
+            lo={std::min(lo.x,p.x),std::min(lo.y,p.y),std::min(lo.z,p.z)};
+            hi={std::max(hi.x,p.x),std::max(hi.y,p.y),std::max(hi.z,p.z)};
+        }
+        const auto aim=(lo+hi)*.5f;
+        const auto eye=w.scene.worldView(w.head);
+        w.offsets[1]={.12f,-.45f,-.09f};
+        const auto grip=eye.p+iron::rotate(eye.q,w.offsets[1]);
+        const auto direction=iron::unit(aim-grip);
+        auto rotation=hands::align({0,0,-1},direction);
+        const auto barrelOffset=iron::rotate(rotation,{0,.139f,0});
+        rotation=hands::align({0,0,-1},iron::unit(aim-grip-barrelOffset));
+        w.inputs[1].grip->q=iron::compose(hands::inverse(eye.q),rotation);
+        w.inputs[1].trigger=0;w.tick(12);
+        w.inputs[1].trigger=1;w.tick();w.inputs[1].trigger=0;w.tick(19);
+    }
+    require(before>0 && w.scene.targetHealth()==0,"tracked shots failed to clear the resident");
+    auto save=w.scene.checkpoint();
+    require(save.at("dungeon").at("cleared")==Json::array({1}),"resident clearance was not recorded");
+    w.scene.restore(save);w.tick(2);
+    require(w.scene.batches()[0].size()<corners,"defeated resident reappeared on resume");
+    require(w.scene.checkpoint().at("dungeon").at("cleared")==Json::array({1}),"clearance changed on resume");
+}
+void run(const char* root) {
+    constexpr uint32_t routeSeed=72391;
+    constexpr float width=2.8f,depth=2.15f;
+    Walkthrough walker(root);
+    walker.scene.startDungeon(routeSeed,width,depth);walker.tick(2);walker.lampGestures();
+    walker.inputs[1].grip->q=iron::angles(.45f,-.18f,.16f);walker.tick();
+    std::set<std::string> styles;
+    std::set<int> chartYaws;
+    float highest=0;
+    for(int i=0;i<24;++i){
+        auto& scene=walker.scene;
+        require(scene.chamber()==i,"did not enter chamber "+std::to_string(i));
+        require(scene.architecture() && scene.architecture()->size()>250,"empty architecture");
+        require(scene.lighting()->count<=8,"light budget exceeded");
+        styles.insert(scene.districtName());
+        const auto fwd=iron::rotate(scene.worldView(walker.head).q,{0,0,-1});
+        chartYaws.insert(static_cast<int>(std::lround(std::atan2(-fwd.x,-fwd.z)/(iron::pi*.5f))));
+        walker.checkEmitter(1,LampKind::BlueSalt);
+        auto rev=scene.geometryRevision();
+        walker.climbRoute(i,width,depth,highest);
+        if(i<23)require(scene.geometryRevision()>rev,"geometry did not update after portal in room "+std::to_string(i));
+        if(i==10){
+            auto saved=scene.checkpoint();
+            require(saved.at("dungeon").at("seed")==routeSeed && saved.at("dungeon").at("chamber")==11,"seed/chamber checkpoint mismatch");
+            auto path=scene.physicalRoute();
+            scene.startDungeon(91,width,depth,3);walker.tick(2);
+            scene.restore(saved);walker.tick(2);
+            require(scene.chamber()==11,"resume did not restore chamber");
+            auto restored=scene.physicalRoute();
+            require(restored.size()==path.size() && std::equal(restored.begin(),restored.end(),path.begin(),near),"resume regenerated a different route");
+            walker.checkEmitter(1,LampKind::BlueSalt);
+        }
+    }
+    require(styles.size()==8 && chartYaws.size()>1 && highest>.7f,"district, non-Euclidean turn or elevation missing");
+    require(walker.scene.dungeonComplete(),"final gate missed");
+    auto completed=walker.scene.checkpoint();
+    walker.scene.startDungeon(91,width,depth);walker.tick();
+    walker.scene.restore(completed);walker.tick();
+    require(walker.scene.dungeonComplete() && walker.scene.chamber()==23,"completion lost after restore");
+}
+}
+int main(int argc,char** argv) try {
+    if(argc!=2)throw std::runtime_error("Usage: check_dungeon_run ROOT");
+    run(argv[1]);defeatAndReturn(argv[1]);
+    std::cout<<"Eight districts, 24 rooms, physical lamp handling, lift, checkpoints and combat clearance passed\n";
+    return 0;
+} catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

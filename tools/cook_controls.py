@@ -43,7 +43,8 @@ def main():
     paths = {value['file'] for value in catalogue.values() if value['role'] in ('melee', 'ranged', 'inventory')}
     paths.update(v['asset'] for suit in armour.values() for v in suit['pieces'].values())
     paths.update(v['asset'] for v in json.loads((ROOT/'combat/player-weapons.json').read_text())['weapons'].values())
-    paths.add(catalogue['warden']['file'])
+    from cook_dungeon_motion import DENIZENS
+    paths.update(catalogue[name]['file'] for name in DENIZENS)
     paths.add('player/trail-sack.glb')
     target = ROOT/'player/controls-models.bin'
     with target.open('wb') as out:

@@ -1,5 +1,6 @@
 #pragma once
 #include "avatar.hpp"
+#include "dungeon_light.hpp"
 #include <memory>
 
 namespace vesper::vr {
@@ -9,6 +10,18 @@ public:
     ~ControlsScene();
     void frame(float dt,hands::Pose stageHead,const std::array<hands::Input,2>& inputs,bool menuDown);
     void trackingLost();
+    void startDungeon(uint32_t seed,float width,float depth,int chamber=0,
+                      std::optional<LampKind> startingLamp=LampKind::WatchBeam);
+    void resizeDungeon(float width,float depth);
+    bool inDungeon() const;
+    int chamber() const;
+    bool dungeonComplete() const;
+    const char* districtName() const;
+    std::vector<iron::Vec3> physicalRoute() const;
+    hands::Pose worldView(hands::Pose stageEye) const;
+    const DungeonLighting* lighting() const;
+    const iron::WorldMesh* architecture() const;
+    uint64_t geometryRevision() const;
     iron::Vec3 offset() const;
     const std::array<iron::WorldMesh,5>& batches() const;
     Json checkpoint() const;

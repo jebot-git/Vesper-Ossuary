@@ -39,3 +39,7 @@ Carry forward the parent de-xr conventions for any future runtime or tools with 
 Use the authored bind pivots in player/rig.json for both the bare avatar and arm layers. A new sleeve must follow upper arm, forearm, wrist and palm on the matching side and leave the finger chains free. Add the set recipe in library/armour_sets.py and its mass and wards in library/balance.py. Rebuild all four wearables, the combat balance and the native arm-skin archive with tools/rebuild.py. Run the Release CTest suite and compare bare and dressed hands in the fitting room. [Wearable workshop](armour/README.md) · [Equipment handoff](combat/equipment.md)
 
 The spatial inventory uses pack-local metres. Preserve the grab handle and the unobstructed pocket area when changing the sack silhouette. Cook updated props with tools/cook_controls.py and pose both bare hands using the production controls preview. The player skin and trail sack have dedicated colour and ORM textures. [Controls and asset preview](player/vr-controls.md)
+
+## Playable dungeon
+
+Build and exercise dungeon_xr for changes to rooms or light. Architecture uses the collision layout’s floors, edges and gate openings. Apply one stage-to-world pose to the stereo views and both hands, and keep the static architecture buffer across frames. Use the same lamp positions and environmental parameters in shading and enemy perception. Check the measured-bounds and explicit-dimensions launch paths and regenerate the district gallery after visual changes. [Dungeon stage](dungeon/README.md)
