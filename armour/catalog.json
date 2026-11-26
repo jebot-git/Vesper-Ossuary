@@ -1,0 +1,1669 @@
+{
+  "version": 1,
+  "sets": {
+    "candle_novice": {
+      "name": "Candle Novice",
+      "weightClass": "cloth",
+      "emblem": "flame",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/candle_novice/head.glb",
+          "triangles": 340,
+          "sha256": "1257fc51d2b12a7e54b47e77917aa012670cceb2961d559a5881e16ea0299e7c",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/candle_novice/body.glb",
+          "triangles": 264,
+          "sha256": "ba7da94aa9843b2f413b1a89a78cc71f4f69a19243a5258c59186b9a5edb62d8",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/candle_novice/arms.glb",
+          "triangles": 656,
+          "sha256": "7b87523d3f910d631e68e2adf5a3bba5d0790014f14adda952f35cb800f2c34c",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/candle_novice/legs.glb",
+          "triangles": 532,
+          "sha256": "de650a7aeb28994d047748db0e4c52c6558c6cfc148f125988b16fc840079217",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "shroud_reader": {
+      "name": "Shroud Reader",
+      "weightClass": "cloth",
+      "emblem": "page",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/shroud_reader/head.glb",
+          "triangles": 236,
+          "sha256": "b684a4574925efd74f3a4c613f7a1bcf39f611d189cb542ecd22700ce4541238",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/shroud_reader/body.glb",
+          "triangles": 288,
+          "sha256": "6ceecb4f608579b5b137fb0336ea9212efa504b6674306f98851901dc229341d",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/shroud_reader/arms.glb",
+          "triangles": 684,
+          "sha256": "d5a92767b90e791be77cee86461a680c5020c3238317d199f6f2bbf7b6115a03",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/shroud_reader/legs.glb",
+          "triangles": 560,
+          "sha256": "acc733f94a5abede061811dd3b214ec896f36100f83f81f73290c946e23cd896",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "moth_cantor": {
+      "name": "Moth Cantor",
+      "weightClass": "cloth",
+      "emblem": "moth",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/moth_cantor/head.glb",
+          "triangles": 308,
+          "sha256": "69123bdaf070b50cfca1a3b740069b91392640355a62f4b1bb92f1e8cc09f9bb",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/moth_cantor/body.glb",
+          "triangles": 320,
+          "sha256": "0a05bafcbe510ca1038e6a7e77adf4ddf41eb03e5e23f3b11d99422ae386949d",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/moth_cantor/arms.glb",
+          "triangles": 776,
+          "sha256": "13364ac4560e375bf92ee05e8d07d0c09e30e2a856410cf220d2fa5a3b870ef9",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/moth_cantor/legs.glb",
+          "triangles": 508,
+          "sha256": "32d871433761f8c3b47bb517dc3161ead4591542d79551888ff18195e4b5c198",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "bell_verger": {
+      "name": "Bell Verger",
+      "weightClass": "cloth",
+      "emblem": "bell",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/bell_verger/head.glb",
+          "triangles": 266,
+          "sha256": "befb2fc6ad7ab0695ec00b17fff667ac2ba11c70cb04bba39c138d5e7cbd09ea",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/bell_verger/body.glb",
+          "triangles": 256,
+          "sha256": "f1060a53392eade45fc1e3a7af6aa099297d840522ac169870f22396b117bceb",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/bell_verger/arms.glb",
+          "triangles": 656,
+          "sha256": "09fbb905dcc3a4dfc8242dd9c55bcf9f7974af0e9a2604bc84fd8b36dd4b9128",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/bell_verger/legs.glb",
+          "triangles": 548,
+          "sha256": "47293f216e248398ca1e09add0f01ceed98bb5a704a888275c0baf7fff1efb51",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "astral_penitent": {
+      "name": "Astral Penitent",
+      "weightClass": "cloth",
+      "emblem": "moon",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/astral_penitent/head.glb",
+          "triangles": 320,
+          "sha256": "8475613f5fb49c024266096844487c363ff6fc74ea4f48bc23d8258908784db6",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/astral_penitent/body.glb",
+          "triangles": 332,
+          "sha256": "46ebe1a934b86a5ef88f165a552fde42b1937843df0fe539195fc1b25e1514c6",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/astral_penitent/arms.glb",
+          "triangles": 696,
+          "sha256": "bb645900e7e7b78371582c5abe7c7fd4aaa4592d24d1365e1aa593fa8eb5c5ac",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/astral_penitent/legs.glb",
+          "triangles": 568,
+          "sha256": "50a3add95e1fb60acf278225e2b385890b19b1f46998f6b19fea6fa7081ce51a",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "ash_physician": {
+      "name": "Ash Physician",
+      "weightClass": "cloth",
+      "emblem": "vial",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/ash_physician/head.glb",
+          "triangles": 228,
+          "sha256": "109ed4da70c2f3e4a02444c497668f59febf7c72200b5ed30709fee4e09a8d49",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/ash_physician/body.glb",
+          "triangles": 320,
+          "sha256": "9189f273b3a02aa69b918358c966830cfd25b2a3f840a0795466c81c42d4946a",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/ash_physician/arms.glb",
+          "triangles": 760,
+          "sha256": "49799c1e250af1ff782e83a2cfbcb716cf9c614dab904377d0bc9114e03e79bb",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/ash_physician/legs.glb",
+          "triangles": 564,
+          "sha256": "3a1db7b4ca1e04303423b543a63bbd703e1cc39fd7e4ceb07de13c383460a76f",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "choir_widow": {
+      "name": "Choir Widow",
+      "weightClass": "cloth",
+      "emblem": "tear",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/choir_widow/head.glb",
+          "triangles": 256,
+          "sha256": "88e97e7a9aab55512f6512f205b6365a215e1569720bfb906f4240c4161e3ea6",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/choir_widow/body.glb",
+          "triangles": 284,
+          "sha256": "0314a5df1c4cbf2c139e06e93a52d18f888f668a14e67223e5114ef7bbc054a6",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/choir_widow/arms.glb",
+          "triangles": 684,
+          "sha256": "b8adb1926b49e257c759b8f3989effe18e081f688b4c773124448144320de0d7",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/choir_widow/legs.glb",
+          "triangles": 496,
+          "sha256": "85ad3cea87adaa1e077cde164b43156ffcfa0bee092e4c11fe24009c2c457060",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "bone_lectern": {
+      "name": "Bone Lectern",
+      "weightClass": "cloth",
+      "emblem": "page",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/bone_lectern/head.glb",
+          "triangles": 244,
+          "sha256": "23a4256d28486f774f558b48dd1186da358538195eea597f0f924495f61b7f9c",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/bone_lectern/body.glb",
+          "triangles": 284,
+          "sha256": "61ec714ef9cfd92fca6a4067862224d773cf13cb2acd3945fe20ae8061bdf20a",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/bone_lectern/arms.glb",
+          "triangles": 620,
+          "sha256": "3c274b2e3eda4ad5f40368800877a80895b8330518b3227eea614e7a674e3a0c",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/bone_lectern/legs.glb",
+          "triangles": 608,
+          "sha256": "6ff1043f1a79a0f1cceb185e24f722f3ace936f10e5f44620445a8a0686bcb1e",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "gutter_lamplighter": {
+      "name": "Gutter Lamplighter",
+      "weightClass": "leather",
+      "emblem": "flame",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/gutter_lamplighter/head.glb",
+          "triangles": 326,
+          "sha256": "5e6687f2dc6e1537a8282e1fda0c47b9c358c4a592dd184ac4da3533c8747452",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/gutter_lamplighter/body.glb",
+          "triangles": 256,
+          "sha256": "65ca050844acb8dd1df7b1f7c0610a3e3abf2fb7ff83f34c85552047bc314997",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/gutter_lamplighter/arms.glb",
+          "triangles": 680,
+          "sha256": "033575f802de8910b50a90da04b12b830261d4c8fbfe5b4904f3873a9b6d20fd",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/gutter_lamplighter/legs.glb",
+          "triangles": 524,
+          "sha256": "da4b52b44bab819a3510f0e90d171708079b20fbae94dafd86a7f4d31a44cf46",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "blind_suturer": {
+      "name": "Blind Suturer",
+      "weightClass": "leather",
+      "emblem": "stitch",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/blind_suturer/head.glb",
+          "triangles": 244,
+          "sha256": "6388ccb29fe0df4856116daaff2cab0a1d3dfb37d85cfc5dba8e928d017157ab",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/blind_suturer/body.glb",
+          "triangles": 272,
+          "sha256": "e6f642238c6a8b8c3937295d690cf0c4e3132af89ff1f28f2037d95ab84ddd92",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/blind_suturer/arms.glb",
+          "triangles": 604,
+          "sha256": "12abe1552fdedb0306bd8085ead60de8fe3026d8035c393e66842dd6bdcd1ee4",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/blind_suturer/legs.glb",
+          "triangles": 520,
+          "sha256": "ad5fc2c41a5d7605c2da3a4e9595c9c0dc5a97d2261cbb3c03b73480e3596646",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "rook_courier": {
+      "name": "Rook Courier",
+      "weightClass": "leather",
+      "emblem": "quill",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/rook_courier/head.glb",
+          "triangles": 320,
+          "sha256": "922bd34c9abfb1586d4cbb1a40245296ddf66626bf2b54dbb91ba9f990eeb098",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/rook_courier/body.glb",
+          "triangles": 296,
+          "sha256": "b851b11c0b004c478b88d4b1be2b98dd19d3362775122d63bf5cb15bf0116fb2",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/rook_courier/arms.glb",
+          "triangles": 880,
+          "sha256": "20d39dd501a1127ccae38debe6c90f2de05c67951bd9366b114883644b48928f",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/rook_courier/legs.glb",
+          "triangles": 484,
+          "sha256": "735f5ff6749f739f573e7ec49a0b36f6d0a14daee61dd65baff58ded4f4915b0",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "marsh_pilgrim": {
+      "name": "Marsh Pilgrim",
+      "weightClass": "leather",
+      "emblem": "reed",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/marsh_pilgrim/head.glb",
+          "triangles": 246,
+          "sha256": "c6032bb237c98b0308a99f4ed64ec43b95fada713f4d0f10197e5ecd5b36a146",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/marsh_pilgrim/body.glb",
+          "triangles": 256,
+          "sha256": "d6cdbb868f661afb68646bc121f3499e24ab7062b98987dce0d188939d3af48e",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/marsh_pilgrim/arms.glb",
+          "triangles": 712,
+          "sha256": "73e3bf6522b38d34cc49775411afa95df5fc4dee4c0d3f3c1cca0babd522dd2e",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/marsh_pilgrim/legs.glb",
+          "triangles": 488,
+          "sha256": "42af222af3e2a951239de7ec16d1f759f4e7420390eacb24ccb74181226841b2",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "key_bailiff": {
+      "name": "Key Bailiff",
+      "weightClass": "leather",
+      "emblem": "key",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/key_bailiff/head.glb",
+          "triangles": 292,
+          "sha256": "e3e942de9d917ae19d5ed8f7fe3e355ca4d7509759633d274fd8a1455462cb49",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/key_bailiff/body.glb",
+          "triangles": 272,
+          "sha256": "d6802bf487b6c63af1a3e78620e562546c7813acb0df279c14fe755a417f89c8",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/key_bailiff/arms.glb",
+          "triangles": 760,
+          "sha256": "1cc92b0cf4d23d94c4bb6cebc2ea874416b0190d3c69a6a96c5d6e5733e46969",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/key_bailiff/legs.glb",
+          "triangles": 548,
+          "sha256": "ed40a9e6dfde50d4d20b724ebdf82559aef1b11af1e9a33b962ab4a6200c746f",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "tallow_cooper": {
+      "name": "Tallow Cooper",
+      "weightClass": "leather",
+      "emblem": "wheel",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/tallow_cooper/head.glb",
+          "triangles": 266,
+          "sha256": "1bf7da4c94b2b582e7c82f6760091474b219797135393717cab4b63f90b8f53d",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/tallow_cooper/body.glb",
+          "triangles": 336,
+          "sha256": "61e363bc5ac1436099bd785936df026b07956aceb07aeeb0b92b6c6401d137bc",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/tallow_cooper/arms.glb",
+          "triangles": 844,
+          "sha256": "d7c9cb4bc2ab45f525c1ff315126a9f6b112cf280ba0073af8362c85c7cc9aa6",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/tallow_cooper/legs.glb",
+          "triangles": 564,
+          "sha256": "5bf39195ea822de31989c5ee94eac5fc58efdb5c71085df9378bf77374cc908a",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "salt_dowser": {
+      "name": "Salt Dowser",
+      "weightClass": "leather",
+      "emblem": "fork",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/salt_dowser/head.glb",
+          "triangles": 320,
+          "sha256": "8c23e980b8477dfefd39504e15f7410789e606c8e90b5bb7b5c704b638022dfa",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/salt_dowser/body.glb",
+          "triangles": 240,
+          "sha256": "2bf603a706242dba15432fba1bd5fdf94de63911e0069ed501929268c275241f",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/salt_dowser/arms.glb",
+          "triangles": 608,
+          "sha256": "b1a5c7535bc68c523f9898ba6fdcdd1a8b21208f81795c54c483ee02b173a57c",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/salt_dowser/legs.glb",
+          "triangles": 488,
+          "sha256": "c0a3fba49d6bb4aa806085f77d86bb2b862286b8df2fbe6e7ef2e729f2457cc7",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "glass_falconer": {
+      "name": "Glass Falconer",
+      "weightClass": "leather",
+      "emblem": "eye",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/glass_falconer/head.glb",
+          "triangles": 320,
+          "sha256": "8f07838a8033faeaa18e75de478b263244125511b38a4510f7d3c5cc5c3009c2",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/glass_falconer/body.glb",
+          "triangles": 280,
+          "sha256": "851cf29f2843054e2211f83e72f8ae212c0601657b9e32c6b458edad28e1b00f",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/glass_falconer/arms.glb",
+          "triangles": 696,
+          "sha256": "6edbe6b9e4f4bdeece8f0775f5729294b68026f365322cdef24a671c75795f67",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/glass_falconer/legs.glb",
+          "triangles": 540,
+          "sha256": "5b65c49571d6145ae0d1496f758384d6e33943e7ae3f498cc1d73e3ac660f890",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "tithe_reeve": {
+      "name": "Tithe Reeve",
+      "weightClass": "mail",
+      "emblem": "coin",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/tithe_reeve/head.glb",
+          "triangles": 240,
+          "sha256": "ef74e148bdc85654c5feb525d4da24440a0ceb5add3fce15e4e2bc4a11566bad",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/tithe_reeve/body.glb",
+          "triangles": 300,
+          "sha256": "bc97282993cba0280c37fe7642e02d63589b690cb6d93766bb1574f702f5bb54",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/tithe_reeve/arms.glb",
+          "triangles": 784,
+          "sha256": "8e7dabfb3884ecf02249bf373dba1ca230f948739e38656d7aa595db0808d3b1",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/tithe_reeve/legs.glb",
+          "triangles": 552,
+          "sha256": "1600e79ccc47b111dcbf11f578d6fb92165747663fa60855250c1c619689c622",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "thistle_lancer": {
+      "name": "Thistle Lancer",
+      "weightClass": "mail",
+      "emblem": "thorn",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/thistle_lancer/head.glb",
+          "triangles": 388,
+          "sha256": "244ddddd2b0d9868301a27b4e6c188a95db96d8e2226bda11a344ab11c84ed14",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/thistle_lancer/body.glb",
+          "triangles": 232,
+          "sha256": "eb05a76ab94edb543d622ffb64fd5dcc47602da706a225ed44e0c520830b1818",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/thistle_lancer/arms.glb",
+          "triangles": 744,
+          "sha256": "b58549f31c87214af627ad828ff6d3740fd3447f223cb003539d098b89b0eb79",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/thistle_lancer/legs.glb",
+          "triangles": 492,
+          "sha256": "67659564650b522eed7687cb2c096f2ffebb4155f4cdfbd6a66b5571bbe0d394",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "reliquary_escort": {
+      "name": "Reliquary Escort",
+      "weightClass": "mail",
+      "emblem": "arch",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/reliquary_escort/head.glb",
+          "triangles": 326,
+          "sha256": "dbda038015019b8c9313598ec0b548975c8981367a84e786de7d4b3305e6e40a",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/reliquary_escort/body.glb",
+          "triangles": 380,
+          "sha256": "7067e36af39a0cabe5360e398fbb0999d4d33b42455c0a2f75073e7a00afa0a9",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/reliquary_escort/arms.glb",
+          "triangles": 800,
+          "sha256": "47c09f4ea341907df46d5e1139b8ec6b408f17daf53a737746c9ba37c475314a",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/reliquary_escort/legs.glb",
+          "triangles": 560,
+          "sha256": "e9618a99b4dfa38377cfe72bf41a4f73e1e42b44dae810aa6c19b9a510c6309d",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "censer_bearer": {
+      "name": "Censer Bearer",
+      "weightClass": "mail",
+      "emblem": "smoke",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/censer_bearer/head.glb",
+          "triangles": 326,
+          "sha256": "88af83ec2d8c62d3c05ed69a76fa42c8fefc34411b46160021e8b57ee23fa237",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/censer_bearer/body.glb",
+          "triangles": 232,
+          "sha256": "f9d23b6a1f05db47e4a8f551b8e5581dc19c2ea694bcef78ef40cf44afc5f5cf",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/censer_bearer/arms.glb",
+          "triangles": 744,
+          "sha256": "984eba9201db774698d6e396b494e4be017824ca4a36bf3c0e3e25b847eba96c",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/censer_bearer/legs.glb",
+          "triangles": 516,
+          "sha256": "83ae6a0e6da85aa626c4c027a758ef762cb7712e692601b6e6fd5e73869204a3",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "ink_executioner": {
+      "name": "Ink Executioner",
+      "weightClass": "mail",
+      "emblem": "tear",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/ink_executioner/head.glb",
+          "triangles": 256,
+          "sha256": "58a2ad0bd0e09d2464668df960f15bf277a7241893869e0b7a72b1d46ef430a4",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/ink_executioner/body.glb",
+          "triangles": 260,
+          "sha256": "db992dec7a3316086e946c894cd49afe18704ac600eb1e6a93fe1a221ae1ef5e",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/ink_executioner/arms.glb",
+          "triangles": 640,
+          "sha256": "d34d5eba6989d02aac8659f174b1f331ec56cb9386d94240bc02ee197b96c02b",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/ink_executioner/legs.glb",
+          "triangles": 528,
+          "sha256": "7addf40d2cfc22a19bb2ee30d53a47f42e6141800e9269b9b60fdd5acf3c72e3",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "spindle_guard": {
+      "name": "Spindle Guard",
+      "weightClass": "mail",
+      "emblem": "spindle",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/spindle_guard/head.glb",
+          "triangles": 228,
+          "sha256": "f3d8ade904de9c42ccf0eae02d68220c7905f54b0f3a216326a618a8ea718c44",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/spindle_guard/body.glb",
+          "triangles": 272,
+          "sha256": "8165fbe5082503c476a73a72b564edb25cede40f44a67fa721dcdcf47be8b8e5",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/spindle_guard/arms.glb",
+          "triangles": 728,
+          "sha256": "ce25d42f891eb7e92e99eb327b2e2c9faccf86fc3b8aea98b9443795aabb14d6",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/spindle_guard/legs.glb",
+          "triangles": 572,
+          "sha256": "f2f7a96af8238a3fa33ece8580c128c2d596db9ae8512cf395d93299889eeded",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "leech_warden": {
+      "name": "Leech Warden",
+      "weightClass": "mail",
+      "emblem": "vial",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/leech_warden/head.glb",
+          "triangles": 284,
+          "sha256": "451881988fa6a121e0d86c48dd6973e927a0cdb02ceb3b28ebefe75dc6eec7e7",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/leech_warden/body.glb",
+          "triangles": 292,
+          "sha256": "2f209eff13e136daf5c4ff139577c79a1f48c3b4c381a01888aad9f3fbaf1914",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/leech_warden/arms.glb",
+          "triangles": 856,
+          "sha256": "c886905dce965a52c7c25248e185f7a1e0dab774daa9bf7163508555b05708bd",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/leech_warden/legs.glb",
+          "triangles": 524,
+          "sha256": "f96be98b912e634f63688dafa44b42483a0ca1a5419b0be767469ab0493d31b7",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "chain_psalmist": {
+      "name": "Chain Psalmist",
+      "weightClass": "mail",
+      "emblem": "stitch",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/chain_psalmist/head.glb",
+          "triangles": 280,
+          "sha256": "1451c3676081e23aec10d2ab895a4fc967aee870569fce16f702f81529614065",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/chain_psalmist/body.glb",
+          "triangles": 224,
+          "sha256": "99f163f0809832db12bd8f4496044e8494a5cee5a5cb93d9bbf25150bfa8d044",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/chain_psalmist/arms.glb",
+          "triangles": 620,
+          "sha256": "0f5878ebf89a1053eb7f93954d4ed1ae8c312b6b1fa58071584f659affae9c3d",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/chain_psalmist/legs.glb",
+          "triangles": 524,
+          "sha256": "7484bb3e867a957a889a781f687a55807b353f4e67508994b8278dd10615d36e",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "gate_custodian": {
+      "name": "Gate Custodian",
+      "weightClass": "plate",
+      "emblem": "key",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/gate_custodian/head.glb",
+          "triangles": 306,
+          "sha256": "f5ab7fc0b9c3abf203690ad77a490d3e0ce236129fe1cdb5319c67fc06aa85d7",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/gate_custodian/body.glb",
+          "triangles": 432,
+          "sha256": "c94766a585faf58d7402801d32db6acf0301c4412f99830602b351d46249b2c6",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/gate_custodian/arms.glb",
+          "triangles": 676,
+          "sha256": "6fa0647fe747fb4d15b524fad32c99347fe614b24977348b5c5a0376ef6933cb",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/gate_custodian/legs.glb",
+          "triangles": 668,
+          "sha256": "ed76e7100e982c88ab49281d3d15408cfb98b8b307fcabbd9175d97cd839a827",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "ossuary_ox": {
+      "name": "Ossuary Ox",
+      "weightClass": "plate",
+      "emblem": "horn",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/ossuary_ox/head.glb",
+          "triangles": 320,
+          "sha256": "fa7aeaa67af983160f11da072262c16788c7377470c65418e2272fbf9a0619e9",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/ossuary_ox/body.glb",
+          "triangles": 432,
+          "sha256": "809f3e438a8f6c16af93434b0bb4c99978afff7276d2e8929934cf034f5f944f",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/ossuary_ox/arms.glb",
+          "triangles": 696,
+          "sha256": "33557394dbea00f611498bbebe49ec89fc11c5627def73831835ceb0f21900cc",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/ossuary_ox/legs.glb",
+          "triangles": 648,
+          "sha256": "2b9335f0bd9522dd1025b896b9d5539d4299e22d585f08b0f0366f6632145b87",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "mirror_duellist": {
+      "name": "Mirror Duellist",
+      "weightClass": "plate",
+      "emblem": "eye",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/mirror_duellist/head.glb",
+          "triangles": 236,
+          "sha256": "3a85ed7c8655ab8cb50c3c99fa0aca53d7bbcff0cba3d6e75978b72812db6f30",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/mirror_duellist/body.glb",
+          "triangles": 384,
+          "sha256": "30d0b0f5d7d51fa9b002b623aceadb3398b6de7c6679668898391a2f9b8cfd73",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/mirror_duellist/arms.glb",
+          "triangles": 724,
+          "sha256": "3d794eea5fa036399ab775f6f2d77e772a50de6f710640c34d5e32eb65ce6c0c",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/mirror_duellist/legs.glb",
+          "triangles": 668,
+          "sha256": "d85647208bd2dd4f7291d244a0e6d43cca9f5bfc9555973f4b76bfc62384ac59",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "organ_sentinel": {
+      "name": "Organ Sentinel",
+      "weightClass": "plate",
+      "emblem": "reed",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/organ_sentinel/head.glb",
+          "triangles": 308,
+          "sha256": "03f3b529236261eaedd5cd2795f74a1a32a12a71c57ea800f0f4ef4c08de4047",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/organ_sentinel/body.glb",
+          "triangles": 440,
+          "sha256": "4a07794b182faa4407bf9c3bb1a1864fa4a0a081cd4a5f427a50a367d82e0ae9",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/organ_sentinel/arms.glb",
+          "triangles": 824,
+          "sha256": "023a12fb7c917c12354f23a097612390cd8b05562a64dd74a9fa2cc002bf6c49",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/organ_sentinel/legs.glb",
+          "triangles": 612,
+          "sha256": "800adc711435870621d11b61ef54f6332445953b5d753ebba383e921a366331c",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "funeral_rook": {
+      "name": "Funeral Rook",
+      "weightClass": "plate",
+      "emblem": "arch",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/funeral_rook/head.glb",
+          "triangles": 330,
+          "sha256": "bc52c6323d8cc262f5eb2d3cb5f45a935f4590be63d2adcd01cd03bb3016ce41",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/funeral_rook/body.glb",
+          "triangles": 388,
+          "sha256": "9bf320a4b941a5f1c89203d8c833f549463ee4c7435c52ed593d2142dde8707b",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/funeral_rook/arms.glb",
+          "triangles": 692,
+          "sha256": "76b4d5de20b4e82e3b3631dcec8dd69b019c1205d8100f9487a73c63782a79a3",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/funeral_rook/legs.glb",
+          "triangles": 656,
+          "sha256": "31de2ff13685413bff2b5cb97213e0479e311be5937b51d694841fcd7a805403",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "gilded_scarab": {
+      "name": "Gilded Scarab",
+      "weightClass": "plate",
+      "emblem": "scarab",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/gilded_scarab/head.glb",
+          "triangles": 288,
+          "sha256": "fa35e2fab7d9227c4d261fe8033c8306f583f8910aeba47e2f2f8bf4e5b8d5d6",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/gilded_scarab/body.glb",
+          "triangles": 428,
+          "sha256": "b694f89151e419648a21acf8bb2a6571d16e56dab94f9b793efcb2e75bc4603d",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/gilded_scarab/arms.glb",
+          "triangles": 776,
+          "sha256": "b8dedd5b44dba8f4fa512079cb2be2bfc886ede70f59341046cb1052afe07651",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/gilded_scarab/legs.glb",
+          "triangles": 680,
+          "sha256": "9a9e0c43e99b3f9643d87dc4eb25d6c7f223c17396682c2374cde2ccf2b3370b",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "thorn_regent": {
+      "name": "Thorn Regent",
+      "weightClass": "plate",
+      "emblem": "thorn",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/thorn_regent/head.glb",
+          "triangles": 348,
+          "sha256": "098c4288f753762ab81edbe97649258ed33bb3fa8050185301e5ea9d6d142046",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/thorn_regent/body.glb",
+          "triangles": 344,
+          "sha256": "98e173414aecc7118786352ca6feff90a1477a10ed67e585a3031a34c0a906e1",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/thorn_regent/arms.glb",
+          "triangles": 656,
+          "sha256": "1029c6d521b62fe014d2128156907d1db19a085ccf5c6f97df19c14ad4f6a0ff",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/thorn_regent/legs.glb",
+          "triangles": 588,
+          "sha256": "d1f5c4d5967f05cbd4b2c77a7fa78e7253c3f5c62733ff1714ba46d55726bdd8",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    },
+    "moon_paladin": {
+      "name": "Moon Paladin",
+      "weightClass": "plate",
+      "emblem": "moon",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/moon_paladin/head.glb",
+          "triangles": 320,
+          "sha256": "3f2f699a04e5545ac9e8878e339c6dea32d3f57ed168d5914d2285b4105bd462",
+          "joints": [
+            "Head"
+          ]
+        },
+        "body": {
+          "asset": "armour/assets/moon_paladin/body.glb",
+          "triangles": 396,
+          "sha256": "d582ddd8a7f7d04e21188eb8b899652c533492aaef340e99036c3081b15235c7",
+          "joints": [
+            "Chest"
+          ]
+        },
+        "arms": {
+          "asset": "armour/assets/moon_paladin/arms.glb",
+          "triangles": 924,
+          "sha256": "6bce15f14c412c726af1370259cbe9b2b802442a8479d7fab67001be5fa6cad8",
+          "joints": [
+            "UpperArm.L",
+            "Forearm.L",
+            "Wrist.L",
+            "Palm.L",
+            "UpperArm.R",
+            "Forearm.R",
+            "Wrist.R",
+            "Palm.R"
+          ]
+        },
+        "legs": {
+          "asset": "armour/assets/moon_paladin/legs.glb",
+          "triangles": 616,
+          "sha256": "2540161430d1ddc9bedc11d162fc56ecfd47623b7a215c2e8a172554d746ced6",
+          "joints": [
+            "Pelvis",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R"
+          ]
+        }
+      }
+    }
+  }
+}

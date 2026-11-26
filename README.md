@@ -6,7 +6,23 @@ The [game design rules](DESIGN.md) define directional VR melee, ranged weak-poin
 
 ![Approaching the bell-headed warden](review/encounter.jpg)
 
-## Game asset library
+## Champion, tracked hands and armour
+
+One champion grows through practice as a Fighter, Ninja, Priest and Wizard. Stamina, wounds and carried weight affect movement and combat. Equip head, body, arms and legs independently from 32 outfits. The first-person arms wear the selected sleeves and gauntlets and follow optical finger tracking or Oculus Touch gestures. [Champion rules](combat/champions.md) · [Equipment and combat](combat/equipment.md) · [Armour roster](review/armour-sets.jpg) · [First-person comparison](review/first-person-armour.jpg)
+
+Build the native tools from this directory with CMake, C++20, the sibling Mecha Hack XR headers, nlohmann/json, OpenXR, Assimp, FLTK 1.4, OpenGL/EGL, Fontconfig and libpng.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+./build/fitting_room
+./build/ward_trial
+```
+
+Drag each hand in the fitting room, change its gesture and equip different arms to compare fit and defence. The terminal trial runs a single encounter with simulated combat contacts. [Fitting-room controls](player/fitting-room.md) · [Training trial](combat/trial.md) · [OpenXR integration](player/README.md)
+
+## Dungeon and combat asset library
 
 | Collection | Models | Design range | Triangles per model |
 |---|---:|---|---:|
@@ -19,7 +35,7 @@ The [game design rules](DESIGN.md) define directional VR melee, ranged weak-poin
 
 The **157 models** contain 110,133 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **67 enemies** has an articulated rig and seven baked clips. Inventory and weapon icons are transparent renders of the shipping models.
 
-The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. Stage **assets/**, **textures/**, **combat/** and **effects/** together for combat playback. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) describes the three mono bell cues.
+The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. For a player build, also stage **armour/** and **player/**. Stage **assets/**, **textures/**, **combat/** and **effects/** together for combat playback. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) describes the three mono bell cues.
 
 ## Player weapon attacks
 

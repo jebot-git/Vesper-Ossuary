@@ -16,7 +16,7 @@ from library.weapon_profiles import profiles
 from library.weapon_motion import MELEE_KEYS, RANGED_KEYS
 from library.combat_motion import PROFILES
 
-def audit(path,entry):
+def audit(path,entry,base_texture='ward_detail'):
     data = path.read_bytes()
     magic, version, total, size, chunk = struct.unpack_from('<4sIII4s', data)
     assert (magic,version,total,chunk) == (b'glTF',2,len(data),b'JSON')
@@ -62,7 +62,7 @@ def audit(path,entry):
     assert 0 < tris <= cap and surfaces==1, (path,tris,cap,surfaces)
     assert len(doc['materials'])==1
     material=doc['materials'][0]['pbrMetallicRoughness']
-    for slot,name in [('baseColorTexture','ward_detail'),('metallicRoughnessTexture','ward_orm')]:
+    for slot,name in [('baseColorTexture',base_texture),('metallicRoughnessTexture','ward_orm')]:
         tex=doc['textures'][material[slot]['index']]
         uri=doc['images'][tex['source']]['uri']
         target=(path.parent/uri).resolve()

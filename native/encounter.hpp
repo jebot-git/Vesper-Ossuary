@@ -1,0 +1,230 @@
+#pragma once
+#include "champion.hpp"
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <nlohmann/json.hpp>
+
+namespace vesper {
+
+using Json=nlohmann::json;
+inline constexpr std::array<const char*,4> slotNames{"head","body","arms","legs"};
+inline DamageType damageType(const std::string& name) {
+    static const std::map<std::string,DamageType> types{{"physical",DamageType::Physical},{"fire",DamageType::Fire},
+        {"magic",DamageType::Magic},{"poison",DamageType::Poison}};
+    return types.at(name);
+}
+inline Skill practiceSkill(const Json& action) {
+    static const std::map<std::string,Skill> names{{"swing",Skill::Swing},{"thrust",Skill::Thrust},
+        {"club",Skill::Club},{"parry",Skill::Parry},{"fight",Skill::Fight},{"shoot",Skill::Shoot},
+        {"air",Skill::Air},{"influence",Skill::Influence},{"defend",Skill::Defend}};
+    return names.at(action.at("skill").get<std::string>());
+}
+
+class Balance {
+    Json data;
+public:
+    explicit Balance(const std::filesystem::path& root)
+        : data(Json::parse(std::ifstream(root/"combat/balance.json"))) {
+        if (data.at("version")!=1) throw std::runtime_error("Unsupported balance format");
+    }
+    const Json& piece(const std::string& set,BodyPart slot) const {
+        return data.at("armour").at(set).at("pieces").at(slotNames.at(static_cast<size_t>(slot)));
+    }
+    const Json& weapon(const std::string& id) const {return data.at("weapons").at(id);}
+    const Json& enemy(const std::string& id) const {return data.at("enemies").at(id);}
+};
+
+class Adventurer {
+    std::array<std::string,4> worn{};
+    std::array<std::string,2> held{};
+    std::array<uint64_t,2> revision{};
+public:
+    Champion champion;
+    const Balance& balance;
+    explicit Adventurer(const Balance& b,uint32_t seed=1):champion(seed),balance(b) {}
+    void wear(BodyPart slot,const std::string& set) {
+        if (!set.empty()) balance.piece(set,slot);
+        worn.at(static_cast<size_t>(slot))=set;
+    }
+    void wield(size_t hand,const std::string& id) {
+        if (!id.empty()) balance.weapon(id);
+        if (held.at(hand)!=id) {held[hand]=id; ++revision[hand];}
+    }
+    const std::string& weapon(size_t hand) const {return held.at(hand);}
+    uint64_t equipmentRevision(size_t hand) const {return revision.at(hand);}
+    const Json* piece(BodyPart slot) const {
+        const auto& set=worn.at(static_cast<size_t>(slot));
+        return set.empty()?nullptr:&balance.piece(set,slot);
+    }
+    std::string armourMesh(BodyPart slot) const {
+        const auto* layer=piece(slot);
+        return layer?layer->at("asset").get<std::string>():"";
+    }
+    int defence(BodyPart slot,const std::string& damage) const {
+        const auto* layer=piece(slot);
+        return layer?layer->at("defence").at(damage).get<int>():0;
+    }
+    double equippedKg() const {
+        double kg=0;
+        for (size_t i=0;i<worn.size();++i) {
+            if (const auto* p=piece(static_cast<BodyPart>(i))) kg+=p->at("weightKg").get<double>();
+        }
+        for (const auto& id:held) if (!id.empty()) kg+=balance.weapon(id).at("weightKg").get<double>();
+        return kg;
+    }
+    Json save() const {return {{"version",1},{"champion",champion.save()},{"worn",worn},{"held",held}};}
+    static Adventurer load(const Balance& balance,const Json& doc) {
+        if (doc.at("version")!=1) throw std::invalid_argument("Unsupported adventurer version");
+        Adventurer p(balance);
+        p.champion=Champion::load(doc.at("champion"));
+        if (doc.at("worn").size()!=4 || doc.at("held").size()!=2)
+            throw std::invalid_argument("Invalid equipment slot count");
+        const auto worn=doc.at("worn").get<std::array<std::string,4>>();
+        const auto hands=doc.at("held").get<std::array<std::string,2>>();
+        for (size_t i=0;i<worn.size();++i) p.wear(static_cast<BodyPart>(i),worn[i]);
+        for (size_t i=0;i<hands.size();++i) p.wield(i,hands[i]);
+        return p;
+    }
+};
+
+enum class Defence { Exposed, MatchedGuard, Dodge, Catch };
+struct HitResult {int healthLoss=0, guardLoss=0; bool opened=false;};
+
+// The 6DoF resolver supplies confirmed contacts. Action tickets keep an interrupted
+// swing or a duplicated hit notification from spending resources or awarding XP twice.
+class Encounter {
+    Adventurer& player;
+    const Json& enemy;
+    struct Use {size_t hand; uint64_t revision,opening; std::string weapon,action; bool projectile; double expires;};
+    std::map<uint64_t,Use> pending;
+    std::set<uint64_t> incomingContacts;
+    struct Charge {uint64_t revision,opening; double until;};
+    std::array<std::optional<Charge>,2> charges{};
+    uint64_t nextTicket=1, opening=0;
+    double now=0,openUntil=0,secondsPerMark=0;
+    int marksLeft=0;
+    int hp,guardPoints;
+    int strengthBonus(const std::string& discipline) const {
+        const auto& c=player.champion;
+        if (discipline=="fighter") return c.effectiveStrength()/10;
+        if (discipline=="ninja") return c.effectiveDexterity(player.equippedKg())/10;
+        return c.attributes.wisdom/10;
+    }
+    void practice(const Json& action) {
+        player.champion.train(practiceSkill(action),action.at("practice").get<int>());
+    }
+public:
+    Encounter(Adventurer& person,const std::string& id):player(person),enemy(person.balance.enemy(id)),
+        hp(enemy.at("health")),guardPoints(enemy.at("guard")) {}
+    int health() const {return hp;}
+    int guard() const {return guardPoints;}
+    bool exposed() const {return hp>0 && now<openUntil;}
+    void advance(double seconds) {
+        if (!std::isfinite(seconds)||seconds<0) throw std::invalid_argument("Invalid simulation interval");
+        now+=seconds;
+        if (!exposed()) {
+            marksLeft=0;
+            if (guardPoints==0) guardPoints=enemy.at("guard").get<int>();
+        }
+    }
+    // Call at a qualified melee stroke or actual projectile release. An unused ticket
+    // is closed by miss(), e.g. on timeout, blocked travel or a tracking interruption.
+    uint64_t begin(size_t hand,const std::string& key) {
+        const auto& id=player.weapon(hand);
+        if (id.empty()||hp<=0||!player.champion.alive()) return 0;
+        const auto& actions=player.balance.weapon(id).at("actions");
+        if (!actions.contains(key)) return 0;
+        const auto& a=actions.at(key);
+        if (a.at("power")==0 || (key=="counter" && (!exposed() || marksLeft==0))) return 0;
+        auto& charge=charges.at(hand);
+        auto revision=player.equipmentRevision(hand);
+        if (key=="riposte" && (!charge || charge->revision!=revision || now>=charge->until)) return 0;
+        if (!player.champion.spendMana(a.at("mana"))) return 0;
+        player.champion.spendStamina(a.at("stamina"));
+        const auto useOpening=key=="riposte"?charge->opening:opening;
+        const auto expires=key=="riposte"?charge->until:0.0;
+        if (key=="riposte") charge.reset();
+        if (!player.champion.alive()) return 0;
+        const auto token=nextTicket++;
+        pending.emplace(token,Use{hand,revision,useOpening,id,key,key=="fire"||key=="riposte",expires});
+        return token;
+    }
+    void miss(uint64_t token) {pending.erase(token);}
+    HitResult hit(uint64_t token,bool weakpoint=false) {
+        HitResult result;
+        auto node=pending.extract(token);
+        if (node.empty() || hp==0) return result;
+        const auto& use=node.mapped();
+        if (!use.projectile && player.equipmentRevision(use.hand)!=use.revision) return result;
+        if (use.action=="counter" && (!weakpoint || !exposed() || use.opening!=opening)) return result;
+        if (use.action=="riposte" && (!weakpoint || now>=use.expires)) return result;
+        if ((use.action=="counter" && marksLeft<=0) || (use.action=="strike" && exposed())) return result;
+        const auto& a=player.balance.weapon(use.weapon).at("actions").at(use.action);
+        const auto skill=practiceSkill(a);
+        const int power=a.at("power").get<int>()+strengthBonus(a.at("discipline"))+player.champion.skillLevel(skill);
+        if (use.action=="strike" && !exposed()) {
+            result.guardLoss=std::min(guardPoints,a.at("guardPressure").get<int>()+power/6);
+            guardPoints-=result.guardLoss;
+            if (guardPoints==0) {
+                const auto& weapon=player.balance.weapon(use.weapon);
+                ++opening;
+                marksLeft=weapon.at("counterMarks");
+                secondsPerMark=weapon.at("secondsPerMark");
+                openUntil=now+secondsPerMark;
+                result.opened=true;
+            }
+        } else {
+            const int resist=enemy.at("resistPercent").at(a.at("damageType").get<std::string>());
+            int damage=std::max(1,power*(100-resist)/100);
+            if (use.action=="fire" && !(weakpoint && exposed())) damage=std::max(1,damage/3);
+            result.healthLoss=std::min(hp,damage);
+            hp-=result.healthLoss;
+            if (use.action=="counter") openUntil=--marksLeft>0?now+secondsPerMark:now;
+            if (use.action=="riposte" && use.opening==opening) openUntil=now;
+            if (openUntil<=now && guardPoints==0) guardPoints=enemy.at("guard").get<int>();
+        }
+        practice(a);
+        return result;
+    }
+    // contactId identifies a single attack collision or one individual bolt. A
+    // marked catch awards one live charge, even if the two hands overlap it.
+    int receive(uint64_t contactId,BodyPart location,const std::string& move,Defence defence,
+                size_t hand=0,bool markedBolt=false) {
+        if (hp<=0 || !player.champion.alive() || (move!="attack" && move!="counter")) return 0;
+        const auto& source=enemy.at("actions").at(move);
+        const auto& weapon=player.weapon(hand);
+        if (!incomingContacts.insert(contactId).second) return 0;
+        if (defence==Defence::Dodge) return 0;
+        const std::string response=source.at("response");
+        if (!weapon.empty()) {
+            const auto& actions=player.balance.weapon(weapon).at("actions");
+            bool parry=defence==Defence::MatchedGuard && response=="directional_guard" && actions.contains("guard");
+            const auto& prior=charges[hand];
+            bool hasCharge=prior && now<prior->until && prior->revision==player.equipmentRevision(hand);
+            bool caught=defence==Defence::Catch && markedBolt && response=="intercept_and_return"
+                        && actions.contains("intercept") && !hasCharge;
+            if (parry||caught) {
+                const auto& a=actions.at(parry?"guard":"intercept");
+                player.champion.spendStamina(a.at("stamina"));
+                practice(a);
+                if (caught) {
+                    ++opening;
+                    marksLeft=0;
+                    openUntil=now+enemy.at("riposteWindowSeconds").get<double>();
+                    charges[hand]=Charge{player.equipmentRevision(hand),opening,openUntil};
+                }
+                return 0;
+            }
+        }
+        const std::string type=source.at("damageType");
+        return player.champion.takeHit(location,damageType(type),source.at("power"),player.defence(location,type));
+    }
+
+};
+
+} // namespace vesper

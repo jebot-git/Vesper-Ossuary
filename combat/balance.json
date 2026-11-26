@@ -1,0 +1,6814 @@
+{
+  "version": 1,
+  "armour": {
+    "candle_novice": {
+      "weightClass": "cloth",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/candle_novice/head.glb",
+          "weightKg": 0.35,
+          "defence": {
+            "physical": 6,
+            "magic": 3,
+            "fire": 12,
+            "poison": 1
+          }
+        },
+        "body": {
+          "asset": "armour/assets/candle_novice/body.glb",
+          "weightKg": 1.1,
+          "defence": {
+            "physical": 9,
+            "magic": 3,
+            "fire": 12,
+            "poison": 1
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/candle_novice/arms.glb",
+          "weightKg": 0.45,
+          "defence": {
+            "physical": 5,
+            "magic": 3,
+            "fire": 12,
+            "poison": 1
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/candle_novice/legs.glb",
+          "weightKg": 0.65,
+          "defence": {
+            "physical": 7,
+            "magic": 3,
+            "fire": 12,
+            "poison": 1
+          }
+        }
+      }
+    },
+    "shroud_reader": {
+      "weightClass": "cloth",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/shroud_reader/head.glb",
+          "weightKg": 0.31,
+          "defence": {
+            "physical": 5,
+            "magic": 12,
+            "fire": 1,
+            "poison": 3
+          }
+        },
+        "body": {
+          "asset": "armour/assets/shroud_reader/body.glb",
+          "weightKg": 0.97,
+          "defence": {
+            "physical": 8,
+            "magic": 12,
+            "fire": 1,
+            "poison": 3
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/shroud_reader/arms.glb",
+          "weightKg": 0.4,
+          "defence": {
+            "physical": 4,
+            "magic": 12,
+            "fire": 1,
+            "poison": 3
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/shroud_reader/legs.glb",
+          "weightKg": 0.57,
+          "defence": {
+            "physical": 6,
+            "magic": 12,
+            "fire": 1,
+            "poison": 3
+          }
+        }
+      }
+    },
+    "moth_cantor": {
+      "weightClass": "cloth",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/moth_cantor/head.glb",
+          "weightKg": 0.28,
+          "defence": {
+            "physical": 4,
+            "magic": 15,
+            "fire": 2,
+            "poison": 3
+          }
+        },
+        "body": {
+          "asset": "armour/assets/moth_cantor/body.glb",
+          "weightKg": 0.87,
+          "defence": {
+            "physical": 7,
+            "magic": 15,
+            "fire": 2,
+            "poison": 3
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/moth_cantor/arms.glb",
+          "weightKg": 0.36,
+          "defence": {
+            "physical": 3,
+            "magic": 15,
+            "fire": 2,
+            "poison": 3
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/moth_cantor/legs.glb",
+          "weightKg": 0.51,
+          "defence": {
+            "physical": 5,
+            "magic": 15,
+            "fire": 2,
+            "poison": 3
+          }
+        }
+      }
+    },
+    "bell_verger": {
+      "weightClass": "cloth",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/bell_verger/head.glb",
+          "weightKg": 0.44,
+          "defence": {
+            "physical": 10,
+            "magic": 6,
+            "fire": 5,
+            "poison": 2
+          }
+        },
+        "body": {
+          "asset": "armour/assets/bell_verger/body.glb",
+          "weightKg": 1.4,
+          "defence": {
+            "physical": 13,
+            "magic": 6,
+            "fire": 5,
+            "poison": 2
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/bell_verger/arms.glb",
+          "weightKg": 0.57,
+          "defence": {
+            "physical": 9,
+            "magic": 6,
+            "fire": 5,
+            "poison": 2
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/bell_verger/legs.glb",
+          "weightKg": 0.83,
+          "defence": {
+            "physical": 11,
+            "magic": 6,
+            "fire": 5,
+            "poison": 2
+          }
+        }
+      }
+    },
+    "astral_penitent": {
+      "weightClass": "cloth",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/astral_penitent/head.glb",
+          "weightKg": 0.39,
+          "defence": {
+            "physical": 8,
+            "magic": 16,
+            "fire": 2,
+            "poison": 2
+          }
+        },
+        "body": {
+          "asset": "armour/assets/astral_penitent/body.glb",
+          "weightKg": 1.22,
+          "defence": {
+            "physical": 11,
+            "magic": 16,
+            "fire": 2,
+            "poison": 2
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/astral_penitent/arms.glb",
+          "weightKg": 0.5,
+          "defence": {
+            "physical": 7,
+            "magic": 16,
+            "fire": 2,
+            "poison": 2
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/astral_penitent/legs.glb",
+          "weightKg": 0.72,
+          "defence": {
+            "physical": 9,
+            "magic": 16,
+            "fire": 2,
+            "poison": 2
+          }
+        }
+      }
+    },
+    "ash_physician": {
+      "weightClass": "cloth",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/ash_physician/head.glb",
+          "weightKg": 0.42,
+          "defence": {
+            "physical": 8,
+            "magic": 3,
+            "fire": 9,
+            "poison": 15
+          }
+        },
+        "body": {
+          "asset": "armour/assets/ash_physician/body.glb",
+          "weightKg": 1.31,
+          "defence": {
+            "physical": 11,
+            "magic": 3,
+            "fire": 9,
+            "poison": 15
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/ash_physician/arms.glb",
+          "weightKg": 0.54,
+          "defence": {
+            "physical": 7,
+            "magic": 3,
+            "fire": 9,
+            "poison": 15
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/ash_physician/legs.glb",
+          "weightKg": 0.77,
+          "defence": {
+            "physical": 9,
+            "magic": 3,
+            "fire": 9,
+            "poison": 15
+          }
+        }
+      }
+    },
+    "choir_widow": {
+      "weightClass": "cloth",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/choir_widow/head.glb",
+          "weightKg": 0.33,
+          "defence": {
+            "physical": 6,
+            "magic": 14,
+            "fire": 3,
+            "poison": 4
+          }
+        },
+        "body": {
+          "asset": "armour/assets/choir_widow/body.glb",
+          "weightKg": 1.04,
+          "defence": {
+            "physical": 9,
+            "magic": 14,
+            "fire": 3,
+            "poison": 4
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/choir_widow/arms.glb",
+          "weightKg": 0.43,
+          "defence": {
+            "physical": 5,
+            "magic": 14,
+            "fire": 3,
+            "poison": 4
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/choir_widow/legs.glb",
+          "weightKg": 0.62,
+          "defence": {
+            "physical": 7,
+            "magic": 14,
+            "fire": 3,
+            "poison": 4
+          }
+        }
+      }
+    },
+    "bone_lectern": {
+      "weightClass": "cloth",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/bone_lectern/head.glb",
+          "weightKg": 0.4,
+          "defence": {
+            "physical": 9,
+            "magic": 10,
+            "fire": 5,
+            "poison": 3
+          }
+        },
+        "body": {
+          "asset": "armour/assets/bone_lectern/body.glb",
+          "weightKg": 1.26,
+          "defence": {
+            "physical": 12,
+            "magic": 10,
+            "fire": 5,
+            "poison": 3
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/bone_lectern/arms.glb",
+          "weightKg": 0.52,
+          "defence": {
+            "physical": 8,
+            "magic": 10,
+            "fire": 5,
+            "poison": 3
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/bone_lectern/legs.glb",
+          "weightKg": 0.75,
+          "defence": {
+            "physical": 10,
+            "magic": 10,
+            "fire": 5,
+            "poison": 3
+          }
+        }
+      }
+    },
+    "gutter_lamplighter": {
+      "weightClass": "leather",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/gutter_lamplighter/head.glb",
+          "weightKg": 0.7,
+          "defence": {
+            "physical": 17,
+            "magic": 2,
+            "fire": 13,
+            "poison": 2
+          }
+        },
+        "body": {
+          "asset": "armour/assets/gutter_lamplighter/body.glb",
+          "weightKg": 2.8,
+          "defence": {
+            "physical": 22,
+            "magic": 2,
+            "fire": 13,
+            "poison": 2
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/gutter_lamplighter/arms.glb",
+          "weightKg": 1.15,
+          "defence": {
+            "physical": 15,
+            "magic": 2,
+            "fire": 13,
+            "poison": 2
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/gutter_lamplighter/legs.glb",
+          "weightKg": 1.75,
+          "defence": {
+            "physical": 18,
+            "magic": 2,
+            "fire": 13,
+            "poison": 2
+          }
+        }
+      }
+    },
+    "blind_suturer": {
+      "weightClass": "leather",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/blind_suturer/head.glb",
+          "weightKg": 0.64,
+          "defence": {
+            "physical": 15,
+            "magic": 3,
+            "fire": 3,
+            "poison": 13
+          }
+        },
+        "body": {
+          "asset": "armour/assets/blind_suturer/body.glb",
+          "weightKg": 2.55,
+          "defence": {
+            "physical": 20,
+            "magic": 3,
+            "fire": 3,
+            "poison": 13
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/blind_suturer/arms.glb",
+          "weightKg": 1.05,
+          "defence": {
+            "physical": 13,
+            "magic": 3,
+            "fire": 3,
+            "poison": 13
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/blind_suturer/legs.glb",
+          "weightKg": 1.59,
+          "defence": {
+            "physical": 16,
+            "magic": 3,
+            "fire": 3,
+            "poison": 13
+          }
+        }
+      }
+    },
+    "rook_courier": {
+      "weightClass": "leather",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/rook_courier/head.glb",
+          "weightKg": 0.58,
+          "defence": {
+            "physical": 14,
+            "magic": 5,
+            "fire": 3,
+            "poison": 2
+          }
+        },
+        "body": {
+          "asset": "armour/assets/rook_courier/body.glb",
+          "weightKg": 2.32,
+          "defence": {
+            "physical": 19,
+            "magic": 5,
+            "fire": 3,
+            "poison": 2
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/rook_courier/arms.glb",
+          "weightKg": 0.95,
+          "defence": {
+            "physical": 12,
+            "magic": 5,
+            "fire": 3,
+            "poison": 2
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/rook_courier/legs.glb",
+          "weightKg": 1.45,
+          "defence": {
+            "physical": 15,
+            "magic": 5,
+            "fire": 3,
+            "poison": 2
+          }
+        }
+      }
+    },
+    "marsh_pilgrim": {
+      "weightClass": "leather",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/marsh_pilgrim/head.glb",
+          "weightKg": 0.73,
+          "defence": {
+            "physical": 17,
+            "magic": 3,
+            "fire": 1,
+            "poison": 16
+          }
+        },
+        "body": {
+          "asset": "armour/assets/marsh_pilgrim/body.glb",
+          "weightKg": 2.91,
+          "defence": {
+            "physical": 22,
+            "magic": 3,
+            "fire": 1,
+            "poison": 16
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/marsh_pilgrim/arms.glb",
+          "weightKg": 1.2,
+          "defence": {
+            "physical": 15,
+            "magic": 3,
+            "fire": 1,
+            "poison": 16
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/marsh_pilgrim/legs.glb",
+          "weightKg": 1.82,
+          "defence": {
+            "physical": 18,
+            "magic": 3,
+            "fire": 1,
+            "poison": 16
+          }
+        }
+      }
+    },
+    "key_bailiff": {
+      "weightClass": "leather",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/key_bailiff/head.glb",
+          "weightKg": 0.8,
+          "defence": {
+            "physical": 20,
+            "magic": 4,
+            "fire": 6,
+            "poison": 3
+          }
+        },
+        "body": {
+          "asset": "armour/assets/key_bailiff/body.glb",
+          "weightKg": 3.19,
+          "defence": {
+            "physical": 25,
+            "magic": 4,
+            "fire": 6,
+            "poison": 3
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/key_bailiff/arms.glb",
+          "weightKg": 1.31,
+          "defence": {
+            "physical": 18,
+            "magic": 4,
+            "fire": 6,
+            "poison": 3
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/key_bailiff/legs.glb",
+          "weightKg": 1.99,
+          "defence": {
+            "physical": 21,
+            "magic": 4,
+            "fire": 6,
+            "poison": 3
+          }
+        }
+      }
+    },
+    "tallow_cooper": {
+      "weightClass": "leather",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/tallow_cooper/head.glb",
+          "weightKg": 0.85,
+          "defence": {
+            "physical": 21,
+            "magic": 1,
+            "fire": 2,
+            "poison": 6
+          }
+        },
+        "body": {
+          "asset": "armour/assets/tallow_cooper/body.glb",
+          "weightKg": 3.39,
+          "defence": {
+            "physical": 26,
+            "magic": 1,
+            "fire": 2,
+            "poison": 6
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/tallow_cooper/arms.glb",
+          "weightKg": 1.39,
+          "defence": {
+            "physical": 19,
+            "magic": 1,
+            "fire": 2,
+            "poison": 6
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/tallow_cooper/legs.glb",
+          "weightKg": 2.12,
+          "defence": {
+            "physical": 22,
+            "magic": 1,
+            "fire": 2,
+            "poison": 6
+          }
+        }
+      }
+    },
+    "salt_dowser": {
+      "weightClass": "leather",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/salt_dowser/head.glb",
+          "weightKg": 0.64,
+          "defence": {
+            "physical": 16,
+            "magic": 12,
+            "fire": 1,
+            "poison": 6
+          }
+        },
+        "body": {
+          "asset": "armour/assets/salt_dowser/body.glb",
+          "weightKg": 2.58,
+          "defence": {
+            "physical": 21,
+            "magic": 12,
+            "fire": 1,
+            "poison": 6
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/salt_dowser/arms.glb",
+          "weightKg": 1.06,
+          "defence": {
+            "physical": 14,
+            "magic": 12,
+            "fire": 1,
+            "poison": 6
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/salt_dowser/legs.glb",
+          "weightKg": 1.61,
+          "defence": {
+            "physical": 17,
+            "magic": 12,
+            "fire": 1,
+            "poison": 6
+          }
+        }
+      }
+    },
+    "glass_falconer": {
+      "weightClass": "leather",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/glass_falconer/head.glb",
+          "weightKg": 0.68,
+          "defence": {
+            "physical": 16,
+            "magic": 13,
+            "fire": 4,
+            "poison": 3
+          }
+        },
+        "body": {
+          "asset": "armour/assets/glass_falconer/body.glb",
+          "weightKg": 2.72,
+          "defence": {
+            "physical": 21,
+            "magic": 13,
+            "fire": 4,
+            "poison": 3
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/glass_falconer/arms.glb",
+          "weightKg": 1.12,
+          "defence": {
+            "physical": 14,
+            "magic": 13,
+            "fire": 4,
+            "poison": 3
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/glass_falconer/legs.glb",
+          "weightKg": 1.7,
+          "defence": {
+            "physical": 17,
+            "magic": 13,
+            "fire": 4,
+            "poison": 3
+          }
+        }
+      }
+    },
+    "tithe_reeve": {
+      "weightClass": "mail",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/tithe_reeve/head.glb",
+          "weightKg": 1.94,
+          "defence": {
+            "physical": 32,
+            "magic": 3,
+            "fire": 7,
+            "poison": 2
+          }
+        },
+        "body": {
+          "asset": "armour/assets/tithe_reeve/body.glb",
+          "weightKg": 7.02,
+          "defence": {
+            "physical": 38,
+            "magic": 3,
+            "fire": 7,
+            "poison": 2
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/tithe_reeve/arms.glb",
+          "weightKg": 2.54,
+          "defence": {
+            "physical": 29,
+            "magic": 3,
+            "fire": 7,
+            "poison": 2
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/tithe_reeve/legs.glb",
+          "weightKg": 3.24,
+          "defence": {
+            "physical": 31,
+            "magic": 3,
+            "fire": 7,
+            "poison": 2
+          }
+        }
+      }
+    },
+    "thistle_lancer": {
+      "weightClass": "mail",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/thistle_lancer/head.glb",
+          "weightKg": 1.66,
+          "defence": {
+            "physical": 29,
+            "magic": 4,
+            "fire": 3,
+            "poison": 11
+          }
+        },
+        "body": {
+          "asset": "armour/assets/thistle_lancer/body.glb",
+          "weightKg": 5.98,
+          "defence": {
+            "physical": 35,
+            "magic": 4,
+            "fire": 3,
+            "poison": 11
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/thistle_lancer/arms.glb",
+          "weightKg": 2.16,
+          "defence": {
+            "physical": 26,
+            "magic": 4,
+            "fire": 3,
+            "poison": 11
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/thistle_lancer/legs.glb",
+          "weightKg": 2.76,
+          "defence": {
+            "physical": 28,
+            "magic": 4,
+            "fire": 3,
+            "poison": 11
+          }
+        }
+      }
+    },
+    "reliquary_escort": {
+      "weightClass": "mail",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/reliquary_escort/head.glb",
+          "weightKg": 2.02,
+          "defence": {
+            "physical": 33,
+            "magic": 13,
+            "fire": 5,
+            "poison": 3
+          }
+        },
+        "body": {
+          "asset": "armour/assets/reliquary_escort/body.glb",
+          "weightKg": 7.28,
+          "defence": {
+            "physical": 39,
+            "magic": 13,
+            "fire": 5,
+            "poison": 3
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/reliquary_escort/arms.glb",
+          "weightKg": 2.63,
+          "defence": {
+            "physical": 30,
+            "magic": 13,
+            "fire": 5,
+            "poison": 3
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/reliquary_escort/legs.glb",
+          "weightKg": 3.36,
+          "defence": {
+            "physical": 32,
+            "magic": 13,
+            "fire": 5,
+            "poison": 3
+          }
+        }
+      }
+    },
+    "censer_bearer": {
+      "weightClass": "mail",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/censer_bearer/head.glb",
+          "weightKg": 1.85,
+          "defence": {
+            "physical": 31,
+            "magic": 6,
+            "fire": 15,
+            "poison": 4
+          }
+        },
+        "body": {
+          "asset": "armour/assets/censer_bearer/body.glb",
+          "weightKg": 6.7,
+          "defence": {
+            "physical": 37,
+            "magic": 6,
+            "fire": 15,
+            "poison": 4
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/censer_bearer/arms.glb",
+          "weightKg": 2.42,
+          "defence": {
+            "physical": 28,
+            "magic": 6,
+            "fire": 15,
+            "poison": 4
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/censer_bearer/legs.glb",
+          "weightKg": 3.09,
+          "defence": {
+            "physical": 30,
+            "magic": 6,
+            "fire": 15,
+            "poison": 4
+          }
+        }
+      }
+    },
+    "ink_executioner": {
+      "weightClass": "mail",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/ink_executioner/head.glb",
+          "weightKg": 1.96,
+          "defence": {
+            "physical": 33,
+            "magic": 4,
+            "fire": 3,
+            "poison": 12
+          }
+        },
+        "body": {
+          "asset": "armour/assets/ink_executioner/body.glb",
+          "weightKg": 7.09,
+          "defence": {
+            "physical": 39,
+            "magic": 4,
+            "fire": 3,
+            "poison": 12
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/ink_executioner/arms.glb",
+          "weightKg": 2.56,
+          "defence": {
+            "physical": 30,
+            "magic": 4,
+            "fire": 3,
+            "poison": 12
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/ink_executioner/legs.glb",
+          "weightKg": 3.27,
+          "defence": {
+            "physical": 32,
+            "magic": 4,
+            "fire": 3,
+            "poison": 12
+          }
+        }
+      }
+    },
+    "spindle_guard": {
+      "weightClass": "mail",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/spindle_guard/head.glb",
+          "weightKg": 2.07,
+          "defence": {
+            "physical": 34,
+            "magic": 6,
+            "fire": 6,
+            "poison": 4
+          }
+        },
+        "body": {
+          "asset": "armour/assets/spindle_guard/body.glb",
+          "weightKg": 7.47,
+          "defence": {
+            "physical": 40,
+            "magic": 6,
+            "fire": 6,
+            "poison": 4
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/spindle_guard/arms.glb",
+          "weightKg": 2.7,
+          "defence": {
+            "physical": 31,
+            "magic": 6,
+            "fire": 6,
+            "poison": 4
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/spindle_guard/legs.glb",
+          "weightKg": 3.45,
+          "defence": {
+            "physical": 33,
+            "magic": 6,
+            "fire": 6,
+            "poison": 4
+          }
+        }
+      }
+    },
+    "leech_warden": {
+      "weightClass": "mail",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/leech_warden/head.glb",
+          "weightKg": 1.64,
+          "defence": {
+            "physical": 29,
+            "magic": 2,
+            "fire": 4,
+            "poison": 17
+          }
+        },
+        "body": {
+          "asset": "armour/assets/leech_warden/body.glb",
+          "weightKg": 5.92,
+          "defence": {
+            "physical": 35,
+            "magic": 2,
+            "fire": 4,
+            "poison": 17
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/leech_warden/arms.glb",
+          "weightKg": 2.14,
+          "defence": {
+            "physical": 26,
+            "magic": 2,
+            "fire": 4,
+            "poison": 17
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/leech_warden/legs.glb",
+          "weightKg": 2.73,
+          "defence": {
+            "physical": 28,
+            "magic": 2,
+            "fire": 4,
+            "poison": 17
+          }
+        }
+      }
+    },
+    "chain_psalmist": {
+      "weightClass": "mail",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/chain_psalmist/head.glb",
+          "weightKg": 1.66,
+          "defence": {
+            "physical": 28,
+            "magic": 16,
+            "fire": 2,
+            "poison": 3
+          }
+        },
+        "body": {
+          "asset": "armour/assets/chain_psalmist/body.glb",
+          "weightKg": 5.98,
+          "defence": {
+            "physical": 34,
+            "magic": 16,
+            "fire": 2,
+            "poison": 3
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/chain_psalmist/arms.glb",
+          "weightKg": 2.16,
+          "defence": {
+            "physical": 25,
+            "magic": 16,
+            "fire": 2,
+            "poison": 3
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/chain_psalmist/legs.glb",
+          "weightKg": 2.76,
+          "defence": {
+            "physical": 27,
+            "magic": 16,
+            "fire": 2,
+            "poison": 3
+          }
+        }
+      }
+    },
+    "gate_custodian": {
+      "weightClass": "plate",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/gate_custodian/head.glb",
+          "weightKg": 2.82,
+          "defence": {
+            "physical": 50,
+            "magic": 4,
+            "fire": 9,
+            "poison": 3
+          }
+        },
+        "body": {
+          "asset": "armour/assets/gate_custodian/body.glb",
+          "weightKg": 9.04,
+          "defence": {
+            "physical": 58,
+            "magic": 4,
+            "fire": 9,
+            "poison": 3
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/gate_custodian/arms.glb",
+          "weightKg": 3.84,
+          "defence": {
+            "physical": 44,
+            "magic": 4,
+            "fire": 9,
+            "poison": 3
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/gate_custodian/legs.glb",
+          "weightKg": 4.97,
+          "defence": {
+            "physical": 48,
+            "magic": 4,
+            "fire": 9,
+            "poison": 3
+          }
+        }
+      }
+    },
+    "ossuary_ox": {
+      "weightClass": "plate",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/ossuary_ox/head.glb",
+          "weightKg": 3.1,
+          "defence": {
+            "physical": 52,
+            "magic": 2,
+            "fire": 4,
+            "poison": 5
+          }
+        },
+        "body": {
+          "asset": "armour/assets/ossuary_ox/body.glb",
+          "weightKg": 9.92,
+          "defence": {
+            "physical": 60,
+            "magic": 2,
+            "fire": 4,
+            "poison": 5
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/ossuary_ox/arms.glb",
+          "weightKg": 4.22,
+          "defence": {
+            "physical": 46,
+            "magic": 2,
+            "fire": 4,
+            "poison": 5
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/ossuary_ox/legs.glb",
+          "weightKg": 5.46,
+          "defence": {
+            "physical": 50,
+            "magic": 2,
+            "fire": 4,
+            "poison": 5
+          }
+        }
+      }
+    },
+    "mirror_duellist": {
+      "weightClass": "plate",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/mirror_duellist/head.glb",
+          "weightKg": 2.07,
+          "defence": {
+            "physical": 42,
+            "magic": 17,
+            "fire": 6,
+            "poison": 3
+          }
+        },
+        "body": {
+          "asset": "armour/assets/mirror_duellist/body.glb",
+          "weightKg": 6.64,
+          "defence": {
+            "physical": 50,
+            "magic": 17,
+            "fire": 6,
+            "poison": 3
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/mirror_duellist/arms.glb",
+          "weightKg": 2.82,
+          "defence": {
+            "physical": 36,
+            "magic": 17,
+            "fire": 6,
+            "poison": 3
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/mirror_duellist/legs.glb",
+          "weightKg": 3.65,
+          "defence": {
+            "physical": 40,
+            "magic": 17,
+            "fire": 6,
+            "poison": 3
+          }
+        }
+      }
+    },
+    "organ_sentinel": {
+      "weightClass": "plate",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/organ_sentinel/head.glb",
+          "weightKg": 2.7,
+          "defence": {
+            "physical": 47,
+            "magic": 7,
+            "fire": 13,
+            "poison": 3
+          }
+        },
+        "body": {
+          "asset": "armour/assets/organ_sentinel/body.glb",
+          "weightKg": 8.64,
+          "defence": {
+            "physical": 55,
+            "magic": 7,
+            "fire": 13,
+            "poison": 3
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/organ_sentinel/arms.glb",
+          "weightKg": 3.67,
+          "defence": {
+            "physical": 41,
+            "magic": 7,
+            "fire": 13,
+            "poison": 3
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/organ_sentinel/legs.glb",
+          "weightKg": 4.75,
+          "defence": {
+            "physical": 45,
+            "magic": 7,
+            "fire": 13,
+            "poison": 3
+          }
+        }
+      }
+    },
+    "funeral_rook": {
+      "weightClass": "plate",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/funeral_rook/head.glb",
+          "weightKg": 2.8,
+          "defence": {
+            "physical": 49,
+            "magic": 9,
+            "fire": 7,
+            "poison": 5
+          }
+        },
+        "body": {
+          "asset": "armour/assets/funeral_rook/body.glb",
+          "weightKg": 8.96,
+          "defence": {
+            "physical": 57,
+            "magic": 9,
+            "fire": 7,
+            "poison": 5
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/funeral_rook/arms.glb",
+          "weightKg": 3.81,
+          "defence": {
+            "physical": 43,
+            "magic": 9,
+            "fire": 7,
+            "poison": 5
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/funeral_rook/legs.glb",
+          "weightKg": 4.93,
+          "defence": {
+            "physical": 47,
+            "magic": 9,
+            "fire": 7,
+            "poison": 5
+          }
+        }
+      }
+    },
+    "gilded_scarab": {
+      "weightClass": "plate",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/gilded_scarab/head.glb",
+          "weightKg": 2.27,
+          "defence": {
+            "physical": 44,
+            "magic": 9,
+            "fire": 6,
+            "poison": 13
+          }
+        },
+        "body": {
+          "asset": "armour/assets/gilded_scarab/body.glb",
+          "weightKg": 7.28,
+          "defence": {
+            "physical": 52,
+            "magic": 9,
+            "fire": 6,
+            "poison": 13
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/gilded_scarab/arms.glb",
+          "weightKg": 3.09,
+          "defence": {
+            "physical": 38,
+            "magic": 9,
+            "fire": 6,
+            "poison": 13
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/gilded_scarab/legs.glb",
+          "weightKg": 4.0,
+          "defence": {
+            "physical": 42,
+            "magic": 9,
+            "fire": 6,
+            "poison": 13
+          }
+        }
+      }
+    },
+    "thorn_regent": {
+      "weightClass": "plate",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/thorn_regent/head.glb",
+          "weightKg": 2.5,
+          "defence": {
+            "physical": 46,
+            "magic": 6,
+            "fire": 5,
+            "poison": 15
+          }
+        },
+        "body": {
+          "asset": "armour/assets/thorn_regent/body.glb",
+          "weightKg": 8.0,
+          "defence": {
+            "physical": 54,
+            "magic": 6,
+            "fire": 5,
+            "poison": 15
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/thorn_regent/arms.glb",
+          "weightKg": 3.4,
+          "defence": {
+            "physical": 40,
+            "magic": 6,
+            "fire": 5,
+            "poison": 15
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/thorn_regent/legs.glb",
+          "weightKg": 4.4,
+          "defence": {
+            "physical": 44,
+            "magic": 6,
+            "fire": 5,
+            "poison": 15
+          }
+        }
+      }
+    },
+    "moon_paladin": {
+      "weightClass": "plate",
+      "pieces": {
+        "head": {
+          "asset": "armour/assets/moon_paladin/head.glb",
+          "weightKg": 2.4,
+          "defence": {
+            "physical": 44,
+            "magic": 18,
+            "fire": 7,
+            "poison": 3
+          }
+        },
+        "body": {
+          "asset": "armour/assets/moon_paladin/body.glb",
+          "weightKg": 7.68,
+          "defence": {
+            "physical": 52,
+            "magic": 18,
+            "fire": 7,
+            "poison": 3
+          }
+        },
+        "arms": {
+          "asset": "armour/assets/moon_paladin/arms.glb",
+          "weightKg": 3.26,
+          "defence": {
+            "physical": 38,
+            "magic": 18,
+            "fire": 7,
+            "poison": 3
+          }
+        },
+        "legs": {
+          "asset": "armour/assets/moon_paladin/legs.glb",
+          "weightKg": 4.22,
+          "defence": {
+            "physical": 42,
+            "magic": 18,
+            "fire": 7,
+            "poison": 3
+          }
+        }
+      }
+    }
+  },
+  "weapons": {
+    "abbey_positive": {
+      "weightKg": 3.8,
+      "family": "rifle",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 4,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 27,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "archivists_feather": {
+      "weightKg": 0.3,
+      "family": "reverse quill",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 9,
+          "guardPressure": 6,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 13,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "auricle_hook": {
+      "weightKg": 0.6,
+      "family": "reversed hook",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 10,
+          "guardPressure": 7,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 14,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "baroness_glass": {
+      "weightKg": 0.9,
+      "family": "pistol",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 11,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "bone_ladder": {
+      "weightKg": 2.1,
+      "family": "ladder fork",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "thrust",
+          "damageType": "physical",
+          "power": 14,
+          "guardPressure": 9,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "thrust",
+          "damageType": "physical",
+          "power": 20,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "borrowed_minute": {
+      "weightKg": 0.8,
+      "family": "pistol",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "magic",
+          "power": 10,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 18,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "cadaver_loom": {
+      "weightKg": 1.8,
+      "family": "framed lattice",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 13,
+          "guardPressure": 11,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "chimes_of_ice": {
+      "weightKg": 3.2,
+      "family": "rifle",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 17,
+          "guardPressure": 0,
+          "stamina": 4,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 25,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "choir_diadem": {
+      "weightKg": 2.4,
+      "family": "crossbow",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 15,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 23,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "choir_rattle": {
+      "weightKg": 1.3,
+      "family": "cage mace",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 12,
+          "guardPressure": 11,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 17,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "circuit_censer": {
+      "weightKg": 1.1,
+      "family": "relic",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "priest",
+          "skill": "influence",
+          "damageType": "magic",
+          "power": 16,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 2,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 24,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "priest",
+          "skill": "influence",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "cistern_talon": {
+      "weightKg": 0.7,
+      "family": "three-tooth claw",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 10,
+          "guardPressure": 7,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 14,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 3,
+      "secondsPerMark": 0.85
+    },
+    "cloister_mill": {
+      "weightKg": 2.8,
+      "family": "spoked wheel",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 16,
+          "guardPressure": 13,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 23,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "comet_brood": {
+      "weightKg": 3.7,
+      "family": "rifle",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "fire",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 4,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "fire",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 27,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "fire",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "condemned_visage": {
+      "weightKg": 1.1,
+      "family": "pistol",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 11,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "court_seal": {
+      "weightKg": 2.3,
+      "family": "seal hammer",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 15,
+          "guardPressure": 12,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 22,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "dolmen_oracle": {
+      "weightKg": 4.1,
+      "family": "rifle",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 20,
+          "guardPressure": 0,
+          "stamina": 5,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 28,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "eclipse_monocle": {
+      "weightKg": 0.6,
+      "family": "pistol",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 10,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 18,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "embalmer_comb": {
+      "weightKg": 0.4,
+      "family": "side rake",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 9,
+          "guardPressure": 6,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 13,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "empty_bier": {
+      "weightKg": 2.6,
+      "family": "coffin shield",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 16,
+          "guardPressure": 13,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 23,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "fever_spur": {
+      "weightKg": 0.6,
+      "family": "offset star",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 10,
+          "guardPressure": 7,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 14,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "fog_horn": {
+      "weightKg": 4.2,
+      "family": "rifle",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 20,
+          "guardPressure": 0,
+          "stamina": 5,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 28,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "hearse_lantern": {
+      "weightKg": 1.4,
+      "family": "hanging censer",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 12,
+          "guardPressure": 8,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 17,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "heart_of_rain": {
+      "weightKg": 2.2,
+      "family": "crossbow",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 14,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 22,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "hourhand_rapier": {
+      "weightKg": 1.0,
+      "family": "clock rapier",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 11,
+          "guardPressure": 7,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 16,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "hypnotists_plumb": {
+      "weightKg": 1.8,
+      "family": "crossbow",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 13,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 21,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "iron_psalter": {
+      "weightKg": 2.4,
+      "family": "book buckler",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 15,
+          "guardPressure": 12,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 22,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "last_processional": {
+      "weightKg": 2.7,
+      "family": "taper trident",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "thrust",
+          "damageType": "physical",
+          "power": 16,
+          "guardPressure": 10,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "thrust",
+          "damageType": "physical",
+          "power": 23,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "matins_clapper": {
+      "weightKg": 1.9,
+      "family": "reliquary flail",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 14,
+          "guardPressure": 9,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 20,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "merchant_scales": {
+      "weightKg": 1.6,
+      "family": "balance hammer",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 13,
+          "guardPressure": 8,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "monastic_fan": {
+      "weightKg": 0.7,
+      "family": "ritual war fan",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 10,
+          "guardPressure": 7,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 14,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 3,
+      "secondsPerMark": 0.85
+    },
+    "mortuary_orrery": {
+      "weightKg": 1.4,
+      "family": "relic",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "wizard",
+          "skill": "air",
+          "damageType": "magic",
+          "power": 17,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 2,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 25,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "wizard",
+          "skill": "air",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "mourning_oar": {
+      "weightKg": 2.8,
+      "family": "processional paddle",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 16,
+          "guardPressure": 13,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 23,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "ossicle_hive": {
+      "weightKg": 3.6,
+      "family": "rifle",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 18,
+          "guardPressure": 0,
+          "stamina": 4,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 26,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "oubliette_key": {
+      "weightKg": 1.9,
+      "family": "offset key club",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 14,
+          "guardPressure": 12,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 20,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "pallid_moon": {
+      "weightKg": 2.3,
+      "family": "crescent glaive",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 15,
+          "guardPressure": 12,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 22,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "pilgrims_compass": {
+      "weightKg": 0.7,
+      "family": "pistol",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 10,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 18,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "pilgrims_shell": {
+      "weightKg": 1.6,
+      "family": "crossbow",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 13,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 21,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "rag_herald": {
+      "weightKg": 1.5,
+      "family": "crossbow",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 12,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 20,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "requiem_crook": {
+      "weightKg": 1.5,
+      "family": "crook staff",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 12,
+          "guardPressure": 8,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 17,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "rite_chalice": {
+      "weightKg": 0.9,
+      "family": "pistol",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 11,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "rook_of_frost": {
+      "weightKg": 3.3,
+      "family": "rifle",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 18,
+          "guardPressure": 0,
+          "stamina": 4,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 26,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "rose_of_thorns": {
+      "weightKg": 0.6,
+      "family": "flower cestus",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 10,
+          "guardPressure": 7,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 14,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "rose_window": {
+      "weightKg": 1.6,
+      "family": "relic",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "priest",
+          "skill": "influence",
+          "damageType": "magic",
+          "power": 18,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 2,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 26,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "priest",
+          "skill": "influence",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "sainted_sabre": {
+      "weightKg": 1.2,
+      "family": "bow-hilt sabre",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 11,
+          "guardPressure": 7,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 16,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 3,
+      "secondsPerMark": 0.85
+    },
+    "salt_wedge": {
+      "weightKg": 2.8,
+      "family": "stone maul",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 16,
+          "guardPressure": 13,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "club",
+          "damageType": "physical",
+          "power": 23,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "sextons_knocker": {
+      "weightKg": 1.1,
+      "family": "stone knuckle",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 11,
+          "guardPressure": 7,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 16,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "shrine_crown": {
+      "weightKg": 0.9,
+      "family": "coronet cestus",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 11,
+          "guardPressure": 7,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 16,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "shrouded_wheel": {
+      "weightKg": 2.5,
+      "family": "crossbow",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 15,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 23,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "sigil_fingers": {
+      "weightKg": 0.8,
+      "family": "pistol",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "magic",
+          "power": 10,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 18,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "signal_vesper": {
+      "weightKg": 1.7,
+      "family": "crossbow",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 13,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 21,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "star_almanac": {
+      "weightKg": 2.0,
+      "family": "crossbow",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "magic",
+          "power": 14,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 22,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "sunken_abbot": {
+      "weightKg": 3.1,
+      "family": "double-ended anchor staff",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 17,
+          "guardPressure": 13,
+          "stamina": 4,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 25,
+          "guardPressure": 0,
+          "stamina": 4,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "tide_conch": {
+      "weightKg": 1.2,
+      "family": "pistol",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 11,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "tithe_chisel": {
+      "weightKg": 3.4,
+      "family": "slab greatsword",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 18,
+          "guardPressure": 14,
+          "stamina": 4,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 26,
+          "guardPressure": 0,
+          "stamina": 4,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "trinity_flame": {
+      "weightKg": 1.0,
+      "family": "pistol",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "fire",
+          "power": 11,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "fire",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "fire",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "triune_obelisk": {
+      "weightKg": 4.6,
+      "family": "rifle",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 21,
+          "guardPressure": 0,
+          "stamina": 5,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 29,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "twilight_shear": {
+      "weightKg": 1.2,
+      "family": "split scissors",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 11,
+          "guardPressure": 7,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 16,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 3,
+      "secondsPerMark": 0.85
+    },
+    "vesper_bellows": {
+      "weightKg": 0.9,
+      "family": "pistol",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "fire",
+          "power": 11,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "fire",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "fire",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "vesper_tollfork": {
+      "weightKg": 0.9,
+      "family": "tuning fork",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 11,
+          "guardPressure": 7,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 16,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "vestry_shard": {
+      "weightKg": 0.3,
+      "family": "glass dirk",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 9,
+          "guardPressure": 6,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "ninja",
+          "skill": "fight",
+          "damageType": "physical",
+          "power": 13,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 2,
+      "secondsPerMark": 0.85
+    },
+    "votive_moth": {
+      "weightKg": 1.2,
+      "family": "crossbow",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 11,
+          "guardPressure": 0,
+          "stamina": 2,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "widow_braid": {
+      "weightKg": 0.8,
+      "family": "braided scourge",
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 10,
+          "guardPressure": 7,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 10
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "discipline": "fighter",
+          "skill": "parry",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 9
+        },
+        "counter": {
+          "clip": "counter",
+          "discipline": "fighter",
+          "skill": "swing",
+          "damageType": "physical",
+          "power": 14,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 20
+        }
+      },
+      "counterMarks": 3,
+      "secondsPerMark": 0.85
+    },
+    "witness_spindle": {
+      "weightKg": 3.9,
+      "family": "rifle",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 19,
+          "guardPressure": 0,
+          "stamina": 4,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 27,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    },
+    "writ_of_storms": {
+      "weightKg": 2.3,
+      "family": "crossbow",
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 15,
+          "guardPressure": 0,
+          "stamina": 3,
+          "mana": 0,
+          "practice": 10
+        },
+        "intercept": {
+          "clip": "intercept",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 13
+        },
+        "riposte": {
+          "clip": "riposte",
+          "discipline": "priest",
+          "skill": "defend",
+          "damageType": "magic",
+          "power": 23,
+          "guardPressure": 0,
+          "stamina": 1,
+          "mana": 0,
+          "practice": 24
+        },
+        "rearm": {
+          "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        }
+      }
+    }
+  },
+  "enemies": {
+    "ambulance_star": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_sweep",
+          "damageType": "physical",
+          "power": 14,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 11,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "bridle_hound": {
+      "band": 1,
+      "health": 27,
+      "guard": 14,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_tackle",
+          "damageType": "physical",
+          "power": 10,
+          "response": "evade_sideways"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 8,
+          "response": "evade_sideways"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "candle_ewe": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 28,
+        "poison": 0,
+        "magic": -12
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "fire",
+          "power": 13,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "fire",
+          "power": 10,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "fire",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "fire",
+          "power": 0
+        }
+      }
+    },
+    "carrion_chandler": {
+      "band": 1,
+      "health": 27,
+      "guard": 14,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 28,
+        "poison": 0,
+        "magic": -12
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "fire",
+          "power": 7,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "fire",
+          "power": 5,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "fire",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "fire",
+          "power": 0
+        }
+      }
+    },
+    "catafalque_kite": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_tackle",
+          "damageType": "physical",
+          "power": 16,
+          "response": "evade_sideways"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 12,
+          "response": "evade_sideways"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "chasuble_ray": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 13,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 10,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "choir_clam": {
+      "band": 2,
+      "health": 38,
+      "guard": 18,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 10,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 8,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "fold",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "choir_twin": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 16,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 12,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "cistern_cantor": {
+      "band": 2,
+      "health": 38,
+      "guard": 18,
+      "resistPercent": {
+        "physical": 0,
+        "fire": -12,
+        "poison": 28,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "poison",
+          "power": 10,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "poison",
+          "power": 8,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "poison",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "poison",
+          "power": 0
+        }
+      }
+    },
+    "cistern_diver": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 13,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 10,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "clockglass_widow": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 0,
+        "fire": -12,
+        "poison": 28,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "poison",
+          "power": 16,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "poison",
+          "power": 12,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "poison",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "poison",
+          "power": 0
+        }
+      }
+    },
+    "cradle_widow": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": 0,
+        "fire": -12,
+        "poison": 28,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_thrust",
+          "damageType": "poison",
+          "power": 15,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "poison",
+          "power": 12,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "poison",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "poison",
+          "power": 0
+        }
+      }
+    },
+    "flue_keeper": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 28,
+        "poison": 0,
+        "magic": -12
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "fire",
+          "power": 13,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "fire",
+          "power": 10,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "fire",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "fire",
+          "power": 0
+        }
+      }
+    },
+    "font_hydra": {
+      "band": 5,
+      "health": 71,
+      "guard": 30,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 19,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 15,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "fold",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "glass_lecturer": {
+      "band": 4,
+      "health": 51,
+      "guard": 26,
+      "resistPercent": {
+        "physical": -24,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 16,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 12,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "grave_shingle": {
+      "band": 2,
+      "health": 52,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 22,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_thrust",
+          "damageType": "physical",
+          "power": 12,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 9,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "hearse_crab": {
+      "band": 3,
+      "health": 63,
+      "guard": 30,
+      "resistPercent": {
+        "physical": 22,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_sweep",
+          "damageType": "physical",
+          "power": 14,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 11,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "hearth_chimera": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 28,
+        "poison": 0,
+        "magic": -12
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "fire",
+          "power": 16,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "fire",
+          "power": 12,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "fire",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "fire",
+          "power": 0
+        }
+      }
+    },
+    "hem_threader": {
+      "band": 1,
+      "health": 27,
+      "guard": 14,
+      "resistPercent": {
+        "physical": 0,
+        "fire": -12,
+        "poison": 28,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_thrust",
+          "damageType": "poison",
+          "power": 9,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "poison",
+          "power": 7,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "poison",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "poison",
+          "power": 0
+        }
+      }
+    },
+    "incense_train": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 13,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 10,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "ink_surgeon": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 0,
+        "fire": -12,
+        "poison": 28,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_sweep",
+          "damageType": "poison",
+          "power": 17,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "poison",
+          "power": 13,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "poison",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "poison",
+          "power": 0
+        }
+      }
+    },
+    "knuckle_pilgrim": {
+      "band": 2,
+      "health": 38,
+      "guard": 18,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_tackle",
+          "damageType": "physical",
+          "power": 13,
+          "response": "evade_sideways"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 10,
+          "response": "evade_sideways"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "lamp_medusa": {
+      "band": 2,
+      "health": 38,
+      "guard": 18,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 10,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 8,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "lantern_garpike": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_tackle",
+          "damageType": "physical",
+          "power": 19,
+          "response": "evade_sideways"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 15,
+          "response": "evade_sideways"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "last_archivist": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_crush",
+          "damageType": "physical",
+          "power": 18,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 14,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "last_visitor": {
+      "band": 5,
+      "health": 71,
+      "guard": 30,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 19,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 15,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "latch_bailiff": {
+      "band": 4,
+      "health": 74,
+      "guard": 34,
+      "resistPercent": {
+        "physical": 22,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_sweep",
+          "damageType": "physical",
+          "power": 17,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 13,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "margin_mantis": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_sweep",
+          "damageType": "physical",
+          "power": 14,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 11,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "marrow_notary": {
+      "band": 1,
+      "health": 18,
+      "guard": 14,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_thrust",
+          "damageType": "physical",
+          "power": 9,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 7,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "marrow_parasol": {
+      "band": 2,
+      "health": 29,
+      "guard": 18,
+      "resistPercent": {
+        "physical": -12,
+        "fire": -12,
+        "poison": 28,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "poison",
+          "power": 10,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "poison",
+          "power": 8,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "poison",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "poison",
+          "power": 0
+        }
+      }
+    },
+    "mirrorgraft": {
+      "band": 5,
+      "health": 71,
+      "guard": 30,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 19,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 15,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "mortuary_bellows": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 28,
+        "poison": 0,
+        "magic": -12
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "fire",
+          "power": 16,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "fire",
+          "power": 12,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "fire",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "fire",
+          "power": 0
+        }
+      }
+    },
+    "night_cartographer": {
+      "band": 2,
+      "health": 38,
+      "guard": 18,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_thrust",
+          "damageType": "physical",
+          "power": 12,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 9,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "obol_wasp": {
+      "band": 1,
+      "health": 18,
+      "guard": 14,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_thrust",
+          "damageType": "physical",
+          "power": 9,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 7,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "organ_votary": {
+      "band": 2,
+      "health": 38,
+      "guard": 18,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 10,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 8,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "ossuary_surrogate": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_sweep",
+          "damageType": "physical",
+          "power": 17,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 13,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "pall_crane": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_thrust",
+          "damageType": "physical",
+          "power": 15,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 12,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "pallbearer_sow": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_sweep",
+          "damageType": "physical",
+          "power": 17,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 13,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "peal_bat": {
+      "band": 1,
+      "health": 18,
+      "guard": 14,
+      "resistPercent": {
+        "physical": -24,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 7,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 5,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "processional_hart": {
+      "band": 5,
+      "health": 71,
+      "guard": 30,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_tackle",
+          "damageType": "physical",
+          "power": 22,
+          "response": "evade_sideways"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 17,
+          "response": "evade_sideways"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "pulpit_runner": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_thrust",
+          "damageType": "physical",
+          "power": 18,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 14,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "quay_knocker": {
+      "band": 2,
+      "health": 38,
+      "guard": 18,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_crush",
+          "damageType": "physical",
+          "power": 15,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 12,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "reliquary_snail": {
+      "band": 4,
+      "health": 74,
+      "guard": 34,
+      "resistPercent": {
+        "physical": 10,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 16,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 12,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "rosary_asp": {
+      "band": 2,
+      "health": 38,
+      "guard": 18,
+      "resistPercent": {
+        "physical": 0,
+        "fire": -12,
+        "poison": 28,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_thrust",
+          "damageType": "poison",
+          "power": 12,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "poison",
+          "power": 9,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "poison",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "poison",
+          "power": 0
+        }
+      }
+    },
+    "sacristy_terrapin": {
+      "band": 4,
+      "health": 74,
+      "guard": 34,
+      "resistPercent": {
+        "physical": 22,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_tackle",
+          "damageType": "physical",
+          "power": 19,
+          "response": "evade_sideways"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 15,
+          "response": "evade_sideways"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "salter_of_names": {
+      "band": 1,
+      "health": 27,
+      "guard": 14,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_sweep",
+          "damageType": "physical",
+          "power": 8,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 6,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "scarlet_almoner": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 13,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 10,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "sexton_scorpion": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": 0,
+        "fire": -12,
+        "poison": 28,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_crush",
+          "damageType": "poison",
+          "power": 18,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "poison",
+          "power": 14,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "poison",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "poison",
+          "power": 0
+        }
+      }
+    },
+    "shutter_saint": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 16,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 12,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "fold",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "siphon_courser": {
+      "band": 3,
+      "health": 49,
+      "guard": 22,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_tackle",
+          "damageType": "physical",
+          "power": 16,
+          "response": "evade_sideways"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 12,
+          "response": "evade_sideways"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "sluice_beetle": {
+      "band": 2,
+      "health": 52,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 22,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_tackle",
+          "damageType": "physical",
+          "power": 13,
+          "response": "evade_sideways"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 10,
+          "response": "evade_sideways"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "thorn_abbess": {
+      "band": 5,
+      "health": 71,
+      "guard": 30,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_sweep",
+          "damageType": "magic",
+          "power": 20,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 16,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "tide_chorister": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 16,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 12,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "fold",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "tithe_weight": {
+      "band": 5,
+      "health": 85,
+      "guard": 38,
+      "resistPercent": {
+        "physical": 22,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_crush",
+          "damageType": "physical",
+          "power": 24,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 19,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "triptych_lynx": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_tackle",
+          "damageType": "physical",
+          "power": 19,
+          "response": "evade_sideways"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 15,
+          "response": "evade_sideways"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "undertow_usher": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_thrust",
+          "damageType": "physical",
+          "power": 18,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 14,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "urn_groom": {
+      "band": 1,
+      "health": 27,
+      "guard": 14,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 7,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 5,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "vault_louse": {
+      "band": 3,
+      "health": 63,
+      "guard": 30,
+      "resistPercent": {
+        "physical": 22,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_tackle",
+          "damageType": "physical",
+          "power": 16,
+          "response": "evade_sideways"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 12,
+          "response": "evade_sideways"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "velum_dancer": {
+      "band": 2,
+      "health": 38,
+      "guard": 18,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_sweep",
+          "damageType": "physical",
+          "power": 11,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 9,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "vesper_astronomer": {
+      "band": 5,
+      "health": 71,
+      "guard": 30,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 19,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 15,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "vestry_porter": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_crush",
+          "damageType": "physical",
+          "power": 21,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 16,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "votive_flea": {
+      "band": 1,
+      "health": 18,
+      "guard": 14,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_tackle",
+          "damageType": "physical",
+          "power": 10,
+          "response": "evade_sideways"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 8,
+          "response": "evade_sideways"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "warden": {
+      "band": 5,
+      "health": 85,
+      "guard": 38,
+      "resistPercent": {
+        "physical": 22,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_crush",
+          "damageType": "physical",
+          "power": 24,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 19,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "wax_arbitrator": {
+      "band": 5,
+      "health": 71,
+      "guard": 30,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_crush",
+          "damageType": "physical",
+          "power": 24,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 19,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "wheel_penitent": {
+      "band": 1,
+      "health": 27,
+      "guard": 14,
+      "resistPercent": {
+        "physical": 0,
+        "fire": 0,
+        "poison": 0,
+        "magic": 0
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_thrust",
+          "damageType": "physical",
+          "power": 9,
+          "response": "directional_guard"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "physical",
+          "power": 7,
+          "response": "directional_guard"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "physical",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "physical",
+          "power": 0
+        }
+      }
+    },
+    "widows_oculus": {
+      "band": 4,
+      "health": 60,
+      "guard": 26,
+      "resistPercent": {
+        "physical": -12,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 16,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 12,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "fold",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    },
+    "window_moth": {
+      "band": 1,
+      "health": 18,
+      "guard": 14,
+      "resistPercent": {
+        "physical": -24,
+        "fire": 0,
+        "poison": 0,
+        "magic": 28
+      },
+      "riposteWindowSeconds": 1.1,
+      "actions": {
+        "attack": {
+          "clip": "attack_volley",
+          "damageType": "magic",
+          "power": 7,
+          "response": "intercept_and_return"
+        },
+        "counter": {
+          "clip": "counter",
+          "damageType": "magic",
+          "power": 5,
+          "response": "intercept_and_return"
+        },
+        "movement": {
+          "clip": "dodge",
+          "damageType": "magic",
+          "power": 0
+        },
+        "stagger": {
+          "clip": "stagger",
+          "damageType": "magic",
+          "power": 0
+        }
+      }
+    }
+  }
+}

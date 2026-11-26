@@ -33,3 +33,7 @@ If a provider is unavailable, complete independent assets, preserve the specific
 ## Workspace integration
 
 Carry forward the parent de-xr conventions for any future runtime or tools with UI. Keep spatial scale, stereo and native Wayland support intact. Use FLTK by default for new desktop interfaces and bitmap UI text. Build optimized local installations as the regular user. The current pack can be rebuilt and inspected without installation.
+
+## Champions and wearables
+
+Use the authored bind pivots in player/rig.json for both the bare avatar and arm layers. A new sleeve must follow upper arm, forearm, wrist and palm on the matching side and leave the finger chains free. Add the set recipe in library/armour_sets.py and its mass and wards in library/balance.py. Rebuild all four wearables, the combat balance and the native arm-skin archive with tools/rebuild.py. Run the Release CTest suite and compare bare and dressed hands in the fitting room. [Wearable workshop](armour/README.md) · [Equipment handoff](combat/equipment.md)
