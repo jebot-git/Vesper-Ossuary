@@ -130,15 +130,34 @@ def chimes_of_ice(b):
 
 
 def rose_window(b):
-    b.grip(.148,material="stone")
-    b.ring(0,.286,.137,.018,"stone")
+    # Two rose-tracery planes face along the controller's forward axis.
+    # Six stained slips encircle an empty sight picture at the catch plane.
+    b.grip(.150, -.115, "wood", .024)
+    zc=.290
+    catch_y=.036
+    b.ring(0,zc,.137,.014,"stone",catch_y)
+    b.ring(0,zc,.052,.006,"brass",catch_y)
     for i in range(6):
         a=i*pi/3
-        x,z=.084*sin(a),.286+.084*cos(a)
-        b.ring(x,z,.041,.008,"brass")
-        b.gem(x,z,.032,"glass" if i%2==0 else "blood",0)
-    b.gem(0,.286,.035,"wax",0)
-    return 37
+        def petal(x,z):
+            return (x*cos(a)+z*sin(a),zc+z*cos(a)-x*sin(a))
+        b.plate([petal(0,.063),petal(.026,.093),petal(.021,.118),
+                 petal(0,.130),petal(-.021,.118),petal(-.026,.093)],
+                "glass" if i%2==0 else "blood",catch_y-.005,.010)
+        b.rail([petal(0,.053),petal(.032,.090),petal(.025,.118),
+                petal(0,.137)],.005,"brass",catch_y-.003)
+        b.rail([petal(0,.053),petal(-.032,.090),petal(-.025,.118),
+                petal(0,.137)],.005,"brass",catch_y-.003)
+    # A second ring on vaulted ivory ribs supplies parallax when aiming.
+    b.ring(0,zc,.036,.005,"bone",.170)
+    for side in (-1,1):
+        foot=(side*.109,catch_y,zc-.077)
+        shoulder=(side*.081,.097,zc-.053)
+        b.rod(foot,shoulder,.011,"iron",.009,6)
+        b.rod(shoulder,(side*.030,.170,zc-.020),.009,"brass",.005,6)
+        b.rod((0,0,.126),(side*.046,catch_y,.160),.014,"brass",.010,6)
+    b.gem(0,.148,.017,"wax",-.010)
+    return 0
 
 
 def rag_herald(b):

@@ -128,7 +128,7 @@ STANCE = {
     'choir_twin': ('clutch','high'), 'vesper_astronomer': ('present','guard'),
     'thorn_abbess': ('rest','beckon'), 'salter_of_names': ('clutch','present'),
     'organ_votary': ('clutch','clutch'), 'night_cartographer': ('present','rest'),
-    'tithe_weight': ('brace','rest'), 'latch_bailiff': ('rest','present'),
+    'tithe_weight': ('brace','rest'), 'latch_bailiff': ('high','guard'),
     'wheel_penitent': ('brace','drag'), 'urn_groom': ('present','clutch'),
     'pulpit_runner': ('high','brace'), 'wax_arbitrator': ('high','present'),
     'quay_knocker': ('guard','brace'), 'undertow_usher': ('present','beckon'),
@@ -480,17 +480,39 @@ def tithe_weight(f):
 
 
 def latch_bailiff(f):
-    f.head.box((0,-.02,.02),(.232,.209,.224),'iron')
-    f.head.hoop((0,.004,.161),.084,.101,.033,'steel',10)
-    f.head.ell((0,-.132,.032),(.036,.014,.037),'brass',7,3)
-    f.head.panel([(-.012,.025),(.012,.025),(.026,-.036),(-.026,-.036)],-.139,.012,'brass')
-    f.left.rod((0,0,-.48),(0,0,.26),.030,.030,'brass')
-    f.left.hoop((0,0,.37),.086,.099,.025,'brass',8)
-    f.left.box((.052,0,-.397),(.123,.045,.056),'brass')
-    f.left.box((.099,0,-.345),(.034,.045,.077),'brass')
-    f.right.panel([(-.17,-.24),(.09,-.29),(.13,.17),(-.13,.22)],
-                  -.066,.058,'wood')
-    f.right.box((-.017,-.107,-.014),(.059,.021,.37),'iron')
+    # The gaoler's helmet and shoulder line interlock like the teeth of a ward key.
+    f.head.panel([(-.13,-.09),(-.18,.09),(-.09,.16),(.11,.15),(.16,.05),
+                  (.115,-.12),(0,-.17)],-.105,.19,'iron')
+    f.head.hoop((0,.005,.235),.092,.112,.027,'brass',8)
+    f.head.panel([(-.105,.042),(-.018,.023),(0,.044),(.102,.055),
+                  (.079,.007),(.007,-.002),(-.090,.010)],-.116,.012,'steel')
+    for side in (-1,1):
+        x=side*.27
+        f.body.panel([(x-side*.12,-.055),(x+side*.19,-.10),(x+side*.13,.061),
+                      (x+side*.033,.094)],-.126,.21,'iron')
+    # Centered wax seal becomes the follow-up target after a successful guard break.
+    seal=f.joint('WardSeal',f.body.pt((0,-.221,-.19)),'Chest')
+    seal.ell((0,0,0),(.084,.027,.10),'blood',8,4)
+    seal.panel([(-.018,-.067),(-.012,-.012),(-.029,.007),(0,.042),
+                (.029,.007),(.012,-.012),(.018,-.067)],-.031,.010,'wax')
+    # A broad asymmetric key bit at the upper end reads as a raised mace.
+    key=f.joint('KeyBit',f.left.pt((.064,-.025,.41)),'Forearm.L')
+    f.left.rod((-.016,.007,-.12),(.064,-.025,.41),.035,.035,'brass',8)
+    key.panel([(-.036,-.15),(.069,-.141),(.064,-.077),(.159,-.068),
+               (.161,.040),(.103,.043),(.100,.094),(-.034,.074)],-.033,.066,'steel')
+    f.left.hoop((-.025,0,-.19),.061,.074,.019,'brass',8)
+    # The portcullis shield has three open sights and a reinforced lower edge.
+    gate=f.joint('GateGuard',f.right.origin,'Forearm.R',f.right.pt((.168,-.08,0)))
+    gate.rod((-.168,.08,0),(0,-.060,0),.028,.035,'hide')
+    gate.panel([(-.101,-.068),(.099,-.066),(.102,.046),
+                (.024,.090),(-.081,.064)],-.122,.035,'iron')
+    gate.panel([(-.184,.184),(-.173,.23),(.019,.359),(.189,.233),
+                (.199,.176),(.018,.270)],-.103,.060,'iron')
+    gate.panel([(-.169,-.064),(.184,-.064),(.154,-.219),(.019,-.342),
+                (-.132,-.214)],-.103,.061,'iron')
+    for x in (-.151,-.050,.058,.163):
+        gate.rod((x,-.075,-.085),(x,-.075,.263-.40*abs(x)),.022,.018,'brass',5)
+    gate.box((.003,-.085,-.061),(.363,.074,.042),'steel')
 
 
 def wheel_penitent(f):
@@ -636,19 +658,34 @@ def knuckle_pilgrim(f):
 
 
 def mirrorgraft(f):
-    # One shoulder blossoms into a hand mirror, the opposite arm fractures.
-    f.head.panel([(-.112,-.071),(0,-.17),(.117,-.02),(.069,.132),(-.05,.158)],
-                 -.106,.042,'glass')
-    f.left.hoop((.04,-.045,.26),.163,.215,.024,'steel',8)
-    f.left.panel([(-.108,.26),(-.061,.406),(.039,.45),(.138,.414),
-                  (.189,.26),(.145,.108),(.041,.065),(-.066,.11)],
-                 -.064,.027,'glass')
-    f.left.rod((0,0,-.129),(.037,-.04,.065),.024,.023,'steel')
+    # A choir of cranial mirrors gathers light into a split central iris.
+    h=f.head
+    for i,(x,y,z,rx,rz) in enumerate([(-.24,-.025,.17,.101,.115),
+                                       (.01,.035,.34,.104,.133),
+                                       (.225,-.014,.215,.100,.119)]):
+        h.rod((x*.28,.028,-.015),(x,y,z),.052,.036,'hide')
+        socket=f.joint(f'ChoirEye{i+1}',h.pt((x,y,z)),'Head')
+        socket.ell((0,0,0),(rx,.061,rz),'bone',8,4)
+        socket.ell((0,-.047,0),(rx*.73,.03,rz*.74),'glass',7,4)
+        socket.ell((0,-.07,0),(.022,.014,.043),'iron',6,3)
+    iris=f.joint('ReturnIris',h.pt((0,-.152,.016)),'Head')
+    iris.ell((0,0,0),(.113,.063,.104),'blood',9,4)
+    iris.ell((0,-.050,0),(.049,.022,.057),'wax',7,4)
+    # The two mirrored shutters meet across the iris then fold into edge-on fins.
+    for s,side in [(-1,'R'),(1,'L')]:
+        hinge=f.joint('MirrorLid.'+side,h.pt((s*.122,-.231,.016)),'Head')
+        panel=[(s*x,z) for x,z in [(-.123,-.103),(-.123,.108),(-.061,.141),
+                                    (.010,.093),(.012,-.064),(-.054,-.139)]]
+        hinge.panel(panel,-.012,.025,'glass')
+        hinge.rod((0,0,-.092),(0,0,.101),.016,.016,'brass')
+        hinge.rod((-s*.118,-.012,-.098),(-s*.118,-.012,.104),.008,.008,'steel',5)
+    # Reflective rags continue the fractured contour down the left sleeve.
     for i in range(4):
-        f.right.panel([(-.04,-.01),(i*.044+.005,-.06),(-.13+i*.083,-.26-.07*(i%2))],
-                      -.035+i*.012,.018,'glass')
-    f.body.panel([(-.23,-.035),(-.052,-.037),(.16,-.34),(-.073,-.29)],
-                 -.135,.022,'steel')
+        f.right.panel([(-.036,.016),(i*.040+.008,-.048),(-.12+i*.076,-.24-.054*(i%2))],
+                      -.035+i*.011,.017,'glass')
+    for side in (-1,1):
+        f.body.panel([(side*.034,.003),(side*.208,-.037),(side*.153,-.19),
+                      (side*.055,-.39)],-.145,.024,'velvet')
 
 
 def scarlet_almoner(f):
@@ -722,7 +759,9 @@ OMENS = {
     'organ_votary': {'Head':(-18,2,0),'Forearm.R':(-17,0,-16),'Forearm.L':(-20,0,14)},
     'night_cartographer': {'Head':(16,2,24),'Arm.R':(-29,0,14),'Forearm.L':(-20,0,-7)},
     'tithe_weight': {'Chest':(7,-11,-6),'Arm.L':(-36,0,-16),'Arm.R':(18,0,10)},
-    'latch_bailiff': {'Arm.R':(-22,2,18),'Forearm.L':(-34,-4,-18),'Head':(-5,2,13)},
+    'latch_bailiff': {'Chest':(0,0,-13),'Arm.L':(-19,10,-18),'Forearm.L':(-23,17,-12),
+                      'Arm.R':(-6,-12,-13),'Forearm.R':(-4,6,-28),'GateGuard':(0,0,-35),
+                      'Head':(-5,2,13),'WardSeal':(0,0,0),'KeyBit':(0,0,0)},
     'wheel_penitent': {'Chest':(18,-9,5),'Forearm.L':(-32,-4,-7),'Arm.R':(20,10,4)},
     'urn_groom': {'Head':(0,-9,22),'Forearm.L':(-31,0,-13),'Chest':(-8,2,4)},
     'pulpit_runner': {'Arm.L':(-3,-22,-12),'Thigh.R':(-21,0,0),'Head':(17,0,-8)},
@@ -733,7 +772,9 @@ OMENS = {
     'velum_dancer': {'Arm.L':(-13,-23,23),'Arm.R':(12,21,12),'Chest':(0,-9,-15)},
     'cradle_widow': {'Chest':(18,-8,8),'Arm.R':(-31,10,5),'Head':(-14,7,20)},
     'knuckle_pilgrim': {'Chest':(-18,0,10),'Arm.L':(-19,9,-8),'Head':(-18,5,-10)},
-    'mirrorgraft': {'Forearm.L':(-25,12,-18),'Arm.R':(-22,0,-19),'Head':(4,-7,15)},
+    'mirrorgraft': {'Head':(-3,0,0),'Chest':(0,0,0),'MirrorLid.L':(0,0,79),
+                    'MirrorLid.R':(0,0,-79),'ReturnIris':(0,0,0),'ChoirEye1':(0,0,12),
+                    'ChoirEye2':(-7,0,0),'ChoirEye3':(0,0,-12),'Forearm.L':(-15,7,-10)},
     'scarlet_almoner': {'Forearm.L':(-21,5,-26),'Head':(17,8,12),'Chest':(5,-10,0)},
     'ossuary_surrogate': {'Head':(23,11,-10),'Arm.L':(-21,-18,1),'Forearm.R':(-35,0,15)},
     'last_archivist': {'Head':(17,3,14),'Arm.R':(-29,6,16),'Chest':(6,1,-11)},

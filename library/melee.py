@@ -93,11 +93,29 @@ def pallid_moon(b):
 
 
 def court_seal(b):
-    b.grip(.28,material="iron")
-    b.rod((0,0,.27),(0,0,.405),.046,"brass",.11,8)
-    b.rod((0,0,.391),(0,0,.435),.113,"stone",sides=8)
-    b.gem(0,.34,.034,"blood",-.069)
-    return 39
+    # The seal's two bronze wings form a single horizontal catch. A split
+    # escutcheon above each end leaves daylight beside the oxblood die.
+    b.grip(.26, -.13, "iron", .025)
+    b.rod((0,0,.13),(0,0,.257),.038,"brass",.041,8)
+    b.kit.box((0,0,.196),(.346,.036,.029),"steel")
+    for side in (-1,1):
+        def cheek(points,material,y,depth):
+            b.plate([(side*x,z) for x,z in points],material,y,depth)
+        cheek([(.026,.207),(.158,.207),(.199,.232),(.19,.267),
+               (.154,.251),(.132,.225),(.044,.226)],"brass",-.025,.050)
+        cheek([(.033,.164),(.16,.192),(.183,.185),(.151,.153),
+               (.100,.134),(.069,.147)],"brass",-.021,.042)
+        b.rail([(side*.045,.237),(side*.105,.290),(side*.093,.354),
+                (side*.056,.383)],.011,"iron")
+        b.gem(side*.180,.219,.014,"glass",-.020)
+    b.rod((0,0,.252),(0,0,.366),.036,"ceramic",.057,8)
+    b.rod((0,0,.354),(0,0,.405),.063,"iron",.090,8)
+    b.rod((0,0,.405),(0,0,.450),.090,"brass",.103,8)
+    b.rod((0,0,.450),(0,0,.467),.096,"blood",.093,8)
+    # A pale inlaid eye on the terminal seal face marks the impact point.
+    b.rod((0,0,.467),(0,0,.470),.044,"bone",.044,4)
+    b.rod((0,0,.470),(0,0,.472),.020,"iron",.020,4)
+    return 36
 
 
 def cadaver_loom(b):

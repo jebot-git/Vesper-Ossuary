@@ -78,7 +78,9 @@ def animate(obj,k,slug):
                         # All bones point up in rest pose: local X/Y/Z correspond
                         # to Blender world X/Z/-Y.
                         a=(cue[0]*tell,cue[2]*tell,-cue[1]*tell)
-                    offset=(0,-.045*tell,0)
+                    offset=(0,getattr(k,'omen_root_dip',-.045)*tell,0)
+                if hasattr(k,'pose'):
+                    a,offset=k.pose(clip,phase,name)
                 p.rotation_euler=tuple(map(radians,a))
                 p.keyframe_insert('rotation_euler',frame=frame,group=name)
                 if name==root:

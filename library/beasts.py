@@ -139,8 +139,9 @@ def processional_hart(k):
         bulb(k,reflect((.46,-.40,1.95),s),.24,.055)
 
 
-@species("Pallbearer Sow", "An armored boar carries a brass-bound coffin across its back and pushes a paired tusk gate.")
+@species("Pallbearer Sow", "A coffin-bearing boar draws its long ivory sweep-tusk diagonally above a shorter iron cheek guard.")
 def pallbearer_sow(k):
+    k.omen_root_dip = 0.0
     k.ell((0,.04,.61),(.42,.58,.37),"hide",12,6)
     k.box((0,.14,.96),(.53,.88,.27),"wood")
     for y in (-.18,.43):
@@ -151,8 +152,23 @@ def pallbearer_sow(k):
     legs(k,(.29,.39,.56),(.32,.27,.35),(.32,.47,.18),(.32,.42,.07),.14,hoof=True)
     skull(k,(0,-.52,.60),(.30,.33,.25),"hide")
     k.ell((0,-.80,.51),(.19,.12,.09),"iron")
-    horns(k,[(.15,-.72,.49),(.29,-.78,.57),(.31,-.80,.77)],[.07,.052,.006])
     eyes(k,.22,-.71,.69,.05,"glass")
+    # The sow lost its short tusk. A coffin corner nailed to that cheek
+    # catches incoming attacks while the opposite tusk draws a high arc.
+    k.part("cheek_guard",(-.22,-.67,.62),"head")
+    k.plate([(-.10,.59),(-.19,.77),(-.39,.81),(-.48,.69),(-.37,.44),
+             (-.23,.48)],-.795,.105,"iron")
+    tendon(k,[(-.12,-.812,.60),(-.21,-.812,.75),(-.39,-.812,.79)],
+           [.021,.029,.017],"brass",6)
+    k.limb((-.20,-.73,.49),(-.27,-.86,.55),.090,.053,"bone")
+    k.part("sweep_tusk",(.14,-.74,.52),"head")
+    tendon(k,[(.14,-.74,.52),(.28,-.89,.53),(.44,-.95,.62),
+              (.53,-.95,.79),(.54,-.92,.90)],[.081,.075,.052,.032,.002],"bone",8)
+    k.limb((.18,-.78,.52),(.24,-.84,.53),.087,.080,"brass",8)
+    k.use("head")
+    k.plate([(-.12,.81),(0,.88),(.12,.81),(.078,.73),(0,.68),(-.078,.73)],
+            -.83,.046,"blood")
+    k.plate([(-.025,.79),(0,.83),(.025,.79),(0,.737)],-.836,.015,"bone")
 
 
 @species("Siphon Courser", "This narrow six-legged runner stops to flare a white radial sucker.")
@@ -494,13 +510,29 @@ def obol_wasp(k):
     horns(k,[(.08,-.29,1.16),(.11,-.34,1.30),(.18,-.36,1.32)],[.022,.016,.004],"brass")
 
 
-@species("Lamp Medusa", "A floating apothecary globe trails a skirt of pendulums around a single tracking eye.")
+@species("Lamp Medusa", "A hanging ward lamp spreads twin brass shutters, baring an oxblood pupil between two pale volley sconces.")
 def lamp_medusa(k):
     k.ell((0,0,1.17),(.32,.30,.29),"glass",12,6)
     k.limb((0,0,1.02),(0,0,1.08),.30,.30,"brass",12)
     k.limb((0,0,1.40),(0,0,1.53),.10,.018,"brass",8)
-    skull(k,(0,-.23,1.18),(.15,.10,.15),"bone")
-    k.ell((0,-.318,1.18),(.069,.025,.095),"blood")
+    # Both leaves close over the target at eye height. Their laterally
+    # spaced hinges clear a central return lane as the sconces lift.
+    k.part("lens",(0,-.26,1.19),"body")
+    k.ell((0,-.285,1.19),(.163,.103,.157),"bone",12,5)
+    k.ell((0,-.381,1.19),(.093,.021,.100),"blood",10,4)
+    k.ell((0,-.403,1.19),(.030,.009,.056),"wax",8,4)
+    for side,label in SIDES:
+        k.part("shutter."+label,(side*.18,-.395,1.19),"body")
+        k.plate([(side*x,z) for x,z in [(-.002,1.10),(.075,1.034),(.152,1.065),
+                (.182,1.13),(.182,1.25),(.152,1.31),(.056,1.346),(-.002,1.276)]],
+                -.430 if side<0 else -.424,.028,"iron")
+        k.limb((side*.040,-.435,1.287),(side*.151,-.435,1.244),.014,.010,"brass",5)
+        k.part("emitter."+label,(side*.21,-.10,1.17),"body")
+        tendon(k,[(side*.21,-.10,1.17),(side*.38,-.11,1.33),(side*.49,-.14,1.32)],
+               [.045,.038,.059],"brass",7)
+        k.limb((side*.49,-.13,1.32),(side*.49,-.277,1.32),.084,.115,"bone",8)
+        k.limb((side*.49,-.278,1.32),(side*.49,-.283,1.32),.084,.084,"glass",8)
+        k.torus((side*.49,-.286,1.32),.088,.012,"brass",8,4)
     for i in range(8):
         a=i*pi/4
         x,y=.23*cos(a),.22*sin(a)
@@ -697,7 +729,10 @@ HOVER = {"window_moth", "peal_bat", "chasuble_ray", "catafalque_kite",
 TELEGRAPHS = {
     "bridle_hound": {"head": (-21, 2, 4), "fore.L": (13, 0, 0), "fore.R": (13, 0, 0)},
     "processional_hart": {"head": (31, 0, -9), "fore.L": (-19, 0, 0)},
-    "pallbearer_sow": {"head": (-26, 0, 2), "hind.R": (13, 0, 0)},
+    "pallbearer_sow": {"head": (-17, -34, 13), "sweep_tusk": (-9, -9, 0),
+                      "cheek_guard": (9, 14, 8), "body": (0, 0, 0),
+                      "fore.L": (0, 0, 0), "fore.R": (0, 0, 0),
+                      "hind.L": (0, 0, 0), "hind.R": (0, 0, 0)},
     "siphon_courser": {"head": (-12, 0, 20), "mid.L": (-21, 0, 0), "tail": (22, 0, 13)},
     "sacristy_terrapin": {"head": (15, 0, 9), "fore.L": (10, 0, 0), "fore.R": (10, 0, 0)},
     "grave_shingle": {"head": (18, 0, -17), "tail": (0, 12, 32)},
@@ -719,7 +754,12 @@ TELEGRAPHS = {
     "chasuble_ray": {"fin.L": (0, 26, -8), "fin.R": (0, -26, 8), "ribbon2": (-24, 0, 10)},
     "catafalque_kite": {"wing.L": (-8, -27, -14), "wing.R": (-8, 27, 14), "head": (14, 0, 5)},
     "obol_wasp": {"tail": (35, 0, 0), "wing.L": (0, -30, 0), "wing.R": (0, 30, 0)},
-    "lamp_medusa": {f"tentacle{i:02d}": (14*cos(i*pi/4), 14*sin(i*pi/4), 10) for i in range(8)},
+    "lamp_medusa": {
+        **{f"tentacle{i:02d}": (14*cos(i*pi/4), 14*sin(i*pi/4), 10) for i in range(8)},
+        "body": (0, 0, 0), "lens": (0, 0, 0),
+        "shutter.L": (0, 0, -85), "shutter.R": (0, 0, 85),
+        "emitter.L": (-8, 9, -9), "emitter.R": (-8, -9, 9),
+    },
     "lantern_garpike": {"head": (8, 0, -24), "tail": (-11, 0, 38)},
     "reliquary_snail": {"head": (-19, 0, -8), "shell": (0, -6, 0)},
     "hem_threader": {"segment03": (3, -3, 4), "segment05": (-3, -6, 5), "head": (20, 0, 11)},

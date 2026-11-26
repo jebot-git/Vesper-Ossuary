@@ -547,18 +547,18 @@
     "role": "beast",
     "file": "assets/enemies/lamp_medusa.glb",
     "triangle_cap": 5000,
-    "description": "A floating apothecary globe trails a skirt of pendulums around a single tracking eye.",
-    "geometry_sha256": "ba0a21dbfc1432565107aabbb694feb0a1cc629bf6bc34d676cb4449b98f91a5",
-    "atlas_tiles": 6,
-    "triangles": 1540,
+    "description": "A hanging ward lamp spreads twin brass shutters, baring an oxblood pupil between two pale volley sconces.",
+    "geometry_sha256": "7509337b8e7e182cbb5cc96e2c583f77747cb9069b9069a70c35a6050b1fe467",
+    "atlas_tiles": 7,
+    "triangles": 2004,
     "surfaces": 1,
     "clips": [
       "advance",
       "idle",
       "omen"
     ],
-    "bytes": 239276,
-    "sha256": "46a4f5d106941e30fd5df6db0e1963a7459c0cb49e639f6ff8de3d1ea4ccd6cb"
+    "bytes": 306468,
+    "sha256": "c69a3b7ef6fd94a346b87a32972e3e8119ed5ee64ec742a6647eb7f2dd206487"
   },
   "lantern_garpike": {
     "name": "Lantern Garpike",
@@ -618,17 +618,17 @@
     "role": "denizen",
     "file": "assets/enemies/latch_bailiff.glb",
     "triangle_cap": 5000,
-    "geometry_sha256": "517dd051271f4402cc36477260b8879e59c477c6e595eb52b663de4e8db8ae14",
-    "atlas_tiles": 6,
-    "triangles": 1368,
+    "geometry_sha256": "693b6ba3217a89efbad589ec86660b99153741e0f5934f29efd8ebdf99733e70",
+    "atlas_tiles": 7,
+    "triangles": 1556,
     "surfaces": 1,
     "clips": [
       "advance",
       "idle",
       "omen"
     ],
-    "bytes": 238896,
-    "sha256": "afb76fd1de8dd51f1b6585e4f67a06fbe992631eeda503da331720b5c5ae5cb7"
+    "bytes": 271436,
+    "sha256": "5c94ebf9d06f7aa21dd71c5decc0d7b407a6728cf0fa360a5512c1dcb7d5dea5"
   },
   "margin_mantis": {
     "name": "Margin Mantis",
@@ -688,17 +688,17 @@
     "role": "denizen",
     "file": "assets/enemies/mirrorgraft.glb",
     "triangle_cap": 5000,
-    "geometry_sha256": "d34eadc62656441a33a6bf0f0e63c2a71c4d1d278304fc24dce72f58a123a71a",
-    "atlas_tiles": 6,
-    "triangles": 1092,
+    "geometry_sha256": "4dd5dec159ec14ab6f7db7a7b987a94458347ab573b29738c30358df5d228519",
+    "atlas_tiles": 10,
+    "triangles": 1490,
     "surfaces": 1,
     "clips": [
       "advance",
       "idle",
       "omen"
     ],
-    "bytes": 203208,
-    "sha256": "1341a9a1aec62579ac5988bad29f6e192b4f3205c8337859cbdc3a160f6349c8"
+    "bytes": 282448,
+    "sha256": "4977dd323c8c800a934b8a66b8bc1fcf35a882799ab5011cfecbee5d4a40114d"
   },
   "mortuary_bellows": {
     "name": "Mortuary Bellows",
@@ -809,18 +809,18 @@
     "role": "beast",
     "file": "assets/enemies/pallbearer_sow.glb",
     "triangle_cap": 5000,
-    "description": "An armored boar carries a brass-bound coffin across its back and pushes a paired tusk gate.",
-    "geometry_sha256": "fb4ff5804b6a208d3bfe0015d69d32695519653f6a4567a1873b3d7f878e3fdd",
-    "atlas_tiles": 6,
-    "triangles": 948,
+    "description": "A coffin-bearing boar draws its long ivory sweep-tusk diagonally above a shorter iron cheek guard.",
+    "geometry_sha256": "910d9f4b7e83375b69607804fcaf032f5817b4ab498ff0f9cb489d9e401f49a1",
+    "atlas_tiles": 7,
+    "triangles": 1108,
     "surfaces": 1,
     "clips": [
       "advance",
       "idle",
       "omen"
     ],
-    "bytes": 156448,
-    "sha256": "b67e8864d80962c69fa7e39f8a3a58ad696c6d18ab28e359fe672a4a5fb605be"
+    "bytes": 176348,
+    "sha256": "5559f0b0d804e2b20ac4abaa1d03c436eaa9150a1634bd89e49439b65bf5ce7a"
   },
   "peal_bat": {
     "name": "Peal Bat",
@@ -1275,6 +1275,24 @@
     "bytes": 259820,
     "sha256": "5c6e22be3339e88022e656350492e0a53c7d81010b99e19645bfcac9cc45710f"
   },
+  "widows_oculus": {
+    "name": "Widow\u2019s Oculus",
+    "role": "apparition",
+    "file": "assets/enemies/widows_oculus.glb",
+    "triangle_cap": 5000,
+    "description": "A wall reliquary raises two hinged eyelids before returning its gaze through the central lens.",
+    "geometry_sha256": "f7de633a6f11c033d3ee6027c0fdbf06046b76a6c1e1fdddbb075a772bc34d30",
+    "atlas_tiles": 7,
+    "triangles": 2329,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "idle",
+      "omen"
+    ],
+    "bytes": 333588,
+    "sha256": "dd4ff08392934636164fd1af92db93589b93d7da8b225527e1f47b6ee0812bf3"
+  },
   "window_moth": {
     "name": "Window Moth",
     "role": "beast",
@@ -1692,13 +1710,13 @@
     "role": "melee",
     "file": "assets/weapons/court_seal.glb",
     "triangle_cap": 2000,
-    "geometry_sha256": "a5f82fcb73bf9f4c2f1c65709a6218b5f528dbe934c34c79374fb18d99a6abb1",
-    "atlas_tiles": 5,
-    "triangles": 196,
+    "geometry_sha256": "a9057f0b830514750020c7148fb542729a8c50942679c897cf3d31b4361433a0",
+    "atlas_tiles": 8,
+    "triangles": 552,
     "surfaces": 1,
     "clips": [],
-    "bytes": 18532,
-    "sha256": "9dbd422f75355c05303f7d5d59a0f0e03d160025bcd0c746bee038b1a9670437"
+    "bytes": 49812,
+    "sha256": "2ac1adc3eda73ea5a443f597a09030128586d93dbac252a44194038fcf60f127"
   },
   "dolmen_oracle": {
     "name": "Dolmen Oracle",
@@ -2056,13 +2074,13 @@
     "role": "ranged",
     "file": "assets/weapons/rose_window.glb",
     "triangle_cap": 2000,
-    "geometry_sha256": "c1d8b9f6113378adb51b8ab8e5c123f6ce051518fbdd3f94fecc36554483a827",
-    "atlas_tiles": 6,
-    "triangles": 1148,
+    "geometry_sha256": "0a5e85c7dacfdf1a3dcd7ea6616286200edca5502703a6b17a65bd6f06781e7c",
+    "atlas_tiles": 9,
+    "triangles": 1460,
     "surfaces": 1,
     "clips": [],
-    "bytes": 112432,
-    "sha256": "a82758b649aaa7dd808cad9e956c68c52ebcd464257f4a516338dea9a71b9da7"
+    "bytes": 129796,
+    "sha256": "2be15c591ea1a04755923bc8121389dcf1e4812c14b46732383824e616c556fc"
   },
   "sainted_sabre": {
     "name": "Sainted Sabre",

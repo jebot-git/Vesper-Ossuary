@@ -1,5 +1,5 @@
 """Canonical role registry for the shipping asset pack."""
-from . import armory,beasts,denizens,visitor,wards
+from . import armory,beasts,denizens,visitor,oculus,wards
 from pathlib import Path
 START={
     'warden':('Infirmary Warden','denizen',3000),
@@ -16,7 +16,7 @@ def all_assets():
                     'triangle_cap':cap}
         if description: rows[slug]['description']=description
     for slug,(title,role,cap) in START.items(): add(slug,title,role,'',cap)
-    for module,role in [(beasts,'beast'),(denizens,'denizen'),(visitor,'apparition')]:
+    for module,role in [(beasts,'beast'),(denizens,'denizen'),(visitor,'apparition'),(oculus,'apparition')]:
         for slug,title in module.ROSTER.items():
             add(slug,title,role,'enemies',5000,getattr(module,'DESCRIPTIONS',{}).get(slug,''))
     for role,group in [('melee',armory.MELEE),('ranged',armory.RANGED)]:

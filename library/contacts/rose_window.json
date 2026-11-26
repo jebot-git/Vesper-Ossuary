@@ -1,0 +1,5 @@
+{
+  "grip": [0, 0, 0],
+  "interceptDisk": {"center": [0, 0.290, -0.036], "normal": [0, 0, -1], "radius": 0.123},
+  "returnSocket": {"center": [0, 0.290, -0.170], "direction": [0, 0, -1]}
+}

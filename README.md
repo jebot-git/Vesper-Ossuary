@@ -10,16 +10,29 @@ The [game design rules](DESIGN.md) define directional VR melee, ranged weak-poin
 
 | Collection | Models | Design range | Triangles per model |
 |---|---:|---|---:|
-| [Ward denizens and the Last Visitor](review/denizens.jpg) | 34 | The ink surgeon, wheel penitent, founding bell-headed warden and a suspended porcelain reliquary | 952–2,340 |
-| [Nonhumanoid bestiary](review/beasts.jpg) | 32 | Quadrupeds, arthropods, flying, swimming and crawling creatures | 552–1,540 |
-| [Melee relics](review/melee.jpg) | 33 | Grip-centered forks, tines, blades, ceremonial implements and hooked silhouettes | 156–484 |
-| [Ranged relics](review/ranged.jpg) | 32 | Harpbows, arc casters, lenses, projectors and occult instruments | 216–1,148 |
+| [Ward denizens and apparitions](review/denizens.jpg) | 35 | The ink surgeon, wheel penitent, founding bell-headed warden and a suspended porcelain reliquary | 952–2,340 |
+| [Nonhumanoid bestiary](review/beasts.jpg) | 32 | Quadrupeds, arthropods, flying, swimming and crawling creatures | 552–2,004 |
+| [Melee relics](review/melee.jpg) | 33 | Grip-centered forks, tines, blades, ceremonial implements and hooked silhouettes | 156–552 |
+| [Ranged relics](review/ranged.jpg) | 32 | Harpbows, arc casters, lenses, projectors and occult instruments | 216–1,460 |
 | [Inventory](review/dungeon.jpg) | 9 | Ward key, medicine, register, suture spool, seal, coin, salt and pilgrim supplies | 48–228 |
 | [Dungeon kit](review/dungeon.jpg) | 16 | Two-metre tile, corner, crossing, threshold, gate, stair, pressure plate, fixtures and furniture | 52–1,720 |
 
-The **156 models** contain 109,704 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **66 enemies** has an articulated rig and three baked clips. Inventory and weapon icons are transparent renders of the shipping models.
+The **157 models** contain 113,911 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **67 enemies** has an articulated rig and three baked clips. Inventory and weapon icons are transparent renders of the shipping models.
 
 The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. Keep the sibling **assets/** and **textures/** directories together when staging the pack. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) describes the three mono bell cues.
+
+## Combat refinement
+
+The [before, rest and tell sheet](review/combat-refinement.jpg) shows the seven assets in the first combat-focused pass. The Latch Bailiff uncovers a wax seal when it raises its key. The Mirrorgraft and Lamp Medusa open their shutters to expose a return target. The Pallbearer Sow plants its hooves and lifts a single long tusk. The Court Seal and Rose Window export their grip-local guard, strike, catch and return contacts for native integration. [Denizens](review/denizen-refinement.md) · [Beasts](review/beast-refinement.md) · [Weapons](review/weapon-refinement.md)
+
+The **Widow’s Oculus** is a stationary wall ambush. Its fixed housing was generated from an original image and fitted with locally rigged lids and a tracking lens. [Source concept and handoff](reference/oculus/README.md)
+
+Run the following from the repository root to inspect the poses and rebuild the comparison. The first column uses the original review renders from Git commit `1743a66`.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tools/check_refinement.py
+blender -b --factory-startup --python-exit-code 1 -P tools/render_refinement.py
+```
 
 ## Production routine
 
@@ -43,7 +56,7 @@ python3 tools/contact_sheet.py
 python3 tools/roster_sheets.py
 ```
 
-For a single roster group, run the Blender build script with its group name, e.g. `blender -b --factory-startup --python-exit-code 1 -P tools/build_library.py -- beasts`. Other groups are `denizens`, `visitor`, `armory` and `wards`. After a deliberate model change, use `python3 tools/audit.py --record` to refresh the catalog and rerun the checker. The default rebuild compares to the recorded catalog.
+For a single roster group, run the Blender build script with its group name, e.g. `blender -b --factory-startup --python-exit-code 1 -P tools/build_library.py -- beasts`. Other groups are `denizens`, `visitor`, `oculus`, `armory` and `wards`. After a deliberate model change, use `python3 tools/audit.py --record` to refresh the catalog and rerun the checker. The default rebuild compares to the recorded catalog.
 
 The native checker loads every GLB into Mecha Hack XR’s actual `iron::WorldMesh` vertex format, resolves its base-color atlas, carries the UVs into native vertices and rotates enemies to native −Z forward. It evaluates the joint hierarchy and inverse bind matrices at eight intermediate poses plus both endpoints of every clip. The offline audit verifies both map bindings, triangle area, UV area, atlas gutters, roster counts, mesh hashes and individual budgets.
 
@@ -55,5 +68,6 @@ For engine integration, cache the two atlas resources once, upload mip chains, k
 |---|---|---|---:|
 | Offering font | `1ad392a9-b678-4b32-a754-ed9c6bf82189` | 752 quads and 216 triangles | 100 credits, original pack |
 | Last Visitor lantern core | `9be304a3-7750-477c-b75b-462eb7b6b25b` | 522 quads and 226 triangles | 100 credits, expansion |
+| Widow’s Oculus housing | `6e086ab2-0c42-43f6-af1c-5ce4b16e5c6e` | 595 quads and 95 triangles | 100 credits, image-to-model refinement |
 
-Both use **P2-20260801**. Raw FBXs, previews and receipts live in reference/tripo-out. The Visitor's core is fitted to an original eight-joint hovering rig with six folding arms and a separate pendulum. Local rigging and texturing require no service calls to rebuild. [Visitor plan](reference/visitor-plan.json) · [Offering font plan](reference/tripo-plan.json)
+All three use **P2-20260801**. Raw FBXs, previews and receipts live in reference/tripo-out. The Visitor's core is fitted to an original eight-joint hovering rig with six folding arms and a separate pendulum. Local rigging and texturing require no service calls to rebuild. [Visitor plan](reference/visitor-plan.json) · [Offering font plan](reference/tripo-plan.json)
