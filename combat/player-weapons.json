@@ -1,0 +1,7805 @@
+{
+  "version": 1,
+  "fps": 30,
+  "space": "glTF grip-local metres, +Y up",
+  "effects": {
+    "player": "effects/player.json",
+    "combat": "effects/combat.json"
+  },
+  "actionSets": {
+    "melee": {
+      "guardToleranceDeg": 32,
+      "guardContactRadiusM": 0.026,
+      "counterMarkToleranceDeg": 38,
+      "resetQuietSeconds": 0.1,
+      "resetSpeedMps": 0.18,
+      "strokeSampleWindowSeconds": 0.28,
+      "markDirections": {
+        "inward": [
+          0,
+          0,
+          1
+        ],
+        "left": [
+          -1,
+          0,
+          0
+        ],
+        "right": [
+          1,
+          0,
+          0
+        ],
+        "down": [
+          0,
+          -1,
+          0
+        ],
+        "rise_left": [
+          -0.707107,
+          0.707107,
+          0
+        ],
+        "rise_right": [
+          0.707107,
+          0.707107,
+          0
+        ],
+        "fall_right": [
+          0.707107,
+          -0.707107,
+          0
+        ],
+        "fall_left": [
+          -0.707107,
+          -0.707107,
+          0
+        ]
+      },
+      "markEffects": {
+        "inward": {
+          "pack": "player",
+          "preset": "player_mark_inward"
+        },
+        "left": {
+          "pack": "player",
+          "preset": "player_mark_direction"
+        },
+        "right": {
+          "pack": "player",
+          "preset": "player_mark_direction"
+        },
+        "down": {
+          "pack": "player",
+          "preset": "player_mark_direction"
+        },
+        "rise_left": {
+          "pack": "player",
+          "preset": "player_mark_direction"
+        },
+        "rise_right": {
+          "pack": "player",
+          "preset": "player_mark_direction"
+        },
+        "fall_right": {
+          "pack": "player",
+          "preset": "player_mark_direction"
+        },
+        "fall_left": {
+          "pack": "player",
+          "preset": "player_mark_direction"
+        }
+      },
+      "guardBreakHoldFrame": 12,
+      "secondsPerCounterMark": 0.85,
+      "strokeThresholds": {
+        "point": {
+          "minTravelM": 0.065,
+          "minSpeedMps": 0.36
+        },
+        "long_point": {
+          "minTravelM": 0.105,
+          "minSpeedMps": 0.4
+        },
+        "knuckle": {
+          "minTravelM": 0.05,
+          "minSpeedMps": 0.32
+        },
+        "shield": {
+          "minTravelM": 0.06,
+          "minSpeedMps": 0.34
+        },
+        "edge": {
+          "minTravelM": 0.09,
+          "minSpeedMps": 0.42
+        },
+        "long_edge": {
+          "minTravelM": 0.14,
+          "minSpeedMps": 0.5
+        },
+        "hook": {
+          "minTravelM": 0.075,
+          "minSpeedMps": 0.38
+        },
+        "hammer": {
+          "minTravelM": 0.085,
+          "minSpeedMps": 0.4
+        },
+        "pendulum": {
+          "minTravelM": 0.1,
+          "minSpeedMps": 0.42
+        }
+      }
+    },
+    "ranged": {
+      "incomingFaceMaxAngleDeg": 65,
+      "maxCharges": 1,
+      "captureResponse": "source_enemy_stagger",
+      "carryUntil": "source_riposte_window_ends"
+    }
+  },
+  "projectiles": {
+    "sigil_round": {
+      "speedMps": 5.6,
+      "radiusM": 0.066,
+      "maxRangeM": 4.0,
+      "effect": {
+        "pack": "player",
+        "preset": "player_shot"
+      }
+    },
+    "choir_lance": {
+      "speedMps": 7.0,
+      "radiusM": 0.05,
+      "maxRangeM": 4.0,
+      "effect": {
+        "pack": "player",
+        "preset": "player_shot"
+      }
+    },
+    "votive_quarrel": {
+      "speedMps": 6.2,
+      "radiusM": 0.058,
+      "maxRangeM": 4.0,
+      "effect": {
+        "pack": "player",
+        "preset": "player_shot"
+      }
+    },
+    "ward_orb": {
+      "speedMps": 4.8,
+      "radiusM": 0.08,
+      "maxRangeM": 4.0,
+      "effect": {
+        "pack": "player",
+        "preset": "player_shot"
+      }
+    },
+    "return": {
+      "speedMps": 8.0,
+      "radiusM": 0.09,
+      "maxRangeM": 4.0,
+      "effect": {
+        "pack": "combat",
+        "preset": "bolt_return"
+      },
+      "hitEffect": {
+        "pack": "combat",
+        "preset": "weakpoint_hit"
+      }
+    }
+  },
+  "weapons": {
+    "abbey_positive": {
+      "asset": "assets/weapons/abbey_positive.glb",
+      "role": "ranged",
+      "family": "rifle",
+      "gripStyle": "shoulder stock and forward cradle",
+      "technique": {
+        "cast": "choir_lance"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.33
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.158,
+            -0.18
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.047
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.158,
+            -0.82
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "choir_lance",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "archivists_feather": {
+      "asset": "assets/weapons/archivists_feather.glb",
+      "role": "melee",
+      "family": "reverse quill",
+      "gripStyle": "reverse single grip",
+      "technique": {
+        "name": "Reverse Inscription",
+        "stroke": "hook"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.091,
+            -0.08141,
+            -0.047
+          ],
+          [
+            0.043,
+            -0.08141,
+            -0.047
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.048,
+            -0.31523,
+            -0.182
+          ],
+          "normal": [
+            -0.28735,
+            -0.8295,
+            -0.47891
+          ],
+          "radius": 0.015
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "rise_right",
+            "left"
+          ]
+        }
+      }
+    },
+    "auricle_hook": {
+      "asset": "assets/weapons/auricle_hook.glb",
+      "role": "melee",
+      "family": "reversed hook",
+      "gripStyle": "reverse transverse grip",
+      "technique": {
+        "name": "Crooked Refrain",
+        "stroke": "hook"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.107,
+            0.06068,
+            0.04408
+          ],
+          [
+            0.114,
+            0.06068,
+            0.04408
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.093,
+            -0.26778,
+            -0.19456
+          ],
+          "normal": [
+            -0.43921,
+            0.72681,
+            0.52806
+          ],
+          "radius": 0.022
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "rise_right",
+            "left"
+          ]
+        }
+      }
+    },
+    "baroness_glass": {
+      "asset": "assets/weapons/baroness_glass.glb",
+      "role": "ranged",
+      "family": "pistol",
+      "gripStyle": "raked one-hand grip",
+      "technique": {
+        "cast": "sigil_round"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.139,
+            -0.035
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.036
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.139,
+            -0.39
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "sigil_round",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "bone_ladder": {
+      "asset": "assets/weapons/bone_ladder.glb",
+      "role": "melee",
+      "family": "ladder fork",
+      "gripStyle": "spaced two-hand grip",
+      "technique": {
+        "name": "Rung and Tine",
+        "stroke": "long_point"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.18698,
+          -0.21509
+        ],
+        "guardSegment": [
+          [
+            -0.088,
+            0.60489,
+            -0.69584
+          ],
+          [
+            0.088,
+            0.6167,
+            -0.70943
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.103,
+            0.81679,
+            -0.93961
+          ],
+          "normal": [
+            0,
+            0.65606,
+            -0.75471
+          ],
+          "radius": 0.019
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_point"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_point"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "inward",
+            "left"
+          ]
+        }
+      }
+    },
+    "borrowed_minute": {
+      "asset": "assets/weapons/borrowed_minute.glb",
+      "role": "ranged",
+      "family": "pistol",
+      "gripStyle": "raked one-hand grip",
+      "technique": {
+        "cast": "sigil_round"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.16,
+            -0.048
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.05
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.16,
+            -0.302
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "sigil_round",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "cadaver_loom": {
+      "asset": "assets/weapons/cadaver_loom.glb",
+      "role": "melee",
+      "family": "framed lattice",
+      "gripStyle": "enclosed transverse grip",
+      "technique": {
+        "name": "Lattice Blow",
+        "stroke": "shield"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.134,
+            0.28398,
+            -0.07609
+          ],
+          [
+            0.134,
+            0.28398,
+            -0.07609
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.026,
+            0.42791,
+            -0.11466
+          ],
+          "normal": [
+            0,
+            0.96593,
+            -0.25882
+          ],
+          "radius": 0.029
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "right",
+            "inward"
+          ]
+        }
+      }
+    },
+    "chimes_of_ice": {
+      "asset": "assets/weapons/chimes_of_ice.glb",
+      "role": "ranged",
+      "family": "rifle",
+      "gripStyle": "shoulder stock and forward cradle",
+      "technique": {
+        "cast": "choir_lance"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.23
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.175,
+            -0.11
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.057
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.175,
+            -0.64
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "choir_lance",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "choir_diadem": {
+      "asset": "assets/weapons/choir_diadem.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.17
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.17,
+            -0.1
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.05
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.17,
+            -0.395
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "choir_rattle": {
+      "asset": "assets/weapons/choir_rattle.glb",
+      "role": "melee",
+      "family": "cage mace",
+      "gripStyle": "short forward grip",
+      "technique": {
+        "name": "Rattle the Choir",
+        "stroke": "hammer"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.114,
+            0.24402,
+            -0.15751
+          ],
+          [
+            -0.111,
+            0.33706,
+            -0.22511
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0,
+            0.39885,
+            -0.28978
+          ],
+          "normal": [
+            0,
+            0.80902,
+            -0.58779
+          ],
+          "radius": 0.032
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "down",
+            "rise_left"
+          ]
+        }
+      }
+    },
+    "circuit_censer": {
+      "asset": "assets/weapons/circuit_censer.glb",
+      "role": "ranged",
+      "family": "relic",
+      "gripStyle": "upright relic handle",
+      "technique": {
+        "cast": "ward_orb"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.244,
+            -0.1
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.079
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.244,
+            -0.218
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_focus"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "ward_orb",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_focus"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "cistern_talon": {
+      "asset": "assets/weapons/cistern_talon.glb",
+      "role": "melee",
+      "family": "three-tooth claw",
+      "gripStyle": "across-palm fist grip",
+      "technique": {
+        "name": "Three-Tooth Rake",
+        "stroke": "edge"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.095,
+            0.02379,
+            -0.07323
+          ],
+          [
+            0.095,
+            0.02379,
+            -0.07323
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.001,
+            0.08838,
+            -0.272
+          ],
+          "normal": [
+            0,
+            0.30902,
+            -0.95106
+          ],
+          "radius": 0.019
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "fall_right",
+            "rise_left",
+            "right"
+          ]
+        }
+      }
+    },
+    "cloister_mill": {
+      "asset": "assets/weapons/cloister_mill.glb",
+      "role": "melee",
+      "family": "spoked wheel",
+      "gripStyle": "rear crossbar grip",
+      "technique": {
+        "name": "Wheel of Office",
+        "stroke": "shield"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.156,
+            0.05832,
+            0.07105
+          ],
+          [
+            0.156,
+            0.05832,
+            0.07105
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.06128,
+            0.26146,
+            0.00895
+          ],
+          "normal": [
+            0.76592,
+            0.61484,
+            -0.18798
+          ],
+          "radius": 0.032
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "right",
+            "inward"
+          ]
+        }
+      }
+    },
+    "comet_brood": {
+      "asset": "assets/weapons/comet_brood.glb",
+      "role": "ranged",
+      "family": "rifle",
+      "gripStyle": "shoulder stock and forward cradle",
+      "technique": {
+        "cast": "choir_lance"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.215
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.185,
+            -0.16
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.057
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.185,
+            -0.59
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "choir_lance",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "condemned_visage": {
+      "asset": "assets/weapons/condemned_visage.glb",
+      "role": "ranged",
+      "family": "pistol",
+      "gripStyle": "raked one-hand grip",
+      "technique": {
+        "cast": "sigil_round"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.171,
+            -0.083
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.055
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.171,
+            -0.276
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "sigil_round",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "court_seal": {
+      "asset": "assets/weapons/court_seal.glb",
+      "role": "melee",
+      "family": "seal hammer",
+      "gripStyle": "short forward grip",
+      "technique": {
+        "name": "Stamp the Writ",
+        "stroke": "hammer"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.173,
+            0.159,
+            -0.115
+          ],
+          [
+            0.173,
+            0.159,
+            -0.115
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0,
+            0.382,
+            -0.277
+          ],
+          "normal": [
+            0,
+            0.809,
+            -0.588
+          ],
+          "radius": 0.093
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "down",
+            "rise_left"
+          ]
+        }
+      }
+    },
+    "dolmen_oracle": {
+      "asset": "assets/weapons/dolmen_oracle.glb",
+      "role": "ranged",
+      "family": "rifle",
+      "gripStyle": "shoulder stock and forward cradle",
+      "technique": {
+        "cast": "choir_lance"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.26
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.18,
+            -0.13
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.065
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.18,
+            -0.72
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "choir_lance",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "eclipse_monocle": {
+      "asset": "assets/weapons/eclipse_monocle.glb",
+      "role": "ranged",
+      "family": "pistol",
+      "gripStyle": "raked one-hand grip",
+      "technique": {
+        "cast": "sigil_round"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.147,
+            -0.035
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.046
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.147,
+            -0.24
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "sigil_round",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "embalmer_comb": {
+      "asset": "assets/weapons/embalmer_comb.glb",
+      "role": "melee",
+      "family": "side rake",
+      "gripStyle": "offset single grip",
+      "technique": {
+        "name": "Rake the Shroud",
+        "stroke": "hook"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            0.075,
+            -0.08449,
+            0.04121
+          ],
+          [
+            0.102,
+            0.13482,
+            -0.06576
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.101,
+            0.19504,
+            -0.09513
+          ],
+          "normal": [
+            0,
+            0.89879,
+            -0.43837
+          ],
+          "radius": 0.017
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "rise_right",
+            "left"
+          ]
+        }
+      }
+    },
+    "empty_bier": {
+      "asset": "assets/weapons/empty_bier.glb",
+      "role": "melee",
+      "family": "coffin shield",
+      "gripStyle": "rear axial grip",
+      "technique": {
+        "name": "Coffin Corner",
+        "stroke": "shield"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.14,
+            0.14079,
+            0.13463
+          ],
+          [
+            0.131,
+            0.14079,
+            0.13463
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.197,
+            0.14858,
+            0.10708
+          ],
+          "normal": [
+            -0.99504,
+            0.09828,
+            -0.01557
+          ],
+          "radius": 0.048
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "right",
+            "inward"
+          ]
+        }
+      }
+    },
+    "fever_spur": {
+      "asset": "assets/weapons/fever_spur.glb",
+      "role": "melee",
+      "family": "offset star",
+      "gripStyle": "transverse side grip",
+      "technique": {
+        "name": "Fever Star",
+        "stroke": "knuckle"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.093,
+            0.028,
+            -0.0485
+          ],
+          [
+            0.089,
+            0.028,
+            -0.0485
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.123,
+            0.104,
+            -0.18013
+          ],
+          "normal": [
+            0.47111,
+            0.44104,
+            -0.7639
+          ],
+          "radius": 0.018
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "inward",
+            "rise_left"
+          ]
+        }
+      }
+    },
+    "fog_horn": {
+      "asset": "assets/weapons/fog_horn.glb",
+      "role": "ranged",
+      "family": "rifle",
+      "gripStyle": "shoulder stock and forward cradle",
+      "technique": {
+        "cast": "choir_lance"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.27
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.187,
+            -0.135
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.061
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.187,
+            -0.67
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "choir_lance",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "hearse_lantern": {
+      "asset": "assets/weapons/hearse_lantern.glb",
+      "role": "melee",
+      "family": "hanging censer",
+      "gripStyle": "single lantern handle",
+      "technique": {
+        "name": "Last Light",
+        "stroke": "pendulum"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            0,
+            0.25736,
+            -0.11106
+          ],
+          [
+            0.093,
+            0.30769,
+            -0.13561
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.153,
+            -0.06292,
+            0.03069
+          ],
+          "normal": [
+            0,
+            -0.89879,
+            0.43837
+          ],
+          "radius": 0.032
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "right",
+            "fall_left"
+          ]
+        }
+      }
+    },
+    "heart_of_rain": {
+      "asset": "assets/weapons/heart_of_rain.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.208
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.147,
+            -0.15
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.045
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.147,
+            -0.545
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "hourhand_rapier": {
+      "asset": "assets/weapons/hourhand_rapier.glb",
+      "role": "melee",
+      "family": "clock rapier",
+      "gripStyle": "single fencing grip",
+      "technique": {
+        "name": "Last Minute",
+        "stroke": "point"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            0,
+            0.15004,
+            -0.1609
+          ],
+          [
+            0,
+            0.3751,
+            -0.40224
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0,
+            0.56265,
+            -0.60337
+          ],
+          "normal": [
+            0,
+            0.682,
+            -0.73135
+          ],
+          "radius": 0.013
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_point"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_point"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "inward",
+            "rise_right"
+          ]
+        }
+      }
+    },
+    "hypnotists_plumb": {
+      "asset": "assets/weapons/hypnotists_plumb.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.21
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.15,
+            -0.126
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.049
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.15,
+            -0.465
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "iron_psalter": {
+      "asset": "assets/weapons/iron_psalter.glb",
+      "role": "melee",
+      "family": "book buckler",
+      "gripStyle": "rear axial grip",
+      "technique": {
+        "name": "Bind the Volume",
+        "stroke": "shield"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.14,
+            0.18597,
+            0.12538
+          ],
+          [
+            0.14,
+            0.18597,
+            0.12538
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.161,
+            0.13148,
+            0.08049
+          ],
+          "normal": [
+            -1.0,
+            0,
+            0
+          ],
+          "radius": 0.052
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "right",
+            "inward"
+          ]
+        }
+      }
+    },
+    "last_processional": {
+      "asset": "assets/weapons/last_processional.glb",
+      "role": "melee",
+      "family": "taper trident",
+      "gripStyle": "spaced two-hand grip",
+      "technique": {
+        "name": "Three Tapers",
+        "stroke": "long_point"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.22164,
+          -0.28368
+        ],
+        "guardSegment": [
+          [
+            -0.124,
+            0.64029,
+            -0.81953
+          ],
+          [
+            0.124,
+            0.64029,
+            -0.81953
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0,
+            0.83361,
+            -1.06697
+          ],
+          "normal": [
+            0,
+            0.61566,
+            -0.78801
+          ],
+          "radius": 0.021
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_point"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_point"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "inward",
+            "left"
+          ]
+        }
+      }
+    },
+    "matins_clapper": {
+      "asset": "assets/weapons/matins_clapper.glb",
+      "role": "melee",
+      "family": "reliquary flail",
+      "gripStyle": "single flail grip",
+      "technique": {
+        "name": "First Peal",
+        "stroke": "pendulum"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            0.085,
+            0.44689,
+            -0.20656
+          ],
+          [
+            0.258,
+            0.44689,
+            -0.20656
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.268,
+            0.42944,
+            -0.23804
+          ],
+          "normal": [
+            1.0,
+            0,
+            0
+          ],
+          "radius": 0.047
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "right",
+            "fall_left"
+          ]
+        }
+      }
+    },
+    "merchant_scales": {
+      "asset": "assets/weapons/merchant_scales.glb",
+      "role": "melee",
+      "family": "balance hammer",
+      "gripStyle": "centered single grip",
+      "technique": {
+        "name": "Settle the Balance",
+        "stroke": "pendulum"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.312,
+            0.11111,
+            -0.08681
+          ],
+          [
+            0.274,
+            0.11111,
+            -0.08681
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.305,
+            -0.05831,
+            0.04556
+          ],
+          "normal": [
+            0,
+            -0.78801,
+            0.61566
+          ],
+          "radius": 0.031
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "right",
+            "fall_left"
+          ]
+        }
+      }
+    },
+    "monastic_fan": {
+      "asset": "assets/weapons/monastic_fan.glb",
+      "role": "melee",
+      "family": "ritual war fan",
+      "gripStyle": "across-palm fan grip",
+      "technique": {
+        "name": "Unfurl the Fan",
+        "stroke": "edge"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.118,
+            0.07417,
+            -0.02997
+          ],
+          [
+            0.115,
+            0.07417,
+            -0.02997
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.267,
+            0.11219,
+            -0.04533
+          ],
+          "normal": [
+            -0.94868,
+            0.2932,
+            -0.11846
+          ],
+          "radius": 0.029
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "fall_right",
+            "rise_left",
+            "right"
+          ]
+        }
+      }
+    },
+    "mortuary_orrery": {
+      "asset": "assets/weapons/mortuary_orrery.glb",
+      "role": "ranged",
+      "family": "relic",
+      "gripStyle": "upright relic handle",
+      "technique": {
+        "cast": "ward_orb"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.305,
+            -0.042
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.113
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.305,
+            -0.192
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_focus"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "ward_orb",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_focus"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "mourning_oar": {
+      "asset": "assets/weapons/mourning_oar.glb",
+      "role": "melee",
+      "family": "processional paddle",
+      "gripStyle": "spaced two-hand grip",
+      "technique": {
+        "name": "Paddle of Mourning",
+        "stroke": "long_edge"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.17634,
+          -0.24271
+        ],
+        "guardSegment": [
+          [
+            -0.024,
+            0.57128,
+            -0.73696
+          ],
+          [
+            0.017,
+            0.75819,
+            -0.99423
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.018,
+            0.77,
+            -1.05981
+          ],
+          "normal": [
+            0,
+            0.58779,
+            -0.80902
+          ],
+          "radius": 0.034
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "left",
+            "fall_right"
+          ]
+        }
+      }
+    },
+    "ossicle_hive": {
+      "asset": "assets/weapons/ossicle_hive.glb",
+      "role": "ranged",
+      "family": "rifle",
+      "gripStyle": "shoulder stock and forward cradle",
+      "technique": {
+        "cast": "choir_lance"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.22
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.174,
+            -0.12
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.048
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.174,
+            -0.607
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "choir_lance",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "oubliette_key": {
+      "asset": "assets/weapons/oubliette_key.glb",
+      "role": "melee",
+      "family": "offset key club",
+      "gripStyle": "transverse side grip",
+      "technique": {
+        "name": "Turn the Ward",
+        "stroke": "hammer"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.131,
+            0.05035,
+            -0.06217
+          ],
+          [
+            0.131,
+            0.05035,
+            -0.06217
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.005,
+            0.25676,
+            -0.31708
+          ],
+          "normal": [
+            -1.0,
+            0,
+            0
+          ],
+          "radius": 0.025
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "down",
+            "rise_left"
+          ]
+        }
+      }
+    },
+    "pallid_moon": {
+      "asset": "assets/weapons/pallid_moon.glb",
+      "role": "melee",
+      "family": "crescent glaive",
+      "gripStyle": "spaced two-hand grip",
+      "technique": {
+        "name": "Harvest Crescent",
+        "stroke": "long_edge"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.21855,
+          -0.26046
+        ],
+        "guardSegment": [
+          [
+            0.022,
+            0.24426,
+            -0.2911
+          ],
+          [
+            0.022,
+            0.48209,
+            -0.57453
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.463,
+            0.56437,
+            -0.67259
+          ],
+          "normal": [
+            -0.94386,
+            -0.21235,
+            0.25306
+          ],
+          "radius": 0.029
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "left",
+            "fall_right"
+          ]
+        }
+      }
+    },
+    "pilgrims_compass": {
+      "asset": "assets/weapons/pilgrims_compass.glb",
+      "role": "ranged",
+      "family": "pistol",
+      "gripStyle": "raked one-hand grip",
+      "technique": {
+        "cast": "sigil_round"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.133,
+            -0.041
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.039
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.133,
+            -0.245
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "sigil_round",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "pilgrims_shell": {
+      "asset": "assets/weapons/pilgrims_shell.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.185
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.145,
+            -0.127
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.042
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.145,
+            -0.425
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "rag_herald": {
+      "asset": "assets/weapons/rag_herald.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.225
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.156,
+            -0.12
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.052
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.156,
+            -0.53
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "requiem_crook": {
+      "asset": "assets/weapons/requiem_crook.glb",
+      "role": "melee",
+      "family": "crook staff",
+      "gripStyle": "spaced two-hand grip",
+      "technique": {
+        "name": "Crook of Reprieve",
+        "stroke": "hook"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.22081,
+          -0.24524
+        ],
+        "guardSegment": [
+          [
+            0.022,
+            0.2342,
+            -0.2601
+          ],
+          [
+            0.022,
+            0.52192,
+            -0.57965
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.25,
+            0.58415,
+            -0.64877
+          ],
+          "normal": [
+            0.91381,
+            -0.27176,
+            0.30182
+          ],
+          "radius": 0.024
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "rise_right",
+            "left"
+          ]
+        }
+      }
+    },
+    "rite_chalice": {
+      "asset": "assets/weapons/rite_chalice.glb",
+      "role": "ranged",
+      "family": "pistol",
+      "gripStyle": "raked one-hand grip",
+      "technique": {
+        "cast": "sigil_round"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.18,
+            -0.084
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.059
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.18,
+            -0.22
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "sigil_round",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "rook_of_frost": {
+      "asset": "assets/weapons/rook_of_frost.glb",
+      "role": "ranged",
+      "family": "rifle",
+      "gripStyle": "shoulder stock and forward cradle",
+      "technique": {
+        "cast": "choir_lance"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.2
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.167,
+            -0.147
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.057
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.167,
+            -0.55
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "choir_lance",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "rose_of_thorns": {
+      "asset": "assets/weapons/rose_of_thorns.glb",
+      "role": "melee",
+      "family": "flower cestus",
+      "gripStyle": "across-palm fist grip",
+      "technique": {
+        "name": "Bloom of Thorns",
+        "stroke": "knuckle"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.093,
+            0.01435,
+            -0.06749
+          ],
+          [
+            0.087,
+            0.01435,
+            -0.06749
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0,
+            0.04387,
+            -0.20639
+          ],
+          "normal": [
+            0,
+            0.20791,
+            -0.97815
+          ],
+          "radius": 0.035
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "inward",
+            "rise_left"
+          ]
+        }
+      }
+    },
+    "rose_window": {
+      "asset": "assets/weapons/rose_window.glb",
+      "role": "ranged",
+      "family": "relic",
+      "gripStyle": "upright relic handle",
+      "technique": {
+        "cast": "ward_orb"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.29,
+            -0.036
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.123
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.29,
+            -0.17
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_focus"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "ward_orb",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_focus"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "sainted_sabre": {
+      "asset": "assets/weapons/sainted_sabre.glb",
+      "role": "melee",
+      "family": "bow-hilt sabre",
+      "gripStyle": "guarded single grip",
+      "technique": {
+        "name": "Procession Cut",
+        "stroke": "edge"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.107,
+            0.11078,
+            -0.10698
+          ],
+          [
+            0.075,
+            0.09495,
+            -0.09169
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.148,
+            0.51361,
+            -0.49599
+          ],
+          "normal": [
+            -0.6,
+            0.57547,
+            -0.55573
+          ],
+          "radius": 0.021
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "fall_right",
+            "rise_left",
+            "right"
+          ]
+        }
+      }
+    },
+    "salt_wedge": {
+      "asset": "assets/weapons/salt_wedge.glb",
+      "role": "melee",
+      "family": "stone maul",
+      "gripStyle": "short hammer grip",
+      "technique": {
+        "name": "Salt the Seal",
+        "stroke": "hammer"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.163,
+            0.28503,
+            -0.20895
+          ],
+          [
+            -0.037,
+            0.27365,
+            -0.19632
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.24,
+            0.19137,
+            -0.21254
+          ],
+          "normal": [
+            -1.0,
+            0,
+            0
+          ],
+          "radius": 0.043
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "down",
+            "rise_left"
+          ]
+        }
+      }
+    },
+    "sextons_knocker": {
+      "asset": "assets/weapons/sextons_knocker.glb",
+      "role": "melee",
+      "family": "stone knuckle",
+      "gripStyle": "across-palm fist grip",
+      "technique": {
+        "name": "Knock at the Gate",
+        "stroke": "knuckle"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.09,
+            0.04142,
+            -0.09757
+          ],
+          [
+            0.077,
+            0.04142,
+            -0.09757
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.021,
+            0.06994,
+            -0.16477
+          ],
+          "normal": [
+            0,
+            0.39073,
+            -0.9205
+          ],
+          "radius": 0.037
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "inward",
+            "rise_left"
+          ]
+        }
+      }
+    },
+    "shrine_crown": {
+      "asset": "assets/weapons/shrine_crown.glb",
+      "role": "melee",
+      "family": "coronet cestus",
+      "gripStyle": "across-palm fist grip",
+      "technique": {
+        "name": "Crown of Teeth",
+        "stroke": "knuckle"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.112,
+            0.03046,
+            -0.07935
+          ],
+          [
+            0.112,
+            0.03046,
+            -0.07935
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.116,
+            0.08457,
+            -0.22032
+          ],
+          "normal": [
+            0,
+            0.35837,
+            -0.93358
+          ],
+          "radius": 0.028
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_blunt"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "inward",
+            "rise_left"
+          ]
+        }
+      }
+    },
+    "shrouded_wheel": {
+      "asset": "assets/weapons/shrouded_wheel.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.208
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.158,
+            -0.095
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.049
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.158,
+            -0.495
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "sigil_fingers": {
+      "asset": "assets/weapons/sigil_fingers.glb",
+      "role": "ranged",
+      "family": "pistol",
+      "gripStyle": "raked one-hand grip",
+      "technique": {
+        "cast": "sigil_round"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.14,
+            -0.094
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.043
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.14,
+            -0.275
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "sigil_round",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "signal_vesper": {
+      "asset": "assets/weapons/signal_vesper.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.265
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.165,
+            -0.18
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.054
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.165,
+            -0.608
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "star_almanac": {
+      "asset": "assets/weapons/star_almanac.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.21
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.137,
+            -0.125
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.039
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.137,
+            -0.49
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "sunken_abbot": {
+      "asset": "assets/weapons/sunken_abbot.glb",
+      "role": "melee",
+      "family": "double-ended anchor staff",
+      "gripStyle": "spaced two-hand grip",
+      "technique": {
+        "name": "Anchor Sweep",
+        "stroke": "long_edge"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.18756,
+          -0.19422
+        ],
+        "guardSegment": [
+          [
+            -0.153,
+            0.51891,
+            -0.53735
+          ],
+          [
+            0.153,
+            0.51891,
+            -0.53735
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.235,
+            0.68077,
+            -0.70495
+          ],
+          "normal": [
+            0.32491,
+            0.65697,
+            -0.68031
+          ],
+          "radius": 0.021
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "left",
+            "fall_right"
+          ]
+        }
+      }
+    },
+    "tide_conch": {
+      "asset": "assets/weapons/tide_conch.glb",
+      "role": "ranged",
+      "family": "pistol",
+      "gripStyle": "raked one-hand grip",
+      "technique": {
+        "cast": "sigil_round"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.167,
+            -0.11
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.065
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.167,
+            -0.29
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "sigil_round",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "tithe_chisel": {
+      "asset": "assets/weapons/tithe_chisel.glb",
+      "role": "melee",
+      "family": "slab greatsword",
+      "gripStyle": "spaced two-hand grip",
+      "technique": {
+        "name": "Divide the Tithe",
+        "stroke": "long_edge"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.14107,
+          -0.19416
+        ],
+        "guardSegment": [
+          [
+            -0.11,
+            0.26333,
+            -0.36244
+          ],
+          [
+            0.096,
+            0.26333,
+            -0.36244
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.034,
+            0.58308,
+            -0.80254
+          ],
+          "normal": [
+            -0.31623,
+            0.55762,
+            -0.7675
+          ],
+          "radius": 0.04
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "left",
+            "fall_right"
+          ]
+        }
+      }
+    },
+    "trinity_flame": {
+      "asset": "assets/weapons/trinity_flame.glb",
+      "role": "ranged",
+      "family": "pistol",
+      "gripStyle": "raked one-hand grip",
+      "technique": {
+        "cast": "sigil_round"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.165,
+            -0.09
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.044
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.165,
+            -0.33
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "sigil_round",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "triune_obelisk": {
+      "asset": "assets/weapons/triune_obelisk.glb",
+      "role": "ranged",
+      "family": "rifle",
+      "gripStyle": "shoulder stock and forward cradle",
+      "technique": {
+        "cast": "choir_lance"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.29
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.182,
+            -0.19
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.06
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.182,
+            -0.76
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "choir_lance",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "twilight_shear": {
+      "asset": "assets/weapons/twilight_shear.glb",
+      "role": "melee",
+      "family": "split scissors",
+      "gripStyle": "single loop grip",
+      "technique": {
+        "name": "Closing Shear",
+        "stroke": "edge"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.04,
+            0.06436,
+            -0.06002
+          ],
+          [
+            0.059,
+            0.06436,
+            -0.06002
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.125,
+            0.33057,
+            -0.30826
+          ],
+          "normal": [
+            0.28735,
+            0.70051,
+            -0.65324
+          ],
+          "radius": 0.018
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "fall_right",
+            "rise_left",
+            "right"
+          ]
+        }
+      }
+    },
+    "vesper_bellows": {
+      "asset": "assets/weapons/vesper_bellows.glb",
+      "role": "ranged",
+      "family": "pistol",
+      "gripStyle": "raked one-hand grip",
+      "technique": {
+        "cast": "sigil_round"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.145,
+            -0.061
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.052
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.145,
+            -0.225
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "sigil_round",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "vesper_tollfork": {
+      "asset": "assets/vesper_tollfork.glb",
+      "role": "melee",
+      "family": "tuning fork",
+      "gripStyle": "single central grip",
+      "technique": {
+        "name": "Toll the Twin Tines",
+        "stroke": "point"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.081,
+            0.071,
+            -0.094
+          ],
+          [
+            0.081,
+            0.071,
+            -0.094
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.044,
+            0.381,
+            -0.508
+          ],
+          "normal": [
+            0,
+            0.6,
+            -0.8
+          ],
+          "radius": 0.018
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_point"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_point"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "inward",
+            "rise_right"
+          ]
+        }
+      }
+    },
+    "vestry_shard": {
+      "asset": "assets/weapons/vestry_shard.glb",
+      "role": "melee",
+      "family": "glass dirk",
+      "gripStyle": "short forward grip",
+      "technique": {
+        "name": "Shard Prick",
+        "stroke": "point"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.045,
+            0.03843,
+            -0.05488
+          ],
+          [
+            0.058,
+            0.03843,
+            -0.05488
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            0.031,
+            0.15659,
+            -0.22363
+          ],
+          "normal": [
+            0.40614,
+            0.52414,
+            -0.74855
+          ],
+          "radius": 0.019
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_point"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_point"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "inward",
+            "rise_right"
+          ]
+        }
+      }
+    },
+    "votive_moth": {
+      "asset": "assets/weapons/votive_moth.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.19
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.15,
+            -0.15
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.044
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.15,
+            -0.44
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "widow_braid": {
+      "asset": "assets/weapons/widow_braid.glb",
+      "role": "melee",
+      "family": "braided scourge",
+      "gripStyle": "single cane grip",
+      "technique": {
+        "name": "Widow’s Cadence",
+        "stroke": "edge"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            0.061,
+            0.30386,
+            -0.24606
+          ],
+          [
+            0.128,
+            0.37692,
+            -0.30522
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.067,
+            0.50514,
+            -0.40906
+          ],
+          "normal": [
+            -0.97456,
+            0.1742,
+            -0.14106
+          ],
+          "radius": 0.017
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "fall_right",
+            "rise_left",
+            "right"
+          ]
+        }
+      }
+    },
+    "witness_spindle": {
+      "asset": "assets/weapons/witness_spindle.glb",
+      "role": "ranged",
+      "family": "rifle",
+      "gripStyle": "shoulder stock and forward cradle",
+      "technique": {
+        "cast": "choir_lance"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.36
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.148,
+            -0.145
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.04
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.148,
+            -0.94
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "choir_lance",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    },
+    "writ_of_storms": {
+      "asset": "assets/weapons/writ_of_storms.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.23
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.142,
+            -0.17
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.046
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.142,
+            -0.57
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "rearm"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "rearm"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "release_clip_finished",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "next": "ready"
+        }
+      }
+    }
+  }
+}

@@ -43,6 +43,22 @@ PISTOLS = {
 }
 
 
+# Each moving assembly belongs to an original reliquary working. The fixed
+# grip, stock, capture opening and return sight remain in controller space.
+PISTOL_WORKS = {
+    "eclipse_monocle": ("EclipseLens",(-.05,.071,.099),(0,0,0),(0,-.019,.006)),
+    "trinity_flame": ("TaperCluster",(0,.062,.078),(0,5,0),(0,-.012,0)),
+    "vesper_bellows": ("BellowsFolds",(0,.085,.085),(0,0,0),(0,-.024,0)),
+    "tide_conch": ("ShellWhorl",(0,.05,.088),(0,13,0),(0,-.01,0)),
+    "baroness_glass": ("GlassReed",(0,.06,.088),(0,0,0),(0,-.021,0)),
+    "sigil_fingers": ("SigilFingers",(0,.057,.083),(5,0,0),(0,0,0)),
+    "rite_chalice": ("ChaliceCup",(0,.065,.088),(0,0,0),(0,-.025,0)),
+    "borrowed_minute": ("ClockHands",(0,.054,.078),(36,0,0),(0,0,0)),
+    "pilgrims_compass": ("CompassFork",(0,.065,.082),(0,12,0),(0,-.012,0)),
+    "condemned_visage": ("PorcelainMask",(0,.093,.105),(0,0,7),(0,-.014,0)),
+}
+
+
 def pistol(b, key, length):
     rake, heel, width, base, accent = PISTOLS[key]
     chain(b, [(0,-rake,-heel),(0,0,0),(0,rake*.58,.070)],
@@ -51,10 +67,14 @@ def pistol(b, key, length):
     side_panel(b,[(-.055,.073),(-.039,.104),(.085,.111),
                   (length*.78,.096),(length*.79,.064),(.048,.05),(-.023,.035)],
                width,base)
+    name,pivot,turn,travel=PISTOL_WORKS[key]
+    if key!="vesper_bellows":
+        b.moving(name,pivot,turn,travel)
     if key == "eclipse_monocle":
         # The side monocle sits off-axis like an eclipsed second moon.
         b.ring(-.05,.099,.051,.008,"brass",.071)
         crystal(b,-.05,.066,.099,.033,.011,.033,"glass")
+        b.fixed()
         sleeve(b,.108,length,.028,.016,"steel")
     elif key == "trinity_flame":
         for x,reach in [(-.034,.72),(0,.99),(.034,.81)]:
@@ -64,8 +84,10 @@ def pistol(b, key, length):
     elif key == "vesper_bellows":
         for i in range(5):
             station=.072+i*.022
+            b.moving("Pleat"+str(i),(0,station,.085),travel=(0,-.006*(i+1),0))
             side_panel(b,[(station,.055),(station+.006,.122),(station+.015,.118),
                           (station+.018,.06)],width*(1.7-.12*i),accent)
+        b.moving("BellowsLip",(0,length*.78,.088),travel=(0,-.036,0))
         sleeve(b,length*.78,length,.038,.031,"brass")
     elif key == "tide_conch":
         for i in range(4):
@@ -77,6 +99,7 @@ def pistol(b, key, length):
         for x in (-.023,.023):
             chain(b,[(x,.065,.075),(x*.7,.145,.076),(x*.3,length,.09)],
                   [.011,.007,.003], "brass")
+        b.fixed()
         chain(b,[(0,-.034,-.08),(0,.07,-.029),(0,.079,.053)],
               [.012,.009,.007], "steel")
     elif key == "sigil_fingers":
@@ -90,10 +113,13 @@ def pistol(b, key, length):
         sleeve(b,.128,length,.023,.074,"brass")
         crystal(b,0,.158,.044,.042,.033,.036,accent)
     elif key == "borrowed_minute":
+        b.fixed()
         b.rod((-.036,.054,.078),(.036,.054,.078),.068,"brass",sides=12)
         for x in (-.039,.039):
             crystal(b,x,.054,.078,.008,.052,.052,"ceramic")
+            b.moving(name,pivot,turn,travel)
             b.rod((x*1.12,.054,.078),(x*1.12,.078,.100),.005,"iron",sides=4)
+            b.fixed()
         sleeve(b,.118,length,.033,.021,"iron")
     elif key == "pilgrims_compass":
         for side in (-1,1):
@@ -123,6 +149,19 @@ RIFLES = {
 }
 
 
+RIFLE_WORKS = {
+    "dolmen_oracle": ("OracleTablets",(0,.18,.088),(0,0,0),(0,-.034,0)),
+    "abbey_positive": ("OrganRank",(0,.15,.082),(0,0,0),(0,-.045,0)),
+    "chimes_of_ice": ("CrystalChimes",(0,.22,.09),(0,14,0),(0,-.018,0)),
+    "comet_brood": ("CometPods",(0,.135,.09),(0,13,0),(0,-.021,0)),
+    "witness_spindle": ("WitnessCage",(0,.127,.09),(0,22,0),(0,-.019,0)),
+    "triune_obelisk": ("StoneSlides",(0,.12,.086),(0,0,0),(0,-.028,0)),
+    "rook_of_frost": ("RookTurret",(0,.14,.088),(0,8,0),(0,-.015,0)),
+    "ossicle_hive": ("OssicleRibs",(0,.12,.09),(0,-14,0),(0,-.021,0)),
+    "fog_horn": ("Resonator",(0,.099,.088),(0,0,0),(0,-.043,0)),
+}
+
+
 def rifle(b,key,length,support):
     butt,cheek,accent,base=RIFLES[key]
     chain(b,[(0,-.041,-.097),(0,0,0),(0,.023,.068)],
@@ -139,6 +178,9 @@ def rifle(b,key,length,support):
     sleeve(b,-.02,length,.031,.021,"iron")
     b.rod((0,support-.066,.045),(0,support+.073,.045),.032,
           "leather",.028,sides=8)
+    name,pivot,turn,travel=RIFLE_WORKS[key]
+    if key!="fog_horn":
+        b.moving(name,pivot,turn,travel)
     if key == "dolmen_oracle":
         for q in (.18,.45,.73):
             u=length*q
@@ -184,7 +226,9 @@ def rifle(b,key,length,support):
         sleeve(b,length*.74,length,.047,.031,"bone")
     else:
         sleeve(b,.099,length*.51,.03,.024,accent)
+        b.moving("HornSlide",(0,length*.51,.088),travel=(0,-.026,0))
         sleeve(b,length*.51,length*.8,.025,.05,accent)
+        b.moving("HornBell",(0,length*.8,.088),travel=(0,-.056,0))
         sleeve(b,length*.8,length,.05,.088,accent)
 
 
@@ -213,7 +257,10 @@ def bow(b,key,length,support):
     chain(b,[(0,-.031,-.10),(0,0,0),(0,.018,.07)],
           [.026,.024,.025],"leather")
     b.rod((0,support-.052,.045),(0,support+.052,.045),.029,"hide",sides=8)
+    b.moving('StringNotch',(0,.027,.085),travel=(0,min(.10,length*.20),0))
     for sign in (-1,1):
+        wing='Wing.L' if sign<0 else 'Wing.R'
+        b.moving(wing,(sign*stations[0][0],base,.084),turn=(0,0,sign*7))
         # Closed, tapered section loft along each swept limb; rectangular
         # sections give each limb a broad face for the atlas grain.
         verts=[]
@@ -235,6 +282,9 @@ def bow(b,key,length,support):
         x,y,z,chord=stations[-1]
         tip=(sign*x,base+y,.084+z)
         b.rod(tip,(0,.027,.085),.003,"wax",sides=4)
+        # A string is a two-ring strip. Its outer ring follows the wing;
+        # its four inner vertices follow the single rest point at the spine.
+        b.kit.weights[-4:]=['StringNotch']*4
         if key in ("votive_moth","pilgrims_shell","star_almanac"):
             for sx,sy,sz,sc in stations[1:-1]:
                 b.rod((sign*.047,base,.099),(sign*sx,base+sy-sc*.43,.099+sz),
@@ -288,6 +338,7 @@ def relic(b,key,profile):
         chain(b,[(0,0,.12),(sign*r*.65,y,.15),(sign*r,y,z)],
               [.018,.014,.01],"brass")
     if key=="mortuary_orrery":
+        b.moving("PlanetaryOrbit",(0,y,z),turn=(0,23,0))
         orbit=[(.167*cos(i*pi/6),y+.093*sin(i*pi/6),z+.054*sin(i*pi/6)) for i in range(13)]
         for a,end in zip(orbit,orbit[1:]):
             b.rod(a,end,.007,"brass",sides=5)
@@ -297,9 +348,11 @@ def relic(b,key,profile):
     else:
         for sign in (-1,1):
             x=sign*.097
+            b.moving("Censer"+("L" if sign<0 else "R"),(0,0,.14),turn=(8,sign*7,0))
             chain(b,[(0,0,.14),(x,y,.19),(x*.88,y,z+.04)],
                   [.012,.007,.009],"iron")
             crystal(b,x,y,.187,.03,.041,.049,"brass")
+    b.fixed()
     front=-profile["returnSocket"]["center"][2]
     for sign in (-1,1):
         chain(b,[(sign*r,y,z),(sign*r*.56,front*.66,z-.035),
@@ -327,6 +380,7 @@ def make_ranged(b,key):
         relic(b,key,profile)
         trim="brass"
         count=12
+    b.fixed()
     aim_furniture(b,profile,count,trim)
     return 0
 
@@ -338,6 +392,7 @@ def rose_window(b):
     zc=.290
     catch_y=.036
     b.ring(0,zc,.137,.014,"stone",catch_y)
+    b.moving("RoseTracery",(0,catch_y,zc),turn=(0,22,0))
     b.ring(0,zc,.052,.006,"brass",catch_y)
     for i in range(6):
         a=i*pi/3
@@ -351,6 +406,7 @@ def rose_window(b):
         b.rail([petal(0,.053),petal(-.032,.090),petal(-.025,.118),
                 petal(0,.137)],.005,"brass",catch_y-.003)
     # A second ring on vaulted ivory ribs supplies parallax when aiming.
+    b.fixed()
     b.ring(0,zc,.036,.005,"bone",.170)
     for side in (-1,1):
         foot=(side*.109,catch_y,zc-.077)

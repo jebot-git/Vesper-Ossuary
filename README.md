@@ -21,6 +21,14 @@ The **157 models** contain 110,133 triangles across one instance of each. Each e
 
 The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. Stage **assets/**, **textures/**, **combat/** and **effects/** together for combat playback. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) describes the three mono bell cues.
 
+## Player weapon attacks
+
+All **65 weapons** have articulated GLBs. The 33 melee weapons have strike, guard-impact and counter clips. The 32 ranged weapons have fire, intercept, riposte and rearm clips. The grip stays with the controller throughout. The Monastic Fan opens its leaves, the scales swing, crossbow wings and strings flex, and the Vesper Bellows compresses its pleats. [Weapon mechanisms](review/player-workings.webp)
+
+Each melee weapon has a named technique, a swept strike surface and a sequence of signed counter directions. The Sainted Sabre preview shows a scripted hand meeting the Bailiff’s guard line and following its exposed seal through a descending diagonal, a rising diagonal and a lateral stroke. The ranged preview shows an interception and aimed return with the Rose Window. Both are offline demonstrations of the exported assets. [Melee exchange](review/player-melee.webp) · [Ranged exchange](review/oculus-volley.webp)
+
+The player effects atlas includes separate marks for lateral strokes and a thrust into depth. Contact effects and projectile releases use the tracked pose at the event time. The action manifest records trigger conditions, grip-local contact data, animation timing, projectiles and effect bindings for the native engine. [Player attack handoff](combat/player-weapons.md) · [Player effects](effects/player.md) · [Animated effect sheet](review/player-effects.gif)
+
 ## Enemy attacks and effects
 
 At one square’s distance, the Latch Bailiff raises its key before sweeping, the Bridle Hound gathers itself for a tackle, and the fixed Widow’s Oculus opens its shutters before firing. Each of the 67 enemies has a primary attack, a movement or defensive fold, a stagger and a counter. The 268 new clips join the original 201. The Last Archivist lifts and drives its platen along the guide rods, and the Organ Votary’s pipe rank rises and recoils on its bed. The held tell, release, exposed target and return to guard have explicit frames at 30 Hz. [Attack poses](review/enemy-attacks.jpg) · [Motion comparison](review/enemy-motion.webp)
@@ -64,6 +72,8 @@ Use Blender 5.4, Python 3 with Pillow and NumPy, and the checked-in inputs. For 
 ```sh
 python3 tools/rebuild.py
 python3 tools/build_attacks.py --check
+python3 tools/build_player_attacks.py --check
+blender -b --factory-startup --python-exit-code 1 -P tools/check_weapon_motion.py
 c++ -std=c++20 -O2 -I../Mecha-Hack-XR/include native/check_pack.cpp -lassimp -o /tmp/vesper-check
 /tmp/vesper-check "$PWD"
 blender -b --factory-startup --python-exit-code 1 -P tools/render_review.py
@@ -74,11 +84,13 @@ python3 tools/contact_sheet.py
 python3 tools/roster_sheets.py
 ```
 
-Regenerate the motion sheet and animated comparison with `blender -b --factory-startup --python-exit-code 1 -P tools/render_combat.py`. Regenerate the dungeon-lane preview with `tools/render_volley.py` using the same Blender command and an FFmpeg build with animated WebP support.
+The player previews use tools/render_player_melee.py and tools/render_player_workings.py. Run them in background Blender with FFmpeg available.
+
+Regenerate the enemy motion sheet and animated comparison with `blender -b --factory-startup --python-exit-code 1 -P tools/render_combat.py`. Regenerate the dungeon-lane preview with `tools/render_volley.py` using the same Blender command and an FFmpeg build with animated WebP support.
 
 For a single roster group, run the Blender build script with its group name, e.g. `blender -b --factory-startup --python-exit-code 1 -P tools/build_library.py -- beasts`. Other groups are `denizens`, `visitor`, `oculus`, `armory` and `wards`. After a deliberate model change, use `python3 tools/audit.py --record` to refresh the catalog and rerun the checker. The default rebuild compares to the recorded catalog.
 
-The native checker loads every GLB into Mecha Hack XR’s actual `iron::WorldMesh` vertex format, resolves its base-color atlas, carries the UVs into native vertices and rotates enemies to native −Z forward. It evaluates the joint hierarchy and inverse bind matrices at eight intermediate poses plus both endpoints of every clip. The offline audit verifies both map bindings, triangle area, UV area, atlas gutters, roster counts, mesh hashes and individual budgets.
+The native checker loads every GLB into Mecha Hack XR’s actual `iron::WorldMesh` vertex format, resolves its base-color atlas, carries the UVs into native vertices and rotates enemies to native −Z forward. It evaluates the joint hierarchy and inverse bind matrices at eight intermediate poses plus both endpoints of every clip. For held weapons it also checks the Grip transform at every authored frame in native hand coordinates. The offline audit verifies both map bindings, triangle area, UV area, atlas gutters, roster counts, mesh hashes and individual budgets.
 
 For engine integration, cache the two atlas resources once, upload mip chains, keep base color in sRGB and roughness/metalness in linear space. As in Mecha Hack XR, cap the mip chain before unrelated cells bleed into a surface. Use simple collision volumes and split doorway jambs to preserve clearance. The pack has been checked on desktop. PC OpenXR and standalone Quest frame times remain unmeasured.
 

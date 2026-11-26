@@ -18,7 +18,7 @@ def sample(curve,t):
     i=int(x)
     return curve[i]+(curve[min(i+1,len(curve)-1)]-curve[i])*(x-i)
 
-def animate(obj,k,slug):
+def bind_rigid_rig(obj,k,slug):
     rig_data=bpy.data.armatures.new('Skeleton')
     rig=bpy.data.objects.new('Skeleton',rig_data)
     bpy.context.collection.objects.link(rig)
@@ -39,8 +39,16 @@ def animate(obj,k,slug):
         raise ValueError(f'{slug}: unweighted geometry')
     obj.parent=rig
     obj.modifiers.new('Rigid articulation','ARMATURE').object=rig
+    return rig
+
+def animate(obj,k,slug):
+    rig=bind_rigid_rig(obj,k,slug)
     scene=bpy.context.scene
     scene.render.fps=30
+    if hasattr(k,'weapon_motion'):
+        from .weapon_motion import bake_weapon
+        bake_weapon(rig,k)
+        return
     # Same G1 offline transfer and periodic endpoints as the first warden.
     seed=sha256(slug.encode()).digest()[0]
     root=next(iter(k.parts))

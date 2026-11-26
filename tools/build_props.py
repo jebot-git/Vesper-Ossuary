@@ -127,9 +127,21 @@ class Shape:
         shader.inputs['Roughness'].default_value = 0.79
         mesh.materials.append(material)
         legacy_uv(mesh, name)
+        if name=='vesper_tollfork':
+            from library.bake import animate
+            from library.kit import Kit
+            kit=Kit()
+            kit.part('Grip',(0,0,0))
+            kit.part('IvoryClapper',(0,.8*.19,.6*.19),'Grip')
+            kit.weapon_motion={'IvoryClapper':((0,9.6,-12.8),(0,0,0))}
+            kit.ranged=False
+            kit.weights=['IvoryClapper' if self.clapper_start<=i<self.clapper_end else 'Grip'
+                         for i in range(len(mesh.vertices))]
+            animate(obj,kit,name)
         bpy.ops.export_scene.gltf(filepath=str(OUT / f'{name}.glb'), export_format='GLB',
                                   export_texcoords=True, export_tangents=False,
-                                  export_animations=False, export_cameras=False, export_lights=False)
+                                  export_animations=name=='vesper_tollfork', export_animation_mode='ACTIONS',
+                                  export_frame_range=False, export_cameras=False, export_lights=False)
         bind_atlas(OUT / f'{name}.glb')
         print(f'{name}: {count}/{cap} triangles')
 
@@ -146,8 +158,10 @@ def tollfork():
     for side, tip in [(-1,.626),(1,.565)]:
         s.profile([(side*.075,.235),(side*.091,.337),(side*.075,(tip+.50)/2),
                    (side*.046,tip),(side*.06,.505),(side*.074,.338)],-.014,.0012,STEEL)
+    s.clapper_start=len(s.verts)
     s.pipe([(0,0,.19),(0,0,.32)],.007,GOLD)
     s.lathe([(.30,.009),(.34,.024),(.382,.008)], [PALE,GOLD], sides=6)
+    s.clapper_end=len(s.verts)
     s.profile([(-.054,.105),(-.081,.111),(-.093,.134),(-.06,.126),(0,.146),(.06,.126),(.093,.134),(.081,.111),(.054,.105),(0,.115)],-.019,.038,GOLD,BRONZE)
     s.export('vesper_tollfork',500,forward=True)
 

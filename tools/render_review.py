@@ -20,7 +20,7 @@ def place(name, pos, angles=(0,0,0)):
     before = set(bpy.context.scene.objects)
     bpy.ops.import_scene.gltf(filepath=str(ROOT/'assets'/f'{name}.glb'))
     group = bpy.data.objects.new(name+' mount',None)
-    roots = [o for o in set(bpy.context.scene.objects)-before if not o.parent]
+    roots = [o for o in set(bpy.context.scene.objects)-before if not o.parent and o.visible_get()]
     bpy.context.collection.objects.link(group)
     for obj in roots:
         obj.parent = group
@@ -90,7 +90,7 @@ def icon(name, role=None):
         direction=Vector((.62,-2,.55))
     bpy.context.view_layer.update()
     deps = bpy.context.evaluated_depsgraph_get()
-    meshes = [o.evaluated_get(deps) for o in bpy.context.scene.objects if o.type=='MESH']
+    meshes = [o.evaluated_get(deps) for o in group.children_recursive if o.type=='MESH' and o.visible_get()]
     points = [o.matrix_world@v.co for o in meshes for v in o.data.vertices]
     low=Vector([min(v[k] for v in points) for k in range(3)])
     high=Vector([max(v[k] for v in points) for k in range(3)])

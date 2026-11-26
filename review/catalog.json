@@ -1749,9 +1749,13 @@
     "atlas_tiles": 6,
     "triangles": 440,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 38812,
-    "sha256": "57804ee057d673a0c5965fa7f26b63297cb312f7f2fe80446b6890db963a5912"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 59876,
+    "sha256": "655b54b014636447858dbfd5d52ebdb36d3e0bc6e6c2f83ec93e11b02dbd6cbc"
   },
   "vigil_arch": {
     "name": "Vigil Arch",
@@ -1826,9 +1830,14 @@
     "atlas_tiles": 5,
     "triangles": 372,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 34012,
-    "sha256": "d8e15906bea8fa030d42541f80950e2e56880dae21efd586b8a477c79d26ce1a"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 53800,
+    "sha256": "cdaa7bd688deaba413e115707cc92a83f283e43cd7364122a4e863c0060a06fa"
   },
   "archivists_feather": {
     "name": "Archivist's Feather",
@@ -1842,9 +1851,13 @@
     "atlas_tiles": 5,
     "triangles": 252,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 24060,
-    "sha256": "8ad15c7af3fbddc89453ea0dd410368502ac4b351d1afbaeb72ea834eec4e776"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 38924,
+    "sha256": "a66a1f8600cce1ce315b6be5c5bdfa6e90b9e8e9a29cf6e05cbb82b4cc123149"
   },
   "auricle_hook": {
     "name": "Auricle Hook",
@@ -1858,9 +1871,13 @@
     "atlas_tiles": 4,
     "triangles": 208,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 19032,
-    "sha256": "bdb545639b10e6c7bf65283e39284f7ea678e0748711a33e328e75688d0d7c66"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 31364,
+    "sha256": "da1ee56513685662851a3fd7a4d0af2b9dabdf3aff4992ac5236816a6b70a315"
   },
   "baroness_glass": {
     "name": "Baroness Glass",
@@ -1874,9 +1891,14 @@
     "atlas_tiles": 5,
     "triangles": 400,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 37940,
-    "sha256": "51300b867ceca581e926a504de9f37ac2b2d2c9f44d93fb0839787aaf433a11f"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 59448,
+    "sha256": "778c61b327945d3c0742023fc677d001ee2980f0b05924586b95c50d91ceb5ef"
   },
   "bone_ladder": {
     "name": "Bone Ladder",
@@ -1890,9 +1912,13 @@
     "atlas_tiles": 4,
     "triangles": 368,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 32676,
-    "sha256": "583f99de5cb4d658df0eeb70055849e4b9ed83eee341ae085af78c6e95ff896e"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 51136,
+    "sha256": "d9438b2b7374ee6338c9a76f7957eb4618295737c90a92bbfc01d5529c1e6d8a"
   },
   "borrowed_minute": {
     "name": "Borrowed Minute",
@@ -1906,9 +1932,14 @@
     "atlas_tiles": 6,
     "triangles": 404,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 39912,
-    "sha256": "58025078ca7074d7812179ca854c16f5f874ab5d242cc3426f3fe1919b508ff8"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 62752,
+    "sha256": "c3a209d364e7edf5d79a853766d9b4bfc7b82040bca1bbb6cf5352d7e87b20a1"
   },
   "cadaver_loom": {
     "name": "Cadaver Loom",
@@ -1922,9 +1953,13 @@
     "atlas_tiles": 6,
     "triangles": 368,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 32932,
-    "sha256": "425bad1445458eeda107cb4cfc6bb673e1f63fc9946edfd20d7a6e31db9394dc"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 51680,
+    "sha256": "abac12a8e4453af1090311dc0479f880a253ceaa208f3250a97d01a423670aa3"
   },
   "chimes_of_ice": {
     "name": "Chimes of Ice",
@@ -1938,9 +1973,14 @@
     "atlas_tiles": 5,
     "triangles": 496,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 49116,
-    "sha256": "9219063c9511eb53ac8c058cfe48d49b0b26c36528c7991a5e954ed9189b69bd"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 77152,
+    "sha256": "2dec7459729620ac638f579cedfa93039f761f6f541ec54737fbaa535b5061a6"
   },
   "choir_diadem": {
     "name": "Diadem Harpbow",
@@ -1954,9 +1994,14 @@
     "atlas_tiles": 6,
     "triangles": 488,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 49756,
-    "sha256": "836d3e9d28c78606d3fddc26bf2b2dbb0ab376b4d281ef1aae854c4c1e5087c4"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 82840,
+    "sha256": "81605df95de41e99ab1b76908e5b8d3af330a012bef8c7a4d6b79119f82878a5"
   },
   "choir_rattle": {
     "name": "Choir Rattle",
@@ -1970,9 +2015,13 @@
     "atlas_tiles": 4,
     "triangles": 308,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 29472,
-    "sha256": "6c6136c57bc5c6cbef29413b6be4b2a13c2798bfe2a6614ca054f87c873aa7fb"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 46304,
+    "sha256": "5923adab548916fbc6cc5074911306d0fab843f100e7ccda8208b3e0fa32739a"
   },
   "circuit_censer": {
     "name": "Circuit Censer",
@@ -1986,9 +2035,14 @@
     "atlas_tiles": 5,
     "triangles": 600,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 56056,
-    "sha256": "871d48e2bb68670cbfb38dc2742b56d7595b80e43259e994594530e56c81ec0c"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 88724,
+    "sha256": "616758e2535890bb32485225ddd8b9d8872cc5ea35e3df1e20c0858a03e116f3"
   },
   "cistern_talon": {
     "name": "Cistern Talon",
@@ -2002,9 +2056,13 @@
     "atlas_tiles": 4,
     "triangles": 220,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 20416,
-    "sha256": "544c44c476fec507e6888d286add5b3a94dfb2df0ee4828497460063faa5bd14"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 33736,
+    "sha256": "d76356219f50f47a2f86566b50e7065b60389c081f0ef5d24e92e31b1d6f3f8c"
   },
   "cloister_mill": {
     "name": "Cloister Mill",
@@ -2018,9 +2076,13 @@
     "atlas_tiles": 6,
     "triangles": 496,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 46548,
-    "sha256": "69c5cd046ef8032cbd23338ded5e0554c2722d7588ab8a616a0f80c68d850d46"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 70968,
+    "sha256": "b2f7a8cf82e680f6b2eebb36c2093aed93b7b2c27d6acbc0d158bb3cdfe8f73b"
   },
   "comet_brood": {
     "name": "Comet Brood",
@@ -2034,9 +2096,14 @@
     "atlas_tiles": 5,
     "triangles": 420,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 42580,
-    "sha256": "4b61ab8a41d146b8231f1444ed14a3d4d4e3b3957316864ba84f88934a08df01"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 67852,
+    "sha256": "3dfa02f46ebe62002a6fbbb0709b1c3dff8d09b97bbb37cbe0728e34b27cd6e8"
   },
   "condemned_visage": {
     "name": "Condemned Visage",
@@ -2050,9 +2117,14 @@
     "atlas_tiles": 4,
     "triangles": 392,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 40716,
-    "sha256": "59ac0dcb0e7200be9a2b06b369e732af1cfa205ba9faafa42a82c969378dd5e0"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 65232,
+    "sha256": "24c3553f559f2a6b3c83aa3ffe2d90a7523dd990c31c3cab1abe80bf52bb70df"
   },
   "court_seal": {
     "name": "Court Seal",
@@ -2066,9 +2138,13 @@
     "atlas_tiles": 8,
     "triangles": 552,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 49928,
-    "sha256": "9a271affea804050194368d19425ddd6fc7a1a2a7d6026c82928da0c089e0357"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 78184,
+    "sha256": "6df4cb408748cd6bc34f48094b7ba41b20321a387504fd420b7c35d3171f4ffc"
   },
   "dolmen_oracle": {
     "name": "Dolmen Oracle",
@@ -2082,9 +2158,14 @@
     "atlas_tiles": 5,
     "triangles": 300,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 28296,
-    "sha256": "c56d0ec1e3cb7881d483afa8b26d20fe70ed053053b13f22b599a9abb53d65ac"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 45684,
+    "sha256": "882fe91bf52019eaba48d29110fb407eb467f8a2e134e142380f69922f63e201"
   },
   "eclipse_monocle": {
     "name": "Eclipse Monocle",
@@ -2098,9 +2179,14 @@
     "atlas_tiles": 6,
     "triangles": 428,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 42252,
-    "sha256": "d605a382d0ec5671d9857253d6c8cb3ed3c8ef142ff080f37f9c3ecfc54816a8"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 65660,
+    "sha256": "33e3a1a84ed8897e31ed8d4784cd5bf614859f533af647fe3a01e4f81eb75dcc"
   },
   "embalmer_comb": {
     "name": "Embalmer's Comb",
@@ -2114,9 +2200,13 @@
     "atlas_tiles": 5,
     "triangles": 236,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 23332,
-    "sha256": "0ca21354044e1487e1125f53fab25b798ca0e5cfb49d6ea47a6005062f2161dd"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 47592,
+    "sha256": "39e9c8f6f1de3f4f93b897079a3a13539b769f1f1295d6b87ea28ad2f74ff976"
   },
   "empty_bier": {
     "name": "Empty Bier",
@@ -2130,9 +2220,13 @@
     "atlas_tiles": 6,
     "triangles": 340,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 30380,
-    "sha256": "de210cbc8f9ded3d5588435d7e345775e6107063f1a07a15a69622f21b60a564"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 47880,
+    "sha256": "a03f8409c9b2ae63fb8d150776c3e7ac455ec4a02feaee37db5c431ff0c9d5ec"
   },
   "fever_spur": {
     "name": "Fever Spur",
@@ -2146,9 +2240,13 @@
     "atlas_tiles": 5,
     "triangles": 396,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 38276,
-    "sha256": "60c8246325eff42792b85210e41d3a35963c67540d24e1b138cc041ad78fb23a"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 58880,
+    "sha256": "53397dec7b92d5510e032cae676c1c01e92536021bc7f374c5dd53c535d72752"
   },
   "fog_horn": {
     "name": "Fog Horn",
@@ -2162,9 +2260,14 @@
     "atlas_tiles": 5,
     "triangles": 336,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 30880,
-    "sha256": "1fc6cf02adf711c496b07d46e8da321bb7d1c1b57da6e4f1dfafba1f186d4e1c"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 52096,
+    "sha256": "dd005301240a62c49c5a4d089b899c7acb22d110c98eba9353ae44afdd448997"
   },
   "hearse_lantern": {
     "name": "Hearse Lantern",
@@ -2178,9 +2281,13 @@
     "atlas_tiles": 5,
     "triangles": 436,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 40460,
-    "sha256": "2de35436dcb20d12ca15c628b2ea9ee811df5a55792c78ffd7fadc75b453c2c2"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 62304,
+    "sha256": "0b1dd569973537b235f289a961c7d1020278a9c1c46426c2225795a693fc366e"
   },
   "heart_of_rain": {
     "name": "Heart of Rain",
@@ -2194,9 +2301,14 @@
     "atlas_tiles": 6,
     "triangles": 392,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 38276,
-    "sha256": "40e4eadfda37a786cea8f2946c23886f51087f20e46031f9d585c9b37649ce62"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 66396,
+    "sha256": "85f8f979c834bc4a9a3d603896f75beddee344e967308f8dc2c462884ee57296"
   },
   "hourhand_rapier": {
     "name": "Hourhand Rapier",
@@ -2210,9 +2322,13 @@
     "atlas_tiles": 5,
     "triangles": 328,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 30816,
-    "sha256": "8ef479e59c700182a0b6a6d35afa4aff3f6e4f4419d9bb033cc26f0be69b338b"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 48560,
+    "sha256": "6469b7078c960dab44e711fc02a15fa8e9a8aca3b6532e4783cd898f645f711b"
   },
   "hypnotists_plumb": {
     "name": "Hypnotist's Plumb",
@@ -2226,9 +2342,14 @@
     "atlas_tiles": 6,
     "triangles": 424,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 40760,
-    "sha256": "b2ea8567612a333fb0428b2d511de75d1d8eaf2ad6589cdadcd2d6f9056c0c9e"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 69920,
+    "sha256": "d85cf9254b1bc80ce211311c2045393158b04710ea1abf47cd5e4486a9e020aa"
   },
   "iron_psalter": {
     "name": "Iron Psalter",
@@ -2242,9 +2363,13 @@
     "atlas_tiles": 6,
     "triangles": 368,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 34128,
-    "sha256": "04da8d3af73307e41db92c9d236c79c11cb2d265608ec36ad77613d5de5f12e2"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 53272,
+    "sha256": "5b263d5242f60975fbf44c70a8d58cc202532d8d607aeade52f18f176afe9c81"
   },
   "last_processional": {
     "name": "Last Processional",
@@ -2258,9 +2383,13 @@
     "atlas_tiles": 6,
     "triangles": 368,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 33384,
-    "sha256": "d2d64642b8e8e78c1467f001226292251752b37a9806386677d344880c31cb04"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 54580,
+    "sha256": "2bd923947abef2361e388a7b9eb4e85bebb66272c70ebfea8dc037d637ce4e30"
   },
   "matins_clapper": {
     "name": "Matins Clapper",
@@ -2274,9 +2403,13 @@
     "atlas_tiles": 4,
     "triangles": 432,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 41656,
-    "sha256": "26de0e4cfd71f09202c28c4f8ec3418ac84a5be51bd152f66ffaa80ab1ef962d"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 64224,
+    "sha256": "4f91d96ea3548d9026ed088478f2dda44a57aef91d66e178ff16d0ae3fd0ebc6"
   },
   "merchant_scales": {
     "name": "Merchant's Scales",
@@ -2290,9 +2423,13 @@
     "atlas_tiles": 4,
     "triangles": 380,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 33800,
-    "sha256": "9f0f52f97a26eac10034db7f6a7762e6ae90ca16a4bc56081fcaed6a3e654f0e"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 52760,
+    "sha256": "2468db49fdd5104e760d8a26ca5b71906c735d75aa30448cde278cc7fac69509"
   },
   "monastic_fan": {
     "name": "Monastic Fan",
@@ -2306,9 +2443,13 @@
     "atlas_tiles": 6,
     "triangles": 396,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 37232,
-    "sha256": "2a34d609f449f0dfafb15a197f7e65abd9ab964c2b1ed70a5372e72bb4ef7114"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 69012,
+    "sha256": "5afa1838e9267c7cca227cb625111b7323cb6cb1ade3d3782aac16b31ad595cc"
   },
   "mortuary_orrery": {
     "name": "Mortuary Orrery",
@@ -2322,9 +2463,14 @@
     "atlas_tiles": 5,
     "triangles": 740,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 69476,
-    "sha256": "09a9dae07a0241f3470fe77fc2e353d13ff0ca0976f14122978254b13fdf0367"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 104840,
+    "sha256": "a0e0287d152b502aa6d5047e73810f8dcea46cbab48455bb145fac4033439fba"
   },
   "mourning_oar": {
     "name": "Mourning Oar",
@@ -2338,9 +2484,13 @@
     "atlas_tiles": 4,
     "triangles": 272,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 24448,
-    "sha256": "befdfb6d6a14cf7bae5cc1bb0a92c72ebe4a9a240ff737cb690df306c6f57124"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 40644,
+    "sha256": "9acd88230a1f0fd79a565d2bd4388101d1e9f7c0284f847fb1166e92e6eeab47"
   },
   "ossicle_hive": {
     "name": "Ossicle Hive",
@@ -2354,9 +2504,14 @@
     "atlas_tiles": 4,
     "triangles": 836,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 73772,
-    "sha256": "ccb5131620b4f82148f62f7e49513bb1af8c750a7082fb3d492eb89a999bf29f"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 112108,
+    "sha256": "e53f30a3d24b9a6b5484f1884a6028c115a3a050aa52e8485e5e28008b548fe1"
   },
   "oubliette_key": {
     "name": "Oubliette Key",
@@ -2370,9 +2525,13 @@
     "atlas_tiles": 4,
     "triangles": 256,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 24504,
-    "sha256": "4dffc615d723ba8475cdabb7a982fb27a82262ee9dd8e96c049dca1393a8951a"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 39232,
+    "sha256": "0e5e2b3f4037b20e39e225d89d89e2d947921f7817a907ca688ac7fe6206c10e"
   },
   "pallid_moon": {
     "name": "Pallid Moon",
@@ -2386,9 +2545,13 @@
     "atlas_tiles": 5,
     "triangles": 280,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 25016,
-    "sha256": "53c33889370fcf83c317a51e7b3e279c44f1a3900063686cae5ac134cf4209f6"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 40256,
+    "sha256": "f56add1ef41ed70e8aee033b231a691312b45cec44bf0004afcc6033e6ecaa83"
   },
   "pilgrims_compass": {
     "name": "Pilgrim's Compass",
@@ -2402,9 +2565,14 @@
     "atlas_tiles": 6,
     "triangles": 360,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 35520,
-    "sha256": "276a54b37ed7f324b7cdf738f14f2f0e915bd87a6f08150cb70818848b5e0898"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 57752,
+    "sha256": "4b36ff5f341e43ee633d7b42bd0e150a0e24da32170bd95ce343f1e4eb0e71f9"
   },
   "pilgrims_shell": {
     "name": "Pilgrim's Shell",
@@ -2418,9 +2586,14 @@
     "atlas_tiles": 5,
     "triangles": 384,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 35936,
-    "sha256": "975e6b3e54a95d4110a80f393e7be7780a5c797b62e810f17fe74789d18cfa84"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 63016,
+    "sha256": "1e6a07114faf65c6a451cf96c55d5f709b587745b339dc8aac5168223a525e1f"
   },
   "rag_herald": {
     "name": "Rag Herald",
@@ -2434,9 +2607,14 @@
     "atlas_tiles": 6,
     "triangles": 352,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 33100,
-    "sha256": "d978c822d7eb0df0e431e9eda95df0520545a5f172d6845c1a7942fa44d69555"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 58976,
+    "sha256": "ad571e5e0f9c4dd2ed693b23b314428ce670abf12cbea61bf16b29a0ec45bfca"
   },
   "requiem_crook": {
     "name": "Requiem Crook",
@@ -2450,9 +2628,13 @@
     "atlas_tiles": 4,
     "triangles": 308,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 27564,
-    "sha256": "3a06ca26d08fb9b428fff8e7f18ac494665c100acef67c2b8ff66b219696974f"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 43860,
+    "sha256": "7bf75868da445227bb47688419a8b4b22f2a0dbd97a2cfc09e7f407cb2624e8a"
   },
   "rite_chalice": {
     "name": "Rite Chalice",
@@ -2466,9 +2648,14 @@
     "atlas_tiles": 4,
     "triangles": 336,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 33244,
-    "sha256": "7825c58499061570c731b6fac47a690dbc693fc032acec1fb8d23c1d7f46ff72"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 52796,
+    "sha256": "f0cbfa6fb2914b3d55c248c98a9f89135e22af8827122d66ab2fb1c1725c0921"
   },
   "rook_of_frost": {
     "name": "Rook of Frost",
@@ -2482,9 +2669,14 @@
     "atlas_tiles": 5,
     "triangles": 376,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 35364,
-    "sha256": "7ad45bad41c84683ca186b8c04920d5e05050abbe3128b663df012bd043671a7"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 57476,
+    "sha256": "43e17b1316e944c10c1d75e6a4e830ec1a14fb614577a5f3d1b3a130d1a18d59"
   },
   "rose_of_thorns": {
     "name": "Rose of Thorns",
@@ -2498,9 +2690,13 @@
     "atlas_tiles": 6,
     "triangles": 440,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 43300,
-    "sha256": "28ddff0e03b066088e5f1159cb585055d0e0aebc8ea5c0860b2fb3e8cf18d7d9"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 76092,
+    "sha256": "bfa7af19faac1d245f6051804d65b16c7038a89fc7b8ffe4a0e8fd78d847c636"
   },
   "rose_window": {
     "name": "Rose Window",
@@ -2514,9 +2710,14 @@
     "atlas_tiles": 9,
     "triangles": 1460,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 129928,
-    "sha256": "e64369edabacbde3d4421e244da70a38e709d8589e2de1c66393d7bd959381c8"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 191000,
+    "sha256": "68fd447bc3c441a972f37453672090644db410c195d2a52dc8f869b7f4f3b805"
   },
   "sainted_sabre": {
     "name": "Sainted Sabre",
@@ -2530,9 +2731,13 @@
     "atlas_tiles": 5,
     "triangles": 244,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 23116,
-    "sha256": "1f96f215eb0f2c739afe7190d990c5516079ff06d2d1a3b159b35133812c38ae"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 37228,
+    "sha256": "27a2bf872cf6de91ce210dee9ff8f882b821541fa6a23d7e8d95e86b4999eb90"
   },
   "salt_wedge": {
     "name": "Salt Wedge",
@@ -2546,9 +2751,13 @@
     "atlas_tiles": 5,
     "triangles": 180,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 16992,
-    "sha256": "b90fe7bd8879a62d29a01eb74196dcbf8e5e62a6e610c02a815b1e3e41e1bd7e"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 28520,
+    "sha256": "2a5868b1977917e7073db47a15ffbdfb6f106d51120eb1f7658e9430cb646dc3"
   },
   "sextons_knocker": {
     "name": "Sexton's Knocker",
@@ -2562,9 +2771,13 @@
     "atlas_tiles": 4,
     "triangles": 348,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 31224,
-    "sha256": "504276b1ae8837150a2c2c2bf06a556ef47df8895dd11938fbf76840c4d64612"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 49104,
+    "sha256": "729dd81c4ee69fa2b25bdb59c71f0cabb41e533cded554d35bb5142b776171ca"
   },
   "shrine_crown": {
     "name": "Shrine Crown",
@@ -2578,9 +2791,13 @@
     "atlas_tiles": 5,
     "triangles": 416,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 37612,
-    "sha256": "ebff7191b2e3521b9eee72e03c6103ce6fd8937489482b3ce2985d773996fb48"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 57844,
+    "sha256": "326d17127c571b5015b806ff5f34361d67769027350e2d2167ef3226ac3ee7d4"
   },
   "shrouded_wheel": {
     "name": "Shrouded Wheel",
@@ -2594,9 +2811,14 @@
     "atlas_tiles": 6,
     "triangles": 600,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 56252,
-    "sha256": "24b566e95b72fa6e9a2115d048ce69a08e38673bce6bdbafa79754fc58be4bb4"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 91976,
+    "sha256": "f54ac2b4602815effc2240d209495d66beb8b7cd61a454e9022fee4d005ceacf"
   },
   "sigil_fingers": {
     "name": "Sigil Fingers",
@@ -2610,9 +2832,14 @@
     "atlas_tiles": 3,
     "triangles": 524,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 52068,
-    "sha256": "b009539c515ae30fe1de53c2c7098a07ddccad66dceb694108168bcde03ca89b"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 80112,
+    "sha256": "f50d079a2654228e966772f08cd48232233c96e90592431ef34fddfa9dca82a4"
   },
   "signal_vesper": {
     "name": "Vesper Arc Caster",
@@ -2626,9 +2853,14 @@
     "atlas_tiles": 6,
     "triangles": 352,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 33108,
-    "sha256": "b5eeb8ac617717b7c7f2c8034e5551b18a2de307cf565b9a15b2bcac988ef272"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 58988,
+    "sha256": "71d0bb519e720863f4c2337c539814cd376e5387eb90599b128c049e387fa52b"
   },
   "star_almanac": {
     "name": "Star Almanac",
@@ -2642,9 +2874,14 @@
     "atlas_tiles": 6,
     "triangles": 384,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 35932,
-    "sha256": "7f7c7ba70557b248c96da5e08d91c9c28cc643ee83eb467d111cf522e14860f9"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 63012,
+    "sha256": "494f6b4c82645d65d587656030d6fe8d543b778c61f6189b3b93dcad412d5dc7"
   },
   "sunken_abbot": {
     "name": "Sunken Abbot",
@@ -2658,9 +2895,13 @@
     "atlas_tiles": 5,
     "triangles": 308,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 28108,
-    "sha256": "fea1514c25f0ed46120522168c4fa86213275dbd11993ee4b7bbff99738850a3"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 44652,
+    "sha256": "fccbc0f060cd89d636bd9a51f5919517ade586c93f248f2d0923417f0b2245fd"
   },
   "tide_conch": {
     "name": "Tide Conch",
@@ -2674,9 +2915,14 @@
     "atlas_tiles": 3,
     "triangles": 392,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 40700,
-    "sha256": "70c30b73ed182871151e3bfa06b78e19e6d74de2e57be9968af2cee4cdb71a80"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 65216,
+    "sha256": "0ad55626acad0e68e7ba9fa3f83d52a83b92768e1e3b84b2d9566c3ac3d6a5e7"
   },
   "tithe_chisel": {
     "name": "Tithe Chisel",
@@ -2690,9 +2936,13 @@
     "atlas_tiles": 5,
     "triangles": 216,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 19888,
-    "sha256": "8192dfb9b9e5c768b3cb0907e33b09b96635c21cb261685f1a5533f087c29201"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 32964,
+    "sha256": "3d8beba9798a84ad051aa7cc8590405cf1ac03aa9fc486fa2391b5ed213dc5cf"
   },
   "trinity_flame": {
     "name": "Trinity Flame",
@@ -2706,9 +2956,14 @@
     "atlas_tiles": 5,
     "triangles": 456,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 45412,
-    "sha256": "43b8045863a934f85cc5ac0d0c9ce3612e5bc76a7f8871c27315190cba1dac43"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 71888,
+    "sha256": "2af66ed0503890aa8bc86dfff9366fd991ab511f0c3fb1d7c07d1ed12d7840d2"
   },
   "triune_obelisk": {
     "name": "Triune Projector",
@@ -2722,9 +2977,14 @@
     "atlas_tiles": 4,
     "triangles": 288,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 27444,
-    "sha256": "8ce46c077d72f03b5f3a3e754fccf68fc502836ae9e30a5fe8c487165946686f"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 44472,
+    "sha256": "69327e40c85cd64459086f00f6fa35db8fdc90f4366696f2f7887f7c9124feea"
   },
   "twilight_shear": {
     "name": "Twilight Shear",
@@ -2738,9 +2998,13 @@
     "atlas_tiles": 5,
     "triangles": 324,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 31240,
-    "sha256": "c6270547d239fa4022481143495e2aab989f2523b526032686e2ceab2e503b67"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 49184,
+    "sha256": "740eec5c48637697cd7acdd82cf70b4cef972d53c68e7a35c98c61d42a18d4d4"
   },
   "vesper_bellows": {
     "name": "Vesper Bellows",
@@ -2754,9 +3018,14 @@
     "atlas_tiles": 5,
     "triangles": 340,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 33368,
-    "sha256": "fbffbc2ab72ae08bec1f9bd3e1e6c0c3aa343bdf005c7f93ef8c94909144608c"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 66752,
+    "sha256": "c2d6a7e0d780b8f34f1eba4bce0681009e65f64ca3446ca3be961d9fae7ea183"
   },
   "vestry_shard": {
     "name": "Vestry Shard",
@@ -2770,9 +3039,13 @@
     "atlas_tiles": 5,
     "triangles": 180,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 17020,
-    "sha256": "bef62e373cc0ebebbc47614b56dd5aeed9729b1015f3509deafd0f3846225aa5"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 28900,
+    "sha256": "ea071af6926afc6c18ea4e3e45f67dcab8ce0528e991938ba64176a28cb6fcba"
   },
   "votive_moth": {
     "name": "Votive Moth",
@@ -2786,9 +3059,14 @@
     "atlas_tiles": 4,
     "triangles": 384,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 35932,
-    "sha256": "bc6420daa313b1f21e866913c1e0ea68426d45cb5dfb1e66b5fc4aeef12a981b"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 63008,
+    "sha256": "55fd7aa1a540d6e0045fc0f2eadda5b89c3f971a19451462bb408aaee92ffef9"
   },
   "widow_braid": {
     "name": "Widow Braid",
@@ -2802,9 +3080,13 @@
     "atlas_tiles": 4,
     "triangles": 360,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 36656,
-    "sha256": "32acf5d6891a0934c24b06cebe7a85204638e769b826a5f1e2d46ea2ff990606"
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 64876,
+    "sha256": "4f8035d66c0550382dabe21d03ed416c0274c39ac33ffcc77dd54ccf9e6e641f"
   },
   "witness_spindle": {
     "name": "Witness Spindle",
@@ -2818,9 +3100,14 @@
     "atlas_tiles": 7,
     "triangles": 436,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 39676,
-    "sha256": "70095c2995d19d7e6ee81d5359b1639f703cc616e883b5fc49dd236281b29546"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 63592,
+    "sha256": "2e3db09c9c4c047061dd4ee6869e4736fd92649f634090ced24ed4317b3a0810"
   },
   "writ_of_storms": {
     "name": "Writ of Storms",
@@ -2834,8 +3121,13 @@
     "atlas_tiles": 6,
     "triangles": 416,
     "surfaces": 1,
-    "clips": [],
-    "bytes": 38588,
-    "sha256": "233f38ea6ef37633329c71e7278df633ef799112d2ae40fec86a495841a2083a"
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 66788,
+    "sha256": "97ac7a4695c9cb8dd440f9cf68aa6d91706dd402ff43f8af524d57c8b47124d9"
   }
 }

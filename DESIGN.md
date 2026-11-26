@@ -26,6 +26,8 @@ In the melee roster, vary hand placement as well as length. A forearm guard pres
 
 Draw weapon references from *Bloodborne*, *Dungeon Master*, *Chaos Strikes Back* and *Legend of Grimrock*. Identify the borrowed design idea in the weapon profile and give the ossuary piece its own outline and surface treatment.
 
+Keep the weapon’s Grip joint at the tracked origin. Bake motion into the fitting that responds to the action, such as a pair of bow wings, the leaves of a fan or a sliding bellows. The game recognizes a stroke from the tracked path and resolves the guard or strike where its swept surface meets the opponent. A clip accent supplies feedback. For ranged attacks, sample the current held orientation at the actual release frame. Give counter marks a signed direction in the player’s view and give inward thrusts a distinct depth cue. [Player action contract](combat/player-weapons.md)
+
 Review each weapon at actual scale from either hand. In a prototype, hold the head still and move the weapon through a guard, a swing, or an interception and aimed return. Confirm the contact point and audio cue follow the weapon. Tune reach and timing on PC OpenXR and standalone Quest.
 
 ## Enemy and asset direction

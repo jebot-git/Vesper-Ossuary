@@ -9,6 +9,14 @@ class Bench:
     def __init__(self, kit):
         self.kit = kit
 
+    def moving(self, name, pivot, turn=(0,0,0), travel=(0,0,0)):
+        """Weight following fittings to an articulated joint in the recipe's frame."""
+        self.kit.part(name,pivot,'Grip')
+        self.kit.weapon_motion[name]=(turn,travel)
+
+    def fixed(self):
+        self.kit.use('Grip')
+
     def rod(self, a, b, radius, material, tip=None, sides=7):
         self.kit.limb(a, b, radius, tip if tip is not None else radius,
                       material, sides=sides)
@@ -70,9 +78,17 @@ _RECIPES = {make.__name__: make for _,make in melee.RECIPES + ranged.RECIPES}
 
 def build(asset_id):
     kit=Kit()
+    kit.part("Grip",(0,0,0))
+    kit.weapon_motion={}
+    kit.ranged=asset_id in RANGED
     pitch=_RECIPES[asset_id](Bench(kit))
     # Angle the image-side detail toward the player and the tip down the view axis.
     angle=radians(pitch)
     c,s=cos(angle),sin(angle)
-    kit.verts[:]=[(x,y*c+z*s,z*c-y*s) for x,y,z in kit.verts]
+    def tilt(v):
+        x,y,z=v
+        return x,y*c+z*s,z*c-y*s
+    kit.verts[:]=[tilt(v) for v in kit.verts]
+    kit.parts={name:(tilt(head),parent) for name,(head,parent) in kit.parts.items()}
+    kit.weapon_motion={name:(tilt(turn),tilt(travel)) for name,(turn,travel) in kit.weapon_motion.items()}
     return kit

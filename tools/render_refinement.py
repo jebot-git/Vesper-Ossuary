@@ -19,7 +19,7 @@ def frame(label,dst):
     scene=setup()
     scene.render.film_transparent=True
     place(path,(0,0,0))
-    rig=next((o for o in scene.objects if o.type=='ARMATURE'),None)
+    rig=next(o for o in scene.objects if o.type=='ARMATURE') if label in ENEMIES else None
     if rig:
         action=bpy.data.actions['omen']
         rig.animation_data.action=action
@@ -34,7 +34,7 @@ def frame(label,dst):
     def vertices():
         deps=bpy.context.evaluated_depsgraph_get()
         for obj in scene.objects:
-            if obj.type=='MESH':
+            if obj.type=='MESH' and obj.visible_get():
                 evaluated=obj.evaluated_get(deps)
                 yield from (evaluated.matrix_world@v.co for v in evaluated.data.vertices)
     sequence=[0,.625] if rig else [0]

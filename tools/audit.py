@@ -13,6 +13,7 @@ from library.roster import all_assets
 from library.materials import CELL,SIZE,GUTTER
 from library.kit import cross
 from library.weapon_profiles import profiles
+from library.weapon_motion import MELEE_KEYS, RANGED_KEYS
 from library.combat_motion import PROFILES
 
 def audit(path,entry):
@@ -83,6 +84,9 @@ def audit(path,entry):
                 duration=max(a['max'][0] for a in inputs)-min(a['min'][0] for a in inputs)
                 assert isclose(duration,expected[name]/30,abs_tol=.001), (path,name,duration)
     if entry['role'] in ('melee','ranged'):
+        expected=MELEE_KEYS if entry['role']=='melee' else RANGED_KEYS
+        assert set(anim)==set(expected) and len(doc['skins'])==1,(path,'player animation set')
+        assert any(doc['nodes'][i]['name']=='Grip' for i in doc['skins'][0]['joints']),(path,'tracked grip')
         spec=doc['meshes'][0]['extras']['vesperCombat']
         assert spec==profiles()[path.stem], (path,'incorrect weapon data')
         assert spec['grip']==[0,0,0] and all(spec.get(k) for k in ('family','gripStyle','reference'))

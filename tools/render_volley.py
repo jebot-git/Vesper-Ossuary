@@ -1,5 +1,4 @@
 """Play a shipped volley, its sprite flipbooks and its sockets in a two-metre lane."""
-from math import floor
 from pathlib import Path
 import json
 import subprocess
@@ -11,6 +10,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
+from preview_rig import ClipPlayer
 from render_review import camera, lamp, place, render, setup
 
 
@@ -76,26 +76,27 @@ class Flipbooks:
         obj.rotation_euler = self.scene.camera.rotation_euler
         obj.visible_shadow = False
         self.objects.append(obj)
+        return obj
 
 
 def main():
     data = json.loads((ROOT/'combat/attacks.json').read_text())
     fx = json.loads((ROOT/'effects/combat.json').read_text())
+    player = json.loads((ROOT/'combat/player-weapons.json').read_text())
+    actions = player['weapons']['rose_window']['actions']
     actor = data['actors']['widows_oculus']
     attack = actor['attack']
     scene = setup()
-    scene.cycles.samples = 10
+    scene.cycles.samples = 8
     scene.render.fps = 30
     for y in (-2,0,2):
         place('gallery_bay',(0,y,0))
     wall = place('dungeon/ward_partition',(0,.66,0))
     wall.scale.z = 1.22
     weapon = place('weapons/rose_window',(.18,-1.686,.99))
-    place('enemies/widows_oculus',(0,.24,.86))
-    rig = next(obj for obj in scene.objects if obj.type=='ARMATURE')
-    action = bpy.data.actions[attack['clip']]
-    rig.animation_data.action = action
-    rig.animation_data.action_slot = action.slots[0]
+    held = ClipPlayer(weapon)
+    enemy = ClipPlayer(place('enemies/widows_oculus',(0,.24,.86)))
+    rig = enemy.rig
     eye = Vector((0,-2.1,1.55))
     cam = camera(scene,eye,(0,.12,1.42))
     cam.lens = 24
@@ -104,9 +105,8 @@ def main():
     lamp((.6,-.8,1.45),(0,.25,1.55),40,(.53,.73,1),.5)
     lamp((.25,-2.0,1.8),(.2,-1.65,1.28),7,(1,.84,.61),.3)
     cards = Flipbooks(scene,fx)
-    def pose(frame):
-        scene.frame_set(floor(frame),subframe=frame%1)
-        bpy.context.view_layer.update()
+    player_fx = json.loads((ROOT/'effects/player.json').read_text())
+    player_cards = Flipbooks(scene,player_fx)
     def socket(key):
         entry = actor['sockets'][key]
         bone = rig.pose.bones[entry['joint']]
@@ -138,17 +138,15 @@ def main():
     guard = Vector((.18,-1.65,1.22))
     for shot in pattern['shots']:
         launch = release+shot['delayFrames']
-        pose(min(launch,48))
+        enemy.sample(attack['clip'],min(launch,48))
         origin = socket(shot['source'])
         dx,dy = shot['targetOffsetM']
         shots.append((launch,origin,guard+Vector((dx,0,dy)),shot['projectile'],shot['flightSeconds']))
     catch = next(shot for shot in shots if shot[3]=='catch')
     caught = round(catch[0] + catch[-1]*30)
-    return_tick = caught+8
-    action = bpy.data.actions['stagger']
-    rig.animation_data.action = action
-    rig.animation_data.action_slot = action.slots[0]
-    pose(actor['stagger']['holdFrameOnIntercept'])
+    trigger_tick = caught+8
+    return_tick = trigger_tick + actions['riposte']['releaseFrame']
+    enemy.sample('stagger',actor['stagger']['holdFrameOnIntercept'])
     target = socket('weakpoint')
     # Read the held weapon's actual grip-local return socket and aim axis.
     raw = (ROOT/'assets/weapons/rose_window.glb').read_bytes()
@@ -171,13 +169,17 @@ def main():
         final = round(hit)+18
         for index,tick in enumerate(range(0,final+1,2)):
             cards.clear()
+            player_cards.clear()
             clip = 'stagger' if tick>=caught else attack['clip']
-            action = bpy.data.actions[clip]
-            rig.animation_data.action = action
-            rig.animation_data.action_slot = action.slots[0]
             hold = actor['stagger']['holdFrameOnIntercept']
             reaction = min(tick-caught,hold) + max(0,tick-hit)
-            pose(min(reaction,36) if tick>=caught else min(tick,48))
+            enemy.sample(clip,min(reaction,36) if tick>=caught else min(tick,48))
+            if tick<trigger_tick:
+                held.sample('intercept',max(0,tick-caught))
+            elif tick-trigger_tick<=actions['riposte']['durationFrames']:
+                held.sample('riposte',tick-trigger_tick)
+            else:
+                held.sample('rearm',tick-trigger_tick-actions['riposte']['durationFrames'])
             blend = max(0,min(1,(tick-caught)/(return_tick-caught)))
             weapon.rotation_quaternion = Quaternion().slerp(aim,blend)
             if tick<=attack['tellFrames'][1]:
@@ -191,8 +193,12 @@ def main():
                 fraction = age/flight
                 if 0<=fraction<=1 and (tick<caught or projectile!='catch'):
                     cards.draw(data['projectiles'][projectile]['fx'],origin.lerp(end,fraction),age)
-            if 0<=(tick-caught)/30<fx['presets']['intercept_spark']['lifeS']:
-                cards.draw('intercept_spark',catch[2],(tick-caught)/30)
+            catch_fx = actions['intercept']['events'][0]['effect']['preset']
+            if 0<=(tick-caught)/30<player_fx['presets'][catch_fx]['lifeS']:
+                player_cards.draw(catch_fx,catch[2],(tick-caught)/30)
+            flash_fx = actions['riposte']['events'][0]['effect']['preset']
+            if 0<=(tick-return_tick)/30<player_fx['presets'][flash_fx]['lifeS']:
+                player_cards.draw(flash_fx,launch_point,(tick-return_tick)/30)
             if caught+8<=tick<hit:
                 cards.draw('counter_open',socket('weakpoint')+Vector((0,-.04,0)),(tick-caught-8)/30)
             if return_tick<=tick<hit:

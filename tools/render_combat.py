@@ -25,7 +25,7 @@ def sample_actor(slug, catalog, dest):
     scene.cycles.samples = 6
     place(Path(catalog[slug]['file']).relative_to('assets').with_suffix('').as_posix(), (0, 0, 0))
     rig = next(obj for obj in scene.objects if obj.type == 'ARMATURE')
-    mesh = next(obj for obj in scene.objects if obj.type == 'MESH')
+    mesh = next(obj for obj in rig.children if obj.type == 'MESH')
     actions = {a.name: a for a in bpy.data.actions}
     attack = next(name for name in actions if name.startswith('attack_'))
     move = 'dodge' if 'dodge' in actions else 'fold'
