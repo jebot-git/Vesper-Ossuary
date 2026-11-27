@@ -2,6 +2,7 @@
 // chart onto the next portion of that circuit, preserving metre-scale tracking.
 #pragma once
 #include "xr_hands.hpp"
+#include "dungeon_traversal.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -33,6 +34,13 @@ struct Carrier {
         return {std::clamp(p.x,center.x-halfWidth,center.x+halfWidth),deckY,
                 std::clamp(p.z,center.z-halfWidth,center.z+halfWidth)};
     }
+};
+// The tracked chord between the two branch doors drives the crossing.
+struct MovingPlatform {
+    bool sideways=false;
+    Vec3 start{},end{},center{};
+    float halfWidth=0,halfLength=0,progress=0,riderFraction=0;
+    bool waitingForRider=false;
 };
 struct WalkRect {
     float minX=0,maxX=0,minZ=0,maxZ=0;
@@ -73,10 +81,12 @@ struct DungeonRoom {
     float halfWidth=0;
     bool roundGallery=false,roundEntry=false,roundExit=false;
     std::vector<Vec3> path;
+    BodyObstacle obstacle{};
     Gate entry{},exit{};
     std::optional<Gate> branch;
     std::vector<Vec3> branchPath;
     std::optional<Carrier> carrier;
+    std::optional<MovingPlatform> platform;
     std::vector<WalkRect> floors;
     std::vector<FloorSector> sectors;
     std::vector<WallEdge> edges;
@@ -170,6 +180,9 @@ public:
         const int n=slot(id);
         return n==5?1:n==9?2:0;
     }
+    static constexpr bool platformRoom(int id){
+        return slot(id)==2 || slot(id)==10 || slot(id)==13;
+    }
     static constexpr bool residentRoom(int id){
         if(id>=landmarkCount)return ordinal(id)%3==1;
         const int n=slot(id);
@@ -217,14 +230,37 @@ public:
     void setBounds(Playspace bounds){
         if(!bounds.valid())throw std::invalid_argument("Dungeon playspace axes must be between 0.60 and 64 metres");
         auto car=active.carrier;
+        const auto deck=active.platform;
+        const auto priorKind=active.obstacle.kind;
+        const bool farSide=body.farSide;
+        const float lift=body.lift;
         area=bounds;
         const float extra=expanded?.5f:0.f;
         visual={bounds.width+extra,bounds.depth+extra};
         gainX=visual.width/bounds.width;gainZ=visual.depth/bounds.depth;
         generate();
+        // The ladder has a lower and an upper landing. Give obstacle routes a
+        // monotone final approach so their entrance cannot open above the sill.
+        for(int d=0;d<8;++d)for(int n:{12,15}){
+            auto& path=routes[roomId(d,n)];
+            const auto a=path.front(),b=path.back();
+            const auto elbow=std::abs(a.x-b.x)>std::abs(a.z-b.z)?Vec3{a.x,0,b.z}:Vec3{b.x,0,a.z};
+            path={a};
+            if(iron::length(elbow-a)>.001f && iron::length(b-elbow)>.001f)path.push_back(elbow);
+            else path.push_back((a+b)*.5f);
+            path.push_back(b);
+        }
         generateWings();
+        for(int d=0;d<8;++d)for(int slot:{2,10,13}){
+            auto& route=routes[roomId(d,slot)];
+            const auto a=route.front(),b=route.back(),chord=b-a;
+            route={a,a+chord*.20f,a+chord*.5f,a+chord*.80f,b};
+        }
         load(current);
+        if(deck)restorePlatform(deck->riderFraction);
         if(car)restoreCarrier(car->progress,car->targetUpper,car->aboard);
+        if(priorKind!=BodyMove::Walk && priorKind==active.obstacle.kind)
+            body.restore(active.obstacle,farSide,std::min(lift,active.obstacle.rise));
     }
     const WingCounts& wingCounts() const{return counts;}
     void restoreWings(const WingCounts& saved){
@@ -238,7 +274,24 @@ public:
         if(completed&&roomIndex!=finalRoom)throw std::invalid_argument("Only the final chamber can hold a completed descent");
         finished=completed;load(roomIndex);
     }
-    void interrupt(){previous.reset();canAdvance=false;canRetreat=false;canBranch=false;}
+    const BodyTraversal& traversal()const{return body;}
+    void restoreTraversal(bool far,float lift){
+        if(active.obstacle.kind==BodyMove::Walk)throw std::invalid_argument("No traversal obstacle in saved room");
+        body.restore(active.obstacle,far,lift);
+    }
+    void restorePlatform(float fraction){
+        if(!active.platform || !std::isfinite(fraction) || fraction<0 || fraction>1)
+            throw std::invalid_argument("Invalid moving platform checkpoint");
+        const auto& path=routes[current];
+        feet=chart(path.front()+(path.back()-path.front())*fraction);
+        placePlatform(fraction);
+        active.platform->waitingForRider=true;
+        previous.reset();canAdvance=canRetreat=false;
+    }
+    void interrupt(){
+        if(previous && active.platform)active.platform->waitingForRider=true;
+        body.interrupt();previous.reset();canAdvance=false;canRetreat=false;canBranch=false;
+    }
     const DungeonRoom& room() const{return active;}
     const std::vector<Vec3>& stagePath(int roomIndex) const{return routes.at(roomIndex);}
     int sideDoor(int id)const{
@@ -261,15 +314,19 @@ public:
         cabinArmed=!aboard;dockDelay=0;restoredCar=true;
         updateDeck(c);
     }
+    Vec3 platformReturnStep(Vec3 stage)const{
+        if(!active.platform || !active.platform->waitingForRider)return {};
+        return spin((routes[current].back()-origin)*(active.platform->riderFraction-chordFraction(bound(stage))));
+    }
     bool expandedFootprint() const{return expanded;}
-    float yaw() const{return turn*iron::pi*.5f;}
+    float yaw() const{return movingBay()?platformYaw:turn*iron::pi*.5f;}
     Vec3 translation() const{return offset;}
     Vec3 world(Vec3 stage) const{return offset+spin(stage);}
     hands::Pose world(hands::Pose stage) const{
         return {world(stage.p),iron::compose(iron::angles(yaw()),stage.q)};
     }
 
-    bool step(Vec3 stageHead,float dt=0,bool allowCrossing=true){
+    bool step(Vec3 stageHead,float dt=0,bool allowCrossing=true,const std::array<hands::Input,2>& trackedHands={}){
         if(!std::isfinite(stageHead.x)||!std::isfinite(stageHead.y)||!std::isfinite(stageHead.z)){
             interrupt();return false;
         }
@@ -279,15 +336,38 @@ public:
         // Tracking loss and reference-space jumps re-establish the pose without
         // interpreting the discontinuity as passage through a portal.
         if(previous && iron::length(stageHead-*previous)>.65f)interrupt();
+        if(auto& deck=active.platform;deck && (!allowCrossing || deck->waitingForRider)){
+            // A tracking rebase or a paused headset must not drive the ferry.
+            // Rejoin the saved physical station before accepting displacement.
+            const float physicalLength=iron::length(routes[current].back()-origin);
+            const bool joined=std::abs(chordFraction(stage)-deck->riderFraction)*physicalLength<.045f;
+            deck->waitingForRider=!allowCrossing || !joined;
+            previous.reset();canAdvance=canRetreat=false;
+            if(deck->waitingForRider){
+                const auto rotated=spin(stageHead);
+                offset={feet.x-rotated.x,feet.y,feet.z-rotated.z};
+                return false;
+            }
+        }
         bool changed=false;
         Vec3 oldFeet=feet;
         const bool acquiring=!previous;
+        auto obstacleTarget=[&](Vec3 desired){
+            if(active.obstacle.kind==BodyMove::Walk)return desired;
+            auto inputs=trackedHands;
+            for(auto& hand:inputs){
+                if(hand.grip)hand.grip=world(*hand.grip);
+                for(auto& joint:hand.optical)if(joint.positionValid)joint.pose.p=world(joint.pose.p);
+            }
+            return body.step(active.obstacle,feet,desired,stageHead.y,allowCrossing?dt:0.f,inputs);
+        };
         if(!previous) {
-            if(!active.walkable(next) && !(active.carrier && active.carrier->aboard)) {
+            if(active.obstacle.kind==BodyMove::Walk && !active.walkable(next) && !(active.carrier && active.carrier->aboard)) {
                 build(next);++version;
             }
-            feet=active.closest(next);
+            feet=active.closest(obstacleTarget(next));
         } else {
+            next=obstacleTarget(next);
             auto old=chart(bound(*previous));
             // Test the actual head sweep against the jamb. Clipping points
             // outside the floor rectangle could put an outboard crossing on
@@ -300,8 +380,11 @@ public:
                 !car->contains(next,.003f) && car->upperLanding(next)==car->targetUpper;
             const bool floorExit=!car || (!car->aboard && car->upperLanding(feet)) || (dismount && car->targetUpper);
             const bool floorEntry=!car || (!car->aboard && !car->upperLanding(feet)) || (dismount && !car->targetUpper);
-            const bool forward=allowCrossing&&floorExit&&canAdvance&&crossed(active.exit,rawOld,rawNext,1,stageHead.y);
-            const bool reverse=allowCrossing&&floorEntry&&canRetreat&&crossed(active.entry,rawOld,rawNext,-1,stageHead.y);
+            // While a body gate holds the avatar, the tracked head can already
+            // be at the door. Releasing the obstacle completes that same sweep.
+            const auto sweepFrom=active.obstacle.kind==BodyMove::Walk?rawOld:feet;
+            const bool forward=allowCrossing&&body.allowsExit(active.obstacle)&&floorExit&&canAdvance&&crossed(active.exit,sweepFrom,rawNext,1,stageHead.y);
+            const bool reverse=allowCrossing&&body.allowsEntry(active.obstacle)&&floorEntry&&canRetreat&&crossed(active.entry,sweepFrom,rawNext,-1,stageHead.y);
             const bool branch=allowCrossing && canBranch && active.branch && crossed(*active.branch,rawOld,rawNext,1,stageHead.y);
             const int target=forward?nextRoom(current):reverse?previousRoom(current):branch?active.branch->destination:-1;
             if(target>=0){
@@ -312,8 +395,15 @@ public:
                 changed=true;
             }else{
                 if(forward && current==finalRoom)finished=true;
-                if(next.x!=old.x||next.z!=old.z)feet=active.walk(feet,next);
+                if(next.x!=old.x||next.z!=old.z || active.obstacle.kind!=BodyMove::Walk)feet=active.walk(feet,next);
             }
+        }
+        if(auto& deck=active.platform){
+            const float t=std::clamp(chordFraction(stage),0.f,1.f);
+            placePlatform(t);
+            if(deck->sideways)
+                feet.z=std::clamp(feet.z,deck->center.z-width,deck->center.z+width);
+            else feet.x=std::clamp(feet.x,-width,width);
         }
         if(active.carrier)ride(oldFeet,next,dt,acquiring||changed);
         // Only arm a door from its approach side. Resting on the threshold,
@@ -326,7 +416,8 @@ public:
         // Apply walking gain through the shared origin. Eye separation, hand reach
         // and every other offset from this tracked head stay at physical scale.
         auto rotated=spin(stageHead);
-        offset={feet.x-rotated.x,feet.y+std::max(0.f,.045f-stageHead.y),feet.z-rotated.z};
+        const float rideHeight=active.obstacle.kind==BodyMove::Ladder?body.lift:feet.y;
+        offset={feet.x-rotated.x,rideHeight+std::max(0.f,.045f-stageHead.y),feet.z-rotated.z};
         return changed;
     }
 private:
@@ -344,12 +435,46 @@ private:
     WingCounts counts{};
     std::vector<std::vector<Vec3>> routes=std::vector<std::vector<Vec3>>(landmarkCount),spurs=routes;
     DungeonRoom active;
+    BodyTraversal body;
 
+    bool movingBay()const{return platformRoom(current);}
+    bool sideFerry()const{return slot(current)==13 || (slot(current)==2 && ((district(current)+key)%2)==0);}
+    float ladderGainX=1,ladderGainZ=1;
+    float platformYaw=0,trackedSpan=1,virtualSpan=1;
+    Vec3 trackedAxis{};
+    // Use the scaled chord for topology, and the physical chord for the rigid
+    // yaw. Even anisotropic playspace expansion preserves a one-metre reach.
     Vec3 spin(Vec3 p) const {
+        if(movingBay())return iron::rotate(iron::angles(platformYaw),p);
         switch(turn){case 1:return {p.z,p.y,-p.x};case 2:return {-p.x,p.y,-p.z};
         case 3:return {-p.z,p.y,p.x};default:return p;}
     }
-    Vec3 chart(Vec3 stage) const{return spin(Vec3{(stage.x-origin.x)*gainX,0,(stage.z-origin.z)*gainZ});}
+    float boardingRun()const{return std::max(.50f,width+.06f);}
+    static float ferryFraction(float t){return std::clamp((t-.20f)/.60f,0.f,1.f);}
+    void placePlatform(float t){
+        auto& deck=*active.platform;
+        deck.riderFraction=t;
+        deck.progress=deck.sideways?ferryFraction(t):
+            std::clamp((-t*virtualSpan-deck.start.z)/(deck.end.z-deck.start.z),0.f,1.f);
+        deck.center=deck.start+(deck.end-deck.start)*deck.progress;
+    }
+    float chordFraction(Vec3 stage)const{
+        const Vec3 v{(stage.x-origin.x)*gainX,0,(stage.z-origin.z)*gainZ};
+        if(stage.x==routes[current].back().x && stage.z==routes[current].back().z)return 1;
+        return iron::dot(v,trackedAxis)/trackedSpan;
+    }
+    Vec3 chart(Vec3 stage) const{
+        const Vec3 v{(stage.x-origin.x)*gainX,0,(stage.z-origin.z)*gainZ};
+        if(!movingBay())return spin({v.x*ladderGainX,0,v.z*ladderGainZ});
+        const float t=chordFraction(stage);
+        const float lateral=v.x*trackedAxis.z-v.z*trackedAxis.x;
+        if(!sideFerry())return {lateral,0,-t*virtualSpan};
+        // Board and disembark from the sides. Side-stepping across the deck
+        // translates the ferry down its shaft. Fore/aft leaning stays 1:1.
+        const float dock=boardingRun(),run=trackedSpan*.60f;
+        const float x=t<.20f?dock*t/.20f:t>.80f?dock+run+dock*(t-.80f)/.20f:dock+run*ferryFraction(t);
+        return {x,0,-virtualSpan*ferryFraction(t)-lateral};
+    }
     Vec3 bound(Vec3 p) const {
         return {std::clamp(p.x,-area.width*.5f+margin/gainX,area.width*.5f-margin/gainX),0,
                 std::clamp(p.z,-area.depth*.5f+margin/gainZ,area.depth*.5f-margin/gainZ)};
@@ -561,11 +686,32 @@ private:
         current=i;origin=routes[i].front();
         Vec3 f=routes[i][1]-origin;
         turn=std::abs(f.x)>std::abs(f.z)?(f.x>0?1:3):(f.z>0?2:0);
+        ladderGainX=ladderGainZ=1;
+        if(BodyObstacle::moveFor(key,district(i),slot(i))==BodyMove::Ladder){
+            // Separate the upper landing from the full width of the lower
+            // approach at a corner, even on a sub-metre physical footprint.
+            const auto& path=routes[i];
+            const auto leg=path.back()-path[path.size()-2];
+            const float minLeg=2*width+.65f;
+            if(std::abs(leg.x)>std::abs(leg.z))
+                ladderGainX=std::max(1.f,minLeg/std::abs(leg.x*gainX));
+            else ladderGainZ=std::max(1.f,minLeg/std::abs(leg.z*gainZ));
+        }
+        if(movingBay()){
+            const Vec3 chord=routes[i].back()-origin;
+            const Vec3 scaled{chord.x*gainX,0,chord.z*gainZ};
+            trackedSpan=iron::length(scaled);trackedAxis=scaled*(1.f/trackedSpan);
+            platformYaw=(sideFerry()?iron::pi*.5f:0.f)-std::atan2(chord.x,chord.z);
+            virtualSpan=std::max(4.5f,1.6f*std::max(visual.width,visual.depth));
+        }
         offset=spin(origin)*-1.f; build(std::nullopt);
+        body.enter(fromExit,active.obstacle);
         dockDelay=0;cabinArmed=true;restoredCar=false;
         if(active.carrier && fromExit)restoreCarrier(1,true,false);
         feet=fromExit?active.path.back():active.path.front();offset.y=feet.y;
-        interrupt();++version;
+        interrupt();
+        if(active.platform){placePlatform(fromExit?1.f:0.f);active.platform->waitingForRider=false;}
+        ++version;
     }
     void updateDeck(const Carrier& c) {
         for(auto& r:active.floors)if(r.surface==Surface::Carrier)r.base=c.deckY;
@@ -640,6 +786,19 @@ private:
         auto& path=active.path;
         active.entry={path.front(),iron::unit(path[1]-path.front()),h,previousRoom(current)};
         active.exit={path.back(),iron::unit(path.back()-path[path.size()-2]),h,nextRoom(current)};
+        if(movingBay()){
+            const bool side=sideFerry();
+            MovingPlatform deck;
+            deck.sideways=side;
+            deck.halfLength=side?h+.08f:std::max(.26f,h*.72f);
+            deck.halfWidth=side?trackedSpan*.30f+.02f:h+.04f;
+            const float dock=deck.halfLength+.12f;
+            deck.start=side?Vec3{boardingRun()+trackedSpan*.30f,0,0}:Vec3{0,0,-dock};
+            deck.end=side?deck.start+Vec3{0,0,-virtualSpan}:Vec3{0,0,-virtualSpan+dock};
+            deck.center=deck.start;
+            active.platform=deck;
+            active.entry.forward=active.exit.forward=side?Vec3{1,0,0}:Vec3{0,0,-1};
+        }
         if(current>=landmarkCount && path.size()>3){
             const Vec3 axis=iron::unit(path.back()-path.front());
             const bool arc=std::abs(iron::dot(active.entry.forward,axis))<.35f;
@@ -675,11 +834,16 @@ private:
         if(current==8){
             active.carrier=previousCar.value_or(Carrier{path[1],active.entry.forward,active.exit.forward,h});
         }
+        active.obstacle=BodyObstacle::generate(key,active.level,slot(current),path,h);
         std::vector<WalkRect> mask;
         auto tile=[&](float x0,float x1,float z0,float z1){
             if(x1-x0>seamTolerance && z1-z0>seamTolerance)mask.push_back({x0,x1,z0,z1});
         };
-        for(size_t i=0;i+1<path.size();++i){
+        if(active.platform){
+            if(active.platform->sideways)
+                tile(0,path.back().x,-virtualSpan-h-.15f,h+.15f);
+            else tile(-h-.12f,h+.12f,-virtualSpan,0);
+        }else for(size_t i=0;i+1<path.size();++i){
             auto a=path[i],b=path[i+1];
             // A square landing at each elbow joins the straight corridors. Keep
             // the terminal caps on the threshold planes for both portal mouths.
@@ -701,7 +865,7 @@ private:
             left=std::min(left,r.minX);right=std::max(right,r.maxX);
             nearZ=std::min(nearZ,r.minZ);farZ=std::max(farZ,r.maxZ);
         }
-        if(arrival){
+        if(arrival && !active.platform){
             // After a runtime recenter the user may stand anywhere on the floor.
             // Carve a bounded entrance passage from that position to the nearest
             // centreline point; the rest of the seeded geometry stays identical.
@@ -731,7 +895,7 @@ private:
         const float min=riseX?left:nearZ,max=riseX?right:farZ;
         const float low=min+(max-min)*.16f,high=max-(max-min)*.16f;
         const uint32_t detail=mix(key+unsigned(current)*193u);
-        const bool stair=active.part==1 || (current>=24 && (slot(current)==4 || slot(current)==11 || detail%4==0));
+        const bool stair=!active.platform && active.obstacle.kind==BodyMove::Walk && (active.part==1 || (current>=24 && (slot(current)==4 || slot(current)==11 || detail%4==0)));
         const float slope=std::min(.37f+.035f*float(detail%7),2.4f/(high-low));
         auto gateCuts=[&](Gate g){
             if(std::abs(g.forward.x)>.5f){xs.push_back(g.center.x);zs.insert(zs.end(),{g.center.z-h,g.center.z+h});}
@@ -741,6 +905,11 @@ private:
         if(auto c=active.carrier){
             xs.insert(xs.end(),{c->center.x-h,c->center.x+h});
             zs.insert(zs.end(),{c->center.z-h,c->center.z+h});
+        }
+        const auto& obstruction=active.obstacle;
+        if(obstruction.kind==BodyMove::Ladder){
+            if(std::abs(obstruction.forward.x)>.5f)xs.push_back(obstruction.center.x);
+            else zs.push_back(obstruction.center.z);
         }
         if(stair){
             auto& coords=riseX?xs:zs;coords.insert(coords.end(),{low,high});
@@ -762,6 +931,8 @@ private:
                 if(c->contains(mid)){r.surface=Surface::Carrier;r.base=c->deckY;}
                 else r.base=c->upperLanding(mid)?c->highY:c->lowY;
             }else if(active.part==2){r.base=1.15f+.16f*(active.level%3);r.surface=Surface::Bridge;}
+            if(obstruction.kind==BodyMove::Ladder && obstruction.side({midX,0,midZ})>0)
+                r.base=obstruction.rise;
             if(stair){
                 const float mid=riseX?midX:midZ;
                 if(mid>=high)r.base=(high-low)*slope;

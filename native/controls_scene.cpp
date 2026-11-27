@@ -3,6 +3,7 @@
 #include "vr_inventory.hpp"
 #include "vr_motion.hpp"
 #include "dungeon_run.hpp"
+#include "dungeon_traversal_art.hpp"
 #include "injury_art.hpp"
 #include "bitmap_label.hpp"
 #include "projectile_sprite.hpp"
@@ -392,7 +393,7 @@ struct ControlsScene::State {
         auto floor=run.layout.room().closest(p);
         floor.y=std::max(floor.y+.035f,p.y);
         const auto id=inv.spawn(key,floor);
-        run.groundRooms[id]=run.layout.index();falling[id]=0;
+        run.groundDrop(id,floor);falling[id]=0;
     }
     uint32_t lootRoll()const{
         uint32_t roll=dungeon->seed ^ (uint32_t(dungeon->layout.index()+1)*0x9e3779b9u);
@@ -452,7 +453,7 @@ struct ControlsScene::State {
             if (id && inv.move(id,{Place::Hand,h})) {
                 foley(loc.place==Place::Hip?"holster_draw":itemCue(inv.items().at(id).key,"pickup"),p);
                 falling.erase(id);
-                if(dungeon)dungeon->groundRooms.erase(id);
+                if(dungeon){dungeon->groundRooms.erase(id);dungeon->deckCargo.erase(id);}
                 switches()[h]=true;
                 // Hip draws latch the weapon. All inventory picks are held for drag and drop.
                 g.drag=!(loc.place==Place::Hip && length(p-hip(loc.slot))<.105f);
@@ -476,7 +477,7 @@ struct ControlsScene::State {
         if(dungeon){
             auto walk=dungeon->layout.room().closest(p);
             p.x=walk.x;p.z=walk.z;p.y=std::max(p.y,dungeon->layout.room().height(p.x,p.z));
-            dungeon->groundRooms[id]=dungeon->layout.index();
+            dungeon->groundDrop(id,p);
         }else{
         p.x=std::clamp(p.x,room.minX+.04f,room.maxX-.04f);
         p.z=std::clamp(p.z,room.minZ+.04f,room.maxZ-.04f);
@@ -572,7 +573,7 @@ struct ControlsScene::State {
         }
     }
     float dungeonHipHeight=1.66f;
-    Vec3 bodyDelta{};
+    Vec3 bodyDelta{},previousStageHead{};
     void step(float dt,Pose head,std::array<hands::Input,2> input,bool menu) {
         if (!std::isfinite(dt)||dt<0||dt>.15f){interrupt();dt=0;}
         if(!menu)menuReady=true;
@@ -582,14 +583,19 @@ struct ControlsScene::State {
         bool changed=false;
         const int healthAtStart=player.champion.health.current;
         const bool living=player.champion.alive();
-        const float physicalHeight=head.p.y;
+        const Vec3 trackedHead=head.p;
+        const float physicalHeight=trackedHead.y;
         if(dungeon){
             if(requestedFloor){dungeon->layout.enter(dungeon::DungeonLayout::roomId(*requestedFloor,0));requestedFloor.reset();}
             const int oldRoom=dungeon->builtRoom;
             const bool wasComplete=dungeon->layout.complete();
             const auto* previousCar=dungeon->layout.carrier();
             const bool wasMoving=previousCar && previousCar->moving;
-            dungeon->layout.step(head.p,paused || !living?0.f:dt,!paused && living);
+            const auto wasGripping=dungeon->layout.traversal().gripping;
+            auto traversalHands=input;
+            for(int h=0;h<2;++h)
+                if(open || packHand==h || inv.at(Place::Hand,h))traversalHands[h]={};
+            dungeon->layout.step(head.p,paused || !living?0.f:dt,!paused && living,traversalHands);
             const bool entered=dungeon->builtRoom!=dungeon->layout.index();
             changed=dungeon->refresh(art);
             if(changed){
@@ -612,10 +618,29 @@ struct ControlsScene::State {
                         for(char& c:title)if(c>='a' && c<='z')c=char(c-'a'+'A');
                         hint("FLOOR "+std::to_string(floor+1)+"  "+title);
                     }
+                    const auto& room=dungeon->layout.room();
+                    if(room.platform)hint(room.platform->sideways?"FACE THE DOCK  STEP SIDEWAYS":"FACE THE DOCK  WALK BACKWARDS");
+                    else switch(room.obstacle.kind){
+                    case dungeon::BodyMove::Duck:hint("CROUCH UNDER THE BEAM");break;
+                    case dungeon::BodyMove::Hop:hint("HOP OVER THE SILL");break;
+                    case dungeon::BodyMove::Ladder:hint("GRIP THE RUNGS WITH A FREE HAND");break;
+                    default:break;
+                    }
                     target.emplace(player,dungeonDenizen(dungeon->layout.room().level));
                     if(auto it=dungeon->wounds.find(dungeon->layout.index());it!=dungeon->wounds.end())
                         target->restoreHealth(it->second.health);
                     else if(dungeon->cleared.contains(dungeon->layout.index()))target->restoreHealth(0);
+                }
+            }
+            if(const auto& deck=dungeon->layout.room().platform){
+                for(const auto& [id,local]:dungeon->deckCargo){
+                    if(!dungeon->inRoom(id))continue;
+                    auto loc=inv.items().at(id).location;
+                    const Vec3 p=deck->center+Vec3{std::clamp(local[0],-deck->halfWidth,deck->halfWidth),0,
+                        std::clamp(local[1],-deck->halfLength,deck->halfLength)};
+                    if(loc.position.x!=p.x || loc.position.z!=p.z){
+                        loc.position.x=p.x;loc.position.z=p.z;inv.move(id,loc);
+                    }
                 }
             }
             head=dungeon->layout.world(head);
@@ -627,6 +652,9 @@ struct ControlsScene::State {
                     const auto& arrival=room.branch && room.branch->destination==oldRoom?*room.branch:room.entry.destination==oldRoom?room.entry:room.exit;
                     foley("gate",arrival.center);
                 }
+                if(!changed)for(int h=0;h<2;++h)
+                    if(!wasGripping[h] && dungeon->layout.traversal().gripping[h])
+                        foley("climb",dungeon->layout.world(trackedHead));
                 if(!wasComplete && dungeon->layout.complete())foley("descent_complete",dungeon->layout.room().exit.center);
                 auto car=dungeon->layout.carrier();
                 if(!entered && car && car->moving!=wasMoving)
@@ -668,19 +696,26 @@ struct ControlsScene::State {
         auto previous=motion.head.p;
         const bool continuous=motionContinuous,wasAirborne=motion.airborne;
         if(dungeon){
-            motion.head=head;motion.offset={};motion.climbing=false;
+            motion.head=head;motion.offset={};
+            const auto& attached=dungeon->layout.traversal().gripping;
+            motion.climbing=attached[0] || attached[1];
             const auto look=iron::rotate(head.q,{0,0,-1});
             if(std::hypot(look.x,look.z)>.1f)motion.yaw=std::atan2(-look.x,-look.z);
             if(changed)torsoYaw=motion.yaw;
             dungeonHipHeight=physicalHeight;
         }else motion.step(dt,head,stageHands,climbing,room);
         bodyDelta=motionContinuous?motion.head.p-previous:Vec3{};
+        // Moving decks can carry the player several metres per physical step.
+        // Spring compensation uses world displacement, while footsteps and
+        // stamina use the distance actually walked on the tracked floor.
+        const Vec3 walkedDelta=dungeon?trackedHead-previousStageHead:bodyDelta;
+        previousStageHead=trackedHead;
         motionContinuous=true;
-        if(!paused && living && length(bodyDelta)<.55f){
+        if(continuous && !paused && living && length(walkedDelta)<.55f){
             if(continuous && !dungeon && motion.airborne!=wasAirborne)
                 foley(motion.airborne?"jump":"land",motion.head.p-Vec3{0,physicalHeight,0});
             if(continuous && !motion.climbing && !motion.airborne){
-                stride+=std::hypot(bodyDelta.x,bodyDelta.z);
+                stride+=std::hypot(walkedDelta.x,walkedDelta.z);
                 if(stride>=.60f){
                     stride-=.60f;
                     const char* surface="stone";
@@ -699,7 +734,7 @@ struct ControlsScene::State {
                     foley("step_"+std::string(surface)+"_"+std::to_string(1+(foot++%3)),feet,.82f,SoundPriority::Background);
                 }
             }
-            walked+=motion.climbing?length(bodyDelta):std::hypot(bodyDelta.x,bodyDelta.z);
+            walked+=motion.climbing?length(bodyDelta):std::hypot(walkedDelta.x,walkedDelta.z);
             while(walked>=2.f){player.champion.walk(inv.carriedKg());walked-=2.f;}
         }
         float delta=iron::wrap(motion.yaw-torsoYaw);
@@ -769,7 +804,7 @@ struct ControlsScene::State {
                 if(!g.armed){if(!down[h])g.armed=true;}
                 else if(down[h]!=g.pressed){
                     if(down[h]){
-                        if(!stowed)press(h);
+                        if(!stowed && !(dungeon && dungeon->layout.traversal().gripping[h]))press(h);
                     }else release(h);
                 }
                 if(!g.triggerArmed){if(!fire[h])g.triggerArmed=true;}
@@ -890,7 +925,7 @@ struct ControlsScene::State {
                         auto drop=hands[h]?hands[h]->p:motion.head.p;
                         if(dungeon){
                             drop=dungeon->layout.room().closest(drop);
-                            dungeon->groundRooms[id]=dungeon->layout.index();
+                            dungeon->groundDrop(id,drop);
                         }else drop.y=room.floorAt(drop);
                         inv.move(id,{Place::Ground,0,drop});
                         foley(itemCue(inv.items().at(id).key,"drop"),drop,.65f);
@@ -995,6 +1030,9 @@ struct ControlsScene::State {
             }
         }
         if(dungeon){
+            const auto& chamber=dungeon->layout.room();
+            traversal_art::drawObstacle(meshes[0],chamber.obstacle);
+            if(chamber.platform)traversal_art::drawPlatform(meshes[0],*chamber.platform);
             drawFoldDoors(dungeon->art,motion.head.p,meshes[0]);
             dungeon->spray.draw(flat);
         }
@@ -1057,6 +1095,12 @@ struct ControlsScene::State {
                 box(flat,{},q,{.025f,.025f,.025f},chalk);
             }
             for(auto i=first;i<flat.size();++i)flat[i].textured=3;
+        }
+        if(dungeon && !paused && dungeon->layout.room().platform && dungeon->layout.room().platform->waitingForRider){
+            const auto returnStep=dungeon->layout.platformReturnStep(previousStageHead);
+            const auto local=rotate(iron::angles(-motion.yaw),returnStep);
+            const char* dir=std::abs(local.x)>std::abs(local.z)?(local.x>0?"RIGHT":"LEFT"):(local.z>0?"BACK":"FORWARD");
+            bitmapLine(flat,motion.head,"REJOIN DECK  "+std::string(dir)+" "+std::to_string(int(std::lround(length(returnStep)*100)))+" CM",-.15f);
         }
         if(messageTime>0)bitmapLine(flat,motion.head,useMessage,-.20f);
         if(guideTime>0 && dungeon){
@@ -1208,6 +1252,13 @@ Json ControlsScene::checkpoint()const{
             }
             wounds.push_back(row);
         }
+        if(!run.deckCargo.empty())doc["dungeon"]["deckCargo"]=run.deckCargo;
+        if(const auto& deck=run.layout.room().platform)
+            doc["dungeon"]["platformFraction"]=deck->riderFraction;
+        if(run.layout.room().obstacle.kind!=dungeon::BodyMove::Walk){
+            const auto& crossing=run.layout.traversal();
+            doc["dungeon"]["obstacle"]={{"farSide",crossing.farSide},{"lift",crossing.lift}};
+        }
         if(auto c=run.layout.carrier())
             doc["dungeon"]["carrier"]={{"progress",c->progress},{"upper",c->targetUpper},{"aboard",c->aboard}};
     }
@@ -1225,10 +1276,27 @@ void ControlsScene::restore(const Json& saved){
         if(d.contains("carrier")){
             const auto& c=d.at("carrier");resume->layout.restoreCarrier(c.at("progress"),c.at("upper"),c.at("aboard"));
         }
+        if(d.contains("platformFraction"))resume->layout.restorePlatform(d.at("platformFraction").get<float>());
+        if(d.contains("obstacle")){
+            const auto& savedObstacle=d.at("obstacle");
+            resume->layout.restoreTraversal(savedObstacle.at("farSide").get<bool>(),savedObstacle.at("lift").get<float>());
+        }
         resume->cleared=d.at("cleared").get<std::set<int>>();
         resume->openedChests=d.value("openedChests",std::set<int>{});
         for(int id:resume->openedChests)if(!resume->layout.containsRoom(id) || !chestRoom(id))throw std::invalid_argument("Invalid chest checkpoint");
         resume->groundRooms=d.at("groundRooms").get<std::map<uint64_t,int>>();
+        if(d.contains("deckCargo")){
+            resume->deckCargo=d.at("deckCargo").get<decltype(resume->deckCargo)>();
+            for(const auto& [id,local]:resume->deckCargo){
+                const auto it=resume->groundRooms.find(id);
+                const auto& items=saved.at("items");
+                if(it==resume->groundRooms.end() || !resume->layout.containsRoom(it->second) ||
+                   !resume->layout.platformRoom(it->second) ||
+                   !std::isfinite(local[0]) || !std::isfinite(local[1]) ||
+                   std::none_of(items.begin(),items.end(),[&](const auto& row){return row.at("id")==id && row.at("place")=="ground";}))
+                    throw std::invalid_argument("Invalid deck cargo");
+            }
+        }
         resume->burning=d.at("burning").get<std::array<bool,2>>();
         resume->time=d.at("seconds");
         auto valid=[&](int i){return resume->layout.containsRoom(i);};

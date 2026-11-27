@@ -24,6 +24,22 @@ struct DungeonRun {
     InjuryAttack attack;
     WoundSpray spray;
     std::map<uint64_t,int> groundRooms;
+    // Drops on traveling decks retain a local position as the deck moves.
+    std::map<uint64_t,std::array<float,2>> deckCargo;
+    void groundDrop(uint64_t id,Vec3& p){
+        groundRooms[id]=layout.index();
+        const auto& deck=layout.room().platform;
+        if(!deck)return;
+        const auto delta=p-deck->center;
+        const bool overPit=std::abs(delta.x)<=deck->halfWidth &&
+            p.z>=deck->end.z-deck->halfLength && p.z<=deck->start.z+deck->halfLength;
+        if(overPit){
+            const float x=std::clamp(delta.x,-deck->halfWidth,deck->halfWidth);
+            const float z=std::clamp(delta.z,-deck->halfLength,deck->halfLength);
+            deckCargo[id]={x,z};
+            p.x=deck->center.x+x;p.z=deck->center.z+z;
+        }
+    }
     std::array<bool,2> burning{true,true};
     Vec3 denizen{};
     float enemyYaw=0,gait=0,enemyHeight=1;

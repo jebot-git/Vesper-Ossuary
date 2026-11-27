@@ -239,6 +239,64 @@ void galleryEncounters(const char* root){
         }
     }
 }
+void deckCargo(const char* root){
+    using Layout=dungeon::DungeonLayout;
+    Walkthrough w(root);
+    const int room=Layout::roomId(0,10);
+    w.scene.startDungeon(137,2.f,1.5f,room);
+    const auto route=w.scene.physicalRoute();
+    auto stand=[&](float fraction){
+        w.head.p=route.front()+(route.back()-route.front())*fraction;
+        w.head.p.y=1.66f;w.tick(2);
+    };
+    stand(.42f);
+    const auto eye=w.scene.worldView(w.head);
+    auto at=eye.p+Vec3{.06f,-.78f,0};
+    w.handWorld(0,at,false);w.handWorld(0,at,true);w.handWorld(0,at,false);w.tick(30);
+    auto lampPosition=[&](){
+        const auto saved=w.scene.checkpoint();
+        for(const auto& item:saved.at("items"))if(item["key"]=="pilgrim_lantern"){
+            require(item["place"]=="ground" && saved["dungeon"].contains("deckCargo"),"lantern failed to drop on moving deck");
+            const auto v=item.at("position").get<std::array<float,3>>();return Vec3{v[0],v[1],v[2]};
+        }
+        throw std::runtime_error("missing deck cargo");
+    };
+    const auto first=lampPosition();
+    stand(.54f);
+    const auto second=lampPosition();
+    require(iron::length(second-first)>.3f,"loose item did not ride the roller");
+    const auto saved=w.scene.checkpoint();
+    w.scene.restore(saved);w.tick(2);
+    require(near(second,lampPosition()),"checkpoint moved cargo");
+    w.handWorld(0,second+Vec3{0,.045f,0},false);
+    w.handWorld(0,second+Vec3{0,.045f,0},true);
+    require(!w.scene.checkpoint()["dungeon"].contains("deckCargo"),"could not retrieve cargo");
+}
+void ladderCheckpoint(const char* root){
+    using Layout=dungeon::DungeonLayout;
+    const int chamber=Layout::roomId(0,12);
+    Layout plan(137,{2.f,1.5f});plan.enter(chamber);
+    const auto obstacle=plan.room().obstacle;
+    require(obstacle.kind==dungeon::BodyMove::Ladder,"unexpected ladder fixture");
+    Walkthrough w(root);
+    w.scene.startDungeon(137,2.f,1.5f,chamber);
+    const auto path=w.scene.physicalRoute();
+    // Start just short of the sill. The right hand is free in a fresh run.
+    w.head.p=path[path.size()-2]+(path.back()-path[path.size()-2])*.48f;
+    w.head.p.y=1.66f;w.tick(2);
+    const auto eye=w.scene.worldView(w.head);
+    const auto rung=obstacle.rung(4);
+    w.handWorld(1,rung,false);w.handWorld(1,rung,true);
+    for(int i=0;i<4;++i){w.offsets[1].y-=.06f;w.tick();}
+    const auto snapshot=w.scene.checkpoint();
+    const auto lift=snapshot.at("dungeon").at("obstacle").at("lift").get<float>();
+    require(lift>.18f && lift<.30f,"controller did not pull avatar up the ladder");
+    require(std::abs(w.scene.worldView(w.head).p.y-eye.p.y-lift)<.001f,"tracked view lost ladder elevation");
+    w.scene.restore(snapshot);w.tick(3);
+    require(std::abs(w.scene.worldView(w.head).p.y-eye.p.y-lift)<.001f,"checkpoint lost mid-rung height");
+    w.offsets[1].y-=.12f;w.tick();
+    require(w.scene.checkpoint()["dungeon"]["obstacle"]["lift"]==lift,"restored a stale hand anchor");
+}
 void lethalEncounter(const char* root) {
     Walkthrough w(root);
     w.scene.startDungeon(824,2.8f,2.6f,19); // Warden in the viaduct
@@ -338,7 +396,7 @@ int main(int argc,char** argv) try {
             if(item.at("id")==loot.at("id") && item.at("place")=="hand" && item.at("slot")==1)picked=true;
         require(picked,"chest loot could not be collected");
     }
-    backpackLantern(argv[1]);protectedArrival(argv[1]);galleryEncounters(argv[1]);run(argv[1]);defeatAndReturn(argv[1]);lethalEncounter(argv[1]);
+    backpackLantern(argv[1]);deckCargo(argv[1]);ladderCheckpoint(argv[1]);protectedArrival(argv[1]);galleryEncounters(argv[1]);run(argv[1]);defeatAndReturn(argv[1]);lethalEncounter(argv[1]);
     std::cout<<"Eight extended districts, chest and enemy loot, physical lamp handling, lift, checkpoints and combat clearance passed\n";
     return 0;
 } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

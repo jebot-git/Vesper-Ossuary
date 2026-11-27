@@ -108,6 +108,10 @@ public:
         if (!fits(definition(item.key),to)) return false;
         if (to.place!=Place::Ground) to.position={};
         const Location from=item.location;
+        if(from.place==Place::Ground && to.place==Place::Ground){
+            item.location=to;
+            return true;
+        }
         const auto occupied=at(to.place,to.slot);
         if (occupied==id) return true;
         if (occupied && to.place==Place::Hand) return false;

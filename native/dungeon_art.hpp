@@ -14,7 +14,7 @@ inline constexpr std::array<const char*,8> districtNames{
 inline const char* dungeonStyleName(int level) { return districtNames.at(level); }
 
 struct ChestMount {iron::Vec3 latch,inward,along;};
-struct FoldDoor {iron::Vec3 center,outward;float halfWidth;bool sealed;};
+struct FoldDoor {iron::Vec3 center,outward;float halfWidth;bool sealed;float height=2.35f;};
 struct DungeonArt {
     std::vector<FoldDoor> doors;
     std::optional<ChestMount> chest;
@@ -669,6 +669,37 @@ inline void paving(Workshop& w,const dungeon::DungeonRoom& room) {
     auto surface=deck[room.level];
     for(auto& floor:room.floors) {
         if(floor.surface==dungeon::Surface::Carrier)continue;
+        if(room.platform){
+            const auto& car=*room.platform;
+            const float near=car.start.z+car.halfLength,far=car.end.z-car.halfLength;
+            const float top=floor.height(floor.minX,floor.minZ),bottom=top-1.42f;
+            const float left=car.start.x-car.halfWidth,right=car.start.x+car.halfWidth;
+            const float x0=std::max(floor.minX,left),x1=std::min(floor.maxX,right);
+            const float z0=std::max(floor.minZ,far),z1=std::min(floor.maxZ,near);
+            auto panel=[&](float a,float b,float c,float d,float y,Paint material){
+                if(b<=a || d<=c)return;
+                w.tiledQuad(w.local({a,y,c}),w.local({b,y,c}),w.local({b,y,d}),w.local({a,y,d}),material,.8f);
+            };
+            if(x0>=x1 || z0>=z1){
+                panel(floor.minX,floor.maxX,floor.minZ,floor.maxZ,top,surface);
+                continue;
+            }
+            panel(floor.minX,floor.maxX,floor.minZ,z0,top,surface);
+            panel(floor.minX,floor.maxX,z1,floor.maxZ,top,surface);
+            panel(floor.minX,x0,z0,z1,top,surface);
+            panel(x1,floor.maxX,z0,z1,top,surface);
+            panel(x0,x1,z0,z1,bottom,room.level==2?ironwork:water);
+            auto retainingWall=[&](Vec3 a,Vec3 b){
+                w.tiledQuad(w.local(a),w.local(b),w.local({b.x,bottom,b.z}),
+                            w.local({a.x,bottom,a.z}),stone,.8f);
+                if(length(a-b)>.002f)w.rod(w.local(a),w.local(b),.009f,brass);
+            };
+            if(z0==far)retainingWall({x0,top,z0},{x1,top,z0});
+            if(z1==near)retainingWall({x0,top,z1},{x1,top,z1});
+            if(x0==left)retainingWall({x0,top,z0},{x0,top,z1});
+            if(x1==right)retainingWall({x1,top,z0},{x1,top,z1});
+            continue;
+        }
         bool stairs=floor.surface==dungeon::Surface::Stairs;
         bool bridge=floor.surface==dungeon::Surface::Bridge;
         int nx=std::max(1,int(std::ceil((floor.maxX-floor.minX)/(stairs && std::abs(floor.slopeX)>.0001f?.16f:.78f))));
@@ -695,6 +726,18 @@ inline void paving(Workshop& w,const dungeon::DungeonRoom& room) {
                 w.rod(p0+up*.002f,p1+up*.002f,.008f,brass);
             }
             w.tiledQuad(a,b,c,d,p,.8f);
+        }
+    }
+    if(const auto& car=room.platform){
+        // Twin iron runners under the carriage make its path across the sump
+        // visible from either dock and give a stationary reference for motion.
+        for(float sign:{-1.f,1.f}){
+            const auto offset=Vec3{sign*car->halfWidth*.73f,-.26f,0};
+            w.rod(w.local(car->start+offset),w.local(car->end+offset),.026f,ironwork);
+            for(int i=0;i<=4;++i){
+                const auto p=car->start+(car->end-car->start)*(float(i)/4)+offset;
+                w.rod(w.local(p),w.local({p.x,-1.42f,p.z}),.028f,brass);
+            }
         }
     }
     // Finish the exposed edge of the deck below the corridor walls.
@@ -880,6 +923,15 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
     // side turning here would promise floor that disappears on crossing.
     const auto out=next?f:f*-1.f;
     const float lip=gate.halfWidth;
+    // A short ladder bay can raise the ground at one jamb of the return
+    // arch. Leave headroom above the highest point across the opening.
+    float extraHeadroom=0;
+    if(room.obstacle.kind==dungeon::BodyMove::Ladder){
+        for(float u:{-.99f,.99f}){
+            const auto p=w.world(o+x*(lip*u));
+            extraHeadroom=std::max(extraHeadroom,room.height(p.x,p.z)-gate.center.y);
+        }
+    }
     const bool continuous=!sidePassage && (next?room.roundExit:room.roundEntry);
     if(!continuous){
         const auto end=o+out*.12f;
@@ -887,8 +939,8 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
         for(float d:{.03f,.08f,.12f})for(float u:{-.99f,-.5f,0.f,.5f,.99f})
             if(room.walkable(w.world(o+out*d+x*(lip*u))))clear=false;
         if(clear){
-            w.addDoor({gate.center,next?gate.forward:gate.forward*-1.f,lip,!next && gate.destination<0});
-            const auto l=o-x*lip,r=o+x*lip,back=end-o,top=up*2.35f;
+            w.addDoor({gate.center,next?gate.forward:gate.forward*-1.f,lip,!next && gate.destination<0,2.35f+extraHeadroom});
+            const auto l=o-x*lip,r=o+x*lip,back=end-o,top=up*(2.35f+extraHeadroom);
             w.tiledQuad(l,r,r+back,l+back,deck[room.level],.8f);
             w.quad(l,l+back,l+back+top,l+top,frame);
             w.quad(r,r+back,r+back+top,r+top,frame);
@@ -899,14 +951,14 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
             w.quad(l+top,r+top,r+top+back,l+top+back,slate);
         }
     }
-    w.arch(o,x,2*r,1.94f,.41f,.055f,frame,true,std::max(2.53f,roofY-gate.center.y));
+    w.arch(o,x,2*r,1.94f+extraHeadroom,.41f,.055f,frame,true,std::max(2.53f,roofY-gate.center.y));
     for(int s:{-1,1}) {
         auto base=o+x*s*(r+.078f);
         // On tiny layouts the neighbouring return path can touch a jamb. Keep
         // the wayfinding arch overhead in that case.
         if(room.walkable(w.world(base)))continue;
-        w.shaft(base,base+up*1.94f,.065f,.048f,frame,6);
-        w.shaft(base+up*1.86f,base+up*2.04f,.085f,.055f,frame,6);
+        w.shaft(base,base+up*(1.94f+extraHeadroom),.065f,.048f,frame,6);
+        w.shaft(base+up*(1.86f+extraHeadroom),base+up*(2.04f+extraHeadroom),.085f,.055f,frame,6);
         if(next) {
             auto gem=base+up*1.44f;
             w.shaft(gem-up*.08f,gem,.015f,.042f,{Gilt,{.98f,.73f,.27f},true},4);
@@ -961,7 +1013,7 @@ inline void drawFoldDoors(const DungeonArt& art,iron::Vec3 eye,iron::WorldMesh& 
                 }
             };
             constexpr Vec3 wood{.34f,.17f,.08f},iron{.14f,.16f,.18f},brass{.80f,.50f,.19f};
-            panel(.006f,w,0,2.35f,.055f,8,wood);
+            panel(.006f,w,0,door.height,.055f,8,wood);
             panel(w*.07f,w*.92f,.18f,.94f,.052f,8,Vec3{.19f,.083f,.04f});
             panel(w*.07f,w*.92f,1.21f,2.12f,.052f,8,Vec3{.19f,.083f,.04f});
             for(float y:{.14f,1.06f,2.13f})panel(.011f,w,y,y+.037f,.047f,1,iron);
@@ -1039,7 +1091,7 @@ inline DungeonArt buildDungeonArt(const dungeon::DungeonRoom& room,bool chestOpe
     }
     const float roofY=std::max(hi.y,room.carrier?room.carrier->highY:hi.y)+2.32f+
                       std::clamp(room.halfWidth*.84f,.24f,.70f);
-    w.clearScenery(sceneryStart,lo-Vec3{.18f,.08f,.18f},{hi.x+.18f,roofY+.08f,hi.z+.18f});
+    w.clearScenery(sceneryStart,lo-Vec3{.18f,room.platform?1.50f:.08f,.18f},{hi.x+.18f,roofY+.08f,hi.z+.18f});
     threshold(w,room,room.entry,roofY,false);
     threshold(w,room,room.exit,roofY,true);
     if(room.branch)threshold(w,room,*room.branch,roofY,true,true);

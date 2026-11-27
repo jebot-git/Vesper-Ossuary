@@ -1,6 +1,7 @@
 // CPU mesh audit. Cast short segments against the same triangle batch the
 // renderer consumes, without loading a window system, graphics API or XR runtime.
 #include "dungeon_art.hpp"
+#include "dungeon_traversal_art.hpp"
 #include <iostream>
 #include <stdexcept>
 #include <set>
@@ -192,6 +193,34 @@ int main(int argc,char** argv)try{
     if(!hits(shut,{.05f,1,-.2f},{.05f,1,.2f}) || hits(parted,{.05f,1,-.2f},{.05f,1,.2f}) ||
        !hits(parted,{.45f,1,-.2f},{.45f,1,.2f}) || !open.empty())
         throw std::runtime_error("Folded doors did not clear their threshold on approach");
+    dungeon::DungeonLayout stations(137,{2,1.5f});
+    for(int slot:{10,13}){
+        stations.enter(stations.roomId(0,slot));
+        const auto& hall=stations.room();
+        auto car=hall.platform.value();
+        const auto middle=(car.start+car.end)*.5f;
+        const auto staticBatch=vr::buildDungeonArt(hall).mesh;
+        const Vec3 up{0,1,0};
+        if(hits(staticBatch,middle+up*.05f,middle-up*.15f) ||
+           !hits(staticBatch,middle-up,middle-up*1.6f))
+            throw std::runtime_error("Moving carriage rides over solid floor or missing sump");
+        car.center=middle;
+        iron::WorldMesh carried;
+        vr::traversal_art::drawPlatform(carried,car);
+        if(!hits(carried,middle+up*.07f,middle-up*.15f) ||
+           hits(carried,car.start+up*.07f,car.start-up*.15f))
+            throw std::runtime_error("Moving deck and rendered tread disagree");
+    }
+    stations.enter(stations.roomId(0,12));
+    const auto& ladder=stations.room().obstacle;
+    if(ladder.kind!=dungeon::BodyMove::Ladder)throw std::runtime_error("Ladder fixture changed");
+    iron::WorldMesh ladderMesh;
+    vr::traversal_art::drawObstacle(ladderMesh,ladder);
+    for(int i=0;i<ladder.rungCount();++i){
+        const auto p=ladder.rung(i);
+        if(!hits(ladderMesh,p+Vec3{0,.035f,0},p-Vec3{0,.035f,0}))
+            throw std::runtime_error("Ladder grip has no rendered rung");
+    }
     // The adjacent chart owns the opposite collision half, but the entire
     // visible ring should retain its physical floor UVs and wall light.
     dungeon::DungeonLayout ring(137,{5,5});

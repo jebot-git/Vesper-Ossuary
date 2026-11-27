@@ -46,15 +46,21 @@ Dispensary chests sit in wall niches at the entrance, in the side loops and at s
 
 Run `./build/check_dungeon_layout --distances` to see the conservative shortest-route bound and the main-route centreline length for each floor. The test measures distances on the physical floor between the actual gate segments and across the curved collision sectors.
 
+## Traversal rooms
+
+Each floor has a moving platform on the main route and one of each type in the side loops. On the oak rollers, face the far dock and take backward steps to carry the drums forward. On the cable ferry, face across the shaft and step sideways across the boards. Stop stepping to stop the platform. Retrace the movement to return. On seed 137 in a 2 × 1.5 m playspace, each side crossing uses a 1.20 m physical path between gates and spans 4.50 m along the virtual hall. Platform travel preserves tracked hand reach and stereo separation. Only physical walking counts toward the floor distance requirement. [Five traversal rooms in a 2 × 1.5 m playspace](../review/dungeon-traversal.jpg)
+
+The side loops also contain two of three body challenges per floor. Crouch under the striped lintel, hop over the brass sill, or grip a side-wall ladder with a free hand. Pull a rung down to lift yourself and push up to descend. With optical tracking, pinch thumb and middle finger to grip. A checkpoint remembers which side of an obstacle you reached, your ladder height, and the position of the moving deck and its loose items. If tracking resumes away from the saved deck position, follow the headset's direction and distance cue to rejoin it.
+
 ## Floor-plan capacity
 
 Run `./build/check_corridor_art --capacity` to repeat the measurements. The CPU sweep generated every active section for seeds 19, 137 and 824 at each footprint below. Landmark turns count horizontal direction changes in the original fixed sections. Curved sectors count the convex pieces in one swept gallery. Triangles count the largest static architecture batch observed, including the exterior scenery and excluding the runtime bitmap direction plates. These counts describe geometry; GPU frame time and stereo fill cost require separate measurements.
 
 | Tracked floor (m) | Most landmark turns | Most curved sectors | Peak static triangles |
 |---|---:|---:|---:|
-| 1 × 2 | 1 | 0 | 5,812 |
-| 2 × 1.5 | 1 | 16 | 5,852 |
-| 4 × 4 | 1 | 18 | 6,692 |
+| 1 × 2 | 2 | 0 | 5,812 |
+| 2 × 1.5 | 2 | 16 | 5,852 |
+| 4 × 4 | 2 | 18 | 6,692 |
 | 5 × 5 | 5 | 18 | 7,148 |
 | 8 × 8 | 5 | 23 | 9,298 |
 

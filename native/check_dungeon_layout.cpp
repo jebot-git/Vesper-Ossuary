@@ -7,15 +7,47 @@ using namespace vesper::dungeon;
 namespace {
 void require(bool value,const char* message){if(!value)throw std::runtime_error(message);}
 bool near(Vec3 a,Vec3 b,float eps=.0005f){return iron::length(a-b)<eps;}
+// Traverse the same grapple/pinch and physical head-motion path as the game.
+void negotiate(DungeonLayout& layout,Vec3& head,Vec3 travel){
+    const auto& obstacle=layout.room().obstacle;
+    if(obstacle.kind==BodyMove::Walk)return;
+    auto facing=iron::rotate(iron::angles(layout.yaw()),travel);
+    const bool reverse=layout.traversal().farSide;
+    if(iron::dot(facing,obstacle.forward)*(reverse?-1.f:1.f)<=0)return;
+    auto eye=layout.world(head);
+    if(std::abs(obstacle.side(eye))>.29f)return;
+    if(obstacle.kind==BodyMove::Duck){head.y=1.08f;return;}
+    if(obstacle.kind==BodyMove::Hop){
+        layout.step(head,.02f);head.y+=.11f;return;
+    }
+    // Stroke from a reachable rung; release and reach again between pulls.
+    for(int stroke=0;stroke<6;++stroke){
+        const float y=layout.traversal().lift;
+        if(reverse?y<.001f:y>=obstacle.rise-.001f)break;
+        const auto i=int(std::lround((y+1.2f-.3f)/.27f));
+        const auto rung=obstacle.rung(i);
+        std::array<vesper::hands::Input,2> controls{};
+        auto stageGrip=iron::rotate(iron::angles(-layout.yaw()),rung-layout.translation());
+        controls[1].grip=vesper::hands::Pose{stageGrip,{}};
+        layout.step(head,.02f,true,controls);
+        controls[1].squeeze=1;layout.step(head,.02f,true,controls);
+        for(int frame=0;frame<6;++frame){
+            controls[1].grip->p.y+=reverse?.045f:-.045f;
+            layout.step(head,.02f,true,controls);
+        }
+        controls[1].squeeze=0;layout.step(head,.02f,true,controls);
+    }
+}
 void sample(DungeonLayout& layout,Vec3 a,Vec3 b){
     int count=std::max(1,int(std::ceil(iron::length(b-a)/.035f)));
     for(int i=1;i<=count;i++){
         auto point=i==count?b:a+(b-a)*(float(i)/count);
         point.y=1.66f;
+        negotiate(layout,point,b-a);
         layout.step(point,1.f/90);
         const auto world=layout.world(point);
         require(layout.room().walkable(world),"view left rendered floor");
-        require(std::abs(world.y-layout.room().height(world.x,world.z)-point.y)<.0005f,"floor missed camera");
+        require(layout.room().obstacle.kind==BodyMove::Ladder || std::abs(world.y-layout.room().height(world.x,world.z)-point.y)<.0005f,"floor missed camera");
         const auto hand=point+Vec3{.17f,-.34f,-.32f};
         require(near(layout.world(hand)-world,iron::rotate(iron::angles(layout.yaw()),hand-point)),"tracking scale or hand rotation changed");
         auto pose=layout.world(vesper::hands::Pose{hand,iron::angles(.7f,-.8f,.15f)});
@@ -33,6 +65,37 @@ void follow(DungeonLayout& layout,int n,bool reverse){
             const auto* c=layout.carrier();
             require(c && !c->moving && c->aboard && (reverse?c->progress==0:c->progress==1),"pump cage failed to dock");
         }
+    }
+}
+void rollingCrossings(){
+    using L=DungeonLayout;
+    for(auto area:{Playspace{1,2},Playspace{2,1.5f},Playspace{5,5}})for(int slot:{10,13}){
+        const int id=L::roomId(0,slot);
+        L layout(137,area);layout.enter(id);
+        const auto physical=layout.stagePath(id);
+        const auto chord=physical.back()-physical.front();
+        auto head=[&](float t){auto p=physical.front()+chord*t;p.y=1.64f;return p;};
+        layout.step(head(.3f));
+        const auto oldDeck=layout.room().platform.value();
+        const auto oldEye=layout.world(head(.3f));
+        sample(layout,head(.3f),head(.6f));
+        const auto deck=layout.room().platform.value();
+        const auto newEye=layout.world(head(.6f));
+        const auto tracked=iron::rotate(iron::angles(layout.yaw()),chord*.30f);
+        require(deck.progress>oldDeck.progress && deck.center.z<oldDeck.center.z,"platform stationary during measured step");
+        require(layout.room().entry.center.z-layout.room().exit.center.z>std::max(area.width,area.depth),"platform chamber fits entirely inside stage");
+        require(newEye.z<oldEye.z && (slot==10?tracked.z>0:tracked.x>0 && std::abs(tracked.z)<.001f),
+            "backward or lateral step did not transport rider");
+        const auto hand=head(.6f)+Vec3{.16f,-.33f,-.37f};
+        require(near(layout.world(hand)-newEye,iron::rotate(iron::angles(layout.yaw()),hand-head(.6f))),"platform warped hand reach");
+        L resumed(137,area);resumed.enter(id);resumed.restorePlatform(deck.riderFraction);
+        resumed.step(head(.05f));require(resumed.room().platform->waitingForRider && near(resumed.room().platform->center,deck.center),"rebase drove platform");
+        resumed.step(head(.6f));require(!resumed.room().platform->waitingForRider && near(resumed.world(head(.6f)),newEye),"lost restored moving platform position");
+        resumed.step(head(.65f),.02f,false);
+        require(near(resumed.room().platform->center,deck.center),"pause advanced moving platform");
+        resumed.step(head(.6f));
+        sample(resumed,head(.6f),head(0));
+        require(resumed.index()==layout.previousRoom(id),"could not return across platform");
     }
 }
 void pumpCage(){
@@ -291,7 +354,7 @@ int main(int argc,char** argv) try {
         for(auto seed:{0u,27u,35028u})run(area,seed);
     for(auto size:{Playspace{.60f,.60f},Playspace{2.4f,2.4f},Playspace{2.f,3.3f}})
         for(auto seed:{101u,782u})forks(size,seed);
-    pumpCage();
+    rollingCrossings();pumpCage();
     DungeonLayout d(47,{3,3});
     d.enter(4);const auto rev=d.revision();
     d.step({1.39f,1.71f,1.34f});
