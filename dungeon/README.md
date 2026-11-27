@@ -48,7 +48,13 @@ The generator sizes the walking aisle independently of the landmark junctions. A
 
 Dispensary chests sit in wall niches at the entrance, in the side loops and at selected gallery stops. Grip the brass latch with an empty hand to open the lid. One supply and one equipment piece or ward item fall onto the reachable floor. A defeated resident leaves one supply or coin. Grip the dropped object and stash it over a shoulder. Opened lids, cleared residents and individual loot locations persist in the single save slot. Older saves retain their landmark IDs.
 
-Run `./build/check_dungeon_layout --distances` to see the conservative shortest-route bound and the main-route centreline length for each floor. The test measures the physical gate openings and curved collision sectors. In a cloister, it follows the whole sequence of gate openings to account for cutting inside corners. On seed 137, the first district has a 104.3 m lower bound on both compact floors. Its main-route centreline measures 166.3 m on the 2 × 1.5 m rectangle and 302.6 m on the 2.4 m square, where walking near the inner rail shortens each lap.
+Run `./build/check_dungeon_layout --distances` to see the conservative shortest-route bound and the main-route centreline length for each floor. The test measures the physical gate openings and curved collision sectors. In a cloister, it follows the whole sequence of gate openings to account for cutting inside corners. On seed 137, the first district has a 104.3 m lower bound on the rectangle and a 146.1 m lower bound on the square. Its main-route centreline measures 166.3 m on the 2 × 1.5 m rectangle and 302.6 m on the 2.4 m square, where walking near the inner rail shortens each lap.
+
+Short resident rooms stretch the approach to a 4.8 m virtual span along the walking route. Curved galleries scale both horizontal axes to preserve their bends. Eye separation and reach remain at tracked scale. On arrival, a living resident needs at least 2.15 m of horizontal clearance from the player. The resident holds position until the player takes a physical step into the encounter or lands a hit. Stepping out of a doorway, returning through it, and restoring a checkpoint all use the same arrival protection.
+
+Between attacks, melee residents back away and face the player before stepping back into striking range. Ranged residents leave more room for their volley. A resident can step sideways around a wall or jamb while yielding.
+
+During melee wind-ups, bring the weapon’s guard segment within 8.1 cm of the amber bar’s midpoint and align it within 32° of the bar in either direction. On the sabre this segment runs across the crossguard. Hold the pose as the timing marks converge. A parry has no minimum swing speed. Brace weapons with a support grip using the free hand. Ordinary guardable attacks are active from frames 28–32 at 30 Hz (about 133 ms), and enemy counters from frames 20–22 (about 67 ms). Dodge chevrons signal an evade. When a guard breaks, swing within 38° of the signed counter arrow or thrust into the depth mark.
 
 ## Traversal rooms
 
@@ -62,12 +68,12 @@ Run `./build/check_corridor_art --capacity` to repeat the measurements. The CPU 
 
 | Tracked floor (m) | Most landmark turns | Most curved sectors | Peak static triangles |
 |---|---:|---:|---:|
-| 1 × 2 | 2 | 0 | 5,812 |
-| 2 × 1.5 | 2 | 0 | 5,852 |
-| 2.4 × 2.4 | 2 | 18 | 6,570 |
-| 4 × 4 | 2 | 18 | 6,746 |
-| 5 × 5 | 5 | 18 | 7,148 |
-| 8 × 8 | 5 | 23 | 9,298 |
+| 1 × 2 | 2 | 0 | 6,958 |
+| 2 × 1.5 | 2 | 0 | 6,480 |
+| 2.4 × 2.4 | 2 | 18 | 6,644 |
+| 4 × 4 | 2 | 18 | 6,818 |
+| 5 × 5 | 5 | 18 | 7,178 |
+| 8 × 8 | 5 | 23 | 9,326 |
 
 Each seed yielded 20–23 independent cycles across the eight districts (unique undirected edges minus sections plus one). Compact floors can support longer routes and additional loops by connecting more sections over successive portal crossings. A second side door or four-way junction requires replacing the single optional branch with a collection and updating door crossing, wayfinding and reverse traversal together. New sections also need stable checkpoint IDs. A true overpass needs a vertical layer in collision queries: the current floor lookup selects a height from X and Z alone.
 

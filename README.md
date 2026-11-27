@@ -6,6 +6,18 @@ The [game design rules](DESIGN.md) define directional VR melee, ranged weak-poin
 
 ![Approaching the bell-headed warden](review/encounter.jpg)
 
+## Native release packages
+
+Build from the repository root on the Linux development machine. The scripts write the packages to `build/releases/`.
+
+| Target | Build command | Launch |
+| --- | --- | --- |
+| Linux x86-64 | `tools/build_linux.sh` | Extract the tarball and run `./vesper-ossuary`. |
+| Windows x86-64 | `python3 packaging/windows/package.py` | Extract the ZIP and run `Vesper Ossuary.cmd`. |
+| Standalone Quest 3 | `python3 tools/build_quest.py` | Sideload the APK and open Vesper Ossuary from Unknown Sources. |
+
+The desktop clients use the active OpenXR runtime. The Linux packaging script uses Fedora/Nobara RPM metadata. Cross-builds reuse the sibling Mecha Hack XR target builds and the Iron Soldier XR dependency cache. Windows also uses libpng from the sibling fltk-vr tree. Quest uses Android SDK platform 34, build-tools 36.1.0, NDK 29.0.14206865, and a JDK. The default sideload build uses the local Android debug keystore.
+
 ## First dungeon stage
 
 Run `./build/dungeon_xr` from the repository root for a seeded descent of at least 100 physical metres per floor. Each of the eight Gothic and Victorian districts has ten main-route landmarks, two side loops and measured gallery wings. The gallery wings fold into quarter-turn cloisters or continuous rotundas according to the tracked floor. Open rotunda bays frame the surrounding district. Backwards-driven rollers and sideways ferries cross halls larger than the tracked floor. Side passages add low lintels, jump sills and grip-driven ladders between landings. Handheld lights change what you see and how each resident responds. [Launch and play](dungeon/README.md) · [District gallery](review/dungeon-districts.jpg) · [Light comparison](review/dungeon-lighting.jpg)

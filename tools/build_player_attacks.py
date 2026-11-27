@@ -105,7 +105,8 @@ def build():
             assert effect['preset'] in effect_packs[effect['pack']],(mark,effect)
     design=profiles()
     weapons={}
-    blade_edges={'vestry_shard':1,'twilight_shear':1,'sainted_sabre':-1,
+    # The sabre turns back towards its tip (-X). Its convex cutting belly is +X.
+    blade_edges={'vestry_shard':1,'twilight_shear':1,'sainted_sabre':1,
                  'tithe_chisel':-1,'hourhand_rapier':1}
     for slug,asset in sorted(all_assets().items()):
         role=asset['role']

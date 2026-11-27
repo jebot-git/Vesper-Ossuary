@@ -55,49 +55,65 @@ def frame(sprite, f):
                    (32,top+3),(15,top+12)], SCARLET if j==1 else GOLD)
             line([(17,top+6),(32,top-3),(47,top+6)], CREAM)
     elif sprite == 'tell_volley':
-        # A three-pronged fan opens over a boss-shaped emitter socket.
-        for a in (-118-f*4,-90,-62+f*4):
-            shape([polar(8,a-12),polar(23+f,a-6),polar(26,a),polar(19,a+8),
-                   polar(8,a+12)], GOLD)
-        arc(13,0,180,SCARLET,4)
-        arc(9,0,180,CREAM,2)
-        shape([(27,34),(32,29),(37,34),(32,40)], OX)
+        # Three stained-glass lancets rise from a shared brass sill.
+        for i in (-1,0,1):
+            x=32+i*(10+f);base=43-abs(i)*3;top=12+abs(i)*6-f
+            shape([(x-5,base),(x-5,top+12),(x-3,top+5),(x,top),
+                   (x+4,top+6),(x+5,top+12),(x+5,base)],OX)
+            line([(x-4,base-2),(x-4,top+11),(x,top+2)],GOLD,2)
+            line([(x,top+7),(x,base-1)],CREAM,2)
+        line([(15,44),(24,46),(32,50),(40,46),(49,44)],GOLD,3)
     elif sprite == 'bolt_catch':
-        # The central hole is intentionally open in every rotation.
-        radius = (17,18,17,16)[f]
+        # Quatrefoil rose window. Each teal petal is edged in brass; the
+        # four cusps and central hole identify a catch even in monochrome.
+        angle=f*6
         for i in range(4):
-            a=i*90-45+f*5
-            shape([polar(radius+6,a),polar(radius-1,a+20),polar(radius,a+40),
-                   polar(radius-6,a+34),polar(radius-6,a+5)], JADE)
-            arc(radius+1,a+10,a+54,ICE,3)
-        arc(11,0,359,GOLD,2)
+            a=angle+i*90
+            points=[polar(11,a-40),polar(21,a-37),polar(25,a-16),polar(26,a),
+                    polar(25,a+16),polar(21,a+37),polar(11,a+40),polar(15,a)]
+            shape(points,JADE)
+            line(points[:5],ICE,3)
+            line([polar(12,a-34),polar(19,a),polar(12,a+34)],GOLD,2)
+        arc(10,0,359,GOLD,2)
     elif sprite == 'bolt_hazard':
+        # Solid oxblood heart and three recurved iron thorns, no catch aperture.
         for i in range(3):
-            a=-90+i*120+f*30
-            shape([polar(24,a),polar(10,a+34),polar(14,a+75),
-                   polar(6,a+85),polar(8,a-42)], SCARLET)
-        shape([polar(11,f*30-90+i*120) for i in range(3)], GOLD)
-        shape([polar(5,f*30-90+i*120) for i in range(3)], CREAM, None)
+            a=-90+i*120+f*17
+            outline=[polar(25,a),polar(18,a+24),polar(12,a+49),polar(16,a+77),
+                     polar(7,a+65),polar(5,a-18),polar(13,a-3)]
+            shape(outline,OX)
+            line(outline[:3],SCARLET,3)
+            line([polar(20,a+10),polar(9,a+33)],GOLD,2)
+        shape([polar(11,-90+f*17+i*120) for i in range(3)],SCARLET)
+        shape([polar(5,-90+f*17+i*120) for i in range(3)],CREAM,None)
     elif sprite == 'bolt_return':
+        # A teal processional spear with split swept-back quillons.
         k=(0,2,3,1)[f]
-        shape([(32,7),(45+k,30),(37,40),(32,55),(28,40),(19-k,30)], JADE)
-        shape([(32,10),(38,30),(32,43),(26,30)], CREAM, None)
-        line([(16,39-k),(21,43),(23,47+k)], GOLD)
-        line([(48,39-k),(43,43),(41,47+k)], GOLD)
+        shape([(32,5),(40,23),(37,32),(32,40),(27,32),(24,23)],JADE)
+        line([(32,9),(32,34)],CREAM,3)
+        for side in (-1,1):
+            shape([(32+side*3,31),(32+side*(18+k),22),(32+side*13,36),
+                   (32+side*8,40),(32+side*10,33)],GOLD)
+        line([(32,38),(32,53)],GOLD,3)
+        shape([(32,49),(36,53),(32,57),(28,53)],ICE)
     elif sprite == 'weapon_release':
-        reach=(12,24,17,11)[f]
-        for a in (-90,-20,50,130,200):
-            shape([polar(5,a-25),polar(reach,a),polar(4,a+30)],GOLD)
-        arc(5+3*f,0,359,CREAM if f<2 else OX,2)
-        if f<3:
-            d.ellipse((28,28,36,36), fill=CREAM)
+        # A broken quatrefoil of hot glass and four ivory pinnacles.
+        reach=(13,24,20,16)[f]
+        for a in (-90,0,90,180):
+            shape([polar(5+f,a-24),polar(reach-5,a-15),polar(reach,a),polar(reach-7,a+13),
+                   polar(6+f,a+24)],GOLD)
+            arc(8+2*f,a+12,a+76,OX,3)
+            line([polar(7+f,a),polar(reach-2,a)],CREAM,2)
     elif sprite == 'melee_arc':
+        # A serrated gilded crescent, each barb set into an oxblood channel.
         a=-140+f*30
         rim=[polar(25,a+i*8) for i in range(16)]
         back=[polar(24-(i//3),a+i*8) for i in reversed(range(16))]
         shape(rim+back,GOLD,None)
         line(rim[-7:],CREAM,3)
-        arc(17,a+55,a+122,SCARLET,2)
+        for j in (45,73,101):
+            shape([polar(22,a+j),polar(14,a+j+15),polar(21,a+j+12)],OX,None)
+            line([polar(15,a+j+15),polar(22,a+j+6)],SCARLET,2)
     elif sprite == 'dodge_wake':
         for j in range(3):
             x=12+j*9+f*2
@@ -126,14 +142,14 @@ def frame(sprite, f):
         line([(26-f,24),(24-f,30),(29-f,35)],GOLD)
         line([(35+f,28),(39+f,33),(36+f,41)],GOLD)
     elif sprite == 'counter_open':
-        # Four outward-opening square corners leave the actual weak point visible.
-        r=13+(0,3,5,2)[f]
-        for sx,sy in ((-1,-1),(-1,1),(1,-1),(1,1)):
-            def corner(dx,dy):
-                return (32+dx*sx,32+dy*sy)
-            line([corner(r-8,r+1),corner(r+1,r+1),corner(r+1,r-8)],INK,6)
-            line([corner(r-8,r),corner(r,r),corner(r,r-8)],ICE,3)
-            line([corner(r+2,r+2),corner(r+5,r+5)],GOLD)
+        # Interrupted mandorla tracks the exposed socket, leaving the core clear.
+        r=14+(0,2,4,1)[f]
+        for side in (-1,1):
+            points=[(32+side*2,32-r-5),(32+side*(r-2),32-r//2),
+                    (32+side*r,32),(32+side*(r-2),32+r//2),(32+side*2,32+r+5)]
+            line(points,INK,6);line(points,ICE,3)
+            shape([(32+side*r,29),(32+side*(r+5),32),(32+side*r,35)],GOLD)
+        shape([(32,32-r-9),(35,32-r-5),(32,32-r-2),(29,32-r-5)],GOLD)
     elif sprite == 'intercept_spark':
         for i in range(6):
             a=-90+i*60

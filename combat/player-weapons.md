@@ -47,4 +47,4 @@ Weapon-family effects and ordinary shots reference the `player` pack. Charged re
 
 Regenerate with `python3 tools/build_player_attacks.py` after exporting weapons. Run `python3 tools/build_player_attacks.py --check` to compare the published manifest against the GLB contacts, named clips, clip durations and effect packs. The authoring defaults need real-controller testing for comfort, reach and encounter timing.
 
-The sabre, greatsword, rapier, dirk and shears roll about their authored hilt axis when held. The grip rotation in the player weapon manifest applies to the visible blade, strike face, guard segment and support socket together.
+The sabre, greatsword, rapier, dirk and shears roll about their authored hilt axis when held. The grip rotation in the player weapon manifest applies to the visible blade, strike face, guard segment and support socket together. On the Sainted Sabre, the convex cutting edge faces forward from either controller. The blade curves back toward its point.

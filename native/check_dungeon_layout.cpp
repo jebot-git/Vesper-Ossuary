@@ -223,7 +223,7 @@ void forks(Playspace area,unsigned seed,bool expanded=false){
 // Project the actual sequence of departure openings onto each tracking axis.
 // A walker can cut every corner and choose a different point at each jamb.
 // The shortest 1D walk through these intervals still bounds total variation.
-double cloisterDistance(DungeonLayout& layout,int wing,Playspace area,bool expanded){
+double cloisterDistance(DungeonLayout& layout,int wing,Playspace area){
     using L=DungeonLayout;
     struct AxisWalk{
         double lo,hi,distance=0;
@@ -240,11 +240,7 @@ double cloisterDistance(DungeonLayout& layout,int wing,Playspace area,bool expan
         layout.enter(id);
         const auto& gate=layout.room().exit;
         const auto center=layout.stagePath(id).back();
-        auto side=iron::rotate(iron::angles(-layout.yaw()),Vec3{-gate.forward.z,0,gate.forward.x}*gate.halfWidth);
-        if(expanded){
-            side.x*=area.width/(area.width+.5f);
-            side.z*=area.depth/(area.depth+.5f);
-        }
+        auto side=layout.galleryStageDelta(Vec3{-gate.forward.z,0,gate.forward.x}*gate.halfWidth);
         x.visit(center.x,std::abs(side.x));
         z.visit(center.z,std::abs(side.z));
     }
@@ -263,7 +259,7 @@ void floorDistance(Playspace area,bool expanded,uint32_t seed,bool report=false)
             const int wing=2*district+side;
             layout.enter(L::passage(wing,1));
             if(layout.room().exitTurn){
-                circuits[side]=cloisterDistance(layout,wing,area,expanded);
+                circuits[side]=cloisterDistance(layout,wing,area);
                 require(circuits[side]>=49.999,"corner-cutting bound below 50 physical metres in cloister wing");
             }
         }
@@ -286,25 +282,19 @@ void floorDistance(Playspace area,bool expanded,uint32_t seed,bool report=false)
                 // Project gate endpoints into the physical width/depth frame.
                 auto sideExtent=[&](const Gate& gate){
                     Vec3 side{-gate.forward.z,0,gate.forward.x};
-                    side=iron::rotate(iron::angles(-layout.yaw()),side*gate.halfWidth);
-                    if(expanded){side.x*=area.width/(area.width+.5f);side.z*=area.depth/(area.depth+.5f);}
+                    side=layout.galleryStageDelta(side*gate.halfWidth);
                     return std::abs(iron::dot(side,iron::unit(path.back()-path.front())));
                 };
                 guaranteed=std::max(0.f,iron::length(path.back()-path.front())-sideExtent(r.entry)-sideExtent(r.exit));
                 // Each convex sector must be crossed. Measure its narrowest
                 // entrance-to-exit distance directly on the tracked floor.
-                auto physical=[&](Vec3 p){
-                    p=iron::rotate(iron::angles(-layout.yaw()),p);
-                    if(expanded){p.x*=area.width/(area.width+.5f);p.z*=area.depth/(area.depth+.5f);}
-                    return p;
-                };
                 auto toSegment=[](Vec3 p,Vec3 a,Vec3 b){
                     auto ab=b-a;
                     return iron::length(p-a-ab*std::clamp(iron::dot(p-a,ab)/iron::dot(ab,ab),0.f,1.f));
                 };
                 double sweep=0;
                 for(auto& sector:r.sectors){
-                    auto q=sector.corners;for(auto& p:q)p=physical(p);
+                    auto q=sector.corners;for(auto& p:q)p=layout.galleryStageDelta(p);
                     sweep+=std::min({toSegment(q[0],q[1],q[2]),toSegment(q[3],q[1],q[2]),
                                      toSegment(q[1],q[0],q[3]),toSegment(q[2],q[0],q[3])});
                 }

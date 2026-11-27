@@ -1,5 +1,6 @@
 #include "controls_scene.hpp"
 #include "controls_art.hpp"
+#include "melee_cue.hpp"
 #include "save_slot.hpp"
 #include <iostream>
 using namespace vesper;
@@ -30,6 +31,34 @@ struct Trace {
 }
 int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_controls ROOT");
+    {
+        // Looking east after a portal, right is +Z and an inward thrust is +X.
+        const melee::Plane plane({4,1,-2},{6,1,-2});
+        const Vec3 center{4.36f,1,-2},axis=plane.direction({1,0,0});
+        require(iron::dot(axis,{0,0,1})>.999f && iron::dot(plane.direction({0,0,1}),{1,0,0})>.999f,
+                "marks kept the original chamber heading");
+        require(melee::meetsGuard(center,axis,center+axis*.1f,center-axis*.1f,.08f,32),
+                "reversed blade did not parry the displayed line");
+        require(!melee::meetsGuard(center,axis,center-Vec3{0,.1f,0},center+Vec3{0,.1f,0},.08f,32),
+                "wrong guard direction blocked");
+        auto away=center+Vec3{.25f,0,0};
+        require(!melee::meetsGuard(center,axis,away-axis*.1f,away+axis*.1f,.08f,32),
+                "parallel blade outside the indicated position blocked");
+        WorldMesh mesh;
+        melee::guard(mesh,center,axis,plane,1,false);
+        melee::counter(mesh,center,axis,plane);
+        melee::counter(mesh,center,plane.forward,plane);
+        melee::evade(mesh,center,plane,.5f);
+        melee::volley(mesh,center,plane,.5f);
+        WorldMesh sight;
+        melee::weakpoint(sight,center,plane,0);
+        require(!sight.empty() && std::all_of(sight.begin(),sight.end(),[&](const auto& v){
+            return iron::length(v.position-center)>.10f;
+        }),"weak-point tracery occluded the central aim aperture");
+        require(!mesh.empty() && std::all_of(mesh.begin(),mesh.end(),[](const auto& v){
+            return v.textured==3 && std::isfinite(v.position.x+v.position.y+v.position.z);
+        }),"dark-room cues lost emission or contain invalid vertices");
+    }
     {
         Trace menu(argv[1]);
         auto& scene=menu.scene;scene.startDungeon(137,1,2);menu.tick();menu.tick(1,true);menu.tick();
@@ -120,20 +149,36 @@ int main(int argc,char** argv) try {
             auto& hand=*blade.input[h].grip;
             hand.q=iron::angles(.4f,-.1f,.3f);
             blade.tick(3);blade.tick(1,true);
-            // In the neutral sabre grip the negative-X edge faces forward.
-            // Pausing leaves the real tracked mount visible without spring lag.
+            // Pause to inspect the actual held mesh without spring deflection.
+            // The +X belly and -X spine landmarks come from the cooked sabre
+            // at 39 and 36 cm up its hilt. Its bent tip is on the spine side.
             const float pitch=44*iron::pi/180;
-            const auto roll=hands::axisAngle({0,std::cos(pitch),-std::sin(pitch)},-iron::pi/2);
-            iron::WorldMesh expected;
-            art.draw(expected,"assets/weapons/sainted_sabre.glb",{hand.p,iron::compose(hand.q,roll)});
+            const Vec3 hilt{0,std::cos(pitch),-std::sin(pitch)};
+            const auto file=std::filesystem::path(argv[1])/"combat/player-weapons.json";
+            const auto sabre=Json::parse(std::ifstream(file)).at("weapons").at("sainted_sabre");
+            const auto rot=sabre.at("gripRotation");
+            const auto mount=iron::compose(hand.q,{rot[0],rot[1],rot[2],rot[3]});
+            iron::WorldMesh local,expected;
+            art.draw(local,"assets/weapons/sainted_sabre.glb",{});
+            art.draw(expected,"assets/weapons/sainted_sabre.glb",{hand.p,mount});
+            auto landmark=[&](float x,float along){
+                auto v=std::find_if(local.begin(),local.end(),[&](const auto& corner){
+                    return std::abs(corner.position.x-x)<.001f &&
+                           std::abs(iron::dot(corner.position,hilt)-along)<.001f;
+                });
+                require(v!=local.end(),"cooked sabre blade landmark missing");
+                return size_t(v-local.begin());
+            };
+            const auto belly=landmark(.021f,.39f),spine=landmark(-.042f,.36f);
             const auto& batch=blade.scene.batches()[0];
-            bool found=false;
-            for(size_t i=0;i+expected.size()<=batch.size() && !found;++i){
-                found=true;
-                for(size_t j=0;j<expected.size();j+=13)
-                    if(iron::length(batch[i+j].position-expected[j].position)>.0002f){found=false;break;}
-            }
-            require(found,"sabre cutting edge sideways in tracked hand");
+            const auto held=std::search(batch.begin(),batch.end(),expected.begin(),expected.end(),
+                [](const auto& a,const auto& b){return iron::length(a.position-b.position)<.0002f;});
+            require(held!=batch.end(),"sabre mesh diverges from contact mount");
+            const auto forward=iron::rotate(hand.q,{0,0,-1});
+            const auto shaft=iron::rotate(hand.q,hilt);
+            const auto outward=iron::unit(forward-shaft*iron::dot(forward,shaft));
+            require(iron::dot(held[belly].position-held[spine].position,outward)>.06f,
+                    "sabre cutting belly faces back toward the wrist");
             blade.tick();blade.tick(1,true);blade.tick();
         }
     }
@@ -198,17 +243,20 @@ int main(int argc,char** argv) try {
     constexpr iron::Vec3 aim{-.84f,1.021f,-.55f};
     t.hand(1,aim,true);t.tick(45);require(s.targetHealth()==hp,"grip fired weapon");
     t.hand(1,aim,false);t.input[1].trigger=1;
-    bool visibleShot=false;
+    bool visibleShot=false,visibleMuzzle=false;
     for(int frame=0;frame<41;++frame){
         t.tick();
         const auto& shot=s.batches()[playerEffectBatch];
         if(shot.empty())continue;
-        require(shot.size()==6,"pistol projectile must draw one sprite");
-        const auto edge=shot[1].position-shot[0].position;
-        require(std::abs(iron::length(edge)-.24f)<.001f && shot[0].u<shot[1].u,"pistol sprite size or atlas coordinates");
-        visibleShot=true;
+        require(shot.size()%6==0,"incomplete weapon effect card");
+        for(size_t i=0;i<shot.size();i+=6){
+            const auto side=iron::length(shot[i+1].position-shot[i].position);
+            require(shot[i].u<shot[i+1].u,"weapon effect lost its atlas coordinates");
+            if(std::abs(side-.24f)<.001f)visibleShot=true;
+            if(std::abs(side-.16f)<.001f)visibleMuzzle=true;
+        }
     }
-    require(visibleShot && s.batches()[playerEffectBatch].empty(),"pistol sprite lifetime did not follow projectile");
+    require(visibleShot && visibleMuzzle && s.batches()[playerEffectBatch].empty(),"pistol shot or muzzle effect lifetime");
     require(s.targetHealth()<hp,"no damage from trigger shot");
     hp=s.targetHealth();t.tick(140);require(s.targetHealth()==hp,"held trigger repeated");
     s.trackingLost();t.tick(18);require(s.targetHealth()==hp,"tracking reacquisition fired");

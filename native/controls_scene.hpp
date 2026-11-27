@@ -3,11 +3,12 @@
 #include "pause_menu.hpp"
 #include "dungeon_light.hpp"
 #include <memory>
+#include <span>
 
 namespace vesper::vr {
 enum class SoundPriority { Background, Normal, Foreground };
 struct SoundEvent {std::string path; iron::Vec3 position; float gain=1; SoundPriority priority=SoundPriority::Normal;};
-inline constexpr size_t combatEffectBatch=5,playerEffectBatch=6,menuBatch=7;
+inline constexpr size_t combatEffectBatch=5,playerEffectBatch=6,meleeCueBatch=7,menuBatch=8;
 using SceneBatches=std::array<iron::WorldMesh,menuBatch+1>;
 class ControlsScene {
 public:
@@ -34,6 +35,7 @@ public:
     hands::Pose worldView(hands::Pose stageEye) const;
     const DungeonLighting* lighting() const;
     const iron::WorldMesh* architecture() const;
+    std::span<const DungeonFixture> architectureFixtures() const;
     uint64_t geometryRevision() const;
     iron::Vec3 offset() const;
     const SceneBatches& batches() const;

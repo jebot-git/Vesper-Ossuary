@@ -25,12 +25,12 @@ struct OrganBolt {
 struct InjuryAttack {
     double seconds=-1;
     float rest=1.3f;
-    bool counter=false, released=false, locked=false;
+    bool counter=false, released=false, locked=false, meleeResolved=false, blocked=false;
     Vec3 aim{};
     uint64_t serial=0;
     std::vector<OrganBolt> bolts;
     void interrupt(){
-        seconds=-1;rest=1.3f;released=false;locked=false;bolts.clear();
+        seconds=-1;rest=1.3f;released=false;locked=false;meleeResolved=false;blocked=false;bolts.clear();
     }
 };
 struct FluidDrop {Vec3 position,velocity;float floor,life;bool settled=false;};

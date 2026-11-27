@@ -13,15 +13,22 @@ class InjuryArt {
     };
     std::map<std::string,Anatomy> roster;
 
-    struct Material {Vec3 colour; int tile;};
-    static constexpr Material bone{{.83f,.69f,.43f},2}, ivory{{.95f,.84f,.65f},2},
-        muscle{{.49f,.043f,.058f},5}, cut{{.21f,.012f,.021f},5},
-        tendon{{.73f,.36f,.27f},4}, membrane{{.52f,.21f,.28f},4},
-        pearl{{.66f,.48f,.40f},10}, fluid{{.24f,.017f,.039f},5}, shine{{.59f,.115f,.12f},5};
+    struct Material {Vec3 colour; int tile; float marker;};
+    static constexpr Material bone{{.83f,.69f,.43f},2,2}, ivory{{.95f,.84f,.65f},2,2},
+        muscle{{.49f,.043f,.058f},5,4}, cut{{.21f,.012f,.021f},5,4},
+        tendon{{.73f,.36f,.27f},4,4}, membrane{{.52f,.21f,.28f},4,5},
+        pearl{{.66f,.48f,.40f},10,2}, fluid{{.24f,.017f,.039f},5,2}, shine{{.59f,.115f,.12f},5,2};
 
     // The atlas uses guttered 128px tiles with PNG/glTF UV orientation.
-    static void tri(WorldMesh& out,Vec3 a,Vec3 b,Vec3 c,Material m,float shade=1.f){
+    using UV=std::array<float,2>;
+    static void tri(WorldMesh& out,Vec3 a,Vec3 b,Vec3 c,Material m,float shade=1.f,
+                    UV ua={.05f,.06f},UV ub={.94f,.15f},UV uc={.41f,.93f}){
         const float u=.25f*(m.tile%4)+.015f,v=.25f*(m.tile/4)+.015f;
+        if(m.marker>2){
+            auto add=[&](Vec3 p,UV uv){out.push_back({p,m.colour*shade,u+.22f*uv[0],v+.22f*uv[1],m.marker});};
+            add(a,ua);add(b,ub);add(c,uc);
+            return;
+        }
         out.push_back({a,m.colour*shade,u+.011f,v+.012f,2});
         out.push_back({b,m.colour*shade,u+.212f,v+.031f,2});
         out.push_back({c,m.colour*shade,u+.093f,v+.21f,2});
@@ -38,8 +45,9 @@ class InjuryArt {
             const float t=2*iron::pi*i/sides,n=2*iron::pi*(i+1)/sides;
             auto r=x*std::cos(t)+z*std::sin(t),s=x*std::cos(n)+z*std::sin(n);
             const float shade=.84f+.16f*std::abs(std::cos(t));
-            if(ra>0)tri(out,a+r*ra,a+s*ra,b+r*rb,material,shade);
-            if(rb>0)tri(out,a+s*ra,b+s*rb,b+r*rb,material,shade);
+            const float u=float(i)/sides,next=float(i+1)/sides;
+            if(ra>0)tri(out,a+r*ra,a+s*ra,b+r*rb,material,shade,{u,1},{next,1},{u,0});
+            if(rb>0)tri(out,a+s*ra,b+s*rb,b+r*rb,material,shade,{next,1},{next,0},{u,0});
         }
     }
     struct Frame {
@@ -58,9 +66,11 @@ class InjuryArt {
             auto a=ring(i,-.34f,.77f),b=ring(i+1,-.34f,.77f);
             auto c=ring(i,.38f,1),d=ring(i+1,.38f,1);
             const float shade=.83f+.17f*(i%3)/2;
-            tri(out,f.p(center.x,center.y-radii.y,center.z),a,b,m,shade);
-            tri(out,a,c,b,m,shade);tri(out,b,c,d,m,shade);
-            tri(out,c,f.p(center.x,center.y+radii.y,center.z),d,m,shade);
+            const float u=float(i)/7,next=float(i+1)/7,mid=(u+next)*.5f;
+            tri(out,f.p(center.x,center.y-radii.y,center.z),a,b,m,shade,{mid,1},{u,.67f},{next,.67f});
+            tri(out,a,c,b,m,shade,{u,.67f},{u,.31f},{next,.67f});
+            tri(out,b,c,d,m,shade,{next,.67f},{u,.31f},{next,.31f});
+            tri(out,c,f.p(center.x,center.y+radii.y,center.z),d,m,shade,{u,.31f},{mid,0},{next,.31f});
         }
     }
     static void drawCore(WorldMesh& out,const Frame& f,Organ organ,int stage,float pulse,float side){

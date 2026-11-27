@@ -41,6 +41,8 @@ Keep **all assets low-triangle**. Spend geometry on the outer contour, articulat
 
 ## Renderer and audio
 
+Use Gouraud shading for dungeon architecture, enemies and items. On arches and ribs, interpolate the response to each fixture between corners and preserve hard masonry edges. Baked occlusion keeps window shadows sharp. Use broad damp highlights for exposed tissue, warm transmission for backlit thin membranes, and painted veins and bruising for close-range anatomy. Use broad lighting gradients to describe the form, painted textures for fine anatomy and wear, and emissive marks for combat information that must remain visible in darkness.
+
 Use PSX-style shading for the playable scene. Light and fog the surfaces, then reduce display colour to five bits per channel with ordered dithering. Use nearest-filtered texels when magnifying dungeon surfaces and effect sprites.
 
 The production game uses the **Mecha Hack XR / Iron Soldier XR C++ graphics and sound engine** for desktop and standalone Quest OpenXR. Route stereo rendering, tracked weapon placement, projectile drawing and positional audio through that engine. Place an enemy tell at the emitter, an interception at the contact and a weak-point impact at the target. Keep their timing tied to the same combat events that drive the visuals. Godot serves only the initial prototype.

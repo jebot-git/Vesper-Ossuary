@@ -1,4 +1,5 @@
-#include "dungeon_light.hpp"
+#include "dungeon_lightmap.hpp"
+#include "gouraud_normals.hpp"
 #include <iostream>
 #include <set>
 #include <string>
@@ -10,6 +11,52 @@ void require(bool ok,const char* reason) {
     if(!ok) throw std::runtime_error(reason);
 }
 bool near(float a,float b) { return std::abs(a-b)<.0001f; }
+void checkLightmap(){
+    // One large receiver, with shelving that casts a shadow from the front
+    // light. The other fixture reaches the same point around its side.
+    iron::WorldMesh mesh{{{0,0,0}},{{2,0,0}},{{0,2,0}}};
+    const std::array<DungeonFixture,4> lights{{
+        {FixtureKind::Gas,{0,0,2}}, {FixtureKind::Gas,{2,0,1}},
+        {FixtureKind::Gas,{25,0,0}}, {FixtureKind::Gas,{0,0,2}}
+    }};
+    const auto clear=bakeDungeonLightmap(mesh,lights);
+    mesh.insert(mesh.end(),{{{-.4f,-.4f,1}},{{.4f,-.4f,1}},{{.4f,.4f,1}},
+                            {{-.4f,-.4f,1}},{{.4f,.4f,1}},{{-.4f,.4f,1}}});
+    DungeonLightmapBaker baker;
+    baker.submit(1,mesh,{});baker.submit(2,mesh,lights);baker.wait(2);
+    require(!baker.take(1),"stale room lightmap published");
+    auto result=baker.take(2);
+    require(result.has_value() && !baker.take(2),"bake completion lost or duplicated");
+    const auto& map=*result;
+    require(map.uv.size()==mesh.size() && map.layers==2 && map.size<=256 &&
+            map.pixels.size()==size_t(map.size*map.size*6),"invalid lightmap storage");
+    auto sample=[](const DungeonLightmap& atlas,int vertex,int source){
+        const auto uv=atlas.uv.at(vertex);
+        const int x=int(uv[0]*atlas.size),y=int(uv[1]*atlas.size);
+        return atlas.pixels.at(((source/3*atlas.size+y)*atlas.size+x)*3+source%3);
+    };
+    require(sample(clear,0,0)>70 && sample(map,0,0)==0,"shelving failed to shadow the receiver");
+    DungeonLighting unoccluded;
+    unoccluded.addFixture(lights[1]);
+    require(sample(clear,0,1)==std::lround(255*lightWeight(unoccluded.points[0],Vec3{})),
+            "oblique fixture facing was baked a second time");
+    require(sample(map,0,1)>10 && sample(map,0,2)==0,"fixture channels leaked across lighting states");
+    require(sample(map,1,0)>0 && sample(map,1,3)==sample(map,1,0) && sample(map,0,3)==0,
+            "chart lost local detail or the second atlas layer");
+}
+void checkCornerNormals(){
+    const Vec3 a{0,0,0},b{1,0,0},c{0,1,0};
+    iron::WorldMesh mesh;
+    for(Vec3 p:{a,b,c, b,a,Vec3{1,-1,.3f}, a,c,Vec3{0,0,1}})mesh.push_back({p,{}});
+    GouraudNormals stream;
+    const auto& smooth=stream.build(mesh,true);
+    auto corner=iron::unit(smooth[0]);
+    require(corner.y>.1f && corner.z>.95f && iron::length(smooth[0]-smooth[4])<.0001f,
+            "the shallow bend did not share its lighting normal");
+    require(near(smooth[6].x,1) && near(smooth[6].z,0),"a hard edge was smoothed through");
+    const auto& plane=stream.build(mesh,false);
+    require(near(plane[0].y,0) && near(plane[0].z,1),"architectural face normal lost its plane");
+}
 void checkSources() {
     auto dark=dungeonLighting(7,123,8);
     auto cool=dark;
@@ -84,7 +131,7 @@ void checkDenizens() {
 }
 }
 int main() try {
-    checkSources();checkWeather();checkDenizens();
+    checkCornerNormals();checkSources();checkWeather();checkDenizens();checkLightmap();
     std::cout<<"Eight atmospheres, portable and fixed emitters, storm clock, sight and phototaxis passed\n";
     return 0;
 } catch(const std::exception& error) {std::cerr<<error.what()<<'\n';return 1;}

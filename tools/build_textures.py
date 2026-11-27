@@ -130,9 +130,47 @@ def organic_tile(name, idx):
     orm=np.stack((np.full_like(x,255),rough,metal),axis=-1)
     return detail,np.clip(orm,0,255).astype('uint8')
 
+def vascular_paint(name):
+    # Positions are local to the 116 px organic tile. The upper and lower
+    # edges share a trunk so wraps meet along lengthwise injury tubes.
+    n = CELL-2*GUTTER
+    y,x = (np.mgrid[:n,:n]+.5)/n
+    if name=='hide':
+        x = 1.-x
+        y = (y+.37)%1.
+    vessels = np.zeros_like(x)
+    # Discrete centreline knots keep fine tributaries joined to the main vein.
+    paths = [
+        (.029, .020, [(.48,-.06),(.49,.04),(.52,.13),(.47,.23),(.43,.34),
+                       (.51,.47),(.55,.57),(.50,.69),(.47,.77),(.50,.90),(.48,1.06)]),
+        (.020, .005, [(.43,.34),(.34,.32),(.26,.24),(.18,.22),(.13,.15),(.07,.13)]),
+        (.014, .004, [(.26,.24),(.23,.16),(.25,.11),(.22,.06)]),
+        (.016, .004, [(.52,.13),(.63,.15),(.70,.11),(.73,.07),(.82,.06)]),
+        (.023, .006, [(.55,.57),(.66,.53),(.72,.45),(.83,.43),(.90,.33),(.94,.32)]),
+        (.013, .004, [(.72,.45),(.74,.38),(.71,.32),(.74,.27)]),
+        (.016, .004, [(.47,.77),(.35,.71),(.27,.72),(.20,.65),(.12,.62)]),
+        (.014, .004, [(.50,.90),(.59,.82),(.70,.81),(.77,.75)]),
+    ]
+    for start,end,knots in paths:
+        for i,((ax,ay),(bx,by)) in enumerate(zip(knots,knots[1:])):
+            dx,dy = bx-ax,by-ay
+            t = np.clip(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0.,1.)
+            r = start+(end-start)*(i+t)/(len(knots)-1)
+            d2 = ((x-ax-t*dx)**2+(y-ay-t*dy)**2)/(r*r)
+            vessels = np.maximum(vessels,.67*np.exp(-1.65*d2)+.22*np.exp(-.19*d2))
+    wobble = .024*np.sin(2*math.pi*(3*y+x))+.014*np.sin(2*math.pi*(2*x-y))
+    bruising = np.zeros_like(x)
+    for cx,cy,rx,ry,depth in [(.29,.30,.19,.13,.61),(.71,.49,.14,.18,.47),
+                               (.45,.83,.20,.085,.57),(.18,.67,.080,.067,.34)]:
+        rr = ((x+wobble-cx)/rx)**2+((y-wobble*.5-cy)/ry)**2
+        bruising = np.maximum(bruising,depth*np.exp(-1.4*rr))
+    injury = 1.-(1.-vessels)*(1.-bruising)
+    return np.rint(255*np.clip(1.-injury,.08,1.)).astype(np.uint8)
+
 def main():
     base=np.zeros((SIZE,SIZE,3),dtype=np.uint8)
     orm=np.zeros_like(base)
+    paint=np.full((SIZE,SIZE),255,dtype=np.uint8)
     for idx,(name,(_,roughness,metalness)) in enumerate(SURFACES.items()):
         j,i=divmod(idx,4)
         region=np.s_[j*CELL:(j+1)*CELL,i*CELL:(i+1)*CELL]
@@ -140,6 +178,8 @@ def main():
             colour,packed=organic_tile(name,idx)
             padding=((GUTTER,GUTTER),(GUTTER,GUTTER),(0,0))
             base[region]=np.pad(colour,padding,mode='edge')
+            if name in ('blood','hide'):
+                paint[region]=np.pad(vascular_paint(name),GUTTER,mode='edge')
             orm[region]=np.pad(packed,padding,mode='edge')
             continue
         value=np.pad(pattern(name,idx),GUTTER,mode='edge')
@@ -150,7 +190,7 @@ def main():
         tile[:,:,2]=np.clip(metalness*255-np.maximum(0,196.-value)*.8,0,255)
     out=ROOT/'textures'
     out.mkdir(exist_ok=True)
-    for name,array in [('ward_detail',base),('ward_orm',orm)]:
+    for name,array in [('ward_detail',np.dstack((base,paint))),('ward_orm',orm)]:
         Image.fromarray(array).save(out/(name+'.png'),optimize=True)
 
 if __name__=='__main__': main()

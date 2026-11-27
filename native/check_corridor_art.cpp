@@ -24,6 +24,29 @@ bool hits(const iron::WorldMesh& mesh,Vec3 from,Vec3 to){
     return false;
 }
 
+// Cast through the entire framed bay, including the former narrow clearances
+// beside the crown. Oblique rays exercise the jamb, sill and soffit returns.
+void auditWindowBay(){
+    using namespace vr::masonry;
+    for(const auto width:{.59f,1.36f,2.05f}){
+        for(const auto direction:{across,iron::unit(Vec3{.43f,0,.78f})}){
+            const Vec3 inward{-direction.z,0,direction.x},o{.37f,.43f,-1.21f};
+            const float height=width+.75f,top=height+.46f;
+            Workshop w({},Vec3{0,0,1});
+            w.window(o,direction,inward,width,height,stone,rose,true,&soot,top);
+            const auto mesh=w.take().mesh;
+            for(int x=-20;x<=20;++x)for(int y=0;y<32;++y){
+                auto p=o+direction*(.49f*width*x/20)+up*(top*(y+.08f)/32);
+                for(float slope:{-.7f,0.f,.7f}){
+                    auto travel=inward+direction*slope+up*(slope*.31f);
+                    if(!hits(mesh,w.world(p+travel*.10f),w.world(p-travel*.14f)))
+                        throw std::runtime_error("Daylight leak through the framed lancet");
+                }
+            }
+        }
+    }
+}
+
 void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkWidth=false){
     constexpr Vec3 up{0,1,0};
     Vec3 lo{1e6f,1e6f,1e6f},hi{-1e6f,-1e6f,-1e6f};
@@ -50,6 +73,12 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
         Vec3 inward=iron::unit(Vec3{-along.z,0,along.x});
         const auto p=e.a+along*.47f+up*.54f;
         if(!hits(mesh,p+inward*.025f,p-inward*.025f))fail("has an unbuilt wall");
+        for(float u:{.012f,.5f,.988f}){
+            auto lintel=e.a+along*u;
+            lintel.y=std::max(hi.y,room.carrier?room.carrier->highY:hi.y)+2.26f;
+            if(!hits(mesh,lintel+inward*.095f,lintel-inward*.095f))
+                fail("has a gap between the wall bay and the vault");
+        }
         const bool exterior=std::abs(p.x-lo.x)<.001f || std::abs(p.x-hi.x)<.001f ||
                             std::abs(p.z-lo.z)<.001f || std::abs(p.z-hi.z)<.001f;
         if(!hits(mesh,p+inward*.025f+up,p-inward*.025f+up)){
@@ -167,6 +196,7 @@ void reportCapacity(){
 }
 
 int main(int argc,char** argv)try{
+    auditWindowBay();
     if(argc==2 && std::string_view(argv[1])=="--capacity"){reportCapacity();return 0;}
     if(argc==6 && std::string_view(argv[1])=="--wing-paths"){
         dungeon::DungeonLayout layout(std::stoul(argv[2]),{std::stof(argv[3]),std::stof(argv[4])});
@@ -192,6 +222,26 @@ int main(int argc,char** argv)try{
     if(std::abs(a[1].u-b[0].u)>.0001f || a[1].v!=b[0].v ||
        std::abs(a[1].u-a[0].u-2.7f)>.0001f || a[1].textured!=b[0].textured)
         throw std::runtime_error("Architectural repeat changed scale or phase at a cell seam");
+    // On a two-metre bay the old fixed offset put the sconce against the
+    // window moulding. The return gate occupies the narrow pier on the left.
+    dungeon::DungeonRoom wallBay{};
+    wallBay.index=1;wallBay.halfWidth=.45f;
+    wallBay.entry={{-.8f,0,0},{0,0,1},.40f};
+    wallBay.exit={{0,0,4},{0,0,1},.40f};
+    wallBay.edges.push_back({{-1,0,0},{1,0,0},dungeon::Surface::Stone});
+    auto bayLights=[&]{
+        vr::masonry::Workshop bay({}, {0,0,1});
+        vr::masonry::corridorShell(bay,wallBay,{-1,0,0},{1,0,1});
+        return bay.take().fixtures;
+    };
+    auto lights=bayLights();
+    auto lamp=std::find_if(lights.begin(),lights.end(),[](const auto& light){return light.kind==vr::FixtureKind::Sconce;});
+    if(lamp==lights.end() || lamp->position.x<.77f || lamp->position.x>.86f)
+        throw std::runtime_error("Wall light overlaps a window moulding, corner or door frame");
+    wallBay.index=0;
+    wallBay.edges={{{-.16f,0,0},{.16f,0,0},dungeon::Surface::Stone}};
+    lights=bayLights();
+    if(!lights.empty())throw std::runtime_error("Wall light overlaps a narrow chest recess");
     // A backdrop panel can cross an aisle even if every vertex is outside.
     // Keep its two visible wings with their original UV interpolation.
     vr::masonry::Workshop vista({0,0,0},{0,0,1});

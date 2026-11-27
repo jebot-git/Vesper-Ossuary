@@ -5,6 +5,10 @@
 
 namespace vesper::vr {
 inline std::filesystem::path defaultSlot(){
+#ifdef _WIN32
+    if(auto appData=std::getenv("LOCALAPPDATA");appData && *appData)
+        return std::filesystem::path(appData)/"Vesper Ossuary/descent.json";
+#endif
     if(auto dir=std::getenv("XDG_STATE_HOME");dir && std::filesystem::path(dir).is_absolute())
         return std::filesystem::path(dir)/"vesper-ossuary/descent.json";
     if(auto home=std::getenv("HOME");home && *home)

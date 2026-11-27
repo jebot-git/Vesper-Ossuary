@@ -1,5 +1,9 @@
-// Native Linux OpenXR controls room. The same simulation drives the preview and the headset.
+// Native OpenXR controls room. The same simulation drives the preview and the headset.
+#if defined(_WIN32)
+#include <GL/glew.h>
+#else
 #define GL_GLEXT_PROTOTYPES 1
+#endif
 #include "controls_scene.hpp"
 #include "save_slot.hpp"
 #include "dungeon_audio.hpp"
@@ -40,14 +44,23 @@ struct MirrorWindow {
     void open(bool hidden) {
         if (SDL_Init(SDL_INIT_VIDEO)) throw std::runtime_error(SDL_GetError());
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,3);
+#ifdef __ANDROID__
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,2);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,SDL_GL_CONTEXT_PROFILE_ES);
+#else
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,3);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,SDL_GL_CONTEXT_PROFILE_CORE);
+#endif
         SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE,24);
         window=SDL_CreateWindow("Vesper Ossuary",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,960,720,
                                 SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|(hidden?SDL_WINDOW_HIDDEN:SDL_WINDOW_SHOWN));
         if (!window) throw std::runtime_error(SDL_GetError());
         context=SDL_GL_CreateContext(window);
         if (!context) throw std::runtime_error(SDL_GetError());
+#if defined(_WIN32)
+        glewExperimental=GL_TRUE;
+        if (glewInit()!=GLEW_OK) throw std::runtime_error("Could not initialise OpenGL entry points");
+#endif
         SDL_GL_SetSwapInterval(0);
     }
     ~MirrorWindow() {
@@ -175,7 +188,11 @@ struct RoomXR {
         std::vector<const char*> extensions;
         extensions.reserve(5);
         extensions.push_back(xr_platform::graphicsExtension);
+#if defined(__ANDROID__)
+        extensions.push_back(XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME);
+#elif defined(XR_USE_PLATFORM_EGL)
         if (binding.egl) extensions.push_back(XR_MNDX_EGL_ENABLE_EXTENSION_NAME);
+#endif
         uint32_t count;
         XR_CALL(xrEnumerateInstanceExtensionProperties(nullptr,0,&count,nullptr));
         std::vector<XrExtensionProperties> available(count,{XR_TYPE_EXTENSION_PROPERTIES});
@@ -189,6 +206,9 @@ struct RoomXR {
         XrInstanceCreateInfo ci{XR_TYPE_INSTANCE_CREATE_INFO};
         std::strcpy(ci.applicationInfo.applicationName,"Vesper Ossuary");
         ci.applicationInfo.apiVersion=XR_MAKE_VERSION(1,0,0);
+#ifdef __ANDROID__
+        ci.next=&binding.instance;
+#endif
         ci.enabledExtensionCount=extensions.size(); ci.enabledExtensionNames=extensions.data();
         XR_CALL(xrCreateInstance(&ci,&instance));
         XrSystemGetInfo si{XR_TYPE_SYSTEM_GET_INFO};
@@ -358,7 +378,7 @@ struct RoomXR {
                         activeInput=true; lastTime=time;
                     } else reset(scene);
                 }
-                if(setup)renderer.uploadRoom(setupMesh);else renderer.upload(scene);
+                if(setup)renderer.uploadSingleMesh(setupMesh);else renderer.upload(scene);
                 for (size_t i=0;i<eyes.size();++i) {
                     eyes[i].draw(renderer,setup?views[i]:worldEye(scene,views[i]),{},i==0?mirror:nullptr);
                     auto& view=projectionViews[i];
@@ -370,18 +390,19 @@ struct RoomXR {
             } else reset(scene);
         } else reset(scene);
         XR_CALL(xrEndFrame(session,&end));
-        if (end.layerCount) SDL_GL_SwapWindow(mirror);
+        if (end.layerCount && mirror) SDL_GL_SwapWindow(mirror);
         return end.layerCount!=0;
     }
 };
 
+#ifndef __ANDROID__
 void capture(const fs::path& file,int w,int h){
     std::vector<uint8_t> pixels(size_t(w)*h*4);
     glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
     if (auto e=glGetError();e!=GL_NO_ERROR) throw std::runtime_error("OpenGL preview error "+std::to_string(e));
     png_image image{};
     image.version=PNG_IMAGE_VERSION; image.width=w; image.height=h; image.format=PNG_FORMAT_RGBA;
-    if (!png_image_write_to_file(&image,file.c_str(),0,pixels.data(),-4*w,nullptr)) throw std::runtime_error(image.message);
+    if (!png_image_write_to_file(&image,file.string().c_str(),0,pixels.data(),-4*w,nullptr)) throw std::runtime_error(image.message);
 }
 
 void dungeonPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,const fs::path& file,double seconds,float fraction,float pan,float pitch){
@@ -405,6 +426,7 @@ void dungeonPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& wind
     for(double t=0;t<seconds;t+=.1)
         scene.frame(float(std::min(.1,seconds-t)),head,input,false);
     renderer.upload(scene);
+    renderer.finishLightmap(scene);
     XrView view{XR_TYPE_VIEW};
     auto q=head.q;view.pose={{q.x,q.y,q.z,q.w},{head.p.x,head.p.y,head.p.z}};
     view.fov={-.79f,.79f,.64f,-.64f};
@@ -448,9 +470,13 @@ void preview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,cons
     renderer.draw(view,scene.offset(),w,h);
     capture(file,w,h);
 }
+#endif
 }
 
 int main(int argc,char** argv) try {
+#ifdef __ANDROID__
+    if (auto storage=SDL_AndroidGetInternalStoragePath()) setenv("XDG_STATE_HOME",storage,1);
+#endif
     fs::path root=".",output,inventoryFile;
     float height=1.66f;
     bool defineRoom=false;
@@ -467,6 +493,11 @@ int main(int argc,char** argv) try {
         return n;
     };
     bool expanded=false;
+    OrganicShading shading=OrganicShading::Gouraud;
+#ifndef __ANDROID__
+    std::string previewModel;
+    bool rearKey=false;
+#endif
     for (int i=1;i<argc;++i) {
         std::string arg=argv[i];
         if(arg=="--dungeon")dungeonMode=true;
@@ -479,6 +510,21 @@ int main(int argc,char** argv) try {
             else if(key=="salt")startLamp=LampKind::BlueSalt;
             else throw std::invalid_argument("Use --lamp off, amber, salt or beam");
         }
+        else if(arg=="--shading" && i+1<argc){
+            const std::string name=argv[++i];
+            if(name=="wrap")shading=OrganicShading::Wrap;
+            else if(name=="sheen")shading=OrganicShading::Sheen;
+            else if(name=="damp")shading=OrganicShading::Damp;
+            else if(name=="membrane")shading=OrganicShading::Membrane;
+            else if(name=="paint")shading=OrganicShading::Paint;
+            else if(name=="reference")shading=OrganicShading::Reference;
+            else if(name=="gouraud")shading=OrganicShading::Gouraud;
+            else throw std::invalid_argument("Use --shading gouraud, reference, damp, membrane, paint, wrap or sheen");
+        }
+#ifndef __ANDROID__
+        else if(arg=="--preview-backlight")rearKey=true;
+        else if(arg=="--preview-model" && i+1<argc)previewModel=argv[++i];
+#endif
         else if(arg=="--seed" && i+1<argc)seed=integer(argv[++i],UINT32_MAX);
         else if(arg=="--define-room"){defineRoom=true;dungeonMode=true;}
         else if(arg=="--chamber" && i+1<argc)chamber=integer(argv[++i],dungeon::DungeonLayout::roomIdLimit-1);
@@ -507,23 +553,53 @@ int main(int argc,char** argv) try {
             height=std::stof(argv[++i]);
             if (!std::isfinite(height)||height<.4f||height>2.5f) throw std::runtime_error("Expected LOCAL eye height in metres");
         } else {
-            std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH | --define-room] [--expand-playspace] [--chamber ID] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
+#ifndef __ANDROID__
+            if(arg=="--help")std::cout<<"Model study: --preview-model ASSET.glb --preview OUTPUT.png [--preview-backlight] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen]\n";
+#endif
+            std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH | --define-room] [--expand-playspace] [--chamber ID] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
             return arg=="--help"?0:2;
         }
     }
     if(defineRoom && area)throw std::invalid_argument("Choose --define-room or --playspace");
+#ifndef __ANDROID__
+    if(!previewModel.empty() && output.empty())throw std::invalid_argument("--preview-model requires --preview OUTPUT.png");
+#endif
     MirrorWindow window;
     window.open(!output.empty());
     ControlsScene scene(root);
-    ControlsGL renderer(root);
+    ControlsGL renderer(root,shading);
+#ifndef __ANDROID__
     if (!output.empty()){
-        if(dungeonMode){
+        if(!previewModel.empty()){
+            // Use the actual cooked mesh, runtime atlases and shader. Fixed lighting
+            // and framing keep material comparisons reproducible across runs.
+            WorldMesh subject;
+            ControlsArt(root).draw(subject,previewModel,{{0,0,-1.55f},iron::angles(.57f,-.12f)},1.45f,true);
+            auto lights=dungeonLighting(1,137,3.);
+            lights.fogDensity=0;lights.fogColor={.012f,.012f,.015f};
+            const iron::Vec3 keyPosition=rearKey?iron::Vec3{.35f,.22f,-3.f}:iron::Vec3{1.35f,.85f,-1.72f};
+            lights.add({keyPosition,{},{1.7f,1.18f,.88f},4,-1,1});
+            lights.add({{-.9f,.35f,-.3f},{},{.26f,.39f,.55f},3,-1,1});
+            renderer.uploadSingleMesh(subject,&lights);
+            XrView view{XR_TYPE_VIEW};
+            view.pose.orientation.w=1;view.fov={-.59f,.59f,.46f,-.46f};
+            float cameraZ=-2.f;
+            for(const auto& vertex:subject){
+                const auto& p=vertex.position;
+                const float framing=std::max(std::abs(p.x)/std::tan(.59f),std::abs(p.y)/std::tan(.46f));
+                cameraZ=std::max(cameraZ,p.z+framing/.86f);
+            }
+            view.pose.position.z=cameraZ;
+            int w,h;SDL_GL_GetDrawableSize(window.window,&w,&h);
+            renderer.draw(view,{},w,h);capture(output,w,h);
+        }else if(dungeonMode){
             const auto size=area.value_or(dungeon::Playspace{3.2f,3.f});
             scene.startDungeon(seed,size.width,size.depth,chamber,startLamp,expanded);
             dungeonPreview(scene,renderer,window,output,previewSeconds,fraction,pan,pitch);
         }else preview(scene,renderer,window,output);
         return 0;
     }
+#endif
     auto restore=[&]{
         if(!inventoryFile.empty())readSlot(inventoryFile,scene);
     };
@@ -535,6 +611,11 @@ int main(int argc,char** argv) try {
     int previousChamber=-1;
     bool completed=false;
     bool requested=false,menuQuit=false;
+#ifdef __ANDROID__
+    SDL_Window* mirror=nullptr;
+#else
+    SDL_Window* mirror=window.window;
+#endif
     while (!xr.done) {
         if (window.closeRequested() && !requested) {
             if (!xr.running) break;
@@ -559,7 +640,7 @@ int main(int argc,char** argv) try {
                     std::cout<<(area?"Measured override ":"OpenXR STAGE ")<<size->width<<" x "<<size->depth<<" m"<<std::endl;
                 }
             }
-            if (xr.frame(scene,renderer,window.window) && limit && --limit==0)break;
+            if (xr.frame(scene,renderer,mirror) && limit && --limit==0)break;
             const auto action=scene.takeMenuAction();
             if(action==MenuAction::Redraw)xr.requestRedraw=true;
             if(action==MenuAction::Quit && !requested){

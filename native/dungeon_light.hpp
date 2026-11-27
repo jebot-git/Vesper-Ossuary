@@ -32,14 +32,14 @@ struct DungeonAtmosphere {
 // Ambient and extinction describe the air inside each district. The last column
 // scales the three hand lamp ranges in order: flame, salt, shuttered white beam.
 inline constexpr std::array<DungeonAtmosphere,8> dungeonSkies{{
-    {{.27f,.25f,.23f},{.063f,.070f,.088f},.061f,.72f,{1.f,.93f,1.08f}},     // Quarantine Close
-    {{.135f,.17f,.16f},{.033f,.055f,.053f},.047f,.42f,{1.f,1.10f,1.14f}},// Anatomical Theatre
-    {{.135f,.073f,.044f},{.032f,.012f,.007f},.138f,.08f,{.82f,1.20f,.61f}},// Cinder Pumpworks
-    {{.24f,.29f,.26f},{.063f,.095f,.079f},.092f,.93f,{.88f,1.13f,.82f}},     // Winter Conservatory
-    {{.071f,.106f,.136f},{.014f,.035f,.057f},.138f,.32f,{.66f,1.34f,.71f}},// Flooded Chancel
-    {{.12f,.105f,.18f},{.047f,.040f,.085f},.040f,.76f,{1.05f,.77f,1.2f}},// Astral Scriptorium
-    {{.19f,.205f,.26f},{.080f,.094f,.147f},.087f,1.f,{.73f,1.f,1.04f}},     // Mourning Viaduct
-    {{.054f,.044f,.082f},{.027f,.017f,.045f},.075f,0.f,{1.23f,.67f,.9f}}  // Inverted Reliquary
+    {{.089f,.087f,.101f},{.016f,.019f,.028f},.061f,.72f,{1.f,.93f,1.08f}},  // Quarantine Close
+    {{.040f,.065f,.068f},{.009f,.018f,.019f},.047f,.42f,{1.f,1.10f,1.14f}}, // Anatomical Theatre
+    {{.050f,.023f,.021f},{.010f,.004f,.004f},.138f,.08f,{.82f,1.20f,.61f}},// Cinder Pumpworks
+    {{.071f,.095f,.103f},{.016f,.031f,.030f},.092f,.93f,{.88f,1.13f,.82f}}, // Winter Conservatory
+    {{.022f,.039f,.060f},{.004f,.010f,.022f},.138f,.32f,{.66f,1.34f,.71f}},// Flooded Chancel
+    {{.045f,.035f,.068f},{.013f,.011f,.031f},.040f,.76f,{1.05f,.77f,1.2f}}, // Astral Scriptorium
+    {{.060f,.067f,.103f},{.021f,.028f,.052f},.087f,1.f,{.73f,1.f,1.04f}},  // Mourning Viaduct
+    {{.024f,.018f,.037f},{.008f,.005f,.016f},.075f,0.f,{1.23f,.67f,.9f}}   // Inverted Reliquary
 }};
 inline constexpr std::array<const char*,8> dungeonSpecies{
     "bridle_hound","ink_surgeon","hearth_chimera","window_moth","salter_of_names",
@@ -75,16 +75,16 @@ struct DungeonLighting {
         const float clock=static_cast<float>(std::fmod(seconds,3600.0)) + position.x*.63f+position.z*.83f;
         switch(kind){
             case FixtureKind::Window:
-                add({position,dir,iron::Vec3{.46f,.66f,.95f}*(.75f+4.f*flash),6.8f,.04f,.65f});
+                add({position,dir,iron::Vec3{.50f,.71f,1.13f}*(.68f+4.f*flash),5.3f,.26f,.79f});
                 break;
             case FixtureKind::Sconce:
-                add({position,dir,iron::Vec3{1.35f,.54f,.17f}*(.94f+.06f*std::sin(clock*3.7f)),2.75f,-1,1});
+                add({position,dir,iron::Vec3{1.54f,.52f,.13f}*(.94f+.06f*std::sin(clock*3.7f)),2.1f,-1,1});
                 break;
             case FixtureKind::Gas:
-                add({position,dir,{.49f,1.04f,.82f},3.5f,-1,1});
+                add({position,dir,{.45f,1.13f,.80f},3.05f,-1,1});
                 break;
             case FixtureKind::Ember:
-                add({position,dir,iron::Vec3{2.3f,.50f,.12f}*(.91f+.09f*std::sin(clock*1.8f)),3.0f,-1,1});
+                add({position,dir,iron::Vec3{2.45f,.47f,.09f}*(.91f+.09f*std::sin(clock*1.8f)),2.4f,-1,1});
                 break;
         }
     }
@@ -126,39 +126,21 @@ inline DungeonLighting dungeonLighting(unsigned style,std::uint32_t seed,double 
 }
 
 inline constexpr const char* dungeonLightingGLSL=R"GLSL(
-uniform int dlCount;
+uniform int dlCount, bakedCount;
 uniform vec3 dlAmbient, dlFog;
 uniform float dlDensity;
 uniform vec4 dlPosition[9], dlDirection[9], dlColour[9];
-vec3 dungeonShade(vec3 surface, vec3 world, vec3 eye, vec3 normal, float emissive,
-                  bool hasFinish,vec2 roughMetal) {
-    vec3 energy=dlAmbient*(.68+.32*max(0.0,normal.y));
-    vec3 highlight=vec3(0);
-    vec3 viewDir=normalize(eye-world);
-    float gloss=1.0-roughMetal.x;
-    float exponent=mix(5.0,80.0,gloss*gloss);
-    vec3 reflectance=mix(vec3(.075),surface,roughMetal.y);
-    for(int i=0;i<dlCount;++i) {
-        vec3 v=world-dlPosition[i].xyz;
-        float d2=dot(v,v), radius=dlPosition[i].w;
-        float reach=max(0.0,1.0-d2/(radius*radius));
-        vec3 ray=v*inversesqrt(max(d2,0.00000001));
-        float cone=1.0;
-        if(dlDirection[i].w > -1.0 && d2>0.00000001)
-            cone=smoothstep(dlDirection[i].w,dlColour[i].w,dot(ray,dlDirection[i].xyz));
-        float diffuse=.28+.72*abs(dot(normal,ray));
-        energy+=dlColour[i].xyz*(diffuse*cone*reach*reach);
-        if(hasFinish && reach>0.0 && cone>0.0) {
-            vec3 h=viewDir-ray;
-            float facing=max(0.0,dot(normal,-ray));
-            float peak=max(0.0,dot(normal,h)*inversesqrt(max(dot(h,h),1e-8)));
-            highlight+=dlColour[i].xyz*(cone*reach*reach*facing*pow(peak,exponent));
-        }
-    }
-    vec3 lit=surface*(energy+vec3(emissive))+highlight*reflectance*gloss;
-    float tr=exp(-dlDensity*length(world-eye));
-    return mix(dlFog,lit,tr);
+float sourceWeight(int i,vec3 world,out vec3 ray){
+    vec3 v=world-dlPosition[i].xyz;
+    float squared=dot(v,v),radius=dlPosition[i].w;
+    ray=v*inversesqrt(max(squared,1e-8));
+    float reach=max(0.0,1.0-squared/(radius*radius));
+    float cone=1.0;
+    if(dlDirection[i].w > -1.0 && squared>1e-8)
+        cone=smoothstep(dlDirection[i].w,dlColour[i].w,dot(ray,dlDirection[i].xyz));
+    return cone*reach*reach;
 }
+float diffuseFacing(vec3 n,vec3 ray){return .10+.90*abs(dot(n,ray));}
 )GLSL";
 
 enum class LightBehaviour { Idle, Investigate, Pursue, Retreat };

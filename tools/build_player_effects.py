@@ -33,8 +33,11 @@ def paint(sprite, frame):
         inner = [polar(25-i*.43,a+i*8) for i in range(14,-1,-1)]
         rim(arc+inner,GOLD,None)
         stroke(arc[6:],CREAM,2)
-        stroke([polar(15,a+i*10) for i in range(4,10)],OX,3)
-        bead(*polar(19,a+115),3,ICE)
+        for sweep in (55,82,103):
+            fin=[polar(23,a+sweep),polar(15,a+sweep+14),polar(18,a+sweep+21),polar(23,a+sweep+9)]
+            rim(fin,JADE)
+            stroke(fin[:2],ICE,2)
+        bead(*polar(20,a+115),3,CREAM)
     elif sprite == 'player_point':
         # Parallel engraving scratches part around the fast tip.
         y = 18-3*f
@@ -118,13 +121,18 @@ def paint(sprite, frame):
             stroke(p[1:4],CREAM,2)
         pen.ellipse((27,27,37,37),outline=OX,width=2)
     elif sprite == 'player_shot':
-        # Broad asymmetric brass wings bookend the ivory heart of a normal shot.
-        length = (14,16,18,16)[f]
+        # An illuminated bodkin with two folded chapel-arch vanes. The central
+        # gold stem and the feathered tail separate it from a captured spear.
+        length=(18,20,22,20)[f]
         for side in (-1,1):
-            rim([(32+side*5,25),(32+side*(14+f),20),
-                 (32+side*(12+f),33),(32+side*5,39)],GOLD)
-        rim([(32,32-length),(37,26),(35,38),(32,32+length),(28,38),(27,27)],CREAM)
-        stroke([(32,25),(32,35)],JADE,2)
+            outer=[(32+side*3,27),(32+side*(19+f),17),(32+side*16,31),
+                   (32+side*12,29),(32+side*9,37),(32+side*3,40)]
+            rim(outer,GOLD)
+            stroke([outer[1],(32+side*11,26),outer[-2]],CREAM,2)
+        rim([(32,32-length),(37,28),(34,37),(32,50),(30,37),(27,28)],CREAM)
+        stroke([(32,25),(32,41)],OX,2)
+        for side in (-1,1):
+            stroke([(32+side*3,39),(32+side*8,46+f)],GOLD,2)
     elif sprite == 'player_mark_direction':
         # A split shaft flanks the target; the tall arrowhead reads at lane distance.
         shift = (0,1,3,1)[f]

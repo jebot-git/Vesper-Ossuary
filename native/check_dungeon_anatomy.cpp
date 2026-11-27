@@ -26,6 +26,31 @@ int main(int argc,char** argv)try{
     ControlsArt models(root);
     DungeonMotion motion(root);
     InjuryArt anatomy(root);
+    WorldMesh moth;
+    motion.draw(moth,models,"assets/enemies/window_moth.glb",{},1,.37,.6f);
+    size_t sailVertices=0,lancetVertices=0;
+    for(const auto& v:moth){
+        const int cell=int(v.u*4)+4*int(v.v*4);
+        if(cell==0){
+            require(v.textured==5,"Window Moth hindwing lost thin-surface material");
+            ++sailVertices;
+        }else if(v.textured==5){
+            require(cell==5,"Window Moth opaque surface marked as membrane");
+            ++lancetVertices;
+        }
+    }
+    require(sailVertices==48*3 && lancetVertices==8*3,"Unexpected Window Moth membrane coverage");
+    WorldMesh medusa,sabre;
+    models.draw(medusa,"assets/enemies/lamp_medusa.glb",{});
+    models.draw(sabre,"assets/weapons/sainted_sabre.glb",{});
+    size_t exposed=0;
+    for(const auto& v:medusa){
+        if(v.textured!=4)continue;
+        require(int(v.u*4)+4*int(v.v*4)==5,"Painted tissue escaped its authored swatch");
+        ++exposed;
+    }
+    require(exposed>0 && exposed<medusa.size(),"Lamp Medusa tissue selection failed");
+    for(const auto& v:sabre)require(v.textured==2,"Painted tissue leaked onto sabre");
     size_t peak=0,maxExtra=0;
     for(int style=0;style<8;++style){
         std::string name=dungeonDenizen(style);
@@ -45,6 +70,15 @@ int main(int argc,char** argv)try{
                 require(std::isfinite(v.position.x+v.position.y+v.position.z+v.u+v.v),"Invalid injury vertex");
                 require(v.u>=0 && v.u<=1 && v.v>=0 && v.v<=1,"Out of atlas");
             }
+            bool exposedWound=false;
+            for(size_t i=original.size();i<source.size();++i){
+                const auto& v=source[i];
+                if(v.textured!=4 && v.textured!=5)continue;
+                const int tile=int(v.u*4)+4*int(v.v*4);
+                require(tile==4 || tile==5,"Injury tissue samples outside vascular swatch");
+                exposedWound=true;
+            }
+            require(exposedWound,"Exposed wound lost tissue material");
             const auto dist=iron::length(source.at(severed).position-original.at(severed).position);
             require(stage>=3?dist>.02f:dist==0,"Detachment threshold failed");
             peak=std::max(peak,source.size()/3);

@@ -144,6 +144,7 @@ public:
         hp=remaining;
     }
     int guard() const {return guardPoints;}
+    bool counterOpening() const {return exposed() && marksLeft>0;}
     bool exposed() const {return hp>0 && now<openUntil;}
     void advance(double seconds) {
         if (!std::isfinite(seconds)||seconds<0) throw std::invalid_argument("Invalid simulation interval");

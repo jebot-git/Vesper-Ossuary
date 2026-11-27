@@ -34,12 +34,21 @@ public:
             auto nv=read<uint32_t>(in), ni=read<uint32_t>(in);
             if (!nv || nv>65536 || !ni || ni%3 || ni>300000) throw std::runtime_error("Invalid controls mesh");
             WorldMesh vertices(nv);
+            const bool enemy=name.rfind("assets/enemies/",0)==0;
+            const bool moth=name=="assets/enemies/window_moth.glb";
             Vec3 lo{1e8f,1e8f,1e8f},hi{-1e8f,-1e8f,-1e8f};
             for (auto& v:vertices) {
                 v.position={read<float>(in),read<float>(in),read<float>(in)};
                 v.u=read<float>(in); v.v=read<float>(in);
-                v.color={read<uint8_t>(in)/255.f,read<uint8_t>(in)/255.f,read<uint8_t>(in)/255.f};
-                v.textured=2;
+                const std::array<uint8_t,3> tint{read<uint8_t>(in),read<uint8_t>(in),read<uint8_t>(in)};
+                v.color={tint[0]/255.f,tint[1]/255.f,tint[2]/255.f};
+                // Only choir_flesh has this cooked tint in the shared blood swatch.
+                const int tile=int(v.u*4)+4*int(v.v*4);
+                const bool flesh=tint==std::array<uint8_t,3>{130,39,42} && tile==5;
+                v.textured=enemy && flesh?4:2;
+                // Window Moth uses cloth exclusively on its hindwing sails, and
+                // choir_flesh on the forewing lancets. The abdomen uses plain blood.
+                if(moth && (tile==0 || flesh))v.textured=5;
                 auto p=v.position;
                 lo={std::min(lo.x,p.x),std::min(lo.y,p.y),std::min(lo.z,p.z)};
                 hi={std::max(hi.x,p.x),std::max(hi.y,p.y),std::max(hi.z,p.z)};

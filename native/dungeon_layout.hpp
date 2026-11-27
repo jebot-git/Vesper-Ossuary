@@ -320,6 +320,11 @@ public:
         if(!active.platform || !active.platform->waitingForRider)return {};
         return spin((routes[current].back()-origin)*(active.platform->riderFraction-chordFraction(bound(stage))));
     }
+    // Invert the walking translation for physical gallery distance measurements.
+    Vec3 galleryStageDelta(Vec3 chartDelta)const{
+        const auto v=iron::rotate(iron::angles(-yaw()),chartDelta);
+        return {v.x/(gainX*routeGainX),v.y,v.z/(gainZ*routeGainZ)};
+    }
     bool expandedFootprint() const{return expanded;}
     float yaw() const{return movingBay()?platformYaw:turn*iron::pi*.5f;}
     Vec3 translation() const{return offset;}
@@ -443,7 +448,7 @@ private:
 
     bool movingBay()const{return platformRoom(current);}
     bool sideFerry()const{return slot(current)==13 || (slot(current)==2 && ((district(current)+key)%2)==0);}
-    float ladderGainX=1,ladderGainZ=1;
+    float routeGainX=1,routeGainZ=1;
     float platformYaw=0,trackedSpan=1,virtualSpan=1;
     Vec3 trackedAxis{};
     // Use the scaled chord for topology, and the physical chord for the rigid
@@ -469,7 +474,7 @@ private:
     }
     Vec3 chart(Vec3 stage) const{
         const Vec3 v{(stage.x-origin.x)*gainX,0,(stage.z-origin.z)*gainZ};
-        if(!movingBay())return spin({v.x*ladderGainX,0,v.z*ladderGainZ});
+        if(!movingBay())return spin({v.x*routeGainX,0,v.z*routeGainZ});
         const float t=chordFraction(stage);
         const float lateral=v.x*trackedAxis.z-v.z*trackedAxis.x;
         if(!sideFerry())return {lateral,0,-t*virtualSpan};
@@ -743,7 +748,7 @@ private:
         current=i;origin=routes[i].front();
         Vec3 f=routes[i][1]-origin;
         turn=std::abs(f.x)>std::abs(f.z)?(f.x>0?1:3):(f.z>0?2:0);
-        ladderGainX=ladderGainZ=1;
+        routeGainX=routeGainZ=1;
         if(BodyObstacle::moveFor(key,district(i),slot(i))==BodyMove::Ladder){
             // Separate the upper landing from the full width of the lower
             // approach at a corner, even on a sub-metre physical footprint.
@@ -751,8 +756,25 @@ private:
             const auto leg=path.back()-path[path.size()-2];
             const float minLeg=2*width+.65f;
             if(std::abs(leg.x)>std::abs(leg.z))
-                ladderGainX=std::max(1.f,minLeg/std::abs(leg.x*gainX));
-            else ladderGainZ=std::max(1.f,minLeg/std::abs(leg.z*gainZ));
+                routeGainX=std::max(1.f,minLeg/std::abs(leg.x*gainX));
+            else routeGainZ=std::max(1.f,minLeg/std::abs(leg.z*gainZ));
+        }
+        if(residentRoom(i)){
+            // Use the same chart translation as the ladder landings. Stretch only the
+            // long axis of a short patrol route; eye separation and hand reach stay 1:1.
+            float minX=origin.x,maxX=origin.x,minZ=origin.z,maxZ=origin.z;
+            for(auto p:routes[i]){
+                minX=std::min(minX,p.x);maxX=std::max(maxX,p.x);
+                minZ=std::min(minZ,p.z);maxZ=std::max(maxZ,p.z);
+            }
+            const float spanX=(maxX-minX)*gainX,spanZ=(maxZ-minZ)*gainZ;
+            constexpr float approachSpan=4.8f;
+            if(spanX>=spanZ && spanX>.001f)routeGainX=std::max(1.f,approachSpan/spanX);
+            else if(spanZ>.001f)routeGainZ=std::max(1.f,approachSpan/spanZ);
+            if(i>=landmarkCount && !cloisters[(i-landmarkCount)%16] && routes[i].size()>3){
+                // Preserve the bend radius and the inner wall of a swept gallery.
+                routeGainX=routeGainZ=std::max(routeGainX,routeGainZ);
+            }
         }
         if(movingBay()){
             const Vec3 chord=routes[i].back()-origin;

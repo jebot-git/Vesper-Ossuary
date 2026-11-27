@@ -46,7 +46,14 @@ struct DungeonRun {
     double time=0,phase=0;
     int builtRoom=-1;
     bool inhabited=false,awaitingSpawn=false;
-    float clearance=1.25f;
+    float clearance=2.15f,bodyClearance=.78f;
+    Vec3 arrivalHead{},previousPlayer{};
+    float arrivalTravel=0;
+    bool awaitingApproach=false;
+    Vec3 patrolEntry{},patrolPost{};
+    std::vector<Vec3> patrolRoute;
+    bool patrolReturning=false;
+    float patrolRest=0;
     DungeonRun(const std::filesystem::path& root,uint32_t routeSeed,float width,float depth,int chamber,bool expanded,const dungeon::DungeonLayout::WingCounts* savedWings=nullptr)
         :seed(routeSeed),bounds{width,depth},layout(seed,bounds,expanded),motion(root) { if(savedWings)layout.restoreWings(*savedWings);layout.enter(chamber); }
 
@@ -60,13 +67,18 @@ struct DungeonRun {
         const auto i=groundRooms.find(id);
         return (i==groundRooms.end()?0:i->second)==layout.index();
     }
-    void separateArrival(Vec3 head){
+    void separateArrival(Vec3 head,Vec3 tracked){
         if(!inhabited || cleared.contains(layout.index()))return;
+        arrivalHead=tracked;previousPlayer=head;
+        patrolEntry=layout.room().closest(head);
+        patrolRoute.clear();patrolReturning=false;patrolRest=0;
+        arrivalTravel=std::min(.22f,.18f*std::min(bounds.width,bounds.depth));
+        awaitingApproach=true;
+        attack.interrupt();
         auto distance=[&](Vec3 p){return std::hypot(p.x-head.x,p.z-head.z);};
         const bool patrol=layout.index()>=dungeon::DungeonLayout::landmarkCount;
         if(distance(denizen)>=clearance){
-            if(awaitingSpawn && patrol)attack.rest=.30f;
-            awaitingSpawn=false;return;
+            awaitingSpawn=false;patrolPost=denizen;return;
         }
         const auto& cell=layout.room();
         Vec3 best=denizen;float bestScore=-1;
@@ -77,14 +89,12 @@ struct DungeonRun {
             const float score=gap+(cell.lineOfSight(head,candidate)==patrol?2.f:0.f);
             if(score>bestScore){best=candidate;bestScore=score;}
         };
-        for(size_t i=1;i<cell.path.size();++i)for(float t:{.06f,.5f,.94f})
+        for(size_t i=1;i<cell.path.size();++i)for(float t:{.04f,.5f,.96f})
             consider(cell.path[i-1]*(1-t)+cell.path[i]*t);
         for(const auto& post:cell.patrolPosts)consider(post);
         awaitingSpawn=bestScore<0;
         if(!awaitingSpawn){
-            denizen=best;enemyYaw=std::atan2(head.x-best.x,head.z-best.z);
-            attack.interrupt();
-            if(patrol)attack.rest=.30f;
+            denizen=best;patrolPost=denizen;enemyYaw=std::atan2(head.x-best.x,head.z-best.z);
             awareness={};reaction={};
         }
     }
@@ -157,7 +167,11 @@ struct DungeonRun {
         auto endpoint=path.back();
         denizen=cell.closest(path[path.size()-2]*.35f+endpoint*.65f);
         denizen.y=cell.height(denizen.x,denizen.z);
-        enemyHeight=library.height(enemyAsset());clearance=std::max(1.25f,.35f+library.footprint(enemyAsset()));
+        enemyHeight=library.height(enemyAsset());
+        const float footprint=library.footprint(enemyAsset());
+        clearance=std::max(2.15f,1.3f+footprint);
+        // Include the resident's horizontal silhouette and room for the player's head.
+        bodyClearance=std::clamp(.18f+footprint,.69f,1.11f);
         auto toward=path.front()-denizen;
         enemyYaw=std::atan2(toward.x,toward.z);
         awareness={};reaction={};gait=0;phase=0;
@@ -169,21 +183,130 @@ struct DungeonRun {
         builtRoom=layout.index();generation=layout.revision();
         return true;
     }
-    void updateEnemy(float dt,Vec3 head){
+    // Connect the generated centerlines at visible waypoints. Both the graph
+    // edges and the actual footstep use the same walked floor union as the player.
+    void planPatrol(Vec3 goal){
+        const auto& room=layout.room();
+        if(room.lineOfSight(denizen,goal)){patrolRoute.push_back(goal);return;}
+        std::vector<Vec3> nodes{denizen,goal};
+        nodes.insert(nodes.end(),room.path.begin(),room.path.end());
+        nodes.insert(nodes.end(),room.branchPath.begin(),room.branchPath.end());
+        for(const auto& floor:room.floors)
+            nodes.push_back({(floor.minX+floor.maxX)*.5f,0,(floor.minZ+floor.maxZ)*.5f});
+        const size_t n=nodes.size();
+        std::vector<float> distance(n,std::numeric_limits<float>::infinity());
+        std::vector<size_t> previous(n,n);
+        std::vector<bool> visited(n);
+        distance[0]=0;
+        for(;;){
+            size_t from=n;
+            for(size_t i=0;i<n;++i)if(!visited[i] && (from==n || distance[i]<distance[from]))from=i;
+            if(from==n || !std::isfinite(distance[from]))return;
+            if(from==1)break;
+            visited[from]=true;
+            for(size_t i=1;i<n;++i){
+                if(visited[i])continue;
+                const float step=std::hypot(nodes[from].x-nodes[i].x,nodes[from].z-nodes[i].z);
+                if(distance[from]+step<distance[i] && room.lineOfSight(nodes[from],nodes[i])){
+                    distance[i]=distance[from]+step;previous[i]=from;
+                }
+            }
+        }
+        for(size_t i=1;i!=0;i=previous[i])patrolRoute.push_back(nodes[i]);
+    }
+    Vec3 patrolStep(float dt){
+        if(attack.seconds>=0 || dt<=0)return denizen;
+        patrolRest=std::max(0.f,patrolRest-dt);
+        if(patrolRest>0)return denizen;
+        if(patrolRoute.empty()){
+            planPatrol(patrolReturning?patrolPost:patrolEntry);
+            if(patrolRoute.empty()){patrolRest=1.f;return denizen;}
+        }
+        const auto dest=patrolRoute.back();
+        const Vec3 delta{dest.x-denizen.x,0,dest.z-denizen.z};
+        const float distance=iron::length(delta);
+        const float step=dt*dungeonSight.at(layout.room().level).speed*.83f;
+        if(distance>step)return denizen+delta*(step/distance);
+        patrolRoute.pop_back();
+        if(patrolRoute.empty()){patrolReturning=!patrolReturning;patrolRest=.80f;}
+        return dest;
+    }
+    // Look far enough ahead to choose a side-step before a backward step runs
+    // into a jamb. Limit each actual footstep to the visible floor along its ray.
+    Vec3 yieldStep(Vec3 away,float travel)const{
+        if(travel<=0)return denizen;
+        const auto& cell=layout.room();
+        const float sign=(seed+cell.index)%2?1.f:-1.f;
+        const Vec3 side{-away.z*sign,0,away.x*sign};
+        constexpr float probe=.44f;
+        float best=0;
+        Vec3 next=denizen;
+        for(const auto [back,lateral]:std::array<std::pair<float,float>,11>{{
+            {1,0},{.80f,.60f},{.80f,-.60f},{.38f,.925f},{.38f,-.925f},{0,1},{0,-1},
+            {-.38f,.925f},{-.38f,-.925f},{-.7071f,.7071f},{-.7071f,-.7071f}}}){
+            const auto direction=away*back+side*lateral;
+            const float reach=probe*cell.traversableFraction(denizen,denizen+direction*probe);
+            const float score=reach*(.65f+.35f*back);
+            if(score<=best || reach<.008f)continue;
+            best=score;next=denizen+direction*std::min(travel,reach);
+            if(reach>=probe)break; // Later candidates have less backward clearance at full reach.
+        }
+        return next;
+    }
+    void updateEnemy(float dt,Vec3 head,Vec3 tracked,bool ranged=false,bool opening=false){
         if(!enemyPresent())return;
+        const Vec3 playerStep{head.x-previousPlayer.x,0,head.z-previousPlayer.z};
+        previousPlayer=head;
+        if(awaitingApproach){
+            if(std::hypot(tracked.x-arrivalHead.x,tracked.z-arrivalHead.z)<arrivalTravel)return;
+            awaitingApproach=false;
+        }
         const auto& cell=layout.room();
         const auto eye=enemyCenter();
-        reaction=awareness.step(dt,cell.level,light,eye,head-Vec3{0,.24f,0},cell.lineOfSight(eye,head));
-        auto next=denizen+reaction.heading*(attack.seconds>=0?0.f:dt*reaction.speed);
-        const float oldGap=std::hypot(head.x-denizen.x,head.z-denizen.z);
-        const float newGap=std::hypot(head.x-next.x,head.z-next.z);
-        if(newGap<.56f && newGap<oldGap)next=denizen;
+        const bool visible=cell.lineOfSight(eye,head);
+        reaction=awareness.step(dt,cell.level,light,eye,head-Vec3{0,.24f,0},visible);
+        const Vec3 toPlayer{head.x-denizen.x,0,head.z-denizen.z};
+        const float gap=iron::length(toPlayer);
+        const auto toward=iron::unit(toPlayer,{std::sin(enemyYaw),0,std::cos(enemyYaw)});
+        const float closing=dt>0?std::clamp(-iron::dot(playerStep,toward)/dt,0.f,2.f):0.f;
+        const bool engaged=visible && reaction.mode!=LightBehaviour::Idle;
+        // Between blows a melee resident gives the player a short step of room.
+        // A caster leaves enough flight distance to read and intercept its volley.
+        const bool recovering=attack.released && attack.rest>.55f;
+        const float distance=ranged?(recovering?2.55f:2.05f):std::max(bodyClearance+.03f,recovering?1.24f:.91f);
+        const float approachRange=!ranged && !recovering?std::min(1.18f,distance+.08f):distance+.08f;
+        const bool planted=opening || attack.seconds>=0;
+        Vec3 next=denizen;
+        if(reaction.mode!=LightBehaviour::Idle){
+            patrolRoute.clear();patrolRest=0;patrolReturning=false;
+        }
+        if(visible && gap<bodyClearance-.20f){
+            // A tracked body can advance even during an enemy's committed strike.
+            next=yieldStep(toward*-1.f,dt*std::clamp(closing+.6f,.8f,1.8f));
+        }else if(!planted){
+            if(reaction.mode==LightBehaviour::Retreat)
+                next=yieldStep(reaction.heading,dt*reaction.speed);
+            else if(engaged && gap<distance-.07f+std::min(closing*.19f,.24f)){
+                const float travel=std::min(dt*std::max(.68f,closing+.26f),distance+.18f-gap);
+                next=yieldStep(toward*-1.f,travel);
+            }else if(reaction.mode==LightBehaviour::Idle){
+                // Foot clearance does not grant a sighting or change light memory.
+                if(visible && gap<bodyClearance+std::min(closing*.16f,.16f))
+                    next=yieldStep(toward*-1.f,std::min(dt*std::max(.68f,closing+.26f),bodyClearance+.17f-gap));
+                else{
+                    next=patrolStep(dt);
+                    const float nextGap=std::hypot(head.x-next.x,head.z-next.z);
+                    if(visible && nextGap<gap && nextGap<bodyClearance+.13f)next=denizen;
+                }
+            }else if(!engaged || gap>approachRange)
+                next=denizen+reaction.heading*(dt*reaction.speed);
+        }
         next=cell.walk(denizen,next);
         next.y=cell.height(next.x,next.z);
         const auto dx=next.x-denizen.x,dz=next.z-denizen.z;
         const auto travel=std::hypot(dx,dz);
-        if(travel>.00005f){
-            const float heading=std::atan2(dx,dz);
+        if(attack.seconds<0 && (engaged || travel>.00005f)){
+            const float heading=engaged?std::atan2(toward.x,toward.z):std::atan2(dx,dz);
             enemyYaw+=std::clamp(iron::wrap(heading-enemyYaw),-dt*4,dt*4);
         }
         gait=dt>0?std::clamp(travel/(dt*.52f),0.f,1.f):0;
