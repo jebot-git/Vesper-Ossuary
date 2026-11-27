@@ -44,6 +44,7 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
         p.y=floor.height(p.x,p.z);
         if(!hits(mesh,p+up*2.21f,p+up*7.f))fail("has an uncovered floor cell");
     }
+    int openBays=0;
     for(auto& e:room.edges){
         auto along=e.b-e.a;
         Vec3 inward=iron::unit(Vec3{-along.z,0,along.x});
@@ -51,8 +52,15 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
         if(!hits(mesh,p+inward*.025f,p-inward*.025f))fail("has an unbuilt wall");
         const bool exterior=std::abs(p.x-lo.x)<.001f || std::abs(p.x-hi.x)<.001f ||
                             std::abs(p.z-lo.z)<.001f || std::abs(p.z-hi.z)<.001f;
-        if(!exterior && !hits(mesh,p+inward*.025f+up,p-inward*.025f+up))fail("has a transparent interior corner");
+        if(!hits(mesh,p+inward*.025f+up,p-inward*.025f+up)){
+            if(room.roundGallery){
+                const auto center=(room.entry.center+room.exit.center)*.5f;
+                if(iron::dot(inward,center-p)<=0)fail("has a sightline through the rotunda island");
+                ++openBays;
+            }else if(!exterior)fail("has a transparent interior corner");
+        }
     }
+    if(room.roundGallery && !openBays)fail("has no view from the rotunda into the district");
     const auto art=vr::buildDungeonArt(room);
     for(const auto& sector:room.sectors){
         const auto& q=sector.corners;const auto center=(q[0]+q[1]+q[2]+q[3])*.25f;
@@ -128,7 +136,7 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
 void reportCapacity(){
     using namespace vesper;
     std::cout<<"footprint_m,max_landmark_turns,max_curve_sectors,max_static_triangles,min_cycles,max_cycles\n";
-    for(auto size:{dungeon::Playspace{1,2},dungeon::Playspace{2,1.5f},dungeon::Playspace{4,4},
+    for(auto size:{dungeon::Playspace{1,2},dungeon::Playspace{2,1.5f},dungeon::Playspace{2.4f,2.4f},dungeon::Playspace{4,4},
                    dungeon::Playspace{5,5},dungeon::Playspace{8,8}}){
         int maxTurns=0,minCycles=dungeon::DungeonLayout::landmarkCount,maxCycles=0;
         size_t maxTriangles=0,maxSectors=0;
@@ -160,6 +168,19 @@ void reportCapacity(){
 
 int main(int argc,char** argv)try{
     if(argc==2 && std::string_view(argv[1])=="--capacity"){reportCapacity();return 0;}
+    if(argc==6 && std::string_view(argv[1])=="--wing-paths"){
+        dungeon::DungeonLayout layout(std::stoul(argv[2]),{std::stof(argv[3]),std::stof(argv[4])});
+        const int wing=std::stoi(argv[5]);
+        nlohmann::json passages=nlohmann::json::array();
+        for(int n=0;n<layout.wingCounts().at(wing);++n){
+            const int id=layout.passage(wing,n);
+            nlohmann::json path=nlohmann::json::array();
+            for(const auto& p:layout.stagePath(id))path.push_back({p.x,p.z});
+            passages.push_back({{"chamber",id},{"path",path}});
+        }
+        std::cout<<passages.dump()<<'\n';
+        return 0;
+    }
 
     // Independently cut faces at different mesh origins share a texel at the seam.
     vr::masonry::Workshop left({0,0,0},{0,0,1}),right({.37f,0,0},{0,0,1});

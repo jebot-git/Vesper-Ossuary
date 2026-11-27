@@ -1,5 +1,7 @@
 """Capture all eight districts through the native renderer, with tracked poses on the playable route."""
 import argparse
+import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -28,6 +30,54 @@ TRAVERSALS=[
     ('Jump the brass sill',49,.04,-40,-60),
     ('Grip and pull on the rungs',33,.45,-35,-17),
 ]
+
+def capture_walks(executable, output):
+    """Pair physical HMD paths from the native planner with views from the same seed."""
+    canvas=Image.new('RGB',(1040,666),'#201f20')
+    draw=ImageDraw.Draw(canvas)
+    font=ImageFont.load_default_imagefont()
+    def caption(text,position,color):
+        plate=Image.new('RGB',(247,13),'#201f20')
+        ImageDraw.Draw(plate).text((0,1),text,font=font,fill=color)
+        canvas.paste(plate.resize((494,26),Image.Resampling.NEAREST),position)
+    colors=('#e6b779','#82c9c4','#d89093','#aba4da')
+    with tempfile.TemporaryDirectory() as tmp:
+        for column,(width,depth,count) in enumerate([(2,1.5,4),(2.4,2.4,2)]):
+            x=14+518*column
+            wing=0
+            passages=json.loads(subprocess.check_output([
+                str(executable.with_name('check_corridor_art')),'--wing-paths','137',
+                str(width),str(depth),str(wing)]))
+            sections=passages[1:1+count]
+            caption(f'{width:g} × {depth:g} m tracked floor',(x,12),'#efe5d5')
+            scale=min(440/width,174/depth)
+            def point(p):
+                return (x+247+p[0]*scale,145+p[1]*scale)
+            draw.rectangle([point((-width/2,-depth/2)),point((width/2,depth/2))],
+                           fill='#15181a',outline='#9d9c97',width=2)
+            distance=0
+            for i,section in enumerate(sections):
+                path=section['path']
+                draw.line([point(p) for p in path],fill=colors[i],width=4)
+                px,py=point(path[0])
+                draw.ellipse((px-4,py-4,px+4,py+4),fill=colors[i])
+                distance+=sum(math.dist(a,b) for a,b in zip(path,path[1:]))
+            caption(f'{len(sections)} passages  ·  {distance:.2f} m of centreline',(x,248),'#e1d4bf')
+            yaw,pitch,fraction=0,21,.03
+            if count==2:
+                # Look through the outer arcade of the first half lap.
+                path=sections[0]['path']
+                a,b,c=path[0],path[len(path)//2],path[-1]
+                bend=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])
+                yaw,pitch,fraction=math.copysign(54,bend),0,.23
+            frame=Path(tmp)/f'wing-{column}.png'
+            subprocess.run([str(executable),'--seed','137','--root',str(ROOT),'--playspace',
+                            str(width),str(depth),'--chamber',str(sections[0]['chamber']),
+                            '--view-fraction',str(fraction),'--look-yaw',str(yaw),'--look-pitch',str(pitch),'--lamp','beam',
+                            '--preview',str(frame)],env={**os.environ,'SDL_VIDEODRIVER':'offscreen'},check=True)
+            with Image.open(frame) as image:
+                canvas.paste(ImageOps.fit(image.convert('RGB'),(494,368),method=Image.Resampling.LANCZOS),(x,282))
+    canvas.save(output,quality=93,subsampling=0)
 
 
 def capture(executable, output, traversal=False):
@@ -65,7 +115,13 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--executable',type=Path,default=ROOT/'build/dungeon_xr')
     parser.add_argument('--output',type=Path)
-    parser.add_argument('--traversal',action='store_true',help='Capture movement challenges in a 2 × 1.5 m tracked room')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--traversal',action='store_true',help='Capture movement challenges in a 2 × 1.5 m tracked room')
+    mode.add_argument('--walks',action='store_true',help='Capture compact gallery routes and their tracked paths')
     args=parser.parse_args()
-    output=args.output or ROOT/'review'/('dungeon-traversal.jpg' if args.traversal else 'dungeon-districts.jpg')
-    capture(args.executable.resolve(),output,args.traversal)
+    filename='gallery-walks.jpg' if args.walks else 'dungeon-traversal.jpg' if args.traversal else 'dungeon-districts.jpg'
+    output=args.output or ROOT/'review'/filename
+    if args.walks:
+        capture_walks(args.executable.resolve(),output)
+    else:
+        capture(args.executable.resolve(),output,args.traversal)

@@ -127,3 +127,48 @@ for slug,part,attack,travel in [('last_archivist','PressJaw','crush',.148),
         assert (rest-end).length<.001 and abs((lift-impact).length-travel)<.001,(slug,positions)
         assert (lift-rest).dot(impact-rest)<0,(slug,'slide direction')
         print('SLIDE PASS',slug,action_name)
+
+# Sample the new creatures from their published files. Keep the wounded support
+# level with the intact support and verify visibility of the actual riposte socket.
+def check_beast(slug):
+    import json
+    import sys
+    sys.path.insert(0,str(ROOT/'tools'))
+    from build_attacks import Skin
+    path=ROOT/'assets/enemies'/f'{slug}.glb'
+    skin=Skin(path)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene=bpy.context.scene
+    scene.render.fps=30
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    obj=next(o for o in scene.objects if o.type=='MESH')
+    rig=obj.parent
+    for name in ('idle','advance','rupture_idle','rupture_advance'):
+        clip=bpy.data.actions[name]
+        rig.animation_data.action=clip
+        rig.animation_data.action_slot=clip.slots[0]
+        for tick in range(skin.duration_frames(name)+1):
+            scene.frame_set(round(clip.frame_range[0])+tick)
+            mesh=obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            lowest=min((mesh.matrix_world@v.co).z for v in mesh.data.vertices)
+            assert abs(lowest)<.001,(slug,name,tick,'ground contact',lowest)
+    if slug=='choir_clam':
+        record=json.loads((ROOT/'combat/attacks.json').read_text())['actors'][slug]
+        socket=record['sockets']['weakpoint']
+        clip=bpy.data.actions['stagger']
+        rig.animation_data.action=clip
+        rig.animation_data.action_slot=clip.slots[0]
+        for tick in range(8,25):
+            scene.frame_set(round(clip.frame_range[0])+tick)
+            x,y,z=skin.pose_point('stagger',tick,socket)
+            eye=Vector((x,-z-2,y))
+            deps=bpy.context.evaluated_depsgraph_get()
+            hit,_,_,index,actor,_=scene.ray_cast(deps,eye,Vector((0,1,0)))
+            assert hit and actor==obj,(slug,tick,'missed exposed choir')
+            vertex=obj.data.vertices[obj.data.polygons[index].vertices[0]]
+            owner=obj.vertex_groups[max(vertex.groups,key=lambda g:g.weight).group].name
+            assert owner==socket['joint']=='choir',(slug,tick,'occluded throat',owner)
+    print('BEAST PASS',slug)
+
+for beast in ('bridle_hound','choir_clam'):
+    check_beast(beast)

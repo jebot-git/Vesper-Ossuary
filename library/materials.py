@@ -15,10 +15,28 @@ SIZE=512
 CELL=128
 GUTTER=6
 
+# These recipes use the same three organic tiles as the rest of the roster.
+# Rectangles are expressed in shape-local UVs, before the atlas gutter.
+ORGANIC_FINISHES = {
+    'hound_coat': ('hide', 'a98672', (0., 0., 1., 1.)),
+    'hound_mask': ('hide', 'cdbba0', (0., .12, 1., .92)),
+    'shell_outer': ('scale', '819c96', (0., 0., 1., 1.)),
+    'shell_inner': ('scale', 'e2cdc0', (.25, .58, .75, .98)),
+    'choir_flesh': ('blood', 'bd6d71', (0., 0., 1., 1.)),
+}
+
+def surface_tint(name):
+    if name in ORGANIC_FINISHES:
+        return ORGANIC_FINISHES[name][1]
+    return SURFACES[name][0]
+
 def atlas_uv(name, uv):
-    tile=NAMES.index(name)
     # Blender uses bottom-left origins. PNG rows and glTF texture v start at the top.
     w=CELL-2*GUTTER-1
     u,v=uv
+    if name in ORGANIC_FINISHES:
+        name,_,(u0,v0,u1,v1)=ORGANIC_FINISHES[name]
+        u,v=u0+(u1-u0)*u,v0+(v1-v0)*v
+    tile=NAMES.index(name)
     return ((CELL*(tile%4)+GUTTER+.5+w*u)/SIZE,
             1-(CELL*(tile//4)+GUTTER+.5+w*(1-v))/SIZE)

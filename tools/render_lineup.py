@@ -15,7 +15,7 @@ if role not in ('melee','ranged','denizen'):
 catalog=json.loads((ROOT/'review/catalog.json').read_text())
 cards=[]
 for slug,row in catalog.items():
-    if row['role']!=role:
+    if row['role'] not in (('denizen','beast','apparition') if role=='denizen' else (role,)):
         continue
     model=Path(row['file']).relative_to('assets').with_suffix('').as_posix()
     metrics=icon(model,role)

@@ -70,13 +70,16 @@ struct DungeonRun {
         }
         const auto& cell=layout.room();
         Vec3 best=denizen;float bestScore=-1;
-        for(size_t i=1;i<cell.path.size();++i)for(float t:{.06f,.5f,.94f}){
-            auto candidate=cell.closest(cell.path[i-1]*(1-t)+cell.path[i]*t);
+        auto consider=[&](Vec3 point){
+            const auto candidate=cell.closest(point);
             const float gap=distance(candidate);
-            if(gap<clearance)continue;
+            if(gap<clearance)return;
             const float score=gap+(cell.lineOfSight(head,candidate)==patrol?2.f:0.f);
             if(score>bestScore){best=candidate;bestScore=score;}
-        }
+        };
+        for(size_t i=1;i<cell.path.size();++i)for(float t:{.06f,.5f,.94f})
+            consider(cell.path[i-1]*(1-t)+cell.path[i]*t);
+        for(const auto& post:cell.patrolPosts)consider(post);
         awaitingSpawn=bestScore<0;
         if(!awaitingSpawn){
             denizen=best;enemyYaw=std::atan2(head.x-best.x,head.z-best.z);
@@ -100,11 +103,46 @@ struct DungeonRun {
             for(size_t i=first;i<art.mesh.size();++i)art.mesh[i].textured=3;
         };
         const auto floor="F"+std::to_string(cell.level+1)+" ";
-        sign(cell.entry,cell.entry.forward*-1.f,cell.entry.destination<0?"ENTRANCE":"BACK");
+        const auto stationOf=[&](int id){return std::to_string(layout.floorStation(id).first);};
+        const auto sideLoop=[](int id){
+            return id>=0 && id<dungeon::DungeonLayout::landmarkCount && dungeon::DungeonLayout::slot(id)>=10;
+        };
+        const int previous=cell.entry.destination;
+        std::string back="ENTRANCE";
+        if(previous>=0){
+            if(dungeon::DungeonLayout::district(previous)!=cell.level)
+                back="ASCEND F"+std::to_string(cell.level);
+            else back=(sideLoop(cell.index) && !sideLoop(previous)?"REJOIN ":"BACK ")+stationOf(previous);
+        }
+        sign(cell.entry,cell.entry.forward*-1.f,back);
         const std::string ahead=station==total?(cell.level==7?"FINAL EXIT":"DESCEND F"+std::to_string(cell.level+2)):
             floor+"FORWARD "+std::to_string(station)+" OF "+std::to_string(total);
-        sign(cell.exit,cell.exit.forward,ahead);
-        if(cell.branch)sign(*cell.branch,cell.branch->forward,"SIDE PASSAGE");
+        sign(cell.exit,cell.exit.forward,sideLoop(cell.index) && !sideLoop(cell.exit.destination)?
+             "REJOIN "+stationOf(cell.exit.destination):ahead);
+        if(cell.branch){
+            const int dest=cell.branch->destination;
+            // The middle bay of each optional loop houses its dispensary.
+            // A crossover goes straight to the other dispensary. At a main
+            // junction, show the transport or obstacle and the rejoining station.
+            std::string label;
+            if(sideLoop(cell.index))label="DISPENSARY "+stationOf(dest);
+            else {
+                const bool outward=layout.previousRoom(dest)==cell.index;
+                int landing=dest;
+                while(sideLoop(landing))landing=outward?layout.nextRoom(landing):layout.previousRoom(landing);
+                const int slot=dungeon::DungeonLayout::slot(dest);
+                std::string via;
+                if(slot==10 || slot==13)via=slot==10?"ROLLERS":"FERRY";
+                else switch(dungeon::BodyObstacle::moveFor(seed,cell.level,slot)){
+                    case dungeon::BodyMove::Ladder:via="LADDER";break;
+                    case dungeon::BodyMove::Duck:via="LOW ARCH";break;
+                    case dungeon::BodyMove::Hop:via="SILL";break;
+                    default:via="SIDE";break;
+                }
+                label=via+" TO "+stationOf(landing);
+            }
+            sign(*cell.branch,cell.branch->forward,label);
+        }
     }
     bool refresh(const ControlsArt& library) {
         if(generation==layout.revision() && builtRoom==layout.index()) return false;

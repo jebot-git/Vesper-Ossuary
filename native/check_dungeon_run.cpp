@@ -220,8 +220,8 @@ void protectedArrival(const char* root){
 void galleryEncounters(const char* root){
     using Layout=dungeon::DungeonLayout;
     Walkthrough w(root);
-    for(const float width:{1.f,2.f,5.f}){
-        const float depth=width==1.f?2.f:width==2.f?1.5f:5.f;
+    for(const auto [width,depth]:{dungeon::Playspace{1,2},dungeon::Playspace{2,1.5f},
+                                 dungeon::Playspace{2.4f,2.4f},dungeon::Playspace{5,5}}){
         Layout layout(137,{width,depth});
         for(int district=0;district<8;++district){
             int previous=0;
@@ -230,12 +230,28 @@ void galleryEncounters(const char* root){
                 require(station==++previous && station<=total,"forward threshold numbering skipped a station");
                 if(Layout::slot(room)==9)require(station==total,"floor exit has wrong station");
             }
-            int room=Layout::passage(2*district,1);
-            w.scene.startDungeon(137,width,depth,room);
-            w.head.p=w.scene.physicalRoute().front();w.head.p.y=1.66f;w.tick(2);
-            require(w.scene.residentPresent(),"first gallery resident missing on floor "+std::to_string(district+1));
-            const auto delta=w.scene.residentCenter()-w.scene.worldView(w.head).p;
-            require(std::hypot(delta.x,delta.z)>=1.24f,"gallery resident inside arrival clearance");
+            const int lastPatrol=width==2.f || width==2.4f?7:1;
+            for(int n=1;n<=lastPatrol;n+=3){
+                const int room=Layout::passage(2*district,n);
+                layout.enter(room);
+                for(bool returning:{false,true}){
+                    w.scene.startDungeon(137,width,depth,room);
+                    const auto route=w.scene.physicalRoute();
+                    w.head.p=returning?route.back():route.front();
+                    w.head.p.y=1.66f;
+                    w.scene.frame(0.f,w.head,w.inputs,false);
+                    require(w.scene.residentPresent(),"gallery resident missing in room "+std::to_string(room));
+                    auto gap=[&](){
+                        const auto delta=w.scene.residentCenter()-w.scene.worldView(w.head).p;
+                        return std::hypot(delta.x,delta.z);
+                    };
+                    require(gap()>=1.2499f,"gallery resident inside arrival clearance in "+std::to_string(room));
+                    require(layout.room().walkable(w.scene.residentCenter()),"gallery resident outside the walkable room");
+                    w.tick(2);
+                    require(gap()>=1.24f,"gallery patrol closed on the arrival in "+std::to_string(room)+
+                        " at width "+std::to_string(width)+(returning?" returning":" entering")+", gap "+std::to_string(gap()));
+                }
+            }
         }
     }
 }

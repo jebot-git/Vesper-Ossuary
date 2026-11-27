@@ -21,8 +21,11 @@ class DungeonMotion {
         std::vector<Transform> bones;
     };
     struct Socket {unsigned joint;Vec3 bind;};
+    struct Support {unsigned joint;std::vector<Vec3> points;};
     struct Actor {
         unsigned joints;
+        unsigned removable=0;
+        std::vector<Support> support;
         std::vector<uint8_t> jointAtCorner;
         std::array<Clip,8> clips;
         std::map<std::string,Socket> sockets;
@@ -62,14 +65,33 @@ class DungeonMotion {
         static constexpr float injuryBlend[]{0,.32f,.68f,1.f};
         const float injury=injuryBlend[std::clamp(injuryStage,0,3)];
         const float blend=std::clamp(gait,0.f,1.f);
-        return [=](unsigned j) {
+        auto evaluate=[=](unsigned j) {
             auto sampleAt=[j](const Sample& s){return interpolate(s.a[j],s.b[j],s.alpha);};
             auto locomote=[&](const Sample& idle,const Sample& advance){
                 const auto pose=sampleAt(idle);
                 return striking || blend==0?pose:interpolate(pose,sampleAt(advance),blend);
             };
+            if(injury==1.f)return locomote(torn,drag);
             const auto normal=locomote(base,travel);
             return injury>0?interpolate(normal,locomote(torn,drag),injury):normal;
+        };
+        float drop=0;
+        if(injury==1.f && !actor.support.empty()){
+            float retained=std::numeric_limits<float>::max(),detached=retained;
+            for(const auto& group:actor.support){
+                const auto transform=evaluate(group.joint);
+                auto& lowest=group.joint==actor.removable?detached:retained;
+                for(auto p:group.points){
+                    const auto& m=transform.m;
+                    lowest=std::min(lowest,m[4]*p.x+m[5]*p.y+m[6]*p.z+m[7]);
+                }
+            }
+            drop=std::max(0.f,retained-detached);
+        }
+        return [evaluate,drop](unsigned j){
+            auto pose=evaluate(j);
+            pose.m[7]-=drop;
+            return pose;
         };
     }
 public:
@@ -78,7 +100,8 @@ public:
         std::ifstream in(root/"dungeon/denizen-motion.bin",std::ios::binary);
         in.exceptions(std::ios::badbit|std::ios::failbit);
         char tag[4];in.read(tag,4);
-        if(std::memcmp(tag,"VDM2",4))throw std::runtime_error("Unknown dungeon motion archive");
+        const bool hasSupports=std::memcmp(tag,"VDM3",4)==0;
+        if(!hasSupports && std::memcmp(tag,"VDM2",4))throw std::runtime_error("Unknown dungeon motion archive");
         const auto count=read<uint32_t>(in);
         if(!count || count>128)throw std::runtime_error("Invalid dungeon actor count");
         for(unsigned i=0;i<count;++i) {
@@ -109,6 +132,27 @@ public:
                 if(clip.frames<2 || clip.frames>600)throw std::runtime_error("Invalid dungeon clip duration");
                 clip.bones.resize(clip.frames*joints);
                 in.read(reinterpret_cast<char*>(clip.bones.data()),clip.bones.size()*sizeof(Transform));
+            }
+            if(hasSupports){
+                actor.removable=read<uint8_t>(in);
+                const unsigned groups=read<uint8_t>(in);
+                if(actor.removable>=joints || groups>joints)throw std::runtime_error("Invalid severed support joints");
+                size_t points=0;bool hasPart=false,hasBody=false;
+                for(unsigned g=0;g<groups;++g){
+                    const unsigned joint=read<uint8_t>(in),n=read<uint16_t>(in);
+                    points+=n;
+                    if(joint>=joints || !n || points>corners)throw std::runtime_error("Invalid severed support points");
+                    actor.support.push_back({joint,{}});
+                    auto& group=actor.support.back();
+                    group.points.reserve(n);
+                    for(unsigned k=0;k<n;++k){
+                        Vec3 p{read<float>(in),read<float>(in),read<float>(in)};
+                        if(!std::isfinite(p.x+p.y+p.z))throw std::runtime_error("Invalid support position");
+                        group.points.push_back(p);
+                    }
+                    if(joint==actor.removable)hasPart=true;else hasBody=true;
+                }
+                if(groups && !(hasPart && hasBody))throw std::runtime_error("Incomplete severed support");
             }
         }
     }

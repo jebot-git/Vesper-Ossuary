@@ -30,6 +30,14 @@ The intended volley sends shallow fans from the outer two eyes and a marked retu
 
 ## Export verification
 
-Both meshes use the shared color and roughness/metalness atlases on a single indexed surface. The Bailiff has 1,556 triangles and 15 joints. Mirrorgraft has 1,490 triangles and 18 joints. Their idle, advance and omen clips are baked into the GLBs.
+Both meshes use the shared color and roughness/metalness atlases on a single indexed surface. The Bailiff has 1,736 triangles and 15 joints. Mirrorgraft has 1,670 triangles and 18 joints. Their idle, advance and omen clips are baked into the GLBs.
 
 The exported meshes were reimported into Blender and viewed from 2.12 m down the lane at 1.52 m eye height. A ray from that eye to the animated centre of each target first hit **GateGuard** or **MirrorLid.L** in the closed pose. At approximately 62% of omen the same test first hit **WardSeal** or **ReturnIris**, respectively. Those measurements establish visible openings on the posed meshes. A headset encounter remains necessary to tune the playable windows.
+
+## The bell, reliquary and wall eye
+
+The Infirmary Warden’s two vocal folds hang at different lengths below its brass mask and in front of the mantle. The gap between them stays dark at one square. Three strips of muscle leave the collar and cross in front of the right shoulder. They stay with the chest as the bell turns. The floor pivot and the bell’s crown height are preserved.
+
+The Last Visitor’s six arms now lift perforated webs with their elbows. Each web has a tapered opening between the brass arm and the reliquary. The returning shot can still reach the glass pendulum between two uneven lobes of tissue. The webs and lobes use the existing arm and pendulum joints.
+
+The Widow’s Oculus closes two fleshy lid margins over its lens. Six exposed muscle insertions terminate outside the glass iris. The lids descend with the shutters, and the masonry stays anchored throughout the wounded poses. Both apparitions reuse their archived Tripo shells. The new tissue, colour placement and UVs were authored locally.

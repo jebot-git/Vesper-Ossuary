@@ -783,6 +783,15 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
     const auto chestWall=std::max_element(room.edges.begin(),chestEdges,[](const auto& a,const auto& b){
         return length(a.b-a.a)<length(b.b-b.a);
     });
+    auto overlooksDistrict=[&](const dungeon::WallEdge& edge){
+        if(!room.roundGallery)return false;
+        // Four open bays face the surrounding district. Evaluate the same
+        // directions on the incoming half and its visible continuation.
+        const Vec3 radial=(edge.a+edge.b-room.entry.center-room.exit.center)*.5f;
+        const auto along=edge.b-edge.a;
+        const bool outer=iron::dot(radial,Vec3{-along.z,0,along.x})<0;
+        return outer && std::min(std::abs(radial.x),std::abs(radial.z))>.22f*length(radial);
+    };
     for(size_t i=0;i<room.edges.size();++i){
         const auto& edge=room.edges[i];
         const auto a=w.local(edge.a),b=w.local(edge.b);
@@ -846,6 +855,13 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
             auto latch=topFront-up*.032f+inward*.012f;
             w.hoop(latch,axis,up,.027f,.008f,chestOpen?ironwork:Paint{Gilt,{.87f,.61f,.16f},true});
             w.setChest({w.world(latch),iron::unit(w.world(c+inward)-w.world(c)),iron::unit(w.world(c+axis)-w.world(c))});
+        }else if(overlooksDistrict(edge)){
+            wall(0,1,true);
+            // A continuous stone sill and lintel frame a long view from head
+            // height. The solid piers mark the ends of the bay as you walk.
+            const auto sill=up*1.f,cap=up*top;
+            w.quad(a+sill,b+sill,b+sill+inward*.025f,a+sill+inward*.025f,trim);
+            w.tiledQuad(a+cap-up*.22f,b+cap-up*.22f,b+cap,a+cap,masonry,1.f);
         }else if(static_cast<int>(i)==windows[0] || static_cast<int>(i)==windows[1]){
             const float width=std::min(1.36f,span*.63f);
             const float start=.5f-.5f*width/span,finish=1.f-start;
@@ -952,6 +968,20 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
         }
     }
     w.arch(o,x,2*r,1.94f+extraHeadroom,.41f,.055f,frame,true,std::max(2.53f,roofY-gate.center.y));
+    const int turn=sidePassage?0:next?room.exitTurn:room.entryTurn;
+    if(turn){
+        // The figure on the lintel traces the next physical quarter turn.
+        // Workshop's local +Z points forward, so +X is right when facing +Z.
+        const auto toward=Vec3{out.z,0,-out.x}*float(turn);
+        const auto center=o+up*(2.44f+extraHeadroom)-out*.013f;
+        auto plate=[&](float u,float v){return center+toward*u+up*v;};
+        w.quad(plate(-.12f,-.080f),plate(.12f,-.080f),plate(.12f,.080f),plate(-.12f,.080f),ironwork);
+        auto arrow=[&](float u,float v){return plate(u,v)-out*.003f;};
+        const Paint enamel{Gilt,{.98f,.77f,.39f},true};
+        w.quad(arrow(-.079f,-.056f),arrow(-.055f,-.056f),arrow(-.055f,.031f),arrow(-.079f,.031f),enamel);
+        w.quad(arrow(-.055f,.007f),arrow(.042f,.007f),arrow(.042f,.031f),arrow(-.055f,.031f),enamel);
+        w.tri(arrow(.042f,-.019f),arrow(.094f,.019f),arrow(.042f,.057f),enamel);
+    }
     for(int s:{-1,1}) {
         auto base=o+x*s*(r+.078f);
         // On tiny layouts the neighbouring return path can touch a jamb. Keep

@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 
 from build_attacks import Skin
+from cook_dungeon_motion import bake, separation_support
 
 ROOT = Path(__file__).resolve().parents[1]
 # Each line pairs a removable part and a living weapon. The weapon follows the
@@ -125,6 +126,11 @@ def main():
         records[slug] = dict(form=form, part=part, corners=int(skin.triangles.size),
             core=chest, weapon=emitter, stump=stump, wound=wound, size=round(float(size),5), side=side,
             height=round(float(span[1]),5), runs=runs)
+        clips=[bake(skin,'rupture_'+take,take in ('idle','advance'))
+               for take in ('idle','advance','attack','counter')]
+        support=separation_support(skin,joint,clips)
+        # Corner indices use the same ordering as the removable triangle runs.
+        records[slug]['separationSupportCorners']=[int(i) for _,group in support for i in group]
     assert set(records) == set(actors)
     (ROOT/'combat/anatomy.json').write_text(json.dumps(records,indent=1)+'\n')
     print(f'Bound {len(records)} actors, {sum(len(r["runs"]) for r in records.values())} detached surface runs')

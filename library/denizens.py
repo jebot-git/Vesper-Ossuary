@@ -7,7 +7,7 @@ Motion pivots remain in world rest space for the shared rigid-joint baker.
 from dataclasses import dataclass
 from math import cos, pi, sin
 
-from .kit import Kit
+from .kit import Kit, cross, planar, unit
 
 
 @dataclass(frozen=True)
@@ -93,6 +93,59 @@ class Socket:
     def studs(self, pts,r,mat):
         for p in pts:
             self.ell(p,(r,r,r),mat,6,3)
+
+    def sinew(self, points, radii, mat='blood', sides=7):
+        """Sweep a tapered cord through its attachment, belly and insertion."""
+        self.k.use(self.part)
+        vertices=[]
+        faces=[]
+        uv=[]
+        normal=None
+        for i,(p,r) in enumerate(zip(points,radii,strict=True)):
+            a,b=points[max(0,i-1)],points[min(len(points)-1,i+1)]
+            axis=unit(tuple(y-x for x,y in zip(a,b)))
+            if normal is None:
+                normal=unit(cross(axis,(0,1,0) if abs(axis[1])<.85 else (1,0,0)))
+            tangent=unit(cross(axis,normal))
+            normal=unit(cross(tangent,axis))
+            for j in range(sides):
+                angle=2*pi*j/sides
+                vertices.append(self.pt(tuple(p[k]+r*(normal[k]*cos(angle)+tangent[k]*sin(angle))
+                                              for k in range(3))))
+                if i:
+                    a=(i-1)*sides; b=i*sides; h=(j+1)%sides
+                    faces.append((a+j,a+h,b+h,b+j))
+                    uv.append([(u/sides,v/(len(points)-1)) for u,v in
+                               [(j,i-1),(j+1,i-1),(j+1,i),(j,i)]])
+        for face in [list(reversed(range(sides))),list(range(len(vertices)-sides,len(vertices)))]:
+            faces.append(face)
+            uv.append(planar([vertices[j] for j in face]))
+        self.k.add(vertices,faces,mat,uv)
+
+    def mouth(self, point, width, height, depth, mat='blood', teeth=0):
+        """A rolled lip and a recessed throat facing the player along -Y."""
+        x,y,z=point
+        self.k.use(self.part)
+        n=12
+        vertices=[]
+        for radius,forward in [(1.,0),(.94,.78),(.73,1.),(.61,.13)]:
+            for j in range(n):
+                angle=2*pi*j/n
+                vertices.append(self.pt((x+width*radius*cos(angle)*(1+.16*sin(angle)),
+                                         y-depth*forward,z+height*radius*sin(angle))))
+        faces=[];uv=[]
+        for row in range(3):
+            for j in range(n):
+                h=(j+1)%n
+                faces.append((row*n+j,row*n+h,(row+1)*n+h,(row+1)*n+j))
+                uv.append([(u/n,v/3) for u,v in [(j,row),(j+1,row),(j+1,row+1),(j,row+1)]])
+        self.k.add(vertices,faces,mat,uv)
+        self.k.add(vertices[-n:],[tuple(range(n))],'velvet')
+        for j in range(teeth):
+            a=(j+.5)*pi/teeth
+            dx=width*.73*cos(a); dz=height*.75*sin(a)
+            self.rod((x+dx,y-depth*.84,z+dz),(x+dx*.89,y-depth*.75,z+dz*.32),
+                     min(width,height)*.105,.0015,'bone',5)
 
 
 # Shoulder-relative elbow and hand offsets as fractions of arm reach. The sign
@@ -268,6 +321,15 @@ def ink_surgeon(f):
                        (side*.061,-.15)],-.043,.019,'steel')
     f.left.box((0,-.025,-.085),(.135,.07,.18),'wood')
     f.left.box((0,-.064,-.085),(.109,.014,.13),'glass')
+    # A retractor has pulled one cheek out into the silhouette. The exposed
+    # wet tissue returns to the beak instead of following the cutting arm.
+    f.head.sinew([(-.066,-.112,.067),(-.144,-.137,.082),(-.202,-.118,.031),
+                  (-.156,-.143,-.053),(-.053,-.171,-.081)],[.025,.030,.018,.021,.014])
+    f.head.rod((-.195,-.12,.029),(-.245,-.092,.104),.014,.008,'steel')
+    f.body.mouth((.065,-.157,-.25),.074,.115,.033,'hide',4)
+    for s in (-1,1):
+        f.body.sinew([(s*.09,-.12,-.040),(s*.181,-.143,-.09),(s*.167,-.146,-.21),
+                      (s*.089,-.144,-.31)],[.052,.036,.021,.009],'wax')
 
 
 def flue_keeper(f):
@@ -278,6 +340,13 @@ def flue_keeper(f):
         f.body.rod((side*.115,.15,.25),(side*.16,.21,.31),.055,.063,'iron')
     f.left.track([(0,0,-.22),(0,0,.65),(.06,0,.75),(.24,0,.75),(.26,0,.64)],.019,'iron')
     lamp(f.left,(.26,0,.53))
+    # Two soot-blackened air sacs feed the high stacks from the neck.
+    for s in (-1,1):
+        f.head.mouth((s*.135,-.066,.099),.065,.077,.072,'hide')
+        f.body.sinew([(s*.052,-.079,.11),(s*.15,-.135,.048),(s*.224,-.121,-.14),
+                      (s*.242,-.065,-.25),(s*.195,.035,-.32)],
+                     [.038,.049,.069,.050,.014],'choir_flesh')
+    f.head.panel([(-.133,.071),(-.236,.17),(-.188,.229),(-.095,.139)],-.039,.046,'iron')
 
 
 def cistern_diver(f):
@@ -289,6 +358,16 @@ def cistern_diver(f):
         f.body.ell((s*.13,.13,-.19),(.085,.11,.30),'iron',8,4)
     f.left.track([(0,0,0),(.16,-.05,-.03),(.21,0,-.21),(.12,.095,-.28)],.032,'hide')
     f.right.rod((0,.05,-.105),(0,-.23,.18),.047,.027,'brass')
+    # The porthole stays open between two branchial baskets pushed out
+    # through the sides of the brass helmet.
+    for s in (-1,1):
+        f.head.ell((s*.178,-.032,.025),(.073,.077,.122),'choir_flesh',9,5)
+        for i in range(3):
+            z=.088-.065*i
+            f.head.sinew([(s*.151,-.103,z),(s*.225,-.109,z+.019),
+                           (s*(.254-.006*i),-.070,z-.014),(s*.232,-.034,z-.051)],
+                          [.022,.018,.013,.004],'bone')
+    f.right.mouth((0,-.218,.175),.048,.051,.033,'blood')
 
 
 def mortuary_bellows(f):
@@ -300,6 +379,14 @@ def mortuary_bellows(f):
                    'hide' if i%2 else 'brass',8,3)
     f.right.rod((0,0,-.04),(-.03,-.26,.12),.08,.06,'brass')
     f.right.rod((-.03,-.26,.12),(-.04,-.37,.16),.06,.10,'iron')
+    # The leather bellows are wrapped around two living, pleated lungs.
+    for s in (-1,1):
+        f.body.ell((s*.216,-.081,-.21),(.124,.116,.223),'choir_flesh',9,5)
+        for j in range(3):
+            z=-.069-j*.088
+            f.body.sinew([(s*.104,-.180,z),(s*.225,-.207,z-.020),(s*.333,-.113,z-.066)],
+                         [.024,.019,.009],'bone')
+    f.head.mouth((0,-.148,-.067),.078,.077,.055,'hide',5)
 
 
 def glass_lecturer(f):
@@ -310,6 +397,13 @@ def glass_lecturer(f):
     f.right.track([(0,0,-.39),(0,0,.42),(-.07,0,.54),(0,0,.67),
                    (.07,0,.54),(0,0,.42)],.018,'brass')
     f.right.ell((0,0,.54),(.038,.045,.073),'glass')
+    # The cranial plates have split like an ampoule. A single extended
+    # vitreous lobe is held between the two edges.
+    f.head.sinew([(-.063,-.083,.059),(-.113,-.093,.143),(-.101,-.06,.203),
+                  (-.042,-.025,.231)],[.035,.061,.041,.010],'choir_flesh')
+    f.head.panel([(-.143,.065),(-.086,.082),(-.162,.249),(-.195,.217)],-.090,.024,'glass')
+    f.head.panel([(-.095,.152),(-.056,.130),(-.035,.262),(-.077,.234)],-.026,.023,'ceramic')
+    f.right.mouth((0,-.047,.536),.035,.053,.02,'glass')
 
 
 def vestry_porter(f):
@@ -322,6 +416,17 @@ def vestry_porter(f):
     f.body.box((0,.29,-.34),(.58,.10,.054),'brass')
     apron(f)
     f.right.hoop((-.02,-.02,-.09),.09,.113,.023,'iron')
+    # The peaked case pulls on living shoulder straps. Finger bones of
+    # a second body curl down over its roof on either side of the carrier.
+    for s in (-1,1):
+        f.body.sinew([(s*.21,.187,.28),(s*.29,.10,.22),(s*.31,-.034,.07),
+                      (s*.226,-.201,-.063),(s*.141,-.218,-.32)],
+                     [.050,.068,.060,.039,.019],'choir_flesh')
+        for j in range(3):
+            x=s*(.15+.045*j)
+            f.body.sinew([(x*.84,.23,.32),(x,.158,.346-.036*j),
+                          (x+s*.024,.117,.275-.035*j)],[.024,.022,.009],'bone')
+    f.head.mouth((0,-.121,-.08),.066,.067,.045,'hide')
 
 
 def choir_twin(f):
@@ -335,6 +440,14 @@ def choir_twin(f):
     for sign in (-1,1):
         f.body.panel([(sign*.036,-.02),(sign*.14,-.04),(sign*.19,-.64),
                       (sign*.073,-.56)],-.175,.02,'wax')
+    # The two voices share a branching windpipe; the smaller singer has
+    # its own lip and a real dark throat under the halo.
+    f.head.mouth((.201,-.124,.039),.064,.067,.033,'choir_flesh',4)
+    f.head.mouth((-.025,-.123,-.048),.064,.082,.045,'hide',5)
+    for s,x in [(-1,-.025),(1,.20)]:
+        f.head.sinew([(x,-.103,-.064),(x*.88,-.102,-.119),
+                      (.063+s*.022,-.064,-.192),(.034,-.037,-.238)],
+                     [.031,.039,.028,.021],'choir_flesh')
 
 
 def vesper_astronomer(f):
@@ -346,6 +459,15 @@ def vesper_astronomer(f):
     f.left.rod((-.042,.084,.40),(.068,-.179,.445),.058,.078,'brass')
     f.left.ell((.069,-.186,.444),(.063,.018,.061),'glass')
     f.body.panel([(-.13,-.05),(.14,-.14),(.045,-.62),(-.16,-.52)],-.108,.025,'cloth')
+    # Four scleral muscles suspend the telescope eye in the existing
+    # sighting ring. The pupil remains visible down the instrument axis.
+    for s in (-1,1):
+        f.head.sinew([(s*.064,-.154,.101),(s*.137,-.116,.153),
+                      (s*.192,-.079,.149),(s*.203,-.074,.097)],
+                     [.021,.032,.017,.009],'choir_flesh')
+        f.head.sinew([(s*.061,-.147,.025),(s*.113,-.116,-.036),
+                      (s*.144,-.077,-.092)],[.018,.023,.009],'wax')
+    f.head.ell((0,-.179,.065),(.018,.010,.040),'velvet',7,4)
 
 
 def night_cartographer(f):
@@ -360,6 +482,14 @@ def night_cartographer(f):
     f.right.rod((0,0,-.52),(0,0,.43),.018,.019,'wood')
     for z in (-.37,-.16,.11,.29):
         f.right.box((0,0,z),(.051,.052,.018),'bone')
+    # A loose sheet of skin hangs from the dividers. Three vertebral
+    # notches put a hard scale against its torn hem.
+    f.body.panel([(-.19,.23),(-.068,.31),(.05,.27),(.25,-.36),
+                  (.15,-.31),(.12,-.48),(-.013,-.29)],.117,.024,'parchment')
+    for i in range(3):
+        f.body.ell((-.092+i*.056,.118,.206-i*.142),(.037,.031,.043),'bone',7,3)
+    f.head.sinew([(-.099,-.131,.05),(-.149,-.12,.084),(-.165,-.026,.053),
+                  (-.143,.01,-.065)],[.021,.035,.022,.009],'blood')
 
 
 def tithe_weight(f):
@@ -372,6 +502,16 @@ def tithe_weight(f):
         hand.rod((0,0,-.35),(0,0,-.155),.155,.094,'iron',8)
         f.body.ell((s*.32,-.015,-.025),(.17,.14,.13),'iron',8,4)
     f.body.panel([(-.075,-.24),(.075,-.24),(.08,-.14),(0,-.074),(-.08,-.14)],-.224,.020,'brass')
+    # One side of the stone slab has slipped off the enlarged heart.
+    # Its calcified cage ends in separate fingers above the bronze tally.
+    f.body.ell((-.202,-.167,-.185),(.123,.102,.164),'choir_flesh',9,5)
+    for j in range(3):
+        z=-.054-.079*j
+        f.body.sinew([(-.30,-.126,z),(-.315,-.196,z-.029),
+                      (-.241,-.260,z-.062),(-.169,-.266,z-.081)],
+                     [.032,.026,.021,.007],'bone')
+    f.left.sinew([(-.041,-.058,-.04),(-.091,-.028,-.139),(-.088,-.070,-.23)],
+                 [.035,.052,.017],'blood')
 
 
 def latch_bailiff(f):
@@ -408,6 +548,14 @@ def latch_bailiff(f):
     for x in (-.151,-.050,.058,.163):
         gate.rod((x,-.075,-.085),(x,-.075,.263-.40*abs(x)),.022,.018,'brass',5)
     gate.box((.003,-.085,-.061),(.363,.074,.042),'steel')
+    # The seal is exposed through two lips of ossified armour. Their tips
+    # turn away from the central wax strike surface.
+    for s in (-1,1):
+        f.body.sinew([(s*.094,-.132,.023),(s*.153,-.170,-.071),
+                      (s*.135,-.216,-.171),(s*.109,-.208,-.254)],
+                     [.031,.038,.024,.008],'bone')
+        f.head.sinew([(s*.127,-.091,-.044),(s*.158,-.094,-.118),
+                      (s*.109,-.087,-.202)],[.023,.032,.012],'choir_flesh')
 
 
 def wheel_penitent(f):
@@ -421,6 +569,13 @@ def wheel_penitent(f):
                   (-.043,-.24)],-.042,.023,'steel')
     f.right.hoop((0,0,-.09),.07,.086,.023,'brass')
     f.body.panel([(-.16,-.03),(.16,-.03),(.10,-.35),(0,-.44),(-.10,-.35)],-.113,.042,'hide')
+    # A pelvis of raw tendons is wound around the axle like a drive belt.
+    for s in (-1,1):
+        f.hips.sinew([(s*.092,-.079,.018),(s*.178,-.105,-.136),
+                      (s*.162,-.103,-.299),(s*.061,-.094,-.375)],
+                     [.042,.056,.036,.014],'choir_flesh')
+        f.body.sinew([(s*.153,-.082,-.106),(s*.202,-.102,-.217),
+                      (s*.132,-.151,-.334)],[.027,.036,.009],'bone')
 
 
 def urn_groom(f):
@@ -433,6 +588,17 @@ def urn_groom(f):
     apron(f,'wax')
     f.left.ell((0,0,-.15),(.103,.10,.156),'glass',8,4)
     f.left.rod((0,0,-.03),(0,0,.006),.049,.064,'bone',8)
+    # The hollow urn has become a nest. One pale stalk peers back from
+    # the broken cheek and two blind feelers curl over its lip.
+    f.head.mouth((-.062,-.130,.049),.073,.107,.037,'ceramic')
+    f.head.sinew([(-.079,-.144,.021),(-.106,-.195,.072),
+                  (-.160,-.203,.146),(-.183,-.172,.171)],
+                 [.021,.027,.019,.007],'choir_flesh')
+    f.head.ell((-.178,-.181,.170),(.032,.022,.027),'wax',7,4)
+    for s in (-1,1):
+        f.head.sinew([(s*.032,-.036,.198),(s*.104,-.060,.256),
+                      (s*.155,-.063,.222),(s*.151,-.048,.180)],
+                     [.018,.015,.011,.004],'blood')
 
 
 def wax_arbitrator(f):
@@ -446,6 +612,15 @@ def wax_arbitrator(f):
     f.right.rod((0,0,-.19),(0,0,-.085),.105,.085,'blood',10)
     f.right.rod((0,0,-.08),(0,0,.06),.028,.031,'wood')
     apron(f,'wax')
+    # The judge's speaking mouth sags into a wax impression; the thumb
+    # of its stamping hand has grown a second, smaller signet.
+    f.head.mouth((.021,-.115,-.076),.077,.087,.035,'wax',3)
+    for x,drop in [(-.085,.18),(-.043,.124),(.072,.155)]:
+        f.head.sinew([(x,-.105,-.044),(x+.009,-.126,-.096),
+                      (x-.007,-.103,-drop)],[.023,.016,.005],'wax')
+    f.right.sinew([(.037,-.021,-.021),(.089,-.047,-.079),
+                   (.112,-.066,-.135)],[.029,.030,.018],'blood')
+    f.right.ell((.113,-.073,-.14),(.039,.025,.034),'wax',7,4)
 
 
 def quay_knocker(f):
@@ -460,6 +635,17 @@ def quay_knocker(f):
         hand.rod((0,0,.042),(0,0,.098),.115,.093,'brass',8)
     for j in range(3):
         f.body.box((0,-.176,-.09-j*.105),(.44-j*.043,.048,.069),'wood')
+    # The ring passes through a pierced tongue. Red flexors disappear
+    # between the iron knuckles as each fist curls toward the dock.
+    f.head.sinew([(0,-.143,-.047),(.050,-.169,-.095),
+                  (.017,-.173,-.156),(-.047,-.151,-.201)],
+                 [.036,.045,.033,.008],'choir_flesh')
+    for s,hand in [(1,f.left),(-1,f.right)]:
+        for j in range(3):
+            x=(j-1)*.052
+            hand.sinew([(x*.7,-.045,.067),(x,-.118,.021),
+                        (x+s*.012,-.152,-.052),(x+s*.017,-.115,-.118)],
+                       [.019,.022,.017,.007],'blood')
 
 
 def undertow_usher(f):
@@ -477,6 +663,16 @@ def undertow_usher(f):
     for s in (-1,1):
         f.hips.panel([(s*.05,-.06),(s*.15,-.01),(s*.37,-.63),(s*.17,-.52)],
                      .13,.036,'scale')
+    # Slanted gill covers leave three red gaps below either fin.
+    for s in (-1,1):
+        for j in range(3):
+            z=.035-.053*j
+            f.head.sinew([(s*.081,-.094,z),(s*.137,-.081,z+.014),
+                          (s*.169,-.016,z-.028)],[.017,.027,.008],'choir_flesh')
+            f.head.panel([(s*.09,z+.027),(s*.175,z+.041),(s*.157,z-.007)],
+                         -.067,.018,'scale')
+    f.right.panel([(-.080,-.139),(0,-.048),(.081,-.161),(.060,-.222),(0,-.15),
+                   (-.066,-.211)],-.064,.013,'hide')
 
 
 def velum_dancer(f):
@@ -492,6 +688,17 @@ def velum_dancer(f):
             hand.rod((0,-.021,0),(a[0],-.021+i*.005,a[1]),.009,.008,'brass',5)
     f.hips.panel([(-.22,.03),(.08,-.06),(.22,-.28),(.05,-.44),
                   (-.085,-.30),(-.25,-.37)],-.09,.035,'cloth')
+    # The pleats grow out of the palm. Long finger bones give each fan
+    # a living leading edge, with tendon visible along the folded membrane.
+    for s,hand in [(1,f.left),(-1,f.right)]:
+        for j in range(3):
+            x=s*(.050+.082*j); z=(.39-.052*j)*(1. if s>0 else .74)
+            hand.sinew([(s*.014,-.025,.013),(x*.38,-.052,z*.42),
+                        (x*.76,-.041,z*.78),(x,-.023,z)],
+                       [.019,.020,.014,.005],'bone')
+    f.head.sinew([(-.082,-.101,.063),(-.129,-.098,-.005),
+                  (-.107,-.089,-.123),(-.046,-.068,-.18)],
+                 [.023,.035,.022,.009],'choir_flesh')
 
 
 def knuckle_pilgrim(f):
@@ -508,6 +715,15 @@ def knuckle_pilgrim(f):
     f.body.ell((0,.105,.005),(.234,.252,.26),'hide')
     for j in range(4):
         f.body.rod((0,.16,.18-j*.12),(0,.28,.26-j*.141),.057,.018,'bone',5)
+    # Two shoulder tendons are peeled into deep arches; empty space under
+    # each arch separates the bowed spine from the knuckle-bearing arm.
+    for s in (-1,1):
+        f.body.sinew([(s*.080,.070,.158),(s*.200,.030,.231),
+                      (s*.323,-.030,.173),(s*.393,-.049,.021),
+                      (s*.334,-.070,-.104)],
+                     [.051,.064,.045,.036,.020],'choir_flesh')
+        f.head.panel([(s*.055,-.066),(s*.17,-.04),(s*.133,-.15),(s*.070,-.20)],
+                     -.119,.041,'hide')
 
 
 def mirrorgraft(f):
@@ -539,6 +755,15 @@ def mirrorgraft(f):
     for side in (-1,1):
         f.body.panel([(side*.034,.003),(side*.208,-.037),(side*.153,-.19),
                       (side*.055,-.39)],-.145,.024,'velvet')
+    # Braided optic nerves climb the backs of the three mirror stalks,
+    # leaving the interval swept by the paired return shutters clear.
+    for x,z in [(-.24,.17),(.01,.34),(.225,.215)]:
+        h.sinew([(x*.13,.083,-.039),(x*.48,.094,z*.28),
+                 (x*.88,.065,z*.70),(x,.040,z-.014)],
+                [.026,.034,.023,.014],'choir_flesh')
+    for s in (-1,1):
+        f.body.panel([(s*.181,.004),(s*.279,.056),(s*.244,-.132),
+                      (s*.198,-.209)],.012,.027,'glass')
 
 
 def scarlet_almoner(f):
@@ -556,6 +781,14 @@ def scarlet_almoner(f):
     f.right.ell((0,0,-.177),(.08,.08,.122),'hide',7,4)
     apron(f,'blood')
     f.body.ell((0,-.204,-.13),(.046,.017,.064),'brass',7,3)
+    # The offertory bowl has a soft biting lip. Its tongue supports a
+    # single coin where it curls back toward the spilling rim.
+    f.left.mouth((0,-.137,.018),.094,.050,.034,'choir_flesh',4)
+    f.left.sinew([(.029,-.108,.004),(.092,-.146,-.050),(.119,-.101,-.117),
+                  (.141,-.052,-.097)],[.024,.031,.023,.010],'blood')
+    f.left.ell((.129,-.086,-.105),(.033,.014,.032),'brass',7,3)
+    f.head.sinew([(-.108,-.084,.070),(-.151,-.086,-.006),(-.157,-.078,-.132),
+                  (-.103,-.048,-.215)],[.030,.052,.030,.010],'choir_flesh')
 
 
 def ossuary_surrogate(f):
@@ -572,6 +805,14 @@ def ossuary_surrogate(f):
         f.body.track([(-x,-.08,-.09-i*.077),(-x*.64,-.16,-.125-i*.068),
                       (x*.64,-.16,-.125-i*.068),(x,-.08,-.09-i*.077)],.017,'bone')
     f.left.hoop((0,-.03,-.079),.06,.071,.016,'brass',8)
+    # A second, downward-looking mouth hangs under the marionette jaw;
+    # below it the spinal cord remains suspended inside the rib basket.
+    f.head.mouth((0,-.147,-.116),.069,.077,.036,'bone',5)
+    f.body.sinew([(-.047,-.111,.047),(-.097,-.134,-.073),
+                  (.011,-.152,-.196),(-.047,-.141,-.33)],
+                 [.033,.042,.030,.011],'choir_flesh')
+    for s in (-1,1):
+        f.head.rod((s*.078,-.088,.009),(s*.085,-.151,-.108),.016,.009,'blood')
 
 
 # Peak of the encounter tell in world rest axes, in degrees. Attack timing is
@@ -646,6 +887,14 @@ def carrion_chandler(f):
     candles(neck,[(-.065,-.47,.61,.15),(.05,-.49,.64,.21)])
     for x,y,h in [(-.12,.18,.20),(.13,.02,.13),(.06,.31,.28)]:
         candles(b,[(x,y,.44,h)])
+    # The wax skin slides off one cheek in curtains around the wick's
+    # true feeding mouth. Low drain holes puncture the flank above the foot.
+    neck.mouth((0,-.599,.513),.096,.073,.043,'wax',5)
+    for x,drop in [(-.099,.145),(-.067,.097),(.085,.113)]:
+        neck.sinew([(x,-.560,.56),(x*1.12,-.583,.50),
+                    (x*.97,-.531,.51-drop)],[.025,.027,.009],'wax')
+    for j in range(3):
+        b.mouth((-.18+j*.128,-.243,.318-.035*(j%2)),.055,.039,.035,'hide')
 
 
 def salter_of_names(f):
@@ -665,6 +914,15 @@ def salter_of_names(f):
     for s in (-1,1):
         b.ell((s*.077,-.286,.30),(.048,.032,.035),'wax')
         b.ell((s*.077,-.315,.30),(.014,.011,.025),'blood')
+    # Serrated porcelain plates split along the midline, framing a wet
+    # mineral seam and widening the outline behind the striking claw.
+    for s in (-1,1):
+        b.panel([(s*.026,.35),(s*.087,.488),(s*.129,.414),
+                 (s*.264,.450),(s*.246,.341),(s*.199,.288)],
+                -.125,.169,'ceramic')
+        b.sinew([(s*.058,-.213,.335),(s*.090,-.181,.384),
+                 (s*.077,-.045,.426)],[.019,.029,.010],'choir_flesh')
+    b.mouth((0,-.299,.227),.088,.038,.045,'bone',5)
 
 
 def cradle_widow(f):
@@ -685,6 +943,16 @@ def cradle_widow(f):
     for s in [-1,1]:
         head.track([(s*.08,-.27,.48),(s*.13,-.42,.47),(s*.10,-.47,.35)],.044,'bone',.003)
         f.eye(head,(s*.071,-.346,.50),.037)
+    # The wax swaddling is split at one end by soft egg membranes.
+    # Three little spinnerets sit among the widely spread chelicerae.
+    for x,y,r in [(-.055,.20,.065),(.065,.285,.051),(.010,.350,.040)]:
+        b.ell((x,y,.84),(r,r*1.18,r*.83),'wax',8,4)
+        b.sinew([(x-.7*r,y-r*.62,.852),(x,y-r*.33,.865+r*.54),
+                 (x+r*.50,y+r*.54,.861)],[.010,.013,.005],'blood',5)
+    head.mouth((0,-.369,.418),.083,.058,.047,'hide',6)
+    for s in (-1,1):
+        head.sinew([(s*.038,-.330,.421),(s*.096,-.393,.389),
+                    (s*.077,-.449,.352)],[.023,.021,.008],'choir_flesh')
 
 
 def hearth_chimera(f):
@@ -705,6 +973,17 @@ def hearth_chimera(f):
         b.rod((x,-.347,.64),(x,-.347,.76),.015,.015,'iron',5)
     for y in (-.19,.33):
         b.box((0,y,.66),(.72,.048,.55),'brass')
+    # Two hot lobes press through the furnace cheeks. Ribbed feed tubes
+    # hang from the fixed boiler and a broad tongue rides the hinged door.
+    for s in (-1,1):
+        b.ell((s*.343,-.103,.665),(.096,.170,.166),'choir_flesh',9,5)
+        for j in range(3):
+            z=.78-j*.092
+            b.sinew([(s*.341,-.229,z),(s*.426,-.169,z-.014),
+                     (s*.425,-.050,z-.059),(s*.351,.015,z-.084)],
+                    [.025,.030,.023,.009],'bone')
+    jaw.sinew([(-.122,-.358,.496),(-.028,-.437,.503),
+               (.082,-.466,.511),(.163,-.438,.502)],[.028,.045,.037,.012],'blood')
 
 
 def organ_votary(f):
@@ -723,6 +1002,17 @@ def organ_votary(f):
         b.box(((i-4)*.067,-.21,.56),(.058,.12,.044),'bone')
     b.ell((0,-.185,.68),(.091,.025,.063),'brass')
     b.rod((-.039,-.214,.651),(.042,-.214,.704),.009,.007,'blood',5)
+    # Vocal cords span the larger pipe openings. The bellows muscle is
+    # hung in a low sling, visible in the interval between the front legs.
+    for i in range(1,6):
+        x=(i-3)*.107; top=.96+.36*(1-abs(i-2)/5)
+        chest.mouth((x,-.087,top+.020),.046,.038,.024,'choir_flesh')
+        chest.sinew([(x-.022,-.104,top+.003),(x-.006,-.110,top+.022),
+                     (x+.022,-.102,top+.038)],[.006,.009,.004],'wax',5)
+    b.ell((0,-.120,.393),(.225,.110,.091),'choir_flesh',9,4)
+    for s in (-1,1):
+        b.sinew([(s*.28,-.13,.511),(s*.204,-.179,.392),
+                 (s*.088,-.146,.344)],[.024,.037,.013],'brass')
 
 
 def tide_chorister(f):
@@ -740,6 +1030,16 @@ def tide_chorister(f):
         throat.ell((end[0],end[1]-.025,end[2]),(.055,.031,.060),'blood')
     throat.ell((0,-.368,.81),(.120,.035,.071),'hide')
     throat.ell((0,-.401,.81),(.074,.016,.042),'iron')
+    # Seven wet, asymmetric bells share one larynx. Each horn now ends
+    # in a hollow, rolled lip instead of a flat stop.
+    for i in range(7):
+        angle=(i+.5)*pi/7
+        x=.42*cos(angle); z=.81+.39*sin(angle)
+        throat.mouth((x,-.280,z),.065,.062,.041,'choir_flesh')
+    for s in (-1,1):
+        throat.sinew([(s*.040,-.204,.57),(s*.146,-.259,.700),
+                      (s*.223,-.247,.836),(s*.272,-.216,.924)],
+                     [.030,.042,.027,.010],'scale')
 
 
 def thorn_abbess(f):
@@ -767,6 +1067,17 @@ def thorn_abbess(f):
     b.ell((.067,-.048,1.88),(.13,.08,.19),'velvet')
     b.panel([(-.028,1.95),(.15,1.94),(.08,1.76)],-.13,.035,'bone')
     b.ell((.060,-.141,1.895),(.022,.012,.050),'blood')
+    # The trunk has grown around the face as two cheeks of pale bark.
+    # Its exposed larynx descends beneath them in a long thorned cord.
+    for s in (-1,1):
+        b.sinew([(.059+s*.030,-.097,2.005),(.064+s*.128,-.102,1.946),
+                 (.066+s*.143,-.118,1.843),(.058+s*.070,-.116,1.734)],
+                [.024,.053,.037,.012],'bone')
+    b.sinew([(.060,-.115,1.758),(.005,-.114,1.650),
+             (-.076,-.089,1.563),(-.091,-.048,1.438)],
+            [.028,.058,.036,.012],'choir_flesh')
+    for s in (-1,1):
+        b.rod((.013,-.101,1.65),(.013+s*.078,-.126,1.717),.022,.002,'wood',5)
 
 
 def marrow_notary(f):
@@ -783,6 +1094,16 @@ def marrow_notary(f):
     arm.track([(.12,.11,.47),(.35,.10,.56),(.39,-.15,.48)],.064,'bone')
     arm.panel([(.39,.40),(.40,.74),(.62,1.02),(.63,.79),(.48,.56)],-.18,.050,'parchment')
     arm.rod((.40,-.16,.62),(.37,-.17,.23),.021,0,'iron',5)
+    # A bifid tongue doubles as a blotter beneath the skull seal. The
+    # quill grows from two long bones split apart around its bloody nib.
+    b.sinew([(-.082,-.061,.351),(-.119,-.109,.298),
+             (-.071,-.166,.257),(.001,-.192,.258)],
+            [.032,.041,.028,.012],'choir_flesh')
+    for s in (-1,1):
+        arm.sinew([(.375,-.121,.470),(.410+s*.046,-.171,.557),
+                   (.452+s*.056,-.181,.681),(.492+s*.029,-.173,.756)],
+                  [.025,.029,.019,.009],'bone')
+    arm.ell((.476,-.17,.688),(.041,.027,.074),'blood',7,4)
 
 
 def pulpit_runner(f):
@@ -800,6 +1121,13 @@ def pulpit_runner(f):
     arm.track([(.24,0,1.16),(.41,.02,1.10),(.48,-.14,1.30)],.050,'iron')
     arm.rod((.40,.25,1.07),(.55,-.55,1.68),.027,.028,'brass')
     arm.rod((.55,-.55,1.68),(.60,-.79,1.85),.056,0,'bone',4)
+    # The lectern split along the grain into a preaching mouth. A
+    # shrivelled Achilles tendon winds the length of the single stilt.
+    deck.mouth((0,-.177,1.248),.125,.081,.051,'hide',6)
+    b.sinew([(-.046,.017,.238),(-.092,.039,.434),(-.016,.090,.624),
+             (.081,.073,.830),(.050,.032,.963)],[.021,.032,.046,.035,.014],'choir_flesh')
+    for x in [-.141,.141]:
+        deck.rod((x,-.147,1.195),(x*1.37,-.133,1.098),.025,.005,'bone')
 
 
 def shutter_saint(f):
@@ -815,6 +1143,16 @@ def shutter_saint(f):
             z=.62+i*.15
             door.rod((s*.21,-.09,z),(s*.49,-.09,z+.07),.021,.028,'brass')
         door.rod((s*.45,-.09,.71),(s*.59,-.14,.52),.064,0,'bone',4)
+    # The lids of the triptych expose a soft capsule around the eye.
+    # Ligaments follow the opening doors and stay outside its sightline.
+    for s,side in [(1,'L'),(-1,'R')]:
+        lid=Socket(f.k,'Shutter.'+side,(0,0,0))
+        lid.sinew([(s*.185,-.062,.531),(s*.268,-.119,.687),
+                   (s*.292,-.117,.920),(s*.436,-.110,1.192)],
+                  [.033,.053,.031,.011],'choir_flesh')
+        b.sinew([(s*.042,-.085,1.085),(s*.117,-.096,1.027),
+                 (s*.145,-.094,.921),(s*.103,-.099,.835)],
+                [.017,.025,.020,.007],'wax')
 
 
 def last_archivist(f):
@@ -837,6 +1175,16 @@ def last_archivist(f):
     arm.track([(-.29,.13,.73),(-.49,-.07,.76),(-.50,-.33,.70)],.042,'brass')
     for s in [-1,1]:
         arm.track([(-.50,-.33,.70),(-.50+s*.065,-.41,.68),(-.50+s*.040,-.46,.61)],.026,'bone',.004)
+    # The platen is fitted with worn molars. A strip of tongue is
+    # pressed between the signatures beneath the mobile jaw.
+    for i in range(5):
+        x=(i-2)*.083
+        piston.ell((x,-.200,.658),(.041,.040,.036),'bone',7,4)
+        piston.ell((x+.006,-.195,.636),(.021,.025,.029),'wax',6,3)
+    b.sinew([(-.125,-.132,.552),(-.074,-.196,.572),(.030,-.240,.556),
+             (.121,-.267,.521),(.155,-.253,.484)],[.027,.046,.043,.026,.010],'choir_flesh')
+    arm.sinew([(-.303,.104,.734),(-.422,.025,.788),(-.505,-.094,.748),
+               (-.490,-.238,.710)],[.027,.039,.024,.010],'blood')
 
 
 # Explicit dispatch leaves the generator stable when adding helpers.

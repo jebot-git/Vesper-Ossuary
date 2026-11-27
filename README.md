@@ -8,7 +8,7 @@ The [game design rules](DESIGN.md) define directional VR melee, ranged weak-poin
 
 ## First dungeon stage
 
-Run `./build/dungeon_xr` from the repository root for a seeded descent of at least 100 physical metres per floor. Each of the eight Gothic and Victorian districts has ten main-route landmarks, two side loops and measured gallery wings. Backwards-driven rollers and sideways ferries cross halls larger than the tracked floor. Side passages add low lintels, jump sills and grip-driven ladders between landings. Handheld lights change what you see and how each resident responds. [Launch and play](dungeon/README.md) · [District gallery](review/dungeon-districts.jpg) · [Light comparison](review/dungeon-lighting.jpg)
+Run `./build/dungeon_xr` from the repository root for a seeded descent of at least 100 physical metres per floor. Each of the eight Gothic and Victorian districts has ten main-route landmarks, two side loops and measured gallery wings. The gallery wings fold into quarter-turn cloisters or continuous rotundas according to the tracked floor. Open rotunda bays frame the surrounding district. Backwards-driven rollers and sideways ferries cross halls larger than the tracked floor. Side passages add low lintels, jump sills and grip-driven ladders between landings. Handheld lights change what you see and how each resident responds. [Launch and play](dungeon/README.md) · [District gallery](review/dungeon-districts.jpg) · [Light comparison](review/dungeon-lighting.jpg)
 
 Eight district species occupy gallery patrols, side passages and landmark encounters. They can attack and kill the champion. Their changing gait, exposed organic weapons and detached parts track actual damage. The full roster carries the new motion clips. [Injury and transformation](combat/physiology.md)
 
@@ -38,14 +38,14 @@ Drag each hand in the fitting room, change its gesture and equip different arms 
 
 | Collection | Models | Design range | Triangles per model |
 |---|---:|---|---:|
-| [Ward denizens and apparitions](review/denizens.jpg) | 35 | Salt crab, single-stilt pulpit, spider, book press, many-armed surgeon and towering abbess | 258–2,340 |
-| [Nonhumanoid bestiary](review/beasts.jpg) | 32 | Quadrupeds, arthropods, flying, swimming and crawling creatures | 552–2,004 |
+| [Ward denizens and apparitions](review/denizens.jpg) | 35 | Salt crab, single-stilt pulpit, spider, book press, many-armed surgeon and towering abbess | 500–2,569 |
+| [Nonhumanoid bestiary](review/beasts.jpg) | 32 | Quadrupeds, arthropods, flying, swimming and crawling creatures | 784–2,404 |
 | [Melee relics](review/melee.jpg) | 33 | Fist weapons, forearm guards, reverse hooks, one-handed blades and two-hand poles | 180–552 |
 | [Ranged relics](review/ranged.jpg) | 32 | 10 pistols, 9 rifles, 10 crossbows and 3 occult relics | 288–1,460 |
 | [Inventory](review/dungeon.jpg) | 9 | Ward key, medicine, register, suture spool, seal, coin, salt and pilgrim supplies | 48–228 |
 | [Dungeon kit](review/dungeon.jpg) | 16 | Two-metre tile, corner, crossing, threshold, gate, stair, pressure plate, fixtures and furniture | 52–1,720 |
 
-The **157 models** contain 110,133 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **67 enemies** has an articulated rig and seven baked clips. Inventory and weapon icons are transparent renders of the shipping models.
+The **157 models** contain 129,024 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **67 enemies** has an articulated rig, seven base clips and four wounded takes. Inventory and weapon icons are transparent renders of the shipping models.
 
 The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. For a player build, also stage **armour/** and **player/**. Stage **assets/**, **textures/**, **combat/** and **effects/** together for combat playback. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) covers enemy voices, weapon signatures, player and item foley, eight district beds, the chapel bells and positional playback. Stage **audio/combat/**, **audio/foley/** and **audio/ward_bell.wav** with the native XR hosts. [Listening reel](review/dungeon-sfx.flac)
 
@@ -67,13 +67,17 @@ For native playback, sample a socket on the posed skeleton. Fire the attack’s 
 
 ## Comparing sizes and grips
 
-The denizen lineup aligns the feet to a common floor. Equipped heights span 0.60–2.50 m. The weapon lineups align the tracked hand at the same point in each cell. Melee reach varies from an 18 cm fist weapon to a 1.35 m processional trident. The enlarged roster sheets above show individual surfaces and fittings. [Denizens at scale](review/denizen-scale.jpg) · [Melee at scale](review/melee-scale.jpg) · [Ranged at scale](review/ranged-scale.jpg)
+The enemy lineup aligns all 67 floor origins, including the authored clearance beneath hovering enemies. Rest heights span 0.60–2.50 m. The weapon lineups align the tracked hand at the same point in each cell. Melee reach varies from an 18 cm fist weapon to a 1.35 m processional trident. The enlarged roster sheets above show individual surfaces and fittings. [Denizens at scale](review/denizen-scale.jpg) · [Melee at scale](review/melee-scale.jpg) · [Ranged at scale](review/ranged-scale.jpg)
 
 Each of the 65 weapon GLBs carries a grip-local combat profile in `meshes[0].extras.vesperCombat`. Melee profiles supply the guard segment and strike disk. Ranged profiles locate the interception disk and aimed return socket. Two-handed profiles include a support grip in metres. The design notes identify the attack tells, grip families and game references. [Denizen anatomy](review/denizen-variety.md) · [Melee grips](review/melee-variety.md) · [Ranged families](review/ranged-variety.md)
 
 ## Combat refinement
 
 The [before, rest and tell sheet](review/combat-refinement.jpg) shows the seven assets in the first combat-focused pass. The Latch Bailiff uncovers a wax seal when it raises its key. The Mirrorgraft and Lamp Medusa open their shutters to expose a return target. The Pallbearer Sow plants its hooves and lifts a single long tusk. The Court Seal and Rose Window export their grip-local guard, strike, catch and return contacts for native integration. [Denizens](review/denizen-refinement.md) · [Beasts](review/beast-refinement.md) · [Weapons](review/weapon-refinement.md)
+
+The complete enemy roster carries anatomy specific to each inhabitant. The Cistern Diver’s gill baskets grow through the helmet, the Choir Twin shares a branching windpipe, and each of the Last Visitor’s six elbows pulls a perforated membrane. Wet folds, dull hide and mineral growth share the ward atlas. In the desktop dungeon, their highlights follow the player’s lamp. [Six anatomical changes up close](review/roster-refinement.jpg) · [All 67 enemies at common scale](review/denizen-scale.jpg) · [Ward denizen cues](review/denizen-variety.md) · [Beast design comparisons](review/beast-refinement.md)
+
+The Bridle Hound now loads its haunches and opens a splinted jaw before tackling. The Choir Clam unfolds two scalloped valves around three moving throats. Brindled skin, shell growth bands and wet tissue folds use three cells of the shared colour and ORM atlases. [Compare the earlier exports, revised anatomy and attack poses](review/beast-refinement.jpg)
 
 The **Widow’s Oculus** is a stationary wall ambush. Its fixed housing was generated from an original image and fitted with locally rigged lids and a tracking lens. [Source concept and handoff](reference/oculus/README.md)
 
@@ -87,7 +91,7 @@ blender -b --factory-startup --python-exit-code 1 -P tools/render_refinement.py
 ## Production routine
 
 1. Choose a named recipe in library/beasts.py, denizens.py, melee.py, ranged.py or wards.py. Each recipe authors geometry and picks its material swatches. Enemy joints use named pivots and rigid vertex membership. The builder combines pieces into a single surface.
-2. Build the surface maps with tools/build_textures.py. The neutral base-color tile carries detail such as seam stitching, chased brass, cracked ceramic, overlapping scales or bone striations. The vertex palette supplies color. The ORM map reserves red for neutral occlusion, green for roughness and blue for metalness. Cylinders unwrap along their axes, ellipsoids along longitude and latitude, and profiles project onto their broad planes. Planar side caps have separate islands. Atlas cells have six duplicated edge texels.
+2. Build the surface maps with tools/build_textures.py. The neutral base-color tile carries detail such as seam stitching, chased brass, cracked ceramic, fluted shell growth bands or bone striations. The vertex palette supplies color. The ORM map reserves red for neutral occlusion, green for roughness and blue for metalness. Cylinders unwrap along their axes, ellipsoids along longitude and latitude, and profiles project onto their broad planes. Planar side caps have separate islands. Atlas cells have six duplicated edge texels.
 3. Bake the enemy clips. New rigs use **idle**, **advance** and **omen**. The first warden retains **vigil**, **procession** and **knell**. Locomotion uses in-place motion, with controller-owned square travel. The authored attack rotations drive the creature's signature parts. The rig builder retargets the archived Kimodo lateral shift and MotionBricks anticipation curves described in the [motion notes](motion/README.md).
 4. Rebuild with the command below and review the rendered sheets at inventory size and one-square encounter distance. Consult the [agent workflow](AGENTS.md) for expanding the roster.
 
@@ -100,6 +104,7 @@ Use Blender 5.4, Python 3 with Pillow and NumPy, and the checked-in inputs. For 
 ```sh
 python3 tools/rebuild.py
 python3 tools/build_attacks.py --check
+python3 tools/check_enemy_motion.py
 python3 tools/build_player_attacks.py --check
 blender -b --factory-startup --python-exit-code 1 -P tools/check_weapon_motion.py
 c++ -std=c++20 -O2 -I../Mecha-Hack-XR/include native/check_pack.cpp -lassimp -o /tmp/vesper-check

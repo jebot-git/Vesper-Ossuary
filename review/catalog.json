@@ -161,9 +161,10 @@
     "file": "assets/enemies/ambulance_star.glb",
     "triangle_cap": 5000,
     "description": "A five-armed ossuary star walks beneath a raised central blister, presenting a different arm on each step.",
-    "geometry_sha256": "64f63b6b3f5ffee0d04bb1fe4b1a1b285f15fbc56d427608aa40a288d616dd0e",
-    "atlas_tiles": 3,
-    "triangles": 984,
+    "rest_height_m": 0.596,
+    "geometry_sha256": "6fa028305dd5312b96ec17787132e62b6ff6299b1b56f7831fe6ed44b739bfc5",
+    "atlas_tiles": 4,
+    "triangles": 2344,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -178,18 +179,19 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 202360,
-    "sha256": "9c8ed4deeefa55b2473650a79633f054943fe8edf9e4a32788e339cfaf87e15a"
+    "bytes": 410360,
+    "sha256": "e0dc1baca0af2d4fe0c65b4958f7af99e07418663aaf0d6890c27ea433d51434"
   },
   "bridle_hound": {
     "name": "Bridle Hound",
     "role": "beast",
     "file": "assets/enemies/bridle_hound.glb",
     "triangle_cap": 5000,
-    "description": "Runs down a straight corridor. A bolted muzzle bar spans its low head and raised hackles.",
-    "geometry_sha256": "b3642cdd1a15721cad6833020ba6a28ca13882c22a9c378b613d4197247dfded",
+    "description": "A deep-chested sprinter feints with its high shoulders. A split brass bridle holds apart two rows of ivory teeth.",
+    "rest_height_m": 1.257,
+    "geometry_sha256": "90202ca87dfd050dc05f6590c7d08799c61cf83a3743f049ec2ec68d1a151a95",
     "atlas_tiles": 5,
-    "triangles": 1200,
+    "triangles": 2084,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -204,8 +206,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 218104,
-    "sha256": "6092b36cc379ca81ff6663995730060c5f65211c28f0aca097cea333da59a578"
+    "bytes": 354160,
+    "sha256": "86a0fceabf2165c2fe94568fc87a2f067b87720f30167e2c19cdfbae8d4bfe1d"
   },
   "candle_ewe": {
     "name": "Candle Ewe",
@@ -213,9 +215,10 @@
     "file": "assets/enemies/candle_ewe.glb",
     "triangle_cap": 5000,
     "description": "A woolly votive beast with three short necks and three candles above the flock of faces.",
-    "geometry_sha256": "4cd4c5c55b69aac0a29cd5975dad118b4011fd4a0e5a479933d2ac4afb72dfd7",
+    "rest_height_m": 1.145,
+    "geometry_sha256": "61802c2de2d2604879b97f4a7fc9f6e0a83e4f0064cb6048c066cb08d3da420c",
     "atlas_tiles": 6,
-    "triangles": 1320,
+    "triangles": 1768,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -230,8 +233,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 262756,
-    "sha256": "ed6ef917b38a503290391c5be252bcf69bf8f8775ee1b150a93720589843ecb5"
+    "bytes": 328224,
+    "sha256": "4fb1a753b4166f583bbb91935cdd3d547ef1cc5c44b0f8726b2f90be739224f0"
   },
   "carrion_chandler": {
     "name": "Carrion Chandler",
@@ -239,9 +242,9 @@
     "file": "assets/enemies/carrion_chandler.glb",
     "triangle_cap": 5000,
     "rest_height_m": 0.89,
-    "geometry_sha256": "bdf7c69e9da3e26a81b473759ac90342ab94dee0e92b8662ec16ca755b6b1b7c",
-    "atlas_tiles": 5,
-    "triangles": 584,
+    "geometry_sha256": "deb9ad58a9a72ab93215d92c2c89f9a93d13258eaeba34208d81ecb6d5fd95b0",
+    "atlas_tiles": 7,
+    "triangles": 1106,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -256,8 +259,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 112972,
-    "sha256": "96b86c6f5aacc0f771febcb0bf3919fa2d2d6d57e7c59cf7c298bf77f0cec6a3"
+    "bytes": 183608,
+    "sha256": "d1a49fe792eda21e008ec8a77f0cf26dabca6faa0b3de3db55fcef4ff03fe605"
   },
   "catafalque_kite": {
     "name": "Catafalque Kite",
@@ -265,9 +268,10 @@
     "file": "assets/enemies/catafalque_kite.glb",
     "triangle_cap": 5000,
     "description": "A skeletal vulture holds its flight feathers apart like the slats of a black funeral fan.",
-    "geometry_sha256": "fa03e512b642e3d8e1e282ab8d32ee12031886be2953fdbcd312e478671fabc2",
-    "atlas_tiles": 5,
-    "triangles": 692,
+    "rest_height_m": 0.754,
+    "geometry_sha256": "c00b8db1ecc93c274c5d05163d91ae7a957a5ef42858da28aea0b54698c708af",
+    "atlas_tiles": 8,
+    "triangles": 812,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -282,8 +286,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 143880,
-    "sha256": "0a1242a2530b3271f4bd0894f009063f95f35e6e8a7565ebe020365160371b50"
+    "bytes": 172296,
+    "sha256": "9222cc255d53230af09571679909ffcc58eacb5b3ced5855a05897253089e076"
   },
   "chasuble_ray": {
     "name": "Chasuble Ray",
@@ -291,9 +295,10 @@
     "file": "assets/enemies/chasuble_ray.glb",
     "triangle_cap": 5000,
     "description": "A wide manta drifts overhead with a mitred brow and three long trailing ribbons.",
-    "geometry_sha256": "786a06c2a14d181c4d7f639307e50b815c2280c27da973ce9f627b3bc683c0c1",
-    "atlas_tiles": 5,
-    "triangles": 552,
+    "rest_height_m": 0.765,
+    "geometry_sha256": "157ffdfade06205b24fca181eaa76f9b8516643496f172ad4f754019cacb2bed",
+    "atlas_tiles": 6,
+    "triangles": 828,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -308,18 +313,19 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 140364,
-    "sha256": "be75c91fe0867fef07460e88bcb94b4af5dcfccde71bd076a0bc0ca027f9bedb"
+    "bytes": 185312,
+    "sha256": "25a80d1d410b59578425a23ce08e88229afbe437b16d551918c5570f20084344"
   },
   "choir_clam": {
     "name": "Choir Clam",
     "role": "beast",
     "file": "assets/enemies/choir_clam.glb",
     "triangle_cap": 5000,
-    "description": "Two fluted shell fans open around a pearl choir. A fleshy siphon holds the front valve off the floor.",
-    "geometry_sha256": "583ea6d3fa2b7453d58b663b53131eeaca3000f69db46904725d191e36348712",
-    "atlas_tiles": 5,
-    "triangles": 688,
+    "description": "A notched pair of scallop valves unfolds around three pleated singing throats. A recurved siphon sets the animal on its foot.",
+    "rest_height_m": 0.955,
+    "geometry_sha256": "3e16dc5977c451c73c0bf799ce92891160218bebeefb21fcb4619e3ccc868563",
+    "atlas_tiles": 6,
+    "triangles": 1252,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -334,8 +340,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 130392,
-    "sha256": "0c776debb00bf8f6b2291cdcaf8d90b034439c68ca0ffd69cd2106c1aac1aced"
+    "bytes": 217020,
+    "sha256": "19f440cd3830adcc3b2e5db8c2a8cb851c4f3065d362eb71f59440475bb17847"
   },
   "choir_twin": {
     "name": "Choir Twin",
@@ -343,9 +349,9 @@
     "file": "assets/enemies/choir_twin.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.537,
-    "geometry_sha256": "17d716381a69a34baf544bf823ebb1c4bd11d73170fa491ec229d59b06be31ea",
-    "atlas_tiles": 8,
-    "triangles": 1328,
+    "geometry_sha256": "e67449e96156ac3676250d82ddcb4fb21ff4bc8cb1d03ecb5d6e732692d3b74c",
+    "atlas_tiles": 9,
+    "triangles": 1740,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -360,8 +366,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 287784,
-    "sha256": "2595a2e027d43cab7543402864c7e60fbbf11ce5d0a7b5c0c9a63cabdd6f8586"
+    "bytes": 353672,
+    "sha256": "bc032cbe315b1f6fbb335647c53eacd4fd7c5b35de9bb023c57a4dbfc778f249"
   },
   "cistern_cantor": {
     "name": "Cistern Cantor",
@@ -369,9 +375,10 @@
     "file": "assets/enemies/cistern_cantor.glb",
     "triangle_cap": 5000,
     "description": "A squat bullfrog inflates two oxblood cheek sacs below an iron grille.",
-    "geometry_sha256": "e390d6af1443d14ebaea9d6b059789713ab53cac256c2ad24917676e52cd2714",
+    "rest_height_m": 0.702,
+    "geometry_sha256": "6e2d15ac3044b1f1e9abe5e7ca37c898bbf4310980296bf574208a568d428f5d",
     "atlas_tiles": 7,
-    "triangles": 1348,
+    "triangles": 1588,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -386,8 +393,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 248424,
-    "sha256": "e3efab7bb131a6c610f8f08b680d8e1d2b5f5dd0e724f4cbaf9abc88b38e7162"
+    "bytes": 289904,
+    "sha256": "dedcf33c36ea0d966c034e2832ffe0622b3674af2323aedd1e9f152198334476"
   },
   "cistern_diver": {
     "name": "Cistern Diver",
@@ -395,9 +402,9 @@
     "file": "assets/enemies/cistern_diver.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.324,
-    "geometry_sha256": "a6d5d482b5111186c8a53ac1db973de10f8fb5716d559b487eef8a188c2a572d",
-    "atlas_tiles": 4,
-    "triangles": 1424,
+    "geometry_sha256": "39d4198d65286965dc258e8671b392752c431b7407916bbfc5258442e543a940",
+    "atlas_tiles": 7,
+    "triangles": 1962,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -412,8 +419,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 307420,
-    "sha256": "b6bbe618591291039d4b965365296563964cc0fbfadb116f7927cbe87a6c3f78"
+    "bytes": 392616,
+    "sha256": "2bb5bf58d2f224678d8843c229cdf17dc673e841544e6e74669eea3765a37f8b"
   },
   "clockglass_widow": {
     "name": "Clockglass Widow",
@@ -421,9 +428,10 @@
     "file": "assets/enemies/clockglass_widow.glb",
     "triangle_cap": 5000,
     "description": "Eight striped arching legs hold a narrow waist and a pair of clockglass reservoirs.",
-    "geometry_sha256": "87beb9c03d951304f65b81be8be1dba31342838804ff7fbc049311a583f91aeb",
-    "atlas_tiles": 6,
-    "triangles": 1132,
+    "rest_height_m": 1.223,
+    "geometry_sha256": "ac96e7f47e1497a3392e042826dd3650ce2b300efa33b4a228b4aa776bf8d849",
+    "atlas_tiles": 7,
+    "triangles": 1420,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -438,8 +446,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 228884,
-    "sha256": "f14277ef38fdf3d8935adc3c3b58bebb633c3b1faffae61e9cf659f64580cf3b"
+    "bytes": 273752,
+    "sha256": "55f436670f2a77c6dd304896fcff6f1c99dba758726fe1d2380ad2716d45ca5e"
   },
   "cradle_widow": {
     "name": "Cradle Widow",
@@ -447,9 +455,9 @@
     "file": "assets/enemies/cradle_widow.glb",
     "triangle_cap": 5000,
     "rest_height_m": 0.98,
-    "geometry_sha256": "cc63c4f6b8a1002549a5ea2e1a8f82d1d488a8fc8bdb4ce46e60e4bd8ecc1f3b",
-    "atlas_tiles": 8,
-    "triangles": 1696,
+    "geometry_sha256": "8eef4e8b61299cf144c3b8c46f63c6539316e36bbf8f0b9f713a9003dd3d1a7b",
+    "atlas_tiles": 9,
+    "triangles": 2172,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -464,8 +472,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 321536,
-    "sha256": "c3f50289d0cf762fccfcb430d606a99c96570b3b7e3bf014b7e58380213b5b12"
+    "bytes": 397384,
+    "sha256": "80c947c31d487ac665a14cfff4f4003c0d6ba8d300813d97eea2348d913b24c1"
   },
   "flue_keeper": {
     "name": "Flue Keeper",
@@ -473,9 +481,9 @@
     "file": "assets/enemies/flue_keeper.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.239,
-    "geometry_sha256": "f0f0de6d50791ddcca4a2cc698b2dedf73021a91d39c42946b4aa6a119662817",
-    "atlas_tiles": 5,
-    "triangles": 1164,
+    "geometry_sha256": "8d5cdf0cc1a1f2dfe606a700321329233d73e462e0484ebc47dfa742caf47be5",
+    "atlas_tiles": 7,
+    "triangles": 1472,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -490,8 +498,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 267344,
-    "sha256": "b0541d1194319206ec10750a016bc0d0f946d2324727dad8347c317d38118aa9"
+    "bytes": 320380,
+    "sha256": "e4ff83e32f51b1554821eba5615904e6a57058cb5f1edfa6c7162d621a82629d"
   },
   "font_hydra": {
     "name": "Font Hydra",
@@ -499,9 +507,10 @@
     "file": "assets/enemies/font_hydra.glb",
     "triangle_cap": 5000,
     "description": "An overturned font sprouts three eel necks with toothed mouths at different heights.",
-    "geometry_sha256": "5cc5f27c1ab54106d22b874f909055289f69bb21308230bd90ce5aa05847ff80",
+    "rest_height_m": 1.487,
+    "geometry_sha256": "2c9eabadc6f83b23dca5d9f416e970f57af489f11f56c1e1499ceb0742fe966e",
     "atlas_tiles": 6,
-    "triangles": 786,
+    "triangles": 882,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -516,8 +525,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 150472,
-    "sha256": "49b4d11af36735f9d4b26520204d3eb3a87c78cda6f95691aa9e01da90dc8770"
+    "bytes": 177692,
+    "sha256": "6157b0434664984e39886d2283e46a539b2f7c7caf894fc324adc337f8e5116e"
   },
   "glass_lecturer": {
     "name": "Glass Lecturer",
@@ -525,9 +534,9 @@
     "file": "assets/enemies/glass_lecturer.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.497,
-    "geometry_sha256": "796b2f6a7480500b1c3038c4adc2ffabe96e696c27eaab051f4b8526df5c3a02",
-    "atlas_tiles": 6,
-    "triangles": 1244,
+    "geometry_sha256": "b46fc776a8fed79da5dfb098143a00ef8086822738245e98b8c2f3c82c501317",
+    "atlas_tiles": 9,
+    "triangles": 1402,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -542,8 +551,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 276612,
-    "sha256": "defe11485348cca2c69273003ad05351855bb9217b208b738c7877fc465bf395"
+    "bytes": 308488,
+    "sha256": "ac17d0a587a2e4e413bbce6199b726e1f2b0c7613982410522c75b334770d6e7"
   },
   "grave_shingle": {
     "name": "Grave Shingle",
@@ -551,9 +560,10 @@
     "file": "assets/enemies/grave_shingle.glb",
     "triangle_cap": 5000,
     "description": "An anteater armored in overlapping funeral plaques. Its long probing tongue precedes its feet.",
-    "geometry_sha256": "dfa2d952ef251b543385554f2272f668a83dbc7a246c6c1c22e80263c20c75d4",
+    "rest_height_m": 0.89,
+    "geometry_sha256": "6d0421e001e5c5b7229a0d4bc6b8b90534a490e4b3bcddc997d587a24060b03b",
     "atlas_tiles": 5,
-    "triangles": 1088,
+    "triangles": 1352,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -568,8 +578,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 208576,
-    "sha256": "58df8e3863502675adf013083b8922174495c306e0df7ca66a623d269f81f3d9"
+    "bytes": 251976,
+    "sha256": "9adbbe428cb37ea5a2c703e81bc92c7f745f8e4f0bf7bc9ddc143441c0a20876"
   },
   "hearse_crab": {
     "name": "Hearse Crab",
@@ -577,9 +587,10 @@
     "file": "assets/enemies/hearse_crab.glb",
     "triangle_cap": 5000,
     "description": "A shieldlike left pincer and narrow right picking claw mark this sideways passage guard.",
-    "geometry_sha256": "aa5bcbdf0ff1286736318d49ca98e4718035d3901ab6394c9c2ab202cbe75826",
-    "atlas_tiles": 4,
-    "triangles": 1156,
+    "rest_height_m": 0.874,
+    "geometry_sha256": "ae55d72edcf2bd67281ba1779c6ff0e39840d8c42f641c1c5e3042638e183bf7",
+    "atlas_tiles": 5,
+    "triangles": 1300,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -594,8 +605,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 222028,
-    "sha256": "58df051798ec77fdd6e06bb5fff1797b0c1bf5681a0328801a168797f2bc2b37"
+    "bytes": 255836,
+    "sha256": "dd0e7eee1401df1588b5914128e3ecfb793ff7b6666622dfca0b6bf120d491b1"
   },
   "hearth_chimera": {
     "name": "Hearth Chimera",
@@ -603,9 +614,9 @@
     "file": "assets/enemies/hearth_chimera.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.254,
-    "geometry_sha256": "e5d185f76c97f7b6b1c1d516dd4acbcc3493dfde289826a03e93a2f1e49768f4",
-    "atlas_tiles": 5,
-    "triangles": 576,
+    "geometry_sha256": "271b8646dda0e38540a12dadbb1edf47850193052d93db46b844737b9cb2b708",
+    "atlas_tiles": 6,
+    "triangles": 1084,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -620,8 +631,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 142792,
-    "sha256": "cffed2edcfc0babe63e5b8db0ba68b1372816d8eb2bfc5ce720a8e0e9eb2b191"
+    "bytes": 222276,
+    "sha256": "c35a142d27b5ca354ec0cafefdd26ee0fd78711169e746831c0f38ce396c4c45"
   },
   "hem_threader": {
     "name": "Hem Threader",
@@ -629,9 +640,10 @@
     "file": "assets/enemies/hem_threader.glb",
     "triangle_cap": 5000,
     "description": "A loop of leech rises from the floor, its mouth ring held out like an infirmary needle eye.",
-    "geometry_sha256": "75790c260403cd360fc104d8e6ac2e56724cc4f0223e0a8bbfc02955cdbb9e90",
-    "atlas_tiles": 3,
-    "triangles": 1004,
+    "rest_height_m": 1.0,
+    "geometry_sha256": "02515e0cd68ebdff4fcc488bfcd582c6d2b2372560c5dc7209c344134bc5a5b1",
+    "atlas_tiles": 4,
+    "triangles": 1066,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -646,8 +658,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 246608,
-    "sha256": "f39ab57da59bf1bc6b98db86c2deabe20df80e789ae99e32c67230acadaf2266"
+    "bytes": 263524,
+    "sha256": "a409c83723befbd9e3f4baf078572cef4d43c96473d86f6da3f439115daacb12"
   },
   "incense_train": {
     "name": "Incense Train",
@@ -655,9 +667,10 @@
     "file": "assets/enemies/incense_train.glb",
     "triangle_cap": 5000,
     "description": "A winding many-legged body bears a procession of perforated incense pots.",
-    "geometry_sha256": "925c311a217e7f70c5e7b298156134351952742ffbf7f132accce7187ee47b57",
-    "atlas_tiles": 5,
-    "triangles": 1216,
+    "rest_height_m": 0.624,
+    "geometry_sha256": "0b941ce8ada76c1ef5e0f8cd865aa66750e754aac35e8100056925af09c28eb3",
+    "atlas_tiles": 7,
+    "triangles": 1408,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -672,8 +685,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 231068,
-    "sha256": "2da2204478f5d13e3ed727c95f95563adae01946c1a03d6eefa6c13bca510350"
+    "bytes": 273368,
+    "sha256": "c61095414862cf658158f438fa3943b30269bbb41c1580ecba4f593a8c485c4b"
   },
   "ink_surgeon": {
     "name": "Ink Surgeon",
@@ -681,9 +694,9 @@
     "file": "assets/enemies/ink_surgeon.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.557,
-    "geometry_sha256": "212b22aa33a1c5f3b9169bdbaff1abb72c719f9938957b904979574914b524f7",
-    "atlas_tiles": 8,
-    "triangles": 1488,
+    "geometry_sha256": "3b80ebad6ff1e480952e20c6622ed9aacc6a860310e6e4f20a530bf46e787a88",
+    "atlas_tiles": 10,
+    "triangles": 1824,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -698,8 +711,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 337940,
-    "sha256": "e4e2f6a93b7b0be86b734a322de8bc263921cc6ab29d9f70dc66492dc8a47b25"
+    "bytes": 399844,
+    "sha256": "348b6a180070fc605f4842627df8c5aec756bbcf1e092f6919b0a5406550f3a7"
   },
   "knuckle_pilgrim": {
     "name": "Knuckle Pilgrim",
@@ -707,9 +720,9 @@
     "file": "assets/enemies/knuckle_pilgrim.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.263,
-    "geometry_sha256": "d241a81c1ee900de92b34560f2f63314871f9e7936be8d931f4ef85ac8322514",
-    "atlas_tiles": 4,
-    "triangles": 1248,
+    "geometry_sha256": "006a51db23b67e931faa85718e13fd25c7889e92f11d603779b247fd34e375fa",
+    "atlas_tiles": 5,
+    "triangles": 1404,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -724,8 +737,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 282404,
-    "sha256": "d8d2c4e8a9e439c01fc016e15f5f0b4d906c086c56a4c5f025b6085a3a4544e2"
+    "bytes": 314404,
+    "sha256": "30be33ba2738c13cd82b047e1ea654b5e93c33a40fbb9683b114b24e8bc78e18"
   },
   "lamp_medusa": {
     "name": "Lamp Medusa",
@@ -733,9 +746,10 @@
     "file": "assets/enemies/lamp_medusa.glb",
     "triangle_cap": 5000,
     "description": "A hanging ward lamp spreads twin brass shutters, baring an oxblood pupil between two pale volley sconces.",
-    "geometry_sha256": "7509337b8e7e182cbb5cc96e2c583f77747cb9069b9069a70c35a6050b1fe467",
+    "rest_height_m": 1.33,
+    "geometry_sha256": "d5c47fc3760e1b53e18d211541bdef1bafc64df51f8b214ddc6e5f9bbcdc56cb",
     "atlas_tiles": 7,
-    "triangles": 2004,
+    "triangles": 2404,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -750,8 +764,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 388644,
-    "sha256": "15b7e32ae8f73f79834a0136f0630477365ab8d09ea7bf682477112ff750b710"
+    "bytes": 458976,
+    "sha256": "4778aa66fbb900d77d80cec2ce63a467efc23cd3beb4230c95e5c952e4c6310c"
   },
   "lantern_garpike": {
     "name": "Lantern Garpike",
@@ -759,9 +773,10 @@
     "file": "assets/enemies/lantern_garpike.glb",
     "triangle_cap": 5000,
     "description": "An airborne deep-water pike turns a pale lure above its open two-part jaw.",
-    "geometry_sha256": "f6ad10642bbae46e9547e42fab8bead2faa280862563c868f2e6d751b8fd2532",
-    "atlas_tiles": 6,
-    "triangles": 728,
+    "rest_height_m": 0.719,
+    "geometry_sha256": "f4effd08e245450143698b37af24872c76ffc890eb12b64a49a5abc7119131eb",
+    "atlas_tiles": 7,
+    "triangles": 784,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -776,8 +791,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 154348,
-    "sha256": "d9f3d9968c45b55063fadce03c1098515a5a7012e8c97f79402830b58b25962d"
+    "bytes": 173176,
+    "sha256": "cd93dfb2908802e94a93c58951fb7d0cd9a4e8ddff64303303727267b95a25a4"
   },
   "last_archivist": {
     "name": "Last Archivist",
@@ -785,9 +800,9 @@
     "file": "assets/enemies/last_archivist.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.025,
-    "geometry_sha256": "6f443a59dee2c13b0aa5c1b9557dc71b336cfa9028a76a142646229c134ac1ab",
-    "atlas_tiles": 6,
-    "triangles": 552,
+    "geometry_sha256": "4eadc20c188c2ac2ed57330226200fc04426e1cec4252756a4b9fc2a61999f9d",
+    "atlas_tiles": 7,
+    "triangles": 1000,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -802,8 +817,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 102184,
-    "sha256": "0a3524cb966b51d2a8572c2f65681b0aedc2185833690f957c0548b11c9b364e"
+    "bytes": 174852,
+    "sha256": "2415f3f572f3bda035f7de6d720626e6ac9ad2c4b874d2b047a44a9c815569c1"
   },
   "last_visitor": {
     "name": "The Last Visitor",
@@ -811,9 +826,10 @@
     "file": "assets/enemies/last_visitor.glb",
     "triangle_cap": 5000,
     "description": "A hovering lantern idol opens its ring of brass arms before swinging its thurible.",
-    "geometry_sha256": "2b5da9c749fc53678e4fbbb1a5283148e827507385214d9410a98d95eca1fb4c",
-    "atlas_tiles": 6,
-    "triangles": 1958,
+    "rest_height_m": 1.93,
+    "geometry_sha256": "21d94eead0faca0b7377962db572a527ecfb258684f7f184f091b6d1e2cf5d98",
+    "atlas_tiles": 7,
+    "triangles": 2358,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -828,8 +844,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 356904,
-    "sha256": "8dd7f877c06ac7206cf4ef008fa2141c0168978f7197f68a06e44bc3fd6d70c7"
+    "bytes": 420676,
+    "sha256": "3df086ffdaa9e08f3c9ae95cb96465ae6e0ff5deffc25871a5fce207c7f2a205"
   },
   "latch_bailiff": {
     "name": "Latch Bailiff",
@@ -837,9 +853,9 @@
     "file": "assets/enemies/latch_bailiff.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.153,
-    "geometry_sha256": "693b6ba3217a89efbad589ec86660b99153741e0f5934f29efd8ebdf99733e70",
-    "atlas_tiles": 7,
-    "triangles": 1556,
+    "geometry_sha256": "b57bd8c1a055c757dad477a500a588c706a13a32d658064a5e4bdeac4738fc0d",
+    "atlas_tiles": 8,
+    "triangles": 1736,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -854,8 +870,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 346388,
-    "sha256": "b65e0f24ffd9f45e7f5ffc9720d51abf35485a8eac4c60ca5e4478dc1cc8c183"
+    "bytes": 382016,
+    "sha256": "26670d97843918d64e6ef53418163e58e53af769f382334fafa85bbbb7042836"
   },
   "margin_mantis": {
     "name": "Margin Mantis",
@@ -863,9 +879,10 @@
     "file": "assets/enemies/margin_mantis.glb",
     "triangle_cap": 5000,
     "description": "Folded forelimbs form two sweeping calligraphic hooks below an angular mask.",
-    "geometry_sha256": "8fa13bfb96b6a84c0b959d43f0fdd87282ce6eb872e2328f7a0857b3690c2aac",
-    "atlas_tiles": 7,
-    "triangles": 892,
+    "rest_height_m": 1.493,
+    "geometry_sha256": "7bbdc4f09b3fad972b906dd7a7bf34d5dee675d6562f712fc167706a8fe5ec88",
+    "atlas_tiles": 8,
+    "triangles": 924,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -880,8 +897,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 188320,
-    "sha256": "0e65ebce4acc60c8f9b9b9fad855d541951e7f30adc0c5b8b577c8cf33966fab"
+    "bytes": 203996,
+    "sha256": "2c4c93d0e7e429ba200e432509e0b480796e32b74f340da15659c2993f7486e8"
   },
   "marrow_notary": {
     "name": "Marrow Notary",
@@ -889,9 +906,9 @@
     "file": "assets/enemies/marrow_notary.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.018,
-    "geometry_sha256": "3e9a255e1b4c93317377a9e717f0ef5aac68f6594b34f55d205256b2c84b0639",
+    "geometry_sha256": "bbced908fb10916ecd685ada55b26a8efc19bc236f48cbfa1bccebe9d50223e2",
     "atlas_tiles": 8,
-    "triangles": 472,
+    "triangles": 670,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -906,8 +923,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 87272,
-    "sha256": "e2f9921a87bfc4eb14dbf4da8864ff1621d3efd9d9b86824aec3d7a9cb2ac70e"
+    "bytes": 118120,
+    "sha256": "48913b01031699f8e1ee2aaf0ec19283b82421f26b796b48573c557044f566a8"
   },
   "marrow_parasol": {
     "name": "Marrow Parasol",
@@ -915,9 +932,10 @@
     "file": "assets/enemies/marrow_parasol.glb",
     "triangle_cap": 5000,
     "description": "A gilled umbrella stands on three asymmetric bone stilts, a blood-red lure beneath its rim.",
-    "geometry_sha256": "089086f55acdf55c2caa26c225433dc7ea275f7b2e8c564b5f31d11f3221557e",
-    "atlas_tiles": 5,
-    "triangles": 806,
+    "rest_height_m": 1.361,
+    "geometry_sha256": "f4c460f2226f271bfdb150a00a5c619c55f7d6241a499fe3e361b48688a1be72",
+    "atlas_tiles": 6,
+    "triangles": 902,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -932,8 +950,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 154904,
-    "sha256": "23caa55080668e86eb535cfec9631505a252d7bb6b69c372e2ba3a9dc6ed0f03"
+    "bytes": 183748,
+    "sha256": "cb99c32fc8be1824b802eafce9364ab578d3bacf8c3b71a26b30705e28c8a08c"
   },
   "mirrorgraft": {
     "name": "Mirrorgraft",
@@ -941,9 +959,9 @@
     "file": "assets/enemies/mirrorgraft.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.158,
-    "geometry_sha256": "4dd5dec159ec14ab6f7db7a7b987a94458347ab573b29738c30358df5d228519",
+    "geometry_sha256": "db310580bf561b757747b952d7309f1b79f6d2a1b29977a2d4fa6c2c676fa668",
     "atlas_tiles": 10,
-    "triangles": 1490,
+    "triangles": 1670,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -958,8 +976,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 364220,
-    "sha256": "0fd687c2c173714661581166251b7e8425c23e68b0bc1827b10eb4e1ae61ad3f"
+    "bytes": 405016,
+    "sha256": "5b9c3e1e06efdbfa4410b72704d8a288ed3108f63bdf370acec5981cc54a759e"
   },
   "mortuary_bellows": {
     "name": "Mortuary Bellows",
@@ -967,9 +985,9 @@
     "file": "assets/enemies/mortuary_bellows.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.507,
-    "geometry_sha256": "23429034c2730b83d6293c9a5c4eda892cd7211e784aba290ecbe9fe1e47cc40",
-    "atlas_tiles": 4,
-    "triangles": 1116,
+    "geometry_sha256": "2bcb4da29cc716141d30076044f5e7dd9c450439f63e3fd38c4be89e69436803",
+    "atlas_tiles": 7,
+    "triangles": 1650,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -984,8 +1002,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 268392,
-    "sha256": "411a49d4e6a906152bf853e46e1726d5d0cacb56d8ba0bcda3c45a64e2f6fcf2"
+    "bytes": 352348,
+    "sha256": "9a2b7e79a2a39532797b1747cdf95ad8db61168ce354671b1e23c197b3400cf7"
   },
   "night_cartographer": {
     "name": "Night Cartographer",
@@ -993,9 +1011,9 @@
     "file": "assets/enemies/night_cartographer.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.372,
-    "geometry_sha256": "7215be73d70173ad0730518cc8a37674715dc3eca3b6d2da37869549629a60c6",
-    "atlas_tiles": 8,
-    "triangles": 1024,
+    "geometry_sha256": "47d2ebf0765626d4539a0546ef9999f543e6af8205f758bab0a235808d22a016",
+    "atlas_tiles": 10,
+    "triangles": 1184,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1010,8 +1028,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 254328,
-    "sha256": "7d88af2f2335ee4ff24cab7c79cc27f04497dcb65703cb66eb7a02a1680b96f7"
+    "bytes": 289524,
+    "sha256": "342553222121175d7375de04e1233322b6bee953376cb93accf0c2d1397ec4f6"
   },
   "obol_wasp": {
     "name": "Obol Wasp",
@@ -1019,9 +1037,10 @@
     "file": "assets/enemies/obol_wasp.glb",
     "triangle_cap": 5000,
     "description": "Circular coins flank a wasp with a long ant abdomen held under a pair of high wings.",
-    "geometry_sha256": "6e3f24d515a3a8c74c0ab8358d2123ec91f9ba597eb39de43afe89b0408b6aa8",
+    "rest_height_m": 0.79,
+    "geometry_sha256": "a24c2ce8c5738bbac30534f0ec1f8093273e19f48be9d7e39f09b37e4a1c2cee",
     "atlas_tiles": 5,
-    "triangles": 884,
+    "triangles": 980,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1036,8 +1055,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 182108,
-    "sha256": "90791e414970fba1f039058ff6c5a3b3e7d622028ef05f7a5d74277cd1249015"
+    "bytes": 199580,
+    "sha256": "f1b05778854fec872253674458b11de6ec94f484ff429b116bf1591c8b2fb2c4"
   },
   "organ_votary": {
     "name": "Organ Votary",
@@ -1045,9 +1064,9 @@
     "file": "assets/enemies/organ_votary.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.399,
-    "geometry_sha256": "5cec1b53e1bf4a4f3a03331b9a468eeaaa287a8937067569ebae9ed8be8d7ac3",
-    "atlas_tiles": 5,
-    "triangles": 1264,
+    "geometry_sha256": "76c0e9f51225cef3bdba2dfebbd51ff6048330441637205fc3378c146ef7bc18",
+    "atlas_tiles": 7,
+    "triangles": 1934,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1062,8 +1081,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 234252,
-    "sha256": "ba1f18da69d745b35bbf54c296aff6ef2617dee6c9ccdef79d1f07d980e44c05"
+    "bytes": 333260,
+    "sha256": "6c3c2d8cb261787905e31eb4cc062c1e67cd90c252dfd38615ff4949631f49d6"
   },
   "ossuary_surrogate": {
     "name": "Ossuary Surrogate",
@@ -1071,8 +1090,618 @@
     "file": "assets/enemies/ossuary_surrogate.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.358,
-    "geometry_sha256": "66d9e4de5ac075b9412e110aed6d79cfc4a71522453d62a546446421b0040890",
+    "geometry_sha256": "cb162350c7e38fcb415974d53e1a5075c98185aece4c703d504b2ee043ec673c",
+    "atlas_tiles": 9,
+    "triangles": 1730,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_sweep",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 380028,
+    "sha256": "15decf85e5100b56184bb57722892a128e97cf96e055e93a5d77faff1f7f25f9"
+  },
+  "pall_crane": {
+    "name": "Pall Crane",
+    "role": "beast",
+    "file": "assets/enemies/pall_crane.glb",
+    "triangle_cap": 5000,
+    "description": "A tall carrion bird probes through the arch with a beak longer than its folded wings.",
+    "rest_height_m": 1.831,
+    "geometry_sha256": "229d38a5840a5717508c2666182f52c0fc8023e4f153207a7e2753a4bf893cef",
     "atlas_tiles": 7,
+    "triangles": 784,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_thrust",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 177260,
+    "sha256": "ea11e6086a9d1d7360d99193e50c6042febf88f38e38ce561ab44e0164b36a65"
+  },
+  "pallbearer_sow": {
+    "name": "Pallbearer Sow",
+    "role": "beast",
+    "file": "assets/enemies/pallbearer_sow.glb",
+    "triangle_cap": 5000,
+    "description": "A coffin-bearing boar draws its long ivory sweep-tusk diagonally above a shorter iron cheek guard.",
+    "rest_height_m": 1.12,
+    "geometry_sha256": "3c34a5cb59f94de4f5a67dbf06f37d91227dc0cc63dcde46130b7b17cfeab010",
+    "atlas_tiles": 8,
+    "triangles": 1396,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_sweep",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 265892,
+    "sha256": "3046c56f949c196b17d69b355f4b66701d6a99844696506a9f03548413f2d6d0"
+  },
+  "peal_bat": {
+    "name": "Peal Bat",
+    "role": "beast",
+    "file": "assets/enemies/peal_bat.glb",
+    "triangle_cap": 5000,
+    "description": "Paired bell ears and a dangling forked tongue identify this broad membrane-winged flier.",
+    "rest_height_m": 0.792,
+    "geometry_sha256": "137adfef1b114f2a4b5b73d45327ab7867163ae02096cce7cd33d505b88aa325",
+    "atlas_tiles": 7,
+    "triangles": 857,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_volley",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 167348,
+    "sha256": "7dfa89e22a5b4751b8deeeb9b0aaaa310137f1f620cfeaac0c11ad817e0c103a"
+  },
+  "processional_hart": {
+    "name": "Processional Hart",
+    "role": "beast",
+    "file": "assets/enemies/processional_hart.glb",
+    "triangle_cap": 5000,
+    "description": "A tall sentinel whose split rack carries pendulous votive lamps.",
+    "rest_height_m": 2.211,
+    "geometry_sha256": "21d76d5f9cfad6034717df98c2bc53fe4f9d7de6fbae1de6b9862fde5599c3d3",
+    "atlas_tiles": 7,
+    "triangles": 1168,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_tackle",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 226376,
+    "sha256": "24ce17ee1e7241c392f84b2b088541f3ec9a38038415c3da7f5ce4e5b66ac0bd"
+  },
+  "pulpit_runner": {
+    "name": "Pulpit Runner",
+    "role": "denizen",
+    "file": "assets/enemies/pulpit_runner.glb",
+    "triangle_cap": 5000,
+    "rest_height_m": 1.85,
+    "geometry_sha256": "12f6160aff33c0089359e01ace8a46400f3b6d393fc078d0c0bf2f791a40d52b",
+    "atlas_tiles": 8,
+    "triangles": 542,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_thrust",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 110900,
+    "sha256": "fff9f700980a66628a93b8264af4e8877891f4c48f1c0f6714936ff2d517db02"
+  },
+  "quay_knocker": {
+    "name": "Quay Knocker",
+    "role": "denizen",
+    "file": "assets/enemies/quay_knocker.glb",
+    "triangle_cap": 5000,
+    "rest_height_m": 1.452,
+    "geometry_sha256": "c355c65448946fa05078ce3e9c844b07d109cb814a9b53c083e08f5e9d71846e",
+    "atlas_tiles": 6,
+    "triangles": 1580,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_crush",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 335696,
+    "sha256": "b9c26a6901a9fbaa0cb4db7c920c83c401e8d657d917b0f8a474558134dd84e9"
+  },
+  "reliquary_snail": {
+    "name": "Reliquary Snail",
+    "role": "beast",
+    "file": "assets/enemies/reliquary_snail.glb",
+    "triangle_cap": 5000,
+    "description": "A slow key bearer drags an upright spiral shell behind two glass-tipped feelers.",
+    "rest_height_m": 1.16,
+    "geometry_sha256": "997d3323787318f36f7b869ecab2a36a0de534bc0a4eab6843363acb22ae7cec",
+    "atlas_tiles": 6,
+    "triangles": 1588,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_volley",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 257084,
+    "sha256": "fb4a7386aa3bf42a0e3371898ded49acd1628d148c8be6e4075f61eacfc78a1e"
+  },
+  "rosary_asp": {
+    "name": "Rosary Asp",
+    "role": "beast",
+    "file": "assets/enemies/rosary_asp.glb",
+    "triangle_cap": 5000,
+    "description": "A crowned serpent rises out of a bead-studded coil to open two striped hood panels.",
+    "rest_height_m": 1.183,
+    "geometry_sha256": "e3e4b6eb3d6298c8c1cffd901e2ddbd8f7bf7f0b78ede74d54df0a38db1742a8",
+    "atlas_tiles": 5,
+    "triangles": 1404,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_thrust",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 237944,
+    "sha256": "d2445a7872bc7c6d7769f9727fa4de41fc1b70fc5a272cfaaaad120d7198d5c0"
+  },
+  "sacristy_terrapin": {
+    "name": "Sacristy Terrapin",
+    "role": "beast",
+    "file": "assets/enemies/sacristy_terrapin.glb",
+    "triangle_cap": 5000,
+    "description": "A crouching siege beast with a stepped stone shell, a central chapel spire and slit windows.",
+    "rest_height_m": 1.49,
+    "geometry_sha256": "81704764d2a37380619b75baad3ea9c09c453bd4435febed55f86455e5f93f0c",
+    "atlas_tiles": 6,
+    "triangles": 1060,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_tackle",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 215980,
+    "sha256": "123fe7675ebc350b97a7f0c1f37dd860abffa3d0735782a8309b5d595cc7678e"
+  },
+  "salter_of_names": {
+    "name": "Salter of Names",
+    "role": "denizen",
+    "file": "assets/enemies/salter_of_names.glb",
+    "triangle_cap": 5000,
+    "rest_height_m": 0.6,
+    "geometry_sha256": "0afb3eb145873ae2a37ab7992acb6e14810e775fa074832a15608eef26b98d10",
+    "atlas_tiles": 7,
+    "triangles": 1228,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_sweep",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 269744,
+    "sha256": "b8d68d143489663aa5ee3c94d49d86d4e2fa3a09391e20b4826520cd1fe1d8fb"
+  },
+  "scarlet_almoner": {
+    "name": "Scarlet Almoner",
+    "role": "denizen",
+    "file": "assets/enemies/scarlet_almoner.glb",
+    "triangle_cap": 5000,
+    "rest_height_m": 1.421,
+    "geometry_sha256": "29de25775534b2a836a5d37016bf5e710608b9373f00681aa5dec8e9dff2ff74",
+    "atlas_tiles": 9,
+    "triangles": 1664,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_volley",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 350056,
+    "sha256": "6b4f52c72e6a8b5fd58366fabe2c989e173452518fb48293cc515ce296e592be"
+  },
+  "sexton_scorpion": {
+    "name": "Sexton Scorpion",
+    "role": "beast",
+    "file": "assets/enemies/sexton_scorpion.glb",
+    "triangle_cap": 5000,
+    "description": "An articulated crook carries a hanging handbell above the armored pincers.",
+    "rest_height_m": 1.168,
+    "geometry_sha256": "be3fd132b6504f8573bb034fcd5ea5b174855df6f7c3d076639a571d571feba7",
+    "atlas_tiles": 4,
+    "triangles": 1540,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_crush",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 300084,
+    "sha256": "d637a462dd258a45aaa821850d6ac38f4a1bc50128a656b5ac77e657b6a2b672"
+  },
+  "shutter_saint": {
+    "name": "Shutter Saint",
+    "role": "denizen",
+    "file": "assets/enemies/shutter_saint.glb",
+    "triangle_cap": 5000,
+    "rest_height_m": 1.4,
+    "geometry_sha256": "2ec2a203aa233087c1c1bc35819d183ff6aa2db4ab8b96066bec4bdb25667d14",
+    "atlas_tiles": 8,
+    "triangles": 500,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_volley",
+      "counter",
+      "fold",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 104164,
+    "sha256": "44b52bd6f48d6f7a25750e4c94a34aa2e4fca05f38d23772f5ffa96e404ad405"
+  },
+  "siphon_courser": {
+    "name": "Siphon Courser",
+    "role": "beast",
+    "file": "assets/enemies/siphon_courser.glb",
+    "triangle_cap": 5000,
+    "description": "This narrow six-legged runner stops to flare a white radial sucker.",
+    "rest_height_m": 1.192,
+    "geometry_sha256": "17803ce0cac6c46b4847537e368a0ba8bb8454579e90df4ef7947822c5cba885",
+    "atlas_tiles": 4,
+    "triangles": 1382,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_tackle",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 272556,
+    "sha256": "412faff448a220f6219583c7e90474621e039f97dbe794b071aefb0dfc9f488c"
+  },
+  "sluice_beetle": {
+    "name": "Sluice Beetle",
+    "role": "beast",
+    "file": "assets/enemies/sluice_beetle.glb",
+    "triangle_cap": 5000,
+    "description": "An iron shovel horn parts the way for paired elytra and four bright valve wheels.",
+    "rest_height_m": 0.731,
+    "geometry_sha256": "31a87edcb91bdf2d71da05871a79cdb6f1ea74c54ed1e6e71ee0036a05303393",
+    "atlas_tiles": 9,
+    "triangles": 1168,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_tackle",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 244144,
+    "sha256": "7700fa8d4285382b0319e164f0b3aca345e5f8f1ddbd4b4394346e249d335f29"
+  },
+  "thorn_abbess": {
+    "name": "Thorn Abbess",
+    "role": "denizen",
+    "file": "assets/enemies/thorn_abbess.glb",
+    "triangle_cap": 5000,
+    "rest_height_m": 2.405,
+    "geometry_sha256": "62e061e6b6e2c1923d7e244d995ea7fc9b7b02d07d3841418d653f94b07e839c",
+    "atlas_tiles": 4,
+    "triangles": 792,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_sweep",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 176020,
+    "sha256": "7456b6077f22d1b5519f677169697698bce9866ba2d0585ef99aaa8becbdd4d9"
+  },
+  "tide_chorister": {
+    "name": "Tide Chorister",
+    "role": "denizen",
+    "file": "assets/enemies/tide_chorister.glb",
+    "triangle_cap": 5000,
+    "rest_height_m": 1.262,
+    "geometry_sha256": "88de39e2b095cdcd696779e1cc37bd75cbf4fdadb9581039ac97bf80fcecd02a",
+    "atlas_tiles": 6,
+    "triangles": 1450,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_volley",
+      "counter",
+      "fold",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 223196,
+    "sha256": "0ce87148d05131245f252703557812b7070d0e14c5f9087744fe16e3ccdee430"
+  },
+  "tithe_weight": {
+    "name": "Tithe Weight",
+    "role": "denizen",
+    "file": "assets/enemies/tithe_weight.glb",
+    "triangle_cap": 5000,
+    "rest_height_m": 1.888,
+    "geometry_sha256": "cdf818418249f5f66cb6f911b149c490f29ba8c5a90a4052c852a12e4eb8ad12",
+    "atlas_tiles": 7,
+    "triangles": 1862,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_crush",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 370800,
+    "sha256": "37b2b253a62930344fd5923b0a57cf59eb67f5ecd1bff3f20b5994ca18d1c49b"
+  },
+  "triptych_lynx": {
+    "name": "Triptych Lynx",
+    "role": "beast",
+    "file": "assets/enemies/triptych_lynx.glb",
+    "triangle_cap": 5000,
+    "description": "Three arching tails frame a lacquered feline death mask. One tail bears a wax seal.",
+    "rest_height_m": 1.358,
+    "geometry_sha256": "4fd60bfb8440af4a7cb48a238f0a67277984e764c4facc894e02fa23f52c718e",
+    "atlas_tiles": 6,
+    "triangles": 1436,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_tackle",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 280640,
+    "sha256": "29bf9dd14927d6c57db73f5ab52e0eff3aa9b96694525ca2503f6589c2321c4e"
+  },
+  "undertow_usher": {
+    "name": "Undertow Usher",
+    "role": "denizen",
+    "file": "assets/enemies/undertow_usher.glb",
+    "triangle_cap": 5000,
+    "rest_height_m": 2.046,
+    "geometry_sha256": "30f34ce6e00cd35d8a67de98e997f5ef37f6a58bfbff123f86423225f550205f",
+    "atlas_tiles": 7,
+    "triangles": 1520,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_thrust",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 332408,
+    "sha256": "34b5d36bdc68a2885d0dece3506ad9c00ac788a001feb6042f4ee01aafb9ac14"
+  },
+  "urn_groom": {
+    "name": "Urn Groom",
+    "role": "denizen",
+    "file": "assets/enemies/urn_groom.glb",
+    "triangle_cap": 5000,
+    "rest_height_m": 1.076,
+    "geometry_sha256": "96a1acd2aa37726d74ee58a59b50872613ee51e9ce149122db3bfbe1f6199aa9",
+    "atlas_tiles": 10,
+    "triangles": 1768,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_volley",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 357836,
+    "sha256": "cc68811a70b27ea7af2826d24f6ae68e1713745adda98c8144a3a37ce8967028"
+  },
+  "vault_louse": {
+    "name": "Vault Louse",
+    "role": "beast",
+    "file": "assets/enemies/vault_louse.glb",
+    "triangle_cap": 5000,
+    "description": "Overlapping pointed vaults protect a low isopod with broad front palps.",
+    "rest_height_m": 0.607,
+    "geometry_sha256": "677946c5959106eb23da8ce3578d8142adfa70704c34336ad966be5abb56e5f6",
+    "atlas_tiles": 6,
+    "triangles": 1456,
+    "surfaces": 1,
+    "clips": [
+      "advance",
+      "attack_tackle",
+      "counter",
+      "dodge",
+      "idle",
+      "omen",
+      "rupture_advance",
+      "rupture_attack",
+      "rupture_counter",
+      "rupture_idle",
+      "stagger"
+    ],
+    "bytes": 301024,
+    "sha256": "19e2c34982f3f060b4bbdc23755396945ac2eedacd9091d62eed0f37f6c72ebe"
+  },
+  "velum_dancer": {
+    "name": "Velum Dancer",
+    "role": "denizen",
+    "file": "assets/enemies/velum_dancer.glb",
+    "triangle_cap": 5000,
+    "rest_height_m": 2.351,
+    "geometry_sha256": "7e2b26acb69e1550ac2d0b61fa0284de81356da4258b0704d70781b7667f2f9a",
+    "atlas_tiles": 8,
     "triangles": 1476,
     "surfaces": 1,
     "clips": [
@@ -1088,606 +1717,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 331364,
-    "sha256": "10d27d5664215c3084a69d10e7dc8ab56103592d129501f3f625c52f9a3bb9fb"
-  },
-  "pall_crane": {
-    "name": "Pall Crane",
-    "role": "beast",
-    "file": "assets/enemies/pall_crane.glb",
-    "triangle_cap": 5000,
-    "description": "A tall carrion bird probes through the arch with a beak longer than its folded wings.",
-    "geometry_sha256": "d977ecb9902557607a8b2924553667c709c8ade04529a94a942edc3102151cf7",
-    "atlas_tiles": 5,
-    "triangles": 728,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_thrust",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 155176,
-    "sha256": "feb376f98bd6f1350ae12d06d769a0e3f697fccabcd21e2b9100ec2002a76996"
-  },
-  "pallbearer_sow": {
-    "name": "Pallbearer Sow",
-    "role": "beast",
-    "file": "assets/enemies/pallbearer_sow.glb",
-    "triangle_cap": 5000,
-    "description": "A coffin-bearing boar draws its long ivory sweep-tusk diagonally above a shorter iron cheek guard.",
-    "geometry_sha256": "910d9f4b7e83375b69607804fcaf032f5817b4ab498ff0f9cb489d9e401f49a1",
-    "atlas_tiles": 7,
-    "triangles": 1108,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_sweep",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 218220,
-    "sha256": "affd987910554e45f9e02cec45ab97052f57b85437502f710d629c7d6124fbf4"
-  },
-  "peal_bat": {
-    "name": "Peal Bat",
-    "role": "beast",
-    "file": "assets/enemies/peal_bat.glb",
-    "triangle_cap": 5000,
-    "description": "Paired bell ears and a dangling forked tongue identify this broad membrane-winged flier.",
-    "geometry_sha256": "8dd0ee53cbb0c36dbf37915a30afdff3dc79c756b56338a7461091c12ef7d4b1",
-    "atlas_tiles": 5,
-    "triangles": 620,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_volley",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 132520,
-    "sha256": "7134134a1f25fa71e15c7409c8893091285957d9b018e77ff8a51f82036383b1"
-  },
-  "processional_hart": {
-    "name": "Processional Hart",
-    "role": "beast",
-    "file": "assets/enemies/processional_hart.glb",
-    "triangle_cap": 5000,
-    "description": "A tall sentinel whose split rack carries pendulous votive lamps.",
-    "geometry_sha256": "009f249ba1f96647cd0120059190e26cc7ff15d47508f61dc57ebb9ad0e8b204",
-    "atlas_tiles": 5,
-    "triangles": 1136,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_tackle",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 210684,
-    "sha256": "748c4d00ce8879ac93e4d211dfc5dc0b938f75e9244946c33907a1356b5729ec"
-  },
-  "pulpit_runner": {
-    "name": "Pulpit Runner",
-    "role": "denizen",
-    "file": "assets/enemies/pulpit_runner.glb",
-    "triangle_cap": 5000,
-    "rest_height_m": 1.85,
-    "geometry_sha256": "037042a5e227a8b355c92457577c512540ddd81d1a5b9eeed848075cbd3a00bd",
-    "atlas_tiles": 5,
-    "triangles": 258,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_thrust",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 70332,
-    "sha256": "2fa6ee55609012fa9b1cb2d227b0128098ac9d00ff6033503864129898bc1aeb"
-  },
-  "quay_knocker": {
-    "name": "Quay Knocker",
-    "role": "denizen",
-    "file": "assets/enemies/quay_knocker.glb",
-    "triangle_cap": 5000,
-    "rest_height_m": 1.452,
-    "geometry_sha256": "fc1dfd3ca50e0c6bce4ee48f019d3faee0c56e24c533ea612b278a3b05750b0b",
-    "atlas_tiles": 5,
-    "triangles": 1216,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_crush",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 277480,
-    "sha256": "f44f316b2f810f25c5fa32d7e15afeaaf0fc2ce7fe0d068188c1a3506e9e9b24"
-  },
-  "reliquary_snail": {
-    "name": "Reliquary Snail",
-    "role": "beast",
-    "file": "assets/enemies/reliquary_snail.glb",
-    "triangle_cap": 5000,
-    "description": "A slow key bearer drags an upright spiral shell behind two glass-tipped feelers.",
-    "geometry_sha256": "d5a359c781002245291fafe1255ab6232328eee4382d334526a818530c81e0e2",
-    "atlas_tiles": 4,
-    "triangles": 1412,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_volley",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 227004,
-    "sha256": "6aad5046aca22cf08c25d0a7fa9d5c3f059c806e329a4ea2ccc46d6c53b7398c"
-  },
-  "rosary_asp": {
-    "name": "Rosary Asp",
-    "role": "beast",
-    "file": "assets/enemies/rosary_asp.glb",
-    "triangle_cap": 5000,
-    "description": "A crowned serpent rises out of a bead-studded coil to open two striped hood panels.",
-    "geometry_sha256": "7d729bbab3822a9fa2efe39b1bed32e710beca8d5fde9fedb2267edbb047af82",
-    "atlas_tiles": 5,
-    "triangles": 1316,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_thrust",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 218820,
-    "sha256": "abf1dd4aff2db35406df9ab8aa3e9ba0aa6e9df04bab1baa189f5ec737b488f3"
-  },
-  "sacristy_terrapin": {
-    "name": "Sacristy Terrapin",
-    "role": "beast",
-    "file": "assets/enemies/sacristy_terrapin.glb",
-    "triangle_cap": 5000,
-    "description": "A crouching siege beast with a stepped stone shell, a central chapel spire and slit windows.",
-    "geometry_sha256": "f284033e176aa83457b3c84daa27dc20e97b2995cc3a3dee499a106d2c8cabfa",
-    "atlas_tiles": 6,
-    "triangles": 980,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_tackle",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 191144,
-    "sha256": "d1ae7c6f7b55e381ced8ed85a053850c96aa124610e57235c1961874eaf7b8e0"
-  },
-  "salter_of_names": {
-    "name": "Salter of Names",
-    "role": "denizen",
-    "file": "assets/enemies/salter_of_names.glb",
-    "triangle_cap": 5000,
-    "rest_height_m": 0.6,
-    "geometry_sha256": "4d5da57ad83d84a6a6b19311f125fcc1c89b175579a56f576a9f4bd57100c27b",
-    "atlas_tiles": 6,
-    "triangles": 950,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_sweep",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 223500,
-    "sha256": "85e8d4b7c99f6cae085421fee0db67924a08e06d5832ca9fd08c11f3e37f252a"
-  },
-  "scarlet_almoner": {
-    "name": "Scarlet Almoner",
-    "role": "denizen",
-    "file": "assets/enemies/scarlet_almoner.glb",
-    "triangle_cap": 5000,
-    "rest_height_m": 1.421,
-    "geometry_sha256": "9926c3e456c28c039684e6fc4275b4161ea46984d14a43ab81ac88ff4a2e3fc0",
-    "atlas_tiles": 8,
-    "triangles": 1386,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_volley",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 299980,
-    "sha256": "dac32d5ef023065c99eeb68ede029b25d9c162b71aa9276a12ceec72232cbd02"
-  },
-  "sexton_scorpion": {
-    "name": "Sexton Scorpion",
-    "role": "beast",
-    "file": "assets/enemies/sexton_scorpion.glb",
-    "triangle_cap": 5000,
-    "description": "An articulated crook carries a hanging handbell above the armored pincers.",
-    "geometry_sha256": "1526a67e54f089e8332fb9b260ff367a3b518bc220ddf237b318643564bc64a8",
-    "atlas_tiles": 4,
-    "triangles": 1372,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_crush",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 270244,
-    "sha256": "38095d88ce48d9124a6f66d82dfdc7655d72217d7998e26ae567caf146e7982a"
-  },
-  "shutter_saint": {
-    "name": "Shutter Saint",
-    "role": "denizen",
-    "file": "assets/enemies/shutter_saint.glb",
-    "triangle_cap": 5000,
-    "rest_height_m": 1.4,
-    "geometry_sha256": "70a715c9f81babfbb281d761fcd26118e0aedb5e3801180249964212236e37a7",
-    "atlas_tiles": 6,
-    "triangles": 292,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_volley",
-      "counter",
-      "fold",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 71464,
-    "sha256": "68fcd55b15c878d9eed0def9f18aaa5b4caebefeb2ca6c22eca90750c8ca4bec"
-  },
-  "siphon_courser": {
-    "name": "Siphon Courser",
-    "role": "beast",
-    "file": "assets/enemies/siphon_courser.glb",
-    "triangle_cap": 5000,
-    "description": "This narrow six-legged runner stops to flare a white radial sucker.",
-    "geometry_sha256": "fdd7e5d923d1acb9c2c177f528767c2e73402a6e3527bfbb8ebc07e799b877dd",
-    "atlas_tiles": 4,
-    "triangles": 1344,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_tackle",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 252932,
-    "sha256": "301a6b5d9eec275923a0a4d3209809328bc766d591470d097976b2a9634fdcb1"
-  },
-  "sluice_beetle": {
-    "name": "Sluice Beetle",
-    "role": "beast",
-    "file": "assets/enemies/sluice_beetle.glb",
-    "triangle_cap": 5000,
-    "description": "An iron shovel horn parts the way for paired elytra and four bright valve wheels.",
-    "geometry_sha256": "fcb7c67d162465c710e4fecf168183d26f7e72f196d3fa634fb12b267c528114",
-    "atlas_tiles": 6,
-    "triangles": 1072,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_tackle",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 222032,
-    "sha256": "62f4b998e1becd823c121aaa2a5069310d0b6d7f554db7f892191cd8a08d2d49"
-  },
-  "thorn_abbess": {
-    "name": "Thorn Abbess",
-    "role": "denizen",
-    "file": "assets/enemies/thorn_abbess.glb",
-    "triangle_cap": 5000,
-    "rest_height_m": 2.405,
-    "geometry_sha256": "1e5fabd0f95019bebbae0a0409d64e8e97d5c60979b6b06728d584707f175e38",
-    "atlas_tiles": 4,
-    "triangles": 604,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_sweep",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 146244,
-    "sha256": "7529fe4916859c9969b29acc585cc312621f7895e1ecbc5f4026eb052fa0fb9e"
-  },
-  "tide_chorister": {
-    "name": "Tide Chorister",
-    "role": "denizen",
-    "file": "assets/enemies/tide_chorister.glb",
-    "triangle_cap": 5000,
-    "rest_height_m": 1.26,
-    "geometry_sha256": "675e4c3d05bf3ab27c9e29febaa152d70669f3b1c5d7a07db0e25501583fa3dc",
-    "atlas_tiles": 5,
-    "triangles": 772,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_volley",
-      "counter",
-      "fold",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 132336,
-    "sha256": "c90ebcc4fc2a37bb5c442e611a247f1c591ab9dcb342efcbbe648c7cd3b4f1a6"
-  },
-  "tithe_weight": {
-    "name": "Tithe Weight",
-    "role": "denizen",
-    "file": "assets/enemies/tithe_weight.glb",
-    "triangle_cap": 5000,
-    "rest_height_m": 1.888,
-    "geometry_sha256": "1c7f7f72e024774e0a29417624448015f7f6e8277fca2f9e58783f9359374733",
-    "atlas_tiles": 5,
-    "triangles": 1596,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_crush",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 325276,
-    "sha256": "2b8f67bc6bbc7477303ecad3dcc68fa9b5d1e5f9baa5d29400203fcb185fb012"
-  },
-  "triptych_lynx": {
-    "name": "Triptych Lynx",
-    "role": "beast",
-    "file": "assets/enemies/triptych_lynx.glb",
-    "triangle_cap": 5000,
-    "description": "Three arching tails frame a lacquered feline death mask. One tail bears a wax seal.",
-    "geometry_sha256": "9babc1689c2bd2a4a0e1a0192b515f63b441d7457b32743c81558474038ffddd",
-    "atlas_tiles": 5,
-    "triangles": 1324,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_tackle",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 252820,
-    "sha256": "42417291870bae9882eb64089ff610073940f0ef86b2d9c8e6de9a6a86d40878"
-  },
-  "undertow_usher": {
-    "name": "Undertow Usher",
-    "role": "denizen",
-    "file": "assets/enemies/undertow_usher.glb",
-    "triangle_cap": 5000,
-    "rest_height_m": 2.046,
-    "geometry_sha256": "49acc0657b3cafabcf550108f2ea3e4ce7bf48512231b3fb4be985318ce5e5c5",
-    "atlas_tiles": 6,
-    "triangles": 1224,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_thrust",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 282436,
-    "sha256": "963abb1ab998ac6f7b1c797eff954f57afffe71b788e1ea60cb8d291135f5390"
-  },
-  "urn_groom": {
-    "name": "Urn Groom",
-    "role": "denizen",
-    "file": "assets/enemies/urn_groom.glb",
-    "triangle_cap": 5000,
-    "rest_height_m": 1.065,
-    "geometry_sha256": "5a483ab32290619ee5127184595b70a7e5bbe8798105b5880876eab0c34c7b68",
-    "atlas_tiles": 7,
-    "triangles": 1488,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_volley",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 307512,
-    "sha256": "a2e5c456bc1872847549c6ee31ccda7ba30f4907afabca0fbe8288806389bdda"
-  },
-  "vault_louse": {
-    "name": "Vault Louse",
-    "role": "beast",
-    "file": "assets/enemies/vault_louse.glb",
-    "triangle_cap": 5000,
-    "description": "Overlapping pointed vaults protect a low isopod with broad front palps.",
-    "geometry_sha256": "5a858d4e17c7cbf717f277f9f8ba710c0c3e24d979ff0580032da54d8f4d588a",
-    "atlas_tiles": 6,
-    "triangles": 1360,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_tackle",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 272804,
-    "sha256": "b0e52ff6229bbf10b2c4f665b289fcf9ca98c455a72e3bf1ca61e0c07f3477e8"
-  },
-  "velum_dancer": {
-    "name": "Velum Dancer",
-    "role": "denizen",
-    "file": "assets/enemies/velum_dancer.glb",
-    "triangle_cap": 5000,
-    "rest_height_m": 2.351,
-    "geometry_sha256": "69a3e048cffee33eba53320edd8914382e96144d1a59eb15bfce7e021e537dec",
-    "atlas_tiles": 6,
-    "triangles": 1112,
-    "surfaces": 1,
-    "clips": [
-      "advance",
-      "attack_sweep",
-      "counter",
-      "dodge",
-      "idle",
-      "omen",
-      "rupture_advance",
-      "rupture_attack",
-      "rupture_counter",
-      "rupture_idle",
-      "stagger"
-    ],
-    "bytes": 264236,
-    "sha256": "365eab39bc7ebdf7ba01fd5132a30b86762f4f290126cfddcbb2add728f99696"
+    "bytes": 322140,
+    "sha256": "4a8872bf42279859a0f636fc9b8c52192022bbdc712ac45f05024d7c5046098b"
   },
   "vesper_astronomer": {
     "name": "Vesper Astronomer",
@@ -1695,9 +1726,9 @@
     "file": "assets/enemies/vesper_astronomer.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.262,
-    "geometry_sha256": "4cf2dd3522219e8b463f0ceb7beefc33a7cdc2466475d05526d177fc253c3ca6",
-    "atlas_tiles": 8,
-    "triangles": 1540,
+    "geometry_sha256": "e9dd10606eca11d372688dcdd8e7518cd42553608af36181f200f965933a583b",
+    "atlas_tiles": 11,
+    "triangles": 1762,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1712,8 +1743,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 314128,
-    "sha256": "694402938d597b5009038b3cb580f64dd150f146170acb9c53ff82debc1d58f2"
+    "bytes": 356844,
+    "sha256": "d073d0ffe8a5a55549b46aa3a3940a31bef5db2ddbe6becaa867bdb94aafc98f"
   },
   "vestry_porter": {
     "name": "Vestry Porter",
@@ -1721,9 +1752,9 @@
     "file": "assets/enemies/vestry_porter.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.96,
-    "geometry_sha256": "1dc88db529fe4d7eaa46728aa337c89df696526dc0cb21910e540104a4d3bcaf",
-    "atlas_tiles": 7,
-    "triangles": 1144,
+    "geometry_sha256": "05dd229ed69d2e9846067ac418cbd858c29a4061ab90076a6c64191b8e0acaea",
+    "atlas_tiles": 9,
+    "triangles": 1586,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1738,8 +1769,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 268460,
-    "sha256": "2a187bb9515acbfa6d22b95292255664e4a0bae397fcc6954a298eb657968aae"
+    "bytes": 335724,
+    "sha256": "6f0d23a09cf3499c3fe4ca35ce8183e197ed5f11f90ee987afdf0bf8535dd9f4"
   },
   "votive_flea": {
     "name": "Votive Flea",
@@ -1747,9 +1778,10 @@
     "file": "assets/enemies/votive_flea.glb",
     "triangle_cap": 5000,
     "description": "A tall arched flea folds enormous rear spring legs beneath a tiny lamp-like head.",
-    "geometry_sha256": "faca5eb4e4e650716556f15d68c7360f81d52dc211e4f26298110953324b8715",
+    "rest_height_m": 1.113,
+    "geometry_sha256": "39c4ea0518e5de169495ad9f5719e36d96100502655143148e8ada1604efd1e7",
     "atlas_tiles": 6,
-    "triangles": 1036,
+    "triangles": 1132,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1764,8 +1796,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 211052,
-    "sha256": "ea0e45a4890e0b60ed0e454ed01d78ce38eba773378d719b163ba8254af7d14d"
+    "bytes": 233372,
+    "sha256": "7f8dbc5b73a33d968a75655b7de6c23e3be5972f3fbe009170c12384289e9190"
   },
   "wax_arbitrator": {
     "name": "Wax Arbitrator",
@@ -1773,9 +1805,9 @@
     "file": "assets/enemies/wax_arbitrator.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.767,
-    "geometry_sha256": "f2d207db4baa1aedd4fcf2f08d30abdbaf459afc6aa16fb2d913765e1b8d080a",
-    "atlas_tiles": 8,
-    "triangles": 1196,
+    "geometry_sha256": "7f23fe9b03564459b0e0b56771bb869ccd669be7cf0854751df8ed74ff82c17f",
+    "atlas_tiles": 10,
+    "triangles": 1520,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1790,8 +1822,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 275552,
-    "sha256": "723ea82810bf13d336af1b81a533f9a9ef6213aba6a7d578db23c9cd7bd8b9ae"
+    "bytes": 328836,
+    "sha256": "82e47335f3c1ad95fca9d021fd739321f4851506b5dda9f4965cac0b08b83801"
   },
   "wheel_penitent": {
     "name": "Wheel Penitent",
@@ -1799,9 +1831,9 @@
     "file": "assets/enemies/wheel_penitent.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.372,
-    "geometry_sha256": "c8cbbd8cf249c3b74d3bf9a5174e0b8fb2142791067bcdd2912806965a5704b1",
-    "atlas_tiles": 7,
-    "triangles": 1708,
+    "geometry_sha256": "06159b72afb2af548f4e522cdd41bae38d7a4027c9ef3c08900301714c04e0e9",
+    "atlas_tiles": 8,
+    "triangles": 1888,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1816,8 +1848,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 302632,
-    "sha256": "26a768845b333d84e53ca1d12c911a887a845410a27c2f3e108e6e123f7afa30"
+    "bytes": 328152,
+    "sha256": "fb176024492b60e82a290e55abb21ebd18f174d5cb47e40727a22224a18d0425"
   },
   "widows_oculus": {
     "name": "Widow\u2019s Oculus",
@@ -1825,9 +1857,10 @@
     "file": "assets/enemies/widows_oculus.glb",
     "triangle_cap": 5000,
     "description": "A wall reliquary raises two hinged eyelids before returning its gaze through the central lens.",
-    "geometry_sha256": "f7de633a6f11c033d3ee6027c0fdbf06046b76a6c1e1fdddbb075a772bc34d30",
-    "atlas_tiles": 7,
-    "triangles": 2329,
+    "rest_height_m": 1.46,
+    "geometry_sha256": "843b366d990ec9a6f05fb2bcecfeea52a72c37a2d2e856b074210b2c205a3277",
+    "atlas_tiles": 8,
+    "triangles": 2569,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1842,8 +1875,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 367176,
-    "sha256": "600fdb4ce4cc17ec6b48c182ec5c25c52640f29dd2231cf9b56b1edc1520350e"
+    "bytes": 395904,
+    "sha256": "64df36c957c7824ac29177b8c34e8dbfaa34ecdc7389bdbb70a1a23cd97b2f76"
   },
   "window_moth": {
     "name": "Window Moth",
@@ -1851,9 +1884,10 @@
     "file": "assets/enemies/window_moth.glb",
     "triangle_cap": 5000,
     "description": "Four stained-glass wings frame a candle abdomen. The hindwings end in narrow streamers.",
-    "geometry_sha256": "78f4433e0056093a27d4680ee117c9609ca49ac3157dea3ac5a7ba55a650b974",
+    "rest_height_m": 1.131,
+    "geometry_sha256": "7334eeaf0a58ac69f2394571e1ec770bd04ace42075dd56548597557654ea81e",
     "atlas_tiles": 6,
-    "triangles": 792,
+    "triangles": 968,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1868,8 +1902,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 173432,
-    "sha256": "ac6515affbb5a6f9fad6b43f721ea68b82c392e8aab5480216d3e59352f7603d"
+    "bytes": 202776,
+    "sha256": "2a688cd50ac1954d9a77904d119972d6692963561bc6b1cc46a80312a9df61b5"
   },
   "gallery_bay": {
     "name": "Gallery Bay",
@@ -2066,9 +2100,9 @@
     "file": "assets/warden.glb",
     "triangle_cap": 3000,
     "rest_height_m": 2.313,
-    "geometry_sha256": "46763d822dc7fba6c2e0ce10651080904b054b46f798475261952918f229eb51",
-    "atlas_tiles": 7,
-    "triangles": 2340,
+    "geometry_sha256": "99ac7531cf37bec118382d5be0dd2c6064da0d67cde49d67078a37f3540d68ec",
+    "atlas_tiles": 8,
+    "triangles": 2544,
     "surfaces": 1,
     "clips": [
       "attack_crush",
@@ -2083,8 +2117,8 @@
       "stagger",
       "vigil"
     ],
-    "bytes": 392552,
-    "sha256": "082bf97bdb63e0f5ccd41bb6776f5ded5eed4a75cc5312db03a5577f6e02eb0c"
+    "bytes": 430468,
+    "sha256": "74b82984133bf79cf7338426037a4249b6cb3ade0a9642e5a8ad9e0ebbf5b189"
   },
   "abbey_positive": {
     "name": "Abbey Positive",

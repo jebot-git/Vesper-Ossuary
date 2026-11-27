@@ -79,12 +79,14 @@ struct FloorSector {
 struct DungeonRoom {
     int index=0,level=0,part=0;
     float halfWidth=0;
+    // Physical travel through a folded corner, +1 right and -1 left.
+    int entryTurn=0,exitTurn=0;
     bool roundGallery=false,roundEntry=false,roundExit=false;
     std::vector<Vec3> path;
     BodyObstacle obstacle{};
     Gate entry{},exit{};
     std::optional<Gate> branch;
-    std::vector<Vec3> branchPath;
+    std::vector<Vec3> branchPath,patrolPosts;
     std::optional<Carrier> carrier;
     std::optional<MovingPlatform> platform;
     std::vector<WalkRect> floors;
@@ -433,6 +435,8 @@ private:
     Vec3 feet{},offset{},origin{};
     std::optional<Vec3> previous;
     WingCounts counts{};
+    std::array<float,16> galleryWidths{};
+    std::array<bool,16> cloisters{};
     std::vector<std::vector<Vec3>> routes=std::vector<std::vector<Vec3>>(landmarkCount),spurs=routes;
     DungeonRoom active;
     BodyTraversal body;
@@ -614,6 +618,38 @@ private:
             }
         }
     }
+    void generateCloister(int wing,Vec3 landmarkGate,float rx,float rz,float aisle){
+        const bool gateOnX=std::abs(landmarkGate.x)>std::abs(landmarkGate.z);
+        // Start the first patrol on the long side. Extend its approach
+        // to the far wall so a resident can stand clear of the arrival.
+        const bool longX=visual.width>=visual.depth;
+        Vec3 along=longX?Vec3{rx,0,0}:Vec3{0,0,rz};
+        Vec3 across=longX?Vec3{0,0,rz}:Vec3{rx,0,0};
+        if(gateOnX==longX){
+            if(iron::dot(landmarkGate,along)<0)along=along*-1.f;
+        }else if(mix(key+wing)&1u)along=along*-1.f;
+        if(mix(key+wing)&2u)across=across*-1.f;
+        const std::array<Vec3,4> corner{{across-along,across+along,along-across,(along+across)*-1.f}};
+        const Vec3 start=corner[0]-iron::unit(along)*(aisle/(longX?gainX:gainZ));
+        auto adapter=[&](Vec3 end,bool extended){
+            // Leave the boundary along its inward normal. The first
+            // patrol starts at the opposite wall and needs an axial
+            // approach there as well.
+            std::vector<Vec3> path{landmarkGate};
+            if(extended && gateOnX==longX)path.push_back({});
+            const bool finishAlongX=extended?longX:!gateOnX;
+            const auto elbow=finishAlongX?Vec3{path.back().x,0,end.z}:Vec3{end.x,0,path.back().z};
+            if(iron::length(elbow-path.back())>.001f && iron::length(elbow-end)>.001f)path.push_back(elbow);
+            path.push_back(end);
+            return path;
+        };
+        routes[passage(wing,0)]=adapter(start,true);
+        for(int n=1;n<counts[wing]-1;++n)
+            routes[passage(wing,n)]={n==1?start:corner[(n-1)%4],corner[n%4]};
+        auto& arrival=routes[passage(wing,counts[wing]-1)];
+        arrival=adapter(corner[(counts[wing]-2)%4],false);
+        std::reverse(arrival.begin(),arrival.end());
+    }
     void generateWings(){
         // Both links are cut edges: every route, including the side-loop
         // crossover, must pass between 0/1 and 8/9. Opposite parallel gate
@@ -629,26 +665,47 @@ private:
             const bool turnOntoLongAxis=std::min(visual.width,visual.depth)<1.5f && spanAtGate<1.30f && 2*reach>=1.48f;
             if(turnOntoLongAxis)gate=gateOnX?Vec3{0,0,reach/gainZ}:Vec3{reach/gainX,0,0};
             const Vec3 anchor{gate.x*gainX,0,gate.z*gainZ};
-            const float radius=std::min(std::min(visual.width,visual.depth)*.5f-width-margin,
+            // Landmark junctions need space for three doors. A walking aisle
+            // can keep a 90 cm opening on a smaller rotunda.
+            const float shortAxis=std::min(visual.width,visual.depth);
+            const float standardRadius=std::min(shortAxis*.5f-width-margin,iron::length(anchor)-.18f);
+            const float aisle=standardRadius>=1.5f*width?width:std::min(.45f,width);
+            const float radius=std::min(shortAxis*.5f-aisle-margin,
                                         iron::length(anchor)-.18f);
-            const bool circular=radius>=1.5f*width;
+            const bool circular=radius>=1.5f*aisle;
+            const float inset=margin+aisle;
+            const float rx=(visual.width*.5f-inset)/gainX,rz=(visual.depth*.5f-inset)/gainZ;
+            // Each complete lap crosses both X planes, then crosses them in
+            // the same order on the next lap. The Z crossings alternate too.
+            // Over L laps each axis accumulates at least (2L-1) full spans.
+            // The norm of those two totals bounds total horizontal walking
+            // from below, even when every corner is cut at the inside jamb.
+            const float diagonal=2*std::hypot(rx,rz);
+            const int laps=diagonal>0?int(std::ceil((50.0/double(diagonal)+1)*.5)):0;
+            const bool cloister=!circular && shortAxis>=1.45f && laps>0 && 2+4*laps<=maxPasses;
+            galleryWidths[wing]=circular || cloister?aisle:width;
+            cloisters[wing]=cloister;
             const bool acrossX=std::abs(gate.x)>std::abs(gate.z);
             const float alongGain=acrossX?gainX:gainZ;
             const int arcSteps=std::clamp(int(std::ceil(iron::pi*radius/.35f)),18,144);
             // An unbroken polygonal island excludes this entire inner disk.
             // A half lap outside it sweeps pi radians, even at the inner rail.
-            const float inside=radius*std::cos(iron::pi/(2*arcSteps))-width;
-            const float span=circular?std::max(2*(radius-width)/alongGain,
+            const float inside=radius*std::cos(iron::pi/(2*arcSteps))-aisle;
+            const float span=circular?std::max(2*(radius-aisle)/alongGain,
                 iron::pi*inside/std::max(gainX,gainZ)):2*iron::length(gate);
             // Adapter galleries do not contribute to the distance guarantee.
             const int pairs=int(std::ceil(25.0/double(span)));
-            counts[wing]=std::max(counts[wing],2+2*pairs);
+            counts[wing]=std::max(counts[wing],cloister?2+4*laps:2+2*pairs);
             if(counts[wing]>maxPasses)throw std::logic_error("Passage ID bank exhausted");
             const int last=passage(wing,counts[wing]-1);
             if(last>=int(routes.size())){routes.resize(last+1);spurs.resize(last+1);}
             const Vec3 axis=iron::unit(anchor);
             const Vec3 side=Vec3{-axis.z,0,axis.x}*((mix(key+wing)&1u)?1.f:-1.f);
             auto stage=[&](Vec3 v){return Vec3{v.x/gainX,0,v.z/gainZ};};
+            if(cloister){
+                generateCloister(wing,landmarkGate,rx,rz,aisle);
+                continue;
+            }
             for(int n=0;n<counts[wing];++n){
                 auto& path=routes[passage(wing,n)];path.clear();
                 if(turnOntoLongAxis && (n==0 || n==counts[wing]-1)){
@@ -781,11 +838,25 @@ private:
     void build(std::optional<Vec3> arrival){
         auto previousCar=arrival?active.carrier:std::nullopt;
         active={};active.index=current;active.level=district(current);active.part=part(current);
-        const float h=active.halfWidth=width;
+        const int wing=current>=landmarkCount?(current-landmarkCount)%16:-1;
+        const float h=active.halfWidth=wing>=0?galleryWidths[wing]:width;
         for(auto stage:routes[current])active.path.push_back(chart(stage));
         auto& path=active.path;
         active.entry={path.front(),iron::unit(path[1]-path.front()),h,previousRoom(current)};
         active.exit={path.back(),iron::unit(path.back()-path[path.size()-2]),h,nextRoom(current)};
+        if(wing>=0 && cloisters[wing]){
+            auto bend=[](Vec3 a,Vec3 b){return a.x*b.z-a.z*b.x>0?1:-1;};
+            const auto direction=routes[current].back()-routes[current].front();
+            const int n=ordinal(current);
+            if(n>1 && n<counts[wing]-1){
+                const auto& prior=routes[previousRoom(current)];
+                active.entryTurn=bend(direction*-1.f,prior.front()-prior.back());
+            }
+            if(n>0 && n+2<counts[wing]){
+                const auto& next=routes[nextRoom(current)];
+                active.exitTurn=bend(direction,next.back()-next.front());
+            }
+        }
         if(movingBay()){
             const bool side=sideFerry();
             MovingPlatform deck;
@@ -799,7 +870,7 @@ private:
             active.platform=deck;
             active.entry.forward=active.exit.forward=side?Vec3{1,0,0}:Vec3{0,0,-1};
         }
-        if(current>=landmarkCount && path.size()>3){
+        if(wing>=0 && !cloisters[wing] && path.size()>3){
             const Vec3 axis=iron::unit(path.back()-path.front());
             const bool arc=std::abs(iron::dot(active.entry.forward,axis))<.35f;
             active.roundGallery=arc;
@@ -850,8 +921,31 @@ private:
             const Vec3 tangent=iron::unit(b-a);
             if(i>0)a=a-tangent*h;
             if(i+2<path.size())b=b+tangent*h;
-            if(tangent.x!=0)tile(std::min(a.x,b.x),std::max(a.x,b.x),a.z-h,a.z+h);
+            if(std::abs(tangent.x)>std::abs(tangent.z))tile(std::min(a.x,b.x),std::max(a.x,b.x),a.z-h,a.z+h);
             else tile(a.x-h,a.x+h,std::min(a.z,b.z),std::max(a.z,b.z));
+        }
+        if(wing>=0 && cloisters[wing] && residentRoom(current) && ordinal(current)>0 && ordinal(current)+1<counts[wing]){
+            // Open the inner wall into a recessed watch bay. Its wider back
+            // corners extend past the jambs only behind the side wall, giving
+            // a resident somewhere to stand clear of either arriving player.
+            const auto a=routes[current].front(),b=routes[current].back();
+            const bool alongX=std::abs(b.x-a.x)>std::abs(b.z-a.z);
+            const float lateral=alongX?a.z:a.x;
+            const float alongGain=alongX?gainX:gainZ,sideGain=alongX?gainZ:gainX;
+            const float alongLimit=((alongX?visual.width:visual.depth)*.5f-margin)/alongGain;
+            const float sideLimit=((alongX?visual.depth:visual.width)*.5f-margin)/sideGain;
+            const float inward=lateral>0?-1.f:1.f;
+            const float shoulder=lateral+inward*(h+.04f)/sideGain;
+            const float far=inward*sideLimit;
+            auto point=[&](float u,float v){return chart(alongX?Vec3{u,0,v}:Vec3{v,0,u});};
+            auto bay=[&](Vec3 p,Vec3 q){
+                tile(std::min(p.x,q.x),std::max(p.x,q.x),std::min(p.z,q.z),std::max(p.z,q.z));
+            };
+            bay(point(alongX?a.x:a.z,lateral),point(alongX?b.x:b.z,shoulder));
+            bay(point(-alongLimit,shoulder),point(alongLimit,far));
+            constexpr float patrolInset=.30f;
+            for(float sign:{-1.f,1.f})
+                active.patrolPosts.push_back(point(sign*(alongLimit-patrolInset/alongGain),far-inward*patrolInset/sideGain));
         }
         if(active.branch){
             auto first=active.branchPath.front(),last=active.branch->center;
@@ -895,7 +989,7 @@ private:
         const float min=riseX?left:nearZ,max=riseX?right:farZ;
         const float low=min+(max-min)*.16f,high=max-(max-min)*.16f;
         const uint32_t detail=mix(key+unsigned(current)*193u);
-        const bool stair=!active.platform && active.obstacle.kind==BodyMove::Walk && (active.part==1 || (current>=24 && (slot(current)==4 || slot(current)==11 || detail%4==0)));
+        const bool stair=(wing<0 || !cloisters[wing]) && !active.platform && active.obstacle.kind==BodyMove::Walk && (active.part==1 || (current>=24 && (slot(current)==4 || slot(current)==11 || detail%4==0)));
         const float slope=std::min(.37f+.035f*float(detail%7),2.4f/(high-low));
         auto gateCuts=[&](Gate g){
             if(std::abs(g.forward.x)>.5f){xs.push_back(g.center.x);zs.insert(zs.end(),{g.center.z-h,g.center.z+h});}

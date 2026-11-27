@@ -130,8 +130,14 @@ uniform int dlCount;
 uniform vec3 dlAmbient, dlFog;
 uniform float dlDensity;
 uniform vec4 dlPosition[9], dlDirection[9], dlColour[9];
-vec3 dungeonShade(vec3 surface, vec3 world, vec3 eye, vec3 normal, float emissive) {
+vec3 dungeonShade(vec3 surface, vec3 world, vec3 eye, vec3 normal, float emissive,
+                  bool hasFinish,vec2 roughMetal) {
     vec3 energy=dlAmbient*(.68+.32*max(0.0,normal.y));
+    vec3 highlight=vec3(0);
+    vec3 viewDir=normalize(eye-world);
+    float gloss=1.0-roughMetal.x;
+    float exponent=mix(5.0,80.0,gloss*gloss);
+    vec3 reflectance=mix(vec3(.075),surface,roughMetal.y);
     for(int i=0;i<dlCount;++i) {
         vec3 v=world-dlPosition[i].xyz;
         float d2=dot(v,v), radius=dlPosition[i].w;
@@ -142,8 +148,14 @@ vec3 dungeonShade(vec3 surface, vec3 world, vec3 eye, vec3 normal, float emissiv
             cone=smoothstep(dlDirection[i].w,dlColour[i].w,dot(ray,dlDirection[i].xyz));
         float diffuse=.28+.72*abs(dot(normal,ray));
         energy+=dlColour[i].xyz*(diffuse*cone*reach*reach);
+        if(hasFinish && reach>0.0 && cone>0.0) {
+            vec3 h=viewDir-ray;
+            float facing=max(0.0,dot(normal,-ray));
+            float peak=max(0.0,dot(normal,h)*inversesqrt(max(dot(h,h),1e-8)));
+            highlight+=dlColour[i].xyz*(cone*reach*reach*facing*pow(peak,exponent));
+        }
     }
-    vec3 lit=surface*(energy+vec3(emissive));
+    vec3 lit=surface*(energy+vec3(emissive))+highlight*reflectance*gloss;
     float tr=exp(-dlDensity*length(world-eye));
     return mix(dlFog,lit,tr);
 }

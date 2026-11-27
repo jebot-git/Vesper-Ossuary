@@ -42,9 +42,30 @@ def build(slug):
         k.limb(b,c,.042,.022,'bone')
         k.limb(c,d,.029,.002,'steel')
         k.ell(b,(.058,.058,.058),'blood',7,3)
+        # A retracted web pulls from the reliquary up the inside of each elbow.
+        # Leave a fenestra in the web so the six lifted arms read separately.
+        lean=.034 if i%2 else -.034
+        web=[(.19,1.43),(.32,1.52),(.49,1.72),(.44,1.52),(.36,1.38),(.24,1.37)]
+        hole=[(.26,1.44),(.32,1.485),(.405,1.57),(.387,1.49),(.345,1.445),(.29,1.428)]
+        sections=[(ring,depth) for ring,depth in ((web,lean),(hole,lean*2),(web,-lean))]
+        vertices=[(r*cos(t)-depth*sin(t),r*sin(t)+depth*cos(t),h)
+                  for ring,depth in sections for r,h in ring]
+        faces=[]
+        coords=[]
+        for a0,b0 in ((0,6),(6,12),(12,0)):
+            for j in range(6):
+                n=(j+1)%6
+                faces.append((a0+j,a0+n,b0+n,b0+j))
+                coords.append([(j/6,0),((j+1)/6,0),((j+1)/6,1),(j/6,1)])
+        k.add(vertices,faces,'blood',coords)
+        k.materials[-6:]=['hide']*6
         k.motion[f'Arm{i}']=(14*sin(t),14*cos(t),8)
     k.part('Pendulum',(0,0,1.01),'Body')
     k.limb((0,0,.99),(0,0,.37),.012,.014,'brass')
     k.ell((0,0,.32),(.115,.115,.14),'glass')
+    # The glass weight pushes between two unequal lobes of its living sling.
+    for side in (-1,1):
+        k.ell((side*.085,.018,.37+side*.025),(.064,.075,.12),'blood',9,5)
+        k.limb((side*.016,0,.63),(side*.082,-.038,.39),.013,.023,'hide',6)
     k.motion['Pendulum']=(28,12,0)
     return k

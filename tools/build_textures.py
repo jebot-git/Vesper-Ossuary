@@ -19,11 +19,11 @@ def pattern(name,idx):
         field+=8*np.sin(x*1.53)*np.cos(y*1.61)+7*np.cos(x*.28+warp)
     elif name in ('wood','bone','wax'):
         field+=9*np.sin(x*.34+3*np.sin(y*.06)+warp)+6*np.cos(x*.13+warp)
-    elif name in ('hide','leather','stone','ceramic'):
+    elif name in ('leather','stone','ceramic'):
         field+=8*np.cos(y*.22+warp)*np.sin(x*.27+warp)
     elif name in ('iron','brass','steel'):
         field+=5*np.cos(y*1.5)+8*np.sin(x*.07+y*.05)
-    elif name in ('glass','blood'):
+    elif name=='glass':
         field+=10*np.sin(x*.16+y*.12+warp)+4*np.sin(y*.38)
     im=Image.fromarray(np.clip(field+noise,0,255).astype('uint8'))
     d=ImageDraw.Draw(im)
@@ -44,23 +44,17 @@ def pattern(name,idx):
             for a in (9,n-10):
                 d.line((a,0,a,n),fill=155,width=2)
                 for b in range(5,n,14): d.polygon([(a,b),(a+4,b+6),(a,b+10),(a-4,b+6)],fill=205)
-    if name in ('bone','stone','ceramic','blood'):
-        for _ in range({'bone':4,'stone':9,'ceramic':7,'blood':12}[name]):
+    if name in ('bone','stone','ceramic'):
+        for _ in range({'bone':4,'stone':9,'ceramic':7}[name]):
             a,b=map(int,rng.integers(0,n,2))
             pts=[(a,b)]
             for step in range(5):
                 a+=int(rng.integers(-7,8)); b+=int(rng.integers(3,11))
                 pts.append((a,b))
-            d.line(pts,fill=169 if name in ('stone','blood') else 188)
+            d.line(pts,fill=169 if name=='stone' else 188)
             a,b=pts[2]
             d.line([(a,b),(a-6,b+2),(a-10,b+8)],fill=188)
-    if name=='scale':
-        for j,y0 in enumerate(range(-10,n+10,12)):
-            for a in range(-18,n+18,21):
-                a+=10*(j%2)
-                d.arc((a,y0-5,a+20,y0+14),0,180,fill=141,width=2)
-                d.arc((a+1,y0-6,a+19,y0+11),10,168,fill=248)
-    if name in ('hide','wax','wood'):
+    if name in ('wax','wood'):
         for _ in range(14):
             a,b=map(int,rng.integers(1,n-1,2))
             d.arc((a-4,b-10,a+5,b+8),25,207,fill=191)
@@ -78,13 +72,77 @@ def pattern(name,idx):
             d.line([(a,b-15),(a+w,b),(a,b+15),(a-w,b),(a,b-15)],fill=203)
     return np.asarray(im)
 
+def organic_tile(name, idx):
+    n=CELL-2*GUTTER
+    y,x=(np.mgrid[:n,:n]+.5)/n
+    rng=np.random.default_rng(709+idx)
+    grain=rng.normal(0,2.3,(n,n))
+    tau=2*math.pi
+    if name=='hide':
+        # Swept brindling changes direction down the flank. The pale forehead
+        # blaze sits on the -Y meridian of the kit's ellipsoid unwrap.
+        wave=5*x+.55*y+.23*np.sin(tau*(y+.16*np.sin(tau*x)))
+        brindle=np.maximum(0,np.cos(tau*wave))**2
+        blaze=np.exp(-((x-.75)/(.023+.045*y))**2)
+        tear=np.exp(-((np.abs(x-.75)-.09-.024*y)/.023)**2)*(1-blaze)
+        value=217-55*brindle-29*tear+25*blaze+grain
+        # Short, tapering guard hairs sit in tufts and follow the stripe flow.
+        hair=Image.new('L',(n,n),128)
+        draw=ImageDraw.Draw(hair)
+        for _ in range(780):
+            u,v=rng.integers(0,n,2)
+            height=int(rng.integers(2,7))
+            dx=round(height*(.32+.48*math.cos(tau*v/n)))
+            draw.line([(u,v),(u+dx,v+height)],fill=int(rng.choice((103,114,140,151))))
+        value+=np.asarray(hair).astype(float)-128
+        rgb=np.stack((value+5,value+1,value-4-7*brindle),axis=-1)
+        rough=203+23*brindle-11*blaze+grain
+        metal=np.zeros_like(x)
+    elif name=='scale':
+        # Accretion lines wrap around radiating flutes. Pitch and thickness
+        # vary along each ridge, leaving smaller worn lamellae at the lip.
+        dx=x-.5
+        dy=1.09-y
+        radius=np.hypot(dx,dy)
+        theta=np.arctan2(dx,dy)
+        flute=.5+.5*np.cos(18*theta+.32*np.sin(5*radius+2*theta))
+        growth=radius*8+.12*np.sin(13*theta)+.06*np.sin(29*theta)
+        phase=growth%1.
+        lip=np.exp(-((phase-.31)/.14)**2)
+        seam=np.exp(-((phase-.51)/.11)**2)
+        pearl=np.sin(18*radius+4*theta)
+        value=183+43*flute+23*lip-37*seam+grain
+        rgb=np.stack((value+7*pearl,value+5*flute,value-8*pearl),axis=-1)
+        rough=159-56*lip-26*flute+28*seam+grain
+        metal=14+13*flute
+    else:
+        # Bundles of fine, curved mantle fibres gather into wider wet folds.
+        flow=x+.10*np.sin(tau*(y*.76+x*.25))+.032*np.sin(tau*(2*y-x))
+        fold=(1+np.cos(tau*6*flow))*.5
+        fibre=(1+np.cos(tau*(28*flow+.12*np.sin(tau*y))))*.5
+        branch=np.abs(x-.44-.18*np.sin(tau*y*.71)-.11*np.abs(np.sin(tau*y*2.1)))
+        vein=np.exp(-(branch/.013)**2)
+        value=176+44*fold+19*fibre-32*vein+grain
+        rgb=np.stack((value+13,value-8+3*fibre,value-3+7*vein),axis=-1)
+        rough=115-44*fold-16*fibre+18*vein+grain
+        metal=np.zeros_like(x)
+    detail=np.clip(rgb,0,255).astype('uint8')
+    orm=np.stack((np.full_like(x,255),rough,metal),axis=-1)
+    return detail,np.clip(orm,0,255).astype('uint8')
+
 def main():
     base=np.zeros((SIZE,SIZE,3),dtype=np.uint8)
     orm=np.zeros_like(base)
     for idx,(name,(_,roughness,metalness)) in enumerate(SURFACES.items()):
-        value=np.pad(pattern(name,idx),GUTTER,mode='edge')
         j,i=divmod(idx,4)
         region=np.s_[j*CELL:(j+1)*CELL,i*CELL:(i+1)*CELL]
+        if name in ('hide','scale','blood'):
+            colour,packed=organic_tile(name,idx)
+            padding=((GUTTER,GUTTER),(GUTTER,GUTTER),(0,0))
+            base[region]=np.pad(colour,padding,mode='edge')
+            orm[region]=np.pad(packed,padding,mode='edge')
+            continue
+        value=np.pad(pattern(name,idx),GUTTER,mode='edge')
         base[region]=value[:,:,None]
         tile=orm[region]
         tile[:,:,0]=255

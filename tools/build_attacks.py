@@ -20,7 +20,7 @@ from library.roster import all_assets
 LANDMARKS = {
     ('shutter_saint','Root'): (.50,.65),
     ('last_visitor','Pendulum'): (.5,.18),
-    ('choir_clam','body'): (.44,.85),
+    ('choir_clam','choir'): (.50,.80),
     ('font_hydra','neck2'): (.5,.91),
     ('organ_votary','PipeBank'): (.36,.91),
     ('glass_lecturer','Forearm.R'): (.5,.89),

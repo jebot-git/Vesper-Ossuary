@@ -1,4 +1,5 @@
 """Combat choreography in frames at 30 Hz. Joint names belong to the shipping skins."""
+from math import cos, sin, tau
 from typing import NamedTuple
 
 
@@ -18,7 +19,7 @@ PROFILES = {
     'carrion_chandler': P('volley', 'WickHead', 'WickHead'),
     'catafalque_kite': P('tackle', 'head', 'head'),
     'chasuble_ray': P('volley', 'head', 'head'),
-    'choir_clam': P('volley', 'valve1', 'body', 'fold'),
+    'choir_clam': P('volley', 'valve1', 'choir', 'fold'),
     'choir_twin': P('volley', 'Head', 'Head'),
     'cistern_cantor': P('volley', 'head', 'head'),
     'cistern_diver': P('volley', 'Forearm.R', 'Head'),
@@ -109,7 +110,7 @@ LIDS = {
     'mirrorgraft': {'MirrorLid.L': (0,79,0), 'MirrorLid.R': (0,-79,0)},
     'lamp_medusa': {'shutter.L': (0,-85,0), 'shutter.R': (0,85,0)},
     'shutter_saint': {'Shutter.L': (0,53,0), 'Shutter.R': (0,-53,0)},
-    'choir_clam': {'valve1': (27,0,0), 'valve2': (-22,0,0)},
+    'choir_clam': {'valve1': (35,0,0), 'valve2': (-27,0,0)},
     'hearth_chimera': {'FurnaceJaw': (-34,0,0)},
 }
 HOVER = {'window_moth','peal_bat','chasuble_ray','catafalque_kite','obol_wasp',
@@ -126,6 +127,107 @@ def beats(keys, frame):
             return tuple(lo+(hi-lo)*u for lo,hi in zip(a[1:],b[1:]))
     return keys[-1][1:]
 
+def hound_cycle(clip,phase,name,sway,tell):
+    """The diagonal pairs exchange support as the head counterbalances the trot."""
+    wave=sin(tau*phase)
+    breath=.5-.5*cos(tau*phase)
+    side=-1 if name.endswith('.R') else 1
+    a=(0,0,0)
+    offset=(0,0,0)
+    if clip=='advance':
+        if name.startswith(('fore.','hind.')):
+            stride=side*wave*(1 if name.startswith('fore.') else -1)
+            a=(21*stride,0,side*2.5*max(stride,0))
+        elif name=='body':
+            a=(1.8*sin(2*tau*phase),0,2.4*sway)
+            offset=(.018*sway,0,0)
+        elif name=='head':
+            a=(-3*sin(2*tau*phase),-2*sway,-2.4*sway)
+        elif name=='mandible':
+            a=(4+3*breath,0,0)
+    elif clip=='omen':
+        if name=='head': a=(-19*tell,5*tell,0)
+        elif name=='mandible': a=(22*tell,0,0)
+        elif name.startswith('hind.'): a=(-16*tell,0,0)
+        elif name.startswith('fore.'): a=(10*tell,0,0)
+    else:
+        if name=='head': a=(-3*breath,2*wave,0)
+        elif name=='mandible': a=(3+4*breath,0,0)
+    return a,offset
+
+
+def clam_cycle(clip,phase,name,sway,tell):
+    """A grounded siphon supports two independently hinged valves and the choir."""
+    breath=.5-.5*cos(tau*phase)
+    if clip=='advance':
+        # The rear shell follows the front shell's push on the second beat.
+        front,rear=.32*breath,.24*(.5-.5*cos(tau*phase-.6))
+        lift=.012*breath
+    elif clip=='omen':
+        front,rear=tell,.88*tell
+        lift=.033*tell
+    else:
+        front,rear=.13*breath,.10*breath
+        lift=.007*breath
+    if name=='valve1': return (35*front,0,0),(0,0,0)
+    if name=='valve2': return (-27*rear,0,0),(0,0,0)
+    if name=='choir': return (0,0,2*sway if clip=='advance' else 0),(0,lift,0)
+    return (0,0,0),(0,0,0)
+
+
+BEAST_CYCLES={'bridle_hound':hound_cycle,'choir_clam':clam_cycle}
+
+def advance_angles(slug, name, phase, sway, original):
+    """Retarget the walking beat to articulated supports, trailing parts and wings."""
+    joint=name.lower()
+    side=-1 if joint.endswith('.r') else 1
+    t=tau*phase
+    stride=side*sin(t)
+    profile=PROFILES[slug]
+    # Heavy overhead strikers take a shorter step. Casters steady the firing
+    # shoulder while their free arm counterbalances the hip.
+    reach={'crush':.72,'volley':.82,'thrust':1.08}.get(profile.attack,1)
+    if name=='Hips': return (2*cos(2*t),3*stride*reach,3*sway)
+    if name=='Chest': return (-2*cos(2*t),-6*stride*reach,-3*sway)
+    if name=='Head': return (2*cos(2*t),3*stride,1.5*sway)
+    if joint.startswith('thigh.'): return (-20*stride*reach,0,side*2*max(0,stride))
+    if joint.startswith('shin.'): return (26*reach*max(0,-side*cos(t)),0,0)
+    if joint.startswith(('arm.','auxarm.')):
+        beat=side*sin(t-(.7 if joint.startswith('aux') else 0))
+        holds_cast=profile.attack=='volley' and name[-2:]==profile.weapon[-2:]
+        return ((5 if holds_cast else 12)*beat,0,-2*sway)
+    if joint.startswith(('forearm.','auxforearm.')):
+        return (-5+5*side*cos(t),-3*stride,0)
+    if joint.startswith(('fore.','hind.','aft.','mid.')):
+        if joint.startswith(('hind.','aft.')): stride=-stride
+        if joint.startswith('mid.'): stride=side*cos(t)
+        return (18*stride,0,side*3*max(0,stride))
+    ordinal=int(''.join(c for c in joint if c.isdigit()) or 0)
+    if joint.startswith(('leg','shin','spring.')):
+        step=stride*(-1 if ordinal%2 else 1)
+        if joint.startswith('shin'): return (14*max(0,step),0,0)
+        return (-7*step,12*step,side*9*max(0,step))
+    if joint.startswith(('stilt','rootleg','ray','bougharm')) or (slug=='last_visitor' and joint.startswith('arm')):
+        count=6 if slug=='last_visitor' else 3 if joint.startswith('stilt') else 5
+        sweep=sin(t+tau*ordinal/count)
+        return (7*sweep,5*cos(t+tau*ordinal/count),4*sweep)
+    if 'wing' in joint or joint.startswith('fin.'):
+        # Mirrored wing roots lift together. The trailing sail follows the leading edge.
+        beat=sin(t-(.65 if joint.startswith('hind') else 0))
+        return (3*beat,side*4*cos(t),side*(22 if 'wing' in joint else 14)*beat)
+    if joint.startswith(('segment','car','ribbon','tail','tentacle','neck')):
+        lag=.60 if joint.startswith('tentacle') else .42
+        ripple=sin(t-ordinal*lag)
+        return (3*cos(t-ordinal*lag),9*ripple,3*ripple)
+    if name=='Pendulum': return (9*cos(t),0,-7*sway)
+    if name=='Lens' and slug=='widows_oculus': return (3*cos(t),11*sin(t),0)
+    if name in ('WickHead','Throat'): return (-8*sin(t),4*cos(t),0)
+    if name in ('QuillArm','IndexArm'): return (5*cos(t),7*sin(t),2*sway)
+    if name=='LanceArm': return (-9*cos(2*t),0,3*sway)
+    if name in LIDS.get(slug,{}) and slug!='widows_oculus':
+        return tuple(angle*.16*(.5-.5*cos(t)) for angle in LIDS[slug][name])
+    return original
+
 
 def pose(slug, profile, clip, name, cue, root, parent, driver, envelope):
     """Return bone-local degrees and metres for one beat of the encounter."""
@@ -133,15 +235,29 @@ def pose(slug, profile, clip, name, cue, root, parent, driver, envelope):
     side=-1 if name.lower().endswith(('.r','_r')) else 1
     handed=-1 if profile.weapon.lower().endswith(('.r','_r')) else 1
     mobile=profile.movement=='dodge'
+    attack=clip.startswith('attack_') or clip=='counter'
+    if slug=='choir_clam' and name=='choir':
+        # The three pearls rise into the gap at release and sink as the valves seat.
+        stretch=opened if clip!='fold' else .25*tell
+        return (6*hit,0,-4*stretch),(0,.058*stretch,0)
+    if slug=='bridle_hound':
+        if name=='mandible':
+            gape=24*tell+3*hit if attack else 28*opened if clip=='stagger' else 8*tell
+            return (gape,0,0),(0,0,0)
+        if attack and name.startswith(('fore.','hind.')):
+            fore=name.startswith('fore.')
+            stride=(9*tell-23*hit) if fore else (-19*tell+22*hit)
+            return (stride,0,side*3*hit),(0,0,0)
     hinge=LIDS.get(slug,{}).get(name)
     if hinge:
         aperture=max(tell*.70,opened)
+        if slug=='choir_clam' and attack:
+            aperture=.48*tell+opened
         if clip=='fold':
             aperture=.9*tell+.08*hit
         return tuple(v*aperture for v in hinge),(0,0,0)
     # The existing tell furnishes each body plan's asymmetric ready pose.
     load=(cue[0],cue[2],-cue[1])
-    attack=clip.startswith('attack_') or clip=='counter'
     action=profile.attack
     pitch,yaw,roll=(0.,0.,0.)
     offset=(0,0,0)
@@ -158,6 +274,20 @@ def pose(slug, profile, clip, name, cue, root, parent, driver, envelope):
         if name=='Chest':
             pitch+=-5*tell+12*hit
             yaw+=handed*lateral*(12*tell-17*hit)
+        if slug not in BEAST_CYCLES:
+            # Load the planted side before the striking limb commits; release the
+            # opposite support under the returning body. Fixed housings stay level.
+            lower=name.lower()
+            if lower.startswith(('thigh.','hind.','aft.')):
+                pitch+=-11*tell+(8 if side==handed else 4)*hit
+            elif lower.startswith('shin.'):
+                pitch+=17*tell-5*hit
+            elif lower.startswith(('leg','spring.','stilt')) and name!=profile.weapon:
+                roll+=side*(7*tell-4*hit)
+            elif ('wing' in lower or lower.startswith('fin.')) and name!=profile.weapon:
+                roll+=side*(13*tell-19*hit)
+            elif lower.startswith(('arm.','auxarm.','claw.')) and name!=driver and name!=profile.weapon:
+                roll+=side*(9*tell-12*hit)
         if name==root and mobile:
             drive={'tackle':.46,'thrust':.19,'crush':.10,'sweep':.065,'volley':-.055}[action]
             # The collision controller applies tile travel. This displacement
@@ -225,7 +355,7 @@ class FloorContact:
                 self.cloud[name]=np.asarray(verts) @ inverse[:3,:3].T + inverse[:3,3]
         self.floor=min(v.co.z for v in obj.data.vertices)
 
-    def lift(self, bones):
+    def correction(self, bones):
         import numpy as np
         transforms={}
         lowest=float('inf')
@@ -238,7 +368,7 @@ class FloorContact:
             if verts is not None:
                 row=np.asarray(matrix[2])
                 lowest=min(lowest,float((verts@row[:3]).min())+row[3])
-        return max(0.,self.floor-lowest)
+        return self.floor-lowest
 
 
 def bake_combat(rig, obj, slug, cues):
@@ -264,10 +394,10 @@ def bake_combat(rig, obj, slug, cues):
                 bone.rotation_euler=tuple(map(radians,angles))
                 bone.location=offset
                 bone.keyframe_insert('rotation_euler',frame=frame,group=bone.name)
-                if (slug,bone.name) in SLIDES:
+                if (slug,bone.name) in SLIDES or (slug,bone.name)==('choir_clam','choir'):
                     bone.keyframe_insert('location',frame=frame,group=bone.name)
             if floor:
-                root.location.y+=floor.lift(bones)
+                root.location.y+=max(0.,floor.correction(bones))
             root.keyframe_insert('location',frame=frame,group=root.name)
         track=rig.animation_data.nla_tracks.new()
         track.name=clip

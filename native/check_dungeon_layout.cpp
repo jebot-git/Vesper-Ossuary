@@ -220,6 +220,37 @@ void forks(Playspace area,unsigned seed,bool expanded=false){
     require(networkLength>area.width*28,"district floors too short");
 }
 
+// Project the actual sequence of departure openings onto each tracking axis.
+// A walker can cut every corner and choose a different point at each jamb.
+// The shortest 1D walk through these intervals still bounds total variation.
+double cloisterDistance(DungeonLayout& layout,int wing,Playspace area,bool expanded){
+    using L=DungeonLayout;
+    struct AxisWalk{
+        double lo,hi,distance=0;
+        void visit(double center,double radius){
+            const double a=center-radius,b=center+radius;
+            if(a>hi){distance+=a-hi;lo=hi=a;}
+            else if(b<lo){distance+=lo-b;lo=hi=b;}
+            else{lo=std::max(lo,a);hi=std::min(hi,b);}
+        }
+    };
+    AxisWalk x{-area.width,area.width},z{-area.depth,area.depth};
+    for(int n=1;n<layout.wingCounts()[wing]-1;++n){
+        const int id=L::passage(wing,n);
+        layout.enter(id);
+        const auto& gate=layout.room().exit;
+        const auto center=layout.stagePath(id).back();
+        auto side=iron::rotate(iron::angles(-layout.yaw()),Vec3{-gate.forward.z,0,gate.forward.x}*gate.halfWidth);
+        if(expanded){
+            side.x*=area.width/(area.width+.5f);
+            side.z*=area.depth/(area.depth+.5f);
+        }
+        x.visit(center.x,std::abs(side.x));
+        z.visit(center.z,std::abs(side.z));
+    }
+    return std::hypot(x.distance,z.distance);
+}
+
 // The graph metric below charges only unavoidable gallery traversals and
 // makes every landmark, adapter and branch free. Even a shortcut through a
 // fully open doorway cannot beat the distance between its two gate segments.
@@ -227,6 +258,15 @@ void floorDistance(Playspace area,bool expanded,uint32_t seed,bool report=false)
     using L=DungeonLayout;
     L layout(seed,area,expanded);
     for(int district=0;district<8;++district){
+        std::array<double,2> circuits{};
+        for(int side=0;side<2;++side){
+            const int wing=2*district+side;
+            layout.enter(L::passage(wing,1));
+            if(layout.room().exitTurn){
+                circuits[side]=cloisterDistance(layout,wing,area,expanded);
+                require(circuits[side]>=49.999,"corner-cutting bound below 50 physical metres in cloister wing");
+            }
+        }
         std::map<int,double> best;
         std::set<std::pair<double,int>> queue{{0,L::roomId(district,0)}};
         while(!queue.empty()){
@@ -236,7 +276,12 @@ void floorDistance(Playspace area,bool expanded,uint32_t seed,bool report=false)
             if(id==L::roomId(district,9))break;
             layout.enter(id);
             auto& r=layout.room();double guaranteed=0;
-            if(id>=L::landmarkCount){
+            const int side=id>=L::landmarkCount?(id-L::landmarkCount)%2:0;
+            if(id>=L::landmarkCount && circuits[side]>0){
+                // Every route through this wing crosses the first interior room.
+                // Charge the sequence of physical gate planes once per wing.
+                if(L::ordinal(id)==1)guaranteed=circuits[side];
+            }else if(id>=L::landmarkCount){
                 const auto& path=layout.stagePath(id);
                 // Project gate endpoints into the physical width/depth frame.
                 auto sideExtent=[&](const Gate& gate){
@@ -297,15 +342,83 @@ void circularWalk(){
     large.enter(b);require(large.nextRoom(b)==ring.nextRoom(b),"saved wing became unreachable");
 }
 
+void compactGalleryCircuits(Playspace area,bool round,uint32_t seed){
+    using L=DungeonLayout;
+    L layout(seed,area),repeat(seed,area);
+    for(int wing=0;wing<16;++wing){
+        std::vector<Vec3> thresholds;
+        for(int section=1;section<=4;++section){
+            const int id=L::passage(wing,section);
+            layout.enter(id);
+            const auto& path=layout.stagePath(id);
+            const auto& next=layout.stagePath(layout.nextRoom(id));
+            const auto& replica=repeat.stagePath(id);
+            require(path.size()==replica.size(),"compact gallery changed between identical seeds");
+            for(size_t n=0;n<path.size();++n){
+                require(near(path[n],replica[n]),"compact gallery path changed between identical seeds");
+                require(std::abs(path[n].x)<area.width*.5f && std::abs(path[n].z)<area.depth*.5f,
+                        "compact gallery path exceeds tracked floor");
+            }
+            require(near(path.back(),next.front()),"compact galleries have disconnected physical gates");
+            const auto incoming=iron::unit(path.back()-path[path.size()-2]);
+            const auto outgoing=iron::unit(next[1]-next.front());
+            if(round){
+                require(layout.room().roundGallery && !layout.room().sectors.empty(),
+                        "room-scale square lost its rotunda");
+                require(iron::dot(incoming,outgoing)>.95f,"rotunda seams broke walking tangent");
+            }else{
+                require(iron::dot(incoming,outgoing)>-.1f,"compact gallery requires a physical U-turn");
+                const int forwardCue=layout.room().exitTurn;
+                const float crossY=iron::cross(incoming,outgoing).y;
+                if(std::abs(crossY)>.7f){
+                    require(forwardCue==(crossY<0?1:-1),"cloister lintel points away from the next aisle");
+                    layout.enter(layout.nextRoom(id));
+                    require(layout.room().entryTurn==-forwardCue,"return lintel points away from the previous aisle");
+                }
+                if(std::none_of(thresholds.begin(),thresholds.end(),[&](Vec3 p){return near(p,path.front());}))
+                    thresholds.push_back(path.front());
+            }
+        }
+        if(!round)require(thresholds.size()>=3,"compact gallery walks back and forth between two gates");
+    }
+    const int first=L::passage(0,1);
+    layout.enter(first);
+    auto start=layout.stagePath(first).front();
+    start.y=1.66f;
+    layout.step(start);
+    for(int section=1;section<=4;++section){
+        const int id=L::passage(0,section);
+        follow(layout,id,false);
+        require(layout.index()==layout.nextRoom(id),"compact gallery forward crossing failed");
+    }
+    // Step inside the next section to arm its return threshold.
+    auto turn=layout.stagePath(layout.index());
+    if(turn.size()==2)turn.insert(turn.begin()+1,(turn.front()+turn.back())*.5f);
+    const size_t middle=turn.size()/2;
+    for(size_t n=1;n<=middle;++n)sample(layout,turn[n-1],turn[n]);
+    for(size_t n=middle;n>0;--n)sample(layout,turn[n],turn[n-1]);
+    for(int section=4;section>=1;--section){
+        const int id=L::passage(0,section);
+        require(layout.index()==id,"compact gallery return crossing failed");
+        follow(layout,id,true);
+    }
+    require(layout.index()==layout.previousRoom(first),"compact gallery missed its return adapter");
+}
+
 }
 int main(int argc,char** argv) try {
     if(argc==2 && std::string_view(argv[1])=="--distances"){
         std::cout<<"physical_m,expanded,seed,floor,shortest_lower_bound_m,main_centerline_m\n";
-        for(auto area:{Playspace{1,2},Playspace{2,1.5f},Playspace{5,5}})
+        for(auto area:{Playspace{1,2},Playspace{2,1.5f},Playspace{2.4f,2.4f},Playspace{5,5}})
             for(bool expanded:{false,true})floorDistance(area,expanded,137,true);
         return 0;
     }
     circularWalk();
+    for(unsigned seed:{137u,824u}){
+        compactGalleryCircuits({2.4f,2.4f},true,seed);
+        compactGalleryCircuits({2.f,1.5f},false,seed);
+    }
+    floorDistance({1.f,1.5f},true,137);
     for(auto area:{Playspace{.6f,.6f},Playspace{1,2},Playspace{2,1.5f},Playspace{5,5},Playspace{8,8}})
         for(bool expanded:{false,true})for(unsigned seed:{137u,824u})floorDistance(area,expanded,seed);
 

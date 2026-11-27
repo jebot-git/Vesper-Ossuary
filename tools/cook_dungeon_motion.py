@@ -74,10 +74,38 @@ def bake(skin, clip, loop):
     return poses
 
 
+def separation_support(skin,removable,clips):
+    """Return indexed draw corners that can be lowest in any linear frame or gait blend."""
+    # Include only indexed positions and collapse the UV/normal seams.
+    corners=skin.triangles.ravel()
+    points,first=np.unique(np.c_[skin.joint[corners],skin.verts[corners]],axis=0,return_index=True)
+    joints=points[:,0].astype(int)
+    positions=np.c_[points[:,1:],np.ones(len(points))]
+    low=np.full(len(points),np.inf)
+    high=np.full(len(points),-np.inf)
+    for clip in clips:
+        heights=np.einsum('fvj,vj->fv',clip[:,joints,1,:],positions)
+        low=np.minimum(low,heights.min(axis=0))
+        high=np.maximum(high,heights.max(axis=0))
+    detached=joints==removable
+    # One remaining point is always below the ceiling even as gait mixes.
+    # If the lost limb never reaches it, this rig has zero runtime cost.
+    ceiling=high[~detached].min()+1e-5
+    if low[detached].min()>ceiling:
+        return []
+    # Within each set, discard points always above another point. Each posed
+    # height is affine in the skin matrix, so the bound also covers subframes.
+    keep=low<=np.where(detached,high[detached].min()+1e-5,ceiling)
+    return [(joint,first[keep & (joints==joint)])
+            for joint in np.unique(joints[keep])]
+
+
 def main():
+    from cook_injury_anatomy import CAST
     catalogue = json.loads((ROOT/'review/catalog.json').read_text())
     attacks=json.loads((ROOT/'combat/attacks.json').read_text())['actors']
-    output = bytearray(b'VDM2'+struct.pack('<I', len(DENIZENS)))
+    removable={slug:part for slug,part,_ in (line.split() for line in CAST.strip().splitlines())}
+    output = bytearray(b'VDM3'+struct.pack('<I', len(DENIZENS)))
     for enemy in DENIZENS:
         path = catalogue[enemy]['file']
         skin = Skin(ROOT/path)
@@ -104,10 +132,19 @@ def main():
         clips = ('vigil', 'procession') if enemy == 'warden' else ('idle', 'advance')
         attack = next(name for name in skin.clips if name.startswith('attack_'))
         clips += (attack, 'counter', 'rupture_idle', 'rupture_advance', 'rupture_attack', 'rupture_counter')
+        wounded=[]
         for index, clip in enumerate(clips):
             frames = bake(skin, clip, loop=index % 4 < 2)
             output.extend(struct.pack('<I', len(frames)))
             output.extend(frames.tobytes())
+            if index>=4:wounded.append(frames)
+        part=skin.names.index(removable[enemy])
+        support=separation_support(skin,part,wounded)
+        output.extend(struct.pack('<BB',part,len(support)))
+        for joint,indices in support:
+            points=skin.verts[skin.triangles.ravel()[indices]].astype('<f4')
+            output.extend(struct.pack('<BH',joint,len(points)))
+            output.extend(points.tobytes())
     path = ROOT/'dungeon/denizen-motion.bin'
     path.parent.mkdir(exist_ok=True)
     path.write_bytes(output)

@@ -38,7 +38,7 @@ left,right,above,below=margins
 pixels=min((width-30)/(left+right),(image_height-16)/(above+below))
 anchor_x=(width-(left+right)*pixels)/2+left*pixels
 anchor_y=(image_height-(above+below)*pixels)/2+above*pixels
-kind={'denizen':'WARD DENIZENS','melee':'MELEE','ranged':'RANGED'}[role]
+kind={'denizen':'ENEMY ROSTER','melee':'MELEE','ranged':'RANGED'}[role]
 label(14,9,f'VESPER OSSUARY  /  {kind}',scale=2)
 note='Floor origins aligned. Height includes the equipped silhouette.' if role=='denizen' else 'Grip origins aligned. Reach is the farthest mesh vertex from the primary grip.'
 label(15,41,note)
@@ -55,7 +55,8 @@ for i,c in enumerate(cards):
     factor=pixels*c['metres_per_pixel']
     scaled=im.resize(tuple(max(1,round(n*factor)) for n in im.size),Image.Resampling.LANCZOS)
     canvas.paste(scaled,(round(px-c['origin'][0]*factor),round(py-c['origin'][1]*factor)),scaled)
-    label(x+13,y+image_height+2,c['name'],scale=2 if font.getlength(c['name'])*2<width-25 else 1)
+    name=c['name'].replace('’',"'")
+    label(x+13,y+image_height+2,name,scale=2 if font.getlength(name)*2<width-25 else 1)
     text=f"{c[metric]:.2f} m {'height' if role=='denizen' else 'reach'}"
     if 'family' in c: text+='  /  '+c['family']
     label(x+13,y+image_height+32,text,color='#c5b39d')

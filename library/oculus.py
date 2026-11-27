@@ -66,13 +66,40 @@ def build(slug):
     k.ell((0,-.024,z),(.24,.103,.24),'ceramic',16,8)
     k.ell((0,-.119,z),(.12,.036,.12),'glass',16,6)
     k.ell((0,-.150,z),(.036,.014,.079),'blood',10,5)
+    # Traces of the six ocular muscles enter the sclera outside the return lens.
+    for i in range(6):
+        a=(i+.3)*pi/3
+        k.limb((.236*cos(a),-.050,z+.236*sin(a)),
+               (.14*cos(a+.16),-.102,z+.14*sin(a+.16)),.017,.006,'blood',6)
     for side,name in ((1,'UpperLid'),(-1,'LowerLid')):
         k.part(name,(0,-.157,z+side*r),'Masonry')
         outline=[(r*cos(i*pi/12),z+side*r*sin(i*pi/12)) for i in range(13)]
         k.plate(outline,-.169,.021,'brass')
         inset=[(.91*x,z+side*.010+.84*(h-z)) for x,h in outline]
         k.plate(inset,-.172,.006,'velvet')
-        k.box((0,-.175,z+side*r*.47),(.035,.008,r*.73),'brass')
+        # The lid pulls into a broad wet fold at the meeting edge. Its ends
+        # disappear into the hinged brass, leaving the closed eye seam intact.
+        spans=12
+        rows=[(.012,-.180),(.078,-.205),(.145,-.194),(.26,-.175)]
+        verts=[]
+        for offset,depth in rows:
+            for j in range(spans+1):
+                s=2*j/spans-1
+                fullness=1-s*s
+                verts.append((s*r*.93,depth+.008*s*s,z+side*(.003+offset*r*fullness)))
+        faces=[]
+        coords=[]
+        for band in range(3):
+            for j in range(spans):
+                a=band*(spans+1)+j
+                corners=[a,a+1,a+spans+2,a+spans+1]
+                uv=[(j/spans,band/3),((j+1)/spans,band/3),
+                    ((j+1)/spans,(band+1)/3),(j/spans,(band+1)/3)]
+                faces.append(corners if side>0 else corners[::-1])
+                coords.append(uv if side>0 else uv[::-1])
+        first=len(k.faces)
+        k.add(verts,faces,'hide',coords)
+        k.materials[first:first+spans]=['blood']*spans
     for sign in (-1,1):
         k.part('Emitter.L' if sign<0 else 'Emitter.R',(sign*.41,-.012,z),'Masonry')
         k.limb((sign*.41,.09,z),(sign*.41,-.09,z),.087,.07,'brass',8)

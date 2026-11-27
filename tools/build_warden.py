@@ -29,6 +29,8 @@ palette = {
     "iron": (0.072, 0.078, 0.09),
     "scarlet": (0.55, 0.046, 0.033),
     "shadow": (0.022, 0.018, 0.025),
+    "larynx": (0.34, 0.050, 0.068),
+    "sinew": (0.36, 0.19, 0.15),
 }
 verts, faces, colors, weights = [], [], [], []
 
@@ -177,6 +179,27 @@ for i in range(8):
             "bronze",
             5,
         )
+# The brass mask forks into two vocal folds below the lip of the bell. One
+# side has grown down past the collar. Both hang in front of the mantle,
+# with a dark slit between them.
+for side, drop in ((-1, 0.0), (1, 0.18)):
+    rings("Head", [
+        (side * .030, -.188, 1.748, .011, .014),
+        (side * .044, -.236, 1.680 - drop * .20, .024, .031),
+        (side * .036, -.268, 1.575 - drop * .55, .030, .038),
+        (side * .050, -.252, 1.490 - drop * .62, .018, .022),
+        (side * .058, -.220, 1.430 - drop * .48, .008, .010),
+    ], 7, ["sinew", "larynx", "larynx", "sinew"])
+# Three muscle ties leave the open collar and cross in front of the right
+# shoulder, clear of the mantle's front surface.
+for i in range(3):
+    x = -.112 - .024 * i
+    ribbon("Chest", [
+        (x, -.240, 1.708 - .010 * i, .010),
+        (x - .036, -.292, 1.648 - .014 * i, .018),
+        (x - .078, -.274, 1.582 - .012 * i, .022),
+        (x - .132, -.188, 1.528 - .008 * i, .011),
+    ], "larynx" if i != 1 else "sinew")
 # Broken crown suspension hoop, perched on top of the sounding chamber.
 for i in range(8):
     a, b = TAU * i / 8, TAU * (i + 1) / 8

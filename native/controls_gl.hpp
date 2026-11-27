@@ -16,7 +16,7 @@ class ControlsGL {
     std::array<GLuint,std::tuple_size_v<SceneBatches>> textures{};
     std::array<GLuint,2> emissionMaps{};
     std::array<GLsizei,std::tuple_size_v<SceneBatches>> count{};
-    GLuint stoneVao{},stoneBuffer{},stoneTexture{};
+    GLuint stoneVao{},stoneBuffer{},stoneTexture{},wardFinish{};
     GLsizei stoneCount=0;
     uint64_t revision=0;
     GLint vpLocation{},textureLocation{},dungeonLocation{},eyeLocation{};
@@ -75,12 +75,12 @@ public:
             void main(){glow=material; tint=color; point=world; uv=texcoord; gl_Position=vp*vec4(world,1);})");
         const std::string fragment=std::string("#version 330 core\n")+dungeonLightingGLSL+R"(
             in vec3 tint; in vec3 point; in vec2 uv; flat in float glow;
-            uniform sampler2D atlas, emissionAtlas; uniform int painted, dungeon; uniform vec3 eye;
+            uniform sampler2D atlas, emissionAtlas, wardORM; uniform int painted, dungeon; uniform vec3 eye;
             out vec4 frag;
             void main(){
                 vec3 n=normalize(cross(dFdx(point),dFdy(point)));
                 vec4 texel=vec4(1);
-                if(glow>=16. && painted==1){
+                if(glow>=16. && (painted==1 || painted==3)){
                     int tile=int(glow)-16;
                     vec2 cell=vec2(tile%4,tile/4)*128.;
                     vec2 wrapped=(cell+6.+fract(uv)*116.)/512.;
@@ -91,7 +91,9 @@ public:
                 float emission=sprite?glow*texture(emissionAtlas,uv).r:float(glow==3.0);
                 vec3 surface=tint*pow(texel.rgb,vec3(2.2));
                 float light=.70+.30*abs(dot(n,normalize(vec3(-.4,.8,.5))));
-                vec3 lit=dungeon!=0?dungeonShade(surface,point,eye,n,emission):surface*(light+emission);
+                bool hasFinish=painted==3 && glow<16. && dungeon!=0;
+                vec2 roughMetal=hasFinish?texture(wardORM,uv).gb:vec2(1.,0.);
+                vec3 lit=dungeon!=0?dungeonShade(surface,point,eye,n,emission,hasFinish,roughMetal):surface*(light+emission);
                 vec3 display=pow(clamp(lit,0.,1.),vec3(1./2.2));
                 // RGB555 output with ordered dithering in display space.
                 const int bayer[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
@@ -108,6 +110,7 @@ public:
         if (!linked) throw std::runtime_error("Cannot link controls shader");
         glUseProgram(program);
         glUniform1i(glGetUniformLocation(program,"emissionAtlas"),1);
+        glUniform1i(glGetUniformLocation(program,"wardORM"),2);
         vpLocation=glGetUniformLocation(program,"vp");
         textureLocation=glGetUniformLocation(program,"painted");
         dungeonLocation=glGetUniformLocation(program,"dungeon");eyeLocation=glGetUniformLocation(program,"eye");
@@ -133,8 +136,11 @@ public:
             atlas(textures[combatEffectBatch+i],root/"effects"/(prefix+"-atlas.png"),false,true);
             atlas(emissionMaps[i],root/"effects"/(prefix+"-emission.png"),true,true);
         }
+        glGenTextures(1,&wardFinish);
+        atlas(wardFinish,root/"textures/ward_orm.png");
     }
     ~ControlsGL() {
+        glDeleteTextures(1,&wardFinish);
         glDeleteTextures(1,&stoneTexture);glDeleteBuffers(1,&stoneBuffer);glDeleteVertexArrays(1,&stoneVao);
         glDeleteTextures(emissionMaps.size(),emissionMaps.data());
         glDeleteTextures(textures.size(),textures.data());
@@ -181,6 +187,8 @@ public:
         }else glClearColor(.045f,.052f,.060f,1.f);
         glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST); glUseProgram(program); glBindVertexArray(vao);
+        glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,wardFinish);
+        glActiveTexture(GL_TEXTURE0);
         glUniformMatrix4fv(vpLocation,1,GL_FALSE,vp.data());
         glUniform1i(dungeonLocation,lighting!=nullptr);
         if(lighting){
@@ -214,7 +222,7 @@ public:
                 glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,emissionMaps[i-combatEffectBatch]);
                 glActiveTexture(GL_TEXTURE0);
             }
-            glUniform1i(textureLocation,spriteBatch?2:int(textures[i]!=0));
+            glUniform1i(textureLocation,spriteBatch?2:(i==0?3:int(textures[i]!=0)));
             glBindTexture(GL_TEXTURE_2D,textures[i]);
             glDrawArrays(GL_TRIANGLES,first,count[i]);
             first+=count[i];

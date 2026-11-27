@@ -5,7 +5,7 @@
 namespace {
 using namespace vesper::vr;
 void require(bool value,const char* reason) {if(!value)throw std::runtime_error(reason);}
-void check(const DungeonMotion& motion,const ControlsArt& art,const std::string& asset) {
+void check(const DungeonMotion& motion,const ControlsArt& art,const std::string& asset,const vesper::Json& anatomy) {
     WorldMesh original;
     art.draw(original,asset,{});
     for(float gait:{0.f,1.f,.5f}) {
@@ -35,18 +35,38 @@ void check(const DungeonMotion& motion,const ControlsArt& art,const std::string&
     for(bool counter:{false,true}){
         const double release=(counter?20.:28.)/30;
         const double duration=(counter?36.:48.)/30;
+        const double tell=(counter?15.:24.)/30;
         std::array<WorldMesh,4> injured;
         for(int stage=0;stage<=3;++stage)
-            motion.draw(injured[stage],art,asset,{},1,0,0,stage,release,counter);
+            motion.draw(injured[stage],art,asset,{},1,0,0,stage,tell,counter);
+        std::vector<bool> removed(original.size());
+        for(const auto& run:anatomy.at("runs")){
+            const size_t first=3*run[0].get<size_t>(),n=3*run[1].get<size_t>();
+            std::fill_n(removed.begin()+first,n,true);
+        }
+        // Reconstruct the full torn pose from stage two, where the limb is still attached.
+        auto torn=[&](size_t i){
+            const auto a=injured[0][i].position;
+            return a+(injured[2][i].position-a)*(1.f/.68f);
+        };
+        float all=1e8f,survivor=1e8f;
+        for(size_t i=0;i<original.size();++i){
+            const float y=torn(i).y;
+            all=std::min(all,y);
+            if(!removed[i])survivor=std::min(survivor,y);
+        }
+        const Vec3 drop{0,survivor-all,0};
+        if(asset.ends_with("/salter_of_names.glb"))require(drop.y>.02f,"severed claw did not exercise support transfer");
         float maximum=0;
         for(size_t i=0;i<original.size();++i){
-            const auto a=injured[0][i].position,b=injured[3][i].position;
+            const auto a=injured[0][i].position,b=torn(i);
             maximum=std::max(maximum,iron::length(b-a));
-            for(int stage:{1,2}){
-                const float t=stage==1?.32f:.68f;
-                require(iron::length(injured[stage][i].position-(a+(b-a)*t))<.0001f,"Stage blend left the bone trajectory");
-            }
+            require(iron::length(injured[1][i].position-(a+(b-a)*.32f))<.0001f,"Attached stage blend left trajectory");
+            require(iron::length(injured[3][i].position-(b-drop))<.0001f,"Survivor did not settle onto remaining supports");
         }
+        auto weapon=[&](int stage){return motion.socket(asset,{},stage,tell,counter,"weapon");};
+        require(iron::length(weapon(3)-(weapon(0)+(weapon(2)-weapon(0))*(1.f/.68f)-drop))<.0001f,
+                "Severed skin and weapon socket disagree on support height");
         require(maximum>.015f,"Rupture did not alter the combat silhouette");
         WorldMesh drawn,ended;
         motion.draw(drawn,art,asset,{},1,0,0,3,duration,counter);
@@ -65,9 +85,10 @@ int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_dungeon_motion ROOT");
     vesper::vr::DungeonMotion motion(argv[1]);
     vesper::vr::ControlsArt art(argv[1]);
+    const auto anatomy=vesper::Json::parse(std::ifstream(std::filesystem::path(argv[1])/"combat/anatomy.json"));
     for(unsigned i=0;i<8;++i){
         const std::string name=vesper::vr::dungeonDenizen(i);
-        check(motion,art,name=="warden"?"assets/warden.glb":"assets/enemies/"+name+".glb");
+        check(motion,art,name=="warden"?"assets/warden.glb":"assets/enemies/"+name+".glb",anatomy.at(name));
     }
     std::cout<<"Eight district denizens passed gait, staged injury, combat socket and recovery checks\n";
     return 0;

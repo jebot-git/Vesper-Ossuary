@@ -7,7 +7,9 @@ import struct
 import numpy as np
 
 from build_attacks import ROOT, Skin
-from library.combat_motion import PROFILES
+from cook_dungeon_motion import bake
+from cook_injury_anatomy import CAST
+from library.combat_motion import LIDS, PROFILES, SLIDES
 from library.roster import all_assets
 
 # Each style chooses the part bearing weight, the axis of the gait recoil, and
@@ -22,12 +24,14 @@ STYLES = {
     'inverted mantle': ((.32,.21,.90), (.74,.44,.38), 24, 46),
     'split casing': ((.91,.16,.38), (.18,.42,.89), 20, 51),
 }
+REMOVABLE={slug:part for slug,part,_ in (line.split() for line in CAST.strip().splitlines())}
+
 def identify(slug, names):
     nameset = set(names)
-    if any('wing' in n.lower() for n in names) or slug=='chasuble_ray': return 'torn sail'
-    if any(n.startswith(('segment','car1','tail','ribbon','tentacle','neck')) for n in names): return 'visceral whip'
+    if any('wing' in n.lower() for n in names) or slug in ('chasuble_ray','last_visitor','lantern_garpike'): return 'torn sail'
     if any(n.startswith(('leg1.','Shin0.','RootLeg')) for n in names): return 'inverted carapace'
     if 'fore.L' in nameset: return 'split jaw'
+    if any(n.startswith(('segment','car1','tail','ribbon','tentacle','neck')) for n in names): return 'visceral whip'
     if 'Hips' in nameset:
         return 'rib bellows' if PROFILES[slug].attack in ('volley','tackle','crush') else 'thoracic hinge'
     if any(n.lower().startswith(('lens','hood','valve','shell','shutter')) for n in names): return 'inverted mantle'
@@ -58,17 +62,47 @@ def mutators(skin,slug):
     profile=PROFILES[slug]
     style=identify(slug,names)
     guide=next((n for n in ('Chest','body','Body','Hips','Root','Masonry') if n in names),names[0])
-    # Isolate an opposing support limb before altering the weapon. A two-bone
-    # creature instead shears its jaw/housing against the main body.
-    candidates=[n for n in names if n not in {guide,profile.weapon} and
-                any(k in n.lower() for k in ('fore.', 'thigh.', 'shin0.', 'hindwing.', 'leg1.', 'wing.', 'ray', 'ribbon','tentacle','arm','segment','valve','shell','car','lid','tail'))]
     salt=hashlib.blake2b(slug.encode(),digest_size=4).digest()
-    support=candidates[salt[0]%len(candidates)] if candidates else profile.weak
-    roles={guide:['core']}
-    roles.setdefault(support,[]).append('drag')
+    # The damaged structure must match the part that can separate in the GLB.
+    # When that same joint attacks, the eversion already provides its recoil.
+    support=REMOVABLE[slug]
+    roles={} if slug=='widows_oculus' else {guide:['core']}
+    if support!=profile.weapon: roles.setdefault(support,[]).append('drag')
     roles.setdefault(profile.weapon,[]).append('organ')
     if profile.weak not in roles: roles[profile.weak]=['vent']
+    if slug=='bridle_hound':
+        roles={'body':['core'],'fore.R':['drag'],'head':['vent'],'mandible':['organ']}
+    elif slug=='choir_clam':
+        roles={'body':['core'],'valve2':['drag'],'valve1':['organ'],'choir':['vent']}
     return style,roles,salt
+
+def ground_wounded_take(skin, source, wounded, body, accessor):
+    """Keep the original paw/deck contact or airborne clearance after injury posing."""
+    vertices=np.c_[skin.verts,np.ones(len(skin.verts))]
+    def lowest(clip):
+        poses=bake(skin,clip,False)
+        heights=np.einsum('fvj,vj->fv',poses[:,skin.joint,1,:],vertices)
+        return heights.min(axis=1)
+    correction=lowest(source)-lowest(wounded['name'])
+    frames=np.arange(len(correction))
+    target={'node':skin.node_ids[skin.names.index(body)],'path':'translation'}
+    channel=next((c for c in wounded['channels'] if c['target']==target),None)
+    # The exported armatures have identity object transforms; glTF local Y is up.
+    if channel is None:
+        rest=skin.nodes[target['node']].get('translation',[0,0,0])
+        positions=np.tile(np.asarray(rest,dtype=float),(len(frames),1))
+        channel={'target':target}
+        wounded['channels'].append(channel)
+    else:
+        sampler=wounded['samplers'][channel['sampler']]
+        times=skin.array(sampler['input']).ravel()
+        positions=np.column_stack([np.interp(frames/30,times,axis)
+                                   for axis in skin.array(sampler['output']).T])
+    positions[:,1]+=correction
+    channel['sampler']=len(wounded['samplers'])
+    wounded['samplers'].append({'input':accessor(frames/30,'SCALAR',True),
+                               'output':accessor(positions,'VEC3'),'interpolation':'LINEAR'})
+
 
 def author(asset,slug):
     src=asset.read_bytes()
@@ -83,6 +117,7 @@ def author(asset,slug):
         del blob[saved['original']['bytes']:]
     original={k:len(doc[k]) for k in ('animations','accessors','bufferViews')}
     original['bytes']=len(blob)
+    generated={}
     def accessor(values,kind,frame_times=False):
         while len(blob)%4:blob.append(0)
         start=len(blob)
@@ -93,7 +128,9 @@ def author(asset,slug):
         acc={'bufferView':view,'componentType':5126,'count':len(arr),'type':kind}
         if frame_times:acc.update(min=[float(arr[0])],max=[float(arr[-1])])
         doc['accessors'].append(acc)
-        return len(doc['accessors'])-1
+        index=len(doc['accessors'])-1
+        generated[index]=arr.reshape(-1,1) if kind=='SCALAR' else arr
+        return index
     style,roles,seed=mutators(skin,slug)
     core_axis,organ_axis,gait_deg,release_deg=STYLES[style]
     mirror=-1 if seed[1]%2 else 1
@@ -112,6 +149,18 @@ def author(asset,slug):
         times=accessor(np.array(keys)/fps,'SCALAR',True)
         for joint,functions in roles.items():
             node=skin.node_ids[skin.names.index(joint)]
+            if (slug,joint) in SLIDES:
+                # A damaged slide has a shorter stroke inside its guide. Keep
+                # the intact bone rotation and bind offset at every injury stage.
+                channel=next((c for c in action['channels'] if c['target']=={'node':node,'path':'translation'}),None)
+                if channel is not None:
+                    sampler=action['samplers'][channel['sampler']]
+                    positions=skin.array(sampler['output']).copy()
+                    rest=skin.nodes[node].get('translation',[0,0,0])[1]
+                    positions[:,1]=rest+.68*(positions[:,1]-rest)
+                    channel['sampler']=len(action['samplers'])
+                    action['samplers'].append({**sampler,'output':accessor(positions,'VEC3')})
+                continue
             dest=next((c for c in action['channels'] if c['target']=={'node':node,'path':'rotation'}),None)
             track=None
             if dest is not None:
@@ -142,6 +191,19 @@ def author(asset,slug):
                     elif role=='drag': axis,angle=(.68,.13,mirror*.72),degree*(.6+support*.9)
                     elif role=='vent': axis,angle=(.72,mirror*.42,.3),-degree*(.18+.54*pull)
                     else: axis,angle=organ_axis,mirror*(release_deg if attack else degree)*pull
+                    # The eversion travels out of the host. Keep the muzzle below
+                    # its upper bar and the rear valve behind the exposed choir.
+                    if slug=='bridle_hound' and joint=='mandible':
+                        axis,angle=(1,.08,-.13),12+14*(1-pull)
+                    elif slug=='choir_clam' and joint=='valve1':
+                        axis,angle=(1,0,0),5+9*(1-pull)
+                    elif slug=='choir_clam' and joint=='valve2':
+                        axis,angle=(1,0,0),-6-14*support
+                    elif joint in LIDS.get(slug,{}):
+                        # A damaged shutter shivers along the original hinge.
+                        # The fixed housing retains its mounting orientation.
+                        axis=LIDS[slug][joint]
+                        angle=4+8*(1-pull) if role=='organ' else 4+10*support
                     q=multiply(q,rotor(axis,angle))
                 q=q/np.linalg.norm(q)
                 if rotations and np.dot(rotations[-1],q)<0:q=-q
@@ -149,6 +211,15 @@ def author(asset,slug):
             dest['sampler']=len(action['samplers'])
             action['samplers'].append({'input':times,'output':accessor(rotations,'VEC4'),'interpolation':'LINEAR'})
         doc['animations'].append(action)
+        if slug!='widows_oculus':
+            # Evaluate the newly written glTF channels with the native cooker's
+            # 30 Hz sampler before finalising the portable binary.
+            posed=copy.copy(skin)
+            posed.clips={**skin.clips,action['name']:action}
+            posed.array=lambda index: generated[index] if index in generated else skin.array(index)
+            joints=set(skin.node_ids)
+            root=next(name for name,node in zip(skin.names,skin.node_ids) if skin.parent.get(node) not in joints)
+            ground_wounded_take(posed,source,action,root,accessor)
     meta['injuryMotion']={'original':original,'physiology':style,'muscleRoles':roles}
     doc['buffers'][0]['byteLength']=len(blob)
     data=json.dumps(doc,separators=(',',':'),ensure_ascii=False).encode()
