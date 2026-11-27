@@ -62,6 +62,13 @@ void roundTrip(const std::filesystem::path& root) {
         try {bag.restore(corrupted);} catch(const std::exception&) {rejected=true;}
         require(rejected && bag.save()==doc,"corrupted save partially applied");
     }
+    auto lamp=bag.spawn("pilgrim_lantern",{});
+    require(!bag.move(coin,{Place::LanternHook,0}) && !bag.move(lamp,{Place::LanternHook,1}),"lantern hook fit");
+    require(bag.move(lamp,{Place::LanternHook,0}),"seat watch lantern");
+    auto hung=bag.save();
+    bag.restore(hung);
+    require(bag.at(Place::LanternHook,0)==lamp && std::abs(bag.carriedKg()-expected-1.1)<1e-6,
+            "lantern hook load or restore");
     legacy["held"]={"bone_ladder","baroness_glass"};
     bag.restore(legacy);
     require(actor.weapon(0)=="bone_ladder" && actor.weapon(1).empty() && bag.at(Place::Hip,1),"migrate conflicting legacy weapons");

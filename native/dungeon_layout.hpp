@@ -170,7 +170,25 @@ public:
         const int n=slot(id);
         return n==5?1:n==9?2:0;
     }
-    static constexpr bool residentRoom(int id){return id<24 && id%3==1;}
+    static constexpr bool residentRoom(int id){
+        if(id>=landmarkCount)return ordinal(id)%3==1;
+        const int n=slot(id);
+        return n==5 || n==11 || n==14;
+    }
+    // The side loops rejoin the same main route and inherit its station numbers.
+    std::pair<int,int> floorStation(int id)const{
+        const int d=district(id), first=counts[2*d], last=counts[2*d+1];
+        const int total=10+first+last;
+        if(id>=landmarkCount){
+            const bool outbound=(id-landmarkCount)%2;
+            return {(outbound?first+10:2)+ordinal(id),total};
+        }
+        const int n=slot(id);
+        if(n==0)return {1,total};
+        if(n==9)return {total,total};
+        constexpr int equivalent[]{1,2,3,6,7,8};
+        return {first+1+(n>=10?equivalent[n-10]:n),total};
+    }
     int nextRoom(int id)const{
         if(id>=landmarkCount){
             const int wing=(id-landmarkCount)%16;
@@ -476,7 +494,15 @@ private:
         // crossover, must pass between 0/1 and 8/9. Opposite parallel gate
         // planes bound physical travel even when crossing at a jamb.
         for(int wing=0;wing<16;++wing){
-            const Vec3 gate=routes[roomId(wing/2,wing%2?9:1)].front();
+            const Vec3 landmarkGate=routes[roomId(wing/2,wing%2?9:1)].front();
+            Vec3 gate=landmarkGate;
+            // A short-axis gateway can face an aisle too short to stage a
+            // resident. Turn onto the longer axis for the walking galleries.
+            const bool gateOnX=std::abs(gate.x)>std::abs(gate.z);
+            const float reach=gateOnX?visual.depth*.5f-margin:visual.width*.5f-margin;
+            const float spanAtGate=2*std::hypot(gate.x*gainX,gate.z*gainZ);
+            const bool turnOntoLongAxis=std::min(visual.width,visual.depth)<1.5f && spanAtGate<1.30f && 2*reach>=1.48f;
+            if(turnOntoLongAxis)gate=gateOnX?Vec3{0,0,reach/gainZ}:Vec3{reach/gainX,0,0};
             const Vec3 anchor{gate.x*gainX,0,gate.z*gainZ};
             const float radius=std::min(std::min(visual.width,visual.depth)*.5f-width-margin,
                                         iron::length(anchor)-.18f);
@@ -500,6 +526,11 @@ private:
             auto stage=[&](Vec3 v){return Vec3{v.x/gainX,0,v.z/gainZ};};
             for(int n=0;n<counts[wing];++n){
                 auto& path=routes[passage(wing,n)];path.clear();
+                if(turnOntoLongAxis && (n==0 || n==counts[wing]-1)){
+                    path={landmarkGate,{},gate*-1.f};
+                    if(n)std::reverse(path.begin(),path.end());
+                    continue;
+                }
                 if(circular && (n==0 || n==counts[wing]-1)){
                     path={gate,stage(axis*radius)};
                     if(n)std::reverse(path.begin(),path.end());

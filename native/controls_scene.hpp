@@ -44,6 +44,7 @@ public:
     iron::Vec3 slotPosition(int slot) const;
     iron::Vec3 dollPosition(BodyPart part) const;
     iron::Vec3 dollHolsterPosition(int hand) const;
+    iron::Vec3 lanternHookPosition() const;
     iron::Vec3 hipPosition(int hand) const;
     iron::Vec3 shoulderPosition(int hand) const;
     int targetHealth() const;

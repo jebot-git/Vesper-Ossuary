@@ -62,6 +62,14 @@ public:
         pose.p.y+=layFlat?model.half.x:model.half.y;
         return pose;
     }
+    Vec3 closestOnGround(const std::string& asset,Vec3 ground,bool layFlat,Vec3 hand) const {
+        const auto pose=onGround(asset,ground,layFlat);
+        const auto local=iron::rotate(hands::inverse(pose.q),hand-pose.p);
+        const auto half=models.at(asset).half;
+        return hands::apply(pose,{std::clamp(local.x,-half.x,half.x),
+                                  std::clamp(local.y,-half.y,half.y),
+                                  std::clamp(local.z,-half.z,half.z)});
+    }
     void drawAtSize(WorldMesh& dst,const std::string& asset,Pose centered) const {
         draw(dst,asset,centered,models.at(asset).extent,true);
     }

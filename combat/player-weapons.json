@@ -3103,7 +3103,13 @@
             "rise_right"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        0.48224759,
+        -0.51714337,
+        0.70710678
+      ]
     },
     "hypnotists_plumb": {
       "asset": "assets/weapons/hypnotists_plumb.glb",
@@ -5440,7 +5446,13 @@
             "right"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        -0.50864781,
+        0.49119997,
+        0.70710678
+      ]
     },
     "salt_wedge": {
       "asset": "assets/weapons/salt_wedge.glb",
@@ -6615,7 +6627,13 @@
             "fall_right"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        -0.41562626,
+        0.5720619,
+        0.70710678
+      ]
     },
     "trinity_flame": {
       "asset": "assets/weapons/trinity_flame.glb",
@@ -6972,7 +6990,13 @@
             "right"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        0.51714374,
+        -0.48224719,
+        0.70710678
+      ]
     },
     "vesper_bellows": {
       "asset": "assets/weapons/vesper_bellows.glb",
@@ -7313,7 +7337,13 @@
             "rise_right"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        0.4055796,
+        -0.57922809,
+        0.70710678
+      ]
     },
     "votive_moth": {
       "asset": "assets/weapons/votive_moth.glb",

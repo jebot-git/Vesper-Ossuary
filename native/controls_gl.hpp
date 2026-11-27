@@ -189,7 +189,7 @@ public:
             glUniform3f(ambientLocation,l.ambient.x,l.ambient.y,l.ambient.z);
             glUniform3f(fogLocation,l.fogColor.x,l.fogColor.y,l.fogColor.z);
             glUniform1f(densityLocation,l.fogDensity);glUniform1i(countLocation,l.count);
-            std::array<float,32> positions{},directions{},colours{};
+            std::array<float,4 * std::tuple_size_v<decltype(l.points)>> positions{},directions{},colours{};
             for(unsigned i=0;i<l.count;++i){
                 const auto& a=l.points[i];
                 const std::array<float,4> p{a.position.x,a.position.y,a.position.z,a.radius};

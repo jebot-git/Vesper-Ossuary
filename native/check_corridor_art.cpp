@@ -170,6 +170,49 @@ int main(int argc,char** argv)try{
     if(std::abs(a[1].u-b[0].u)>.0001f || a[1].v!=b[0].v ||
        std::abs(a[1].u-a[0].u-2.7f)>.0001f || a[1].textured!=b[0].textured)
         throw std::runtime_error("Architectural repeat changed scale or phase at a cell seam");
+    // A backdrop panel can cross an aisle even if every vertex is outside.
+    // Keep its two visible wings with their original UV interpolation.
+    vr::masonry::Workshop vista({0,0,0},{0,0,1});
+    vista.tiledQuad(vista.local({-3,0,0}),vista.local({3,0,0}),vista.local({3,3,0}),
+                    vista.local({-3,3,0}),vr::masonry::stone,1);
+    vista.clearScenery(0,{-1,-1,-1},{1,4,1});
+    const auto trim=vista.take().mesh;
+    for(float x:{-2.f,0.f,2.f}){
+        const bool filled=hits(trim,{x,1,-1},{x,1,1});
+        if(filled!=(x!=0))throw std::runtime_error("Backdrop overlaps aisle or has a missing exterior wing");
+    }
+    for(const auto& v:trim)if(std::abs(v.position.x-v.u)>.0001f || std::abs(v.position.y+v.v)>.0001f)
+        throw std::runtime_error("Backdrop texels shifted at clearance boundary");
+    vr::DungeonArt threshold;
+    threshold.doors.push_back({{}, {0,0,1},.5f,false});
+    iron::WorldMesh shut,parted,open;
+    vr::drawFoldDoors(threshold,{0,1.6f,-1},shut);
+    vr::drawFoldDoors(threshold,{0,1.6f,-.54f},parted);
+    vr::drawFoldDoors(threshold,{0,1.6f,-.12f},open);
+    if(!hits(shut,{.05f,1,-.2f},{.05f,1,.2f}) || hits(parted,{.05f,1,-.2f},{.05f,1,.2f}) ||
+       !hits(parted,{.45f,1,-.2f},{.45f,1,.2f}) || !open.empty())
+        throw std::runtime_error("Folded doors did not clear their threshold on approach");
+    // The adjacent chart owns the opposite collision half, but the entire
+    // visible ring should retain its physical floor UVs and wall light.
+    dungeon::DungeonLayout ring(137,{5,5});
+    auto registeredRing=[&](int ordinal){
+        int id=ring.passage(0,ordinal);ring.enter(id);
+        auto& r=ring.room();auto art=vr::buildDungeonArt(r);
+        auto stage=[&](Vec3 p){return ring.stagePath(id).front()+
+            iron::rotate(iron::angles(-ring.yaw()),p-r.path.front());};
+        auto snap=[](float f){return int(std::lround(f*1000));};
+        std::set<std::array<int,4>> tileCorners;
+        for(const auto& v:art.mesh){
+            if(v.textured!=16+vr::masonry::deck[r.level].tile || std::abs(v.position.y)>.00001f)continue;
+            const auto p=stage(v.position);
+            tileCorners.insert({snap(p.x),snap(p.z),snap(v.u),snap(v.v)});
+        }
+        return std::pair{tileCorners,stage(art.fixtures.front().position)};
+    };
+    const auto [oldTiles,oldSconce]=registeredRing(2);
+    const auto [newTiles,newSconce]=registeredRing(3);
+    if(oldTiles.empty() || oldTiles!=newTiles || length(newSconce-oldSconce)>.002f)
+        throw std::runtime_error("Rotunda tiling or wall light moved during a half-lap handoff");
     size_t low=~size_t{},high=0,checked=0;
     for(auto seed:{19u,137u})for(auto area:{dungeon::Playspace{.8f,.95f},dungeon::Playspace{2.4f,2.4f},dungeon::Playspace{4.1f,2.8f},dungeon::Playspace{8.f,8.f}}){
         dungeon::DungeonLayout grid(seed,area);

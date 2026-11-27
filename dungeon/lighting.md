@@ -1,6 +1,6 @@
 # Light and detection
 
-A player carrying an incense cone casts a small amber pool. The blue salt in a mercy phial illuminates a wider circle around its bearer. A pilgrim lantern projects a pale inspection beam along the tracked grip. Its 25-degree outer half-angle borrows the Mecha Hack XR searchlight. Each hand can carry a separate light. A fixture or carried source illuminates nearby surfaces according to distance and, for the lantern and windows, direction.
+A player carrying an incense cone casts a small amber pool. The blue salt in a mercy phial illuminates a wider circle around its bearer. A pilgrim lantern projects a pale inspection beam along the tracked grip. Its 25-degree outer half-angle borrows the Mecha Hack XR searchlight. Each hand can carry a separate light. Clipping the pilgrim lantern to the sack frees its hand and points its beam forward when worn. Drawing the sack brings the light with it, and enemies respond to the mounted beam. A fixture or carried source illuminates nearby surfaces according to distance and, for the lantern and windows, direction.
 
 | Hand source | Clear-air reach | Shape | What to watch for |
 |---|---:|---|---|

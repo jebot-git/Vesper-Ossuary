@@ -26,7 +26,7 @@ struct Grip {
     float release=-1,cooldown=0;
 };
 struct Bolt {Vec3 p,velocity; float remaining,radius; uint64_t ticket; std::string weapon; bool returned; float age=0;};
-struct Target { Location location; Vec3 p; float radius; };
+struct Target { Location location; Vec3 p; float radius; uint64_t groundId=0; };
 }
 struct ControlsScene::State {
     Balance balance;
@@ -198,6 +198,7 @@ struct ControlsScene::State {
     std::vector<Bolt> bolts;
     std::map<uint64_t,float> falling;
     Pose pack;
+    bool mountedLampLit=true;
     std::array<std::optional<Pose>,2> carryGrips;
     std::array<bool,2> shoulderInside{},practiceBurning{true,true};
     std::array<bool,2>& switches(){return dungeon?dungeon->burning:practiceBurning;}
@@ -260,6 +261,36 @@ struct ControlsScene::State {
         constexpr int rows[]{0,2,4,1,3,5};
         return hands::apply(pack,{(i%4-1.5f)*.066f,.105f-rows[i/4]*.061f,.027f});
     }
+    Pose sackPose() const {
+        if(open)return pack;
+        return {body({0,-.375f,.254f}),iron::angles(torsoYaw)};
+    }
+    Pose lanternHook() const {
+        const auto sack=sackPose();
+        return {hands::apply(sack,{.237f,.095f,-.064f}),sack.q};
+    }
+    Pose mountedLamp() const {
+        auto pose=lanternHook();pose.p.y-=.075f;return pose;
+    }
+    bool useLanternHook(int h,Vec3 p,bool canDraw) {
+        if(length(p-lanternHook().p)>(open?.065f:.085f))return false;
+        const auto held=inv.at(Place::Hand,h);
+        const auto hanging=inv.at(Place::LanternHook,0);
+        if(held){
+            if(!inv.definition(inv.items().at(held).key).hasLanternBail)return false;
+            if(hanging || !inv.move(held,{Place::LanternHook,0})){
+                inventoryFeedback(false,Place::LanternHook,p);return true;
+            }
+            mountedLampLit=switches()[h];grip[h].drag=false;
+            foley("holster_seat",p);return true;
+        }
+        if(!canDraw || !hanging)return false;
+        if(inv.move(hanging,{Place::Hand,h})){
+            switches()[h]=mountedLampLit;grip[h].drag=false;
+            foley("holster_draw",p);
+        }
+        return true;
+    }
     Vec3 handle() const {return hands::apply(pack,{0,.177f,0});}
     Vec3 doll(Vec3 p) const {return hands::apply(pack,{packFace*.30f+p.x,.003f+p.y,.04f+p.z});}
     Vec3 armourSpot(int slot) const {
@@ -273,7 +304,7 @@ struct ControlsScene::State {
         return local.z>-.035f && local.z<.54f && local.y>-.35f && local.y<.25f &&
             x<.46f && (x>.09f || local.z>.13f);
     }
-    std::vector<Target> targets(bool ground) const {
+    std::vector<Target> targets(bool ground,Vec3 hand) const {
         std::vector<Target> out;
         if (open) {
             for (int i=0;i<Inventory::maxSlots;++i)
@@ -286,15 +317,15 @@ struct ControlsScene::State {
         if (ground) for(const auto& [id,item]:inv.items())
             if(item.location.place==Place::Ground && (!dungeon || dungeon->inRoom(id))) {
                 const auto& def=inv.definition(item.key);
-                auto position=art.onGround(def.asset,item.location.position,def.kind!=Kind::Item);
-                out.push_back({item.location,position.p,.12f});
+                auto contact=art.closestOnGround(def.asset,item.location.position,def.kind!=Kind::Item,hand);
+                out.push_back({item.location,contact,.12f,id});
             }
         return out;
     }
     std::optional<Target> nearest(Vec3 p,bool pickUp) const {
         std::optional<Target> best;
         float score=1;
-        for (const auto& t:targets(pickUp)) {
+        for (const auto& t:targets(pickUp,p)) {
             if (pickUp && t.location.place!=Place::Ground && !inv.at(t.location.place,t.location.slot)) continue;
             float d=length(t.p-p)/t.radius;
             if(d<score){best=t; score=d;}
@@ -380,14 +411,15 @@ struct ControlsScene::State {
         loot(supplies[roll%supplies.size()],p-mount.along*.10f);
         loot(goods[(roll>>8)%goods.size()],p+mount.along*.10f);
         run.openedChests.insert(run.layout.index());
-        run.art=buildDungeonArt(run.layout.room(),true);++meshSerial;
+        run.refreshArt();++meshSerial;
         foley("pack_open",mount.latch);hint("CHEST OPEN");return true;
     }
     void press(int h) {
         auto& g=grip[h]; auto p=hands[h]->p;
         auto held=inv.at(Place::Hand,h);
+        if(useLanternHook(h,p,true))return;
         if (held) {
-            if (overShoulder(p)) {inventoryFeedback(inv.stash(held),Place::Pack,p); return;}
+            if (inv.definition(inv.items().at(held).key).kind!=Kind::Weapon && overShoulder(p)) {inventoryFeedback(inv.stash(held),Place::Pack,p); return;}
             auto to=nearest(p,false);
             if (to) {
                 inventoryFeedback(inv.move(held,to->location),to->location.place,p);
@@ -416,9 +448,7 @@ struct ControlsScene::State {
         auto t=nearest(p,true);
         if(t) {
             auto loc=t->location;
-            uint64_t id=inv.at(loc.place,loc.slot);
-            if(loc.place==Place::Ground) for(auto& [key,value]:inv.items())
-                if(value.location.place==Place::Ground && (!dungeon || dungeon->inRoom(key)) && length(value.location.position-loc.position)<.0001f){id=key;break;}
+            const auto id=t->groundId?t->groundId:inv.at(loc.place,loc.slot);
             if (id && inv.move(id,{Place::Hand,h})) {
                 foley(loc.place==Place::Hip?"holster_draw":itemCue(inv.items().at(id).key,"pickup"),p);
                 falling.erase(id);
@@ -436,13 +466,13 @@ struct ControlsScene::State {
         Vec3 p=hands[h]->p;
         if(packHand==h){if(overShoulder(p)){open=false;foley("pack_close",p);}packHand=-1;return;}
         bool dragged=g.drag;g.drag=false;
+        if(dragged && useLanternHook(h,p,false))return;
         auto id=inv.at(Place::Hand,h);
         if(!id) return;
-        if(overShoulder(p) && !dragged && !shoulderInside[h]){inventoryFeedback(inv.stash(id),Place::Pack,p);return;}
         if(!dragged)return;
         if(overShoulder(p)){inventoryFeedback(inv.stash(id),Place::Pack,p);return;}
         if(auto to=nearest(p,false)) {inventoryFeedback(inv.move(id,to->location),to->location.place,p);return;}
-        if(inv.definition(inv.items().at(id).key).kind==Kind::Item && length(p-body({0,-.26f,-.18f}))<.17f)return;
+        if(length(p-body({0,-.26f,-.18f}))<.17f)return;
         if(dungeon){
             auto walk=dungeon->layout.room().closest(p);
             p.x=walk.x;p.z=walk.z;p.y=std::max(p.y,dungeon->layout.room().height(p.x,p.z));
@@ -465,12 +495,20 @@ struct ControlsScene::State {
         if(spacing<.065f || spacing>length(local)+.21f)return {};
         return std::make_pair(local,hands[1-h]->p);
     }
+    Pose weaponPose(int h)const{
+        Pose pose=*hands[h];
+        const auto& w=profile(h);
+        if(auto it=w.find("gripRotation");it!=w.end())
+            pose.q=iron::compose(pose.q,{(*it)[0],(*it)[1],(*it)[2],(*it)[3]});
+        return pose;
+    }
     bool supportReady(int h) const {return profile(h).at("contacts").at("supportGrip").is_null() || support(h).has_value();}
     void weapon(int h,float dt) {
         auto& g=grip[h]; const auto id=inv.at(Place::Hand,h);
         if(id!=g.weapon){resetWeapon(h);g.weapon=id;}
         if(!hands[h] || player.weapon(h).empty()) return;
-        g.displayed=*hands[h];
+        const Pose mounted=weaponPose(h);
+        g.displayed=mounted;
         if(g.drag || open || paused){g.spring.reset(); if(g.ticket) target->miss(g.ticket);g.ticket=0;g.release=-1;return;}
         auto& w=profile(h); auto& contacts=w.at("contacts");
         const bool needsBrace=!contacts.at("supportGrip").is_null();
@@ -482,7 +520,7 @@ struct ControlsScene::State {
                 combat("weapons",player.weapon(h),"rearm",g.displayed.p,.7f);g.rearming=false;
             }
             const auto& socket=contacts.at("returnSocket");
-            g.displayed=g.spring.step(dt,*hands[h],vec(socket.at("center")),
+            g.displayed=g.spring.step(dt,mounted,vec(socket.at("center")),
                                       inv.definition(player.weapon(h)).kg,secondary,bodyDelta,dungeon?nullptr:&room,needsBrace,.22f).pose;
             if(g.release>=0 && (!ready || (g.release-=dt)<=0)) {
                 g.release=-1;
@@ -505,7 +543,7 @@ struct ControlsScene::State {
         const auto& face=contacts.at("strikeFace");
         const auto& family=w.at("family");
         const float compliance=family=="reliquary flail" || family=="braided scourge"?1.65f:1.f;
-        auto swing=g.spring.step(dt,*hands[h],vec(face.at("center")),inv.definition(player.weapon(h)).kg,
+        auto swing=g.spring.step(dt,mounted,vec(face.at("center")),inv.definition(player.weapon(h)).kg,
                                  secondary,bodyDelta,dungeon?nullptr:&room,needsBrace,compliance);
         g.displayed=swing.pose;
         if(!ready || !swing.active) {if(g.ticket) target->miss(g.ticket); g.ticket=0;return;}
@@ -568,6 +606,12 @@ struct ControlsScene::State {
                 }
                 ++meshSerial;interrupt();open=false;bolts.clear();counterWeapon.clear();mark=0;torsoYaw=0;
                 if(entered){
+                    if(oldRoom<0 || dungeon::DungeonLayout::district(oldRoom)!=dungeon->layout.room().level){
+                        const int floor=dungeon->layout.room().level;
+                        std::string title=dungeonStyleName(floor);
+                        for(char& c:title)if(c>='a' && c<='z')c=char(c-'a'+'A');
+                        hint("FLOOR "+std::to_string(floor+1)+"  "+title);
+                    }
                     target.emplace(player,dungeonDenizen(dungeon->layout.room().level));
                     if(auto it=dungeon->wounds.find(dungeon->layout.index());it!=dungeon->wounds.end())
                         target->restoreHealth(it->second.health);
@@ -709,12 +753,15 @@ struct ControlsScene::State {
                 auto& g=grip[h];
                 if(!hands[h])continue;
                 const bool behind=overShoulder(hands[h]->p);
-                const bool wasCarrying=packHand==h || inv.at(Place::Hand,h);
+                bool stowed=false;
                 const bool enteredShoulder=behind && !shoulderInside[h] && g.armed;
                 if(enteredShoulder && packHand==h){
-                    open=false;packHand=-1;obscuredPackHand=-1;foley("pack_close",hands[h]->p);
-                }else if(enteredShoulder){
-                    if(auto carried=inv.at(Place::Hand,h)){
+                    stowed=true;open=false;packHand=-1;obscuredPackHand=-1;foley("pack_close",hands[h]->p);
+                }else if(enteredShoulder && g.drag){
+                    const auto carried=inv.at(Place::Hand,h);
+                    if(carried && inv.definition(inv.items().at(carried).key).kind!=Kind::Weapon &&
+                       inv.items().at(carried).key!="pilgrim_lantern"){
+                        stowed=true;
                         inventoryFeedback(inv.stash(carried),Place::Pack,hands[h]->p);
                         g.drag=false;
                     }
@@ -722,7 +769,7 @@ struct ControlsScene::State {
                 if(!g.armed){if(!down[h])g.armed=true;}
                 else if(down[h]!=g.pressed){
                     if(down[h]){
-                        if(!enteredShoulder || (!inv.at(Place::Hand,h) && !wasCarrying))press(h);
+                        if(!stowed)press(h);
                     }else release(h);
                 }
                 if(!g.triggerArmed){if(!fire[h])g.triggerArmed=true;}
@@ -808,6 +855,10 @@ struct ControlsScene::State {
                 if(!id || !hands[h] || !dungeon->burning[h])continue;
                 if(auto kind=lampFor(inv.items().at(id).key))
                     l.addHand(*kind,hands::apply(heldProp(h,inv.items().at(id).key),{0,.033f,-.026f}),iron::rotate(hands[h]->q,{0,0,-1}));
+            }
+            if(mountedLampLit && inv.at(Place::LanternHook,0)){
+                auto pose=mountedLamp();
+                l.addHand(LampKind::WatchBeam,hands::apply(pose,{0,.033f,-.026f}),rotate(pose.q,{0,0,-1}));
             }
             if(!paused){
                 dungeon->spray.step(dt);
@@ -943,7 +994,10 @@ struct ControlsScene::State {
                 sprite.draw(meshes[combatEffectBatch],motion.head,b.position,b.to-b.from,b.age-b.delay);
             }
         }
-        if(dungeon)dungeon->spray.draw(flat);
+        if(dungeon){
+            drawFoldDoors(dungeon->art,motion.head.p,meshes[0]);
+            dungeon->spray.draw(flat);
+        }
         if(hasTarget() && target->health()>0 && (!dungeon || target->exposed() || hitSignal>0)){
             box(flat,{},dungeon && target->exposed()?weakpointCenter():targetCenter()+Vec3{0,0,.19f},{.06f,.06f,.013f},target->exposed()||hitSignal>0?chalk:ghost);
             if(target->exposed()&&!counterWeapon.empty()){
@@ -1010,6 +1064,10 @@ struct ControlsScene::State {
             box(flat,{},tip,{.06f,.12f,.06f},chalk);
         }
         if(open)drawPack();
+        else art.draw(meshes[4],"player/trail-sack.glb",sackPose());
+        auto hook=lanternHook();
+        box(flat,hook,{-.027f,-.010f,0},{.034f,.009f,.018f},brass);
+        box(flat,hook,{.005f,0,0},{.006f,.014f,.018f},brass);
         for(int i=0;i<2;++i)box(flat,{hip(i),iron::angles(torsoYaw)},{},{.050f,.058f,.040f},{.23f,.103f,.061f});
         for(const auto& [id,item]:inv.items()){
             const auto& d=inv.definition(item.key);
@@ -1021,8 +1079,8 @@ struct ControlsScene::State {
                 break;
             case Place::Hand:
                 if(hands[h]) {
-                    if(d.kind==Kind::Weapon&&!grip[h].drag){
-                        if(paused || !grip[h].spring.initialized())art.draw(out,d.asset,*hands[h]);
+                    if(d.kind==Kind::Weapon){
+                        if(paused || grip[h].drag || !grip[h].spring.initialized())art.draw(out,d.asset,weaponPose(h));
                         else{
                             const auto start=out.size();
                             art.draw(out,d.asset,{});
@@ -1049,6 +1107,16 @@ struct ControlsScene::State {
                 art.draw(out,d.asset,{hip(h),iron::angles(torsoYaw,-iron::pi/2)});
                 if(open)art.draw(out,d.asset,{rack(h),pack.q},.066f,true);
                 break;
+            case Place::LanternHook:{
+                auto pose=mountedLamp();
+                art.draw(out,d.asset,pose,.19f,true);
+                if(mountedLampLit){
+                    const auto first=flat.size();
+                    box(flat,pose,{0,.033f,-.026f},{.014f,.020f,.013f},{1,.91f,.58f});
+                    for(auto i=first;i<flat.size();++i)flat[i].textured=3;
+                }
+                break;
+            }
             case Place::Worn:break;
             }
         }
@@ -1126,6 +1194,7 @@ const WorldMesh* ControlsScene::architecture()const{return inDungeon()?&state->d
 uint64_t ControlsScene::geometryRevision()const{return state->meshSerial;}
 Json ControlsScene::checkpoint()const{
     auto doc=state->inv.save();
+    doc["mountedLampLit"]=state->mountedLampLit;
     if(inDungeon()){
         const auto& run=*state->dungeon;
         doc["dungeon"]={{"seed",run.seed},{"chamber",chamber()},{"wings",run.layout.wingCounts()},{"complete",dungeonComplete()},
@@ -1181,7 +1250,9 @@ void ControlsScene::restore(const Json& saved){
            std::any_of(resume->groundRooms.begin(),resume->groundRooms.end(),[&](auto pair){return !valid(pair.second);}))
             throw std::invalid_argument("Invalid dungeon checkpoint");
     }
+    const bool mountedLampLit=saved.value("mountedLampLit",true);
     state->inv.restore(saved);
+    state->mountedLampLit=mountedLampLit;
     if(resume)state->dungeon=std::move(resume);
     state->avatar.resetInjuryMotion();state->interrupt();state->open=false;state->falling.clear();
     for(auto& b:state->bolts)state->target->miss(b.ticket);
@@ -1196,6 +1267,7 @@ Vec3 ControlsScene::slotPosition(int i)const{return state->cell(i);}
 Vec3 ControlsScene::dollPosition(BodyPart part)const{return state->armourSpot(static_cast<int>(part));}
 Vec3 ControlsScene::dollHolsterPosition(int h)const{return state->rack(h);}
 Vec3 ControlsScene::hipPosition(int h)const{return state->hip(h);}
+Vec3 ControlsScene::lanternHookPosition()const{return state->lanternHook().p;}
 Vec3 ControlsScene::shoulderPosition(int h)const{return state->shoulder(h);}
 int ControlsScene::targetGuard()const{return state->target->guard();}
 std::optional<Vec3> ControlsScene::chestLatch()const{

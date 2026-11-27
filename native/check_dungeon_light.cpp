@@ -35,9 +35,10 @@ void checkSources() {
     auto budget=dark;
     for(int i=0;i<6;++i)budget.addFixture(FixtureKind::Gas,{0,1,float(i)});
     budget.addHand(LampKind::BlueSalt,{},{});budget.addHand(LampKind::WatchBeam,{},{});
+    budget.addHand(LampKind::Tallow,{},{});
     bool rejected=false;
     try { budget.addFixture(FixtureKind::Ember,{}); } catch(const std::length_error&) {rejected=true;}
-    require(rejected && budget.count==8,"light array overflow");
+    require(rejected && budget.count==9,"light array overflow");
 }
 void checkWeather() {
     const auto leading=dungeonLighting(6,0,17.01);

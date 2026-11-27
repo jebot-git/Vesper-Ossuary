@@ -22,9 +22,11 @@ inline void bitmapLine(WorldMesh& mesh,Pose frame,std::string_view words,float y
             for(int row=0;row<5;++row){
                 int bits=hex(g[2*row])*16+hex(g[2*row+1]);
                 for(int col=0;col<5;++col)if(bits&(16>>col)){
-                    const float u=x+col*px,v=y-row*px;
+                    const int start=col;
+                    while(col+1<5 && (bits&(16>>(col+1))))++col;
+                    const float u=x+start*px,v=y-row*px,width=(col-start+1)*px;
                     for(auto [dx,dy]:{std::pair{0,0},{1,0},{1,1},{0,0},{1,1},{0,1}})
-                        mesh.push_back({hands::apply(frame,{u+dx*px,v-dy*px,depth}),{.95f,.88f,.66f}});
+                        mesh.push_back({hands::apply(frame,{u+dx*width,v-dy*px,depth}),{.95f,.88f,.66f}});
                 }
             }
         }

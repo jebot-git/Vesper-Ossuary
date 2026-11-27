@@ -54,7 +54,8 @@ struct Walkthrough {
     }
     void checkEmitter(int h,LampKind k) const {
         const auto* beam=lamp(k);
-        require(beam!=nullptr,"equipped emitter missing from room");
+        if(!beam)throw std::runtime_error("Missing hand "+std::to_string(h)+" lamp in chamber "+
+            std::to_string(scene.chamber())+" at health "+scene.checkpoint().at("champion").at("health").at("current").dump());
         auto pose=scene.worldView(*inputs[h].grip);
         require(near(beam->direction,iron::rotate(pose.q,{0,0,-1})),"hand and eyes disagree on chamber yaw");
         require(iron::length(beam->position-pose.p)<.17f,"lamp diverged from physical hand");
@@ -114,6 +115,37 @@ struct Walkthrough {
         }
     }
 };
+void backpackLantern(const char* root){
+    Walkthrough w(root);
+    w.scene.startDungeon(137,2,1.5f);w.tick(2);
+    auto place=[&](){
+        const auto doc=w.scene.checkpoint();
+        for(const auto& row:doc.at("items"))if(row.at("key")=="pilgrim_lantern")
+            return row.at("place").get<std::string>();
+        return std::string{};
+    };
+    auto hook=w.scene.lanternHookPosition();
+    w.handWorld(0,hook,true);w.handWorld(0,hook,false);
+    const auto* beam=w.lamp(LampKind::WatchBeam);
+    require(place()=="lantern_hook" && beam && iron::length(beam->position-hook)<.10f,"worn lantern hook or beam");
+    w.handWorld(1,w.scene.shoulderPosition(1),true);
+    auto handle=hands::apply(w.scene.worldView(w.head),{.22f,-.1f,-.55f});
+    w.handWorld(1,handle,true);w.handWorld(1,handle,false);
+    auto forwardHook=w.scene.lanternHookPosition();
+    beam=w.lamp(LampKind::WatchBeam);
+    require(w.scene.backpackOpen() && iron::length(hook-forwardHook)>.3f && beam &&
+            iron::length(beam->position-forwardHook)<.10f,"lamp did not travel with the pack");
+    w.handWorld(0,forwardHook,true);w.handWorld(0,forwardHook,false);
+    require(place()=="hand","open sack draw failed");
+    w.inputs[0].trigger=1;w.tick();w.inputs[0].trigger=0;w.tick();
+    require(!w.lamp(LampKind::WatchBeam),"drawn watch lamp switch failed");
+    w.handWorld(0,forwardHook,true);w.handWorld(0,forwardHook,false);
+    auto saved=w.scene.checkpoint();w.scene.restore(saved);w.tick(2);
+    require(place()=="lantern_hook" && !w.lamp(LampKind::WatchBeam),"checkpoint lost unlit mounted lantern");
+    hook=w.scene.lanternHookPosition();
+    w.handWorld(1,hook,true);w.handWorld(1,hook,false);
+    require(place()=="hand" && !w.lamp(LampKind::WatchBeam),"worn draw reset lantern switch");
+}
 void defeatAndReturn(const char* root) {
     Walkthrough w(root);
     w.scene.startDungeon(72391,2.8f,2.15f,1);
@@ -185,6 +217,28 @@ void protectedArrival(const char* root){
     Walkthrough narrow(root);narrow.scene.startDungeon(137,.8f,.8f,1);narrow.tick(2);
     require(!narrow.scene.residentPresent(),"resident appeared inside the player on a narrow floor");
 }
+void galleryEncounters(const char* root){
+    using Layout=dungeon::DungeonLayout;
+    Walkthrough w(root);
+    for(const float width:{1.f,2.f,5.f}){
+        const float depth=width==1.f?2.f:width==2.f?1.5f:5.f;
+        Layout layout(137,{width,depth});
+        for(int district=0;district<8;++district){
+            int previous=0;
+            for(int room=Layout::roomId(district,0);room>=0 && Layout::district(room)==district;room=layout.nextRoom(room)){
+                const auto [station,total]=layout.floorStation(room);
+                require(station==++previous && station<=total,"forward threshold numbering skipped a station");
+                if(Layout::slot(room)==9)require(station==total,"floor exit has wrong station");
+            }
+            int room=Layout::passage(2*district,1);
+            w.scene.startDungeon(137,width,depth,room);
+            w.head.p=w.scene.physicalRoute().front();w.head.p.y=1.66f;w.tick(2);
+            require(w.scene.residentPresent(),"first gallery resident missing on floor "+std::to_string(district+1));
+            const auto delta=w.scene.residentCenter()-w.scene.worldView(w.head).p;
+            require(std::hypot(delta.x,delta.z)>=1.24f,"gallery resident inside arrival clearance");
+        }
+    }
+}
 void lethalEncounter(const char* root) {
     Walkthrough w(root);
     w.scene.startDungeon(824,2.8f,2.6f,19); // Warden in the viaduct
@@ -213,7 +267,14 @@ void run(const char* root) {
     constexpr uint32_t routeSeed=72391;
     constexpr float width=2.8f,depth=2.15f;
     Walkthrough walker(root);
-    walker.scene.startDungeon(routeSeed,width,depth);walker.tick(2);walker.lampGestures();
+    walker.scene.startDungeon(routeSeed,width,depth);walker.tick(2);
+    // This route fixture carries two lamps and never fights. Resume a run whose
+    // new patrols were already cleared. Combat and new arrivals run separately.
+    auto explored=walker.scene.checkpoint();
+    dungeon::DungeonLayout layout(routeSeed,{width,depth});
+    for(int i=0;i<dungeon::DungeonLayout::roomIdLimit;++i)
+        if(layout.containsRoom(i) && i>=24 && layout.residentRoom(i))explored["dungeon"]["cleared"].push_back(i);
+    walker.scene.restore(explored);walker.tick(2);walker.lampGestures();
     walker.scene.frame(interval,walker.head,walker.inputs,true);
     require(walker.scene.soundPaused() && walker.scene.soundBed().empty() && walker.scene.takeSounds().empty(),"Pause left audible work");
     walker.scene.frame(interval,walker.head,walker.inputs,false);
@@ -224,12 +285,11 @@ void run(const char* root) {
     std::set<std::string> styles;
     std::set<int> chartYaws;
     float highest=0;
-    dungeon::DungeonLayout layout(routeSeed,{width,depth});
     for(int i=0;i>=0;i=layout.nextRoom(i)){
         auto& scene=walker.scene;
         require(scene.chamber()==i,"did not enter chamber "+std::to_string(i));
         require(scene.architecture() && scene.architecture()->size()>250,"empty architecture");
-        require(scene.lighting()->count<=8,"light budget exceeded");
+        require(scene.lighting()->count<=9,"light budget exceeded");
         require(scene.soundBed()=="audio/foley/district_"+std::to_string(dungeon::DungeonLayout::district(i))+".wav","Wrong district bed");
         styles.insert(scene.districtName());
         const auto fwd=iron::rotate(scene.worldView(walker.head).q,{0,0,-1});
@@ -278,7 +338,7 @@ int main(int argc,char** argv) try {
             if(item.at("id")==loot.at("id") && item.at("place")=="hand" && item.at("slot")==1)picked=true;
         require(picked,"chest loot could not be collected");
     }
-    protectedArrival(argv[1]);run(argv[1]);defeatAndReturn(argv[1]);lethalEncounter(argv[1]);
+    backpackLantern(argv[1]);protectedArrival(argv[1]);galleryEncounters(argv[1]);run(argv[1]);defeatAndReturn(argv[1]);lethalEncounter(argv[1]);
     std::cout<<"Eight extended districts, chest and enemy loot, physical lamp handling, lift, checkpoints and combat clearance passed\n";
     return 0;
 } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

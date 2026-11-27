@@ -46,3 +46,5 @@ The earned return uses the enemy pack’s shared radius and 8 m/s flight speed. 
 Weapon-family effects and ordinary shots reference the `player` pack. Charged return geometry and its weak-point impact reference the `combat` pack, matching the enemy volley. The manifest maps each pack key to its JSON. Read burst counts and atlas rectangles from the corresponding preset. Space motion and particle ages advance once for both eyes. [Player effects](../effects/player.json) · [Enemy effects](../effects/combat.json)
 
 Regenerate with `python3 tools/build_player_attacks.py` after exporting weapons. Run `python3 tools/build_player_attacks.py --check` to compare the published manifest against the GLB contacts, named clips, clip durations and effect packs. The authoring defaults need real-controller testing for comfort, reach and encounter timing.
+
+The sabre, greatsword, rapier, dirk and shears roll about their authored hilt axis when held. The grip rotation in the player weapon manifest applies to the visible blade, strike face, guard segment and support socket together.

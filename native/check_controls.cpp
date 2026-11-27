@@ -1,4 +1,5 @@
 #include "controls_scene.hpp"
+#include "controls_art.hpp"
 #include "save_slot.hpp"
 #include <iostream>
 using namespace vesper;
@@ -59,6 +60,82 @@ int main(int argc,char** argv) try {
         std::filesystem::remove(slot);
         menu.tick();select(1);select(2);require(scene.takeMenuAction()==MenuAction::Redraw,"define floor option");
         select(3);select(5);require(scene.takeMenuAction()==MenuAction::Quit,"quit option");
+    }
+    {
+        Trace crossing(argv[1]);
+        auto& scene=crossing.scene;
+        scene.startDungeon(137,2,1.5f);crossing.tick(2);
+        const auto eye=scene.worldView(crossing.head);
+        const auto hipOffset=iron::rotate(hands::inverse(eye.q),scene.hipPosition(1)-eye.p);
+        crossing.hand(1,crossing.head.p+hipOffset,true);
+        crossing.hand(1,crossing.head.p+iron::Vec3{.19f,-.14f,.11f},false);
+        crossing.where("baroness_glass","hand",1);
+        const auto route=scene.physicalRoute();
+        for(auto next:route){
+            if(scene.chamber()!=0)break;
+            next.y=crossing.head.p.y;
+            const auto from=crossing.head.p;
+            const int steps=std::max(1,int(std::ceil(iron::length(next-from)/.06f)));
+            for(int j=1;j<=steps && scene.chamber()==0;++j){
+                crossing.head.p=from+(next-from)*(float(j)/steps);
+                crossing.hand(1,crossing.head.p+iron::Vec3{.19f,-.14f,.11f},false);
+            }
+        }
+        crossing.tick(4);
+        require(scene.chamber()!=0,"equipped grip test never crossed a gate");
+        crossing.where("baroness_glass","hand",1);
+    }
+    {
+        Trace armour(argv[1]);
+        const auto original=armour.scene.checkpoint();
+        ControlsArt art(argv[1]);
+        for(const auto part:{"head","body","arms","legs"}){
+            const std::string key="rook_courier/"+std::string(part);
+            auto snapshot=original;
+            for(auto& item:snapshot["items"])if(item["key"]=="rook_courier/body"){
+                item["key"]=key;item["place"]="ground";item["slot"]=0;item["position"]={.7f,0.f,-.72f};
+            }
+            armour.scene.restore(snapshot);armour.input[1].squeeze=0;armour.tick(3);
+            const std::string asset="armour/assets/"+key+".glb";
+            const auto pose=art.onGround(asset,{.7f,0,-.72f},true);
+            iron::WorldMesh visible;
+            art.drawAtSize(visible,asset,pose);
+            auto edge=std::max_element(visible.begin(),visible.end(),[&](const auto& a,const auto& b){
+                return iron::length(a.position-pose.p)<iron::length(b.position-pose.p);
+            });
+            armour.hand(1,edge->position,true);
+            armour.where(key,"hand",1);
+        }
+    }
+    {
+        Trace blade(argv[1]);
+        ControlsArt art(argv[1]);
+        const auto original=blade.scene.checkpoint();
+        for(int h=0;h<2;++h){
+            auto saved=original;
+            for(auto& i:saved["items"])if(i["key"]=="baroness_glass"){
+                i["key"]="sainted_sabre";i["place"]="hand";i["slot"]=h;
+            }
+            blade.scene.restore(saved);
+            auto& hand=*blade.input[h].grip;
+            hand.q=iron::angles(.4f,-.1f,.3f);
+            blade.tick(3);blade.tick(1,true);
+            // In the neutral sabre grip the negative-X edge faces forward.
+            // Pausing leaves the real tracked mount visible without spring lag.
+            const float pitch=44*iron::pi/180;
+            const auto roll=hands::axisAngle({0,std::cos(pitch),-std::sin(pitch)},-iron::pi/2);
+            iron::WorldMesh expected;
+            art.draw(expected,"assets/weapons/sainted_sabre.glb",{hand.p,iron::compose(hand.q,roll)});
+            const auto& batch=blade.scene.batches()[0];
+            bool found=false;
+            for(size_t i=0;i+expected.size()<=batch.size() && !found;++i){
+                found=true;
+                for(size_t j=0;j<expected.size();j+=13)
+                    if(iron::length(batch[i+j].position-expected[j].position)>.0002f){found=false;break;}
+            }
+            require(found,"sabre cutting edge sideways in tracked hand");
+            blade.tick();blade.tick(1,true);blade.tick();
+        }
     }
     Trace t(argv[1]);
     {

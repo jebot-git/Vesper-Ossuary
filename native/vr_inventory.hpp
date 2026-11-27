@@ -6,7 +6,7 @@
 
 namespace vesper::vr {
 
-enum class Place { Ground, Pack, Hand, Hip, Worn };
+enum class Place { Ground, Pack, Hand, Hip, Worn, LanternHook };
 struct Location {
     Place place=Place::Ground;
     int slot=0;
@@ -25,6 +25,7 @@ struct ItemDef {
     std::optional<BodyPart> body;
     bool twoHanded=false;
     int pockets=0;
+    bool hasLanternBail=false;
 };
 
 class Inventory {
@@ -55,7 +56,7 @@ public:
             {"lancet_key",.12},{"mercy_phial",.18},{"wake_register",.8}};
         const auto roster=Json::parse(std::ifstream(root/"review/catalog.json"));
         for (const auto& [key,entry]:roster.items()) if (entry.at("role")=="inventory") {
-            definitions.emplace(key,ItemDef{Kind::Item,entry.at("file"),pickupMass.at(key),{}});
+            definitions.emplace(key,ItemDef{Kind::Item,entry.at("file"),pickupMass.at(key),{},false,0,key=="pilgrim_lantern"});
         }
         restore(actor.save());
     }
@@ -204,6 +205,7 @@ private:
         case Place::Pack: return loc.slot<maxSlots;
         case Place::Hand: return loc.slot<2;
         case Place::Hip: return loc.slot<2 && def.kind==Kind::Weapon;
+        case Place::LanternHook: return loc.slot==0 && def.hasLanternBail;
         case Place::Worn: return def.body && loc.slot==static_cast<int>(*def.body);
         }
         return false;
@@ -249,7 +251,7 @@ private:
         const uint64_t id=output.size()+1;
         output.emplace(id,Item{id,key,loc});
     }
-    static constexpr std::array<const char*,5> places{"ground","pack","hand","hip","worn"};
+    static constexpr std::array<const char*,6> places{"ground","pack","hand","hip","worn","lantern_hook"};
     static const char* placeName(Place place) { return places.at(static_cast<size_t>(place)); }
     static Place parsePlace(const std::string& name) {
         const auto it=std::find(places.begin(),places.end(),name);

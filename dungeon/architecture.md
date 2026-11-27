@@ -4,7 +4,7 @@ Each district has sixteen fixed landmarks and two measured gallery wings. Curved
 
 The stone vault rises with distance from the nearest solid edge. Its ridge forks over a junction and meets the eaves on the adjacent landings. A continuous roof over the pump cage clears its upper stop. Stair treads follow the collision ramp. Iron parapets carry the sidewall on a bridge.
 
-Follow the brass chevrons to advance or return through the iron arch. A branching passage has a teal split keystone. Raised lintel tablets give the Roman district number and the local bay number. The portals have recessed pavement, walls and soffits, with a bent passage visible beyond the arch where the tracking layout leaves space.
+Follow the brass chevrons to advance or return through the iron arch. A branching passage has a teal split keystone. Lit signs identify the floor, forward station, return and side passages. Paired oak doors retract into the jambs as the player approaches a folded doorway; a continuous rotunda doorway looks into the incoming half of the same ring. Both ring halves share their masonry profile and exterior orientation. Exterior scenery is clipped outside the occupied architectural volume so that a suspended fitting or an observation bench cannot cross the corridor.
 
 | District | Landmark seen from the approach | Construction and light |
 |---|---|---|

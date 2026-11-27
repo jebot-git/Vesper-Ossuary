@@ -1,6 +1,7 @@
 // A run owns a deterministic route and the transient state of its current chamber.
 #pragma once
 #include "dungeon_layout.hpp"
+#include "bitmap_label.hpp"
 #include "dungeon_light.hpp"
 #include "dungeon_art.hpp"
 #include "dungeon_motion.hpp"
@@ -46,26 +47,53 @@ struct DungeonRun {
     void separateArrival(Vec3 head){
         if(!inhabited || cleared.contains(layout.index()))return;
         auto distance=[&](Vec3 p){return std::hypot(p.x-head.x,p.z-head.z);};
-        if(distance(denizen)>=clearance){awaitingSpawn=false;return;}
+        const bool patrol=layout.index()>=dungeon::DungeonLayout::landmarkCount;
+        if(distance(denizen)>=clearance){
+            if(awaitingSpawn && patrol)attack.rest=.30f;
+            awaitingSpawn=false;return;
+        }
         const auto& cell=layout.room();
         Vec3 best=denizen;float bestScore=-1;
-        for(size_t i=1;i<cell.path.size();++i)for(float t:{.18f,.5f,.82f}){
+        for(size_t i=1;i<cell.path.size();++i)for(float t:{.06f,.5f,.94f}){
             auto candidate=cell.closest(cell.path[i-1]*(1-t)+cell.path[i]*t);
             const float gap=distance(candidate);
             if(gap<clearance)continue;
-            const float score=gap+(cell.lineOfSight(head,candidate)?0.f:2.f);
+            const float score=gap+(cell.lineOfSight(head,candidate)==patrol?2.f:0.f);
             if(score>bestScore){best=candidate;bestScore=score;}
         }
         awaitingSpawn=bestScore<0;
         if(!awaitingSpawn){
             denizen=best;enemyYaw=std::atan2(head.x-best.x,head.z-best.z);
-            attack.interrupt();awareness={};reaction={};
+            attack.interrupt();
+            if(patrol)attack.rest=.30f;
+            awareness={};reaction={};
         }
+    }
+    void refreshArt(){
+        const auto& cell=layout.room();
+        art=buildDungeonArt(cell,openedChests.contains(cell.index));
+        const auto [station,total]=layout.floorStation(cell.index);
+        auto sign=[&](const dungeon::Gate& gate,Vec3 outward,const std::string& label){
+            // Stand the enamel plate on the room side of its own lintel.
+            const float px=std::min(.009f,gate.halfWidth*1.75f/(6.f*label.size()));
+            const Pose frame{gate.center-outward*.095f+Vec3{0,1.98f,0},
+                iron::angles(std::atan2(-outward.x,-outward.z))};
+            box(art.mesh,frame,{0,0,0},{px*(3.f*label.size()+2),px*4,.006f},{.07f,.09f,.09f});
+            const auto first=art.mesh.size();
+            bitmapLine(art.mesh,frame,label,2.5f*px,.007f,px);
+            for(size_t i=first;i<art.mesh.size();++i)art.mesh[i].textured=3;
+        };
+        const auto floor="F"+std::to_string(cell.level+1)+" ";
+        sign(cell.entry,cell.entry.forward*-1.f,cell.entry.destination<0?"ENTRANCE":"BACK");
+        const std::string ahead=station==total?(cell.level==7?"FINAL EXIT":"DESCEND F"+std::to_string(cell.level+2)):
+            floor+"FORWARD "+std::to_string(station)+" OF "+std::to_string(total);
+        sign(cell.exit,cell.exit.forward,ahead);
+        if(cell.branch)sign(*cell.branch,cell.branch->forward,"SIDE PASSAGE");
     }
     bool refresh(const ControlsArt& library) {
         if(generation==layout.revision() && builtRoom==layout.index()) return false;
         const auto& cell=layout.room();
-        art=buildDungeonArt(cell,openedChests.contains(cell.index));
+        refreshArt();
         if(builtRoom==layout.index()){
             denizen=cell.closest(denizen);
             generation=layout.revision();
@@ -75,7 +103,7 @@ struct DungeonRun {
         auto endpoint=path.back();
         denizen=cell.closest(path[path.size()-2]*.35f+endpoint*.65f);
         denizen.y=cell.height(denizen.x,denizen.z);
-        enemyHeight=library.height(enemyAsset());clearance=std::max(1.25f,.85f+library.footprint(enemyAsset()));
+        enemyHeight=library.height(enemyAsset());clearance=std::max(1.25f,.35f+library.footprint(enemyAsset()));
         auto toward=path.front()-denizen;
         enemyYaw=std::atan2(toward.x,toward.z);
         awareness={};reaction={};gait=0;phase=0;

@@ -1,7 +1,7 @@
 """Build the player action handoff from the final GLBs and the two effect packs."""
 import argparse
 import json
-from math import dist
+from math import dist, hypot, sqrt
 from pathlib import Path
 import struct
 import sys
@@ -105,6 +105,8 @@ def build():
             assert effect['preset'] in effect_packs[effect['pack']],(mark,effect)
     design=profiles()
     weapons={}
+    blade_edges={'vestry_shard':1,'twilight_shear':1,'sainted_sabre':-1,
+                 'tithe_chisel':-1,'hourhand_rapier':1}
     for slug,asset in sorted(all_assets().items()):
         role=asset['role']
         if role not in ('melee','ranged'):
@@ -138,6 +140,13 @@ def build():
                        'contacts':{k:v for k,v in sockets.items() if k in
                                    ('grip','supportGrip','strikeFace','guardSegment','returnSocket','interceptDisk')},
                        'actions':actions}
+        # Blade plates are authored across grip-local X. Roll about the pitched
+        # hilt so the cutting edge leads a forward stroke while the point and
+        # any support grip stay on their original axis.
+        if slug in blade_edges:
+            _,y,z=sockets['strikeFace']['normal']
+            scale=blade_edges[slug]/(sqrt(2)*hypot(y,z))
+            weapons[slug]['gripRotation']=[0,round(y*scale,8),round(z*scale,8),round(1/sqrt(2),8)]
     assert set(weapons)==set(design)
     assert set(MELEE)=={k for k,w in weapons.items() if w['role']=='melee'}
     for config in projectiles.values():

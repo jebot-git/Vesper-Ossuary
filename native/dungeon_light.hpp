@@ -64,7 +64,7 @@ struct DungeonLighting {
     iron::Vec3 ambient{}, fogColor{};
     float fogDensity=0, flash=0;
     unsigned count=0,style=0;
-    std::array<LightPoint,8> points{};
+    std::array<LightPoint,9> points{};
     double seconds=0;
     void add(const LightPoint& source) {
         if(count==points.size()) throw std::length_error("Dungeon light budget exceeded");
@@ -129,7 +129,7 @@ inline constexpr const char* dungeonLightingGLSL=R"GLSL(
 uniform int dlCount;
 uniform vec3 dlAmbient, dlFog;
 uniform float dlDensity;
-uniform vec4 dlPosition[8], dlDirection[8], dlColour[8];
+uniform vec4 dlPosition[9], dlDirection[9], dlColour[9];
 vec3 dungeonShade(vec3 surface, vec3 world, vec3 eye, vec3 normal, float emissive) {
     vec3 energy=dlAmbient*(.68+.32*max(0.0,normal.y));
     for(int i=0;i<dlCount;++i) {

@@ -1,6 +1,6 @@
 # The first descent
 
-The descent crosses eight Gothic and Victorian floors. Each floor requires at least 100 metres of horizontal tracked walking from its entrance to its exit. Follow the brass thresholds forward and take the iron thresholds to retrace your steps. Each district has ten main-route landmarks, two three-section side loops and two variable-length gallery wings. Look for split teal keystones at junctions. The resident occupies the sixth main-route landmark. Living residents are placed clear of the tracked head on entry and restore; on a very small floor they wait until there is room to appear. Reaching the final arch in the Inverted Reliquary lights a circle of eight votives and records the completed descent. [Eight districts](../review/dungeon-districts.jpg) · [Architecture](architecture.md)
+The descent crosses eight Gothic and Victorian floors. Each floor requires at least 100 metres of horizontal tracked walking from its entrance to its exit. Follow the brass thresholds forward and take the iron thresholds to retrace your steps. Each district has ten main-route landmarks, two three-section side loops and two variable-length gallery wings. Look for split teal keystones at junctions. The forward lintel shows the floor and station number. Follow increasing numbers to the marked descent. The other lintels identify the way back and side passages. Residents patrol every third gallery section starting with the second, the sixth main-route landmark and the middle of each side loop. Living residents are placed clear of the tracked head on entry and restore; on a very small floor they wait until there is room to appear. Reaching the final arch in the Inverted Reliquary lights a circle of eight votives and records the completed descent. [Eight districts](../review/dungeon-districts.jpg) · [Architecture](architecture.md)
 
 ## Enter the dungeon
 
@@ -14,7 +14,7 @@ cmake --build build --target dungeon_xr --parallel
 
 The host reads the width and depth of the runtime’s STAGE rectangle after the session gains focus. It checks the bounds again when the runtime changes its reference space. When bounds are missing, the headset opens room definition. Hold either controller above a corner and tap the trigger. Mark the other end of the same edge, then a point on the opposite edge. Inspect the outlined rectangle and tap the trigger to enter, or squeeze both grips to redraw. Optical hands use an index pinch. Menu pauses gameplay. To redefine an existing room, pause and hold both grips for 1.2 seconds. Ordinary focus changes preserve the calibrated room. Height above each corner is ignored. The game centres and rotates the tracking frame to match the rectangle. Use `--define-room` to request this explicitly, or `--playspace 2.4 3.1` to supply measured dimensions. The rectangle is centred on the floor-space origin. For LOCAL-only tracking, initialise the local origin at the measured rectangle’s centre, facing along its depth. Supply `--local-eye-height METRES` if the local origin height differs from the default 1.66 m. The desktop mirror shows the left eye.
 
-Walking, looking around, the shoulder sack, armour and weapon holsters use the controls from the practice room. The left hand starts with the shuttered watch lantern. Press the trigger to shutter or relight a lamp. To change lamps, stash the held item over a shoulder, take the incense cone or blue-salt phial from the sack, and release it near your sternum to hold it ready. Return the bag across either shoulder to reseat it. Activating a phial also prepares the dose; bring it to your mouth to drink. Both hands can carry working lights. `--lamp amber`, `salt`, `beam` or `off` selects a fresh run’s initial lighting. A loaded checkpoint restores the carried equipment and its switches. [VR controls](../player/vr-controls.md) · [Lamp and storm comparison](../review/dungeon-lighting.jpg) · [Species responses](lighting.md)
+Walking, looking around, the shoulder sack, armour and weapon holsters use the controls from the practice room. The left hand starts with the shuttered watch lantern. Press the trigger to shutter or relight a lamp. Grip at the brass hook on the side of the sack to carry the lantern there or draw it again. To change handheld lights, mount the lantern, take the incense cone or blue-salt phial from the sack, and release it near your sternum to hold it ready. Return the bag across either shoulder to reseat it. Activating a phial also prepares the dose; bring it to your mouth to drink. The pilgrim lantern also clips to the brass hook on the right of the backpack. Squeeze at the hook to mount or draw it. Its shutter setting persists, and its beam travels with the sack while both hands are free. `--lamp amber`, `salt`, `beam` or `off` selects a fresh run’s initial lighting. A loaded checkpoint restores the carried equipment and its switches. [VR controls](../player/vr-controls.md) · [Lamp and storm comparison](../review/dungeon-lighting.jpg) · [Species responses](lighting.md)
 
 ## Pause menu and save slot
 
@@ -24,7 +24,7 @@ The default slot is `$XDG_STATE_HOME/vesper-ossuary/descent.json`, falling back 
 
 ## How the floor is reused
 
-On compact floors the generator places one wide aisle or junction across the tracked rectangle, with separate doors at its edges. A one-metre short axis gives a 90 cm floor span and reserves at least 80 cm of clear passage through doorways, stairs and bridges. At an edge portal, turn back into the tracked floor to follow the next section. Larger rectangles can hold several lanes when there is space for all three doorways abreast. [One-metre floor plan and rendered junction](../review/one-metre-corridor.jpg)
+On compact floors the generator places one wide aisle or junction across the tracked rectangle, with separate doors at its edges. A one-metre short axis gives a 90 cm floor span and reserves at least 80 cm of clear passage through doorways, stairs and bridges. On narrow rectangles a corner can connect the landmark door to a patrol gallery on the longer axis, giving the resident room to appear clear of the player. At an edge portal, turn back into the tracked floor to follow the next section. Larger rectangles can hold several lanes when there is space for all three doorways abreast. [One-metre floor plan and rendered junction](../review/one-metre-corridor.jpg)
 
 The seed selects a sequence of turns and doglegs scaled to the available physical rectangle. The floor mesh, walkable area, doorway openings and wall segments come from the same generated path. Passing through a doorway changes the active virtual coordinate frame. A physical patch can therefore serve as a pavement, an elevated bridge and a crypt on successive visits. The transformation applies to both eyes, both hands, weapon sockets and hand lights at the same predicted display time. Stair flights derive camera elevation from distance physically walked along their treads.
 
@@ -48,15 +48,15 @@ Run `./build/check_dungeon_layout --distances` to see the conservative shortest-
 
 ## Floor-plan capacity
 
-Run `./build/check_corridor_art --capacity` to repeat the measurements. The CPU sweep generated every active section for seeds 19, 137 and 824 at each footprint below. Landmark turns count horizontal direction changes in the original fixed sections. Curved sectors count the convex pieces in one swept gallery. Triangles count the largest static architecture batch observed, including the exterior scenery. These counts describe geometry; GPU frame time and stereo fill cost require separate measurements.
+Run `./build/check_corridor_art --capacity` to repeat the measurements. The CPU sweep generated every active section for seeds 19, 137 and 824 at each footprint below. Landmark turns count horizontal direction changes in the original fixed sections. Curved sectors count the convex pieces in one swept gallery. Triangles count the largest static architecture batch observed, including the exterior scenery and excluding the runtime bitmap direction plates. These counts describe geometry; GPU frame time and stereo fill cost require separate measurements.
 
 | Tracked floor (m) | Most landmark turns | Most curved sectors | Peak static triangles |
 |---|---:|---:|---:|
-| 1 × 2 | 1 | 0 | 5,974 |
-| 2 × 1.5 | 1 | 16 | 6,030 |
-| 4 × 4 | 1 | 18 | 6,520 |
-| 5 × 5 | 5 | 18 | 7,140 |
-| 8 × 8 | 5 | 23 | 9,376 |
+| 1 × 2 | 1 | 0 | 5,812 |
+| 2 × 1.5 | 1 | 16 | 5,852 |
+| 4 × 4 | 1 | 18 | 6,692 |
+| 5 × 5 | 5 | 18 | 7,148 |
+| 8 × 8 | 5 | 23 | 9,298 |
 
 Each seed yielded 20–23 independent cycles across the eight districts (unique undirected edges minus sections plus one). Compact floors can support longer routes and additional loops by connecting more sections over successive portal crossings. At 5 × 5 m, consecutive half-ring passages can form a continuous lap. [Tracked plans and rendered passages](../review/gallery-walks.jpg) A second side door or four-way junction requires replacing the single optional branch with a collection and updating door crossing, wayfinding and reverse traversal together. New sections also need stable checkpoint IDs. A true overpass needs a vertical layer in collision queries: the current floor lookup selects a height from X and Z alone.
 
