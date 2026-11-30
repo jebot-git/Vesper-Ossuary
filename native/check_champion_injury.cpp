@@ -31,6 +31,17 @@ int main(int argc,char** argv) try {
     for(int h=0;h<2;++h)inputs[h].grip=hands::Pose{{h?.22f:-.22f,1.3f,-.32f},{}};
     auto tick=[&](float dt=.05f){avatar.update(hero,inputs,{0,1.66f,0},0,dt,.2f);};
     tick();
+    require(length(avatar.skinCondition())==0,"Well fed rested champion has distress cues");
+    hero.champion.stamina.current=1;tick();
+    const auto exhausted=avatar.skinCondition();tick(.14f);
+    require(exhausted.x>.3f && exhausted.y==0 && exhausted.z==0 &&
+            std::abs(avatar.skinCondition().x-exhausted.x)>.01f,"Vascular fatigue pulse missing");
+    hero.champion.stamina.current=hero.champion.stamina.maximum;
+    hero.champion.food=-512;tick();
+    require(avatar.skinCondition().y==1 && avatar.skinCondition().z==0,"Hunger is not independent of thirst");
+    hero.champion.food=1500;hero.champion.water=-512;tick();
+    require(avatar.skinCondition().z==1 && avatar.skinCondition().y==0,"Dry skin cue missing");
+    hero.champion.water=1500;tick();
     const auto healthy=avatar.mesh().size();
     require(avatar.injuryStage()==injury::Stage::Whole && !flesh(avatar),"Healthy arm has exposed tissue");
     hero.champion.takeHit(BodyPart::Arms,DamageType::Physical,10,0);

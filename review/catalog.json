@@ -162,9 +162,9 @@
     "triangle_cap": 5000,
     "description": "A five-armed ossuary star walks beneath a raised central blister, presenting a different arm on each step.",
     "rest_height_m": 0.596,
-    "geometry_sha256": "6fa028305dd5312b96ec17787132e62b6ff6299b1b56f7831fe6ed44b739bfc5",
+    "geometry_sha256": "df5dd8145d09f4f2687db5c5132b970b0cf5a1fb23c3642f02a4b090cd0ac8af",
     "atlas_tiles": 4,
-    "triangles": 2344,
+    "triangles": 2364,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -179,19 +179,19 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 410360,
-    "sha256": "e0dc1baca0af2d4fe0c65b4958f7af99e07418663aaf0d6890c27ea433d51434"
+    "bytes": 433752,
+    "sha256": "3e32cf39944fc0f76d54a5c76504bf1fb970f93391b0a122491ba59e339fb89e"
   },
   "bridle_hound": {
     "name": "Bridle Hound",
     "role": "beast",
     "file": "assets/enemies/bridle_hound.glb",
     "triangle_cap": 5000,
-    "description": "A deep-chested sprinter feints with its high shoulders. A split brass bridle holds apart two rows of ivory teeth.",
-    "rest_height_m": 1.257,
-    "geometry_sha256": "90202ca87dfd050dc05f6590c7d08799c61cf83a3743f049ec2ec68d1a151a95",
-    "atlas_tiles": 5,
-    "triangles": 2084,
+    "description": "A deep-chested sprinter braces on high shoulders. A split bridle opens its teeth and forked tongue. Three sprung ribs cage a second throat in the left flank.",
+    "rest_height_m": 1.291,
+    "geometry_sha256": "d8d80f285ae68f51ee4f358e23db79610d2b7ba841bcc44736efbee2b3b51a1a",
+    "atlas_tiles": 8,
+    "triangles": 2997,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -206,8 +206,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 354160,
-    "sha256": "86a0fceabf2165c2fe94568fc87a2f067b87720f30167e2c19cdfbae8d4bfe1d"
+    "bytes": 936120,
+    "sha256": "0a8ab960847ea373cf30e14994ba286871d2ca8d009460bd93ac00450bfdf54e"
   },
   "candle_ewe": {
     "name": "Candle Ewe",
@@ -216,9 +216,9 @@
     "triangle_cap": 5000,
     "description": "A woolly votive beast with three short necks and three candles above the flock of faces.",
     "rest_height_m": 1.145,
-    "geometry_sha256": "61802c2de2d2604879b97f4a7fc9f6e0a83e4f0064cb6048c066cb08d3da420c",
+    "geometry_sha256": "4b49c55435085e2824a9d29f79656ca0e6b18c7a7c6e04d7f36c04694605b01d",
     "atlas_tiles": 6,
-    "triangles": 1768,
+    "triangles": 1788,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -233,8 +233,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 328224,
-    "sha256": "4fb1a753b4166f583bbb91935cdd3d547ef1cc5c44b0f8726b2f90be739224f0"
+    "bytes": 346200,
+    "sha256": "883b19142e6c5f74b1028c3a1325c3f6608a1584ab9e05b0fc03f1d0be8366db"
   },
   "carrion_chandler": {
     "name": "Carrion Chandler",
@@ -242,9 +242,9 @@
     "file": "assets/enemies/carrion_chandler.glb",
     "triangle_cap": 5000,
     "rest_height_m": 0.89,
-    "geometry_sha256": "deb9ad58a9a72ab93215d92c2c89f9a93d13258eaeba34208d81ecb6d5fd95b0",
+    "geometry_sha256": "52c110c878bf143469825ae88c34707ce1c04535eda63cd9d5e8794661c17798",
     "atlas_tiles": 7,
-    "triangles": 1106,
+    "triangles": 1166,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -259,8 +259,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 183608,
-    "sha256": "d1a49fe792eda21e008ec8a77f0cf26dabca6faa0b3de3db55fcef4ff03fe605"
+    "bytes": 200916,
+    "sha256": "b1896bf7dc637d82c9b8960300aa97adadfcba4e1e35c475604d621290617e02"
   },
   "catafalque_kite": {
     "name": "Catafalque Kite",
@@ -269,9 +269,9 @@
     "triangle_cap": 5000,
     "description": "A skeletal vulture holds its flight feathers apart like the slats of a black funeral fan.",
     "rest_height_m": 0.754,
-    "geometry_sha256": "c00b8db1ecc93c274c5d05163d91ae7a957a5ef42858da28aea0b54698c708af",
+    "geometry_sha256": "c08584b4d7e0d5101a1dd1bb496782ca9f9523fd5880ded120ca582674f321b2",
     "atlas_tiles": 8,
-    "triangles": 812,
+    "triangles": 848,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -286,8 +286,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 172296,
-    "sha256": "9222cc255d53230af09571679909ffcc58eacb5b3ced5855a05897253089e076"
+    "bytes": 184864,
+    "sha256": "9eff8d951253d562f1a44baee396e1d7e0af640e8a8894d9228adde8882e8838"
   },
   "chasuble_ray": {
     "name": "Chasuble Ray",
@@ -296,9 +296,9 @@
     "triangle_cap": 5000,
     "description": "A wide manta drifts overhead with a mitred brow and three long trailing ribbons.",
     "rest_height_m": 0.765,
-    "geometry_sha256": "157ffdfade06205b24fca181eaa76f9b8516643496f172ad4f754019cacb2bed",
+    "geometry_sha256": "3795469eb11f2a318d7e794fbb40adab20d76387da56c5e5e32c397665b1fe2c",
     "atlas_tiles": 6,
-    "triangles": 828,
+    "triangles": 848,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -313,8 +313,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 185312,
-    "sha256": "25a80d1d410b59578425a23ce08e88229afbe437b16d551918c5570f20084344"
+    "bytes": 195160,
+    "sha256": "f2f5de73a820142d0fe300eee5cc541f05427377f4778372e57e807b86f50e3b"
   },
   "choir_clam": {
     "name": "Choir Clam",
@@ -322,10 +322,10 @@
     "file": "assets/enemies/choir_clam.glb",
     "triangle_cap": 5000,
     "description": "A notched pair of scallop valves unfolds around three pleated singing throats. A recurved siphon sets the animal on its foot.",
-    "rest_height_m": 0.955,
-    "geometry_sha256": "3e16dc5977c451c73c0bf799ce92891160218bebeefb21fcb4619e3ccc868563",
+    "rest_height_m": 0.938,
+    "geometry_sha256": "eb1fd2c1b8ae56ccfd02c238abd2a3bbaea1a46ade6bcfbb861826d89b895e7b",
     "atlas_tiles": 6,
-    "triangles": 1252,
+    "triangles": 1270,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -340,8 +340,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 217020,
-    "sha256": "19f440cd3830adcc3b2e5db8c2a8cb851c4f3065d362eb71f59440475bb17847"
+    "bytes": 228772,
+    "sha256": "3b1fa174f4566fe90467544b7e764ee5b5a689036caf130dcbec227bc79f5683"
   },
   "choir_twin": {
     "name": "Choir Twin",
@@ -349,9 +349,9 @@
     "file": "assets/enemies/choir_twin.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.537,
-    "geometry_sha256": "e67449e96156ac3676250d82ddcb4fb21ff4bc8cb1d03ecb5d6e732692d3b74c",
+    "geometry_sha256": "b74db8c0560610d0f04cb63f00cbe65f03105b5bb06c7ea970d79094f5078f8b",
     "atlas_tiles": 9,
-    "triangles": 1740,
+    "triangles": 2080,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -366,8 +366,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 353672,
-    "sha256": "bc032cbe315b1f6fbb335647c53eacd4fd7c5b35de9bb023c57a4dbfc778f249"
+    "bytes": 413596,
+    "sha256": "405b699a433e544001c9da72358e2cbf81ef4f13db06509ea94634039d7eca2d"
   },
   "cistern_cantor": {
     "name": "Cistern Cantor",
@@ -376,7 +376,7 @@
     "triangle_cap": 5000,
     "description": "A squat bullfrog inflates two oxblood cheek sacs below an iron grille.",
     "rest_height_m": 0.702,
-    "geometry_sha256": "6e2d15ac3044b1f1e9abe5e7ca37c898bbf4310980296bf574208a568d428f5d",
+    "geometry_sha256": "0e21c9e8088ae09fbf2ade8d2fe40185cd05e2ecccc294c09052fc7cf3295a73",
     "atlas_tiles": 7,
     "triangles": 1588,
     "surfaces": 1,
@@ -393,8 +393,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 289904,
-    "sha256": "dedcf33c36ea0d966c034e2832ffe0622b3674af2323aedd1e9f152198334476"
+    "bytes": 303452,
+    "sha256": "6f20d12020e9bfd6f9610ff32d1501ce9b1a6b169b156678745e190f3ca40ef5"
   },
   "cistern_diver": {
     "name": "Cistern Diver",
@@ -402,9 +402,9 @@
     "file": "assets/enemies/cistern_diver.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.324,
-    "geometry_sha256": "39d4198d65286965dc258e8671b392752c431b7407916bbfc5258442e543a940",
+    "geometry_sha256": "f8418cedcd80dcb83f7f2bebce9c6edc705732a0ceb81432e99599f0a922ad14",
     "atlas_tiles": 7,
-    "triangles": 1962,
+    "triangles": 2342,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -419,8 +419,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 392616,
-    "sha256": "2bb5bf58d2f224678d8843c229cdf17dc673e841544e6e74669eea3765a37f8b"
+    "bytes": 460272,
+    "sha256": "9f39908b4d4e5ee8331fdf77309e84b8cf9da50a652f974bce7015bdb6fa74fb"
   },
   "clockglass_widow": {
     "name": "Clockglass Widow",
@@ -429,9 +429,9 @@
     "triangle_cap": 5000,
     "description": "Eight striped arching legs hold a narrow waist and a pair of clockglass reservoirs.",
     "rest_height_m": 1.223,
-    "geometry_sha256": "ac96e7f47e1497a3392e042826dd3650ce2b300efa33b4a228b4aa776bf8d849",
+    "geometry_sha256": "180c315181656791d30f4c79e93e34ab54e3d6b515c1b2f908084812db9caeae",
     "atlas_tiles": 7,
-    "triangles": 1420,
+    "triangles": 1456,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -446,8 +446,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 273752,
-    "sha256": "55f436670f2a77c6dd304896fcff6f1c99dba758726fe1d2380ad2716d45ca5e"
+    "bytes": 290560,
+    "sha256": "59eafa0ef2a73034d31e05c58cdcdedf9c9f32a6d7d4854dd38910777e57d41e"
   },
   "cradle_widow": {
     "name": "Cradle Widow",
@@ -455,9 +455,9 @@
     "file": "assets/enemies/cradle_widow.glb",
     "triangle_cap": 5000,
     "rest_height_m": 0.98,
-    "geometry_sha256": "8eef4e8b61299cf144c3b8c46f63c6539316e36bbf8f0b9f713a9003dd3d1a7b",
+    "geometry_sha256": "53d3d4750501c8f106dadc72cf987710919fb6b749b09cf0346d5554c7066bfe",
     "atlas_tiles": 9,
-    "triangles": 2172,
+    "triangles": 2232,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -472,8 +472,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 397384,
-    "sha256": "80c947c31d487ac665a14cfff4f4003c0d6ba8d300813d97eea2348d913b24c1"
+    "bytes": 423096,
+    "sha256": "a1cc1d516aafba8a1bf3504236344b0e9e7b7dd4fc1eb459245e721af233041f"
   },
   "flue_keeper": {
     "name": "Flue Keeper",
@@ -481,9 +481,9 @@
     "file": "assets/enemies/flue_keeper.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.239,
-    "geometry_sha256": "8d5cdf0cc1a1f2dfe606a700321329233d73e462e0484ebc47dfa742caf47be5",
+    "geometry_sha256": "8e3e677962475ebf5e8774ef4a5da2635922823cbd938c017444716cc37f57c4",
     "atlas_tiles": 7,
-    "triangles": 1472,
+    "triangles": 1852,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -498,8 +498,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 320380,
-    "sha256": "e4ff83e32f51b1554821eba5615904e6a57058cb5f1edfa6c7162d621a82629d"
+    "bytes": 383680,
+    "sha256": "29b591bd372613eeed7c9a3cd49414f810e661f2b7ad594a495eb6e54f00912d"
   },
   "font_hydra": {
     "name": "Font Hydra",
@@ -508,9 +508,9 @@
     "triangle_cap": 5000,
     "description": "An overturned font sprouts three eel necks with toothed mouths at different heights.",
     "rest_height_m": 1.487,
-    "geometry_sha256": "2c9eabadc6f83b23dca5d9f416e970f57af489f11f56c1e1499ceb0742fe966e",
-    "atlas_tiles": 6,
-    "triangles": 882,
+    "geometry_sha256": "f368b5eb4e8b5aa8e6507c62a9b2e3946c55f6299efafab7b8d8d6f32d792f55",
+    "atlas_tiles": 7,
+    "triangles": 2286,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -525,8 +525,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 177692,
-    "sha256": "6157b0434664984e39886d2283e46a539b2f7c7caf894fc324adc337f8e5116e"
+    "bytes": 609796,
+    "sha256": "a02503a6c1fcf265d99c227cdf96e23bba5db29f4b6a6cef1d0b8f33f05e3676"
   },
   "glass_lecturer": {
     "name": "Glass Lecturer",
@@ -534,9 +534,9 @@
     "file": "assets/enemies/glass_lecturer.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.497,
-    "geometry_sha256": "b46fc776a8fed79da5dfb098143a00ef8086822738245e98b8c2f3c82c501317",
+    "geometry_sha256": "fd8a0101491ebfd2f961c3a6cfaad6165a55d93991d2e173d045a97725cb3b70",
     "atlas_tiles": 9,
-    "triangles": 1402,
+    "triangles": 1782,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -551,8 +551,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 308488,
-    "sha256": "ac17d0a587a2e4e413bbce6199b726e1f2b0c7613982410522c75b334770d6e7"
+    "bytes": 371268,
+    "sha256": "61b09cf7851a782e44825ad09cb9e92d41f14e7ce69d413d18b91e3e0c039dc6"
   },
   "grave_shingle": {
     "name": "Grave Shingle",
@@ -561,9 +561,9 @@
     "triangle_cap": 5000,
     "description": "An anteater armored in overlapping funeral plaques. Its long probing tongue precedes its feet.",
     "rest_height_m": 0.89,
-    "geometry_sha256": "6d0421e001e5c5b7229a0d4bc6b8b90534a490e4b3bcddc997d587a24060b03b",
+    "geometry_sha256": "05cf54b404222c47012b4676a69182d19f217cfca7f3aee7f63eef1a1bf00afc",
     "atlas_tiles": 5,
-    "triangles": 1352,
+    "triangles": 1372,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -578,8 +578,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 251976,
-    "sha256": "9adbbe428cb37ea5a2c703e81bc92c7f745f8e4f0bf7bc9ddc143441c0a20876"
+    "bytes": 265616,
+    "sha256": "e95302e35fbfb69d8c48a03777449afbe27532264e3cc8f84e321d5f9bc8ffab"
   },
   "hearse_crab": {
     "name": "Hearse Crab",
@@ -588,9 +588,9 @@
     "triangle_cap": 5000,
     "description": "A shieldlike left pincer and narrow right picking claw mark this sideways passage guard.",
     "rest_height_m": 0.874,
-    "geometry_sha256": "ae55d72edcf2bd67281ba1779c6ff0e39840d8c42f641c1c5e3042638e183bf7",
+    "geometry_sha256": "ae506ceb40075a474ebb75bb8a83b1274526af30ca4ebe03994bc6d8991beb3a",
     "atlas_tiles": 5,
-    "triangles": 1300,
+    "triangles": 1324,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -605,8 +605,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 255836,
-    "sha256": "dd0e7eee1401df1588b5914128e3ecfb793ff7b6666622dfca0b6bf120d491b1"
+    "bytes": 270028,
+    "sha256": "61ac0acf8c556ccfb2d12410b99fb9cd80bf6290eac6e553961d6b6d4d9885f7"
   },
   "hearth_chimera": {
     "name": "Hearth Chimera",
@@ -614,9 +614,9 @@
     "file": "assets/enemies/hearth_chimera.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.254,
-    "geometry_sha256": "271b8646dda0e38540a12dadbb1edf47850193052d93db46b844737b9cb2b708",
+    "geometry_sha256": "aa5a00b61b9536ededa1c0d9c144094e9baf984f00fe5da81461a121bbf5a20a",
     "atlas_tiles": 6,
-    "triangles": 1084,
+    "triangles": 1144,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -631,8 +631,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 222276,
-    "sha256": "c35a142d27b5ca354ec0cafefdd26ee0fd78711169e746831c0f38ce396c4c45"
+    "bytes": 239300,
+    "sha256": "93b64a9fbd9f66b4e84abf089873d26480c5ab91c2723f1fafc59cb389554b1f"
   },
   "hem_threader": {
     "name": "Hem Threader",
@@ -640,10 +640,10 @@
     "file": "assets/enemies/hem_threader.glb",
     "triangle_cap": 5000,
     "description": "A loop of leech rises from the floor, its mouth ring held out like an infirmary needle eye.",
-    "rest_height_m": 1.0,
-    "geometry_sha256": "02515e0cd68ebdff4fcc488bfcd582c6d2b2372560c5dc7209c344134bc5a5b1",
+    "rest_height_m": 0.999,
+    "geometry_sha256": "aedf6f56df037733b7849a7a77cc73caa0a0062353096f79ff1de79e5b465b28",
     "atlas_tiles": 4,
-    "triangles": 1066,
+    "triangles": 1386,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -658,8 +658,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 263524,
-    "sha256": "a409c83723befbd9e3f4baf078572cef4d43c96473d86f6da3f439115daacb12"
+    "bytes": 317912,
+    "sha256": "20ed6eb6a38547c4f8ce0d9598fa6d122e53636316fcfce247b528b27f107712"
   },
   "incense_train": {
     "name": "Incense Train",
@@ -668,9 +668,9 @@
     "triangle_cap": 5000,
     "description": "A winding many-legged body bears a procession of perforated incense pots.",
     "rest_height_m": 0.624,
-    "geometry_sha256": "0b941ce8ada76c1ef5e0f8cd865aa66750e754aac35e8100056925af09c28eb3",
+    "geometry_sha256": "e14c025d2e1eb67c6f222899378bab4333bb9a2d0d7bb9cc94df942ddca2420a",
     "atlas_tiles": 7,
-    "triangles": 1408,
+    "triangles": 1632,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -685,8 +685,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 273368,
-    "sha256": "c61095414862cf658158f438fa3943b30269bbb41c1580ecba4f593a8c485c4b"
+    "bytes": 317304,
+    "sha256": "e84455d21bfd8622aeb41915d14776f7c16182a60734cad175153ec22990afe3"
   },
   "ink_surgeon": {
     "name": "Ink Surgeon",
@@ -694,9 +694,9 @@
     "file": "assets/enemies/ink_surgeon.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.557,
-    "geometry_sha256": "3b80ebad6ff1e480952e20c6622ed9aacc6a860310e6e4f20a530bf46e787a88",
+    "geometry_sha256": "f362fd1ea0a0ce5d33eae9644dc7023b9a7b0b496cca27a9f61c16765cf6ba52",
     "atlas_tiles": 10,
-    "triangles": 1824,
+    "triangles": 2164,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -711,8 +711,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 399844,
-    "sha256": "348b6a180070fc605f4842627df8c5aec756bbcf1e092f6919b0a5406550f3a7"
+    "bytes": 444196,
+    "sha256": "99aa657245203360918db29145cd52b6392900f095d7f35d4430d2fae8c68067"
   },
   "knuckle_pilgrim": {
     "name": "Knuckle Pilgrim",
@@ -720,9 +720,9 @@
     "file": "assets/enemies/knuckle_pilgrim.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.263,
-    "geometry_sha256": "006a51db23b67e931faa85718e13fd25c7889e92f11d603779b247fd34e375fa",
+    "geometry_sha256": "fa94988472bdb44ff4234c142bc13731fa3a14df85bc5c9c5ed83747befbda35",
     "atlas_tiles": 5,
-    "triangles": 1404,
+    "triangles": 1824,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -737,8 +737,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 314404,
-    "sha256": "30be33ba2738c13cd82b047e1ea654b5e93c33a40fbb9683b114b24e8bc78e18"
+    "bytes": 383164,
+    "sha256": "9d334685b1061328178b0bfd4da67fff37ba596f5bf2adca6d1631e1e206a5e3"
   },
   "lamp_medusa": {
     "name": "Lamp Medusa",
@@ -747,7 +747,7 @@
     "triangle_cap": 5000,
     "description": "A hanging ward lamp spreads twin brass shutters, baring an oxblood pupil between two pale volley sconces.",
     "rest_height_m": 1.33,
-    "geometry_sha256": "d5c47fc3760e1b53e18d211541bdef1bafc64df51f8b214ddc6e5f9bbcdc56cb",
+    "geometry_sha256": "695536c7471a26587a4d3dcbdd29c165b1fea3bf93f36ced7a31e9a84eea9c52",
     "atlas_tiles": 7,
     "triangles": 2404,
     "surfaces": 1,
@@ -764,8 +764,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 458976,
-    "sha256": "4778aa66fbb900d77d80cec2ce63a467efc23cd3beb4230c95e5c952e4c6310c"
+    "bytes": 478352,
+    "sha256": "09cc2a2516d4d2457ebd1febaceeb69c5400ffa1407172386ca86752f6d1985a"
   },
   "lantern_garpike": {
     "name": "Lantern Garpike",
@@ -773,10 +773,10 @@
     "file": "assets/enemies/lantern_garpike.glb",
     "triangle_cap": 5000,
     "description": "An airborne deep-water pike turns a pale lure above its open two-part jaw.",
-    "rest_height_m": 0.719,
-    "geometry_sha256": "f4effd08e245450143698b37af24872c76ffc890eb12b64a49a5abc7119131eb",
+    "rest_height_m": 0.718,
+    "geometry_sha256": "58270af8976953401447dca6e963342f60adeb683e1fd9d0a3cd0735406edd3f",
     "atlas_tiles": 7,
-    "triangles": 784,
+    "triangles": 912,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -791,8 +791,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 173176,
-    "sha256": "cd93dfb2908802e94a93c58951fb7d0cd9a4e8ddff64303303727267b95a25a4"
+    "bytes": 197024,
+    "sha256": "c101365daae3dc1d310b8c1ccb12c401703c93cdfa5ea4aefdc2f3eed57d5cc8"
   },
   "last_archivist": {
     "name": "Last Archivist",
@@ -800,9 +800,9 @@
     "file": "assets/enemies/last_archivist.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.025,
-    "geometry_sha256": "4eadc20c188c2ac2ed57330226200fc04426e1cec4252756a4b9fc2a61999f9d",
-    "atlas_tiles": 7,
-    "triangles": 1000,
+    "geometry_sha256": "f3f6ff440c36c152c399972a69c186641e11c76af21a365b29574b1cc8b096a1",
+    "atlas_tiles": 8,
+    "triangles": 1060,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -817,8 +817,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 174852,
-    "sha256": "2415f3f572f3bda035f7de6d720626e6ac9ad2c4b874d2b047a44a9c815569c1"
+    "bytes": 190948,
+    "sha256": "4f9a623f658f15724cac33cdab95f5f4bb24d833db76557ecb055bd537cdaed7"
   },
   "last_visitor": {
     "name": "The Last Visitor",
@@ -827,9 +827,9 @@
     "triangle_cap": 5000,
     "description": "A hovering lantern idol opens its ring of brass arms before swinging its thurible.",
     "rest_height_m": 1.93,
-    "geometry_sha256": "21d94eead0faca0b7377962db572a527ecfb258684f7f184f091b6d1e2cf5d98",
-    "atlas_tiles": 7,
-    "triangles": 2358,
+    "geometry_sha256": "8181b8dd4f3f4101a00d0720fc82399235a3804d784912ed089421d04305bdd7",
+    "atlas_tiles": 8,
+    "triangles": 2562,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -844,8 +844,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 420676,
-    "sha256": "3df086ffdaa9e08f3c9ae95cb96465ae6e0ff5deffc25871a5fce207c7f2a205"
+    "bytes": 466380,
+    "sha256": "de9b568903ff1d2d41c7bff1b271cfcccdb5e1e3f12b74646e33dea4124b5224"
   },
   "latch_bailiff": {
     "name": "Latch Bailiff",
@@ -853,9 +853,9 @@
     "file": "assets/enemies/latch_bailiff.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.153,
-    "geometry_sha256": "b57bd8c1a055c757dad477a500a588c706a13a32d658064a5e4bdeac4738fc0d",
+    "geometry_sha256": "50d23ef6a805f054327e59a6a5e1594b8073293850fb8e36f7ec6a9ad0b7c2a6",
     "atlas_tiles": 8,
-    "triangles": 1736,
+    "triangles": 2156,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -870,8 +870,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 382016,
-    "sha256": "26670d97843918d64e6ef53418163e58e53af769f382334fafa85bbbb7042836"
+    "bytes": 453044,
+    "sha256": "fa8a692863c930e335bb528cac7d6a9ff9e438b8c733a827fde93bd57cff8e78"
   },
   "margin_mantis": {
     "name": "Margin Mantis",
@@ -880,9 +880,9 @@
     "triangle_cap": 5000,
     "description": "Folded forelimbs form two sweeping calligraphic hooks below an angular mask.",
     "rest_height_m": 1.493,
-    "geometry_sha256": "7bbdc4f09b3fad972b906dd7a7bf34d5dee675d6562f712fc167706a8fe5ec88",
+    "geometry_sha256": "33690112f3a764f041b3756942e87c3000a89b2ab002118f56877a6735e54ee9",
     "atlas_tiles": 8,
-    "triangles": 924,
+    "triangles": 960,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -897,8 +897,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 203996,
-    "sha256": "2c4c93d0e7e429ba200e432509e0b480796e32b74f340da15659c2993f7486e8"
+    "bytes": 217064,
+    "sha256": "babffda497e2fe58c35d8cb84a8e8b11073cd1fb0e8e1ff190f04c08627387eb"
   },
   "marrow_notary": {
     "name": "Marrow Notary",
@@ -906,9 +906,9 @@
     "file": "assets/enemies/marrow_notary.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.018,
-    "geometry_sha256": "bbced908fb10916ecd685ada55b26a8efc19bc236f48cbfa1bccebe9d50223e2",
+    "geometry_sha256": "b32102faa120f55c6fd43116c413fe462726d5dfd71dbee8193aaf9b5dda8da8",
     "atlas_tiles": 8,
-    "triangles": 670,
+    "triangles": 730,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -923,8 +923,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 118120,
-    "sha256": "48913b01031699f8e1ee2aaf0ec19283b82421f26b796b48573c557044f566a8"
+    "bytes": 131496,
+    "sha256": "34709fd698b283f62d51b69922eb2eb4709d95d3117443236ee2b698913d2a30"
   },
   "marrow_parasol": {
     "name": "Marrow Parasol",
@@ -933,9 +933,9 @@
     "triangle_cap": 5000,
     "description": "A gilled umbrella stands on three asymmetric bone stilts, a blood-red lure beneath its rim.",
     "rest_height_m": 1.361,
-    "geometry_sha256": "f4c460f2226f271bfdb150a00a5c619c55f7d6241a499fe3e361b48688a1be72",
+    "geometry_sha256": "1750c7c4de44647c6bb90b37197a3203f7150364e80823780ce9b94b601f74ff",
     "atlas_tiles": 6,
-    "triangles": 902,
+    "triangles": 986,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -950,8 +950,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 183748,
-    "sha256": "cb99c32fc8be1824b802eafce9364ab578d3bacf8c3b71a26b30705e28c8a08c"
+    "bytes": 203232,
+    "sha256": "a6cacbd7847ccfb01414338e2240d8b54dd72a0f536c20d3908d66c884381b58"
   },
   "mirrorgraft": {
     "name": "Mirrorgraft",
@@ -959,9 +959,9 @@
     "file": "assets/enemies/mirrorgraft.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.158,
-    "geometry_sha256": "db310580bf561b757747b952d7309f1b79f6d2a1b29977a2d4fa6c2c676fa668",
+    "geometry_sha256": "35455ea93619d0535d6927762d9b884d2bdbc3c175bb1f21038cbd3b421d7279",
     "atlas_tiles": 10,
-    "triangles": 1670,
+    "triangles": 2010,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -976,8 +976,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 405016,
-    "sha256": "5b9c3e1e06efdbfa4410b72704d8a288ed3108f63bdf370acec5981cc54a759e"
+    "bytes": 464980,
+    "sha256": "5c94eef5c583eac64e3c54bd23d1bea17d5f27f924a71cb4affd295a1f19a8e8"
   },
   "mortuary_bellows": {
     "name": "Mortuary Bellows",
@@ -985,9 +985,9 @@
     "file": "assets/enemies/mortuary_bellows.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.507,
-    "geometry_sha256": "2bcb4da29cc716141d30076044f5e7dd9c450439f63e3fd38c4be89e69436803",
+    "geometry_sha256": "2be708740f5a0082b73292e1eda3a888f943f12571bdf7493a4d3c0a6fd3adf6",
     "atlas_tiles": 7,
-    "triangles": 1650,
+    "triangles": 2030,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1002,8 +1002,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 352348,
-    "sha256": "9a2b7e79a2a39532797b1747cdf95ad8db61168ce354671b1e23c197b3400cf7"
+    "bytes": 417596,
+    "sha256": "53db358440bdc10319b01d875c4a91c93cbc86c035e63fd78063064b52737e82"
   },
   "night_cartographer": {
     "name": "Night Cartographer",
@@ -1011,9 +1011,9 @@
     "file": "assets/enemies/night_cartographer.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.372,
-    "geometry_sha256": "47d2ebf0765626d4539a0546ef9999f543e6af8205f758bab0a235808d22a016",
+    "geometry_sha256": "5052ac4d803ac1251f370dbf4685c2fff0476aca1434e7a91fe9a0d0d5979082",
     "atlas_tiles": 10,
-    "triangles": 1184,
+    "triangles": 1564,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1028,8 +1028,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 289524,
-    "sha256": "342553222121175d7375de04e1233322b6bee953376cb93accf0c2d1397ec4f6"
+    "bytes": 350988,
+    "sha256": "a929d0a79b62cd61bbd7e99a6d5f2488e8c135baddf375599dbbb800aeec2619"
   },
   "obol_wasp": {
     "name": "Obol Wasp",
@@ -1038,9 +1038,9 @@
     "triangle_cap": 5000,
     "description": "Circular coins flank a wasp with a long ant abdomen held under a pair of high wings.",
     "rest_height_m": 0.79,
-    "geometry_sha256": "a24c2ce8c5738bbac30534f0ec1f8093273e19f48be9d7e39f09b37e4a1c2cee",
+    "geometry_sha256": "3e2efd870464c9fafd6ceebb8ef70fe4da0c3e644f99ea52e8a3f7f3f38a3b1a",
     "atlas_tiles": 5,
-    "triangles": 980,
+    "triangles": 1016,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1055,8 +1055,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 199580,
-    "sha256": "f1b05778854fec872253674458b11de6ec94f484ff429b116bf1591c8b2fb2c4"
+    "bytes": 213312,
+    "sha256": "007993a38d19f0c427ae86f40fe8173efeb88c6a767f807313aa94b9c1c7730c"
   },
   "organ_votary": {
     "name": "Organ Votary",
@@ -1064,9 +1064,9 @@
     "file": "assets/enemies/organ_votary.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.399,
-    "geometry_sha256": "76c0e9f51225cef3bdba2dfebbd51ff6048330441637205fc3378c146ef7bc18",
-    "atlas_tiles": 7,
-    "triangles": 1934,
+    "geometry_sha256": "575bb3d203625075afa36cb555eed93e005cb8832ce63cd4cbae63168da2fb20",
+    "atlas_tiles": 8,
+    "triangles": 1994,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1081,8 +1081,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 333260,
-    "sha256": "6c3c2d8cb261787905e31eb4cc062c1e67cd90c252dfd38615ff4949631f49d6"
+    "bytes": 356888,
+    "sha256": "e61cb47d269328a25df2d5b913954939409c96b3bf90a59fd9e1f9ff27a3215d"
   },
   "ossuary_surrogate": {
     "name": "Ossuary Surrogate",
@@ -1090,9 +1090,9 @@
     "file": "assets/enemies/ossuary_surrogate.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.358,
-    "geometry_sha256": "cb162350c7e38fcb415974d53e1a5075c98185aece4c703d504b2ee043ec673c",
+    "geometry_sha256": "d1ef28a4deddb3137cbe7c32293a8d963a0034b7cb1fcb58eba23a76946d9e56",
     "atlas_tiles": 9,
-    "triangles": 1730,
+    "triangles": 2110,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1107,8 +1107,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 380028,
-    "sha256": "15decf85e5100b56184bb57722892a128e97cf96e055e93a5d77faff1f7f25f9"
+    "bytes": 445204,
+    "sha256": "6277edcd80e1f23c26af9f133d41d93958c2eeafa39160aba42e17064de65285"
   },
   "pall_crane": {
     "name": "Pall Crane",
@@ -1117,9 +1117,9 @@
     "triangle_cap": 5000,
     "description": "A tall carrion bird probes through the arch with a beak longer than its folded wings.",
     "rest_height_m": 1.831,
-    "geometry_sha256": "229d38a5840a5717508c2666182f52c0fc8023e4f153207a7e2753a4bf893cef",
+    "geometry_sha256": "043668d3bd78539b0d013108979960731246f8ca511d51d9a9fc94111c94556a",
     "atlas_tiles": 7,
-    "triangles": 784,
+    "triangles": 804,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1134,8 +1134,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 177260,
-    "sha256": "ea11e6086a9d1d7360d99193e50c6042febf88f38e38ce561ab44e0164b36a65"
+    "bytes": 186692,
+    "sha256": "7812a637b2e65c4eda27c59850ab7cd4e174f303a8b5258a24b3f89be409544c"
   },
   "pallbearer_sow": {
     "name": "Pallbearer Sow",
@@ -1144,7 +1144,7 @@
     "triangle_cap": 5000,
     "description": "A coffin-bearing boar draws its long ivory sweep-tusk diagonally above a shorter iron cheek guard.",
     "rest_height_m": 1.12,
-    "geometry_sha256": "3c34a5cb59f94de4f5a67dbf06f37d91227dc0cc63dcde46130b7b17cfeab010",
+    "geometry_sha256": "cff0bfadd09bfb41e795e80b1a901b0b76aafb0bc2bf1f107ce16f901fda170b",
     "atlas_tiles": 8,
     "triangles": 1396,
     "surfaces": 1,
@@ -1161,8 +1161,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 265892,
-    "sha256": "3046c56f949c196b17d69b355f4b66701d6a99844696506a9f03548413f2d6d0"
+    "bytes": 277288,
+    "sha256": "85e2f93acdc2db7236ee776ea0dfb4a5026412a708ed496de175a2852be77e7d"
   },
   "peal_bat": {
     "name": "Peal Bat",
@@ -1170,10 +1170,10 @@
     "file": "assets/enemies/peal_bat.glb",
     "triangle_cap": 5000,
     "description": "Paired bell ears and a dangling forked tongue identify this broad membrane-winged flier.",
-    "rest_height_m": 0.792,
-    "geometry_sha256": "137adfef1b114f2a4b5b73d45327ab7867163ae02096cce7cd33d505b88aa325",
+    "rest_height_m": 0.831,
+    "geometry_sha256": "4231ac2c8b27035c65effac2a20760f1f309d8bc79caa9ccc1e67ea431d6ea69",
     "atlas_tiles": 7,
-    "triangles": 857,
+    "triangles": 893,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1188,8 +1188,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 167348,
-    "sha256": "7dfa89e22a5b4751b8deeeb9b0aaaa310137f1f620cfeaac0c11ad817e0c103a"
+    "bytes": 179612,
+    "sha256": "e4f830fdbf484f617aacf63c308b8ab7f60cb022175ffe73c93dab430adbc8b1"
   },
   "processional_hart": {
     "name": "Processional Hart",
@@ -1198,7 +1198,7 @@
     "triangle_cap": 5000,
     "description": "A tall sentinel whose split rack carries pendulous votive lamps.",
     "rest_height_m": 2.211,
-    "geometry_sha256": "21d76d5f9cfad6034717df98c2bc53fe4f9d7de6fbae1de6b9862fde5599c3d3",
+    "geometry_sha256": "13246312bf491962ab36ead3f8476271b48adf84d31f6607d2aeb88de0edac0d",
     "atlas_tiles": 7,
     "triangles": 1168,
     "surfaces": 1,
@@ -1215,8 +1215,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 226376,
-    "sha256": "24ce17ee1e7241c392f84b2b088541f3ec9a38038415c3da7f5ce4e5b66ac0bd"
+    "bytes": 235896,
+    "sha256": "59e1ccec6a7d5f37a75d0faeb7046812f53b97949ef72d585d5b76b5d9f99514"
   },
   "pulpit_runner": {
     "name": "Pulpit Runner",
@@ -1224,9 +1224,9 @@
     "file": "assets/enemies/pulpit_runner.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.85,
-    "geometry_sha256": "12f6160aff33c0089359e01ace8a46400f3b6d393fc078d0c0bf2f791a40d52b",
+    "geometry_sha256": "77688a9598a94394afe6383101dfd538774777326ef2a7d5801be0cc66fd3c85",
     "atlas_tiles": 8,
-    "triangles": 542,
+    "triangles": 602,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1241,8 +1241,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 110900,
-    "sha256": "fff9f700980a66628a93b8264af4e8877891f4c48f1c0f6714936ff2d517db02"
+    "bytes": 123100,
+    "sha256": "6f5453b4a93e223d03668538c1ba095895d8b7ef46f2fa004b42eba780c0f8e8"
   },
   "quay_knocker": {
     "name": "Quay Knocker",
@@ -1250,9 +1250,9 @@
     "file": "assets/enemies/quay_knocker.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.452,
-    "geometry_sha256": "c355c65448946fa05078ce3e9c844b07d109cb814a9b53c083e08f5e9d71846e",
+    "geometry_sha256": "9d3971d3c5067eb9f5444a936a850f45ba40d23d2cb8e38e9f461bbbec554166",
     "atlas_tiles": 6,
-    "triangles": 1580,
+    "triangles": 2000,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1267,8 +1267,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 335696,
-    "sha256": "b9c26a6901a9fbaa0cb4db7c920c83c401e8d657d917b0f8a474558134dd84e9"
+    "bytes": 405560,
+    "sha256": "ddd6a5005530e6d5260579b4582255f71f2ef8be204cd854973f9543f6c3a24c"
   },
   "reliquary_snail": {
     "name": "Reliquary Snail",
@@ -1276,10 +1276,10 @@
     "file": "assets/enemies/reliquary_snail.glb",
     "triangle_cap": 5000,
     "description": "A slow key bearer drags an upright spiral shell behind two glass-tipped feelers.",
-    "rest_height_m": 1.16,
-    "geometry_sha256": "997d3323787318f36f7b869ecab2a36a0de534bc0a4eab6843363acb22ae7cec",
+    "rest_height_m": 1.126,
+    "geometry_sha256": "c244a131471e96b7cc543fe907bef399be88ebc26d57a741dd0fa839dedd8426",
     "atlas_tiles": 6,
-    "triangles": 1588,
+    "triangles": 1608,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1294,8 +1294,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 257084,
-    "sha256": "fb4a7386aa3bf42a0e3371898ded49acd1628d148c8be6e4075f61eacfc78a1e"
+    "bytes": 276576,
+    "sha256": "e6c1caf153af34ec63d47492862d3402a87892b104adaca20d1ecfd56f21248b"
   },
   "rosary_asp": {
     "name": "Rosary Asp",
@@ -1304,9 +1304,9 @@
     "triangle_cap": 5000,
     "description": "A crowned serpent rises out of a bead-studded coil to open two striped hood panels.",
     "rest_height_m": 1.183,
-    "geometry_sha256": "e3e4b6eb3d6298c8c1cffd901e2ddbd8f7bf7f0b78ede74d54df0a38db1742a8",
+    "geometry_sha256": "6caa3eee515005274d9cfc74a59d2231dcb8c8823dc6b7ca49433563e3522b34",
     "atlas_tiles": 5,
-    "triangles": 1404,
+    "triangles": 1422,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1321,8 +1321,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 237944,
-    "sha256": "d2445a7872bc7c6d7769f9727fa4de41fc1b70fc5a272cfaaaad120d7198d5c0"
+    "bytes": 251988,
+    "sha256": "96285ae1fa5f2780250992f9322cd1b85e73943d8545079f36a176535e36e65d"
   },
   "sacristy_terrapin": {
     "name": "Sacristy Terrapin",
@@ -1331,9 +1331,9 @@
     "triangle_cap": 5000,
     "description": "A crouching siege beast with a stepped stone shell, a central chapel spire and slit windows.",
     "rest_height_m": 1.49,
-    "geometry_sha256": "81704764d2a37380619b75baad3ea9c09c453bd4435febed55f86455e5f93f0c",
+    "geometry_sha256": "1b9ef1611f71a7a4fbec4c1a099a97fc45fdee520a57ed40873ddd48d8493dcd",
     "atlas_tiles": 6,
-    "triangles": 1060,
+    "triangles": 1080,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1348,8 +1348,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 215980,
-    "sha256": "123fe7675ebc350b97a7f0c1f37dd860abffa3d0735782a8309b5d595cc7678e"
+    "bytes": 227988,
+    "sha256": "032685e3d791959718f000194f7a47557503be680ef5a7a1f494a9935bb9d62c"
   },
   "salter_of_names": {
     "name": "Salter of Names",
@@ -1357,9 +1357,9 @@
     "file": "assets/enemies/salter_of_names.glb",
     "triangle_cap": 5000,
     "rest_height_m": 0.6,
-    "geometry_sha256": "0afb3eb145873ae2a37ab7992acb6e14810e775fa074832a15608eef26b98d10",
+    "geometry_sha256": "c82669ee899a28239d942ffceed84eaa34d4bde801a0ad6d04bcf6a66deaaf98",
     "atlas_tiles": 7,
-    "triangles": 1228,
+    "triangles": 1288,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1374,8 +1374,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 269744,
-    "sha256": "b8d68d143489663aa5ee3c94d49d86d4e2fa3a09391e20b4826520cd1fe1d8fb"
+    "bytes": 288152,
+    "sha256": "b95372a44bd981b40cbfcee72ebec67947fb05c784825cbfdff67acb251e6dae"
   },
   "scarlet_almoner": {
     "name": "Scarlet Almoner",
@@ -1383,9 +1383,9 @@
     "file": "assets/enemies/scarlet_almoner.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.421,
-    "geometry_sha256": "29de25775534b2a836a5d37016bf5e710608b9373f00681aa5dec8e9dff2ff74",
+    "geometry_sha256": "a8777205ac7ac634f906be891fc84da7a85085c0b68084d6f4640aec7437fac1",
     "atlas_tiles": 9,
-    "triangles": 1664,
+    "triangles": 2044,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1400,8 +1400,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 350056,
-    "sha256": "6b4f52c72e6a8b5fd58366fabe2c989e173452518fb48293cc515ce296e592be"
+    "bytes": 415032,
+    "sha256": "00271c221401e3876e37589816b004013cabfbf209804f79aacefc01ff95783d"
   },
   "sexton_scorpion": {
     "name": "Sexton Scorpion",
@@ -1410,9 +1410,9 @@
     "triangle_cap": 5000,
     "description": "An articulated crook carries a hanging handbell above the armored pincers.",
     "rest_height_m": 1.168,
-    "geometry_sha256": "be3fd132b6504f8573bb034fcd5ea5b174855df6f7c3d076639a571d571feba7",
+    "geometry_sha256": "c8a6978b9466ab61f9e630159c73ae38d919769f30c344c34234f4f314d18e94",
     "atlas_tiles": 4,
-    "triangles": 1540,
+    "triangles": 1560,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1427,8 +1427,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 300084,
-    "sha256": "d637a462dd258a45aaa821850d6ac38f4a1bc50128a656b5ac77e657b6a2b672"
+    "bytes": 315212,
+    "sha256": "99d108d81a2f2a7b46237f8af55fd191fcd4d1a838d69685eba56485f5cc2e1b"
   },
   "shutter_saint": {
     "name": "Shutter Saint",
@@ -1436,9 +1436,9 @@
     "file": "assets/enemies/shutter_saint.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.4,
-    "geometry_sha256": "2ec2a203aa233087c1c1bc35819d183ff6aa2db4ab8b96066bec4bdb25667d14",
+    "geometry_sha256": "ed4f180dc2b49037956a2bf5a89f8881df4d74b80451e3097c9270b8c629f813",
     "atlas_tiles": 8,
-    "triangles": 500,
+    "triangles": 560,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1453,8 +1453,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 104164,
-    "sha256": "44b52bd6f48d6f7a25750e4c94a34aa2e4fca05f38d23772f5ffa96e404ad405"
+    "bytes": 116212,
+    "sha256": "03f4d1c6f5b410c6c42d7664f63747c299f23221e2d634f64fcb1e4a6d91b1f5"
   },
   "siphon_courser": {
     "name": "Siphon Courser",
@@ -1463,9 +1463,9 @@
     "triangle_cap": 5000,
     "description": "This narrow six-legged runner stops to flare a white radial sucker.",
     "rest_height_m": 1.192,
-    "geometry_sha256": "17803ce0cac6c46b4847537e368a0ba8bb8454579e90df4ef7947822c5cba885",
+    "geometry_sha256": "d52699dbdb2d44685091902034472cda3766e7efe7f719a94275a37e88ffbb64",
     "atlas_tiles": 4,
-    "triangles": 1382,
+    "triangles": 1402,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1480,8 +1480,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 272556,
-    "sha256": "412faff448a220f6219583c7e90474621e039f97dbe794b071aefb0dfc9f488c"
+    "bytes": 286516,
+    "sha256": "7bac2fbee593fd87c208ea3eaef5058bf1e30c46b14091aa9b88709bde251d5c"
   },
   "sluice_beetle": {
     "name": "Sluice Beetle",
@@ -1490,9 +1490,9 @@
     "triangle_cap": 5000,
     "description": "An iron shovel horn parts the way for paired elytra and four bright valve wheels.",
     "rest_height_m": 0.731,
-    "geometry_sha256": "31a87edcb91bdf2d71da05871a79cdb6f1ea74c54ed1e6e71ee0036a05303393",
+    "geometry_sha256": "ff805e649177721538ddbe4bdd4e938aed5d561e9cf1eb7779451dce830f7c1f",
     "atlas_tiles": 9,
-    "triangles": 1168,
+    "triangles": 1204,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1507,8 +1507,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 244144,
-    "sha256": "7700fa8d4285382b0319e164f0b3aca345e5f8f1ddbd4b4394346e249d335f29"
+    "bytes": 259256,
+    "sha256": "22afc9b0382616541a3d3891e48d897710db8790ad942f0e3d991211ad76a243"
   },
   "thorn_abbess": {
     "name": "Thorn Abbess",
@@ -1516,9 +1516,9 @@
     "file": "assets/enemies/thorn_abbess.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.405,
-    "geometry_sha256": "62e061e6b6e2c1923d7e244d995ea7fc9b7b02d07d3841418d653f94b07e839c",
-    "atlas_tiles": 4,
-    "triangles": 792,
+    "geometry_sha256": "eab69f3b023806c577531aed63049125cf7758ed3fd3a65a9020715af3edc463",
+    "atlas_tiles": 5,
+    "triangles": 852,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1533,8 +1533,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 176020,
-    "sha256": "7456b6077f22d1b5519f677169697698bce9866ba2d0585ef99aaa8becbdd4d9"
+    "bytes": 190276,
+    "sha256": "2be00c571455554099d1cfd94eb2395dc26f2c4fbfdc7dabad0c7560ae01ec8e"
   },
   "tide_chorister": {
     "name": "Tide Chorister",
@@ -1542,9 +1542,9 @@
     "file": "assets/enemies/tide_chorister.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.262,
-    "geometry_sha256": "88de39e2b095cdcd696779e1cc37bd75cbf4fdadb9581039ac97bf80fcecd02a",
+    "geometry_sha256": "7d1da90d656e2870b0b8c4ceceffdfc9310890b8d723ecd6f064c96047324419",
     "atlas_tiles": 6,
-    "triangles": 1450,
+    "triangles": 1510,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1559,8 +1559,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 223196,
-    "sha256": "0ce87148d05131245f252703557812b7070d0e14c5f9087744fe16e3ccdee430"
+    "bytes": 243016,
+    "sha256": "79c03f4b2de5655dfcb60ee7c8cb3331e821de68cbcdada94c6401ccf483181f"
   },
   "tithe_weight": {
     "name": "Tithe Weight",
@@ -1568,9 +1568,9 @@
     "file": "assets/enemies/tithe_weight.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.888,
-    "geometry_sha256": "cdf818418249f5f66cb6f911b149c490f29ba8c5a90a4052c852a12e4eb8ad12",
+    "geometry_sha256": "7f0694370431fa8f7eec7ef11279b2731d0233705b1f95737d7206f39995c533",
     "atlas_tiles": 7,
-    "triangles": 1862,
+    "triangles": 2282,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1585,8 +1585,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 370800,
-    "sha256": "37b2b253a62930344fd5923b0a57cf59eb67f5ecd1bff3f20b5994ca18d1c49b"
+    "bytes": 443056,
+    "sha256": "fbaf2486f3ca902499a11913f29e03b9bcb63bdab946ce3c9f59a161e6cbdae5"
   },
   "triptych_lynx": {
     "name": "Triptych Lynx",
@@ -1595,9 +1595,9 @@
     "triangle_cap": 5000,
     "description": "Three arching tails frame a lacquered feline death mask. One tail bears a wax seal.",
     "rest_height_m": 1.358,
-    "geometry_sha256": "4fd60bfb8440af4a7cb48a238f0a67277984e764c4facc894e02fa23f52c718e",
+    "geometry_sha256": "3652295ac85e167b42c9e47c460d02f083d66e3b402c3abf899b107e886b006a",
     "atlas_tiles": 6,
-    "triangles": 1436,
+    "triangles": 1454,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1612,8 +1612,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 280640,
-    "sha256": "29bf9dd14927d6c57db73f5ab52e0eff3aa9b96694525ca2503f6589c2321c4e"
+    "bytes": 295028,
+    "sha256": "1b2f6af6773e8f6456dce2409ab61c5059baa377a94414652bdd3cc786806faf"
   },
   "undertow_usher": {
     "name": "Undertow Usher",
@@ -1621,9 +1621,9 @@
     "file": "assets/enemies/undertow_usher.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.046,
-    "geometry_sha256": "30f34ce6e00cd35d8a67de98e997f5ef37f6a58bfbff123f86423225f550205f",
+    "geometry_sha256": "fb8517daf18d9d00ae9133c3a62bae660f3b73f97b835902bf705df3dd338b64",
     "atlas_tiles": 7,
-    "triangles": 1520,
+    "triangles": 1900,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1638,8 +1638,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 332408,
-    "sha256": "34b5d36bdc68a2885d0dece3506ad9c00ac788a001feb6042f4ee01aafb9ac14"
+    "bytes": 396276,
+    "sha256": "cf6fce1c4b192ebd2ff2cc558ae4cbd891863669d33a90c45e6293a6c802d5f7"
   },
   "urn_groom": {
     "name": "Urn Groom",
@@ -1647,9 +1647,9 @@
     "file": "assets/enemies/urn_groom.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.076,
-    "geometry_sha256": "96a1acd2aa37726d74ee58a59b50872613ee51e9ce149122db3bfbe1f6199aa9",
+    "geometry_sha256": "04ea49b24ce1eee515dba700dbcde49e586ace779856e2d689774c649888dfb9",
     "atlas_tiles": 10,
-    "triangles": 1768,
+    "triangles": 2108,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1664,8 +1664,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 357836,
-    "sha256": "cc68811a70b27ea7af2826d24f6ae68e1713745adda98c8144a3a37ce8967028"
+    "bytes": 417740,
+    "sha256": "9f4207053ed6ace0b5a61a70a3d1dec50005f40a5cea9b177b2d825911e5d68d"
   },
   "vault_louse": {
     "name": "Vault Louse",
@@ -1674,9 +1674,9 @@
     "triangle_cap": 5000,
     "description": "Overlapping pointed vaults protect a low isopod with broad front palps.",
     "rest_height_m": 0.607,
-    "geometry_sha256": "677946c5959106eb23da8ce3578d8142adfa70704c34336ad966be5abb56e5f6",
+    "geometry_sha256": "c7108cbd5b3ed566f6517205b9ed34e75c7f0fe26322499ce68d6ad8cf7ea3eb",
     "atlas_tiles": 6,
-    "triangles": 1456,
+    "triangles": 1492,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1691,8 +1691,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 301024,
-    "sha256": "19e2c34982f3f060b4bbdc23755396945ac2eedacd9091d62eed0f37f6c72ebe"
+    "bytes": 318680,
+    "sha256": "5a101d116f4a47d254330c92c459d429ecdf1350b690b28adb3fa85cc571217d"
   },
   "velum_dancer": {
     "name": "Velum Dancer",
@@ -1700,9 +1700,9 @@
     "file": "assets/enemies/velum_dancer.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.351,
-    "geometry_sha256": "7e2b26acb69e1550ac2d0b61fa0284de81356da4258b0704d70781b7667f2f9a",
+    "geometry_sha256": "717915974e296f880fc81191c558f7550725e97c0c9c78600fa2a86d59837f47",
     "atlas_tiles": 8,
-    "triangles": 1476,
+    "triangles": 1816,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1717,8 +1717,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 322140,
-    "sha256": "4a8872bf42279859a0f636fc9b8c52192022bbdc712ac45f05024d7c5046098b"
+    "bytes": 379984,
+    "sha256": "eee68aa650786937a23ba8756d496ce1acf31bdde8ca1200304e0270de709e1b"
   },
   "vesper_astronomer": {
     "name": "Vesper Astronomer",
@@ -1726,9 +1726,9 @@
     "file": "assets/enemies/vesper_astronomer.glb",
     "triangle_cap": 5000,
     "rest_height_m": 2.262,
-    "geometry_sha256": "e9dd10606eca11d372688dcdd8e7518cd42553608af36181f200f965933a583b",
+    "geometry_sha256": "1dc535273e81f40699ca087efe59dc5dd5225e760d6d767c8c58a1e5485c27b5",
     "atlas_tiles": 11,
-    "triangles": 1762,
+    "triangles": 2142,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1743,8 +1743,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 356844,
-    "sha256": "d073d0ffe8a5a55549b46aa3a3940a31bef5db2ddbe6becaa867bdb94aafc98f"
+    "bytes": 422404,
+    "sha256": "9c39978d3b5bff42a4e7f0a9f23aa0507e1adccb3334da2ca7e7cdcc17e3ec30"
   },
   "vestry_porter": {
     "name": "Vestry Porter",
@@ -1752,9 +1752,9 @@
     "file": "assets/enemies/vestry_porter.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.96,
-    "geometry_sha256": "05dd229ed69d2e9846067ac418cbd858c29a4061ab90076a6c64191b8e0acaea",
+    "geometry_sha256": "9f6a189657aaf28aef65a25519ee49afcfaca87008d01ba44bf72c175b1bf72d",
     "atlas_tiles": 9,
-    "triangles": 1586,
+    "triangles": 1966,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1769,8 +1769,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 335724,
-    "sha256": "6f0d23a09cf3499c3fe4ca35ce8183e197ed5f11f90ee987afdf0bf8535dd9f4"
+    "bytes": 399912,
+    "sha256": "f3683f9daffaeb917aadc64aed1b15c707366afc64e32cbc4bac91eba78f30a1"
   },
   "votive_flea": {
     "name": "Votive Flea",
@@ -1779,9 +1779,9 @@
     "triangle_cap": 5000,
     "description": "A tall arched flea folds enormous rear spring legs beneath a tiny lamp-like head.",
     "rest_height_m": 1.113,
-    "geometry_sha256": "39c4ea0518e5de169495ad9f5719e36d96100502655143148e8ada1604efd1e7",
+    "geometry_sha256": "a3adc89b212e1a6156013629d477957967e0fdcc2b6e9b23a335ca1c62c1cac4",
     "atlas_tiles": 6,
-    "triangles": 1132,
+    "triangles": 1152,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1796,8 +1796,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 233372,
-    "sha256": "7f8dbc5b73a33d968a75655b7de6c23e3be5972f3fbe009170c12384289e9190"
+    "bytes": 245600,
+    "sha256": "2fb18c5f35ec27cc0fd44904020c62e773d5bcb539640a311b0ad53ca4ab11b0"
   },
   "wax_arbitrator": {
     "name": "Wax Arbitrator",
@@ -1805,9 +1805,9 @@
     "file": "assets/enemies/wax_arbitrator.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.767,
-    "geometry_sha256": "7f23fe9b03564459b0e0b56771bb869ccd669be7cf0854751df8ed74ff82c17f",
-    "atlas_tiles": 10,
-    "triangles": 1520,
+    "geometry_sha256": "7854b1d53d80d2db6702c8133518fd79f2e0fca4f32f30dc4ffff68f374f0c89",
+    "atlas_tiles": 11,
+    "triangles": 2196,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1822,8 +1822,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 328836,
-    "sha256": "82e47335f3c1ad95fca9d021fd739321f4851506b5dda9f4965cac0b08b83801"
+    "bytes": 715332,
+    "sha256": "a0200351fae61583b7590de3324a9db1429b2887b45f5d4fc8db24250467449e"
   },
   "wheel_penitent": {
     "name": "Wheel Penitent",
@@ -1831,9 +1831,9 @@
     "file": "assets/enemies/wheel_penitent.glb",
     "triangle_cap": 5000,
     "rest_height_m": 1.372,
-    "geometry_sha256": "06159b72afb2af548f4e522cdd41bae38d7a4027c9ef3c08900301714c04e0e9",
+    "geometry_sha256": "f3bcc2662247dfb1eaf66d85cfa38334f181e965b4ea18aa13773331a3645562",
     "atlas_tiles": 8,
-    "triangles": 1888,
+    "triangles": 2308,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1848,8 +1848,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 328152,
-    "sha256": "fb176024492b60e82a290e55abb21ebd18f174d5cb47e40727a22224a18d0425"
+    "bytes": 399884,
+    "sha256": "99272eb0a5b09840ad940972e731babc9fae420c85e8fed5862a25c16b3b8edd"
   },
   "widows_oculus": {
     "name": "Widow\u2019s Oculus",
@@ -1858,9 +1858,9 @@
     "triangle_cap": 5000,
     "description": "A wall reliquary raises two hinged eyelids before returning its gaze through the central lens.",
     "rest_height_m": 1.46,
-    "geometry_sha256": "843b366d990ec9a6f05fb2bcecfeea52a72c37a2d2e856b074210b2c205a3277",
-    "atlas_tiles": 8,
-    "triangles": 2569,
+    "geometry_sha256": "b2d46d420ebfb3fce1aefc57f87d8ca5244c709079dcb351a467a39c645678b6",
+    "atlas_tiles": 9,
+    "triangles": 2801,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1875,8 +1875,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 395904,
-    "sha256": "64df36c957c7824ac29177b8c34e8dbfaa34ecdc7389bdbb70a1a23cd97b2f76"
+    "bytes": 450648,
+    "sha256": "d1cb266e7337e4481d71461ef7aa853a56eacbee9513aaa186e88c627799292f"
   },
   "window_moth": {
     "name": "Window Moth",
@@ -1885,9 +1885,9 @@
     "triangle_cap": 5000,
     "description": "Four stained-glass wings frame a candle abdomen. The hindwings end in narrow streamers.",
     "rest_height_m": 1.131,
-    "geometry_sha256": "7334eeaf0a58ac69f2394571e1ec770bd04ace42075dd56548597557654ea81e",
+    "geometry_sha256": "b106607a4c30de7c3415a78b20b91a9e8a45276a490b4a8f8f40da887e668bc4",
     "atlas_tiles": 6,
-    "triangles": 968,
+    "triangles": 1560,
     "surfaces": 1,
     "clips": [
       "advance",
@@ -1902,8 +1902,8 @@
       "rupture_idle",
       "stagger"
     ],
-    "bytes": 202776,
-    "sha256": "2a688cd50ac1954d9a77904d119972d6692963561bc6b1cc46a80312a9df61b5"
+    "bytes": 477016,
+    "sha256": "e42dec22425e1748932298c5a6224be9bd53fee9fe19712ba69f1e1ea89e1b8b"
   },
   "gallery_bay": {
     "name": "Gallery Bay",
@@ -1918,18 +1918,31 @@
     "bytes": 63584,
     "sha256": "898f2a1d9e67d94a417fc1c5a47ceee42e9a2b1342be7a27888e611cd2bdf6a6"
   },
+  "armour_patchwork": {
+    "name": "Armour patchwork",
+    "role": "inventory",
+    "file": "assets/items/armour_patchwork.glb",
+    "triangle_cap": 1200,
+    "geometry_sha256": "0094f77dc07402b1670ed085ee5afb400ffb5c6d1fb8f9862586b89bb68a1e9f",
+    "atlas_tiles": 7,
+    "triangles": 228,
+    "surfaces": 1,
+    "clips": [],
+    "bytes": 24736,
+    "sha256": "9ac3a49ffaea0f04a331fff01f1e86787527d8f272eaf75574c09fc28c1301bd"
+  },
   "incense_cone": {
     "name": "Vigil incense",
     "role": "inventory",
     "file": "assets/items/incense_cone.glb",
     "triangle_cap": 1200,
-    "geometry_sha256": "5f901e9bee78519a8e4c29ce4b984cde107a13b72337fb7fcb31658b5637ee9d",
-    "atlas_tiles": 2,
-    "triangles": 56,
+    "geometry_sha256": "64a38a0c5d3a2e8f7d6ca5c65b3d9d4f03877e3bf0bc63341e7b1b21e89849e4",
+    "atlas_tiles": 5,
+    "triangles": 220,
     "surfaces": 1,
     "clips": [],
-    "bytes": 6128,
-    "sha256": "b002b3c59abeffdc77a7649fca4c827f8774fac7cffabfb0f12901d7dcf6aeb7"
+    "bytes": 21512,
+    "sha256": "67718587b4f3afe47e0cd3922e445169d7c53b5b0844f5404c2d20ac643e5952"
   },
   "mourning_coin": {
     "name": "Mourning coin",
@@ -1949,39 +1962,52 @@
     "role": "inventory",
     "file": "assets/items/pilgrim_lantern.glb",
     "triangle_cap": 1200,
-    "geometry_sha256": "abac2f5fc26704cfe6308c5d0cdbbe99bb7c53fbcf44cad2d5002e19e52fb7df",
-    "atlas_tiles": 3,
-    "triangles": 180,
+    "geometry_sha256": "d645ce0e290cae88edf343911df8f57bb115b69696092f3962c24c31fa8ff02f",
+    "atlas_tiles": 4,
+    "triangles": 833,
     "surfaces": 1,
     "clips": [],
-    "bytes": 17984,
-    "sha256": "be852b025c33636eb5feaef5aa9bd667e862896112bda91fcfb2b0b7e3b64271"
+    "bytes": 104840,
+    "sha256": "14671383b4c80a1cd245890f88ab03a02e687e13895b06236ca650fb675d3165"
   },
   "salt_purse": {
     "name": "Purse of grey salt",
     "role": "inventory",
     "file": "assets/items/salt_purse.glb",
     "triangle_cap": 1200,
-    "geometry_sha256": "180f2568a32adcd2018b6bf71c31b15fb5870764a28d3ae77cce5b6d624b62e5",
-    "atlas_tiles": 3,
-    "triangles": 112,
+    "geometry_sha256": "4ada7ecc6158e31c29decb918b771b97c8f2d78a377b725c13ba5136dd2b4634",
+    "atlas_tiles": 6,
+    "triangles": 356,
     "surfaces": 1,
     "clips": [],
-    "bytes": 12316,
-    "sha256": "e41b8b818df5f6de520f75876f3839551657c6535e23cf1a0a1c57e9e2559f74"
+    "bytes": 39344,
+    "sha256": "6dc08c8bd7011bff5a67078f2a643955b6ed265598d881477bb9e2125186a1fd"
+  },
+  "sharpening_stone": {
+    "name": "Sharpening stone",
+    "role": "inventory",
+    "file": "assets/items/sharpening_stone.glb",
+    "triangle_cap": 1200,
+    "geometry_sha256": "531797c03a64d3e06adb991c0271bee0427870edb1c438d151054271e4c983b4",
+    "atlas_tiles": 5,
+    "triangles": 236,
+    "surfaces": 1,
+    "clips": [],
+    "bytes": 25668,
+    "sha256": "d696c22a518c816f70c0b786d3c6e440ca44695b591ef0df32e1fb77e40cb489"
   },
   "suture_spool": {
     "name": "Suture spool",
     "role": "inventory",
     "file": "assets/items/suture_spool.glb",
     "triangle_cap": 1200,
-    "geometry_sha256": "5c7513f0b6fbea575e3589dbe9c8fd144a5430e9114e2c3c97516e60840c8400",
-    "atlas_tiles": 3,
-    "triangles": 132,
+    "geometry_sha256": "4d4a1091dbaeb5aa95abe087df3d70e07e3d71b6549ca1c6e145c0a3892ac0cb",
+    "atlas_tiles": 5,
+    "triangles": 756,
     "surfaces": 1,
     "clips": [],
-    "bytes": 12168,
-    "sha256": "ceabb075f7b5f7b555feb5c8b43a1fe5483593a7052834344b93b005bf519768"
+    "bytes": 75640,
+    "sha256": "6ed80c779e03c735672202db447655d024978e7e1a5f1a6af7c12a495a2efef9"
   },
   "wax_pass": {
     "name": "Sealed ward pass",
@@ -2014,13 +2040,13 @@
     "role": "inventory",
     "file": "assets/mercy_phial.glb",
     "triangle_cap": 500,
-    "geometry_sha256": "20484304c8980f3ac5cb92dde0ec0b6e1dcbbaba8db1dc0283b66584f928a07b",
-    "atlas_tiles": 5,
-    "triangles": 216,
+    "geometry_sha256": "060260d8a20cd342846d6d08c05b87f7481cc17aabe141b023c9162b4eeb499d",
+    "atlas_tiles": 6,
+    "triangles": 308,
     "surfaces": 1,
     "clips": [],
-    "bytes": 21004,
-    "sha256": "e4c1a9cc0dc00916156db1e4070f18276166cf8c6476b3239e827837dc8ba7d2"
+    "bytes": 31824,
+    "sha256": "cd69ee8b35b01f856ccfc29f7a3fbf25e4f11dde4e9cda1f2c5a09db0299f979"
   },
   "offering_font": {
     "name": "Offering Font",
@@ -2039,21 +2065,21 @@
     "name": "Vesper Tollfork",
     "role": "melee",
     "file": "assets/vesper_tollfork.glb",
-    "triangle_cap": 500,
+    "triangle_cap": 1000,
     "family": "tuning fork",
     "grip_style": "single central grip",
     "max_grip_extent_m": 0.642,
-    "geometry_sha256": "8a7a112383fb35929715c7f47bbf3ef7a3dfeb2b9aa80c1dffdcde067fe2fc5e",
+    "geometry_sha256": "4e783a0a423b8917c0ba21936ee5c2f264882bec0f4b5dcde1ae4ff004a5321d",
     "atlas_tiles": 6,
-    "triangles": 440,
+    "triangles": 812,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 59876,
-    "sha256": "655b54b014636447858dbfd5d52ebdb36d3e0bc6e6c2f83ec93e11b02dbd6cbc"
+    "bytes": 108212,
+    "sha256": "405519f9190cdabd92de72951a49b2f5704d06b3dc04607b7f775d8f2f3719a2"
   },
   "vigil_arch": {
     "name": "Vigil Arch",
@@ -2100,9 +2126,9 @@
     "file": "assets/warden.glb",
     "triangle_cap": 3000,
     "rest_height_m": 2.313,
-    "geometry_sha256": "99ac7531cf37bec118382d5be0dd2c6064da0d67cde49d67078a37f3540d68ec",
+    "geometry_sha256": "03cc4ab1fcb9745ebcf3bd13c9305f87861971843f5c3d21d485a7acf0cb1681",
     "atlas_tiles": 8,
-    "triangles": 2544,
+    "triangles": 2652,
     "surfaces": 1,
     "clips": [
       "attack_crush",
@@ -2117,20 +2143,20 @@
       "stagger",
       "vigil"
     ],
-    "bytes": 430468,
-    "sha256": "74b82984133bf79cf7338426037a4249b6cb3ade0a9642e5a8ad9e0ebbf5b189"
+    "bytes": 463444,
+    "sha256": "24f20e3955179ef7435ee37e7c2c70c106573df6c3d38690c5d2cf1107ae9283"
   },
   "abbey_positive": {
     "name": "Abbey Positive",
     "role": "ranged",
     "file": "assets/weapons/abbey_positive.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "rifle",
     "grip_style": "shoulder stock and forward cradle",
     "max_grip_extent_m": 0.843,
-    "geometry_sha256": "030ab0a5865c028d2f4b52d49fabd8aa94ca6deec74ad334e1ce9b45e4788c90",
-    "atlas_tiles": 5,
-    "triangles": 372,
+    "geometry_sha256": "cdcfd60fbfda1d0768db53fdf3cb506fabfcf5d4c6637931428611eae97777c1",
+    "atlas_tiles": 6,
+    "triangles": 1236,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -2138,142 +2164,144 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 53800,
-    "sha256": "cdaa7bd688deaba413e115707cc92a83f283e43cd7364122a4e863c0060a06fa"
+    "bytes": 177200,
+    "sha256": "ca9a0b605723e97ebf21fa1c626ac572c42eb6427f95a959bfd495732ebbafcc"
   },
   "archivists_feather": {
     "name": "Archivist's Feather",
     "role": "melee",
     "file": "assets/weapons/archivists_feather.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "reverse quill",
     "grip_style": "reverse single grip",
     "max_grip_extent_m": 0.368,
-    "geometry_sha256": "caa627c708de6c4664ed350415e55b07cc3f6a69fb273ecd88c971f14d8c3368",
+    "geometry_sha256": "a2a02158833e2908afedf18392c37d2289859079f5999ac92ed7e4bb94bf86cc",
     "atlas_tiles": 5,
-    "triangles": 252,
+    "triangles": 480,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 38924,
-    "sha256": "a66a1f8600cce1ce315b6be5c5bdfa6e90b9e8e9a29cf6e05cbb82b4cc123149"
+    "bytes": 69992,
+    "sha256": "05bcfdf868f294087fcb750c748f82095bcfa9e65086b4a96c8b7b01bd266241"
   },
   "auricle_hook": {
     "name": "Auricle Hook",
     "role": "melee",
     "file": "assets/weapons/auricle_hook.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "reversed hook",
     "grip_style": "reverse transverse grip",
     "max_grip_extent_m": 0.486,
-    "geometry_sha256": "12882bc520c250b0723b27634f15938792208c89577ba875d5d4ca8d22f4c055",
+    "geometry_sha256": "e0620f70968829fa9d760656e8b59f6995511a51a5d200f6ed730a17f4c9d8ea",
     "atlas_tiles": 4,
-    "triangles": 208,
+    "triangles": 428,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 31364,
-    "sha256": "da1ee56513685662851a3fd7a4d0af2b9dabdf3aff4992ac5236816a6b70a315"
+    "bytes": 60336,
+    "sha256": "b2baa569f228d011e1da21c70bb2144cf8fad34e1816519aa84edff691e0b6fa"
   },
   "baroness_glass": {
     "name": "Baroness Glass",
     "role": "ranged",
     "file": "assets/weapons/baroness_glass.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.425,
-    "geometry_sha256": "4319edb8e7d05410376f3ec1cb6567ccb5fa1637b302aba57282e360dca50a9b",
-    "atlas_tiles": 5,
-    "triangles": 400,
+    "geometry_sha256": "55ae297d83ab17bf25c3e6810563f3842b608e3688af5f21bc0204173c12b281",
+    "atlas_tiles": 6,
+    "triangles": 916,
     "surfaces": 1,
     "clips": [
+      "breech_open",
       "fire",
       "intercept",
       "rearm",
       "riposte"
     ],
-    "bytes": 59448,
-    "sha256": "778c61b327945d3c0742023fc677d001ee2980f0b05924586b95c50d91ceb5ef"
+    "bytes": 127852,
+    "sha256": "e37225e25ad98b2a57fbd8e1a4261b5995f0c3ce81382147397d4659291fa467"
   },
   "bone_ladder": {
     "name": "Bone Ladder",
     "role": "melee",
     "file": "assets/weapons/bone_ladder.glb",
-    "triangle_cap": 2000,
-    "family": "ladder fork",
-    "grip_style": "spaced two-hand grip",
-    "max_grip_extent_m": 1.249,
-    "geometry_sha256": "601f8f4335ddafc10ff2cf87906ae5224a57e0c1159f5f1a32e701675df5c1fc",
-    "atlas_tiles": 4,
-    "triangles": 368,
+    "triangle_cap": 2800,
+    "family": "halberd",
+    "grip_style": "spaced two-hand haft",
+    "max_grip_extent_m": 1.238,
+    "geometry_sha256": "88ca8a7bea8805c0f6b14d0521166df86d1993b12093fd1a5592e9b5dee0cd6c",
+    "atlas_tiles": 6,
+    "triangles": 828,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 51136,
-    "sha256": "d9438b2b7374ee6338c9a76f7957eb4618295737c90a92bbfc01d5529c1e6d8a"
+    "bytes": 113788,
+    "sha256": "0aecb6ceef29c1c12b4444b16e557f149b69bfcb6f901d3d43a04f4389691842"
   },
   "borrowed_minute": {
     "name": "Borrowed Minute",
     "role": "ranged",
     "file": "assets/weapons/borrowed_minute.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.355,
-    "geometry_sha256": "e58c38b7b1c66af0744033962bfbc5dcf8aa6a34aa9ed15a53728814e9dc2c95",
+    "geometry_sha256": "852c968bdca13db79208bdd579c2d09cca57ea396508d185b8b65ec9609b7f76",
     "atlas_tiles": 6,
-    "triangles": 404,
+    "triangles": 920,
     "surfaces": 1,
     "clips": [
+      "breech_open",
       "fire",
       "intercept",
       "rearm",
       "riposte"
     ],
-    "bytes": 62752,
-    "sha256": "c3a209d364e7edf5d79a853766d9b4bfc7b82040bca1bbb6cf5352d7e87b20a1"
+    "bytes": 131020,
+    "sha256": "a9715ed572454b0ca157728083f3555e0c464dc907b9f798ab9faec96935889c"
   },
   "cadaver_loom": {
     "name": "Cadaver Loom",
     "role": "melee",
     "file": "assets/weapons/cadaver_loom.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "framed lattice",
     "grip_style": "enclosed transverse grip",
     "max_grip_extent_m": 0.444,
-    "geometry_sha256": "d163737c0a9f09e8317b3984053e312bce71695ef5ec32507b57184915ba12a0",
+    "geometry_sha256": "ae6ec767863b10afb3625a27807c75f54f67bf49c7ccc88b05b8ea767b8dd2ec",
     "atlas_tiles": 6,
-    "triangles": 368,
+    "triangles": 608,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 51680,
-    "sha256": "abac12a8e4453af1090311dc0479f880a253ceaa208f3250a97d01a423670aa3"
+    "bytes": 83340,
+    "sha256": "74d9e369d2a15053179c3cdf14e1b39d7d1846b0e2499d578612ffdd2203a8b7"
   },
   "chimes_of_ice": {
     "name": "Chimes of Ice",
     "role": "ranged",
     "file": "assets/weapons/chimes_of_ice.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "rifle",
     "grip_style": "shoulder stock and forward cradle",
     "max_grip_extent_m": 0.672,
-    "geometry_sha256": "258b70a966e65ee8b69e5ee493f6aa272b03b3b6a7d66f0aec64235f9b78db95",
-    "atlas_tiles": 5,
-    "triangles": 496,
+    "geometry_sha256": "635d336e3f5c745978b44bde156ec9d0f4242136922ae1f50100302d5a7a8a03",
+    "atlas_tiles": 8,
+    "triangles": 2178,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -2281,20 +2309,20 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 77152,
-    "sha256": "2dec7459729620ac638f579cedfa93039f761f6f541ec54737fbaa535b5061a6"
+    "bytes": 301268,
+    "sha256": "fc7467399deb71c543ebd2a90cdf0565630ad24266f6d541a7ffd3a295ec69e7"
   },
   "choir_diadem": {
     "name": "Diadem Harpbow",
     "role": "ranged",
     "file": "assets/weapons/choir_diadem.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "crossbow",
     "grip_style": "rear grip and forward cradle",
     "max_grip_extent_m": 0.444,
-    "geometry_sha256": "44bb1d7c17eb30de2bf10d590951274714c8993ab2d9947740c54d84b8ac4bef",
+    "geometry_sha256": "3bb2d02c07d701137067e93e16226ee18a92cf03168e0e55bce6eee3bb263cf9",
     "atlas_tiles": 6,
-    "triangles": 488,
+    "triangles": 892,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -2302,40 +2330,40 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 82840,
-    "sha256": "81605df95de41e99ab1b76908e5b8d3af330a012bef8c7a4d6b79119f82878a5"
+    "bytes": 137128,
+    "sha256": "2e8b95570bec298428e6ae99764e4f950bdbf511185a11826104f5f4c703ee02"
   },
   "choir_rattle": {
     "name": "Choir Rattle",
     "role": "melee",
     "file": "assets/weapons/choir_rattle.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "cage mace",
     "grip_style": "short forward grip",
     "max_grip_extent_m": 0.508,
-    "geometry_sha256": "52466e230ac8b54dbcd653d75e93575fe463916ce289434e5eb3bc22bdb53e51",
+    "geometry_sha256": "26e48acab13ab2d3a0fd0bbf1ce187e014ef3863dde994472f183946cfbb2067",
     "atlas_tiles": 4,
-    "triangles": 308,
+    "triangles": 472,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 46304,
-    "sha256": "5923adab548916fbc6cc5074911306d0fab843f100e7ccda8208b3e0fa32739a"
+    "bytes": 68800,
+    "sha256": "8b020889c246dd245875ce685edbf8826a02f55620f56a5d5b6b3418ac7196ae"
   },
   "circuit_censer": {
     "name": "Circuit Censer",
     "role": "ranged",
     "file": "assets/weapons/circuit_censer.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "relic",
     "grip_style": "upright relic handle",
     "max_grip_extent_m": 0.352,
-    "geometry_sha256": "da18b9823c98070e662d067700b2a7634b51fefc69314e52558c56035f7fd1f7",
+    "geometry_sha256": "94025795f890b637ebe10f09e597f2b15f9bce47a34e05ae49a89551a02c0252",
     "atlas_tiles": 5,
-    "triangles": 600,
+    "triangles": 764,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -2343,653 +2371,19 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 88724,
-    "sha256": "616758e2535890bb32485225ddd8b9d8872cc5ea35e3df1e20c0858a03e116f3"
+    "bytes": 111224,
+    "sha256": "7172372fe85f7d466504ee6a44c2caaceb7f83e7037965615ee5a0eafe0eadb2"
   },
   "cistern_talon": {
     "name": "Cistern Talon",
     "role": "melee",
     "file": "assets/weapons/cistern_talon.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "three-tooth claw",
     "grip_style": "across-palm fist grip",
     "max_grip_extent_m": 0.287,
-    "geometry_sha256": "f30cbf4e273b11c4d074c679bb139b69b8b9434310a64d91a7c70a5af0b1ab82",
+    "geometry_sha256": "8b4cc4891f8ad943318aeb96c0aedd8403706e5a7d1c37255d058ff67c224c12",
     "atlas_tiles": 4,
-    "triangles": 220,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 33736,
-    "sha256": "d76356219f50f47a2f86566b50e7065b60389c081f0ef5d24e92e31b1d6f3f8c"
-  },
-  "cloister_mill": {
-    "name": "Cloister Mill",
-    "role": "melee",
-    "file": "assets/weapons/cloister_mill.glb",
-    "triangle_cap": 2000,
-    "family": "spoked wheel",
-    "grip_style": "rear crossbar grip",
-    "max_grip_extent_m": 0.273,
-    "geometry_sha256": "80d8ae22f865ed32864e909bc9d041621a3b502b1f3d1ea5b215b172794167ed",
-    "atlas_tiles": 6,
-    "triangles": 496,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 70968,
-    "sha256": "b2f7a8cf82e680f6b2eebb36c2093aed93b7b2c27d6acbc0d158bb3cdfe8f73b"
-  },
-  "comet_brood": {
-    "name": "Comet Brood",
-    "role": "ranged",
-    "file": "assets/weapons/comet_brood.glb",
-    "triangle_cap": 2000,
-    "family": "rifle",
-    "grip_style": "shoulder stock and forward cradle",
-    "max_grip_extent_m": 0.628,
-    "geometry_sha256": "44c2a683ff563a4eb463f8225ac70a2dc8b1d1a126296e153601a3a87b0af0d4",
-    "atlas_tiles": 5,
-    "triangles": 420,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 67852,
-    "sha256": "3dfa02f46ebe62002a6fbbb0709b1c3dff8d09b97bbb37cbe0728e34b27cd6e8"
-  },
-  "condemned_visage": {
-    "name": "Condemned Visage",
-    "role": "ranged",
-    "file": "assets/weapons/condemned_visage.glb",
-    "triangle_cap": 2000,
-    "family": "pistol",
-    "grip_style": "raked one-hand grip",
-    "max_grip_extent_m": 0.338,
-    "geometry_sha256": "c10f710ca892a26b3ad36bc6908b7243c7495a679f2f62e388f3a694926198ff",
-    "atlas_tiles": 4,
-    "triangles": 392,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 65232,
-    "sha256": "24c3553f559f2a6b3c83aa3ffe2d90a7523dd990c31c3cab1abe80bf52bb70df"
-  },
-  "court_seal": {
-    "name": "Court Seal",
-    "role": "melee",
-    "file": "assets/weapons/court_seal.glb",
-    "triangle_cap": 2000,
-    "family": "seal hammer",
-    "grip_style": "short forward grip",
-    "max_grip_extent_m": 0.476,
-    "geometry_sha256": "a9057f0b830514750020c7148fb542729a8c50942679c897cf3d31b4361433a0",
-    "atlas_tiles": 8,
-    "triangles": 552,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 78184,
-    "sha256": "6df4cb408748cd6bc34f48094b7ba41b20321a387504fd420b7c35d3171f4ffc"
-  },
-  "dolmen_oracle": {
-    "name": "Dolmen Oracle",
-    "role": "ranged",
-    "file": "assets/weapons/dolmen_oracle.glb",
-    "triangle_cap": 2000,
-    "family": "rifle",
-    "grip_style": "shoulder stock and forward cradle",
-    "max_grip_extent_m": 0.751,
-    "geometry_sha256": "e6276c8e45c1224cdda14d0625757631208bfba5a862eee125fe30f63b1a5050",
-    "atlas_tiles": 5,
-    "triangles": 300,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 45684,
-    "sha256": "882fe91bf52019eaba48d29110fb407eb467f8a2e134e142380f69922f63e201"
-  },
-  "eclipse_monocle": {
-    "name": "Eclipse Monocle",
-    "role": "ranged",
-    "file": "assets/weapons/eclipse_monocle.glb",
-    "triangle_cap": 2000,
-    "family": "pistol",
-    "grip_style": "raked one-hand grip",
-    "max_grip_extent_m": 0.295,
-    "geometry_sha256": "1b27589aa30b913384ea2b83302cd6bcd67a28eb4434bbc60cbb8f2c75e3c925",
-    "atlas_tiles": 6,
-    "triangles": 428,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 65660,
-    "sha256": "33e3a1a84ed8897e31ed8d4784cd5bf614859f533af647fe3a01e4f81eb75dcc"
-  },
-  "embalmer_comb": {
-    "name": "Embalmer's Comb",
-    "role": "melee",
-    "file": "assets/weapons/embalmer_comb.glb",
-    "triangle_cap": 2000,
-    "family": "side rake",
-    "grip_style": "offset single grip",
-    "max_grip_extent_m": 0.24,
-    "geometry_sha256": "4df3a9d38df89beb82ba0c9adb8003f8d5a87d397cf89d87c2a1b83162a3d6f8",
-    "atlas_tiles": 5,
-    "triangles": 236,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 47592,
-    "sha256": "39e9c8f6f1de3f4f93b897079a3a13539b769f1f1295d6b87ea28ad2f74ff976"
-  },
-  "empty_bier": {
-    "name": "Empty Bier",
-    "role": "melee",
-    "file": "assets/weapons/empty_bier.glb",
-    "triangle_cap": 2000,
-    "family": "coffin shield",
-    "grip_style": "rear axial grip",
-    "max_grip_extent_m": 0.335,
-    "geometry_sha256": "794432fe97475ffb9fcf52f576eb4b4dea8dd27e0d55d67270629193733606c5",
-    "atlas_tiles": 6,
-    "triangles": 340,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 47880,
-    "sha256": "a03f8409c9b2ae63fb8d150776c3e7ac455ec4a02feaee37db5c431ff0c9d5ec"
-  },
-  "fever_spur": {
-    "name": "Fever Spur",
-    "role": "melee",
-    "file": "assets/weapons/fever_spur.glb",
-    "triangle_cap": 2000,
-    "family": "offset star",
-    "grip_style": "transverse side grip",
-    "max_grip_extent_m": 0.248,
-    "geometry_sha256": "d6247b1f0e924e8a1c76e8a256b024766e97918c45a00a896bb690e9a09e56c5",
-    "atlas_tiles": 5,
-    "triangles": 396,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 58880,
-    "sha256": "53397dec7b92d5510e032cae676c1c01e92536021bc7f374c5dd53c535d72752"
-  },
-  "fog_horn": {
-    "name": "Fog Horn",
-    "role": "ranged",
-    "file": "assets/weapons/fog_horn.glb",
-    "triangle_cap": 2000,
-    "family": "rifle",
-    "grip_style": "shoulder stock and forward cradle",
-    "max_grip_extent_m": 0.704,
-    "geometry_sha256": "2b16c545252c3b3e99003e7148b0bea005bf0c160ed25f013944ce76b263ae08",
-    "atlas_tiles": 5,
-    "triangles": 336,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 52096,
-    "sha256": "dd005301240a62c49c5a4d089b899c7acb22d110c98eba9353ae44afdd448997"
-  },
-  "hearse_lantern": {
-    "name": "Hearse Lantern",
-    "role": "melee",
-    "file": "assets/weapons/hearse_lantern.glb",
-    "triangle_cap": 2000,
-    "family": "hanging censer",
-    "grip_style": "single lantern handle",
-    "max_grip_extent_m": 0.363,
-    "geometry_sha256": "7f7b8bc64d8d3f333f92324164171be046986d715eeb374a3479e6ed71d2dc58",
-    "atlas_tiles": 5,
-    "triangles": 436,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 62304,
-    "sha256": "0b1dd569973537b235f289a961c7d1020278a9c1c46426c2225795a693fc366e"
-  },
-  "heart_of_rain": {
-    "name": "Heart of Rain",
-    "role": "ranged",
-    "file": "assets/weapons/heart_of_rain.glb",
-    "triangle_cap": 2000,
-    "family": "crossbow",
-    "grip_style": "rear grip and forward cradle",
-    "max_grip_extent_m": 0.575,
-    "geometry_sha256": "49a4ea159421b8d5100e9a37289147a87b4ac8806ed5c2f0a94213663ff5350a",
-    "atlas_tiles": 6,
-    "triangles": 392,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 66396,
-    "sha256": "85f8f979c834bc4a9a3d603896f75beddee344e967308f8dc2c462884ee57296"
-  },
-  "hourhand_rapier": {
-    "name": "Hourhand Rapier",
-    "role": "melee",
-    "file": "assets/weapons/hourhand_rapier.glb",
-    "triangle_cap": 2000,
-    "family": "clock rapier",
-    "grip_style": "single fencing grip",
-    "max_grip_extent_m": 0.825,
-    "geometry_sha256": "55020ecab3d4b37d4a2642e26725420bf57b5960319888155914e1fdb1b63afb",
-    "atlas_tiles": 5,
-    "triangles": 328,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 48560,
-    "sha256": "6469b7078c960dab44e711fc02a15fa8e9a8aca3b6532e4783cd898f645f711b"
-  },
-  "hypnotists_plumb": {
-    "name": "Hypnotist's Plumb",
-    "role": "ranged",
-    "file": "assets/weapons/hypnotists_plumb.glb",
-    "triangle_cap": 2000,
-    "family": "crossbow",
-    "grip_style": "rear grip and forward cradle",
-    "max_grip_extent_m": 0.5,
-    "geometry_sha256": "f85cbe32276f691aa387d928f75a566aeaa658224a0c24f18ed8a43a02a5b4d4",
-    "atlas_tiles": 6,
-    "triangles": 424,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 69920,
-    "sha256": "d85cf9254b1bc80ce211311c2045393158b04710ea1abf47cd5e4486a9e020aa"
-  },
-  "iron_psalter": {
-    "name": "Iron Psalter",
-    "role": "melee",
-    "file": "assets/weapons/iron_psalter.glb",
-    "triangle_cap": 2000,
-    "family": "book buckler",
-    "grip_style": "rear axial grip",
-    "max_grip_extent_m": 0.3,
-    "geometry_sha256": "f5a47d2f75960a195e911da4542b88a863ac6273c1592d40ed7eda623a382ddc",
-    "atlas_tiles": 6,
-    "triangles": 368,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 53272,
-    "sha256": "5b263d5242f60975fbf44c70a8d58cc202532d8d607aeade52f18f176afe9c81"
-  },
-  "last_processional": {
-    "name": "Last Processional",
-    "role": "melee",
-    "file": "assets/weapons/last_processional.glb",
-    "triangle_cap": 2000,
-    "family": "taper trident",
-    "grip_style": "spaced two-hand grip",
-    "max_grip_extent_m": 1.354,
-    "geometry_sha256": "936da2ba208e76ee6ec7f1250c1fd6bf9a24b6ab377a933db5d678b5f351cd93",
-    "atlas_tiles": 6,
-    "triangles": 368,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 54580,
-    "sha256": "2bd923947abef2361e388a7b9eb4e85bebb66272c70ebfea8dc037d637ce4e30"
-  },
-  "matins_clapper": {
-    "name": "Matins Clapper",
-    "role": "melee",
-    "file": "assets/weapons/matins_clapper.glb",
-    "triangle_cap": 2000,
-    "family": "reliquary flail",
-    "grip_style": "single flail grip",
-    "max_grip_extent_m": 0.609,
-    "geometry_sha256": "5b6ab90d7bb2eadbb1e8e872b6221a084eaf53506956ca64a6902ca7b77dbdc3",
-    "atlas_tiles": 4,
-    "triangles": 432,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 64224,
-    "sha256": "4f91d96ea3548d9026ed088478f2dda44a57aef91d66e178ff16d0ae3fd0ebc6"
-  },
-  "merchant_scales": {
-    "name": "Merchant's Scales",
-    "role": "melee",
-    "file": "assets/weapons/merchant_scales.glb",
-    "triangle_cap": 2000,
-    "family": "balance hammer",
-    "grip_style": "centered single grip",
-    "max_grip_extent_m": 0.367,
-    "geometry_sha256": "a58515a0685891ea94c9e8ffd093909144f31369f1070b26101d3f11f8362431",
-    "atlas_tiles": 4,
-    "triangles": 380,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 52760,
-    "sha256": "2468db49fdd5104e760d8a26ca5b71906c735d75aa30448cde278cc7fac69509"
-  },
-  "monastic_fan": {
-    "name": "Monastic Fan",
-    "role": "melee",
-    "file": "assets/weapons/monastic_fan.glb",
-    "triangle_cap": 2000,
-    "family": "ritual war fan",
-    "grip_style": "across-palm fan grip",
-    "max_grip_extent_m": 0.342,
-    "geometry_sha256": "966d8e073aafdcea5d3a0ae37cea819bf92926320c8ba9c0070ed347bffab948",
-    "atlas_tiles": 6,
-    "triangles": 396,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 69012,
-    "sha256": "5afa1838e9267c7cca227cb625111b7323cb6cb1ade3d3782aac16b31ad595cc"
-  },
-  "mortuary_orrery": {
-    "name": "Mortuary Orrery",
-    "role": "ranged",
-    "file": "assets/weapons/mortuary_orrery.glb",
-    "triangle_cap": 2000,
-    "family": "relic",
-    "grip_style": "upright relic handle",
-    "max_grip_extent_m": 0.436,
-    "geometry_sha256": "ae8dc985c0ada0eef1c057652ffc616372d0b60e832f6ddd3b2ef0e24815b8ef",
-    "atlas_tiles": 5,
-    "triangles": 740,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 104840,
-    "sha256": "a0e0287d152b502aa6d5047e73810f8dcea46cbab48455bb145fac4033439fba"
-  },
-  "mourning_oar": {
-    "name": "Mourning Oar",
-    "role": "melee",
-    "file": "assets/weapons/mourning_oar.glb",
-    "triangle_cap": 2000,
-    "family": "processional paddle",
-    "grip_style": "spaced two-hand grip",
-    "max_grip_extent_m": 1.31,
-    "geometry_sha256": "f177d7efd9b18282a69a8d0127587d79f644a83ec75a8f4529af65638dbc939e",
-    "atlas_tiles": 4,
-    "triangles": 272,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 40644,
-    "sha256": "9acd88230a1f0fd79a565d2bd4388101d1e9f7c0284f847fb1166e92e6eeab47"
-  },
-  "ossicle_hive": {
-    "name": "Ossicle Hive",
-    "role": "ranged",
-    "file": "assets/weapons/ossicle_hive.glb",
-    "triangle_cap": 2000,
-    "family": "rifle",
-    "grip_style": "shoulder stock and forward cradle",
-    "max_grip_extent_m": 0.64,
-    "geometry_sha256": "78cf2faabda2987fc865c7d87b27c98946037e85cee24484327d6c119d313e91",
-    "atlas_tiles": 4,
-    "triangles": 836,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 112108,
-    "sha256": "e53f30a3d24b9a6b5484f1884a6028c115a3a050aa52e8485e5e28008b548fe1"
-  },
-  "oubliette_key": {
-    "name": "Oubliette Key",
-    "role": "melee",
-    "file": "assets/weapons/oubliette_key.glb",
-    "triangle_cap": 2000,
-    "family": "offset key club",
-    "grip_style": "transverse side grip",
-    "max_grip_extent_m": 0.486,
-    "geometry_sha256": "38084e8ee1a3a0fdceff9aef6e288cb10faeda3d419ae1d7526f2e8c63fd6f9b",
-    "atlas_tiles": 4,
-    "triangles": 256,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 39232,
-    "sha256": "0e5e2b3f4037b20e39e225d89d89e2d947921f7817a907ca688ac7fe6206c10e"
-  },
-  "pallid_moon": {
-    "name": "Pallid Moon",
-    "role": "melee",
-    "file": "assets/weapons/pallid_moon.glb",
-    "triangle_cap": 2000,
-    "family": "crescent glaive",
-    "grip_style": "spaced two-hand grip",
-    "max_grip_extent_m": 1.062,
-    "geometry_sha256": "7ee6f18fbc4c23bf6b9e73babe792bdc2ac8c392962769f5935a9cba3eff8f09",
-    "atlas_tiles": 5,
-    "triangles": 280,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 40256,
-    "sha256": "f56add1ef41ed70e8aee033b231a691312b45cec44bf0004afcc6033e6ecaa83"
-  },
-  "pilgrims_compass": {
-    "name": "Pilgrim's Compass",
-    "role": "ranged",
-    "file": "assets/weapons/pilgrims_compass.glb",
-    "triangle_cap": 2000,
-    "family": "pistol",
-    "grip_style": "raked one-hand grip",
-    "max_grip_extent_m": 0.292,
-    "geometry_sha256": "aeea835e6294d1b5115c758da9d672a2dd9bcdf5a7deafa79e2d4697b0935d94",
-    "atlas_tiles": 6,
-    "triangles": 360,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 57752,
-    "sha256": "4b36ff5f341e43ee633d7b42bd0e150a0e24da32170bd95ce343f1e4eb0e71f9"
-  },
-  "pilgrims_shell": {
-    "name": "Pilgrim's Shell",
-    "role": "ranged",
-    "file": "assets/weapons/pilgrims_shell.glb",
-    "triangle_cap": 2000,
-    "family": "crossbow",
-    "grip_style": "rear grip and forward cradle",
-    "max_grip_extent_m": 0.461,
-    "geometry_sha256": "787cdb38619f3528a6f51a87a012eea4634e8e7b5f12fec1afa46e5522aefe33",
-    "atlas_tiles": 5,
-    "triangles": 384,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 63016,
-    "sha256": "1e6a07114faf65c6a451cf96c55d5f709b587745b339dc8aac5168223a525e1f"
-  },
-  "rag_herald": {
-    "name": "Rag Herald",
-    "role": "ranged",
-    "file": "assets/weapons/rag_herald.glb",
-    "triangle_cap": 2000,
-    "family": "crossbow",
-    "grip_style": "rear grip and forward cradle",
-    "max_grip_extent_m": 0.563,
-    "geometry_sha256": "f5c3e6c46588761f3df81bda64596f9a947e3ce316b505320c1c1cfb21de15b2",
-    "atlas_tiles": 6,
-    "triangles": 352,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 58976,
-    "sha256": "ad571e5e0f9c4dd2ed693b23b314428ce670abf12cbea61bf16b29a0ec45bfca"
-  },
-  "requiem_crook": {
-    "name": "Requiem Crook",
-    "role": "melee",
-    "file": "assets/weapons/requiem_crook.glb",
-    "triangle_cap": 2000,
-    "family": "crook staff",
-    "grip_style": "spaced two-hand grip",
-    "max_grip_extent_m": 1.137,
-    "geometry_sha256": "53be5c34d1545090ed0a01e5ccc2580e9f42d090c852b5a0c856c631891015b7",
-    "atlas_tiles": 4,
-    "triangles": 308,
-    "surfaces": 1,
-    "clips": [
-      "counter",
-      "guard_impact",
-      "strike"
-    ],
-    "bytes": 43860,
-    "sha256": "7bf75868da445227bb47688419a8b4b22f2a0dbd97a2cfc09e7f407cb2624e8a"
-  },
-  "rite_chalice": {
-    "name": "Rite Chalice",
-    "role": "ranged",
-    "file": "assets/weapons/rite_chalice.glb",
-    "triangle_cap": 2000,
-    "family": "pistol",
-    "grip_style": "raked one-hand grip",
-    "max_grip_extent_m": 0.3,
-    "geometry_sha256": "2b8cc24ba90a1dabf8a3ec66089023a8f8eb3de2c048ceec4d117b93d55230e0",
-    "atlas_tiles": 4,
-    "triangles": 336,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 52796,
-    "sha256": "f0cbfa6fb2914b3d55c248c98a9f89135e22af8827122d66ab2fb1c1725c0921"
-  },
-  "rook_of_frost": {
-    "name": "Rook of Frost",
-    "role": "ranged",
-    "file": "assets/weapons/rook_of_frost.glb",
-    "triangle_cap": 2000,
-    "family": "rifle",
-    "grip_style": "shoulder stock and forward cradle",
-    "max_grip_extent_m": 0.584,
-    "geometry_sha256": "8904b1bd715d614bfda14e685fb80bb6eab118dcbaa7b4dfe770c198a6ec8520",
-    "atlas_tiles": 5,
-    "triangles": 376,
-    "surfaces": 1,
-    "clips": [
-      "fire",
-      "intercept",
-      "rearm",
-      "riposte"
-    ],
-    "bytes": 57476,
-    "sha256": "43e17b1316e944c10c1d75e6a4e830ec1a14fb614577a5f3d1b3a130d1a18d59"
-  },
-  "rose_of_thorns": {
-    "name": "Rose of Thorns",
-    "role": "melee",
-    "file": "assets/weapons/rose_of_thorns.glb",
-    "triangle_cap": 2000,
-    "family": "flower cestus",
-    "grip_style": "across-palm fist grip",
-    "max_grip_extent_m": 0.219,
-    "geometry_sha256": "ba0609a85da94bd9bbc4b494afab31edfb96d48168659fc90431500c2e694e62",
-    "atlas_tiles": 6,
     "triangles": 440,
     "surfaces": 1,
     "clips": [
@@ -2997,20 +2391,658 @@
       "guard_impact",
       "strike"
     ],
-    "bytes": 76092,
-    "sha256": "bfa7af19faac1d245f6051804d65b16c7038a89fc7b8ffe4a0e8fd78d847c636"
+    "bytes": 62708,
+    "sha256": "61a7be58a4b2a8335521e84efef3b5af98d70a4560c1dc54f1244416b5288309"
+  },
+  "cloister_mill": {
+    "name": "Cloister Mill",
+    "role": "melee",
+    "file": "assets/weapons/cloister_mill.glb",
+    "triangle_cap": 2800,
+    "family": "spoked wheel",
+    "grip_style": "rear crossbar grip",
+    "max_grip_extent_m": 0.271,
+    "geometry_sha256": "451b224733dc291e6229c7c951741f31cc7045fe736afff7e56af75e6ba68a43",
+    "atlas_tiles": 6,
+    "triangles": 788,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 109604,
+    "sha256": "8435993b6d553ebff5c6fea6ae0cf97d2ee201d2a968954827bd2e3a3a79c3d4"
+  },
+  "comet_brood": {
+    "name": "Comet Brood",
+    "role": "ranged",
+    "file": "assets/weapons/comet_brood.glb",
+    "triangle_cap": 2800,
+    "family": "rifle",
+    "grip_style": "shoulder stock and forward cradle",
+    "max_grip_extent_m": 0.628,
+    "geometry_sha256": "29c317878fc02a01c61de7b62266527322d85b491ebce767faf5b49181ded546",
+    "atlas_tiles": 7,
+    "triangles": 2102,
+    "surfaces": 1,
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 291972,
+    "sha256": "690aa1de3afb10c722918fa4dd7bbfa9ab68f5c436544c011fdbb9f434762227"
+  },
+  "condemned_visage": {
+    "name": "Condemned Visage",
+    "role": "ranged",
+    "file": "assets/weapons/condemned_visage.glb",
+    "triangle_cap": 2800,
+    "family": "pistol",
+    "grip_style": "raked one-hand grip",
+    "max_grip_extent_m": 0.338,
+    "geometry_sha256": "5396e3625d425ca6debd0b401f07ae0379a10919976f3ae0b11535da3efe23e3",
+    "atlas_tiles": 5,
+    "triangles": 1452,
+    "surfaces": 1,
+    "clips": [
+      "breech_open",
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 194248,
+    "sha256": "3fa1ad15a6e821b16c92e383a7d38aa7b620d40b90ed4eb46ce0619ffbf93c49"
+  },
+  "court_seal": {
+    "name": "Court Seal",
+    "role": "melee",
+    "file": "assets/weapons/court_seal.glb",
+    "triangle_cap": 2800,
+    "family": "seal hammer",
+    "grip_style": "short forward grip",
+    "max_grip_extent_m": 0.476,
+    "geometry_sha256": "37ef2bdb405684719d4395244b0155285b48a6a27a1424499c86fce150a10e2e",
+    "atlas_tiles": 8,
+    "triangles": 716,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 100672,
+    "sha256": "89b6057f4e655620d249e632b77fbb3f81712e3be9731ab2c6f6e53571b9bb6c"
+  },
+  "dolmen_oracle": {
+    "name": "Dolmen Oracle",
+    "role": "ranged",
+    "file": "assets/weapons/dolmen_oracle.glb",
+    "triangle_cap": 2800,
+    "family": "rifle",
+    "grip_style": "shoulder stock and forward cradle",
+    "max_grip_extent_m": 0.751,
+    "geometry_sha256": "a15146e44b63448c86886206ffc2492d1e47b46a4c99fb1dcb7400730e939ad4",
+    "atlas_tiles": 8,
+    "triangles": 1470,
+    "surfaces": 1,
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 208812,
+    "sha256": "7702748d8a622930680c1966314940adb00ed3109996cb171b1dc3216ed7a907"
+  },
+  "eclipse_monocle": {
+    "name": "Eclipse Monocle",
+    "role": "ranged",
+    "file": "assets/weapons/eclipse_monocle.glb",
+    "triangle_cap": 2800,
+    "family": "pistol",
+    "grip_style": "raked one-hand grip",
+    "max_grip_extent_m": 0.295,
+    "geometry_sha256": "fb1cf4bbbb662e8e140be02dad2edbf180bd2bae14c54e9c0c4177289c3a33de",
+    "atlas_tiles": 6,
+    "triangles": 944,
+    "surfaces": 1,
+    "clips": [
+      "breech_open",
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 134060,
+    "sha256": "f7c6778394f1ebf46fc7970b522661c8b620a89ca9d200079e02c94d4c85182b"
+  },
+  "embalmer_comb": {
+    "name": "Embalmer's Comb",
+    "role": "melee",
+    "file": "assets/weapons/embalmer_comb.glb",
+    "triangle_cap": 2800,
+    "family": "side rake",
+    "grip_style": "offset single grip",
+    "max_grip_extent_m": 0.24,
+    "geometry_sha256": "dacb79e876abbfbe472403831dc765b91db0602d1e8bdaa4c3f73a5a46961291",
+    "atlas_tiles": 5,
+    "triangles": 480,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 80808,
+    "sha256": "aafc6c29ea0b54b72d4933adb66ecb1b10bfd6c6dc37e20db4ba5497cc70b589"
+  },
+  "empty_bier": {
+    "name": "Empty Bier",
+    "role": "melee",
+    "file": "assets/weapons/empty_bier.glb",
+    "triangle_cap": 2800,
+    "family": "coffin shield",
+    "grip_style": "rear axial grip",
+    "max_grip_extent_m": 0.335,
+    "geometry_sha256": "c49a5aa6b9d131b3a064a4d5ae4b37c448f1e61e974bec8e71791298b3b05c78",
+    "atlas_tiles": 6,
+    "triangles": 504,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 70376,
+    "sha256": "1fe9df12f4f3ee7c6a5587841df2fbbe8c527726637b1810d3582343cf27f0dc"
+  },
+  "fever_spur": {
+    "name": "Fever Spur",
+    "role": "melee",
+    "file": "assets/weapons/fever_spur.glb",
+    "triangle_cap": 2800,
+    "family": "offset star",
+    "grip_style": "transverse side grip",
+    "max_grip_extent_m": 0.248,
+    "geometry_sha256": "381e2420e10f2ed6d1c714325b1485ba88a3cccf6906aaf880e80d3990ce3c3d",
+    "atlas_tiles": 5,
+    "triangles": 616,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 87860,
+    "sha256": "1bf44918e57a54652405d8705ee3ac8f480dc73ff470e5cffc3b8f1a25c5b459"
+  },
+  "fog_horn": {
+    "name": "Fog Horn",
+    "role": "ranged",
+    "file": "assets/weapons/fog_horn.glb",
+    "triangle_cap": 2800,
+    "family": "rifle",
+    "grip_style": "shoulder stock and forward cradle",
+    "max_grip_extent_m": 0.704,
+    "geometry_sha256": "4ecbb310bec52f0f4ed0b1f85e5b7840b228fb0a3ac5a5dc3797025a15ff58bc",
+    "atlas_tiles": 5,
+    "triangles": 844,
+    "surfaces": 1,
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 123400,
+    "sha256": "10a2988434304f8b561aeb54308d9106169324592308fea03525e121ca22ce92"
+  },
+  "hearse_lantern": {
+    "name": "Hearse Lantern",
+    "role": "melee",
+    "file": "assets/weapons/hearse_lantern.glb",
+    "triangle_cap": 2800,
+    "family": "hanging censer",
+    "grip_style": "single lantern handle",
+    "max_grip_extent_m": 0.363,
+    "geometry_sha256": "55427348d0cd961e14aad88ed7d5bf3cd05607b4cbb18b345adaaf9513ed549a",
+    "atlas_tiles": 5,
+    "triangles": 600,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 84800,
+    "sha256": "5ade6ef0cc2313f1e5aeb6970ef7987444639046a33e0dca12de4c1ac29f2fb1"
+  },
+  "heart_of_rain": {
+    "name": "Heart of Rain",
+    "role": "ranged",
+    "file": "assets/weapons/heart_of_rain.glb",
+    "triangle_cap": 2800,
+    "family": "crossbow",
+    "grip_style": "rear grip and forward cradle",
+    "max_grip_extent_m": 0.575,
+    "geometry_sha256": "8d2770477480ca5177e1d84f3d15e5219381c9a2730d103419bbd44225b4136f",
+    "atlas_tiles": 6,
+    "triangles": 796,
+    "surfaces": 1,
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 120692,
+    "sha256": "c0d80e86d1aac3765f3b7fdfc897d2c8f19b3f4d6261eb4693175365e025608e"
+  },
+  "hourhand_rapier": {
+    "name": "Hourhand Rapier",
+    "role": "melee",
+    "file": "assets/weapons/hourhand_rapier.glb",
+    "triangle_cap": 2800,
+    "family": "clock rapier",
+    "grip_style": "single fencing grip",
+    "max_grip_extent_m": 0.825,
+    "geometry_sha256": "7de78143a1198bce375702266076fee6209c6c236523c190aa8ca8d9a6ed9729",
+    "atlas_tiles": 4,
+    "triangles": 808,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 110220,
+    "sha256": "fd6e9b75e8797e5b3c52daf62cb9a0724b5e5c722a2414cd96af85b818ebd951"
+  },
+  "hypnotists_plumb": {
+    "name": "Hypnotist's Plumb",
+    "role": "ranged",
+    "file": "assets/weapons/hypnotists_plumb.glb",
+    "triangle_cap": 2800,
+    "family": "crossbow",
+    "grip_style": "rear grip and forward cradle",
+    "max_grip_extent_m": 0.5,
+    "geometry_sha256": "a5084a0f418e1ad333b024e730c16a8fee1c84d49bbb4173b26717632efda1bc",
+    "atlas_tiles": 6,
+    "triangles": 828,
+    "surfaces": 1,
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 124220,
+    "sha256": "b5d5b6a0861eafa9e3f1547de9d691b1ed9f85db778d8bd0f75b2c1a794b82ac"
+  },
+  "iron_psalter": {
+    "name": "Iron Psalter",
+    "role": "melee",
+    "file": "assets/weapons/iron_psalter.glb",
+    "triangle_cap": 2800,
+    "family": "book buckler",
+    "grip_style": "rear axial grip",
+    "max_grip_extent_m": 0.3,
+    "geometry_sha256": "a6e53f0fec7935b5431c6ae594b1938b0216694b169239c23281d417e79cb810",
+    "atlas_tiles": 6,
+    "triangles": 532,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 75772,
+    "sha256": "238cf291550e4891db1b9d54ce70bfe3ede1821be230c0ffaecfff04f2f0b8a0"
+  },
+  "last_processional": {
+    "name": "Last Processional",
+    "role": "melee",
+    "file": "assets/weapons/last_processional.glb",
+    "triangle_cap": 2800,
+    "family": "processional sword",
+    "grip_style": "guarded single grip",
+    "max_grip_extent_m": 0.755,
+    "geometry_sha256": "78fcd0418fd111b6e2b3a2ba4a91ee4d7653e0c68984e988e91167303485b381",
+    "atlas_tiles": 6,
+    "triangles": 808,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 110152,
+    "sha256": "e67373e81bde6e137dc1d1058bb4fac99d67cefa09e0e6bd0d07dd6a91f2ab17"
+  },
+  "matins_clapper": {
+    "name": "Matins Clapper",
+    "role": "melee",
+    "file": "assets/weapons/matins_clapper.glb",
+    "triangle_cap": 2800,
+    "family": "reliquary flail",
+    "grip_style": "single flail grip",
+    "max_grip_extent_m": 0.609,
+    "geometry_sha256": "19eef4ad23ce43f870ee39b90913acf4edaa80faef5ffaf1743e55fb4347f469",
+    "atlas_tiles": 4,
+    "triangles": 596,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 86716,
+    "sha256": "f24be1bde1aa607581f7ba0fde97b212480243165e4e07e7994988daa3cad4b9"
+  },
+  "merchant_scales": {
+    "name": "Merchant's Scales",
+    "role": "melee",
+    "file": "assets/weapons/merchant_scales.glb",
+    "triangle_cap": 2800,
+    "family": "scythe",
+    "grip_style": "spaced two-hand haft",
+    "max_grip_extent_m": 0.922,
+    "geometry_sha256": "d24df149a73e605c8df339c71f34461c87f783ac8ea5742a27194219aee32a8d",
+    "atlas_tiles": 5,
+    "triangles": 720,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 100464,
+    "sha256": "02b32aec06c4d7290d4d95386fbba7e5b6c64ee07cad01e3cbaa1437cc18eecd"
+  },
+  "monastic_fan": {
+    "name": "Monastic Fan",
+    "role": "melee",
+    "file": "assets/weapons/monastic_fan.glb",
+    "triangle_cap": 2800,
+    "family": "ritual war fan",
+    "grip_style": "across-palm fan grip",
+    "max_grip_extent_m": 0.342,
+    "geometry_sha256": "cc7f4eb92f638d320f72b0ef6dc2290237cb289ac1d08f062a76b298b6802ef9",
+    "atlas_tiles": 6,
+    "triangles": 616,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 97988,
+    "sha256": "50a00d2f8a6e4942eb327876b0b76786d89f7b16affac17283a5b690e3ac11df"
+  },
+  "mortuary_orrery": {
+    "name": "Mortuary Orrery",
+    "role": "ranged",
+    "file": "assets/weapons/mortuary_orrery.glb",
+    "triangle_cap": 2800,
+    "family": "relic",
+    "grip_style": "upright relic handle",
+    "max_grip_extent_m": 0.436,
+    "geometry_sha256": "247c1cacce42acbc7b0b4550f1125c6ba309a2ed256ae509d36aaaa496ab9579",
+    "atlas_tiles": 5,
+    "triangles": 904,
+    "surfaces": 1,
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 127348,
+    "sha256": "62ded55362d6843faa883f97e2508fa0b9c59da71b65d17f9671d723384a8820"
+  },
+  "mourning_oar": {
+    "name": "Mourning Oar",
+    "role": "melee",
+    "file": "assets/weapons/mourning_oar.glb",
+    "triangle_cap": 2800,
+    "family": "scythe",
+    "grip_style": "spaced two-hand haft",
+    "max_grip_extent_m": 1.084,
+    "geometry_sha256": "837d21691e6e020fa4ab28e54b14ca1e34bab7f4b9283007e22f14a579865cd0",
+    "atlas_tiles": 6,
+    "triangles": 732,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 102056,
+    "sha256": "90fc6cfd205bc1ceb4eda7a0f6b716e66a54f2e64331997a57072d7756c86958"
+  },
+  "ossicle_hive": {
+    "name": "Ossicle Hive",
+    "role": "ranged",
+    "file": "assets/weapons/ossicle_hive.glb",
+    "triangle_cap": 2800,
+    "family": "rifle",
+    "grip_style": "shoulder stock and forward cradle",
+    "max_grip_extent_m": 0.64,
+    "geometry_sha256": "99a6417ef89caa7b8a4dd7199f19a1773d9497c5feca0d245ad974fd5a1a671c",
+    "atlas_tiles": 4,
+    "triangles": 1344,
+    "surfaces": 1,
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 183384,
+    "sha256": "90724326e621c6a80023c6a076ee54727f15d45d5d83dfe5aaaaf6c6ed8eb15b"
+  },
+  "oubliette_key": {
+    "name": "Oubliette Key",
+    "role": "melee",
+    "file": "assets/weapons/oubliette_key.glb",
+    "triangle_cap": 2800,
+    "family": "offset key club",
+    "grip_style": "transverse side grip",
+    "max_grip_extent_m": 0.486,
+    "geometry_sha256": "6b1e901c99c90d20f2b3461a2a5f96962f234e22cc2b778f3e2cd4d373cd7d0d",
+    "atlas_tiles": 4,
+    "triangles": 476,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 68204,
+    "sha256": "bad57c49e90849551d07f98e062c0f5cd4a60454f93c1ddd6e6ba082c0118647"
+  },
+  "pallid_moon": {
+    "name": "Pallid Moon",
+    "role": "melee",
+    "file": "assets/weapons/pallid_moon.glb",
+    "triangle_cap": 2800,
+    "family": "moon sabre",
+    "grip_style": "guarded single grip",
+    "max_grip_extent_m": 0.683,
+    "geometry_sha256": "268777cbb83d20426145ac0d7e38c9ae92cb0d49de6aaeb369510de6c57d3c0e",
+    "atlas_tiles": 4,
+    "triangles": 768,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 106828,
+    "sha256": "b01daa68a8debc1fcd97647112221661306075b4fa0b31b642ff105077a2856f"
+  },
+  "pilgrims_compass": {
+    "name": "Pilgrim's Compass",
+    "role": "ranged",
+    "file": "assets/weapons/pilgrims_compass.glb",
+    "triangle_cap": 2800,
+    "family": "pistol",
+    "grip_style": "raked one-hand grip",
+    "max_grip_extent_m": 0.292,
+    "geometry_sha256": "d1168d627c1adb6afc0cbf443e461fd3bed33373b2505927b3aafb37be9f6d66",
+    "atlas_tiles": 6,
+    "triangles": 876,
+    "surfaces": 1,
+    "clips": [
+      "breech_open",
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 126160,
+    "sha256": "43a132d147f79ee90bc2ba084a325f6f68d15e3cc787900eea3c4973ca744d69"
+  },
+  "pilgrims_shell": {
+    "name": "Pilgrim's Shell",
+    "role": "ranged",
+    "file": "assets/weapons/pilgrims_shell.glb",
+    "triangle_cap": 2800,
+    "family": "crossbow",
+    "grip_style": "rear grip and forward cradle",
+    "max_grip_extent_m": 0.461,
+    "geometry_sha256": "6666d5993930f8dde1ef97c2266d6bec6507d58b07bd49ddbcd166b1d6df8b8e",
+    "atlas_tiles": 5,
+    "triangles": 788,
+    "surfaces": 1,
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 117316,
+    "sha256": "d25de01dcc4885d31041c679b07e277b0d8ec626eb54bd78d863ed16f5f20e80"
+  },
+  "rag_herald": {
+    "name": "Rag Herald",
+    "role": "ranged",
+    "file": "assets/weapons/rag_herald.glb",
+    "triangle_cap": 2800,
+    "family": "crossbow",
+    "grip_style": "rear grip and forward cradle",
+    "max_grip_extent_m": 0.563,
+    "geometry_sha256": "b2126973c1e415845809c1ac8aea4a5c42273f2bbdd3680e94bc1319e53b8f61",
+    "atlas_tiles": 6,
+    "triangles": 756,
+    "surfaces": 1,
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 113260,
+    "sha256": "5d8b42d9101a6b958fa0ad3f46a0b5145395351129b4549a39c4ad3e0308d10b"
+  },
+  "requiem_crook": {
+    "name": "Requiem Crook",
+    "role": "melee",
+    "file": "assets/weapons/requiem_crook.glb",
+    "triangle_cap": 2800,
+    "family": "scythe",
+    "grip_style": "spaced two-hand haft",
+    "max_grip_extent_m": 1.139,
+    "geometry_sha256": "ba3fda384f2bc80fb939b0f8fbeb03149c81a732c919aa8a0e1f6e8c3343bca9",
+    "atlas_tiles": 7,
+    "triangles": 732,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 102056,
+    "sha256": "e55fcdd9d86c163753f972a6907bdcd17c1dd612bd4c3bf9eaeb48f218d83fae"
+  },
+  "rite_chalice": {
+    "name": "Rite Chalice",
+    "role": "ranged",
+    "file": "assets/weapons/rite_chalice.glb",
+    "triangle_cap": 2800,
+    "family": "pistol",
+    "grip_style": "raked one-hand grip",
+    "max_grip_extent_m": 0.3,
+    "geometry_sha256": "54675247bbd63d14e5710574ff66fcf45f2fe1d3dc4c70fdcf3d54098b429a73",
+    "atlas_tiles": 5,
+    "triangles": 852,
+    "surfaces": 1,
+    "clips": [
+      "breech_open",
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 121196,
+    "sha256": "d3267ded5363c332ec91f948aff0098bd3bc3e32a55448bee4409636aeb12a3e"
+  },
+  "rook_of_frost": {
+    "name": "Rook of Frost",
+    "role": "ranged",
+    "file": "assets/weapons/rook_of_frost.glb",
+    "triangle_cap": 2800,
+    "family": "rifle",
+    "grip_style": "shoulder stock and forward cradle",
+    "max_grip_extent_m": 0.584,
+    "geometry_sha256": "ef4ae3f86bb943e6631d32d70462b0ecb6e5ff98c852645c6af2d656741cfb9d",
+    "atlas_tiles": 7,
+    "triangles": 1240,
+    "surfaces": 1,
+    "clips": [
+      "fire",
+      "intercept",
+      "rearm",
+      "riposte"
+    ],
+    "bytes": 180884,
+    "sha256": "1ea2acff9655ddb15b612597e2b02837abc97dd0e341c5f6a4fcc25dfb62d0d0"
+  },
+  "rose_of_thorns": {
+    "name": "Rose of Thorns",
+    "role": "melee",
+    "file": "assets/weapons/rose_of_thorns.glb",
+    "triangle_cap": 2800,
+    "family": "flower cestus",
+    "grip_style": "across-palm fist grip",
+    "max_grip_extent_m": 0.219,
+    "geometry_sha256": "405f5191af7938afba46887c98f8aa637c1e5cb8b3af85032bf047e4541fcf18",
+    "atlas_tiles": 6,
+    "triangles": 660,
+    "surfaces": 1,
+    "clips": [
+      "counter",
+      "guard_impact",
+      "strike"
+    ],
+    "bytes": 105068,
+    "sha256": "4140b2619dbb0a45848ae50a1c472be48a4e13dd1f0e488ba47273d6b074afea"
   },
   "rose_window": {
     "name": "Rose Window",
     "role": "ranged",
     "file": "assets/weapons/rose_window.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "relic",
     "grip_style": "upright relic handle",
     "max_grip_extent_m": 0.442,
-    "geometry_sha256": "0a5e85c7dacfdf1a3dcd7ea6616286200edca5502703a6b17a65bd6f06781e7c",
+    "geometry_sha256": "bc88b4c3149d31688773efb920b491c33172b7517aca412e06bcfe0cc30df292",
     "atlas_tiles": 9,
-    "triangles": 1460,
+    "triangles": 1624,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -3018,100 +3050,100 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 191000,
-    "sha256": "68fd447bc3c441a972f37453672090644db410c195d2a52dc8f869b7f4f3b805"
+    "bytes": 213488,
+    "sha256": "20802732dff47116cf863f39b4c80a6c7dd117afca5d4ef8269e38f81bf92912"
   },
   "sainted_sabre": {
     "name": "Sainted Sabre",
     "role": "melee",
     "file": "assets/weapons/sainted_sabre.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "bow-hilt sabre",
     "grip_style": "guarded single grip",
     "max_grip_extent_m": 0.729,
-    "geometry_sha256": "03b15e5668ba7481eae677cd4df2085d66e23489a46442a840811bf9bc1b7ca3",
-    "atlas_tiles": 5,
-    "triangles": 244,
+    "geometry_sha256": "8d219520d2e51b705c08040fc6943bfd30f9d4d0c5ffbc9659c103943ead5c58",
+    "atlas_tiles": 6,
+    "triangles": 906,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 37228,
-    "sha256": "27a2bf872cf6de91ce210dee9ff8f882b821541fa6a23d7e8d95e86b4999eb90"
+    "bytes": 152332,
+    "sha256": "fa19b2fae080033a80a76d77cfcc527e9a210ff4bffb3e06dfa7244323839e0e"
   },
   "salt_wedge": {
     "name": "Salt Wedge",
     "role": "melee",
     "file": "assets/weapons/salt_wedge.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "stone maul",
     "grip_style": "short hammer grip",
     "max_grip_extent_m": 0.425,
-    "geometry_sha256": "ff89838b8a2731a176c43d2fdfc0c84ba4dcbb689dd2a72858753e44920fd50d",
+    "geometry_sha256": "c4fb131376fe8b34095775879bb5be07fda9dc9ecde7dce4ff9c6205c0140ecb",
     "atlas_tiles": 5,
-    "triangles": 180,
+    "triangles": 364,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 28520,
-    "sha256": "2a5868b1977917e7073db47a15ffbdfb6f106d51120eb1f7658e9430cb646dc3"
+    "bytes": 53692,
+    "sha256": "dfc7b1fe88fb6ed78b867a5dd4078bb957331a58fc22216234965a133e78c3bd"
   },
   "sextons_knocker": {
     "name": "Sexton's Knocker",
     "role": "melee",
     "file": "assets/weapons/sextons_knocker.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "stone knuckle",
     "grip_style": "across-palm fist grip",
     "max_grip_extent_m": 0.184,
-    "geometry_sha256": "e61d5f30d0b164faf415718d3766c63d6f695e0f6e8d5680a47bedb870ba110a",
+    "geometry_sha256": "4450c1cd838432cf891382d104b6a414aa83f3c95158a72336b46ed35b979e28",
     "atlas_tiles": 4,
-    "triangles": 348,
+    "triangles": 568,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 49104,
-    "sha256": "729dd81c4ee69fa2b25bdb59c71f0cabb41e533cded554d35bb5142b776171ca"
+    "bytes": 78084,
+    "sha256": "0bc9169acf3416b154baf25751e93bf5fb22eb81fc968303f10d9d3cdb2a160f"
   },
   "shrine_crown": {
     "name": "Shrine Crown",
     "role": "melee",
     "file": "assets/weapons/shrine_crown.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "coronet cestus",
     "grip_style": "across-palm fist grip",
     "max_grip_extent_m": 0.286,
-    "geometry_sha256": "b1fbb46c76d7898193aeab9fe23f37e3ffdef7329a0e114d7d83200c3f05c816",
+    "geometry_sha256": "08c41cd9a215ed2c406ff125e4b8a678296cf7d243b5bdfffc485dffcbd9bb41",
     "atlas_tiles": 5,
-    "triangles": 416,
+    "triangles": 636,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 57844,
-    "sha256": "326d17127c571b5015b806ff5f34361d67769027350e2d2167ef3226ac3ee7d4"
+    "bytes": 86824,
+    "sha256": "860f86c6adb40cf022f6cf2927590834f65711d342572024655671f194dc7a56"
   },
   "shrouded_wheel": {
     "name": "Shrouded Wheel",
     "role": "ranged",
     "file": "assets/weapons/shrouded_wheel.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "crossbow",
     "grip_style": "rear grip and forward cradle",
     "max_grip_extent_m": 0.531,
-    "geometry_sha256": "54c0bfc15ace40b4d559e4ef435d24f668275726a266525ed5893ad38ce2b1ee",
+    "geometry_sha256": "557c2979c007afe99f95f9e5b17bb086a6ee69fdf46f149712136b27b5359a7c",
     "atlas_tiles": 6,
-    "triangles": 600,
+    "triangles": 1004,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -3119,41 +3151,42 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 91976,
-    "sha256": "f54ac2b4602815effc2240d209495d66beb8b7cd61a454e9022fee4d005ceacf"
+    "bytes": 146264,
+    "sha256": "38fadfdda0d78090ed27e449b7bd72c461c43e141e3f45590370d51050365bfa"
   },
   "sigil_fingers": {
     "name": "Sigil Fingers",
     "role": "ranged",
     "file": "assets/weapons/sigil_fingers.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.321,
-    "geometry_sha256": "40edc077f66d4ca3bec49e871b06e6fcf08358441480baa0e11bf7eae3919ac9",
-    "atlas_tiles": 3,
-    "triangles": 524,
+    "geometry_sha256": "79e78028c553336ae65f303584371e76a560bdd73ad3b148b87b61e746f5ee21",
+    "atlas_tiles": 4,
+    "triangles": 1040,
     "surfaces": 1,
     "clips": [
+      "breech_open",
       "fire",
       "intercept",
       "rearm",
       "riposte"
     ],
-    "bytes": 80112,
-    "sha256": "f50d079a2654228e966772f08cd48232233c96e90592431ef34fddfa9dca82a4"
+    "bytes": 156688,
+    "sha256": "a32834df0a86eb3537fb263e9adda3ec1607d941628262ee7320c0589030b09a"
   },
   "signal_vesper": {
     "name": "Vesper Arc Caster",
     "role": "ranged",
     "file": "assets/weapons/signal_vesper.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "crossbow",
     "grip_style": "rear grip and forward cradle",
     "max_grip_extent_m": 0.64,
-    "geometry_sha256": "ca71e857d6506008ffb4f48f7e23025b9cb0f14296bba6f60fadc98a0ae6762c",
+    "geometry_sha256": "1b43dc934234aabe3a29a8447dcef3e39fc424fd54b40f81c3bfec23c099a8eb",
     "atlas_tiles": 6,
-    "triangles": 352,
+    "triangles": 756,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -3161,20 +3194,20 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 58988,
-    "sha256": "71d0bb519e720863f4c2337c539814cd376e5387eb90599b128c049e387fa52b"
+    "bytes": 113272,
+    "sha256": "8fbbb313acc71fe0c433be71b82132f608d1edf86c61021235812fd470d94874"
   },
   "star_almanac": {
     "name": "Star Almanac",
     "role": "ranged",
     "file": "assets/weapons/star_almanac.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "crossbow",
     "grip_style": "rear grip and forward cradle",
     "max_grip_extent_m": 0.52,
-    "geometry_sha256": "9afefa604f9c65db16dae6c869b7c96b064f38842c4473da1427e6d733aef5d4",
+    "geometry_sha256": "eaae25d0ea8863ff341a99b95c9d4338b258ddb6659a73ac46169d1a9be5eb7d",
     "atlas_tiles": 6,
-    "triangles": 384,
+    "triangles": 788,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -3182,102 +3215,104 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 63012,
-    "sha256": "494f6b4c82645d65d587656030d6fe8d543b778c61f6189b3b93dcad412d5dc7"
+    "bytes": 117312,
+    "sha256": "c0f19348b658ffb3940f9f258191ce1a4b2ab3370ea6ad5f4e14077540aa9108"
   },
   "sunken_abbot": {
     "name": "Sunken Abbot",
     "role": "melee",
     "file": "assets/weapons/sunken_abbot.glb",
-    "triangle_cap": 2000,
-    "family": "double-ended anchor staff",
-    "grip_style": "spaced two-hand grip",
-    "max_grip_extent_m": 1.007,
-    "geometry_sha256": "a11275e36a36298afada91239cfe1d964eb64489430174a28433cad497f5fa30",
-    "atlas_tiles": 5,
-    "triangles": 308,
+    "triangle_cap": 2800,
+    "family": "halberd",
+    "grip_style": "spaced two-hand haft",
+    "max_grip_extent_m": 1.288,
+    "geometry_sha256": "46df41ec600a9c8093047f8aa4b9beebae0b83f87995aec25f44bf646c71a2a9",
+    "atlas_tiles": 6,
+    "triangles": 768,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 44652,
-    "sha256": "fccbc0f060cd89d636bd9a51f5919517ade586c93f248f2d0923417f0b2245fd"
+    "bytes": 106500,
+    "sha256": "1bd4881349f36e3bb9754248413ea2e1f66831c2d313c603f9386fdd34c5aae4"
   },
   "tide_conch": {
     "name": "Tide Conch",
     "role": "ranged",
     "file": "assets/weapons/tide_conch.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.348,
-    "geometry_sha256": "8527a358817c9e84881bb7a56dfd83e8ac0676c24b9f6d63c076c65471adddc9",
-    "atlas_tiles": 3,
-    "triangles": 392,
+    "geometry_sha256": "b42ece5dceae33cff2dd95466e2b4f12310da8f304cdc21946c4e5fe18a2e5d7",
+    "atlas_tiles": 4,
+    "triangles": 908,
     "surfaces": 1,
     "clips": [
+      "breech_open",
       "fire",
       "intercept",
       "rearm",
       "riposte"
     ],
-    "bytes": 65216,
-    "sha256": "0ad55626acad0e68e7ba9fa3f83d52a83b92768e1e3b84b2d9566c3ac3d6a5e7"
+    "bytes": 133620,
+    "sha256": "935f820be00c09ce21ed4ffba03f3d38accdb286b44ee552a7322790aa3f82eb"
   },
   "tithe_chisel": {
     "name": "Tithe Chisel",
     "role": "melee",
     "file": "assets/weapons/tithe_chisel.glb",
-    "triangle_cap": 2000,
-    "family": "slab greatsword",
-    "grip_style": "spaced two-hand grip",
-    "max_grip_extent_m": 1.034,
-    "geometry_sha256": "7954ac3510f0c916714e58924cf9da45120c06d794278184738abc14ec641f04",
-    "atlas_tiles": 5,
-    "triangles": 216,
+    "triangle_cap": 2800,
+    "family": "halberd",
+    "grip_style": "spaced two-hand haft",
+    "max_grip_extent_m": 1.088,
+    "geometry_sha256": "cf086ef2bdfb124b67979a9040967747bb5e1c34ce9838f083b3eed8960fa6b3",
+    "atlas_tiles": 6,
+    "triangles": 748,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 32964,
-    "sha256": "3d8beba9798a84ad051aa7cc8590405cf1ac03aa9fc486fa2391b5ed213dc5cf"
+    "bytes": 104072,
+    "sha256": "151fc12c97f4fc6823a528957ba77528c4594dcb8706c6ed285169dfd9fe487a"
   },
   "trinity_flame": {
     "name": "Trinity Flame",
     "role": "ranged",
     "file": "assets/weapons/trinity_flame.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.381,
-    "geometry_sha256": "9a841c62f0bb55e381fa38475870478037b02916546e5982419feae8f9b3c658",
-    "atlas_tiles": 5,
-    "triangles": 456,
+    "geometry_sha256": "a03b6c428860cd4d534f3acbb0761319aeb1fc5b12b4ace07f97b98348dafdb4",
+    "atlas_tiles": 6,
+    "triangles": 972,
     "surfaces": 1,
     "clips": [
+      "breech_open",
       "fire",
       "intercept",
       "rearm",
       "riposte"
     ],
-    "bytes": 71888,
-    "sha256": "2af66ed0503890aa8bc86dfff9366fd991ab511f0c3fb1d7c07d1ed12d7840d2"
+    "bytes": 140288,
+    "sha256": "ddba3a464c70db37b42fa8deac3da7db85af85e262e673a27643968ea751207e"
   },
   "triune_obelisk": {
     "name": "Triune Projector",
     "role": "ranged",
     "file": "assets/weapons/triune_obelisk.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "rifle",
     "grip_style": "shoulder stock and forward cradle",
     "max_grip_extent_m": 0.79,
-    "geometry_sha256": "e8abf6feaf12a698b077e06191a5209a641f03b0748e4141a7d50089a26b4945",
-    "atlas_tiles": 4,
-    "triangles": 288,
+    "geometry_sha256": "82ffbcbd60d1d40934e4322dbbed4aaa6c2dddd7eaccf8327999b94f0ed334f7",
+    "atlas_tiles": 7,
+    "triangles": 2188,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -3285,81 +3320,82 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 44472,
-    "sha256": "69327e40c85cd64459086f00f6fa35db8fdc90f4366696f2f7887f7c9124feea"
+    "bytes": 307600,
+    "sha256": "770ed7b05d5be6c8f3354d4aa6f0a570513b125f754812b8b50d11af1be6890f"
   },
   "twilight_shear": {
     "name": "Twilight Shear",
     "role": "melee",
     "file": "assets/weapons/twilight_shear.glb",
-    "triangle_cap": 2000,
-    "family": "split scissors",
-    "grip_style": "single loop grip",
-    "max_grip_extent_m": 0.469,
-    "geometry_sha256": "b7462cdbe4fc5ee27f383997cc859f2926b23b943667a08b377800cd996fa919",
-    "atlas_tiles": 5,
-    "triangles": 324,
+    "triangle_cap": 2800,
+    "family": "twilight sword",
+    "grip_style": "guarded single grip",
+    "max_grip_extent_m": 0.709,
+    "geometry_sha256": "3f79e4d4bd271387f216ccc4f6e372bbf91c430ebb937d005eff9a5b9054fd9d",
+    "atlas_tiles": 4,
+    "triangles": 860,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 49184,
-    "sha256": "740eec5c48637697cd7acdd82cf70b4cef972d53c68e7a35c98c61d42a18d4d4"
+    "bytes": 119684,
+    "sha256": "b3800795a7fd81303fc286372b5c3c3d258823e702159d0f385cb6c1232943d4"
   },
   "vesper_bellows": {
     "name": "Vesper Bellows",
     "role": "ranged",
     "file": "assets/weapons/vesper_bellows.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.282,
-    "geometry_sha256": "4b951096a2a397c521ca2b4921613727a7c2329d6e954af13bb8ed4c42f59baa",
-    "atlas_tiles": 5,
-    "triangles": 340,
+    "geometry_sha256": "7323c496516ea11fb13411a1ad216988eb1a1c2a89b74324c9c234a31cb5406b",
+    "atlas_tiles": 6,
+    "triangles": 856,
     "surfaces": 1,
     "clips": [
+      "breech_open",
       "fire",
       "intercept",
       "rearm",
       "riposte"
     ],
-    "bytes": 66752,
-    "sha256": "c2d6a7e0d780b8f34f1eba4bce0681009e65f64ca3446ca3be961d9fae7ea183"
+    "bytes": 144096,
+    "sha256": "d42285c8f81075a51bd710b2e183a7300ddd9b4981c51a4d36ad61db703930aa"
   },
   "vestry_shard": {
     "name": "Vestry Shard",
     "role": "melee",
     "file": "assets/weapons/vestry_shard.glb",
-    "triangle_cap": 2000,
-    "family": "glass dirk",
-    "grip_style": "short forward grip",
-    "max_grip_extent_m": 0.276,
-    "geometry_sha256": "ca2f727ce6521575877c0baa98229922582a8ef176c5cb98bde81fedb1cf3440",
-    "atlas_tiles": 5,
-    "triangles": 180,
+    "triangle_cap": 2800,
+    "family": "glass sword",
+    "grip_style": "guarded single grip",
+    "max_grip_extent_m": 0.555,
+    "geometry_sha256": "4d4845778f3f46868c78034ca460f09f4d1c017bb551bc3fe63c65fb0b715849",
+    "atlas_tiles": 6,
+    "triangles": 660,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 28900,
-    "sha256": "ea071af6926afc6c18ea4e3e45f67dcab8ce0528e991938ba64176a28cb6fcba"
+    "bytes": 92092,
+    "sha256": "1285cdd41f1b3baa41bb78f37045cbc1c122fa9731c3e4e1f49fd058cba80e89"
   },
   "votive_moth": {
     "name": "Votive Moth",
     "role": "ranged",
     "file": "assets/weapons/votive_moth.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "crossbow",
     "grip_style": "rear grip and forward cradle",
     "max_grip_extent_m": 0.478,
-    "geometry_sha256": "1b8fccdc146001864aa88f3dddacd07bbea050056372fa7f5be28fae5189c7d0",
+    "geometry_sha256": "dc87051d9f33c517e2128b4dc9db7542537f4a5616e6d28d3375fcad3e82b3ba",
     "atlas_tiles": 4,
-    "triangles": 384,
+    "triangles": 788,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -3367,40 +3403,40 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 63008,
-    "sha256": "55fd7aa1a540d6e0045fc0f2eadda5b89c3f971a19451462bb408aaee92ffef9"
+    "bytes": 117308,
+    "sha256": "49694d6cc71e4be49e3063a2b5edb86914d756f8df9167b5ef28646225ee3cd4"
   },
   "widow_braid": {
     "name": "Widow Braid",
     "role": "melee",
     "file": "assets/weapons/widow_braid.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "braided scourge",
     "grip_style": "single cane grip",
     "max_grip_extent_m": 0.653,
-    "geometry_sha256": "7cd7d5f5c87c2a4ab4f1e577c7e8543d145eefe45a4fd64b598a4f378f7727ec",
+    "geometry_sha256": "439de05dcb6516bb3c9ac51b14a142691cb12634f981080c37a80acb8b9030b3",
     "atlas_tiles": 4,
-    "triangles": 360,
+    "triangles": 536,
     "surfaces": 1,
     "clips": [
       "counter",
       "guard_impact",
       "strike"
     ],
-    "bytes": 64876,
-    "sha256": "4f8035d66c0550382dabe21d03ed416c0274c39ac33ffcc77dd54ccf9e6e641f"
+    "bytes": 88984,
+    "sha256": "eb67bd666b935d8fbd5e2654429ff925a2b240b243188a0def9af61bea34c349"
   },
   "witness_spindle": {
     "name": "Witness Spindle",
     "role": "ranged",
     "file": "assets/weapons/witness_spindle.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "rifle",
     "grip_style": "shoulder stock and forward cradle",
     "max_grip_extent_m": 0.958,
-    "geometry_sha256": "efe5e1b910e73fb46ae32deb09b02e307a91334f806ffc78929905e8ff571814",
+    "geometry_sha256": "5f15737f85be5ea808b10091c9721826d5e7601eac2f365235a6ef2f0175c82b",
     "atlas_tiles": 7,
-    "triangles": 436,
+    "triangles": 944,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -3408,20 +3444,20 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 63592,
-    "sha256": "2e3db09c9c4c047061dd4ee6869e4736fd92649f634090ced24ed4317b3a0810"
+    "bytes": 134896,
+    "sha256": "76678b3e54e5a75750f14a09c7e238d7b3868bfe9947164229a9aad0dd07b8c7"
   },
   "writ_of_storms": {
     "name": "Writ of Storms",
     "role": "ranged",
     "file": "assets/weapons/writ_of_storms.glb",
-    "triangle_cap": 2000,
+    "triangle_cap": 2800,
     "family": "crossbow",
     "grip_style": "rear grip and forward cradle",
     "max_grip_extent_m": 0.597,
-    "geometry_sha256": "ac5d8735ac4288d85c64f498c57c968de9b509267c8037291100770730826937",
+    "geometry_sha256": "d5b08e8e5d4a755e144ba2142920cbe43517fdc145bbed7c0ae315d7532a91cc",
     "atlas_tiles": 6,
-    "triangles": 416,
+    "triangles": 820,
     "surfaces": 1,
     "clips": [
       "fire",
@@ -3429,7 +3465,7 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 66788,
-    "sha256": "97ac7a4695c9cb8dd440f9cf68aa6d91706dd402ff43f8af524d57c8b47124d9"
+    "bytes": 121084,
+    "sha256": "99fecb7a1897b7d1b5cd3a418f77622a5e7de5e6cfccdb69e6c8e8348e31da4d"
   }
 }

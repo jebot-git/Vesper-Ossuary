@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdint>
 #include <stdexcept>
+#include <string_view>
 
 namespace vesper::vr {
 
@@ -17,6 +18,7 @@ struct DungeonFixture {
     FixtureKind kind;
     iron::Vec3 position;
     iron::Vec3 inward{0,-1,0};
+    bool broken=false;
 };
 struct LightPoint {
     iron::Vec3 position, direction, color;
@@ -45,6 +47,24 @@ inline constexpr std::array<const char*,8> dungeonSpecies{
     "bridle_hound","ink_surgeon","hearth_chimera","window_moth","salter_of_names",
     "lamp_medusa","warden","vesper_astronomer"
 };
+// Save files store indices into dungeonSpecies. Keep that table stable and
+// derive the pool for new patrols separately, including both slots of a pair.
+inline constexpr std::string_view retiredDenizens[]{
+#include "../combat/retired-denizens.inc"
+};
+inline constexpr bool activeDenizen(std::string_view name){
+    for(auto retired:retiredDenizens)if(name==retired)return false;
+    return true;
+}
+inline constexpr auto activeDungeonSpecies=[]{
+    constexpr auto count=std::count_if(dungeonSpecies.begin(),dungeonSpecies.end(),activeDenizen);
+    std::array<unsigned,count> ids{};
+    unsigned n=0;
+    for(unsigned i=0;i<dungeonSpecies.size();++i)
+        if(activeDenizen(dungeonSpecies[i]))ids[n++]=i;
+    return ids;
+}();
+static_assert(activeDungeonSpecies.size()>=2);
 inline const char* dungeonDenizen(unsigned style) { return dungeonSpecies.at(style); }
 
 inline float lightLuminance(iron::Vec3 rgb) { return iron::dot(rgb,{.2126f,.7152f,.0722f}); }
@@ -60,11 +80,37 @@ inline float lightWeight(const LightPoint& l,iron::Vec3 target) {
     }
     return weight;
 }
+// Keep one exposure per architectural chamber. Portable lights retain their
+// flux, so a lamp can reveal floor texture even in an extinguished district.
+inline uint32_t chamberNoise(uint32_t seed,int room) {
+    uint32_t x=seed^(uint32_t(room+1)*0x9e3779b9u);
+    x^=x>>16;x*=0x21f0aaadu;x^=x>>15;x*=0x735a2d97u;return x^(x>>15);
+}
+struct RoomExposure {float sky,fixtures,glass;};
+inline RoomExposure roomExposure(uint32_t seed,int room) {
+    if(room==-2)return {.004f,.0015f,.012f}; // sealed burial passage
+    if(room<0)return {1,1,1};
+    if(room==0)return {.64f,.60f,.72f};
+    const unsigned band=chamberNoise(seed,room)%10;
+    if(band<3)return {.07f,.045f,.09f}; // extinguished
+    if(band<6)return {.21f,.19f,.26f};   // embers
+    if(band<9)return {.47f,.40f,.53f};   // dim
+    return {.82f,.84f,.93f};            // lamp-lit refuge
+}
 struct DungeonLighting {
     iron::Vec3 ambient{}, fogColor{};
-    float fogDensity=0, flash=0;
+    float fogDensity=0, flash=0, fixtureFlux=1;
     unsigned count=0,style=0;
-    std::array<LightPoint,9> points{};
+    iron::Vec3 roomAnchor{}; // Floor elevation and horizontal origin of the room's lighting field.
+    int shaft=-1;
+    bool windowAir=true, navigationSurvey=false;
+    void openSky(){
+        fogDensity=std::min(fogDensity,.026f);
+        ambient=ambient+iron::Vec3{.018f,.024f,.037f};
+        fogColor=fogColor+iron::Vec3{.007f,.011f,.020f};
+    }
+    void survey(){navigationSurvey=true;ambient={.30f,.30f,.30f};fogDensity=std::min(fogDensity,.015f);}
+    std::array<LightPoint,10> points{};
     double seconds=0;
     void add(const LightPoint& source) {
         if(count==points.size()) throw std::length_error("Dungeon light budget exceeded");
@@ -87,8 +133,25 @@ struct DungeonLighting {
                 add({position,dir,iron::Vec3{2.45f,.47f,.09f}*(.91f+.09f*std::sin(clock*1.8f)),2.4f,-1,1});
                 break;
         }
+        // A flash through a real window still briefly lights an extinguished hall.
+        const float flux=kind==FixtureKind::Window?std::max(fixtureFlux,flash):fixtureFlux;
+        points[count-1].color=points[count-1].color*flux;
     }
-    void addFixture(const DungeonFixture& f) { addFixture(f.kind,f.position,f.inward); }
+    void addFixture(const DungeonFixture& f) {
+        addFixture(f.kind,f.position,f.inward);
+        if(f.kind!=FixtureKind::Window)return;
+        auto& point=points[count-1];
+        if(f.broken){
+            // Cold outside air pours under the remaining lead. Keep the same
+            // source socket/cone for the lightmap baker and enemy perception.
+            point.color=point.color*1.65f+iron::Vec3{.20f,.31f,.47f};
+            fogDensity+=.026f;
+            fogColor=fogColor+iron::Vec3{.003f,.006f,.009f};
+            ambient=ambient+iron::Vec3{.006f,.010f,.014f};
+        }
+        if((f.broken || windowAir) && (shaft<0 || lightLuminance(point.color)>lightLuminance(points[shaft].color)))
+            shaft=int(count)-1;
+    }
     void addHand(LampKind kind,iron::Vec3 position,iron::Vec3 forward) {
         const auto& scales=dungeonSkies.at(style).lampReach;
         const auto dir=iron::unit(forward);
@@ -99,6 +162,12 @@ struct DungeonLighting {
             case LampKind::WatchBeam: add({position,dir,{1.45f,1.33f,1.14f},5.8f*scales[2],.906308f,.970296f,id});break;
         }
     }
+    iron::Vec3 fixedSample(iron::Vec3 p) const {
+        auto energy=ambient;
+        for(unsigned i=0;i<count;++i)
+            if(points[i].handKind<0)energy=energy+points[i].color*lightWeight(points[i],p);
+        return energy;
+    }
     iron::Vec3 sample(iron::Vec3 p) const {
         auto energy=ambient;
         for(unsigned i=0;i<count;++i) energy=energy+points[i].color*lightWeight(points[i],p);
@@ -106,7 +175,7 @@ struct DungeonLighting {
     }
     float transmission(float metres) const { return std::exp(-fogDensity*std::max(0.f,metres)); }
 };
-inline DungeonLighting dungeonLighting(unsigned style,std::uint32_t seed,double seconds) {
+inline DungeonLighting dungeonLighting(unsigned style,std::uint32_t seed,double seconds,int room=-1) {
     const auto& sky=dungeonSkies.at(style);
     // Iron Soldier XR's weatherNoise(seed,0) keeps the seventeen-second clock
     // deterministic across sessions. Its 100 ms strike has a 100 ms afterglow.
@@ -114,22 +183,31 @@ inline DungeonLighting dungeonLighting(unsigned style,std::uint32_t seed,double 
     h^=h>>16;h*=0x85ebca6bu;h^=h>>13;h*=0xc2b2ae35u;h^=h>>16;
     const double time=std::isfinite(seconds)?std::max(0.,seconds):0.;
     const double phase=std::fmod(time+10.*double(h>>8)/16777216.,17.);
-    const float flash=sky.stormExposure*(phase<.1?1.f:phase<.2?.5f:0.f);
+    const float flash=(room==-2?0.f:sky.stormExposure)*(phase<.1?1.f:phase<.2?.5f:0.f);
     DungeonLighting result;
     result.seconds=time;
     result.style=style;
     result.flash=flash;
-    result.ambient=sky.ambient+iron::Vec3{.39f,.52f,.76f}*flash;
+    const auto exposure=roomExposure(seed,room);
+    result.windowAir=room!=-2 && exposure.fixtures>.1f && chamberNoise(seed^0x72617973u,room)%4==0;
+    result.fixtureFlux=exposure.fixtures;
+    result.ambient=sky.ambient*exposure.sky+iron::Vec3{.39f,.52f,.76f}*flash;
     result.fogDensity=sky.density*(1.f-flash);
-    result.fogColor=sky.fogColor+iron::Vec3{.14f,.19f,.26f}*flash;
+    result.fogColor=sky.fogColor*exposure.sky+iron::Vec3{.14f,.19f,.26f}*flash;
     return result;
+}
+
+inline DungeonLighting vistaLighting(const DungeonLighting& source,unsigned style,std::uint32_t seed,int room){
+    auto next=dungeonLighting(style,seed,source.seconds,room);
+    if(source.navigationSurvey)next.survey();
+    return next;
 }
 
 inline constexpr const char* dungeonLightingGLSL=R"GLSL(
 uniform int dlCount, bakedCount;
 uniform vec3 dlAmbient, dlFog;
 uniform float dlDensity;
-uniform vec4 dlPosition[9], dlDirection[9], dlColour[9];
+uniform vec4 dlPosition[10], dlDirection[10], dlColour[10];
 float sourceWeight(int i,vec3 world,out vec3 ray){
     vec3 v=world-dlPosition[i].xyz;
     float squared=dot(v,v),radius=dlPosition[i].w;

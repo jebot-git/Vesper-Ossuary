@@ -1,0 +1,118 @@
+{
+  "status": "equipment-stage intermediate; denizen merge changes the final archive hashes; runtime QA required",
+  "atlas_uv": [
+    0.8037109375,
+    0.9970703125
+  ],
+  "atlas_rgb": [
+    0.976470588235294,
+    0.976470588235294,
+    0.976470588235294
+  ],
+  "equipment": {
+    "hourhand_rapier": {
+      "runtime_key": "assets/weapons/hourhand_rapier.glb",
+      "lod": "prototypes/hd-equipment/concept-roster/lod/hourhand_rapier.glb",
+      "sha256": "71728fe5b31ce539ae8aa6af9adc5b1b09931767f09c20102fc75f52ab0ac6bd",
+      "flags": [
+        "dominant-bone rigidization",
+        "PBR reduced to vertex colour",
+        "grip and contact require VR review"
+      ]
+    },
+    "last_processional": {
+      "runtime_key": "assets/weapons/last_processional.glb",
+      "lod": "prototypes/hd-equipment/concept-roster/lod/last_processional.glb",
+      "sha256": "e096039e7a3a90d936f1ff77ef155a995827d16e27899665997facea15d0b793",
+      "flags": [
+        "dominant-bone rigidization",
+        "PBR reduced to vertex colour",
+        "grip and contact require VR review"
+      ]
+    },
+    "pallid_moon": {
+      "runtime_key": "assets/weapons/pallid_moon.glb",
+      "lod": "prototypes/hd-equipment/concept-roster/lod/pallid_moon.glb",
+      "sha256": "483ede8da4f7a9ee1b68047193931f12dcc91f6c11f589f27bab40b559d2b319",
+      "flags": [
+        "dominant-bone rigidization",
+        "PBR reduced to vertex colour",
+        "grip and contact require VR review"
+      ]
+    },
+    "sainted_sabre": {
+      "runtime_key": "assets/weapons/sainted_sabre.glb",
+      "lod": "prototypes/hd-equipment/concept-roster/lod/sainted_sabre.glb",
+      "sha256": "c891c95212ad1fd9532297c60b14e08de1c8d4ed825c44e1619a505efb63e656",
+      "flags": [
+        "dominant-bone rigidization",
+        "PBR reduced to vertex colour",
+        "grip and contact require VR review"
+      ]
+    },
+    "twilight_shear": {
+      "runtime_key": "assets/weapons/twilight_shear.glb",
+      "lod": "prototypes/hd-equipment/concept-roster/lod/twilight_shear.glb",
+      "sha256": "b3920565cdb1580978f37e7f3e36946d620c26c104b178b32b4a1bfe324cd422",
+      "flags": [
+        "dominant-bone rigidization",
+        "PBR reduced to vertex colour",
+        "grip and contact require VR review"
+      ]
+    },
+    "vestry_shard": {
+      "runtime_key": "assets/weapons/vestry_shard.glb",
+      "lod": "prototypes/hd-equipment/concept-roster/lod/vestry_shard.glb",
+      "sha256": "3750d230ee9663b402fe4660777391b02f2b2cb51c15a9eb7087211a8433484e",
+      "flags": [
+        "dominant-bone rigidization",
+        "PBR reduced to vertex colour",
+        "grip and contact require VR review"
+      ]
+    }
+  },
+  "pickups": {
+    "armour_patchwork": {
+      "runtime_key": "assets/items/armour_patchwork.glb",
+      "lod": "prototypes/hd-equipment/concept-roster/lod/armour_patchwork.glb",
+      "sha256": "87ee306ada1a4ff33f56ab141f83729a715b58979cb63140a823b1ca17a3121e",
+      "flags": [
+        "provisional envelope fit",
+        "interaction requires VR review"
+      ]
+    },
+    "sharpening_stone": {
+      "runtime_key": "assets/items/sharpening_stone.glb",
+      "lod": "prototypes/hd-equipment/concept-roster/lod/sharpening_stone.glb",
+      "sha256": "efd2c3f1ddcf17ecd987bfa76b51269eb4c72536c90d2fee5bd305b29c75162e",
+      "flags": [
+        "provisional envelope fit",
+        "interaction requires VR review"
+      ]
+    },
+    "suture_spool": {
+      "runtime_key": "assets/items/suture_spool.glb",
+      "lod": "prototypes/hd-equipment/concept-roster/lod/suture_spool.glb",
+      "sha256": "e90398cad63ecb931caa4dab0d10462766a6a8a0ba70b8aab7846ba6a8ea1005",
+      "flags": [
+        "provisional envelope fit",
+        "interaction requires VR review"
+      ]
+    }
+  },
+  "other_equipment": "canonical fallback; not approved for conversion",
+  "equipment_stage_files": {
+    "hd/player/controls-models.bin": {
+      "sha256": "55057b3b9b778ab79d2e5a9f42f74b32a0e7228d81fe273ca5684a278a005c21",
+      "bytes": 13232703
+    },
+    "hd/player/weapon-motion.bin": {
+      "sha256": "74f009e40771fad738206b12591b3d24c2e61a3973db8646ee720d063b0345a6",
+      "bytes": 825728
+    },
+    "hd/dungeon/denizen-motion.bin": {
+      "sha256": "502a19e9bb255c1b6463494cd46279f2c52dad015cccdcce352b390a5c80f7f0",
+      "bytes": 2020318
+    }
+  }
+}

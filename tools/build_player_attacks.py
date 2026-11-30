@@ -1,7 +1,7 @@
 """Build the player action handoff from the final GLBs and the two effect packs."""
 import argparse
 import json
-from math import dist, hypot, sqrt
+from math import cos, dist, radians, sin
 from pathlib import Path
 import struct
 import sys
@@ -9,9 +9,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from library.player_attacks import CASTS, COUNTER_MARKS, MARK_DIRECTIONS, MELEE, STROKES
+from library.melee import RECIPES as MELEE_RECIPES
+from library.equipment_selection import RIFLES, POLEARMS
 from library.roster import all_assets
-from library.weapon_profiles import profiles
-from library.weapon_motion import MELEE_KEYS, RANGED_KEYS
+from library.weapon_profiles import profiles, playable
+from library.weapon_motion import BREECH_FRAMES, MELEE_KEYS, RANGED_KEYS
 
 FPS = 30
 DURATIONS = {name:beats[-1][0] for name,beats in (MELEE_KEYS | RANGED_KEYS).items()}
@@ -48,21 +50,43 @@ def melee_actions(style):
     }
 
 
+def feeding(slug, family):
+    if family == 'pistol':
+        if slug in {'condemned_visage', 'sigil_fingers', 'vesper_bellows'}:
+            capacity = {'condemned_visage': 1, 'sigil_fingers': 6, 'vesper_bellows': 12}[slug]
+            return {'capacity': capacity, 'working': 'hammer', 'spinCock': False}
+        rapid = slug in {'baroness_glass','borrowed_minute','pilgrims_compass','sigil_fingers'}
+        return {'capacity': 6 if rapid else 4, 'working': 'hammer', 'spinCock': rapid}
+    if slug in RIFLES:
+        capacity={'dolmen_oracle':4,'abbey_positive':6,'chimes_of_ice':5,
+                  'comet_brood':4,'triune_obelisk':5,'rook_of_frost':6}[slug]
+        return {'capacity':capacity,'working':'lever','spinCock':False}
+    if family == 'rifle':
+        pump = slug in {'abbey_positive','fog_horn','ossicle_hive','witness_spindle'}
+        return {'capacity': 5 if pump else 4, 'working': 'pump' if pump else 'lever', 'spinCock': False}
+    return {'capacity': 1, 'working': 'string' if family == 'crossbow' else 'breech', 'spinCock': False}
+
+
 def ranged_actions(family):
     projectile, flash, _, _ = CASTS[family]
-    return {
+    actions = {
         'fire':action('fire','trigger_edge_ready',
             [event('clip_frame','returnSocket',flash,3)], releaseFrame=3,
-            projectile=projectile, next='rearm'),
+            projectile=projectile, next='uncocked'),
         'intercept':action('intercept','confirmed_marked_bolt_crossing',
             [event('bolt_caught','interceptDisk','player_catch')], accentFrame=2,
             contact='swept_intercept_disk', carryFrames=[6,12]),
         'riposte':action('riposte','trigger_edge_charged',
             [event('clip_frame','returnSocket',flash,4)], releaseFrame=4,
-            projectile='return', next='rearm'),
-        'rearm':action('rearm','release_clip_finished',
-            [event('clip_frame','grip','player_rearm',18)], seatFrame=18, next='ready')
+            projectile='return', next='ready'),
+        'rearm':action('rearm','working_cycled_with_round_available',
+            [event('clip_frame','grip','player_rearm',18)], seatFrame=18, pullM={'crossbow':.16,'pistol':.07,'rifle':.10,'relic':.10}[family], next='ready')
     }
+    if family == 'pistol':
+        actions['breach'] = {'clip':'breech_open','durationFrames':BREECH_FRAMES,
+                             'trigger':'offhand_trigger_drag','events':[],
+                             'playback':'scrub_reverse_to_close'}
+    return actions
 
 
 def inspect_glb(path, expected, actions):
@@ -81,6 +105,34 @@ def inspect_glb(path, expected, actions):
         assert abs(start)<1e-5 and abs(FPS*end-a['durationFrames'])<.01,(path,a['clip'],start,end)
         assert clip['channels'],(path,'empty action',a['clip'])
     return doc['meshes'][0]['extras']['vesperCombat']
+
+
+def melee_mount(pitch, hold, left=False):
+    """glTF quaternion from the authored rest mesh to the controller aim frame."""
+    a=radians(pitch)
+    if hold=="axial":
+        return None
+    if hold in ("positive edge","negative edge","shield face"):
+        # A quarter turn brings a lateral blade or hammer cheek forward.
+        # A half turn carries a rear-mounted shield plate in front of the hand.
+        half=radians({"positive edge":90,"negative edge":-90,"shield face":180}[hold])/2
+        q=(0,cos(a)*sin(half),-sin(a)*sin(half),cos(half))
+    else:
+        # The bar runs along local X in the mesh. Turn it across the curled
+        # fingers (controller Y). Its working end projects through the
+        # knuckles, or down from the little finger on the reverse sickle.
+        tilt={"knuckle bar":-90,"reverse bar":90,"shield bar":180}[hold]
+        x=(a+radians(tilt))/2
+        roll=90 if left else -90
+        if hold=="reverse bar":
+            roll=-90
+        elif hold=="shield bar":
+            roll=-roll
+        z=radians(roll)/2
+        # Rz * Rx. Mirror the roll for the left glove so wide fittings sit
+        # outside the wrist. Keep the reversed sickle below either fist.
+        q=(cos(z)*sin(x),sin(z)*sin(x),sin(z)*cos(x),cos(z)*cos(x))
+    return [round(v,8) for v in q]
 
 
 def build():
@@ -105,9 +157,7 @@ def build():
             assert effect['preset'] in effect_packs[effect['pack']],(mark,effect)
     design=profiles()
     weapons={}
-    # The sabre turns back towards its tip (-X). Its convex cutting belly is +X.
-    blade_edges={'vestry_shard':1,'twilight_shear':1,'sainted_sabre':1,
-                 'tithe_chisel':-1,'hourhand_rapier':1}
+    mounts={make.__name__:(pitch,hold) for _,make,pitch,hold in MELEE_RECIPES}
     for slug,asset in sorted(all_assets().items()):
         role=asset['role']
         if role not in ('melee','ranged'):
@@ -137,17 +187,22 @@ def build():
                 if e['on']=='clip_frame':
                     assert 0<=e['frame']<=a['durationFrames']
         weapons[slug]={'asset':asset['file'],'role':role,'family':profile['family'],
+                       'available':playable(slug,profile),
                        'gripStyle':profile['gripStyle'],'technique':technique,
                        'contacts':{k:v for k,v in sockets.items() if k in
-                                   ('grip','supportGrip','strikeFace','guardSegment','returnSocket','interceptDisk')},
+                                   ('grip','supportGrip','strikeFace','guardSegment','returnSocket','interceptDisk',
+                                    'loadWindow','glyphMount','leverGrip')},
                        'actions':actions}
-        # Blade plates are authored across grip-local X. Roll about the pitched
-        # hilt so the cutting edge leads a forward stroke while the point and
-        # any support grip stay on their original axis.
-        if slug in blade_edges:
-            _,y,z=sockets['strikeFace']['normal']
-            scale=blade_edges[slug]/(sqrt(2)*hypot(y,z))
-            weapons[slug]['gripRotation']=[0,round(y*scale,8),round(z*scale,8),round(1/sqrt(2),8)]
+        if role == 'ranged':
+            weapons[slug]['feed'] = feeding(slug, family)
+        if slug in mounts and slug not in POLEARMS:
+            pitch,hold=mounts[slug]
+            right=melee_mount(pitch,hold)
+            left=melee_mount(pitch,hold,True)
+            if right:
+                weapons[slug]['gripRotation']=right
+            if left!=right:
+                weapons[slug]['leftGripRotation']=left
     assert set(weapons)==set(design)
     assert set(MELEE)=={k for k,w in weapons.items() if w['role']=='melee'}
     for config in projectiles.values():
@@ -156,8 +211,8 @@ def build():
     return {'version':1,'fps':FPS,'space':'glTF grip-local metres, +Y up',
             'effects':{'player':'effects/player.json','combat':'effects/combat.json'},
             'actionSets':{
-                'melee':{'guardToleranceDeg':32,'guardContactRadiusM':.026,
-                         'counterMarkToleranceDeg':38,'resetQuietSeconds':.10,'resetSpeedMps':.18,
+                'melee':{'guardToleranceDeg':42,'guardContactRadiusM':.145,
+                         'counterMarkToleranceDeg':49,'resetQuietSeconds':.10,'resetSpeedMps':.18,
                          'strokeSampleWindowSeconds':.28,'markDirections':MARK_DIRECTIONS,'markEffects':mark_effects,
                          'guardBreakHoldFrame':hold_frame,'secondsPerCounterMark':.85,
                          'strokeThresholds':{s:{'minTravelM':v[0],'minSpeedMps':v[1]} for s,v in STROKES.items()}},

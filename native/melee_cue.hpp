@@ -1,19 +1,42 @@
 #pragma once
-#include "controls_art.hpp"
+#include "gothic_label.hpp"
 
 namespace vesper::vr::melee {
 struct Plane {
-    Vec3 right,forward;
+    Vec3 right,forward,up{0,1,0};
+    iron::Quaternion facing;
+    explicit Plane(Pose head):right(rotate(head.q,{1,0,0})),forward(rotate(head.q,{0,0,-1})),
+        up(rotate(head.q,{0,1,0})),facing(head.q){}
     Plane(Vec3 player,Vec3 opponent){
         Vec3 lane{opponent.x-player.x,0,opponent.z-player.z};
         forward=iron::length(lane)>.001f?iron::unit(lane):Vec3{0,0,-1};
         right={-forward.z,0,forward.x};
+        facing=iron::angles(std::atan2(-forward.x,-forward.z));
     }
     Vec3 direction(Vec3 authored)const {
-        return right*authored.x+Vec3{0,authored.y,0}+forward*authored.z;
+        return right*authored.x+up*authored.y+forward*authored.z;
     }
 };
 
+// One stereoscopic, reachable plane for both the luminous instruction and the swept blade test.
+inline Vec3 guideCenter(Pose head){
+    return hands::apply(head,{0,-.015f,-.60f});
+}
+// At deep downward pitch the drawn instruction can cross the floor. Give the
+// physical blade a low guard outside the body and add a HIGH cue in that pose.
+inline Vec3 contactCenter(Pose head,float floor){
+    auto contact=guideCenter(head);
+    const float low=floor+std::clamp(head.p.y-floor-.03f,.28f,.48f);
+    if(contact.y>=low)return contact;
+    contact.y=low;
+    Vec3 ahead{contact.x-head.p.x,0,contact.z-head.p.z};
+    if(iron::length(ahead)<.27f){
+        const auto right=rotate(head.q,{1,0,0});
+        ahead=iron::unit(ahead,iron::unit(Vec3{right.z,0,-right.x},{0,0,-1}))*.27f;
+        contact.x=head.p.x+ahead.x;contact.z=head.p.z+ahead.z;
+    }
+    return contact;
+}
 inline bool meetsGuard(Vec3 center,Vec3 axis,Vec3 a,Vec3 b,float radius,float toleranceDegrees){
     const auto segment=b-a;
     const float squared=iron::dot(segment,segment);
@@ -29,7 +52,7 @@ inline void stroke(WorldMesh& mesh,Vec3 a,Vec3 b,float radius,Vec3 color){
     rod(mesh,a,b,radius,color);
     for(;first<mesh.size();++first)mesh[first].textured=3;
 }
-inline constexpr Vec3 amber{1.f,.49f,.075f},ice{.15f,1.f,.87f},white{1.f,.93f,.76f};
+inline constexpr Vec3 amber{.65f,.51f,.32f},ice{.65f,.66f,.62f},white{.85f,.80f,.69f};
 // A four-facet piece of leaded glass. The long point and cut shoulders
 // form a lancet that stays legible when the chamber is very dark.
 inline void lancet(WorldMesh& mesh,Vec3 base,Vec3 length,Vec3 halfWidth,Vec3 glass){
@@ -43,41 +66,67 @@ inline void lancet(WorldMesh& mesh,Vec3 base,Vec3 length,Vec3 halfWidth,Vec3 gla
     for(auto p:{base,left,ridge,left,tip,ridge})mesh.push_back({p,glass,0,0,3});
     for(auto p:{base,ridge,right,right,ridge,tip})mesh.push_back({p,white,0,0,3});
 }
-inline void guard(WorldMesh& mesh,Vec3 center,Vec3 axis,const Plane& plane,float until,bool blocked){
+inline void word(WorldMesh& mesh,Vec3 at,const Plane& plane,std::string_view text,float pixel){
+    gothicLine(mesh,{at,plane.facing},text,pixel*3,.002f,pixel*.80f,white);
+}
+// Outer pips count the remaining beats. The centre pip grows into the
+// commitment; its backing keeps the last beat visible against lit masonry.
+inline void beatAccent(WorldMesh& mesh,Vec3 center,const Plane& plane,float remaining,float pulse){
+    const auto at=center+plane.up*.29f;
+    const int beats=std::min(3,int(std::ceil(std::max(0.f,remaining))));
+    for(int i=0;i<beats;++i){
+        const float scale=(i==0?.017f:.012f)*(1.f+.20f*pulse);
+        const auto p=at+plane.right*((i-(beats-1)*.5f)*.051f);
+        lancet(mesh,p-plane.up*scale,plane.up*(scale*2.f),plane.right*(scale*.59f),i==0?white:ice);
+    }
+}
+inline void guard(WorldMesh& mesh,Vec3 center,Vec3 axis,const Plane& plane,float until,bool blocked,bool aligned=false,bool raised=false){
     const Vec3 across=iron::unit(iron::cross(plane.forward,axis));
     const Vec3 color=blocked?ice:amber;
-    stroke(mesh,center-axis*.17f,center+axis*.17f,.010f,color);
+    stroke(mesh,center-axis*.22f,center+axis*.22f,.017f,color);
     for(float sign:{-1.f,1.f}){
-        const auto end=center+axis*(sign*.17f);
-        lancet(mesh,end-axis*(sign*.018f),axis*(sign*.056f),across*.022f,color);
-        for(float flank:{-1.f,1.f})
-            lancet(mesh,end-axis*(sign*.04f),across*(flank*.033f)+axis*(sign*.014f),axis*.010f,color);
-        const auto beat=center+across*(sign*(.016f+.11f*until));
-        lancet(mesh,beat+across*(sign*.023f),across*(-sign*.035f),axis*.025f,white);
+        const auto end=center+axis*(sign*.22f);
+        stroke(mesh,end-across*.046f,end+across*.046f,.012f,color);
+        lancet(mesh,end,axis*(sign*.052f),across*.031f,color);
+        const auto beat=center+across*(sign*(.037f+.12f*until));
+        lancet(mesh,beat+across*(sign*.038f),across*(-sign*.053f),axis*.031f,aligned?ice:white);
     }
+    word(mesh,center-plane.up*(.073f+std::abs(iron::dot(axis,plane.up))*.235f),plane,
+         blocked?"PARRY":aligned?"HOLD":raised?"BLOCK HIGH":"BLOCK",.0045f);
 }
 inline void arrow(WorldMesh& mesh,Vec3 center,Vec3 direction,Vec3 across,float size,Vec3 color){
+    // Open pointed arch: its finial and symmetrical shoulders indicate the
+    // signed direction while leaving the middle clear for the tracked blade.
     const auto tip=center+direction*size;
-    stroke(mesh,center-direction*size,tip,.009f,color);
-    lancet(mesh,tip-direction*(size*.83f),direction*(size*.83f),across*(size*.33f),color);
-    for(float sign:{-1.f,1.f}){
-        const auto barb=tip-direction*(size*.63f)+across*(size*.41f*sign);
-        stroke(mesh,tip,barb,.006f,color);
-        lancet(mesh,barb,direction*(-size*.23f),across*(size*.07f),color);
+    const auto neck=center+direction*(size*.22f);
+    stroke(mesh,center-direction*size,neck,.012f,color);
+    for(float side:{-1.f,1.f}){
+        const auto shoulder=center-direction*(size*.10f)+across*(side*size*.45f);
+        const auto crown=center+direction*(size*.56f)+across*(side*size*.28f);
+        stroke(mesh,neck,shoulder,.010f,color);
+        stroke(mesh,shoulder,crown,.010f,color);
+        stroke(mesh,crown,tip,.010f,color);
+        lancet(mesh,shoulder,across*(side*size*.13f),direction*(size*.065f),white);
     }
 }
-inline void counter(WorldMesh& mesh,Vec3 center,Vec3 direction,const Plane& plane){
+inline void counter(WorldMesh& mesh,Vec3 center,Vec3 direction,const Plane& plane,bool raised=false){
     if(iron::dot(direction,plane.forward)>.95f){
-        // Nested diamonds converge into the body along the required thrust.
         for(int i=0;i<3;++i){
             const auto c=center+direction*((i-1)*.085f);
-            const float size=.093f-.028f*i;
-            const Vec3 r=plane.right*size,up{0,size,0};
-            stroke(mesh,c+r,c+up,.007f,ice);stroke(mesh,c+up,c-r,.007f,ice);
-            stroke(mesh,c-r,c-up,.007f,ice);stroke(mesh,c-up,c+r,.007f,ice);
-            if(i==0)lancet(mesh,c+up,up*.44f,r*.17f,ice);
+            const float size=.133f-.039f*i;
+            // Pointed ogive ring, left open to preserve the depth cue.
+            const Vec3 r=plane.right*size,up=plane.up*size;
+            for(float sign:{-1.f,1.f}){
+                const auto side=c+r*sign,shoulder=c+r*(sign*.78f)+up*.42f;
+                stroke(mesh,c-up,side,.010f,ice);stroke(mesh,side,shoulder,.010f,ice);
+                stroke(mesh,shoulder,c+up,.010f,ice);
+            }
         }
-    }else arrow(mesh,center,direction,iron::unit(iron::cross(plane.forward,direction)),.14f,ice);
+        word(mesh,center-plane.up*.175f,plane,raised?"THRUST HIGH":"THRUST",.007f);
+    }else{
+        arrow(mesh,center,direction,iron::unit(iron::cross(plane.forward,direction)),.235f,ice);
+        word(mesh,center-plane.up*(.095f+std::abs(iron::dot(direction,plane.up))*.205f),plane,raised?"CUT HIGH":"CUT",.007f);
+    }
 }
 inline void volley(WorldMesh& mesh,Vec3 socket,const Plane& plane,float until){
     // Three lancets share a sill around the visible muzzle. The side aisles
@@ -104,9 +153,23 @@ inline void weakpoint(WorldMesh& mesh,Vec3 center,const Plane& plane,float beat)
         lancet(mesh,side,plane.right*(sign*.045f),up*.014f,ice);
     }
 }
-inline void evade(WorldMesh& mesh,Vec3 center,const Plane& plane,float until){
-    for(float sign:{-1.f,1.f})
-        arrow(mesh,center+plane.right*(sign*(.09f+.035f*(1-until))),
-              plane.right*sign,{0,1,0},.068f,amber);
+inline void evade(WorldMesh& mesh,Vec3 center,const Plane& plane,float until,float progress,bool dodged,Vec3 physicalSide){
+    // Project the locked dodge direction into the current view. If the player
+    // turns to look along the lane, show the depth instruction instead.
+    Vec3 axis=plane.right*iron::dot(physicalSide,plane.right)+plane.up*iron::dot(physicalSide,plane.up);
+    const bool depth=iron::length(axis)<.55f;
+    axis=depth?plane.up*(iron::dot(physicalSide,plane.forward)>=0?1.f:-1.f):iron::unit(axis);
+    const auto across=iron::unit(iron::cross(axis,plane.forward));
+    const Vec3 tint=std::abs(progress)>=1?ice:amber;
+    for(float sign:{-1.f,1.f}){
+        const Vec3 jamb=center+axis*(sign*.125f);
+        stroke(mesh,jamb-across*.043f,jamb+across*.043f,.005f,tint);
+        arrow(mesh,center+axis*(sign*(.162f+.018f*(1-until))),axis*sign,across,.058f,tint);
+    }
+    const auto pin=center+axis*(.125f*progress);
+    lancet(mesh,pin+across*.020f,across*.034f,axis*.018f,tint);
+    lancet(mesh,pin-across*.020f,across*(-.034f),axis*.018f,tint);
+    word(mesh,center-plane.up*(.103f+.15f*std::abs(iron::dot(axis,plane.up))),plane,
+        dodged?"EVADED":std::abs(progress)>=1?"CLEAR":depth?"LEAN IN OR BACK":"DODGE",.0062f);
 }
 }

@@ -1,0 +1,336 @@
+{
+  "architecture_0": [
+    "chapel",
+    "wind",
+    "yard_ir"
+  ],
+  "architecture_1": [
+    "cage_ir",
+    "catch",
+    "gate_metal"
+  ],
+  "architecture_2": [
+    "boiler",
+    "fire",
+    "vault_ir"
+  ],
+  "architecture_3": [
+    "leaves",
+    "pane",
+    "yard_ir"
+  ],
+  "architecture_4": [
+    "drips",
+    "vault_ir",
+    "water"
+  ],
+  "architecture_5": [
+    "brush",
+    "cage_ir",
+    "catch"
+  ],
+  "architecture_6": [
+    "gate_metal",
+    "wind",
+    "yard_ir"
+  ],
+  "architecture_7": [
+    "chapel",
+    "flue",
+    "vault_ir"
+  ],
+  "armour_equip": [
+    "catch",
+    "clank",
+    "hide"
+  ],
+  "climb": [
+    "boot",
+    "grit2",
+    "hide"
+  ],
+  "descent_complete": [
+    "chapel"
+  ],
+  "district_0": [
+    "rain",
+    "wind"
+  ],
+  "district_1": [
+    "flue",
+    "wind"
+  ],
+  "district_2": [
+    "boiler",
+    "fire"
+  ],
+  "district_3": [
+    "leaves",
+    "rain"
+  ],
+  "district_4": [
+    "drips",
+    "water"
+  ],
+  "district_5": [
+    "flue",
+    "leaves"
+  ],
+  "district_6": [
+    "water",
+    "wind"
+  ],
+  "district_7": [
+    "boiler",
+    "wind"
+  ],
+  "exert": [
+    "breath",
+    "hide"
+  ],
+  "gate": [
+    "catch",
+    "gate_metal",
+    "thud"
+  ],
+  "holster_draw": [
+    "catch",
+    "clank",
+    "hide"
+  ],
+  "holster_seat": [
+    "boot",
+    "catch",
+    "hide"
+  ],
+  "hurt": [
+    "effort",
+    "thud"
+  ],
+  "inventory_full": [
+    "boot",
+    "hide"
+  ],
+  "item_armour_patchwork_drop": [
+    "brush",
+    "hide"
+  ],
+  "item_armour_patchwork_pickup": [
+    "brush",
+    "hide"
+  ],
+  "item_drop": [
+    "boot",
+    "catch"
+  ],
+  "item_incense_cone_drop": [
+    "fire",
+    "grit2"
+  ],
+  "item_incense_cone_pickup": [
+    "brush",
+    "fire",
+    "grit2"
+  ],
+  "item_lancet_key_drop": [
+    "catch",
+    "clank"
+  ],
+  "item_lancet_key_pickup": [
+    "brush",
+    "catch",
+    "clank"
+  ],
+  "item_mercy_phial_drop": [
+    "catch",
+    "pane"
+  ],
+  "item_mercy_phial_pickup": [
+    "brush",
+    "catch",
+    "pane"
+  ],
+  "item_mourning_coin_drop": [
+    "catch",
+    "clank"
+  ],
+  "item_mourning_coin_pickup": [
+    "brush",
+    "catch",
+    "clank"
+  ],
+  "item_pickup": [
+    "brush",
+    "hide"
+  ],
+  "item_pilgrim_lantern_drop": [
+    "clank",
+    "pane"
+  ],
+  "item_pilgrim_lantern_pickup": [
+    "brush",
+    "clank",
+    "pane"
+  ],
+  "item_salt_purse_drop": [
+    "grit1",
+    "hide"
+  ],
+  "item_salt_purse_pickup": [
+    "brush",
+    "grit1",
+    "hide"
+  ],
+  "item_sharpening_stone_drop": [
+    "grit3",
+    "thud"
+  ],
+  "item_sharpening_stone_pickup": [
+    "brush",
+    "grit3",
+    "thud"
+  ],
+  "item_suture_spool_drop": [
+    "brush",
+    "catch"
+  ],
+  "item_suture_spool_pickup": [
+    "brush",
+    "catch"
+  ],
+  "item_wake_register_drop": [
+    "boot",
+    "brush"
+  ],
+  "item_wake_register_pickup": [
+    "boot",
+    "brush"
+  ],
+  "item_wax_pass_drop": [
+    "brush",
+    "hide"
+  ],
+  "item_wax_pass_pickup": [
+    "brush",
+    "hide"
+  ],
+  "jump": [
+    "boot",
+    "brush"
+  ],
+  "lamp_off": [
+    "boot",
+    "catch"
+  ],
+  "lamp_on": [
+    "catch",
+    "clank"
+  ],
+  "land": [
+    "boot",
+    "grit2",
+    "hide",
+    "thud"
+  ],
+  "lift_dock": [
+    "catch",
+    "gate_metal",
+    "thud"
+  ],
+  "lift_start": [
+    "boiler",
+    "catch",
+    "thud"
+  ],
+  "pack_close": [
+    "boot",
+    "brush",
+    "catch"
+  ],
+  "pack_open": [
+    "brush",
+    "catch",
+    "hide"
+  ],
+  "salt_off": [
+    "boot",
+    "catch",
+    "grit3"
+  ],
+  "salt_on": [
+    "catch",
+    "clank",
+    "grit3"
+  ],
+  "stash": [
+    "boot",
+    "brush",
+    "hide"
+  ],
+  "step_iron_1": [
+    "boot",
+    "gate_metal",
+    "grit1"
+  ],
+  "step_iron_2": [
+    "boot",
+    "gate_metal",
+    "grit2"
+  ],
+  "step_iron_3": [
+    "boot",
+    "gate_metal",
+    "grit3"
+  ],
+  "step_stone_1": [
+    "boot",
+    "grit1",
+    "thud"
+  ],
+  "step_stone_2": [
+    "boot",
+    "grit2",
+    "thud"
+  ],
+  "step_stone_3": [
+    "boot",
+    "grit3",
+    "thud"
+  ],
+  "step_wood_1": [
+    "boot",
+    "grit1",
+    "hammer"
+  ],
+  "step_wood_2": [
+    "boot",
+    "grit2",
+    "hammer"
+  ],
+  "step_wood_3": [
+    "boot",
+    "grit3",
+    "hammer"
+  ],
+  "tallow_off": [
+    "boot",
+    "catch",
+    "fire"
+  ],
+  "tallow_on": [
+    "catch",
+    "clank",
+    "fire"
+  ],
+  "thunder": [
+    "thunder"
+  ],
+  "watch_off": [
+    "boot",
+    "catch"
+  ],
+  "watch_on": [
+    "catch",
+    "clank"
+  ]
+}

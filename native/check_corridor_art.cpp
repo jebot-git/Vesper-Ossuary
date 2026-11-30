@@ -1,7 +1,9 @@
 // CPU mesh audit. Cast short segments against the same triangle batch the
 // renderer consumes, without loading a window system, graphics API or XR runtime.
 #include "dungeon_art.hpp"
+#include "math.hpp"
 #include "dungeon_traversal_art.hpp"
+#include "dungeon_hazard_art.hpp"
 #include <iostream>
 #include <stdexcept>
 #include <set>
@@ -47,12 +49,62 @@ void auditWindowBay(){
     }
 }
 
+// Check the local architectural surface. A far-away backing wall would also
+// catch these rays, concealing a missing roof in a whole-scene hit test.
+void auditWallDepth(){
+    using namespace vr::masonry;
+    dungeon::DungeonRoom room{};room.index=0;room.halfWidth=.7f;
+    room.entry={{20,0,20},{0,0,1},.5f};room.exit={{20,0,22},{0,0,1},.5f};
+    room.edges.push_back({{-1,0,0},{1,0,0},dungeon::Surface::Stone});
+    const auto backing=wallBackings(room);
+    if(backing.size()!=1 || std::abs(backing[0].depth-.18f)>.0001f)throw std::runtime_error("wall backing lost 18cm depth");
+    Workshop w({},Vec3{0,0,1});corridorShell(w,room,{-4,0,-4},{4,0,4});const auto mesh=w.take().mesh;
+    const Vec3 p{.2f,.54f,0},n=backing[0].normal;
+    if(!hits(mesh,p-n*.01f,p+n*.01f))throw std::runtime_error("wall inner face missing");
+    if(!hits(mesh,p+n*.17f,p+n*.19f))throw std::runtime_error("wall outer face missing");
+}
+
+void auditGablesAndSill(){
+    using namespace vr::masonry;
+    for(int district:{1,2,4,5,7}){
+        Workshop exterior({},Vec3{0,0,1});
+        envelope(exterior,4,3,district,0);
+        const auto shell=exterior.take().mesh;
+        for(float x:{-.93f,-.21f,.04f,.21f,.93f})
+            for(float z:{-2.7f,-.6f,1.8f}){
+                Vec3 p{x*4,3.1f,z};
+                if(!hits(shell,p,p+up*4.f))throw std::runtime_error("Open district vault above a roof bay");
+            }
+    }
+    dungeon::DungeonLayout grid(137,{2,1.5f});
+    grid.enter(grid.passage(0,2));
+    const auto& room=grid.room();
+    const auto& gate=room.exit;
+    if(!room.hallExit || room.roundExit)throw std::runtime_error("Wrong folded gable fixture");
+    Workshop arch(gate.center,gate.forward);
+    threshold(arch,room,gate,gate.center.y+2.85f,true);
+    const auto mesh=arch.take().mesh;
+    const Vec3 side{-gate.forward.z,0,gate.forward.x};
+    for(float x:{-.97f,-.4f,0.f,.4f,.97f})for(float y:{2.35f,2.57f,2.76f}){
+        const auto p=gate.center+side*(gate.halfWidth*x)+up*y;
+        if(!hits(mesh,p-gate.forward*.02f,p+gate.forward*.02f))
+            throw std::runtime_error("Open gable above a folded threshold");
+    }
+    dungeon::BodyObstacle hop{dungeon::BodyMove::Hop,{},Vec3{0,0,1},.4f,.08f,.10f,0};
+    iron::WorldMesh blocker;
+    vr::traversal_art::drawObstacle(blocker,hop);
+    for(size_t i=0;i<blocker.size();i+=3){
+        if(blocker[i].position.y==0 && blocker[i+1].position.y==0 && blocker[i+2].position.y==0)
+            throw std::runtime_error("Brass sill has a coplanar face on the dungeon floor");
+    }
+}
+
 void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkWidth=false){
     constexpr Vec3 up{0,1,0};
     Vec3 lo{1e6f,1e6f,1e6f},hi{-1e6f,-1e6f,-1e6f};
     for(const auto& sector:room.sectors)for(auto p:sector.corners){
-        lo={std::min(lo.x,p.x),0,std::min(lo.z,p.z)};
-        hi={std::max(hi.x,p.x),0,std::max(hi.z,p.z)};
+        lo={std::min(lo.x,p.x),std::min(lo.y,p.y),std::min(lo.z,p.z)};
+        hi={std::max(hi.x,p.x),std::max(hi.y,p.y),std::max(hi.z,p.z)};
     }
     for(auto& r:room.floors){
         lo={std::min(lo.x,r.minX),std::min({lo.y,r.height(r.minX,r.minZ),r.height(r.maxX,r.maxZ)}),std::min(lo.z,r.minZ)};
@@ -91,6 +143,19 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
     }
     if(room.roundGallery && !openBays)fail("has no view from the rotunda into the district");
     const auto art=vr::buildDungeonArt(room);
+    const auto& ladder=room.obstacle;
+    if(ladder.kind==dungeon::BodyMove::Ladder){
+        for(float lane:{-.95f,0.f,.95f}){
+            const auto foot=ladder.rung(0)+ladder.rungAxis()*(lane*ladder.rungHalfWidth());
+            const auto high=ladder.rung(ladder.rungCount()-1)+ladder.rungAxis()*(lane*ladder.rungHalfWidth());
+            if(hits(art.mesh,foot-up*.11f,high+up*.09f))fail("has masonry crossing its ladder rails");
+            for(int i=0;i<ladder.rungCount();++i){
+                const auto hold=ladder.rung(i)+ladder.rungAxis()*(lane*ladder.rungHalfWidth());
+                if(hits(art.mesh,hold-ladder.forward*.15f,hold+ladder.forward*.025f))
+                    fail("covers a reachable rung");
+            }
+        }
+    }
     for(const auto& sector:room.sectors){
         const auto& q=sector.corners;const auto center=(q[0]+q[1]+q[2]+q[3])*.25f;
         if(!hits(art.mesh,center+up*2.2f,center+up*4.f) || !hits(art.mesh,center+up*.1f,center-up*.1f))
@@ -102,6 +167,7 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
     };
     portal(room.entry);portal(room.exit);
     if(room.branch)portal(*room.branch);
+    if(room.crossroad)portal(*room.crossroad);
     auto route=[&](const std::vector<Vec3>& path){
         for(size_t i=1;i<path.size();++i){
             auto a=path[i-1],b=path[i];
@@ -130,7 +196,7 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
                     fail("has an obstruction within the 80 cm doorway");
             }
         };
-        doorway(room.entry);doorway(room.exit);if(room.branch)doorway(*room.branch);
+        doorway(room.entry);doorway(room.exit);if(room.branch)doorway(*room.branch);if(room.crossroad)doorway(*room.crossroad);
         auto measure=[&](const std::vector<Vec3>& path){
             for(size_t i=1;i<path.size();++i){
                 Vec3 axis=path[i]-path[i-1];axis.y=0;
@@ -167,17 +233,17 @@ void reportCapacity(){
     std::cout<<"footprint_m,max_landmark_turns,max_curve_sectors,max_static_triangles,min_cycles,max_cycles\n";
     for(auto size:{dungeon::Playspace{1,2},dungeon::Playspace{2,1.5f},dungeon::Playspace{2.4f,2.4f},dungeon::Playspace{4,4},
                    dungeon::Playspace{5,5},dungeon::Playspace{8,8}}){
-        int maxTurns=0,minCycles=dungeon::DungeonLayout::landmarkCount,maxCycles=0;
+        int maxTurns=0,minCycles=dungeon::DungeonLayout::addressLimit,maxCycles=0;
         size_t maxTriangles=0,maxSectors=0;
         for(auto seed:{19u,137u,824u}){
             dungeon::DungeonLayout layout(seed,size);
             std::set<std::pair<int,int>> links;
             int rooms=0;
-            for(int id=0;id<layout.roomIdLimit;++id){
+            for(int id=0;id<layout.addressLimit;++id){
                 if(!layout.containsRoom(id))continue;
                 ++rooms;layout.enter(id);
                 const auto& room=layout.room();
-                for(int next:{room.entry.destination,room.exit.destination,room.branch?room.branch->destination:-1})
+                for(int next:{room.entry.destination,room.exit.destination,room.branch?room.branch->destination:-1,room.crossroad?room.crossroad->destination:-1})
                     if(next>=0)links.insert(std::minmax(id,next));
                 int turns=0;
                 for(size_t i=2;i<room.path.size();++i){
@@ -195,8 +261,38 @@ void reportCapacity(){
     }
 }
 
+void auditHazardPits(){
+    using namespace vesper;using namespace vesper::dungeon;
+    std::array<int,3> seen{};
+    for(auto area:{Playspace{2,1.8f},Playspace{4,4}}){
+        DungeonLayout layout(137,area);
+        for(int id=0;id<=DungeonLayout::annex(7,4);++id){
+            if(!layout.containsRoom(id))continue;layout.enter(id);
+            const auto& room=layout.room();if(!room.hazard || !room.hazard->hasPit())continue;
+            const auto& h=*room.hazard;const int kind=h.kind==HazardKind::ShiftingFloor?0:h.kind==HazardKind::CrumblingFloor?1:2;
+            if(seen[kind]>=2)continue;
+            const auto art=vr::buildDungeonArt(room);const Vec3 up{0,.1f,0};
+            if(hits(art.mesh,h.center+up,h.center-up))throw std::runtime_error("pit retained static floor at deck center");
+            vr::WorldMesh deck;HazardState state;vr::traversal_art::drawHazard(deck,h,state);
+            if(!hits(deck,h.center+up,h.center-up))throw std::runtime_error("hazard deck missing at pit center");
+            if(!hits(art.mesh,h.center-Vec3{0,1.35f,0},h.center-Vec3{0,1.55f,0}))throw std::runtime_error("pit missing bottom");
+            if(kind==1){
+                state.drop=.38f;vr::WorldMesh fallen;vr::traversal_art::drawHazard(fallen,h,state);
+                if(hits(fallen,h.center+up,h.center-up))throw std::runtime_error("crumbling deck stayed at original height");
+                const auto low=h.center-Vec3{0,.38f,0};
+                if(!hits(fallen,low+up,low-up))throw std::runtime_error("crumbling deck did not follow drop");
+            }
+            ++seen[kind];
+        }
+    }
+    for(auto n:seen)if(n<2)throw std::runtime_error("missing pit hazard coverage");
+}
+
 int main(int argc,char** argv)try{
+    auditHazardPits();
+    auditWallDepth();
     auditWindowBay();
+    auditGablesAndSill();
     if(argc==2 && std::string_view(argv[1])=="--capacity"){reportCapacity();return 0;}
     if(argc==6 && std::string_view(argv[1])=="--wing-paths"){
         dungeon::DungeonLayout layout(std::stoul(argv[2]),{std::stof(argv[3]),std::stof(argv[4])});
@@ -255,6 +351,25 @@ int main(int argc,char** argv)try{
     }
     for(const auto& v:trim)if(std::abs(v.position.x-v.u)>.0001f || std::abs(v.position.y+v.v)>.0001f)
         throw std::runtime_error("Backdrop texels shifted at clearance boundary");
+    vr::GateVista portal{{},{0,0,-1},.5f,2.3f,1,0,0,0,{}};
+    auto project=[&](Vec3 eye,avp::Matrix rotation){
+        const auto pose=avp::multiply(avp::translation(eye.x,eye.y,eye.z),rotation);
+        return avp::multiply(avp::projection({-.82f,.82f,.82f,-.82f}),avp::inverseRigid(pose));
+    };
+    const Vec3 sill{.45f,1.65f,.04f};
+    const auto close=portal.scissor(sill,project(sill,avp::rotation(0,1.32f)),640,480);
+    if(!close || close->width<=0 || close->height<=0 || close->x<0 || close->x+close->width>640 ||
+       portal.scissor({0,1.65f,-.3f},project(sill,avp::identity),640,480))
+        throw std::runtime_error("Doorway preview disappears when looking through its upper corner");
+    const Vec3 portalEye{0,1.5f,2.8f};
+    const auto vp=project(portalEye,avp::identity);
+    portal.center.x=-1.2f;
+    const auto leftPixels=portal.scissor(portalEye,vp,640,480);
+    portal.center.x=1.2f;
+    const auto rightPixels=portal.scissor(portalEye,vp,640,480);
+    portal.center.x=6.f;
+    if(!leftPixels || !rightPixels || leftPixels->x+leftPixels->width>rightPixels->x || portal.scissor(portalEye,vp,640,480))
+        throw std::runtime_error("Simultaneous exits lost their separate visible pixel rectangles");
     vr::DungeonArt threshold;
     threshold.doors.push_back({{}, {0,0,1},.5f,false});
     iron::WorldMesh shut,parted,open;
@@ -264,6 +379,14 @@ int main(int argc,char** argv)try{
     if(!hits(shut,{.05f,1,-.2f},{.05f,1,.2f}) || hits(parted,{.05f,1,-.2f},{.05f,1,.2f}) ||
        !hits(parted,{.45f,1,-.2f},{.45f,1,.2f}) || !open.empty())
         throw std::runtime_error("Folded doors did not clear their threshold on approach");
+    threshold.vistas.resize(3);
+    iron::WorldMesh junctionLeaf,sealedLeaf;
+    vr::drawFoldDoors(threshold,{0,1.6f,-1},junctionLeaf);
+    threshold.doors.front().sealed=true;
+    vr::drawFoldDoors(threshold,{0,1.6f,-.12f},sealedLeaf);
+    if(hits(junctionLeaf,{.05f,1,-.2f},{.05f,1,.2f}) || !hits(junctionLeaf,{.45f,1,-.2f},{.45f,1,.2f}) ||
+       !hits(sealedLeaf,{.05f,1,-.2f},{.05f,1,.2f}))
+        throw std::runtime_error("Junction leaves obscure open branches or expose a sealed passage");
     dungeon::DungeonLayout stations(137,{2,1.5f});
     for(int slot:{10,13}){
         stations.enter(stations.roomId(0,slot));
@@ -292,27 +415,33 @@ int main(int argc,char** argv)try{
         if(!hits(ladderMesh,p+Vec3{0,.035f,0},p-Vec3{0,.035f,0}))
             throw std::runtime_error("Ladder grip has no rendered rung");
     }
-    // The adjacent chart owns the opposite collision half, but the entire
-    // visible ring should retain its physical floor UVs and wall light.
+    // Each chart owns its real half; reciprocal vista registration is tested
+    // through DungeonRun in check_dungeon_run, not by mirrored mesh equality.
     dungeon::DungeonLayout ring(137,{5,5});
-    auto registeredRing=[&](int ordinal){
-        int id=ring.passage(0,ordinal);ring.enter(id);
-        auto& r=ring.room();auto art=vr::buildDungeonArt(r);
-        auto stage=[&](Vec3 p){return ring.stagePath(id).front()+
-            iron::rotate(iron::angles(-ring.yaw()),p-r.path.front());};
-        auto snap=[](float f){return int(std::lround(f*1000));};
-        std::set<std::array<int,4>> tileCorners;
-        for(const auto& v:art.mesh){
-            if(v.textured!=16+vr::masonry::deck[r.level].tile || std::abs(v.position.y)>.00001f)continue;
-            const auto p=stage(v.position);
-            tileCorners.insert({snap(p.x),snap(p.z),snap(v.u),snap(v.v)});
+    for(int ordinal:{2,3}){
+        ring.enter(ring.passage(0,ordinal));
+        const auto art=vr::buildDungeonArt(ring.room());
+        if(art.mesh.empty() || art.fixtures.empty())
+            throw std::runtime_error("Rotunda half lacks geometry or fixed light");
+    }
+    // The lower approach and upper exit of the compact ladder must each
+    // retain the whole 80 cm at one height, even when the route folds nearby.
+    {
+        dungeon::DungeonLayout compact(137,{1,1});
+        compact.enter(33);
+        const auto& room=compact.room();
+        if(room.obstacle.kind!=dungeon::BodyMove::Ladder)
+            throw std::runtime_error("Compact ladder fixture lost its ladder");
+        for(size_t segment:{size_t{3},room.path.size()-1}){
+            const auto a=room.path[segment-1],delta=room.path[segment]-a;
+            const auto side=iron::unit(Vec3{-delta.z,0,delta.x})*.3999f;
+            const auto center=a+delta*.99f;
+            const float height=room.height(center.x,center.z);
+            for(auto edge:{center-side,center+side})
+                if(!room.walkable(edge) || std::abs(room.height(edge.x,edge.z)-height)>.01f)
+                    throw std::runtime_error("Compact ladder landing splits the 80 cm aisle between storeys");
         }
-        return std::pair{tileCorners,stage(art.fixtures.front().position)};
-    };
-    const auto [oldTiles,oldSconce]=registeredRing(2);
-    const auto [newTiles,newSconce]=registeredRing(3);
-    if(oldTiles.empty() || oldTiles!=newTiles || length(newSconce-oldSconce)>.002f)
-        throw std::runtime_error("Rotunda tiling or wall light moved during a half-lap handoff");
+    }
     size_t low=~size_t{},high=0,checked=0;
     for(auto seed:{19u,137u})for(auto area:{dungeon::Playspace{.8f,.95f},dungeon::Playspace{2.4f,2.4f},dungeon::Playspace{4.1f,2.8f},dungeon::Playspace{8.f,8.f}}){
         dungeon::DungeonLayout grid(seed,area);
@@ -324,11 +453,13 @@ int main(int argc,char** argv)try{
     }
     for(auto area:{dungeon::Playspace{1,2},dungeon::Playspace{2,1.5f},dungeon::Playspace{4,4},dungeon::Playspace{5,5}}){
         dungeon::DungeonLayout grid(137,area);
-        for(int wing=0;wing<16;++wing)for(int n:{0,1,2}){
+        for(int wing=0;wing<16;++wing)for(int n:{0,1,2,3,5}){
             grid.enter(grid.passage(wing,n));audit(grid.room(),low,high,area.width==1);
             ++checked;
         }
     }
+    // Connected openings reveal the actual reciprocal bay via DungeonRun;
+    // its geometry and fixture registration are checked in dungeon_run.
     // Recovery can add an extra corner when the current physical position is
     // outside the nominal aisle. It must have the same walls and roof.
     for(auto area:{dungeon::Playspace{1.4f,3.1f},dungeon::Playspace{5.f,5.2f}}){

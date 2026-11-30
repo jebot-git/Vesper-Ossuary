@@ -19,21 +19,21 @@ ATTUNED = {
 # Carry mass is authored for the actual silhouette/material, including counterweights.
 WEIGHT_KG = {
     'abbey_positive':3.8,'archivists_feather':.3,'auricle_hook':.6,'baroness_glass':.9,
-    'bone_ladder':2.1,'borrowed_minute':.8,'cadaver_loom':1.8,'chimes_of_ice':3.2,
+    'bone_ladder':2.35,'borrowed_minute':.8,'cadaver_loom':1.8,'chimes_of_ice':3.2,
     'choir_diadem':2.4,'choir_rattle':1.3,'circuit_censer':1.1,'cistern_talon':.7,
     'cloister_mill':2.8,'comet_brood':3.7,'condemned_visage':1.1,'court_seal':2.3,
     'dolmen_oracle':4.1,'eclipse_monocle':.6,'embalmer_comb':.4,'empty_bier':2.6,
     'fever_spur':.6,'fog_horn':4.2,'hearse_lantern':1.4,'heart_of_rain':2.2,
-    'hourhand_rapier':1.0,'hypnotists_plumb':1.8,'iron_psalter':2.4,'last_processional':2.7,
-    'matins_clapper':1.9,'merchant_scales':1.6,'monastic_fan':.7,'mortuary_orrery':1.4,
-    'mourning_oar':2.8,'ossicle_hive':3.6,'oubliette_key':1.9,'pallid_moon':2.3,
-    'pilgrims_compass':.7,'pilgrims_shell':1.6,'rag_herald':1.5,'requiem_crook':1.5,
+    'hourhand_rapier':1.0,'hypnotists_plumb':1.8,'iron_psalter':2.4,'last_processional':1.25,
+    'matins_clapper':1.9,'merchant_scales':2.7,'monastic_fan':.7,'mortuary_orrery':1.4,
+    'mourning_oar':2.55,'ossicle_hive':3.6,'oubliette_key':1.9,'pallid_moon':1.35,
+    'pilgrims_compass':.7,'pilgrims_shell':1.6,'rag_herald':1.5,'requiem_crook':2.05,
     'rite_chalice':.9,'rook_of_frost':3.3,'rose_of_thorns':.6,'rose_window':1.6,
     'sainted_sabre':1.2,'salt_wedge':2.8,'sextons_knocker':1.1,'shrine_crown':.9,
     'shrouded_wheel':2.5,'sigil_fingers':.8,'signal_vesper':1.7,'star_almanac':2.0,
-    'sunken_abbot':3.1,'tide_conch':1.2,'tithe_chisel':3.4,'trinity_flame':1.0,
+    'sunken_abbot':3.65,'tide_conch':1.2,'tithe_chisel':3.20,'trinity_flame':1.0,
     'triune_obelisk':4.6,'twilight_shear':1.2,'vesper_bellows':.9,'vesper_tollfork':.9,
-    'vestry_shard':.3,'votive_moth':1.2,'widow_braid':.8,
+    'vestry_shard':.9,'votive_moth':1.2,'widow_braid':.8,
     'witness_spindle':3.9,'writ_of_storms':2.3,
 }
 

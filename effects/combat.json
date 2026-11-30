@@ -501,7 +501,7 @@
   "presets": {
     "tell_guard": {
       "sprite": "tell_guard",
-      "diameterM": 0.5,
+      "diameterM": 0.64,
       "lifeS": 0.72,
       "orientation": "guard_line",
       "emissionGain": 0.65,
@@ -509,7 +509,7 @@
     },
     "tell_dodge": {
       "sprite": "tell_dodge",
-      "diameterM": 0.47,
+      "diameterM": 0.602,
       "lifeS": 0.8,
       "orientation": "dodge_direction",
       "emissionGain": 0.65,
@@ -517,7 +517,7 @@
     },
     "tell_volley": {
       "sprite": "tell_volley",
-      "diameterM": 0.45,
+      "diameterM": 0.576,
       "lifeS": 0.75,
       "orientation": "camera",
       "emissionGain": 0.68,
@@ -525,7 +525,7 @@
     },
     "bolt_catch": {
       "sprite": "bolt_catch",
-      "diameterM": 0.44,
+      "diameterM": 0.563,
       "lifeS": 2.4,
       "orientation": "camera",
       "emissionGain": 0.9,
@@ -533,7 +533,7 @@
     },
     "bolt_hazard": {
       "sprite": "bolt_hazard",
-      "diameterM": 0.48,
+      "diameterM": 0.614,
       "lifeS": 2.4,
       "orientation": "camera",
       "emissionGain": 0.85,
@@ -541,7 +541,7 @@
     },
     "bolt_return": {
       "sprite": "bolt_return",
-      "diameterM": 0.41,
+      "diameterM": 0.525,
       "lifeS": 1.5,
       "orientation": "velocity",
       "emissionGain": 0.95,
@@ -549,7 +549,7 @@
     },
     "weapon_release": {
       "sprite": "weapon_release",
-      "diameterM": 0.32,
+      "diameterM": 0.41,
       "lifeS": 0.2,
       "orientation": "camera",
       "emissionGain": 0.9,
@@ -557,7 +557,7 @@
         {
           "sprite": "cinder",
           "count": 3,
-          "diameterM": 0.07,
+          "diameterM": 0.097,
           "lifeS": 0.18,
           "speedMps": 0.48,
           "gravityMps2": 0.3,
@@ -568,7 +568,7 @@
     },
     "melee_arc": {
       "sprite": "melee_arc",
-      "diameterM": 0.67,
+      "diameterM": 0.858,
       "lifeS": 0.24,
       "orientation": "swing_plane",
       "emissionGain": 0.58,
@@ -576,7 +576,7 @@
     },
     "dodge_wake": {
       "sprite": "dodge_wake",
-      "diameterM": 0.42,
+      "diameterM": 0.538,
       "lifeS": 0.32,
       "orientation": "velocity",
       "emissionGain": 0.12,
@@ -584,7 +584,7 @@
     },
     "tackle_dust": {
       "sprite": "tackle_dust",
-      "diameterM": 0.6,
+      "diameterM": 0.768,
       "lifeS": 0.38,
       "orientation": "camera_upright",
       "emissionGain": 0,
@@ -592,7 +592,7 @@
         {
           "sprite": "chip",
           "count": 4,
-          "diameterM": 0.09,
+          "diameterM": 0.124,
           "lifeS": 0.32,
           "speedMps": 0.65,
           "gravityMps2": 2.4,
@@ -603,7 +603,7 @@
     },
     "stagger_break": {
       "sprite": "stagger_break",
-      "diameterM": 0.51,
+      "diameterM": 0.653,
       "lifeS": 0.38,
       "orientation": "camera",
       "emissionGain": 0.54,
@@ -611,7 +611,7 @@
         {
           "sprite": "chip",
           "count": 3,
-          "diameterM": 0.1,
+          "diameterM": 0.138,
           "lifeS": 0.28,
           "speedMps": 0.52,
           "gravityMps2": 1.8,
@@ -622,7 +622,7 @@
     },
     "counter_open": {
       "sprite": "counter_open",
-      "diameterM": 0.39,
+      "diameterM": 0.499,
       "lifeS": 0.68,
       "orientation": "camera",
       "emissionGain": 0.68,
@@ -630,7 +630,7 @@
     },
     "intercept_spark": {
       "sprite": "intercept_spark",
-      "diameterM": 0.38,
+      "diameterM": 0.486,
       "lifeS": 0.24,
       "orientation": "camera",
       "emissionGain": 0.95,
@@ -638,7 +638,7 @@
         {
           "sprite": "cinder",
           "count": 3,
-          "diameterM": 0.06,
+          "diameterM": 0.083,
           "lifeS": 0.19,
           "speedMps": 0.8,
           "gravityMps2": 0.3,
@@ -649,7 +649,7 @@
     },
     "weakpoint_hit": {
       "sprite": "weakpoint_hit",
-      "diameterM": 0.42,
+      "diameterM": 0.538,
       "lifeS": 0.26,
       "orientation": "camera",
       "emissionGain": 0.88,
@@ -657,7 +657,7 @@
         {
           "sprite": "cinder",
           "count": 4,
-          "diameterM": 0.07,
+          "diameterM": 0.097,
           "lifeS": 0.22,
           "speedMps": 0.75,
           "gravityMps2": 0.5,

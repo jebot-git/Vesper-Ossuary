@@ -101,6 +101,13 @@ def build(slug):
         k.add(verts,faces,'hide',coords)
         k.materials[first:first+spans]=['blood']*spans
     for sign in (-1,1):
+        # Paired lacrimal ducts anchor under the lower outside corners.
+        # Their pear-shaped glands hang beside the lens, clear of lid travel.
+        k.use('Masonry')
+        gland=(sign*.335,-.092,z-.091)
+        k.ell(gland,(.047,.048,.095),'choir_flesh',9,5)
+        k.limb((sign*.412,-.040,z-.031),gland,.034,.024,'hide',7)
+        k.limb((sign*.33,-.091,z-.153),(sign*.280,-.048,z-.222),.023,.010,'shell_inner',6)
         k.part('Emitter.L' if sign<0 else 'Emitter.R',(sign*.41,-.012,z),'Masonry')
         k.limb((sign*.41,.09,z),(sign*.41,-.09,z),.087,.07,'brass',8)
         k.ell((sign*.41,-.092,z),(.046,.014,.046),'glass',8,4)

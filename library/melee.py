@@ -4,8 +4,9 @@ from math import cos, sin, radians
 
 def transverse(b, half, material="bone", sliding_cuff=False):
     """Across-palm grip. The rings at both ends are visible from either hand."""
-    b.rod((-half,0,0),(half,0,0),.019,material,sides=8)
-    b.rod((-.055,0,0),(.055,0,0),.022,"hide",sides=8)
+    b.rod((-half,0,0),(-.051,0,0),.017,material,sides=8)
+    b.rod((.051,0,0),(half,0,0),.017,material,sides=8)
+    b.wrap((-.052,0,0),(.052,0,0),.020,"hide")
     for x in (-half,half):
         if sliding_cuff and x<0:
             b.moving("WristCuff",(x,0,0),travel=(.010,0,0))
@@ -14,17 +15,7 @@ def transverse(b, half, material="bone", sliding_cuff=False):
 
 def pole(b, bottom, top, offhand, material="wood"):
     b.grip(top,bottom,material,.023)
-    b.rod((0,0,offhand-.083),(0,0,offhand+.083),.027,"hide",sides=8)
-    b.rod((0,0,offhand+.077),(0,0,offhand+.091),.029,"brass",sides=8)
-
-
-def vestry_shard(b):
-    b.grip(.066,-.09,"bone",.018)
-    b.rail([(-.075,.045),(-.045,.067),(.058,.067)],.010,"brass")
-    b.plate([(-.030,.06),(.024,.06),(.065,.195),(.031,.273),(-.015,.139)],"glass")
-    b.moving('SilverLeaf',(.02,-.021,.067),turn=(2.6,0,0))
-    b.plate([(.018,.067),(.065,.195),(.031,.273),(.043,.179)],"steel",-.021,.008)
-    return 55
+    b.wrap((0,0,offhand-.076),(0,0,offhand+.076),.027,"hide")
 
 
 def sextons_knocker(b):
@@ -33,19 +24,6 @@ def sextons_knocker(b):
     b.plate([(-.076,.107),(-.045,.156),(.021,.179),(.073,.144),(.088,.106)],"stone",-.039,.078)
     b.moving('KnuckleEye',(.011,-.041,.139),turn=(0,26,0))
     b.eye(.011,.139,.024,.013,"iron",-.041)
-    return 67
-
-
-def twilight_shear(b):
-    b.grip(.078,-.104,"iron")
-    b.ring(-.057,.034,.042,.009,"brass")
-    b.rail([(-.04,.088),(.059,.088),(.096,.018)],.011,"brass")
-    b.plate([(-.019,.073),(.015,.081),(.125,.452),(.057,.367)],"steel")
-    b.moving('CounterBlade',(0,0,.087),turn=(0,-16,0))
-    b.plate([(-.019,.073),(.024,.095),(-.142,.312),(-.111,.201)],"iron")
-    b.fixed()
-    b.gem(0,.093,.020,"blood")
-    return 43
 
 
 def archivists_feather(b):
@@ -57,7 +35,6 @@ def archivists_feather(b):
     for x,z,width in [(.015,-.141,.049),(.018,-.184,.056),(.005,-.226,.047),(-.014,-.269,.033)]:
         b.plate([(x,z),(x+width,z-.008),(x+.020,z-.059),(x-.010,z-.074)],"steel")
         b.plate([(x,z),(x-width*.75,z-.006),(x-.014,z-.057)],"parchment")
-    return -30
 
 
 def requiem_crook(b):
@@ -65,7 +42,6 @@ def requiem_crook(b):
     b.rail([(0,.90),(-.07,1.04),(-.18,1.10),(-.287,1.04),(-.31,.925),(-.25,.873)],.027,"bone",tip=.008)
     b.moving('CrookReed',(0,0,.794),turn=(4,0,0))
     b.rail([(-.002,.794),(-.121,.939),(-.255,.98)],.012,"brass")
-    return 48
 
 
 def cloister_mill(b):
@@ -83,7 +59,6 @@ def cloister_mill(b):
         b.ray(x,z,a+50,.08,.030,"steel",-.099)
     b.rail([(-.156,.035),(.156,.035)],.012,"bone",-.085)
     b.gem(0,.035,.04,"blood",-.095)
-    return 17
 
 
 def hearse_lantern(b):
@@ -96,7 +71,6 @@ def hearse_lantern(b):
     for x in (.095,.211):
         b.rail([(x,.096),(x,.018),(.153,-.07)],.011,"iron")
     b.rail([(.09,.10),(.153,.137),(.216,.10)],.013,"brass")
-    return 26
 
 
 def cistern_talon(b):
@@ -106,17 +80,6 @@ def cistern_talon(b):
         if x>0: b.moving('OuterClaw',(x,0,.077),turn=(0,-12,0))
         b.plate([(x-.016,.071),(x+.016,.072),(x+.046,length),(x+.018,length+.057),
                  (x+.012,length+.004)],"bone")
-    return 72
-
-
-def pallid_moon(b):
-    pole(b,-.32,.82,.34,"iron")
-    b.rail([(0,.78),(-.042,.955),(-.141,1.014)],.031,"wood")
-    b.plate([(.043,.793),(-.061,.965),(-.189,1.035),(-.338,1.007),(-.463,.878),
-             (-.302,.933),(-.196,.910),(-.115,.849),(-.041,.777)],"bone",-.023,.046)
-    b.moving('MoonInlay',(-.071,-.028,.925),turn=(3,0,0))
-    b.rail([(-.298,.975),(-.179,.988),(-.071,.925)],.010,"brass",-.028)
-    return 50
 
 
 def court_seal(b):
@@ -144,7 +107,6 @@ def court_seal(b):
     # A pale inlaid eye on the terminal seal face marks the impact point.
     b.rod((0,0,.467),(0,0,.470),.044,"bone",.044,4)
     b.rod((0,0,.470),(0,0,.472),.020,"iron",.020,4)
-    return 36
 
 
 def cadaver_loom(b):
@@ -157,17 +119,6 @@ def cadaver_loom(b):
     b.moving('LoomReeds',(0,0,.292),turn=(12,0,0))
     for x in (-.082,-.038,.005,.052,.089):
         b.rail([(x,.29),(x,.375)],.005,"steel")
-    return 15
-
-
-def sainted_sabre(b):
-    b.grip()
-    b.rail([(-.032,-.104),(-.102,-.075),(-.129,.067),(-.107,.154),(.075,.132)],.013,"brass")
-    b.plate([(-.017,.132),(.034,.126),(.021,.39),(-.040,.595),(-.148,.714),
-             (-.093,.565),(-.042,.36)],"steel")
-    b.moving('GarnetStud',(0,-.029,.135),travel=(0,-.010,0))
-    b.gem(0,.135,.023,"blood")
-    return 44
 
 
 def monastic_fan(b):
@@ -182,7 +133,6 @@ def monastic_fan(b):
         b.rail([(0,.073),(x,z)],.009,"bone",-.021)
     b.fixed()
     b.gem(0,.071,.029,"wax")
-    return 22
 
 
 def iron_psalter(b):
@@ -198,7 +148,6 @@ def iron_psalter(b):
     b.moving('PsalterSeal',(0,-.158,.006),turn=(0,15,0))
     b.eye(0,.006,.086,.104,"brass",-.158)
     b.gem(0,.006,.040,"wax",-.164)
-    return 13
 
 
 def tithe_chisel(b):
@@ -209,7 +158,6 @@ def tithe_chisel(b):
     b.plate([(-.154,.954),(.085,1.03),(.119,.936),(-.139,.883)],"steel",-.036,.072)
     b.fixed()
     b.rail([(-.110,.448),(.096,.448)],.018,"brass")
-    return 54
 
 
 def rose_of_thorns(b):
@@ -223,18 +171,6 @@ def rose_of_thorns(b):
         b.rod((x,y,.128),(1.67*x,1.67*y,.202),.016,"bone",.003)
     b.fixed()
     b.gem(0,.158,.044,"wax",0)
-    return 78
-
-
-def hourhand_rapier(b):
-    b.grip(.138,material="bone")
-    b.ring(0,.16,.087,.012,"brass")
-    for x in (-.072,.072):
-        b.rail([(0,.10),(x,.164),(0,.208)],.008,"iron")
-    b.ray(0,.165,0,.66,.021,"steel")
-    b.moving('MinuteHand',(0,-.026,.165),turn=(0,26,0))
-    b.ray(0,.165,-52,.155,.017,"brass",-.026)
-    return 47
 
 
 def empty_bier(b):
@@ -249,7 +185,6 @@ def empty_bier(b):
     b.plate([(-.078,-.18),(-.141,.119),(-.085,.208),(.071,.208),(.131,.119),(.07,-.18)],"cloth",-.139,.016)
     b.fixed()
     b.rail([(-.14,.118),(.131,.118)],.013,"bone",-.155)
-    return 9
 
 
 def bone_ladder(b):
@@ -261,7 +196,6 @@ def bone_ladder(b):
         if i==1: b.moving('LooseRung',(0,0,z),turn=(0,5,0))
         else: b.fixed()
         b.rail([(-.088,z),(.088,z+.018)],.012,"iron")
-    return 49
 
 
 def oubliette_key(b):
@@ -273,7 +207,6 @@ def oubliette_key(b):
         else: b.fixed()
         b.kit.box((.109-length*.47,0,z),(length,.047,.036),"iron")
     b.gem(.111,.108,.024,"blood")
-    return 51
 
 
 def choir_rattle(b):
@@ -284,7 +217,6 @@ def choir_rattle(b):
     b.moving('RattleBeads',(0,0,.32),travel=(0,0,.025))
     for z,r in [(.32,.053),(.396,.035)]:
         b.gem(0,z,r,"bone",0)
-    return 36
 
 
 def auricle_hook(b):
@@ -293,7 +225,6 @@ def auricle_hook(b):
     b.rail([(-.086,0),(-.107,.075),(.114,.075),(.104,-.21)],.017,"brass")
     b.plate([(.082,-.177),(.119,-.172),(.153,-.312),(.121,-.432),(.023,-.485),
              (-.082,-.419),(-.093,-.331),(-.031,-.390),(.025,-.398),(.077,-.333)],"steel")
-    return -36
 
 
 def merchant_scales(b):
@@ -306,20 +237,6 @@ def merchant_scales(b):
         b.rod((x,0,.105-h),(x,0,.14-h),.015,"stone",.060)
     b.fixed()
     b.eye(0,.145,.051,.043,"iron")
-    return 38
-
-
-def last_processional(b):
-    pole(b,-.52,1.025,.36)
-    for side, rise in [(-1,1.26),(1,1.19)]:
-        b.rail([(0,.924),(side*.120,1.009),(side*.127,rise)],.020,"iron")
-        b.moving('Taper'+('L' if side<0 else 'R'),(side*.127,0,rise),turn=(10,side*12,0))
-        b.rod((side*.127,0,rise-.012),(side*.127,0,rise+.038),.027,"wax",.012)
-        b.fixed()
-    b.rail([(-.124,1.04),(.124,1.04)],.015,"brass")
-    b.rod((0,0,1.005),(0,0,1.296),.030,"wax",.022)
-    b.gem(0,1.322,.027,"blood",0)
-    return 52
 
 
 def salt_wedge(b):
@@ -330,7 +247,6 @@ def salt_wedge(b):
     b.kit.box((.032,0,.274),(.044,.151,.141),"hide")
     b.fixed()
     b.rail([(-.163,.346),(-.037,.329)],.010,"brass",-.072)
-    return 48
 
 
 def fever_spur(b):
@@ -344,7 +260,6 @@ def fever_spur(b):
     b.rail([(.080,.052),(.095,.094)],.009,"steel")
     b.moving('AxleCap',(.095,-.029,.094),travel=(0,-.014,0))
     b.gem(.095,.094,.021,"blood")
-    return 60
 
 
 def widow_braid(b):
@@ -356,7 +271,6 @@ def widow_braid(b):
         b.gem(*c,.023-i*.002,"brass",0)
         b.fixed()
     b.ray(.035,.626,-77,.105,.023,"bone")
-    return 39
 
 
 def mourning_oar(b):
@@ -367,7 +281,6 @@ def mourning_oar(b):
     for s in (-1,1):
         b.moving('OarReed'+('L' if s<0 else 'R'),(s*.046,-.030,.87),turn=(4,0,0))
         b.rail([(s*.046,.87),(s*.077,1.065)],.011,"brass",-.030)
-    return 54
 
 
 def shrine_crown(b):
@@ -379,7 +292,6 @@ def shrine_crown(b):
         b.rod((x,y,.117),(x*1.23,y*1.23,.236+(i%2)*.025),.019,"steel",.004)
     b.moving('VelvetHeart',(0,0,.135),travel=(0,0,-.020))
     b.kit.ell((0,0,.135),(.066,.066,.079),"velvet",sides=8,rings=4)
-    return 69
 
 
 def matins_clapper(b):
@@ -391,7 +303,6 @@ def matins_clapper(b):
     b.rail([(.075,.397),(.13,.452)],.018,"iron")
     b.kit.ell((.167,0,.492),(.087,.084,.094),"brass",sides=8,rings=4)
     b.kit.box((.174,0,.491),(.189,.073,.029),"iron")
-    return 29
 
 
 def embalmer_comb(b):
@@ -406,7 +317,6 @@ def embalmer_comb(b):
         b.ray(x,z,75,.073-i*.005,.011,"steel")
     b.fixed()
     b.gem(.091,-.05,.019,"wax")
-    return 26
 
 
 def sunken_abbot(b):
@@ -419,24 +329,43 @@ def sunken_abbot(b):
     for s in (-1,1):
         b.ray(s*.19,.85,s*19,.137,.034,"steel")
     b.plate([(-.046,.673),(0,.808),(.046,.673),(0,.60)],"brass")
-    return 46
+
+
+from .swords import (hourhand_rapier, last_processional, pallid_moon,
+                     sainted_sabre, twilight_shear, vestry_shard)
 
 
 RECIPES = [
-    ("Vestry Shard",vestry_shard), ("Sexton's Knocker",sextons_knocker),
-    ("Twilight Shear",twilight_shear), ("Archivist's Feather",archivists_feather),
-    ("Requiem Crook",requiem_crook), ("Cloister Mill",cloister_mill),
-    ("Hearse Lantern",hearse_lantern), ("Cistern Talon",cistern_talon),
-    ("Pallid Moon",pallid_moon), ("Court Seal",court_seal),
-    ("Cadaver Loom",cadaver_loom), ("Sainted Sabre",sainted_sabre),
-    ("Monastic Fan",monastic_fan), ("Iron Psalter",iron_psalter),
-    ("Tithe Chisel",tithe_chisel), ("Rose of Thorns",rose_of_thorns),
-    ("Hourhand Rapier",hourhand_rapier), ("Empty Bier",empty_bier),
-    ("Bone Ladder",bone_ladder), ("Oubliette Key",oubliette_key),
-    ("Choir Rattle",choir_rattle), ("Auricle Hook",auricle_hook),
-    ("Merchant's Scales",merchant_scales), ("Last Processional",last_processional),
-    ("Salt Wedge",salt_wedge), ("Fever Spur",fever_spur),
-    ("Widow Braid",widow_braid), ("Mourning Oar",mourning_oar),
-    ("Shrine Crown",shrine_crown), ("Matins Clapper",matins_clapper),
-    ("Embalmer's Comb",embalmer_comb), ("Sunken Abbot",sunken_abbot),
+    ("Vestry Shard", vestry_shard, 44, "positive edge"),
+    ("Sexton's Knocker", sextons_knocker, 67, "knuckle bar"),
+    ("Twilight Shear", twilight_shear, 44, "positive edge"),
+    ("Archivist's Feather", archivists_feather, -30, "positive edge"),
+    ("Requiem Crook", requiem_crook, 48, "negative edge"),
+    ("Cloister Mill", cloister_mill, 17, "shield bar"),
+    ("Hearse Lantern", hearse_lantern, 26, "positive edge"),
+    ("Cistern Talon", cistern_talon, 72, "knuckle bar"),
+    ("Pallid Moon", pallid_moon, 44, "positive edge"),
+    ("Court Seal", court_seal, 36, "axial"),
+    ("Cadaver Loom", cadaver_loom, 15, "shield bar"),
+    ("Sainted Sabre", sainted_sabre, 44, "positive edge"),
+    ("Monastic Fan", monastic_fan, 22, "knuckle bar"),
+    ("Iron Psalter", iron_psalter, 13, "shield face"),
+    ("Tithe Chisel", tithe_chisel, 54, "negative edge"),
+    ("Rose of Thorns", rose_of_thorns, 78, "knuckle bar"),
+    ("Hourhand Rapier", hourhand_rapier, 47, "positive edge"),
+    ("Empty Bier", empty_bier, 9, "shield face"),
+    ("Bone Ladder", bone_ladder, 49, "axial"),
+    ("Oubliette Key", oubliette_key, 51, "knuckle bar"),
+    ("Choir Rattle", choir_rattle, 36, "axial"),
+    ("Auricle Hook", auricle_hook, -36, "reverse bar"),
+    ("Merchant's Scales", merchant_scales, 38, "axial"),
+    ("Last Processional", last_processional, 44, "positive edge"),
+    ("Salt Wedge", salt_wedge, 48, "negative edge"),
+    ("Fever Spur", fever_spur, 60, "knuckle bar"),
+    ("Widow Braid", widow_braid, 39, "negative edge"),
+    ("Mourning Oar", mourning_oar, 54, "positive edge"),
+    ("Shrine Crown", shrine_crown, 69, "knuckle bar"),
+    ("Matins Clapper", matins_clapper, 29, "positive edge"),
+    ("Embalmer's Comb", embalmer_comb, 26, "positive edge"),
+    ("Sunken Abbot", sunken_abbot, 46, "positive edge"),
 ]

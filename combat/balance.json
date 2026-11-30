@@ -1622,20 +1622,31 @@
           "stamina": 0,
           "mana": 0,
           "practice": 0
+        },
+        "breach": {
+          "clip": "breech_open",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
         }
       }
     },
     "bone_ladder": {
-      "weightKg": 2.1,
-      "family": "ladder fork",
+      "weightKg": 2.35,
+      "family": "halberd",
       "actions": {
         "strike": {
           "clip": "strike",
           "discipline": "fighter",
-          "skill": "thrust",
+          "skill": "swing",
           "damageType": "physical",
-          "power": 14,
-          "guardPressure": 9,
+          "power": 15,
+          "guardPressure": 12,
           "stamina": 3,
           "mana": 0,
           "practice": 10
@@ -1654,9 +1665,9 @@
         "counter": {
           "clip": "counter",
           "discipline": "fighter",
-          "skill": "thrust",
+          "skill": "swing",
           "damageType": "physical",
-          "power": 20,
+          "power": 22,
           "guardPressure": 0,
           "stamina": 3,
           "mana": 0,
@@ -1705,6 +1716,17 @@
         },
         "rearm": {
           "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        },
+        "breach": {
+          "clip": "breech_open",
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "magic",
@@ -1816,7 +1838,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "physical",
-          "power": 15,
+          "power": 24,
           "guardPressure": 0,
           "stamina": 3,
           "mana": 0,
@@ -1907,7 +1929,7 @@
           "discipline": "priest",
           "skill": "influence",
           "damageType": "magic",
-          "power": 16,
+          "power": 26,
           "guardPressure": 0,
           "stamina": 2,
           "mana": 2,
@@ -2089,7 +2111,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "physical",
-          "power": 11,
+          "power": 24,
           "guardPressure": 0,
           "stamina": 2,
           "mana": 0,
@@ -2119,6 +2141,17 @@
         },
         "rearm": {
           "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        },
+        "breach": {
+          "clip": "breech_open",
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "physical",
@@ -2268,6 +2301,17 @@
           "stamina": 0,
           "mana": 0,
           "practice": 0
+        },
+        "breach": {
+          "clip": "breech_open",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
         }
       }
     },
@@ -2279,7 +2323,7 @@
           "clip": "strike",
           "discipline": "ninja",
           "skill": "fight",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 9,
           "guardPressure": 6,
           "stamina": 1,
@@ -2290,7 +2334,7 @@
           "clip": "guard_impact",
           "discipline": "fighter",
           "skill": "parry",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 0,
           "guardPressure": 0,
           "stamina": 1,
@@ -2301,7 +2345,7 @@
           "clip": "counter",
           "discipline": "ninja",
           "skill": "fight",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 13,
           "guardPressure": 0,
           "stamina": 1,
@@ -2361,7 +2405,7 @@
           "clip": "strike",
           "discipline": "ninja",
           "skill": "fight",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 10,
           "guardPressure": 7,
           "stamina": 1,
@@ -2372,7 +2416,7 @@
           "clip": "guard_impact",
           "discipline": "fighter",
           "skill": "parry",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 0,
           "guardPressure": 0,
           "stamina": 1,
@@ -2383,7 +2427,7 @@
           "clip": "counter",
           "discipline": "ninja",
           "skill": "fight",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 14,
           "guardPressure": 0,
           "stamina": 1,
@@ -2494,7 +2538,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "physical",
-          "power": 14,
+          "power": 22,
           "guardPressure": 0,
           "stamina": 3,
           "mana": 0,
@@ -2584,8 +2628,8 @@
           "clip": "fire",
           "discipline": "ninja",
           "skill": "shoot",
-          "damageType": "physical",
-          "power": 13,
+          "damageType": "poison",
+          "power": 22,
           "guardPressure": 0,
           "stamina": 2,
           "mana": 0,
@@ -2595,7 +2639,7 @@
           "clip": "intercept",
           "discipline": "priest",
           "skill": "defend",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 0,
           "guardPressure": 0,
           "stamina": 1,
@@ -2617,7 +2661,7 @@
           "clip": "rearm",
           "discipline": "ninja",
           "skill": "shoot",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 0,
           "guardPressure": 0,
           "stamina": 0,
@@ -2668,17 +2712,17 @@
       "secondsPerMark": 0.85
     },
     "last_processional": {
-      "weightKg": 2.7,
-      "family": "taper trident",
+      "weightKg": 1.25,
+      "family": "processional sword",
       "actions": {
         "strike": {
           "clip": "strike",
           "discipline": "fighter",
-          "skill": "thrust",
+          "skill": "swing",
           "damageType": "physical",
-          "power": 16,
-          "guardPressure": 10,
-          "stamina": 3,
+          "power": 12,
+          "guardPressure": 8,
+          "stamina": 2,
           "mana": 0,
           "practice": 10
         },
@@ -2696,16 +2740,16 @@
         "counter": {
           "clip": "counter",
           "discipline": "fighter",
-          "skill": "thrust",
+          "skill": "swing",
           "damageType": "physical",
-          "power": 23,
+          "power": 17,
           "guardPressure": 0,
-          "stamina": 3,
+          "stamina": 2,
           "mana": 0,
           "practice": 20
         }
       },
-      "counterMarks": 2,
+      "counterMarks": 3,
       "secondsPerMark": 0.85
     },
     "matins_clapper": {
@@ -2750,17 +2794,17 @@
       "secondsPerMark": 0.85
     },
     "merchant_scales": {
-      "weightKg": 1.6,
-      "family": "balance hammer",
+      "weightKg": 2.7,
+      "family": "scythe",
       "actions": {
         "strike": {
           "clip": "strike",
           "discipline": "fighter",
-          "skill": "club",
+          "skill": "swing",
           "damageType": "physical",
-          "power": 13,
-          "guardPressure": 8,
-          "stamina": 2,
+          "power": 16,
+          "guardPressure": 13,
+          "stamina": 3,
           "mana": 0,
           "practice": 10
         },
@@ -2778,11 +2822,11 @@
         "counter": {
           "clip": "counter",
           "discipline": "fighter",
-          "skill": "club",
+          "skill": "swing",
           "damageType": "physical",
-          "power": 19,
+          "power": 23,
           "guardPressure": 0,
-          "stamina": 2,
+          "stamina": 3,
           "mana": 0,
           "practice": 20
         }
@@ -2840,7 +2884,7 @@
           "discipline": "wizard",
           "skill": "air",
           "damageType": "magic",
-          "power": 17,
+          "power": 27,
           "guardPressure": 0,
           "stamina": 2,
           "mana": 2,
@@ -2882,16 +2926,16 @@
       }
     },
     "mourning_oar": {
-      "weightKg": 2.8,
-      "family": "processional paddle",
+      "weightKg": 2.55,
+      "family": "scythe",
       "actions": {
         "strike": {
           "clip": "strike",
           "discipline": "fighter",
           "skill": "swing",
           "damageType": "physical",
-          "power": 16,
-          "guardPressure": 13,
+          "power": 15,
+          "guardPressure": 12,
           "stamina": 3,
           "mana": 0,
           "practice": 10
@@ -2912,7 +2956,7 @@
           "discipline": "fighter",
           "skill": "swing",
           "damageType": "physical",
-          "power": 23,
+          "power": 22,
           "guardPressure": 0,
           "stamina": 3,
           "mana": 0,
@@ -2930,7 +2974,7 @@
           "clip": "fire",
           "discipline": "ninja",
           "skill": "shoot",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 18,
           "guardPressure": 0,
           "stamina": 4,
@@ -2941,7 +2985,7 @@
           "clip": "intercept",
           "discipline": "priest",
           "skill": "defend",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 0,
           "guardPressure": 0,
           "stamina": 1,
@@ -2963,7 +3007,7 @@
           "clip": "rearm",
           "discipline": "ninja",
           "skill": "shoot",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 0,
           "guardPressure": 0,
           "stamina": 0,
@@ -3014,17 +3058,17 @@
       "secondsPerMark": 0.85
     },
     "pallid_moon": {
-      "weightKg": 2.3,
-      "family": "crescent glaive",
+      "weightKg": 1.35,
+      "family": "moon sabre",
       "actions": {
         "strike": {
           "clip": "strike",
           "discipline": "fighter",
           "skill": "swing",
           "damageType": "physical",
-          "power": 15,
-          "guardPressure": 12,
-          "stamina": 3,
+          "power": 12,
+          "guardPressure": 8,
+          "stamina": 2,
           "mana": 0,
           "practice": 10
         },
@@ -3044,14 +3088,14 @@
           "discipline": "fighter",
           "skill": "swing",
           "damageType": "physical",
-          "power": 22,
+          "power": 17,
           "guardPressure": 0,
-          "stamina": 3,
+          "stamina": 2,
           "mana": 0,
           "practice": 20
         }
       },
-      "counterMarks": 2,
+      "counterMarks": 3,
       "secondsPerMark": 0.85
     },
     "pilgrims_compass": {
@@ -3101,6 +3145,17 @@
           "stamina": 0,
           "mana": 0,
           "practice": 0
+        },
+        "breach": {
+          "clip": "breech_open",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
         }
       }
     },
@@ -3113,7 +3168,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "physical",
-          "power": 13,
+          "power": 22,
           "guardPressure": 0,
           "stamina": 2,
           "mana": 0,
@@ -3163,7 +3218,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "physical",
-          "power": 12,
+          "power": 22,
           "guardPressure": 0,
           "stamina": 2,
           "mana": 0,
@@ -3205,17 +3260,17 @@
       }
     },
     "requiem_crook": {
-      "weightKg": 1.5,
-      "family": "crook staff",
+      "weightKg": 2.05,
+      "family": "scythe",
       "actions": {
         "strike": {
           "clip": "strike",
-          "discipline": "ninja",
-          "skill": "fight",
+          "discipline": "fighter",
+          "skill": "swing",
           "damageType": "physical",
-          "power": 12,
-          "guardPressure": 8,
-          "stamina": 2,
+          "power": 14,
+          "guardPressure": 12,
+          "stamina": 3,
           "mana": 0,
           "practice": 10
         },
@@ -3232,12 +3287,12 @@
         },
         "counter": {
           "clip": "counter",
-          "discipline": "ninja",
-          "skill": "fight",
+          "discipline": "fighter",
+          "skill": "swing",
           "damageType": "physical",
-          "power": 17,
+          "power": 20,
           "guardPressure": 0,
-          "stamina": 2,
+          "stamina": 3,
           "mana": 0,
           "practice": 20
         }
@@ -3284,6 +3339,17 @@
         },
         "rearm": {
           "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        },
+        "breach": {
+          "clip": "breech_open",
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "physical",
@@ -3353,7 +3419,7 @@
           "clip": "strike",
           "discipline": "ninja",
           "skill": "fight",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 10,
           "guardPressure": 7,
           "stamina": 1,
@@ -3364,7 +3430,7 @@
           "clip": "guard_impact",
           "discipline": "fighter",
           "skill": "parry",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 0,
           "guardPressure": 0,
           "stamina": 1,
@@ -3375,7 +3441,7 @@
           "clip": "counter",
           "discipline": "ninja",
           "skill": "fight",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 14,
           "guardPressure": 0,
           "stamina": 1,
@@ -3395,7 +3461,7 @@
           "discipline": "priest",
           "skill": "influence",
           "damageType": "magic",
-          "power": 18,
+          "power": 29,
           "guardPressure": 0,
           "stamina": 2,
           "mana": 2,
@@ -3609,7 +3675,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "physical",
-          "power": 15,
+          "power": 24,
           "guardPressure": 0,
           "stamina": 3,
           "mana": 0,
@@ -3659,7 +3725,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "magic",
-          "power": 10,
+          "power": 16,
           "guardPressure": 0,
           "stamina": 1,
           "mana": 0,
@@ -3697,6 +3763,17 @@
           "stamina": 0,
           "mana": 0,
           "practice": 0
+        },
+        "breach": {
+          "clip": "breech_open",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "magic",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
         }
       }
     },
@@ -3709,7 +3786,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "physical",
-          "power": 13,
+          "power": 22,
           "guardPressure": 0,
           "stamina": 2,
           "mana": 0,
@@ -3759,7 +3836,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "magic",
-          "power": 14,
+          "power": 22,
           "guardPressure": 0,
           "stamina": 2,
           "mana": 0,
@@ -3801,16 +3878,16 @@
       }
     },
     "sunken_abbot": {
-      "weightKg": 3.1,
-      "family": "double-ended anchor staff",
+      "weightKg": 3.65,
+      "family": "halberd",
       "actions": {
         "strike": {
           "clip": "strike",
           "discipline": "fighter",
           "skill": "swing",
           "damageType": "physical",
-          "power": 17,
-          "guardPressure": 13,
+          "power": 19,
+          "guardPressure": 14,
           "stamina": 4,
           "mana": 0,
           "practice": 10
@@ -3831,7 +3908,7 @@
           "discipline": "fighter",
           "skill": "swing",
           "damageType": "physical",
-          "power": 25,
+          "power": 28,
           "guardPressure": 0,
           "stamina": 4,
           "mana": 0,
@@ -3888,20 +3965,31 @@
           "stamina": 0,
           "mana": 0,
           "practice": 0
+        },
+        "breach": {
+          "clip": "breech_open",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "physical",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
         }
       }
     },
     "tithe_chisel": {
-      "weightKg": 3.4,
-      "family": "slab greatsword",
+      "weightKg": 3.2,
+      "family": "halberd",
       "actions": {
         "strike": {
           "clip": "strike",
           "discipline": "fighter",
           "skill": "swing",
           "damageType": "physical",
-          "power": 18,
-          "guardPressure": 14,
+          "power": 17,
+          "guardPressure": 13,
           "stamina": 4,
           "mana": 0,
           "practice": 10
@@ -3922,7 +4010,7 @@
           "discipline": "fighter",
           "skill": "swing",
           "damageType": "physical",
-          "power": 26,
+          "power": 25,
           "guardPressure": 0,
           "stamina": 4,
           "mana": 0,
@@ -3971,6 +4059,17 @@
         },
         "rearm": {
           "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "fire",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        },
+        "breach": {
+          "clip": "breech_open",
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "fire",
@@ -4034,7 +4133,7 @@
     },
     "twilight_shear": {
       "weightKg": 1.2,
-      "family": "split scissors",
+      "family": "twilight sword",
       "actions": {
         "strike": {
           "clip": "strike",
@@ -4082,7 +4181,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "fire",
-          "power": 11,
+          "power": 10,
           "guardPressure": 0,
           "stamina": 1,
           "mana": 0,
@@ -4112,6 +4211,17 @@
         },
         "rearm": {
           "clip": "rearm",
+          "discipline": "ninja",
+          "skill": "shoot",
+          "damageType": "fire",
+          "power": 0,
+          "guardPressure": 0,
+          "stamina": 0,
+          "mana": 0,
+          "practice": 0
+        },
+        "breach": {
+          "clip": "breech_open",
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "fire",
@@ -4165,16 +4275,16 @@
       "secondsPerMark": 0.85
     },
     "vestry_shard": {
-      "weightKg": 0.3,
-      "family": "glass dirk",
+      "weightKg": 0.9,
+      "family": "glass sword",
       "actions": {
         "strike": {
           "clip": "strike",
-          "discipline": "ninja",
-          "skill": "fight",
+          "discipline": "fighter",
+          "skill": "swing",
           "damageType": "physical",
-          "power": 9,
-          "guardPressure": 6,
+          "power": 11,
+          "guardPressure": 7,
           "stamina": 1,
           "mana": 0,
           "practice": 10
@@ -4192,17 +4302,17 @@
         },
         "counter": {
           "clip": "counter",
-          "discipline": "ninja",
-          "skill": "fight",
+          "discipline": "fighter",
+          "skill": "swing",
           "damageType": "physical",
-          "power": 13,
+          "power": 16,
           "guardPressure": 0,
           "stamina": 1,
           "mana": 0,
           "practice": 20
         }
       },
-      "counterMarks": 2,
+      "counterMarks": 3,
       "secondsPerMark": 0.85
     },
     "votive_moth": {
@@ -4214,7 +4324,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "physical",
-          "power": 11,
+          "power": 22,
           "guardPressure": 0,
           "stamina": 2,
           "mana": 0,
@@ -4263,7 +4373,7 @@
           "clip": "strike",
           "discipline": "fighter",
           "skill": "swing",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 10,
           "guardPressure": 7,
           "stamina": 1,
@@ -4274,7 +4384,7 @@
           "clip": "guard_impact",
           "discipline": "fighter",
           "skill": "parry",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 0,
           "guardPressure": 0,
           "stamina": 1,
@@ -4285,7 +4395,7 @@
           "clip": "counter",
           "discipline": "fighter",
           "skill": "swing",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 14,
           "guardPressure": 0,
           "stamina": 1,
@@ -4355,7 +4465,7 @@
           "discipline": "ninja",
           "skill": "shoot",
           "damageType": "physical",
-          "power": 15,
+          "power": 24,
           "guardPressure": 0,
           "stamina": 3,
           "mana": 0,
@@ -4405,7 +4515,7 @@
       "resistPercent": {
         "physical": 0,
         "fire": 0,
-        "poison": 0,
+        "poison": -20,
         "magic": 0
       },
       "riposteWindowSeconds": 1.1,
@@ -4449,14 +4559,14 @@
         "attack": {
           "clip": "attack_tackle",
           "damageType": "physical",
-          "power": 10,
+          "power": 6,
           "response": "evade_sideways"
         },
         "counter": {
           "clip": "counter",
           "damageType": "physical",
-          "power": 8,
-          "response": "evade_sideways"
+          "power": 5,
+          "response": "directional_guard"
         },
         "movement": {
           "clip": "dodge",
@@ -4814,7 +4924,7 @@
         },
         "counter": {
           "clip": "counter",
-          "damageType": "poison",
+          "damageType": "physical",
           "power": 12,
           "response": "directional_guard"
         },
@@ -4837,7 +4947,7 @@
       "resistPercent": {
         "physical": 0,
         "fire": 28,
-        "poison": 0,
+        "poison": -20,
         "magic": -12
       },
       "riposteWindowSeconds": 1.1,
@@ -4994,7 +5104,7 @@
         },
         "counter": {
           "clip": "counter",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 11,
           "response": "directional_guard"
         },
@@ -5017,7 +5127,7 @@
       "resistPercent": {
         "physical": 0,
         "fire": 28,
-        "poison": 0,
+        "poison": -20,
         "magic": -12
       },
       "riposteWindowSeconds": 1.1,
@@ -5138,7 +5248,7 @@
         },
         "counter": {
           "clip": "counter",
-          "damageType": "poison",
+          "damageType": "physical",
           "power": 13,
           "response": "directional_guard"
         },
@@ -5737,7 +5847,7 @@
       "resistPercent": {
         "physical": 0,
         "fire": 0,
-        "poison": 0,
+        "poison": -20,
         "magic": 0
       },
       "riposteWindowSeconds": 1.1,
@@ -5966,7 +6076,7 @@
         },
         "counter": {
           "clip": "counter",
-          "damageType": "poison",
+          "damageType": "physical",
           "power": 9,
           "response": "directional_guard"
         },
@@ -6169,7 +6279,7 @@
       "resistPercent": {
         "physical": 0,
         "fire": 0,
-        "poison": 0,
+        "poison": -20,
         "magic": 0
       },
       "riposteWindowSeconds": 1.1,
@@ -6182,7 +6292,7 @@
         },
         "counter": {
           "clip": "counter",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 12,
           "response": "evade_sideways"
         },
@@ -6326,7 +6436,7 @@
         },
         "counter": {
           "clip": "counter",
-          "damageType": "physical",
+          "damageType": "fire",
           "power": 19,
           "response": "directional_guard"
         },
@@ -6398,7 +6508,7 @@
         },
         "counter": {
           "clip": "counter",
-          "damageType": "physical",
+          "damageType": "poison",
           "power": 14,
           "response": "directional_guard"
         },
@@ -6686,7 +6796,7 @@
         },
         "counter": {
           "clip": "counter",
-          "damageType": "physical",
+          "damageType": "fire",
           "power": 19,
           "response": "directional_guard"
         },

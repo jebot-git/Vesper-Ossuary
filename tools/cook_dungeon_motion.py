@@ -105,7 +105,7 @@ def main():
     catalogue = json.loads((ROOT/'review/catalog.json').read_text())
     attacks=json.loads((ROOT/'combat/attacks.json').read_text())['actors']
     removable={slug:part for slug,part,_ in (line.split() for line in CAST.strip().splitlines())}
-    output = bytearray(b'VDM3'+struct.pack('<I', len(DENIZENS)))
+    output = bytearray(b'VDM4'+struct.pack('<I', len(DENIZENS)))
     for enemy in DENIZENS:
         path = catalogue[enemy]['file']
         skin = Skin(ROOT/path)
@@ -131,13 +131,13 @@ def main():
             output.extend(struct.pack('<B',len(label))+label+struct.pack('<B3f',j,*point[:3]))
         clips = ('vigil', 'procession') if enemy == 'warden' else ('idle', 'advance')
         attack = next(name for name in skin.clips if name.startswith('attack_'))
-        clips += (attack, 'counter', 'rupture_idle', 'rupture_advance', 'rupture_attack', 'rupture_counter')
+        clips += (attack, 'counter', 'rupture_idle', 'rupture_advance', 'rupture_attack', 'rupture_counter', 'stagger')
         wounded=[]
         for index, clip in enumerate(clips):
-            frames = bake(skin, clip, loop=index % 4 < 2)
+            frames = bake(skin, clip, loop=index in (0,1,4,5))
             output.extend(struct.pack('<I', len(frames)))
             output.extend(frames.tobytes())
-            if index>=4:wounded.append(frames)
+            if 4<=index<8:wounded.append(frames)
         part=skin.names.index(removable[enemy])
         support=separation_support(skin,part,wounded)
         output.extend(struct.pack('<BB',part,len(support)))
@@ -148,7 +148,7 @@ def main():
     path = ROOT/'dungeon/denizen-motion.bin'
     path.parent.mkdir(exist_ok=True)
     path.write_bytes(output)
-    print(f'{len(DENIZENS)} denizens, 64 gait and offensive takes, {len(output):,} bytes')
+    print(f'{len(DENIZENS)} denizens, 72 gait, offensive and stagger takes, {len(output):,} bytes')
 
 
 if __name__ == '__main__':

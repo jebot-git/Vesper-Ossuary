@@ -2,6 +2,8 @@
 from math import cos, pi, sin
 
 from .kit import Kit, cross, unit
+from .tripo_fittings import add_fitting
+from .ward_pigments import pelt
 
 
 ROSTER = {}
@@ -20,6 +22,7 @@ def species(name, role):
 
 def build(slug):
     model = Kit()
+    model.species=slug
     model.part("body", (0, 0, 0))
     _BUILDERS[slug](model)
     # Floor contact belongs to the grid. Fliers retain their authored clearance.
@@ -58,6 +61,63 @@ def horns(k, points, radii, mat="bone"):
 def skull(k, pivot, radii, mat="bone"):
     k.part("head", pivot, "body")
     k.ell(pivot, radii, mat, 10, 6)
+
+
+# Cross sections run from muzzle to tail. Width, dorsal height and belly
+# depth vary independently; a single sphere cannot describe a greyhound's
+# tucked flank, the flat sole of a gastropod, or the keel of a bird.
+# Each profile gives values at the shoulder, middle and pelvic station.
+TORSO_SECTIONS = {
+    'deep_chest': ((.94,1.07,1.16),(1.,.93,.77),(.70,.77,.43)),
+    'barrel': ((.94,1.05,.94),(1.07,1.07,1.00),(.90,.87,.87)),
+    'shield': ((.83,.76,.72),(1.08,1.04,.85),(.84,1.02,.63)),
+    'carapace': ((.94,.82,.88),(1.06,1.04,.87),(.67,.81,.61)),
+    'spring': ((.64,.73,.87),(.98,1.14,1.08),(.79,1.02,.72)),
+    'segment': ((.80,.86,.68),(1.09,1.04,.94),(.91,.79,.74)),
+    'keel': ((.88,1.00,1.14),(1.07,.90,1.22),(.56,.71,.57)),
+    'fin': ((.93,1.08,.95),(.88,1.15,1.02),(.48,.72,.56)),
+    'foot': ((.82,.74,.79),(1.09,1.05,.88),(.69,.81,.80)),
+    'bulb': ((.83,.76,.81),(1.07,1.08,.99),(.84,.86,.72)),
+    'haunch': ((.74,.81,.74),(1.03,1.07,.92),(.91,1.01,.84)),
+}
+
+
+def sagittal(k,form,center,radii,material,sides=10,rings=5):
+    first=len(k.verts)
+    cx,cy,cz=center
+    rx,ry,rz=radii
+    front,mid,rear=TORSO_SECTIONS[form]
+    rows=[(-.95,.30,.32,.34),(-.68,*front),(-.12,*mid),(.52,*rear),(.89,.39,.42,.41)]
+    vertices=[(cx,cy-ry,cz)]
+    faces=[]
+    uvs=[]
+    for row,(y,width,back,belly) in enumerate(rows):
+        for j in range(sides):
+            a=2*pi*j/sides
+            h=sin(a)
+            w=cos(a)
+            if form=='keel' and h<0:
+                w*=1+.31*h
+            elif form=='foot' and h<0:
+                h=max(-.91,h*1.44)
+            vertices.append((cx+rx*width*w,cy+ry*y,cz+rz*(back if h>0 else belly)*h))
+            index=1+row*sides+j
+            next_index=1+row*sides+(j+1)%sides
+            u=j/sides; v=(j+1)/sides
+            if row:
+                faces.append((index-sides,index,next_index,next_index-sides))
+                uvs.append([(u,row/6),(u,(row+1)/6),(v,(row+1)/6),(v,row/6)])
+            else:
+                faces.append((0,index,next_index))
+                uvs.append([((u+v)/2,0),(u,1/6),(v,1/6)])
+    tip=len(vertices)
+    vertices.append((cx,cy+ry,cz))
+    for j in range(sides):
+        i=1+4*sides
+        faces.append((i+j,tip,i+(j+1)%sides))
+        uvs.append([(j/sides,5/6),((j+.5)/sides,1),((j+1)/sides,5/6)])
+    k.add(vertices,faces,material,uvs)
+    pelt(k,first,center,radii)
 
 
 def legs(k, hip, knee, heel, paw, girth, mat="hide", name="hind", hoof=False):
@@ -134,17 +194,67 @@ def mouth_cup(k,center,rx,rz,depth,skin,lip,sides=10):
     k.add(rings[-1],[tuple(range(sides))],"velvet")
 
 
-@species("Bridle Hound", "A deep-chested sprinter feints with its high shoulders. A split brass bridle holds apart two rows of ivory teeth.")
+@species("Bridle Hound", "A deep-chested sprinter braces on high shoulders. A split bridle opens its teeth and forked tongue. Three sprung ribs cage a second throat in the left flank.")
 def bridle_hound(k):
-    # Rib basket, pinched loin and raised scapulae carry the weight over
-    # the forepaws. The old shoulder pivots also own the muscles above them.
-    k.ell((0,-.19,.81),(.235,.46,.335),"hound_coat",10,5)
-    k.ell((0,.16,.85),(.155,.31,.16),"hound_coat",8,4)
-    k.ell((0,.41,.76),(.205,.26,.24),"hound_coat",8,5)
-    for y,z in ((-.30,1.105),(-.12,1.09),(.07,1.025)):
-        for side,_ in SIDES:
-            tendon(k,[reflect(pt,side) for pt in ((.085,y,z-.10),(.065,y+.035,z+.045),
-                        (.035,y+.14,z+.15))],[.058,.043,.004],"bone",6)
+    # A sighthound's chest is deepest behind the elbow. The belly sweeps
+    # up sharply into the loin, leaving room for the rear knees to gather.
+    # Twelve-sided stations run from the breastbone to the pin bones.
+    trunk = [(-.55,.84,.090,.15),(-.43,.84,.188,.273),
+             (-.31,.81,.245,.342),(-.18,.80,.260,.355),
+             (-.02,.805,.236,.301),(.12,.84,.172,.207),
+             (.22,.86,.143,.145),(.35,.82,.200,.207),
+             (.47,.78,.196,.204),(.59,.785,.145,.156),(.66,.78,.045,.083)]
+    sides=12
+    def skin(row,column):
+        y,z,rx,rz=trunk[row]
+        angle=2*pi*column/sides
+        # Gather the top and bottom of the opening into its two rounded
+        # ends, with the stretched dorsal lip higher toward the shoulder.
+        if 4<=column<=8 and 2<=row<=6:
+            gather=(.29,.81,1.,.77,.34)[row-2]
+            angle=pi+(angle-pi)*gather
+            z+=(.033,.013,0,-.007,-.014)[row-2]
+        return (rx*cos(angle),y,z+rz*sin(angle))
+    # Share the cage vertices so the source skin keeps its quad edge loops.
+    # One tint in the atlas can change between adjacent face corners.
+    offset=len(k.verts)
+    for row in range(len(trunk)):
+        for col in range(sides):
+            x,y,z=skin(row,col)
+            if 2<row<6 and 4<col<8:
+                x+=.132
+            k.verts.append((x,y,z))
+            k.weights.append(k.current)
+    for row in range(len(trunk)-1):
+        for col in range(sides):
+            coords=[(row,col),(row+1,col),(row+1,col+1),(row,col+1)]
+            k.faces.append(tuple(offset+r*sides+c%sides for r,c in coords))
+            cavity=2<=row<6 and 4<=col<8
+            k.materials.append(("choir_flesh" if col==4 else "blood") if cavity else "hound_coat")
+            k.uv.append([((trunk[r][0]-trunk[0][0])/(trunk[-1][0]-trunk[0][0]),c/sides) for r,c in coords])
+    for row,direction in ((0,1),(len(trunk)-1,-1)):
+        cap=range(sides)[::direction]
+        k.faces.append(tuple(offset+row*sides+i for i in cap))
+        k.materials.append("hound_coat")
+        k.uv.append([(.5+.49*cos(2*pi*i/sides),.5+.49*sin(2*pi*i/sides)) for i in cap])
+
+    # Three differently sprung ribs sweep back over the exposed throat.
+    # Their free ends remain separated from the sternum even at VR scale.
+    for y,root_z,tip_z,reach in ((-.296,1.094,.59,.265),
+                                 (-.182,1.124,.638,.292),
+                                 (-.048,1.074,.725,.257)):
+        points=[(-.11,y,root_z-.025),(-.19,y-.008,root_z+.014),
+                (-reach,y+.012,root_z-.092),(-reach-.008,y+.039,tip_z+.066),
+                (-reach+.037,y+.058,tip_z)]
+        tendon(k,points,[.024,.029,.034,.021,.003],"bone",6)
+    k.ell((-.161,-.096,.814),(.059,.130,.073),"choir_flesh",9,5)
+    tendon(k,[(-.126,.071,.888),(-.164,.029,.868),(-.189,-.084,.854)],
+           [.025,.039,.028],"choir_flesh",7)
+    # An offset nuchal crest draws a single hooked outline over the shoulder.
+    leaflet(k,(-.077,-.42,1.037),(-.105,-.350,1.167),(-.085,-.138,1.291),
+            (-.116,-.198,1.113),.029,"bone","hound_mask")
+    leaflet(k,(.072,-.395,1.055),(.099,-.295,1.115),(.10,-.173,1.201),
+            (.104,-.174,1.081),.024,"bone","hound_mask")
     fore=[(.15,-.21,1.087,.025,.045),(.18,-.27,.99,.080,.115),
           (.18,-.34,.82,.115,.135),(.22,-.29,.59,.075,.085),
           (.22,-.26,.49,.069,.072),(.203,-.37,.31,.042,.054),
@@ -197,10 +307,12 @@ def bridle_hound(k):
     skull(k,(0,-.66,.88),(.19,.235,.18),"hound_mask")
     k.ell((0,-.875,.875),(.133,.20,.079),"hound_coat",8,4)
     k.ell((0,-1.049,.877),(.091,.054,.050),"iron",8,4)
-    k.plate([(-.105,.975),(-.042,1.034),(.044,1.026),(.103,.971),(.027,.888),(-.018,.895)],
-            -.854,.032,"hound_mask")
+    # The porcelain cage rides the fixed nasal bridge; the lower teeth and
+    # exposed tongue remain on the separate jaw hinge throughout the charge.
+    add_fitting(k,"hound-mask",(0,-.844,.952),(.39,.55,.252),"ceramic",
+                rotation=(0,0,172),triangle_limit=400)
     for side,_ in SIDES:
-        k.ell((side*.144,-.794,.952),(.042,.035,.026),"blood",8,4)
+        k.ell((side*.128,-.935,.966),(.039,.043,.027),"blood",8,4)
         k.limb(reflect((.106,-.833,.981),side),reflect((.165,-.777,.982),side),.022,.026,"hound_mask",6)
     for side,_ in SIDES:
         cheek=[reflect(pt,side) for pt in ((.153,-.695,.929),(.162,-.827,.903),
@@ -220,13 +332,19 @@ def bridle_hound(k):
         k.limb(reflect((.113,-.978,.707),side),reflect((.104,-.962,.765),side),
                .017,.002,"bone",5)
         k.ell(reflect((.169,-.737,.818),side),(.029,.042,.042),"brass",7,4)
-    k.ell((0,-.89,.712),(.105,.139,.025),"blood",8,3)
+    # The two muscular slips pull apart with the lower jaw. Their tapered
+    # tips project between the teeth and keep the bite visible from the front.
+    k.ell((0,-.887,.717),(.100,.136,.034),"blood",9,4)
+    for side,_ in SIDES:
+        tendon(k,[reflect(pt,side) for pt in ((.032,-.951,.729),(.044,-1.020,.735),
+                    (.056,-1.068,.718),(.076,-1.087,.692))],
+               [.035,.026,.017,.004],"choir_flesh",7)
     k.limb((-.054,-1.022,.708),(.054,-1.022,.708),.020,.020,"brass",6)
 
 
 @species("Processional Hart", "A tall sentinel whose split rack carries pendulous votive lamps.")
 def processional_hart(k):
-    k.ell((0,.02,.92),(.24,.48,.33),"hound_coat",10,6)
+    sagittal(k,"deep_chest",(0,.02,.92),(.24,.48,.33),"hound_coat",10,6)
     k.limb((0,-.28,1.02),(0,-.49,1.49),.18,.105,"hide")
     legs(k,(.16,-.27,.96),(.18,-.24,.55),(.16,-.29,.21),(.17,-.32,.048),.085,name="fore",hoof=True)
     legs(k,(.14,.34,.92),(.16,.21,.62),(.21,.44,.32),(.19,.37,.05),.11,hoof=True)
@@ -250,7 +368,7 @@ def processional_hart(k):
 @species("Pallbearer Sow", "A coffin-bearing boar draws its long ivory sweep-tusk diagonally above a shorter iron cheek guard.")
 def pallbearer_sow(k):
     k.omen_root_dip = 0.0
-    k.ell((0,.04,.61),(.42,.58,.37),"hound_coat",12,6)
+    sagittal(k,"barrel",(0,.04,.61),(.42,.58,.37),"hound_coat",12,6)
     k.box((0,.14,.96),(.53,.88,.27),"wood")
     for y in (-.18,.43):
         k.box((0,y,.97),(.55,.074,.30),"brass")
@@ -291,7 +409,7 @@ def pallbearer_sow(k):
 
 @species("Siphon Courser", "This narrow six-legged runner stops to flare a white radial sucker.")
 def siphon_courser(k):
-    k.ell((0,.08,.80),(.19,.64,.22),"blood",10,5)
+    sagittal(k,"deep_chest",(0,.08,.80),(.19,.64,.22),"blood",10,5)
     for name,y,r in (("fore",-.4,.09),("mid",.02,.07),("aft",.48,.09)):
         legs(k,(.13,y,.79),(.27,y-.11,.60),(.20,y+.12,.29),(.22,y-.15,.046),r,"hide",name)
     skull(k,(0,-.55,.85),(.145,.20,.13),"blood")
@@ -314,7 +432,7 @@ def siphon_courser(k):
 
 @species("Sacristy Terrapin", "A crouching siege beast with a stepped stone shell, a central chapel spire and slit windows.")
 def sacristy_terrapin(k):
-    k.ell((0,0,.45),(.50,.57,.32),"scale",10,5)
+    sagittal(k,"shield",(0,0,.45),(.50,.57,.32),"scale",10,5)
     k.ell((0,.04,.64),(.48,.54,.40),"stone",8,5)
     k.box((0,.03,.97),(.29,.34,.33),"stone")
     k.limb((0,.03,1.10),(0,.03,1.49),.24,.013,"iron",4)
@@ -339,7 +457,7 @@ def sacristy_terrapin(k):
 
 @species("Grave Shingle", "An anteater armored in overlapping funeral plaques. Its long probing tongue precedes its feet.")
 def grave_shingle(k):
-    k.ell((0,.02,.49),(.27,.43,.25),"hide",10,5)
+    sagittal(k,"shield",(0,.02,.49),(.27,.43,.25),"hide",10,5)
     for i in range(7):
         y=-.30+i*.135
         scale=1-abs(i-2)*.09
@@ -367,7 +485,7 @@ def grave_shingle(k):
 
 @species("Triptych Lynx", "Three arching tails frame a lacquered feline death mask. One tail bears a wax seal.")
 def triptych_lynx(k):
-    k.ell((0,.03,.60),(.20,.41,.23),"hound_coat",9,5)
+    sagittal(k,"deep_chest",(0,.03,.60),(.20,.41,.23),"hound_coat",9,5)
     for i in (-1,0,1):
         k.part("tail"+str(i+2),(i*.09,.34,.64),"body")
         tendon(k,[(i*.09,.34,.64),(i*.25,.53,.86),(i*.38,.51,1.14),
@@ -390,7 +508,7 @@ def triptych_lynx(k):
 
 @species("Candle Ewe", "A woolly votive beast with three short necks and three candles above the flock of faces.")
 def candle_ewe(k):
-    k.ell((0,.08,.58),(.34,.42,.29),"wax",10,5)
+    sagittal(k,"barrel",(0,.08,.58),(.34,.42,.29),"wax",10,5)
     for i in range(8):
         a=i*pi/4
         k.ell((.24*cos(a),.09+.30*sin(a),.70),(.14,.15,.17),"wax",7,4)
@@ -420,7 +538,7 @@ def candle_ewe(k):
 
 @species("Hearse Crab", "A shieldlike left pincer and narrow right picking claw mark this sideways passage guard.")
 def hearse_crab(k):
-    k.ell((0,.06,.45),(.46,.31,.19),"scale",12,5)
+    sagittal(k,"shield",(0,.06,.45),(.46,.31,.19),"scale",12,5)
     for y in (-.10,.05,.20):
         k.box((0,y,.60),(.55-abs(y)*.3,.05,.038),"iron")
     buglegs(k,[((.31,y,.44),(.57+i*.015,y+.09,.40),(.72,y+.18,.015),.055)
@@ -450,7 +568,7 @@ def hearse_crab(k):
 
 @species("Clockglass Widow", "Eight striped arching legs hold a narrow waist and a pair of clockglass reservoirs.")
 def clockglass_widow(k):
-    k.ell((0,-.20,.57),(.18,.23,.15),"scale")
+    sagittal(k,"carapace",(0,-.20,.57),(.18,.23,.15),"scale")
     k.limb((0,.11,.65),(0,.11,.91),.23,.075,"glass",10)
     k.limb((0,.11,.91),(0,.11,1.20),.075,.22,"blood",10)
     for z in (.66,1.21):
@@ -478,7 +596,7 @@ def clockglass_widow(k):
 
 @species("Sexton Scorpion", "An articulated crook carries a hanging handbell above the armored pincers.")
 def sexton_scorpion(k):
-    k.ell((0,-.05,.31),(.24,.44,.16),"scale",10,5)
+    sagittal(k,"carapace",(0,-.05,.31),(.24,.44,.16),"scale",10,5)
     for i in range(4):
         k.ell((0,.02+i*.12,.31),(.23-i*.02,.10,.17-i*.012),"iron",8,4)
     buglegs(k,[((.16,-.27+i*.17,.30),(.36,-.31+i*.17,.33),(.48,-.37+i*.23,.009),.039)
@@ -511,7 +629,7 @@ def incense_train(k):
         y=-.61+i*.207
         part="head" if i==0 else f"car{i}"
         k.part(part,(x,y-.085,.25),"body")
-        k.ell((x,y,.27),(.18,.18,.15),"scale",8,4)
+        sagittal(k,"segment",(x,y,.27),(.18,.18,.15),"scale",8,4)
         if i in (1,3,5):
             k.limb((x,y,.38),(x,y,.49),.10,.14,"brass",8)
             k.limb((x,y,.49),(x,y,.59),.14,.036,"iron",8)
@@ -532,7 +650,7 @@ def incense_train(k):
 
 @species("Margin Mantis", "Folded forelimbs form two sweeping calligraphic hooks below an angular mask.")
 def margin_mantis(k):
-    k.ell((0,.16,.64),(.16,.38,.19),"scale")
+    sagittal(k,"carapace",(0,.16,.64),(.16,.38,.19),"scale")
     k.limb((0,-.03,.66),(0,-.29,1.09),.135,.075,"hide")
     buglegs(k,[((.10,.10,.62),(.37,.00,.53),(.44,-.18,.012),.047),
                ((.10,.37,.61),(.31,.54,.69),(.40,.72,.012),.055)])
@@ -558,7 +676,7 @@ def margin_mantis(k):
 
 @species("Sluice Beetle", "An iron shovel horn parts the way for paired elytra and four bright valve wheels.")
 def sluice_beetle(k):
-    k.ell((0,.04,.32),(.34,.42,.21),"hide")
+    sagittal(k,"shield",(0,.04,.32),(.34,.42,.21),"hide")
     for s,label in SIDES:
         k.part("case."+label,(s*.05,.03,.47),"body")
         k.ell((s*.147,.15,.44),(.164,.33,.19),"iron",9,5)
@@ -582,7 +700,7 @@ def sluice_beetle(k):
 
 @species("Votive Flea", "A tall arched flea folds enormous rear spring legs beneath a tiny lamp-like head.")
 def votive_flea(k):
-    k.ell((0,.03,.67),(.12,.36,.34),"blood",10,5)
+    sagittal(k,"spring",(0,.03,.67),(.12,.36,.34),"blood",10,5)
     k.ell((0,.10,.76),(.112,.25,.31),"scale")
     for i in range(5):
         y=-.10+i*.076
@@ -603,7 +721,7 @@ def votive_flea(k):
 
 @species("Vault Louse", "Overlapping pointed vaults protect a low isopod with broad front palps.")
 def vault_louse(k):
-    k.ell((0,0,.27),(.34,.56,.18),"hide")
+    sagittal(k,"shield",(0,0,.27),(.34,.56,.18),"hide")
     for i in range(7):
         y=-.38+i*.14
         span=.35-.035*abs(i-3)
@@ -626,7 +744,7 @@ def vault_louse(k):
 
 @species("Window Moth", "Four stained-glass wings frame a candle abdomen. The hindwings end in narrow streamers.")
 def window_moth(k):
-    k.ell((0,0,1.00),(.095,.22,.16),"wax")
+    sagittal(k,"keel",(0,0,1.00),(.095,.22,.16),"wax")
     k.ell((0,.16,.91),(.077,.12,.16),"blood")
     for s,_ in SIDES:
         wing(k,s,"forewing",(.055,-.045,1.02),
@@ -657,7 +775,7 @@ def window_moth(k):
 
 @species("Peal Bat", "Paired bell ears and a dangling forked tongue identify this broad membrane-winged flier.")
 def peal_bat(k):
-    k.ell((0,.02,1.07),(.13,.12,.24),"hide")
+    sagittal(k,"keel",(0,.02,1.07),(.13,.12,.24),"hide")
     for s,_ in SIDES:
         wing(k,s,"wing",(.09,.0,1.12),
              [(.09,1.12),(.34,1.52),(.84,1.36),(.68,1.19),(.64,.94),
@@ -687,7 +805,7 @@ def peal_bat(k):
 
 @species("Pall Crane", "A tall carrion bird probes through the arch with a beak longer than its folded wings.")
 def pall_crane(k):
-    k.ell((0,.07,1.00),(.22,.37,.24),"cloth",10,5)
+    sagittal(k,"keel",(0,.07,1.00),(.22,.37,.24),"cloth",10,5)
     for s,label in SIDES:
         k.part("leg."+label,(s*.10,.01,.94),"body")
         tendon(k,[(s*.10,.01,.94),(s*.15,-.03,.61),(s*.16,.10,.37),(s*.17,-.01,.064)],
@@ -718,7 +836,7 @@ def pall_crane(k):
 
 @species("Chasuble Ray", "A wide manta drifts overhead with a mitred brow and three long trailing ribbons.")
 def chasuble_ray(k):
-    k.ell((0,-.01,1.20),(.28,.38,.12),"scale",10,5)
+    sagittal(k,"fin",(0,-.01,1.20),(.28,.38,.12),"scale",10,5)
     for s,_ in SIDES:
         wing(k,s,"fin",(.14,0,1.19),
              [(.10,1.18),(.36,1.34),(.92,1.48),(.78,1.26),(.55,1.12),(.29,1.08)],"cloth",
@@ -748,12 +866,13 @@ def chasuble_ray(k):
 
 @species("Catafalque Kite", "A skeletal vulture holds its flight feathers apart like the slats of a black funeral fan.")
 def catafalque_kite(k):
-    k.ell((0,0,1.05),(.15,.23,.18),"cloth")
+    sagittal(k,"keel",(0,0,1.05),(.15,.23,.18),"cloth")
     for s,label in SIDES:
         k.part("wing."+label,(s*.10,0,1.12),"body")
         tendon(k,[(s*.10,0,1.12),(s*.40,-.015,1.39),(s*.65,.02,1.40)],
                [.10,.075,.035],"bone")
         feathers(k,s,[(.98,1.32),(.92,1.17),(.80,1.07),(.65,.98),(.49,.95)],(.29,.04,1.34),"iron")
+        k.use("body")
         k.limb((s*.08,.05,.95),(s*.10,.085,.76),.034,.024,"brass")
         for j in (-1,1):
             tendon(k,[(s*.10,.085,.76),(s*.10+j*.045,.04,.72),(s*.10+j*.04,-.005,.75)],
@@ -778,7 +897,7 @@ def catafalque_kite(k):
 
 @species("Obol Wasp", "Circular coins flank a wasp with a long ant abdomen held under a pair of high wings.")
 def obol_wasp(k):
-    k.ell((0,-.08,1.03),(.135,.18,.15),"brass")
+    sagittal(k,"spring",(0,-.08,1.03),(.135,.18,.15),"brass")
     k.limb((0,.03,1.08),(0,.27,1.10),.058,.038,"iron")
     k.part("tail",(0,.24,1.10),"body")
     k.ell((0,.42,1.06),(.14,.24,.14),"scale")
@@ -806,7 +925,7 @@ def obol_wasp(k):
 
 @species("Lamp Medusa", "A hanging ward lamp spreads twin brass shutters, baring an oxblood pupil between two pale volley sconces.")
 def lamp_medusa(k):
-    k.ell((0,0,1.17),(.32,.30,.29),"glass",12,6)
+    sagittal(k,"bulb",(0,0,1.17),(.32,.30,.29),"glass",12,6)
     k.limb((0,0,1.02),(0,0,1.08),.30,.30,"brass",12)
     k.limb((0,0,1.40),(0,0,1.53),.10,.018,"brass",8)
     # Both leaves close over the target at eye height. Their laterally
@@ -849,7 +968,7 @@ def lamp_medusa(k):
 
 @species("Lantern Garpike", "An airborne deep-water pike turns a pale lure above its open two-part jaw.")
 def lantern_garpike(k):
-    k.ell((0,0,1.02),(.205,.46,.23),"scale",10,6)
+    sagittal(k,"fin",(0,0,1.02),(.205,.46,.23),"scale",10,6)
     k.part("tail",(0,.29,1.02),"body")
     tendon(k,[(0,.27,1.04),(.075,.51,1.02),(.15,.70,1.03)],[.14,.09,.043],"scale")
     for j in (-1,1):
@@ -861,7 +980,8 @@ def lantern_garpike(k):
         k.limb((0,-.41,z),(0,-.79,z+pitch),.108,.018,"bone",6)
         for i in range(4):
             y=-.48-i*.063
-            k.limb((.046,y,z),(.046,y-.016,z+(-.042 if z>1 else .048)),.016,.004,"bone",5)
+            for side,_ in SIDES:
+                k.limb((side*.046,y,z),(side*.046,y-.016,z+(-.042 if z>1 else .048)),.016,.004,"bone",5)
     eyes(k,.15,-.48,1.12,.051)
     tendon(k,[(0,-.30,1.15),(0,-.36,1.40),(0,-.53,1.49),(0,-.65,1.42)],
            [.035,.027,.022,.014],"brass")
@@ -881,7 +1001,7 @@ def lantern_garpike(k):
 
 @species("Reliquary Snail", "A slow key bearer drags an upright spiral shell behind two glass-tipped feelers.")
 def reliquary_snail(k):
-    k.ell((0,0,.17),(.28,.56,.17),"hide",10,5)
+    sagittal(k,"foot",(0,0,.17),(.28,.56,.17),"hide",10,5)
     k.part("shell",(0,.12,.39),"body")
     k.ell((0,.13,.72),(.42,.25,.44),"stone",12,7)
     for s in (-1,1):
@@ -919,7 +1039,7 @@ def hem_threader(k):
     for i in range(len(points)-1):
         k.part(f"segment{i:02d}",points[i],"body" if i==0 else f"segment{i-1:02d}")
         k.limb(points[i],points[i+1],radii[i],radii[i+1],"blood" if i%2 else "hide",9)
-        k.ell(points[i],(radii[i],)*3,"hide",8,4)
+        sagittal(k,"segment",points[i],(radii[i],)*3,"hide",8,4)
     k.part("head",points[-1],"segment09")
     mouth_cup(k,(.14,-.534,.50),.163,.149,.124,"choir_flesh","choir_flesh",12)
     for i in range(10):
@@ -936,7 +1056,7 @@ def hem_threader(k):
 
 @species("Ambulance Star", "A five-armed ossuary star walks beneath a raised central blister, presenting a different arm on each step.")
 def ambulance_star(k):
-    k.ell((0,0,.34),(.22,.20,.14),"bone",10,5)
+    sagittal(k,"bulb",(0,0,.34),(.22,.20,.14),"bone",10,5)
     k.ell((0,-.025,.49),(.095,.075,.13),"blood")
     # The madreporite rises in interlocking valves behind the centre blister.
     for j in range(5):
@@ -981,7 +1101,7 @@ def rosary_asp(k):
                 -.018,.072,"cloth")
         k.limb((s*.10,-.060,.68),(s*.23,-.06,.81),.020,.016,"bone",5)
     k.part("head",(0,-.04,.94),"neck")
-    k.ell((0,-.13,.99),(.145,.20,.10),"bone",9,5)
+    sagittal(k,"fin",(0,-.13,.99),(.145,.20,.10),"bone",9,5)
     eyes(k,.101,-.246,1.025,.035,"blood")
     for i in (-1,0,1):
         k.limb((i*.07,-.12,1.06),(i*.09,-.115,1.20-abs(i)*.038),.036,.004,"brass",5)
@@ -1002,7 +1122,7 @@ def font_hydra(k):
     k.limb((0,0,.018),(0,0,.22),.35,.23,"stone",9)
     k.limb((0,0,.18),(0,0,.53),.21,.38,"stone",9)
     k.limb((0,0,.49),(0,0,.57),.39,.39,"brass",9)
-    k.ell((0,0,.54),(.33,.33,.10),"blood",9,4)
+    sagittal(k,"bulb",(0,0,.54),(.33,.33,.10),"blood",9,4)
     for i in (-1,0,1):
         x=i*.145
         h=1.18+.21*(i==0)-.12*(i==1)
@@ -1028,7 +1148,7 @@ def font_hydra(k):
 
 @species("Choir Clam", "A notched pair of scallop valves unfolds around three pleated singing throats. A recurved siphon sets the animal on its foot.")
 def choir_clam(k):
-    k.ell((0,.014,.16),(.32,.31,.16),"choir_flesh",9,5)
+    sagittal(k,"foot",(0,.014,.16),(.32,.31,.16),"choir_flesh",9,5)
     for j,hinge in enumerate((-.16,.17)):
         k.part("valve"+str(j+1),(0,hinge,.16),"body")
         front=j==0
@@ -1134,7 +1254,7 @@ def marrow_parasol(k):
         k.part(f"stilt{i+1}",joint,"body")
         tendon(k,[joint,legpos(.23,.56,.10),legpos(.37,.29,-.05),legpos(.44,.012,.11)],
                [.08,.067,.037,.009],"bone")
-        k.ell(legpos(.23,.56,.10),(.065,.065,.065),"brass",7,4)
+        sagittal(k,"bulb",legpos(.23,.56,.10),(.065,.065,.065),"brass",7,4)
     k.part("hood",(0,0,.84),"body")
     k.limb((0,0,.79),(0,0,1.06),.092,.145,"bone",9)
     k.limb((0,0,1.00),(0,0,1.10),.41,.45,"wax",12)
@@ -1155,7 +1275,7 @@ def marrow_parasol(k):
 
 @species("Cistern Cantor", "A squat bullfrog inflates two oxblood cheek sacs below an iron grille.")
 def cistern_cantor(k):
-    k.ell((0,.06,.39),(.35,.40,.25),"scale",12,6)
+    sagittal(k,"haunch",(0,.06,.39),(.35,.40,.25),"scale",12,6)
     for s,_ in SIDES:
         k.ell((s*.30,.17,.35),(.18,.27,.16),"scale",8,5)
     legs(k,(.22,-.20,.38),(.38,-.20,.27),(.31,-.30,.13),(.37,-.39,.046),.077,"hide","fore")

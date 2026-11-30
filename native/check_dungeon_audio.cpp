@@ -50,6 +50,18 @@ int main(int argc,char** argv) try {
     for(int i=0;i<9;++i) require(ears(mixer,48000)[0]>0,"Unexpected silence in room loop");
     mixer.update({},{},"audio/foley/district_1.wav",3);
     require(ears(mixer,9600)[0]>0,"District-crossfade continuity");
+    auto focusEnergy=[&](SoundPriority priority){
+        mixer.silence();
+        constexpr auto room="audio/foley/district_0.wav";
+        mixer.update({}, {}, room, 1);
+        ears(mixer,9600);
+        SoundEvent guard{"audio/combat/contact/guard.wav",{0,0,-1},1,priority};
+        mixer.update({}, {&guard,1}, room, 1);
+        ears(mixer,18000); // guard and HRTF tail have decayed
+        return ears(mixer,3200)[0];
+    };
+    require(focusEnergy(SoundPriority::Foreground)<.88*focusEnergy(SoundPriority::Normal),
+            "A foreground cue must briefly lower the diffuse room bus");
     mixer.silence();
     require(ears(mixer,1024)[0]==0,"Pause must clear ambience and spatial tails");
 
@@ -60,6 +72,19 @@ int main(int argc,char** argv) try {
     mixer.update({},burst,"",1);
     require(mixer.statistics().dropped>dropped,"Background event displaced a foreground voice");
     require(ears(mixer,1024)[0]>0,"No audible foreground voices");
+
+    // Known stereo ramp verifies sample position, rate, pause and reseek.
+    mixer.silence();std::vector<int16_t> music(32002*2);
+    for(size_t i=0;i<music.size()/2;++i){music[2*i]=int16_t(i);music[2*i+1]=-music[2*i];}
+    mixer.replaceMusic(std::move(music));mixer.music(.2,2.,1.f,true);
+    std::array<float,8> played{};mixer.mix(played);
+    require(std::abs(played[0]-6400.f/32768.f)<.0001f && std::abs(played[1]+6400.f/32768.f)<.0001f &&
+            std::abs((played[2]-played[0])-(4.f/3.f)/32768.f)<.000002f,"music stereo seek or rate");
+    mixer.music(.2,1.,1.f,false);mixer.mix(played);
+    require(std::all_of(played.begin(),played.end(),[](float v){return v==0;}),"paused music did not silence");
+    mixer.music(.4,1.,1.f,true);mixer.mix(played);
+    require(std::abs(played[0]-12800.f/32768.f)<.0001f,"music resume did not reseek");
+    mixer.silence();
 
     DungeonAudio device(argv[1]);
     require(device.available(),"SDL test output could not open");

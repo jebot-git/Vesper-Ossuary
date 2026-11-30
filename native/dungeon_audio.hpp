@@ -2,6 +2,7 @@
 #include "controls_scene.hpp"
 #include "spatial_audio.hpp"
 #include <map>
+#include <future>
 
 namespace vesper::vr {
 // update() prepares HRTF filters on the control thread. mix() only uses resident samples.
@@ -11,6 +12,8 @@ public:
     void update(const hands::Pose& listener, std::span<const SoundEvent> events,
                 const std::string& bedPath, int chamber);
     void silence();
+    std::vector<int16_t> replaceMusic(std::vector<int16_t> stereo);
+    void music(double position,double rate,float gain,bool enabled);
     void setGain(float gain){masterGain=gain;}
     void mix(std::span<float> stereo);
     auto statistics() const { return spatial.statistics(); }
@@ -22,8 +25,17 @@ private:
         size_t cursor=0;
         float gain=0;
     } bed, previousBed;
+    const std::vector<float>* architecture=nullptr;
+    const std::vector<float>* outgoingArchitecture=nullptr;
+    size_t architectureCursor=0,outgoingCursor=0;
+    unsigned untilArchitecture=0, focusFrames=0;
+    uint32_t roomSequence=1;
+    float bedFocus=1;
     int currentChamber=-2;
     float limiterGain=1,masterGain=1;
+    std::vector<int16_t> musicSamples;
+    double musicCursor=0,musicRate=1;
+    float musicGain=0;
 };
 
 // An unavailable audio device must not prevent a headset session.
@@ -40,5 +52,9 @@ private:
     uint32_t device=0;
     bool active=false;
     std::unique_ptr<DungeonMixer> mixer;
+    std::filesystem::path root;
+    std::string musicPath;
+    std::string pendingMusic;
+    std::future<std::vector<int16_t>> musicLoad;
 };
 }

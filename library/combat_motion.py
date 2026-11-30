@@ -135,24 +135,31 @@ def hound_cycle(clip,phase,name,sway,tell):
     a=(0,0,0)
     offset=(0,0,0)
     if clip=='advance':
+        # The injured diagonal catches early; the pelvis drives first, then
+        # the forefeet brake and the muzzle settles back into the bridle.
         if name.startswith(('fore.','hind.')):
-            stride=side*wave*(1 if name.startswith('fore.') else -1)
-            a=(21*stride,0,side*2.5*max(stride,0))
+            fore=name.startswith('fore.')
+            t=tau*phase+(0 if side>0 else .94*tau/2)+(0 if fore else tau/2+.29)
+            stride=sin(t)+.19*sin(2*t+.45)
+            a=((21 if fore else 26)*stride,0,side*(4 if fore else 6)*max(stride,0))
         elif name=='body':
-            a=(1.8*sin(2*tau*phase),0,2.4*sway)
-            offset=(.018*sway,0,0)
+            a=(4*sin(2*tau*phase),2.6*wave,3.2*sway)
+            offset=(.024*sway,0,.013*sin(2*tau*phase-.38))
         elif name=='head':
-            a=(-3*sin(2*tau*phase),-2*sway,-2.4*sway)
+            a=(-5*sin(2*tau*phase-.50),-3*sway,-4*wave)
         elif name=='mandible':
-            a=(4+3*breath,0,0)
+            a=(5+6*(.5-.5*cos(2*tau*phase-.85))**2,0,0)
     elif clip=='omen':
         if name=='head': a=(-19*tell,5*tell,0)
         elif name=='mandible': a=(22*tell,0,0)
         elif name.startswith('hind.'): a=(-16*tell,0,0)
         elif name.startswith('fore.'): a=(10*tell,0,0)
     else:
-        if name=='head': a=(-3*breath,2*wave,0)
-        elif name=='mandible': a=(3+4*breath,0,0)
+        if name=='body': a=(1.8*breath,0,1.4*wave)
+        elif name=='head': a=(-5*breath,2*wave,-2.4*breath)
+        elif name=='mandible':
+            swallow=(.5-.5*cos(tau*phase-.55))**5
+            a=(3+11*swallow,0,0)
     return a,offset
 
 
@@ -175,7 +182,43 @@ def clam_cycle(clip,phase,name,sway,tell):
     return (0,0,0),(0,0,0)
 
 
-BEAST_CYCLES={'bridle_hound':hound_cycle,'choir_clam':clam_cycle}
+def moth_cycle(clip,phase,name,sway,tell):
+    # The heavy lead panes catch air before the trailing cloth tightens.
+    side=-1 if name.endswith('.R') else 1
+    t=tau*phase
+    if name.startswith(('forewing','hindwing')):
+        fore=name.startswith('forewing')
+        beat=t*(2 if clip=='advance' else 1)-(0 if fore else .63)
+        flap=sin(beat)+.24*sin(2*beat+.4)
+        spread=31 if clip=='advance' else 12
+        fold=24*tell if clip=='omen' else 0
+        return (3*cos(beat),side*(3*cos(beat)-fold),side*(spread*flap+fold)),(0,0,0)
+    if name=='head':return (-4*cos(t-.45),4*sin(t),0),(0,0,0)
+    if name=='body':
+        return (3*cos(t),0,2*sway),(.012*sway,.018*(1-cos(t)),0)
+    return (0,0,0),(0,0,0)
+
+
+def surgeon_cycle(clip,phase,name,sway,tell):
+    # The operating arm remains poised while the smaller arms palpate in order.
+    t=tau*phase
+    side=-1 if name.endswith('.R') else 1
+    if name.startswith(('AuxArm','AuxForearm')):
+        lead=.6 if name.startswith('AuxForearm') else 0
+        beat=t-side*.82-lead
+        pinch=(.5+.5*sin(beat))**3
+        return (-7-16*pinch,side*(6*cos(beat)+12*tell),side*(6+9*pinch)),(0,0,0)
+    if clip=='advance':
+        return advance_angles('ink_surgeon',name,phase,sway,(0,0,0)),(0,0,0)
+    if name=='Head':return (-4-4*cos(t-.55)+8*tell,6*sin(t-.40),-3*sin(t)),(0,0,0)
+    if name=='Chest':return (3*(1-cos(t)),3*sway+16*tell,2*sin(t)),(0,0,0)
+    if name=='Arm.R':return (-3*sin(t),-12*tell,11*tell),(0,0,0)
+    if name=='Forearm.R':return (-6-3*cos(t)-24*tell,10*tell,0),(0,0,0)
+    return (0,0,0),(0,0,0)
+
+
+BEAST_CYCLES={'bridle_hound':hound_cycle,'choir_clam':clam_cycle,
+              'window_moth':moth_cycle,'ink_surgeon':surgeon_cycle}
 
 def advance_angles(slug, name, phase, sway, original):
     """Retarget the walking beat to articulated supports, trailing parts and wings."""
@@ -241,6 +284,12 @@ def pose(slug, profile, clip, name, cue, root, parent, driver, envelope):
         stretch=opened if clip!='fold' else .25*tell
         return (6*hit,0,-4*stretch),(0,.058*stretch,0)
     if slug=='bridle_hound':
+        if clip=='counter':
+            # Brace the shoulders for the blockable cross-bite. The dodgeable
+            # tackle spends its hind-leg extension driving the whole body.
+            if name==root:return (0,0,0),(-.035*tell+.065*hit,0,-.028*tell+.13*hit)
+            if name=='head':return (9*tell-17*hit,-24*tell+29*hit,-9*tell+15*hit),(0,0,0)
+            if name.startswith(('fore.','hind.')):return (side*(6*tell-8*hit),0,side*3*hit),(0,0,0)
         if name=='mandible':
             gape=24*tell+3*hit if attack else 28*opened if clip=='stagger' else 8*tell
             return (gape,0,0),(0,0,0)
@@ -333,6 +382,35 @@ def pose(slug, profile, clip, name, cue, root, parent, driver, envelope):
     return (pitch,yaw,roll),offset
 
 
+def attack_overlap(slug,name,frame,keys):
+    """Secondary muscles follow the lead surface; attack contact stays on its keyed frame."""
+    side=-1 if name.endswith('.R') else 1
+    delay=0
+    if slug=='bridle_hound':
+        delay=3 if name=='mandible' else 2 if name.startswith('fore.') else 0
+    elif slug=='window_moth':
+        delay=4 if name.startswith('hindwing') else 2 if name=='head' else 0
+    elif slug=='ink_surgeon':
+        delay=4 if name.startswith('AuxForearm') else 2 if name.startswith('AuxArm') else 0
+    # Remap the tail of the delayed beat to arrive at rest on the last frame.
+    end=keys[-1][0]
+    t=max(0,frame-delay)*end/(end-delay)
+    wind,contact,open_=beats(keys,t)
+    if slug=='bridle_hound':
+        if name=='head':return (4*wind-6*contact,5*wind,-5*contact)
+        if name=='mandible':return (11*wind-3*contact+7*open_,0,0)
+        if name.startswith('fore.'):return (side*(4*wind-6*contact),0,side*5*open_)
+    if slug=='window_moth':
+        if name.startswith('forewing'):return (-4*wind,side*9*wind,side*(28*wind-21*contact))
+        if name.startswith('hindwing'):return (3*open_,side*6*contact,side*(22*wind-19*contact))
+        if name=='head':return (-8*wind+9*contact,0,0)
+    if slug=='ink_surgeon':
+        if name.startswith('AuxArm'):return (-11*wind+7*contact,side*13*wind,side*(19*wind-21*contact))
+        if name.startswith('AuxForearm'):return (-26*wind+13*open_,side*11*contact,side*7*wind)
+        if name=='Head':return (-6*wind,12*wind-9*open_,5*contact)
+    return (0,0,0)
+
+
 class FloorContact:
     """Precompute each rigid part in joint space for the animated floor solve."""
     def __init__(self,rig,obj):
@@ -390,6 +468,9 @@ def bake_combat(rig, obj, slug, cues):
             for bone in bones:
                 angles,offset=pose(slug,profile,clip,bone.name,cues.get(bone.name,(0,0,0)),
                                    root.name,bone.parent,driver,envelope)
+                if slug in ('bridle_hound','window_moth','ink_surgeon') and (clip.startswith('attack_') or clip=='counter'):
+                    follow=attack_overlap(slug,bone.name,frame,keys)
+                    angles=tuple(base+extra for base,extra in zip(angles,follow))
                 bone.rotation_mode='XYZ'
                 bone.rotation_euler=tuple(map(radians,angles))
                 bone.location=offset

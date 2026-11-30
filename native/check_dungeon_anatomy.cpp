@@ -51,6 +51,21 @@ int main(int argc,char** argv)try{
     }
     require(exposed>0 && exposed<medusa.size(),"Lamp Medusa tissue selection failed");
     for(const auto& v:sabre)require(v.textured==2,"Painted tissue leaked onto sabre");
+    for(const auto* path:{"assets/weapons/rose_of_thorns.glb",
+                          "assets/enemies/peal_bat.glb","assets/warden.glb"}){
+        WorldMesh subject;
+        models.draw(subject,path,{});
+        size_t eligible=0;
+        for(size_t i=0;i<subject.size();i+=3){
+            auto marker=subject[i].textured;
+            require(marker==subject[i+1].textured && marker==subject[i+2].textured,"Inconsistent triangle material");
+            if(marker>=4)++eligible;
+        }
+        require(eligible>0 && eligible<subject.size()/3,"Organic material coverage missing or leaking");
+    }
+    WorldMesh comet;models.draw(comet,"assets/weapons/comet_brood.glb",{});
+    require(!comet.empty(),"Comet Brood mesh missing");
+    for(const auto& v:comet)require(v.textured<4,"Comet mineral inlay marked as organic tissue");
     size_t peak=0,maxExtra=0;
     for(int style=0;style<8;++style){
         std::string name=dungeonDenizen(style);

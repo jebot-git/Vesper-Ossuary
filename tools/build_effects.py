@@ -5,178 +5,11 @@ import json
 
 from PIL import Image, ImageDraw, ImageFont
 
+from attack_glyphs import ASH, BONE, CELL, emission, frame
+
 ROOT = Path(__file__).resolve().parents[1]
-CELL = 64
+
 SIZE = 512
-INK = '#201c2b'
-OX = '#813544'
-SCARLET = '#ef6a64'
-GOLD = '#e6ae61'
-CREAM = '#fff0c5'
-JADE = '#4da7a0'
-ICE = '#baf9df'
-SMOKE = '#826f76'
-LILAC = '#c4aab8'
-
-
-def polar(radius, angle):
-    a = angle*pi/180
-    return (round(32+radius*cos(a)), round(32+radius*sin(a)))
-
-
-def frame(sprite, f):
-    image = Image.new('RGBA', (CELL, CELL))
-    d = ImageDraw.Draw(image)
-
-    def line(points, color, width=2):
-        d.line(points, fill=color, width=width, joint='curve')
-
-    def shape(points, fill, outline=INK):
-        d.polygon(points, fill=fill)
-        if outline:
-            line([*points, points[0]], outline, 2)
-
-    def arc(radius, start, stop, color, width=2):
-        d.arc((32-radius, 32-radius, 32+radius, 32+radius), start, stop,
-              fill=color, width=width)
-
-    if sprite == 'tell_guard':
-        # Two bone-white bevels converge on the tracked guard line.
-        v = 4-f
-        shape([(7,35+v),(16,28+v),(24,28+v),(16,34+v),(19,37+v)], GOLD)
-        shape([(57,28-v),(49,35-v),(40,35-v),(48,29-v),(45,26-v)], GOLD)
-        line([(10,34),(52,29)], CREAM, 3)
-        line([(25,25),(28,21),(36,21),(39,24)], OX, 2)
-        line([(25,39),(28,42),(36,42),(39,38)], OX, 2)
-    elif sprite == 'tell_dodge':
-        for j, y in enumerate((43,30,17)):
-            top = y-f
-            shape([(13,top+7),(32,top-5),(51,top+7),(49,top+12),
-                   (32,top+3),(15,top+12)], SCARLET if j==1 else GOLD)
-            line([(17,top+6),(32,top-3),(47,top+6)], CREAM)
-    elif sprite == 'tell_volley':
-        # Three stained-glass lancets rise from a shared brass sill.
-        for i in (-1,0,1):
-            x=32+i*(10+f);base=43-abs(i)*3;top=12+abs(i)*6-f
-            shape([(x-5,base),(x-5,top+12),(x-3,top+5),(x,top),
-                   (x+4,top+6),(x+5,top+12),(x+5,base)],OX)
-            line([(x-4,base-2),(x-4,top+11),(x,top+2)],GOLD,2)
-            line([(x,top+7),(x,base-1)],CREAM,2)
-        line([(15,44),(24,46),(32,50),(40,46),(49,44)],GOLD,3)
-    elif sprite == 'bolt_catch':
-        # Quatrefoil rose window. Each teal petal is edged in brass; the
-        # four cusps and central hole identify a catch even in monochrome.
-        angle=f*6
-        for i in range(4):
-            a=angle+i*90
-            points=[polar(11,a-40),polar(21,a-37),polar(25,a-16),polar(26,a),
-                    polar(25,a+16),polar(21,a+37),polar(11,a+40),polar(15,a)]
-            shape(points,JADE)
-            line(points[:5],ICE,3)
-            line([polar(12,a-34),polar(19,a),polar(12,a+34)],GOLD,2)
-        arc(10,0,359,GOLD,2)
-    elif sprite == 'bolt_hazard':
-        # Solid oxblood heart and three recurved iron thorns, no catch aperture.
-        for i in range(3):
-            a=-90+i*120+f*17
-            outline=[polar(25,a),polar(18,a+24),polar(12,a+49),polar(16,a+77),
-                     polar(7,a+65),polar(5,a-18),polar(13,a-3)]
-            shape(outline,OX)
-            line(outline[:3],SCARLET,3)
-            line([polar(20,a+10),polar(9,a+33)],GOLD,2)
-        shape([polar(11,-90+f*17+i*120) for i in range(3)],SCARLET)
-        shape([polar(5,-90+f*17+i*120) for i in range(3)],CREAM,None)
-    elif sprite == 'bolt_return':
-        # A teal processional spear with split swept-back quillons.
-        k=(0,2,3,1)[f]
-        shape([(32,5),(40,23),(37,32),(32,40),(27,32),(24,23)],JADE)
-        line([(32,9),(32,34)],CREAM,3)
-        for side in (-1,1):
-            shape([(32+side*3,31),(32+side*(18+k),22),(32+side*13,36),
-                   (32+side*8,40),(32+side*10,33)],GOLD)
-        line([(32,38),(32,53)],GOLD,3)
-        shape([(32,49),(36,53),(32,57),(28,53)],ICE)
-    elif sprite == 'weapon_release':
-        # A broken quatrefoil of hot glass and four ivory pinnacles.
-        reach=(13,24,20,16)[f]
-        for a in (-90,0,90,180):
-            shape([polar(5+f,a-24),polar(reach-5,a-15),polar(reach,a),polar(reach-7,a+13),
-                   polar(6+f,a+24)],GOLD)
-            arc(8+2*f,a+12,a+76,OX,3)
-            line([polar(7+f,a),polar(reach-2,a)],CREAM,2)
-    elif sprite == 'melee_arc':
-        # A serrated gilded crescent, each barb set into an oxblood channel.
-        a=-140+f*30
-        rim=[polar(25,a+i*8) for i in range(16)]
-        back=[polar(24-(i//3),a+i*8) for i in reversed(range(16))]
-        shape(rim+back,GOLD,None)
-        line(rim[-7:],CREAM,3)
-        for j in (45,73,101):
-            shape([polar(22,a+j),polar(14,a+j+15),polar(21,a+j+12)],OX,None)
-            line([polar(15,a+j+15),polar(22,a+j+6)],SCARLET,2)
-    elif sprite == 'dodge_wake':
-        for j in range(3):
-            x=12+j*9+f*2
-            shape([(x,46-j*3),(x+6,34-j),(x+9,20-j*2),
-                   (x+11,28-j),(x+9,38-j),(x+4,44-j)],SMOKE if j==0 else JADE)
-            line([(x+4,40-j),(x+8,32-j)],LILAC)
-    elif sprite == 'tackle_dust':
-        for side in (-1,1):
-            for j in range(3):
-                x=32+side*(5+j*5+f*2)
-                y=41-j*3-f*2
-                size=6-j//2
-                shape([(x-size,y),(x-size+1,y-size),(x+2,y-size-2),
-                       (x+size,y-3),(x+size,y+2),(x,y+4)],SMOKE)
-                line([(x-size+1,y-2),(x-1,y-size),(x+2,y-size)],LILAC)
-        line([(14-f,46),(23,44),(28,45)],GOLD)
-        line([(36,45),(43,43),(50+f,45)],GOLD)
-    elif sprite == 'stagger_break':
-        # A snapped wax seal splits outwards; the missing centre denotes guard break.
-        for i in range(5):
-            a=72*i-112
-            r=13+f*3
-            shape([polar(r,a),polar(r+4,a+18),polar(r+3,a+45),
-                   polar(r-2,a+48),polar(r-6,a+23)], SCARLET)
-            line([polar(r+1,a+5),polar(r+4,a+20)],CREAM)
-        line([(26-f,24),(24-f,30),(29-f,35)],GOLD)
-        line([(35+f,28),(39+f,33),(36+f,41)],GOLD)
-    elif sprite == 'counter_open':
-        # Interrupted mandorla tracks the exposed socket, leaving the core clear.
-        r=14+(0,2,4,1)[f]
-        for side in (-1,1):
-            points=[(32+side*2,32-r-5),(32+side*(r-2),32-r//2),
-                    (32+side*r,32),(32+side*(r-2),32+r//2),(32+side*2,32+r+5)]
-            line(points,INK,6);line(points,ICE,3)
-            shape([(32+side*r,29),(32+side*(r+5),32),(32+side*r,35)],GOLD)
-        shape([(32,32-r-9),(35,32-r-5),(32,32-r-2),(29,32-r-5)],GOLD)
-    elif sprite == 'intercept_spark':
-        for i in range(6):
-            a=-90+i*60
-            inner=4+4*f
-            outer=min(24,inner+7+(i%2)*3)
-            shape([polar(inner,a-10),polar(outer,a),polar(inner,a+11)],ICE,None)
-        arc(6+f*4,18,95,JADE,3)
-        arc(6+f*4,198,275,JADE,3)
-    elif sprite == 'weakpoint_hit':
-        for i in range(4):
-            a=-90+90*i
-            shape([polar(5+f*3,a-27),polar(15+f*3,a),
-                   polar(6+f*3,a+27)],CREAM,None)
-        for i in range(4):
-            arc(7+f*4,90*i+11,90*i+55,GOLD,3)
-    elif sprite == 'chip':
-        shape([polar(r,a+25*f) for r,a in ((11,-112),(6,-6),(9,80),(6,172))], LILAC)
-        line([polar(10,-112+25*f),polar(6,-6+25*f)],CREAM)
-    elif sprite == 'cinder':
-        a=f*8
-        shape([polar(r,t+a) for r,t in ((12,-90),(4,3),(8,90),(3,175))],GOLD)
-        line([polar(7,-90+a),polar(3,90+a)],CREAM)
-    else:
-        raise ValueError(sprite)
-    assert image.getbbox() is not None
-    return image
-
 
 # Sprite width in metres, lifetime in seconds, anchor orientation, playback speed,
 # emission gain and optional secondary particles. Collision belongs to gameplay.
@@ -197,15 +30,6 @@ RECIPES = {
     'weakpoint_hit': (.42,.26,'camera',16,.88,('cinder',4,.07,.22,.75,.5)),
 }
 LOOPS = {'bolt_catch','bolt_hazard','bolt_return','counter_open','chip','cinder'}
-
-
-def emission(image):
-    # Select only the painted hot highlights; keep the silhouette outlines dark.
-    weights={CREAM:255,ICE:226,GOLD:118,SCARLET:78,JADE:40}
-    keys={tuple(bytes.fromhex(code[1:]))+(255,):w for code,w in weights.items()}
-    pixels=image.load()
-    return Image.frombytes('L',image.size,bytes(keys.get(pixels[x,y],0)
-                                               for y in range(image.height) for x in range(image.width)))
 
 
 def build():
@@ -235,10 +59,10 @@ def build():
         burst=[]
         if secondary:
             chip,count,width,duration,speed,gravity=secondary
-            burst.append({'sprite':chip,'count':count,'diameterM':width,'lifeS':duration,
+            burst.append({'sprite':chip,'count':count,'diameterM':round(width*1.38,3),'lifeS':duration,
                           'speedMps':speed,'gravityMps2':gravity,'spreadDeg':65,
                           'emissionGain':.65 if chip=='cinder' else 0})
-        presets[name]={'sprite':name,'diameterM':size,'lifeS':life,
+        presets[name]={'sprite':name,'diameterM':round(size*1.28,3),'lifeS':life,
                        'orientation':orientation,'emissionGain':glow,'burst':burst}
     atlas.save(out/'combat-atlas.png',optimize=True)
     mask.save(out/'combat-emission.png',optimize=True)
@@ -279,8 +103,8 @@ def preview(atlas,data):
         now=frame_number/40
         sheet=Image.new('RGB',(714,651),'#17171c')
         pen=ImageDraw.Draw(sheet)
-        pen.text((12,8),'VESPER OSSUARY   /   COMBAT EFFECTS IN MOTION',font=font,fill=CREAM)
-        pen.text((12,26),'Half speed. Bursts use the shipped particle counts, sizes and lifetimes.',font=font,fill=LILAC)
+        pen.text((12,8),'VESPER OSSUARY   /   COMBAT EFFECTS IN MOTION',font=font,fill=BONE)
+        pen.text((12,26),'Half speed. Bursts use the shipped particle counts, sizes and lifetimes.',font=font,fill=ASH)
         for slot,(name,preset) in enumerate(data['presets'].items()):
             left=5+(slot%3)*236
             top=48+(slot//3)*120
@@ -315,12 +139,12 @@ def preview(atlas,data):
                     y=now*speed*axial-.5*burst['gravityMps2']*now**2
                     stamp(burst['sprite'],ox+x*pixels_per_metre,oy-y*pixels_per_metre,
                           burst['diameterM'],now)
-        pen.line((514,593,594,593),fill=CREAM,width=2)
-        pen.text((514,601),'0.50 metres',font=font,fill=CREAM)
+        pen.line((514,593,594,593),fill=BONE,width=2)
+        pen.text((514,601),'0.50 metres',font=font,fill=BONE)
         frames.append(sheet)
     palette_source=Image.new('RGB',(SIZE,SIZE+2))
     palette_source.paste(atlas.convert('RGB'),(0,0))
-    for i,color in enumerate(('#17171c',desk,floor,'#f2e5d0',CREAM,LILAC)):
+    for i,color in enumerate(('#17171c',desk,floor,'#f2e5d0',BONE,ASH)):
         palette_source.putpixel((i,SIZE),tuple(bytes.fromhex(color[1:])))
     palette=palette_source.quantize(colors=128)
     indexed=[f.quantize(palette=palette,dither=Image.Dither.NONE) for f in frames]

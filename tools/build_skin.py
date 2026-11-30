@@ -124,12 +124,14 @@ def region_image(side, region):
     u,v=np.meshgrid(np.linspace(0,1,w),np.linspace(0,1,h))
     warm=(1-np.sin(2*pi*u))/2
     arm=region=='arm'; palm=region=='palm'; digit=region in DIGITS
+    # The finish atlas alpha packs vessel cores above neutral and skin folds below it.
+    signal=np.full((h,w),128.)
     if region=='nail':
         # Root half-moon, bruised nail bed and chalky distal free edge.
         field=np.broadcast_to([186.,163.,167.],(h,w,3)).copy()
         root=np.exp(-((u-.5)/.42)**2-((v-.13)/.21)**2)
-        rim=np.clip((v-.76)*6,0,1)
-        field+=root[:,:,None]*[20,22,17]+rim[:,:,None]*[25,31,18]
+        rim=np.clip((v-.74)*6,0,1)
+        field+=root[:,:,None]*[20,22,17]+rim[:,:,None]*[29,33,23]
         field+=np.cos(u*48)[:,:,None]*[1.8,1.4,1.7]
         rough=np.full((h,w),99.)
     else:
@@ -147,8 +149,9 @@ def region_image(side, region):
                 d=((u-x)/rng.uniform(.04,.12))**2+((v-y)/rng.uniform(.05,.15))**2
                 field+=np.exp(-d*.6)[:,:,None]*[-4,-2,-6]+np.exp(-d*1.8)[:,:,None]*[-9,-18,1]
         mask=vessel_field(side,region,w,h,rng)
+        signal+=127*np.asarray(mask.filter(ImageFilter.GaussianBlur(.60)),dtype=float)/255
         # Purple-cyan deep vein, diffuse greenish halo, sunken violet capillaries.
-        for sigma,delta in [(4.2,[-37,-28,-12]),(1.45,[-64,-47,-24]),(.40,[-19,-22,-9])]:
+        for sigma,delta in [(4.2,[-25,-19,-8]),(1.45,[-44,-34,-18]),(.40,[-15,-17,-7])]:
             band=np.array(mask.filter(ImageFilter.GaussianBlur(sigma)),dtype=float)/255
             field+=band[:,:,None]*delta
         if palm or digit:
@@ -157,6 +160,7 @@ def region_image(side, region):
             for j,level in enumerate(lines):
                 path=level+.033*np.sin(2*pi*u+phase+j)+(.045*np.sin(4*pi*u+j) if palm else 0)
                 creases+=np.exp(-((v-path)/(.008 if palm else .014))**2)
+            signal-=128*np.clip(creases,0,1)*(.5+.5*warm)
             field+=(creases*warm)[:,:,None]*[-31,-30,-22]
         if region=='tip':
             ridges=np.sin(v*72+np.cos(u*2*pi)*4)
@@ -164,13 +168,13 @@ def region_image(side, region):
         rough=164+warm*21
     fine=rng.normal(0,1.65,(h,w))
     field+=fine[:,:,None]
-    orm=np.stack([np.full((h,w),255),rough+fine,np.zeros((h,w))],axis=2)
+    orm=np.stack([np.full((h,w),255),rough+fine,np.zeros((h,w)),signal],axis=2)
     return np.uint8(np.clip(field,0,255)), np.uint8(np.clip(orm,0,255))
 
 
 def main():
     colour=np.full((SIZE,SIZE,3),(204,198,183),dtype=np.uint8)
-    orm=np.full((SIZE,SIZE,3),(255,173,0),dtype=np.uint8)
+    orm=np.full((SIZE,SIZE,4),(255,173,0,128),dtype=np.uint8)
     for side in ('L','R'):
         for region in ('arm','palm',*DIGITS,'tip','nail','cap'):
             x,y,w,h=rect(side,region)
@@ -187,7 +191,7 @@ def main():
         pores=np.cos(.84*x+y*1.82)*.13
         colour[255:260,index*128:(index+1)*128]=np.clip(
             np.array(base)+(filaments+pores)[:,:,None]*striation,0,255).astype('uint8')
-        orm[255:260,index*128:(index+1)*128]=[255,roughness,0]
+        orm[255:260,index*128:(index+1)*128]=[255,roughness,0,128]
     for filename,atlas in [('player_skin',colour),('player_skin_orm',orm)]:
         Image.fromarray(atlas).save(ROOT/'textures'/f'{filename}.png',compress_level=9)
 

@@ -25,6 +25,25 @@ def paint(name, seed):
         base += np.sin(2*np.pi*13*x/TILE + np.sin(2*np.pi*y/TILE)*2.1)*8
     if name in ('linen','water'):
         base += np.sin(2*np.pi*11*y/TILE+np.sin(4*np.pi*x/TILE))*9
+    if name in ('ashlar','clinker'):
+        rows,columns = (4,2) if name=='ashlar' else (8,4)
+        for row in range(rows):
+            top,bottom = row*TILE//rows,(row+1)*TILE//rows
+            phase = (row%2)*TILE//(columns*2)
+            joints = sorted((phase+i*TILE//columns+rng.randint(-4,4))%TILE for i in range(columns))
+            strip = base[top:bottom]
+            for i,left in enumerate(joints):
+                width = (joints[(i+1)%columns]-left)%TILE
+                # Wrap the entire stone at the swatch edge, including its bevel.
+                offset = (np.arange(TILE)-left)%TILE
+                stone = offset<width
+                strip[:,stone] += rng.uniform(-12,10)
+                strip[:,offset==0] *= .59
+                strip[:,offset==1] += 9
+                strip[:,offset==width-1] -= 13
+            strip[0] *= .57
+            strip[1] += 13
+            strip[-1] -= 12
     image = Image.fromarray(np.uint8(np.clip(base, 0,255))).convert('RGB')
     d = ImageDraw.Draw(image)
 
@@ -32,23 +51,15 @@ def paint(name, seed):
     def line(points, value, width=1):
         d.line(points, fill=grey(value), width=width)
 
-    if name in ('ashlar','clinker','slate'):
-        rows = {'ashlar':4,'clinker':8,'slate':6}[name]
-        w = {'ashlar':58,'clinker':29,'slate':29}[name]
+    if name=='slate':
+        rows,w=6,29
         for j in range(rows):
-            top,bottom = j*TILE//rows,(j+1)*TILE//rows
-            for i in range(-1, TILE//w+1):
+            top,bottom=j*TILE//rows,(j+1)*TILE//rows
+            for i in range(-1,TILE//w+1):
                 left=i*w+(j%2)*(w//2)
                 right=left+w-1
-                if name=='slate':
-                    line([(left,top),(left+2,bottom-4),(left+w//2,bottom),(right,bottom-4),(right,top)],86,2)
-                    line([(left+3,bottom-5),(left+w//2,bottom-2),(right-2,bottom-6)],224)
-                else:
-                    line([(left,top),(right,top),(right,bottom)],93,2)
-                    line([(left+1,top+2),(right-2,top+2)],rng.randint(208,238))
-                    for k in range(9):
-                        xx=left+rng.randrange(w); yy=rng.randint(top,bottom-1)
-                        line([(xx,yy),(xx+rng.randint(1,4),yy-1)],rng.randint(159,208))
+                line([(left,top),(left+2,bottom-4),(left+w//2,bottom),(right,bottom-4),(right,top)],86,2)
+                line([(left+3,bottom-5),(left+w//2,bottom-2),(right-2,bottom-6)],224)
     elif name in ('inlaid','gilt','tile'):
         for margin,value,width in [(2,76,2),(5,230,1),(12,145,2)]:
             d.rectangle((margin,margin,115-margin,115-margin), outline=grey(value),width=width)
@@ -114,3 +125,8 @@ if __name__=='__main__':
         px,py=(i%4)*SIDE,(i//4)*SIDE
         atlas[py:py+SIDE,px:px+SIDE]=np.pad(np.asarray(paint(name,1423+i)),((PAD,PAD),(PAD,PAD),(0,0)),mode='wrap')
     Image.fromarray(atlas).save(ROOT/'textures/dungeon_detail.png',compress_level=9)
+    # Only geometry marked emissive samples this mask: dark lead and details
+    # in stained glass stay dark while bright panes and ember grain radiate.
+    luminance=atlas.astype(np.float32) @ np.array([.2126,.7152,.0722],np.float32)
+    emission=np.clip((luminance-36.)/170.,0.,1.)
+    Image.fromarray(np.rint(emission*255).astype('uint8')).save(ROOT/'textures/dungeon_emission.png',compress_level=9)

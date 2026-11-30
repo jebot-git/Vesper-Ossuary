@@ -5,11 +5,11 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 TILES={'lining':(0,0,256,320),'canvas':(256,0,512,192),'leather':(256,192,384,320),
-       'webbing':(384,192,512,320),'blanket':(0,320,256,448),'brass':(256,320,384,448),
-       'patch':(384,320,512,448),'roll_end':(0,448,64,512),'cuff':(64,448,256,512),'back_pad':(256,448,512,512)}
+       'webbing':(384,192,512,320),'vellum':(0,320,256,448),'brass':(256,320,384,448),
+       'patch':(384,320,512,448),'folio_edge':(0,448,64,512),'cuff':(64,448,256,512),'back_pad':(256,448,512,512)}
 PALETTE={'lining':(118,101,74),'canvas':(119,123,82),'leather':(113,69,43),'webbing':(79,67,46),
-         'blanket':(103,77,68),'brass':(192,145,77),'patch':(152,127,83),
-         'roll_end':(143,110,87),'cuff':(153,146,107),'back_pad':(105,108,72)}
+         'vellum':(212,181,125),'brass':(192,145,77),'patch':(152,127,83),
+         'folio_edge':(143,110,87),'cuff':(153,146,107),'back_pad':(105,108,72)}
 PAD=7
 
 
@@ -24,7 +24,10 @@ def maps():
         y,x=np.mgrid[:h,:w]
         coarse=Image.fromarray(rng.integers(0,255,(6,8),dtype=np.uint8)).resize((w,h),Image.Resampling.BICUBIC)
         variation=(np.asarray(coarse)/255.-.5)*28+rng.normal(0,3,(h,w))
-        if name in ('leather','brass'):
+        if name=='vellum':
+            dist=np.minimum(np.minimum(x,w-1-x),np.minimum(y,h-1-y))
+            variation-=24*np.exp(-dist/6)+9*np.exp(-abs(x-.47*w)/1.8)
+        elif name in ('leather','brass'):
             variation+=3.3*np.sin(x*.32+.7*np.sin(y*.33))+2*np.sin(.66*y+x*.6)
         else:
             variation+=5*((x//2%2)*2-1)+4*((y//2%2)*2-1)+2.4*np.cos((x-y)*1.52)
@@ -79,19 +82,6 @@ def maps():
                 for _ in range(21):
                     a,b=int(rng.integers(w)),int(rng.integers(h))
                     d.line((a,b,a+3,b-2),fill=(149,97,57))
-        elif name=='blanket':
-            for frac in (.13,.19,.81,.87):
-                a=int(frac*w)
-                d.rectangle((a,0,a+3,h),fill=(155,128,91))
-                d.line((a+5,0,a+5,h),fill=(60,59,50))
-        elif name=='roll_end':
-            c=(w-1)/2
-            pts=[]
-            for i in range(210):
-                a=i*.096
-                r=1+i*(w*.45-1)/209
-                pts.append((c+r*cos(a),c+r*sin(a)))
-            d.line(pts,fill=(74,60,47),width=2)
         elif name=='patch':
             pts=[(w*.5,h*.08),(w*.85,h*.24),(w*.78,h*.65),(w*.5,h*.90),(w*.22,h*.65),(w*.15,h*.24)]
             d.polygon(pts,fill=(85,66,43),outline=(211,177,117),width=3)
@@ -181,26 +171,27 @@ def build_mesh():
         join(frame,back,'brass')
         polygon([(cx-.0014,cy-h+.001,z+.001),(cx+.0014,cy-h+.001,z+.001),
                  (cx+.002,cy+.004,z+.002),(cx,cy+.003,z+.002)],'brass')
-    def cylinder_roll(cx,cy,cz):
-        xs=[-.197,-.188,-.159,-.143,-.125,-.058,.042,.120,.141,.154,.183,.191]
-        sizes=[.038,.047,.052,.046,.052,.055,.056,.051,.046,.051,.046,.038]
-        angles=[2*pi*j/10 for j in range(10)]
-        rings=[[(cx+x,cy+sin(a)*r,cz+cos(a)*r) for a in angles] for x,r in zip(xs,sizes)]
-        for k,(a,b) in enumerate(zip(rings,rings[1:])):
-            for i in range(10):
-                j=(i+1)%10
-                polygon([a[i],b[i],b[j],a[j]],'blanket',[(k/11,i/10),((k+1)/11,i/10),
-                                                         ((k+1)/11,(i+1)/10),(k/11,(i+1)/10)])
-        for ring in (rings[0],rings[-1]):
-            polygon(ring,'roll_end',[(.5+.49*cos(a),.5+.49*sin(a)) for a in angles])
-        for xx in (-.143,.141):
-            # Bind the compressed sections of the wool blanket.
-            rr=.0505
-            for i in range(10):
-                a,b=angles[i],angles[(i+1)%10]
-                polygon([(cx+xx+dw,cy+sin(ang)*rr,cz+cos(ang)*rr) for ang,dw in
-                          ((a,-.009),(a,.009),(b,.009),(b,-.009))],'leather')
-            buckle(cx+xx,cy,cz+rr+.003,.012,.009)
+    def map_leaf():
+        # A level writing field on the front; a dog-ear and folded returns
+        # break the outline outside the dynamically inked map area.
+        outline=[(-.158,.192),(-.121,.190),(-.072,.194),(-.066,.190),
+                 (.042,.193),(.102,.190),(.151,.196),(.158,.221),(.156,.313),
+                 (.143,.330),(.044,.332),(.021,.328),(-.093,.333),(-.155,.328)]
+        front=[(x,y,.012) for x,y in outline]
+        rear=[(x,y-.002,.006) for x,y in outline]
+        uv=lambda p:((p[0]+.16)/.32,(p[1]-.188)/.148)
+        centre=(0,.260,.012)
+        for i,a in enumerate(front):
+            j=(i+1)%len(front)
+            polygon([centre,a,front[j]],'vellum',[uv(centre),uv(a),uv(front[j])])
+            polygon([a,rear[i],rear[j],front[j]],'folio_edge')
+            polygon([(0,.258,.006),rear[j],rear[i]],'vellum',[uv(centre),uv(front[j]),uv(a)])
+        polygon([(.156,.313,.012),(.143,.330,.012),(.140,.314,.017)],'vellum',[(1,0),(0,1),(0,0)])
+        for sign in (-1,1):
+            x=sign*.138
+            sweep([(x,.153,-.018),(x,.188,0),(x,.204,.015)],
+                  (.006,0,0),(0,0,.002),'leather')
+            buckle(x,.204,.020,.008,.005)
 
     cy=-.047
     front=body([(0,cy,.030,.153,.214,.022),(0,cy,.020,.166,.220,.034),
@@ -251,19 +242,26 @@ def build_mesh():
                (sign*.142,.156,.006),(sign*.148,.103,.018)],
               (.010,0,0),(0,0,.003),'leather')
         buckle(sign*.148,.118,.025)
-    # Offset gusseted pockets, snap-down lids, strap tongues and keeper frames.
-    for sign,y,w,h in [(-1,-.117,.039,.071),(1,-.108,.045,.082)]:
-        cx=sign*.172
-        pouch=body([(cx,y,.014,w*.87,h*.89,.012),(cx,y,-.001,w,h,.014),
-                    (cx,y-.002,-.041,w*1.08,h*1.04,.015),(cx,y,-.091,w*.78,h*.83,.014)],
-                   ['leather','canvas','leather'])
-        cap(pouch,'canvas')
-        flap=perimeter(cx,y+h*.58,.019,w*.96,h*.42,.009)
-        lid=perimeter(cx,y+h*.60,.010,w*1.01,h*.44,.008)
-        join(flap,lid,'leather');cap(flap,'leather')
-        sweep([(cx,y+h*.84,.022),(cx,y+h*.30,.029),(cx+.003,y-.004,.029)],
-              (.0065,0,0),(0,0,.002),'webbing')
-        buckle(cx,y+.008,.034,.009,.007)
+    # Gusseted side pockets: inner panels meet the sack side and the top is
+    # intentionally open along +Y (up in this authoring frame). The front
+    # lining and all 24 inventory cells remain inside |X| < .12.
+    for sign in (-1,1):
+        inner,outer=sign*.157,sign*.207
+        bottom,top=-.198,-.045
+        back,face=-.105,.008
+        polygon([(inner,bottom,back),(outer,bottom,back),(outer,top,back),(inner,top,back)],'canvas')
+        polygon([(inner,bottom,face),(inner,top,face),(outer,top,face),(outer,bottom,face)],'leather')
+        polygon([(outer,bottom,back),(outer,bottom,face),(outer,top,face),(outer,top,back)],'canvas')
+        polygon([(inner,bottom,back),(inner,bottom,face),(outer,bottom,face),(outer,bottom,back)],'leather')
+        # A narrow folded rim exposes a real opening, rather than a lid plane.
+        inset=sign*.006
+        polygon([(inner,top,face),(outer,top,face),(outer-inset,top-.004,face-.006),(inner+inset,top-.004,face-.006)],'leather')
+        polygon([(outer,top,face),(outer,top,back),(outer-inset,top-.004,back+.006),(outer-inset,top-.004,face-.006)],'leather')
+        polygon([(outer,top,back),(inner,top,back),(inner+inset,top-.004,back+.006),(outer-inset,top-.004,back+.006)],'leather')
+        # Thin seam welts visibly attach the pocket edges to the side gusset.
+        for y in (bottom+.009,top-.012):
+            polygon([(inner,y,face+.001),(outer,y,face+.001),(outer,y+.003,face+.001),(inner,y+.003,face+.001)],'webbing')
+        polygon([(inner,bottom,face+.002),(inner,top,face+.002),(inner+sign*.004,top,face+.002),(inner+sign*.004,bottom,face+.002)],'webbing')
     # Leather bottom slings and their loose, pierced tongues continue below the boots.
     for x in (-.085,.087):
         sweep([(x,-.235,.033),(x,-.257,.031),(x,-.276,-.009),(x,-.279,-.048),
@@ -272,7 +270,7 @@ def build_mesh():
         buckle(x,-.246,.038,.011,.008)
         back_patch=perimeter(x,-.155,-.148,.022,.017,.007)
         cap(back_patch[::-1],'leather')
-    cylinder_roll(0,.203,-.073)
+    map_leaf()
     # Knotted carry loop arches toward the hand target at (0,.177,0).
     sweep([(-.065,.143,-.007),(-.058,.169,-.002),(-.036,.182,.005),
            (.034,.182,.005),(.056,.170,-.002),(.065,.143,-.007)],

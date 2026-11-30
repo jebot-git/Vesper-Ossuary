@@ -1,5 +1,6 @@
 #pragma once
-#include "champion.hpp"
+#include "ammunition.hpp"
+#include "combat_cadence.hpp"
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -44,6 +45,8 @@ namespace vr { class Inventory; }
 class Adventurer {
     friend class vr::Inventory;
     double looseGearKg=0;
+    std::array<int,4> armourCondition{100,100,100,100};
+    std::array<int,2> weaponCondition{100,100};
     std::array<std::string,4> worn{};
     std::array<std::string,2> held{};
     std::array<uint64_t,2> revision{};
@@ -60,6 +63,8 @@ public:
         if (held.at(hand)!=id) {held[hand]=id; ++revision[hand];}
     }
     const std::string& weapon(size_t hand) const {return held.at(hand);}
+    int fabricCondition(BodyPart slot) const{return armourCondition.at(size_t(slot));}
+    int bladeCondition(size_t hand) const{return weaponCondition.at(hand);}
     uint64_t equipmentRevision(size_t hand) const {return revision.at(hand);}
     const Json* piece(BodyPart slot) const {
         const auto& set=worn.at(static_cast<size_t>(slot));
@@ -71,7 +76,7 @@ public:
     }
     int defence(BodyPart slot,const std::string& damage) const {
         const auto* layer=piece(slot);
-        return layer?layer->at("defence").at(damage).get<int>():0;
+        return layer?layer->at("defence").at(damage).get<int>()*armourCondition.at(size_t(slot))/100:0;
     }
     double equippedKg() const {
         double kg=0;
@@ -107,13 +112,13 @@ struct HitResult {int healthLoss=0, guardLoss=0; bool opened=false;};
 class Encounter {
     Adventurer& player;
     const Json& enemy;
-    struct Use {size_t hand; uint64_t revision,opening; std::string weapon,action; bool projectile; double expires;};
+    struct Use {size_t hand; uint64_t revision,opening; std::string weapon,action; bool projectile; double expires; Ammo ammo=Ammo::Plain;};
     std::map<uint64_t,Use> pending;
     std::set<uint64_t> incomingContacts;
     struct Charge {uint64_t revision,opening; double until;};
     std::array<std::optional<Charge>,2> charges{};
     uint64_t nextTicket=1, opening=0;
-    double now=0,openUntil=0,secondsPerMark=0;
+    double now=0,openUntil=0,openedAt=0,secondsPerMark=0;
     int marksLeft=0;
     int hp,guardPoints;
     int strengthBonus(const std::string& discipline) const {
@@ -133,6 +138,33 @@ public:
         pending.clear();incomingContacts.clear();charges={};
         openUntil=now;marksLeft=0;secondsPerMark=0;++opening;
     }
+    HitResult spellImpact(RuneSpell spell,int power,bool weak){
+        HitResult hit;
+        if(hp<=0 || !player.champion.alive() || power<1 || power>6)return hit;
+        const char* element;
+        int impact;
+        switch(spell){
+        case RuneSpell::CinderLance: element="fire";impact=6+4*power;break;
+        case RuneSpell::VenomNeedle: element="poison";impact=4+4*power;break;
+        case RuneSpell::ArcaneHammer: element="magic";impact=4+3*power;break;
+        default:return hit;
+        }
+        if(weak)impact+=2*power;
+        const int resist=enemy.at("resistPercent").at(element);
+        hit.healthLoss=std::min(hp,std::max(1,impact*(100-resist)/100));
+        hp-=hit.healthLoss;
+        if(spell==RuneSpell::ArcaneHammer && hp>0 && !exposed()){
+            hit.guardLoss=std::min(guardPoints,6+5*power);guardPoints-=hit.guardLoss;
+            if(!guardPoints){
+                for(int h:{0,1})if(openForCounter(h)){hit.opened=true;break;}
+                if(!hit.opened){
+                    ++opening;openedAt=now;openUntil=now+.65+.12*power;
+                    marksLeft=0;hit.opened=true;
+                }
+            }
+        }
+        return hit;
+    }
     bool charged(size_t hand)const{
         const auto& charge=charges.at(hand);
         return charge && charge->revision==player.equipmentRevision(hand) && now<charge->until;
@@ -146,6 +178,19 @@ public:
     int guard() const {return guardPoints;}
     bool counterOpening() const {return exposed() && marksLeft>0;}
     bool exposed() const {return hp>0 && now<openUntil;}
+    double staggerSeconds() const {return counterOpening()?now-openedAt:-1.;}
+    bool openForCounter(size_t hand) {
+        const auto& id=player.weapon(hand);
+        if(hp<=0 || id.empty())return false;
+        const auto& weapon=player.balance.weapon(id);
+        if(!weapon.contains("counterMarks"))return false;
+        ++opening;
+        guardPoints=0;openedAt=now;
+        marksLeft=weapon.at("counterMarks");
+        secondsPerMark=vr::cadence::answerWindow(weapon.at("secondsPerMark").get<double>());
+        openUntil=now+secondsPerMark+.65; // Time to recover the weapon from a parry or lean.
+        return true;
+    }
     void advance(double seconds) {
         if (!std::isfinite(seconds)||seconds<0) throw std::invalid_argument("Invalid simulation interval");
         now+=seconds;
@@ -156,9 +201,9 @@ public:
     }
     // Call at a qualified melee stroke or actual projectile release. An unused ticket
     // is closed by miss(), e.g. on timeout, blocked travel or a tracking interruption.
-    uint64_t begin(size_t hand,const std::string& key) {
+    uint64_t begin(size_t hand,const std::string& key,Ammo ammo=Ammo::Plain) {
         const auto& id=player.weapon(hand);
-        if (id.empty()||hp<=0||!player.champion.alive()) return 0;
+        if (id.empty()||(hp<=0 && key!="fire")||!player.champion.alive()) return 0;
         const auto& actions=player.balance.weapon(id).at("actions");
         if (!actions.contains(key)) return 0;
         const auto& a=actions.at(key);
@@ -167,47 +212,77 @@ public:
         auto revision=player.equipmentRevision(hand);
         if (key=="riposte" && (!charge || charge->revision!=revision || now>=charge->until)) return 0;
         if (!player.champion.spendMana(a.at("mana"))) return 0;
-        player.champion.spendStamina(a.at("stamina"));
+        const int cost=a.at("stamina");
+        player.champion.spendStamina((key=="strike" || key=="counter")?std::min(player.champion.stamina.current,cost):cost);
         const auto useOpening=key=="riposte"?charge->opening:opening;
         const auto expires=key=="riposte"?charge->until:0.0;
         if (key=="riposte") charge.reset();
         if (!player.champion.alive()) return 0;
         const auto token=nextTicket++;
-        pending.emplace(token,Use{hand,revision,useOpening,id,key,key=="fire"||key=="riposte",expires});
+        pending.emplace(token,Use{hand,revision,useOpening,id,key,key=="fire"||key=="riposte",expires,key=="fire"?ammo:Ammo::Plain});
+        return token;
+    }
+    HitResult sweepGuard(size_t hand){
+        HitResult result;
+        const auto& id=player.weapon(hand);
+        if(id.empty() || hp<=0 || !player.champion.alive() || exposed() || guardPoints<=0)return result;
+        const auto& strike=player.balance.weapon(id).at("actions").at("strike");
+        result.guardLoss=std::min(guardPoints,std::max(1,strike.at("guardPressure").get<int>()));
+        guardPoints-=result.guardLoss;
+        if(guardPoints==0)result.opened=openForCounter(hand);
+        practice(strike);
+        return result;
+    }
+    // A swept melee contact stops the bolt. A qualified cut can also turn a
+    // marked bolt back on its caster. The reflected sprite owns its hit ticket.
+    uint64_t deflectBolt(uint64_t contact,size_t hand,bool returnMarked) {
+        const auto& weapon=player.weapon(hand);
+        if(hp<=0 || !player.champion.alive() || weapon.empty())return 0;
+        const auto& actions=player.balance.weapon(weapon).at("actions");
+        if(!actions.contains("guard") || !incomingContacts.insert(contact).second)return 0;
+        const auto& guard=actions.at("guard");
+        player.champion.spendStamina(std::min(player.champion.stamina.current,guard.at("stamina").get<int>()));
+        practice(guard);
+        if(!returnMarked)return 0;
+        ++opening;marksLeft=0;
+        openUntil=now+vr::cadence::answerWindow(enemy.at("riposteWindowSeconds").get<double>());
+        const auto token=nextTicket++;
+        pending.emplace(token,Use{hand,player.equipmentRevision(hand),opening,weapon,"deflect",true,openUntil});
         return token;
     }
     void miss(uint64_t token) {pending.erase(token);}
-    HitResult hit(uint64_t token,bool weakpoint=false) {
+    HitResult hit(uint64_t token,bool weakpoint=false,bool bodyContact=false,float followThrough=0) {
         HitResult result;
         auto node=pending.extract(token);
         if (node.empty() || hp==0) return result;
         const auto& use=node.mapped();
         if (!use.projectile && player.equipmentRevision(use.hand)!=use.revision) return result;
-        if (use.action=="counter" && (!weakpoint || !exposed() || use.opening!=opening)) return result;
-        if (use.action=="riposte" && (!weakpoint || now>=use.expires)) return result;
+        if (use.action=="counter" && ((!weakpoint && !bodyContact) || !exposed() || use.opening!=opening)) return result;
+        const bool returned=use.action=="riposte" || use.action=="deflect";
+        if (returned && (!weakpoint || now>=use.expires)) return result;
         if ((use.action=="counter" && marksLeft<=0) || (use.action=="strike" && exposed())) return result;
-        const auto& a=player.balance.weapon(use.weapon).at("actions").at(use.action);
+        const bool ordinaryCut=use.action=="counter" && !weakpoint;
+        const auto& a=player.balance.weapon(use.weapon).at("actions").at(ordinaryCut?"strike":use.action=="deflect"?"counter":use.action);
         const auto skill=practiceSkill(a);
-        const int power=a.at("power").get<int>()+strengthBonus(a.at("discipline"))+player.champion.skillLevel(skill);
+        const float edge=use.projectile?1.f:.35f+.0065f*player.bladeCondition(use.hand);
+        const float leverage=use.projectile?(use.ammo==Ammo::Heavy?1.5f:1.f):(1.f+.5f*std::clamp(followThrough,0.f,1.f))*edge;
+        const int power=int(std::lround(a.at("power").get<int>()*leverage))+int(std::lround(edge*(strengthBonus(a.at("discipline"))+player.champion.skillLevel(skill))));
         if (use.action=="strike" && !exposed()) {
-            result.guardLoss=std::min(guardPoints,a.at("guardPressure").get<int>()+power/6);
+            result.guardLoss=std::min(guardPoints,int(std::lround(a.at("guardPressure").get<int>()*leverage))+power/6);
             guardPoints-=result.guardLoss;
             if (guardPoints==0) {
-                const auto& weapon=player.balance.weapon(use.weapon);
-                ++opening;
-                marksLeft=weapon.at("counterMarks");
-                secondsPerMark=weapon.at("secondsPerMark");
-                openUntil=now+secondsPerMark;
+                openForCounter(use.hand);
                 result.opened=true;
             }
         } else {
-            const int resist=enemy.at("resistPercent").at(a.at("damageType").get<std::string>());
+            const char* element=loadType(use.ammo).element;
+            const int resist=enemy.at("resistPercent").at(element?element:a.at("damageType").get<std::string>());
             int damage=std::max(1,power*(100-resist)/100);
             if (use.action=="fire" && !(weakpoint && exposed())) damage=std::max(1,damage/3);
             result.healthLoss=std::min(hp,damage);
             hp-=result.healthLoss;
             if (use.action=="counter") openUntil=--marksLeft>0?now+secondsPerMark:now;
-            if (use.action=="riposte" && use.opening==opening) openUntil=now;
+            if (returned && use.opening==opening) openUntil=now;
             if (openUntil<=now && guardPoints==0) guardPoints=enemy.at("guard").get<int>();
         }
         practice(a);
@@ -216,7 +291,8 @@ public:
     // contactId identifies a single attack collision or one individual bolt. A
     // marked catch awards one live charge, even if the two hands overlap it.
     int receive(uint64_t contactId,BodyPart location,const std::string& move,Defence defence,
-                size_t hand=0,bool markedBolt=false) {
+                size_t hand=0,bool markedBolt=false,int* absorbed=nullptr,bool charted=false) {
+        if(absorbed)*absorbed=0;
         if (hp<=0 || !player.champion.alive() || (move!="attack" && move!="counter")) return 0;
         const auto& source=enemy.at("actions").at(move);
         const auto& weapon=player.weapon(hand);
@@ -225,26 +301,26 @@ public:
         const std::string response=source.at("response");
         if (!weapon.empty()) {
             const auto& actions=player.balance.weapon(weapon).at("actions");
-            bool parry=defence==Defence::MatchedGuard && response=="directional_guard" && actions.contains("guard");
+            bool parry=defence==Defence::MatchedGuard && (charted || response=="directional_guard") && actions.contains("guard");
             const auto& prior=charges[hand];
             bool hasCharge=prior && now<prior->until && prior->revision==player.equipmentRevision(hand);
-            bool caught=defence==Defence::Catch && markedBolt && response=="intercept_and_return"
+            bool caught=defence==Defence::Catch && markedBolt && (charted || response=="intercept_and_return")
                         && actions.contains("intercept") && !hasCharge;
             if (parry||caught) {
                 const auto& a=actions.at(parry?"guard":"intercept");
-                player.champion.spendStamina(a.at("stamina"));
+                player.champion.spendStamina(std::min(player.champion.stamina.current,a.at("stamina").get<int>()));
                 practice(a);
                 if (caught) {
                     ++opening;
                     marksLeft=0;
-                    openUntil=now+enemy.at("riposteWindowSeconds").get<double>();
+                    openUntil=now+vr::cadence::answerWindow(enemy.at("riposteWindowSeconds").get<double>());
                     charges[hand]=Charge{player.equipmentRevision(hand),opening,openUntil};
                 }
                 return 0;
             }
         }
         const std::string type=source.at("damageType");
-        return player.champion.takeHit(location,damageType(type),source.at("power"),player.defence(location,type));
+        return player.champion.takeHit(location,damageType(type),source.at("power"),player.defence(location,type),absorbed);
     }
 
 };

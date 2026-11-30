@@ -181,7 +181,9 @@ int main(int argc, char** argv) try {
                     seam=std::max(seam,length(last[v].position-first[v].position));
                 }
             }
-            if (travel<.001f || seam>.001f) throw std::runtime_error("Bad clip "+names.back());
+            const bool openPose=names.back()=="breech_open";
+            if (travel<.001f || (openPose ? seam<.07f || seam>.13f : seam>.001f))
+                throw std::runtime_error("Bad clip "+names.back());
             std::cout<<id<<"/"<<names.back()<<" excursion "<<travel<<" m, seam "<<seam<<" m\n";
         }
         std::sort(names.begin(),names.end());

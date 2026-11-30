@@ -2,6 +2,8 @@
 import json
 from math import cos, pi, sin
 from pathlib import Path
+from .equipment_selection import RIFLES as PLAYABLE_RIFLES
+from .rifle_furniture import SECTIONS as FORE_ENDS, carved_fore_end
 
 
 PROFILES = json.loads(Path(__file__).with_name("ranged_profiles.json").read_text())
@@ -59,14 +61,53 @@ PISTOL_WORKS = {
 }
 
 
+def death_mask_cameos(b):
+    """Paired chipped porcelain portraits in dark settings beneath the top strap."""
+    contour=[(.062,.096),(.067,.104),(.084,.109),(.112,.109),(.128,.103),
+             (.133,.095),(.126,.087),(.124,.076),(.111,.064),(.098,.057),
+             (.086,.062),(.081,.074),(.068,.084)]
+    for sign in (-1,1):
+        side_panel(b,contour,.009,'brass',sign*.0285)
+        side_panel(b,[(.099+(y-.099)*.90,.084+(z-.084)*.89) for y,z in contour],
+                   .005,'ceramic',sign*.034)
+        x=sign*.037
+        # Sunk-looking almond sockets beneath angular brows, split nose and scored teeth.
+        for y in (.079,.112):
+            side_panel(b,[(y-.007,.091),(y,.094),(y+.008,.090),(y+.002,.085),
+                          (y-.005,.086)],.002,'iron',x)
+            chain(b,[(x,y-.008,.094),(x,y,.097),(x,y+.008,.094)],
+                  [.0013,.0021,.0011],'bone')
+        side_panel(b,[(.095,.090),(.098,.093),(.103,.078),(.094,.077)],
+                   .004,'bone',x)
+        for y in (.092,.097,.102,.107):
+            side_panel(b,[(y-.0016,.072),(y+.0013,.072),(y+.0009,.066),
+                          (y-.0013,.067)],.002,'bone',x)
+        chain(b,[(x,.123,.100),(x,.119,.097),(x,.122,.095),(x,.119,.092)],
+              [.0008,.0007,.0008,.0004],'iron')
+
+
 def pistol(b, key, length):
     rake, heel, width, base, accent = PISTOLS[key]
-    chain(b, [(0,-rake,-heel),(0,0,0),(0,rake*.58,.070)],
-          [.026,.024,.025], "leather")
+    b.wrap((0,-rake,-heel),(0,0,0),.021,"leather",base)
+    b.rod((0,0,0),(0,-.016,.045),.019,base,.025)
     crystal(b,0,-rake,-heel,.032,.036,.018,accent)
-    side_panel(b,[(-.055,.073),(-.039,.104),(.085,.111),
-                  (length*.78,.096),(length*.79,.064),(.048,.05),(-.023,.035)],
-               width,base)
+    # Paired cameo rivets are visible on the butt from either hand.
+    for hand in (-1,1):
+        crystal(b,hand*.028,-rake,-heel,.005,.012,.010,base)
+    # Leave a side-to-side window for the runtime cylinder. The rear shield
+    # masks the cartridge heads until the crane swings beyond the frame.
+    side_panel(b,[(-.055,.073),(-.039,.106),(-.008,.114),
+                  (-.008,.058),(-.025,.036)],width,base)
+    side_panel(b,[(.039,.058),(.039,.116),(.085,.111),
+                  (length*.78,.096),(length*.79,.064)],width,base)
+    side_panel(b,[(-.008,.116),(.039,.116),(.039,.124),(-.008,.124)],width*.78,base)
+    side_panel(b,[(-.025,.037),(.055,.046),(.039,.058),(-.008,.058)],width,base)
+    b.rod((0,-.012,.088),(0,-.007,.088),.028,base,sides=12)
+    b.kit.part("Cylinder",(0,.015,.088),"Grip")
+    b.rod((0,-.004,.088),(0,.034,.088),.027,"iron",sides=16)
+    for station in (-.001,.030):
+        b.rod((0,station,.088),(0,station+.003,.088),.0278,base,sides=16)
+    b.fixed()
     name,pivot,turn,travel=PISTOL_WORKS[key]
     if key!="vesper_bellows":
         b.moving(name,pivot,turn,travel)
@@ -91,7 +132,7 @@ def pistol(b, key, length):
         sleeve(b,length*.78,length,.038,.031,"brass")
     elif key == "tide_conch":
         for i in range(4):
-            crystal(b,-.009*i,.029+i*.044,.088,.064-.009*i,
+            crystal(b,-.009*i,.098+i*.030,.088,.064-.009*i,
                     .061-.007*i,.069-.009*i,accent if i%2 else "bone")
         sleeve(b,.141,length,.016,.049,"bone")
     elif key == "baroness_glass":
@@ -114,11 +155,11 @@ def pistol(b, key, length):
         crystal(b,0,.158,.044,.042,.033,.036,accent)
     elif key == "borrowed_minute":
         b.fixed()
-        b.rod((-.036,.054,.078),(.036,.054,.078),.068,"brass",sides=12)
+        b.rod((-.036,.104,.078),(.036,.104,.078),.060,"brass",sides=12)
         for x in (-.039,.039):
-            crystal(b,x,.054,.078,.008,.052,.052,"ceramic")
+            crystal(b,x,.104,.078,.008,.052,.052,"ceramic")
             b.moving(name,pivot,turn,travel)
-            b.rod((x*1.12,.054,.078),(x*1.12,.078,.100),.005,"iron",sides=4)
+            b.rod((x*1.12,.104,.078),(x*1.12,.128,.100),.005,"iron",sides=4)
             b.fixed()
         sleeve(b,.118,length,.033,.021,"iron")
     elif key == "pilgrims_compass":
@@ -128,11 +169,9 @@ def pistol(b, key, length):
                   [.022,.014,.007], "brass")
         crystal(b,0,.095,.101,.037,.044,.016,"glass")
     else:  # Condemned Visage, porcelain death mask seen in profile.
-        for sign in (-1,1):
-            x=.035*sign
-            crystal(b,x,.093,.105,.025,.07,.051,accent)
-            crystal(b,x*1.56,.107,.118,.007,.027,.01,"iron")
-        sleeve(b,.13,length,.04,.037,"iron")
+        death_mask_cameos(b)
+        b.fixed()
+        sleeve(b,.13,length,.029,.026,"iron")
 
 
 # Shoulder-to-palm extent and cheek height define the butt profile.
@@ -162,11 +201,35 @@ RIFLE_WORKS = {
 }
 
 
+def vesper_lever_fittings(b, key, accent):
+    """Grip-local fantasy furniture for the animated hand and luminous rune strip."""
+    # A recessed, open-sided reliquary shrine. The game presents a glowing
+    # token against the dark inlay and spells out the remaining shots above it.
+    for sign in (-1,1):
+        x=sign*.047
+        side_panel(b,[(.059,.031),(.161,.031),(.153,.038),(.067,.038)],.012,"brass",x)
+        side_panel(b,[(.068,.074),(.155,.074),(.161,.081),(.060,.081)],.012,"brass",x)
+        for y0,y1 in ((.057,.069),(.153,.166)):
+            side_panel(b,[(y0,.033),(y1,.033),(y1,.08),(y0,.08)],.014,"iron",x)
+        side_panel(b,[(.050,.08),(.171,.08),(.162,.103),(.060,.103)],.008,"iron",x)
+        side_panel(b,[(.065,.039),(.153,.039),(.153,.073),(.065,.073)],.005,"velvet",x*.54)
+        for y in (.057,.163):
+            crystal(b,x*1.13,y,.090,.004,.006,.006,accent)
+    # The knell loop carries the hand through the rearm pose. Its pivot and
+    # travel are for the virtual grip and have no internal mechanism behind it.
+    b.moving("Lever",(0,.054,.03),turn=(55,0,0))
+    path=[(0,.054,.03),(0,.092,-.021),(0,.074,-.090),
+          (0,.020,-.115),(0,-.039,-.097),(0,-.043,-.073)]
+    chain(b,path,[.013,.012,.012,.014,.013,.009],"brass")
+    b.fixed()
+
+
 def rifle(b,key,length,support):
     butt,cheek,accent,base=RIFLES[key]
-    chain(b,[(0,-.041,-.097),(0,0,0),(0,.023,.068)],
-          [.025,.025,.026],"leather")
-    if key in ("witness_spindle","chimes_of_ice","ossicle_hive"):
+    b.wrap((0,-.041,-.097),(0,0,0),.022,"leather",base)
+    b.rod((0,0,0),(0,.023,.068),.020,base,.026)
+    open_stock=key in ("witness_spindle","chimes_of_ice","ossicle_hive")
+    if open_stock:
         for z in (-.039,cheek):
             chain(b,[(0,-butt,z),(0,-butt*.65,z*.94),(0,.012,.068)],
                   [.024,.018,.025],base)
@@ -176,41 +239,35 @@ def rifle(b,key,length,support):
                       (-butt*.39,cheek*.92),(.056,.095),(.087,.055),
                       (-butt*.29,.039),(-butt*.69,-.018)],.055,base)
     sleeve(b,-.02,length,.031,.021,"iron")
-    b.rod((0,support-.066,.045),(0,support+.073,.045),.032,
-          "leather",.028,sides=8)
+    b.wrap((0,support-.066,.045),(0,support+.073,.045),.026,"leather",base)
+    for hand in (-1,1):
+        # Lacquered cheek pins follow the stock surface on both open and solid butts.
+        for t in (.81,.91):
+            crystal(b,hand*(.019 if open_stock else .027),-butt*t,cheek*(.97 if open_stock else .72),
+                    .006,.008,.008,accent)
+    if key in PLAYABLE_RIFLES:
+        vesper_lever_fittings(b,key,accent)
     name,pivot,turn,travel=RIFLE_WORKS[key]
+    if key in FORE_ENDS:
+        # The woodwork and gems stay seated while a narrow muzzle ferrule
+        # responds to the old decorative channel's animated impulse.
+        b.fixed()
+        carved_fore_end(b,key,length)
+        b.moving(name,(0,length*.93,.088),travel=(0,-.009,0))
+        sleeve(b,length*.91,length*.96,.026,.024,"steel" if key=="chimes_of_ice" else "brass")
+        return
     if key!="fog_horn":
         b.moving(name,pivot,turn,travel)
-    if key == "dolmen_oracle":
-        for q in (.18,.45,.73):
-            u=length*q
-            side_panel(b,[(u-.042,.068),(u-.029,.132),(u+.012,.142),
-                          (u+.05,.102),(u+.046,.065)],.079,accent)
-    elif key == "abbey_positive":
+    if key == "abbey_positive":
         for i in range(5):
             x=(i-2)*.024
             b.rod((x,.15,.082),(x,length-.083*abs(i-2),.094),
                   .018,accent,.015)
-    elif key == "chimes_of_ice":
-        for i in range(5):
-            y=length*(.37+.115*i)
-            crystal(b,.022,y,.077,.02,.033,.104-.013*i,accent)
-        sleeve(b,length*.78,length,.025,.039,"bone")
-    elif key == "comet_brood":
-        for i in range(5):
-            y=.135+i*.073
-            crystal(b,.025*(-1)**i,y,.09,.044-.003*i,.092-.007*i,.057-.004*i,accent)
-        sleeve(b,length*.69,length,.039,.026,"bone")
     elif key == "witness_spindle":
         for sign in (-1,1):
             chain(b,[(sign*.026,.127,.094),(sign*.052,length*.49,.076),
                      (sign*.013,length*.91,.088)],[.012,.011,.005],"brass")
         sleeve(b,length*.82,length,.023,.013,accent)
-    elif key == "triune_obelisk":
-        for i in range(3):
-            y=.121+i*.169
-            side_panel(b,[(y,.062),(y+.019,.129),(y+.154,.108),
-                          (y+.14,.059)],.082-i*.011,accent)
     elif key == "rook_of_frost":
         sleeve(b,.143,length,.059,.047,accent)
         for x in (-.035,.035):
@@ -254,9 +311,9 @@ def bow(b,key,length,support):
     base=length*.81
     side_panel(b,[(-.155,.004),(-.16,.072),(-.082,.093),(length*.8,.108),
                   (length,.084),(length*.72,.055),(.059,.055),(-.04,.036)],.048,frame)
-    chain(b,[(0,-.031,-.10),(0,0,0),(0,.018,.07)],
-          [.026,.024,.025],"leather")
-    b.rod((0,support-.052,.045),(0,support+.052,.045),.029,"hide",sides=8)
+    b.wrap((0,-.031,-.10),(0,0,0),.020,"leather",frame)
+    b.rod((0,0,0),(0,.018,.07),.018,frame,.025)
+    b.wrap((0,support-.052,.045),(0,support+.052,.045),.024,"hide",frame)
     b.moving('StringNotch',(0,.027,.085),travel=(0,min(.10,length*.20),0))
     for sign in (-1,1):
         wing='Wing.L' if sign<0 else 'Wing.R'
@@ -278,6 +335,16 @@ def bow(b,key,length,support):
         if sign<0:
             faces=[face[::-1] for face in faces]
         b.kit.add(verts,faces,frame)
+        # A chased leaf on the root of each moving wing follows its taper.
+        x1,y1,z1,c1=stations[0]
+        x2,y2,z2,c2=stations[1]
+        leaf=[(sign*x1,base+y1,.094+z1),
+              (sign*(x1+x2)*.5,base+(y1+y2)*.5+c1*.17,.095+(z1+z2)*.5),
+              (sign*x2,base+y2,.094+z2),
+              (sign*(x1+x2)*.5,base+(y1+y2)*.5-c2*.13,.095+(z1+z2)*.5),
+              (sign*(x1+x2)*.5,base+(y1+y2)*.5,.100+(z1+z2)*.5)]
+        petals=[(i,(i+1)%4,4) for i in range(4)]
+        b.kit.add(leaf,petals if sign<0 else [p[::-1] for p in petals],accent)
         b.rod((0,base,.083),(sign*stations[0][0],base,.084),.032,frame)
         x,y,z,chord=stations[-1]
         tip=(sign*x,base+y,.084+z)

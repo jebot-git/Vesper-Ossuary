@@ -4,6 +4,8 @@ Each wearable covers one wound region. The 32 outfits supply eight cloth, eight 
 
 The balance file covers 128 pieces, 65 weapons and 67 enemies. Its 227 weapon actions and 268 enemy states identify the corresponding animation clips. Each weapon has a weight in kilograms. A strike specifies power, stamina, guard pressure and specialty practice. Relic fire also costs mana. Enemy health, guard, attack power and typed resistance reflect five encounter bands, with individual adjustments for armour, fragility and affinity. Movement and stagger have zero attack power. Negative resistance represents a vulnerability. The starting numbers and VR combat tuning are original to Vesper. [Authored tuning](../library/balance.py) · [Resolved values](balance.json)
 
+Fire, venom and arcane attacks announce their element during the wind-up. The struck body region supplies its matching armour ward. Fire hits that get through can burn for up to three metabolic pulses, at two health per pulse. Venom can last up to five pulses, at one health per pulse. Stronger wards shorten exposure by reducing the damage that gets through. A repeated dose refreshes the stronger remaining exposure. Both conditions persist across rooms and saves. Eat prepared grey salt to purge venom. While burning, tip a triggered Mercy Phial over the upper chest to spend its contents dousing the fire.
+
 ## Native integration
 
 1. Load one long-lived `Balance(root)`, then construct an `Adventurer` and an `Encounter` for a roster ID. Use `wear(BodyPart, setId)` and `wield(hand, weaponId)` when inventory changes. An empty ID clears a slot. Save and restore equipment and progression with `Adventurer::save` and `Adventurer::load`.

@@ -10,7 +10,7 @@ from mathutils.bvhtree import BVHTree
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from library.weapon_motion import MELEE_KEYS,RANGED_KEYS
+from library.weapon_motion import BREECH_FRAMES,MELEE_KEYS,RANGED_KEYS
 
 
 def check(path):
@@ -28,6 +28,8 @@ def check(path):
     fixed_ids=[v.index for v in obj.data.vertices if any(g.group==fixed and g.weight>.999 for g in v.groups)]
     assert fixed_ids, path
     keys=MELEE_KEYS if 'guardSegment' in profile else RANGED_KEYS
+    if 'Cylinder' in rig.pose.bones:
+        keys = dict(keys,breech_open=((0,0),(BREECH_FRAMES,1)))
     deps=bpy.context.evaluated_depsgraph_get()
 
     def local(point):
@@ -60,7 +62,10 @@ def check(path):
             travel=max(travel,max(delta))
             assert max(delta[i] for i in fixed_ids)<.0001,(path,name,frame,'grip moved')
             if frame==beats[-1][0]:
-                assert max(delta)<.0001,(path,name,'seam',max(delta))
+                if name=='breech_open':
+                    assert .07<max(delta)<.13,(path,name,'open pose',max(delta))
+                else:
+                    assert max(delta)<.0001,(path,name,'seam',max(delta))
             mesh=BVHTree.FromObject(obj,deps)
             for point,tolerance in contacts:
                 gap=mesh.find_nearest(point)[3]

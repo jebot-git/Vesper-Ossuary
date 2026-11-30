@@ -1,4 +1,5 @@
 #include "tracked_avatar.hpp"
+#include "spell_aim.hpp"
 #include <iostream>
 
 namespace {
@@ -44,10 +45,62 @@ void checkEquipment(const std::filesystem::path& root,const Balance& b) {
     p.wear(BodyPart::Arms,"");
     need(p.armourMesh(BodyPart::Arms).empty() && p.defence(BodyPart::Arms,"magic")==0,"unequip");
 }
+void checkElements(const Balance& b){
+    Adventurer hero(b),warded(b);
+    warded.wear(BodyPart::Body,"censer_bearer");
+    warded.champion.attributes.antiFire=100;
+    Encounter flame(hero,"hearth_chimera"),guarded(warded,"hearth_chimera");
+    need(!flame.receive(1,BodyPart::Body,"attack",Defence::Dodge) && !hero.champion.burning(),"dodged fire set champion alight");
+    int full=flame.receive(2,BodyPart::Body,"attack",Defence::Exposed);
+    int reduced=guarded.receive(1,BodyPart::Body,"attack",Defence::Exposed);
+    need(full>reduced && reduced>0 && hero.champion.burning(),"fire ward did not reduce a confirmed body hit");
+    need(hero.champion.save().at("burnPulses")>warded.champion.save().at("burnPulses"),"armour and fire resistance did not shorten a burn");
+    Encounter crab(hero,"hearse_crab");
+    crab.receive(1,BodyPart::Body,"attack",Defence::Exposed);
+    need(!hero.champion.poisoned(),"shell sweep envenomed the player");
+    crab.receive(2,BodyPart::Body,"counter",Defence::Exposed);
+    need(hero.champion.poisoned(),"carrion counter omitted venom");
+    Adventurer caster(b);
+    caster.wield(0,"sainted_sabre");
+    Encounter scorched(caster,"hearth_chimera"),venomed(caster,"hearth_chimera"),hammered(caster,"warden");
+    need(scorched.spellImpact(RuneSpell::CinderLance,2,false).healthLoss<
+            venomed.spellImpact(RuneSpell::VenomNeedle,2,false).healthLoss,"rune damage ignored resident elements");
+    need(hammered.hit(hammered.begin(0,"strike")).guardLoss>0,"failed to soften the Warden guard");
+    auto hammer=hammered.spellImpact(RuneSpell::ArcaneHammer,6,false);
+    need(hammer.guardLoss>0 && hammer.healthLoss>0 && hammer.opened && hammered.counterOpening(),
+        "hammer failed to break guard and expose a marked counter");
+    iron::WorldMesh wall;
+    for(iron::Vec3 p:std::array<iron::Vec3,3>{{{-1,0,-1},{1,0,-1},{0,2,-1}}})wall.push_back({p,{},0,0,0});
+    const iron::Vec3 origin{0,1,0},ray{0,0,-1};
+    const float reach=vr::spellRayLimit(wall,origin,ray,4);
+    need(std::abs(reach-1.f)<.0001f && !vr::spellRaySphere(origin,ray,{0,1,-2},.2f,reach) &&
+         vr::spellRaySphere(origin,ray,{0,1,-.5f},.2f,reach) && !vr::spellRaySphere(origin,ray,{1,1,-.5f},.2f,reach),
+         "pointing ray passed through stone or acquired an off-axis target");
+    auto saved=hero.save();
+    auto resumed=Adventurer::load(b,saved);
+    need(resumed.champion.burning() && resumed.champion.poisoned(),"checkpoint cleared exposure");
+    int hp=resumed.champion.health.current;
+    resumed.champion.tick();
+    need(resumed.champion.health.current==hp-3,"fire and poison pulse did not advance");
+    auto old=saved;
+    old["champion"].erase("burnPulses");old["champion"].erase("venomPulses");
+    auto legacy=Adventurer::load(b,old);
+    need(!legacy.champion.burning() && !legacy.champion.poisoned(),"legacy save acquired a status");
+    for(int i=0;i<5;++i)resumed.champion.tick();
+    need(!resumed.champion.burning() && !resumed.champion.poisoned(),"residual exposure never expired");
+    need(b.weapon("hypnotists_plumb").at("actions").at("fire").at("damageType")=="poison" &&
+        b.enemy("hearth_chimera").at("resistPercent").at("poison")<0,"no player venom weapon or weakness");
+}
 void checkFight(const Balance& b) {
     Adventurer p(b);
     p.wield(0,"sainted_sabre");
     p.wield(1,"rose_window");
+    Encounter shortCut(p,"warden"),fullCut(p,"warden");
+    need(shortCut.hit(shortCut.begin(0,"strike")).guardLoss <
+         fullCut.hit(fullCut.begin(0,"strike"),false,false,1).guardLoss,"full swing guard reward");
+    shortCut.openForCounter(0);fullCut.openForCounter(0);
+    need(shortCut.hit(shortCut.begin(0,"counter"),true).healthLoss <
+         fullCut.hit(fullCut.begin(0,"counter"),true,true,1).healthLoss,"full swing damage reward");
     Encounter melee(p,"warden");
     auto before=p.champion.stamina.current;
     auto missed=melee.begin(0,"strike");
@@ -70,6 +123,23 @@ void checkFight(const Balance& b) {
          p.champion.health.current==hp,"directional block");
     need(melee.receive(2,BodyPart::Arms,"attack",Defence::Exposed)>0,"unprotected arm");
     need(melee.receive(2,BodyPart::Arms,"attack",Defence::Exposed)==0,"duplicate hit");
+    Encounter hound(p,"bridle_hound");
+    p.champion.stamina.current=0;
+    const int healthy=p.champion.health.current;
+    need(hound.openForCounter(0),"earned defence did not open counter");
+    const int normal=hound.hit(hound.begin(0,"counter"),false,true).healthLoss;
+    const int guided=hound.hit(hound.begin(0,"counter"),true).healthLoss;
+    need(normal>0 && guided>normal && p.champion.health.current==healthy,"stunned body hit, directional bonus or exhaustion");
+    p.champion.walk(40,true);
+    need(p.champion.health.current==healthy,"exhausted combat footwork cost health");
+    p.wield(1,"");p.wield(0,"bone_ladder");
+    Encounter ward(p,"widows_oculus");
+    need(!ward.deflectBolt(90,0,false),"stationary block produced a return");
+    need(!ward.receive(90,BodyPart::Body,"attack",Defence::Exposed),"blocked bolt still damaged player");
+    const auto reflection=ward.deflectBolt(91,0,true);
+    need(reflection && ward.exposed() && !ward.deflectBolt(91,0,true),"marked cut did not award exactly one returned bolt");
+    need(ward.hit(reflection,true).healthLoss>0,"melee return failed to damage caster");
+    p.wield(0,"");p.wield(1,"rose_window");
     Encounter volley(p,"widows_oculus");
     need(!volley.begin(1,"riposte"),"unearned return");
     volley.receive(1,BodyPart::Arms,"attack",Defence::Catch,1,true);
@@ -92,6 +162,7 @@ int main(int argc,char** argv) try {
     if (argc!=2) throw std::invalid_argument("Usage: check_encounter ROOT");
     vesper::Balance b(argv[1]);
     checkEquipment(argv[1],b);
+    checkElements(b);
     checkFight(b);
     std::cout<<"32 arm layers skinned with both hands; mixed equipment, save, guard break and ranged return passed\n";
     return 0;

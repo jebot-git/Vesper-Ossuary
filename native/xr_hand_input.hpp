@@ -23,12 +23,13 @@ public:
     void stopSession();
     // Call after xrSyncActions, in the same base space and predicted time as HMD.
     Input sample(Side side,XrSpace base,XrTime predictedTime) const;
+    bool navigationMarkActive(bool& down) const;
 private:
     void destroyActions();
     XrInstance instance_;
     XrSession session_=XR_NULL_HANDLE;
     std::array<XrPath,2> paths_{};
-    enum Action { Grip,Trigger,Squeeze,IndexTouch,ThumbTouch,Menu,Aim,ActionCount };
+    enum Action { Grip,Trigger,Squeeze,IndexTouch,ThumbTouch,Menu,Aim,NavigationMark,ActionCount };
     std::array<XrAction,ActionCount> actions_{};
     std::array<XrSpace,2> spaces_{},aimSpaces_{};
     bool reportsSource_=false;

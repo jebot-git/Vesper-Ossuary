@@ -1,6 +1,6 @@
 #pragma once
 #include "dungeon_layout.hpp"
-#include "bitmap_label.hpp"
+#include "gothic_label.hpp"
 #include <openxr/openxr.h>
 #include <cstdio>
 
@@ -67,12 +67,13 @@ public:
 
     void draw(WorldMesh& mesh,Pose head,const std::array<hands::Input,2>& hands)const{
         mesh.clear();
-        bitmapLine(mesh,head,"DEFINE WALKING AREA",.215f);
+        constexpr float px=.0029f;
+        gothicLine(mesh,head,"DEFINE WALKING AREA",.226f,-.88f,.00365f);
         static constexpr const char* prompt[]={"MARK FIRST CORNER","MARK END OF SAME EDGE","MARK OPPOSITE EDGE","CONFIRM OUTLINED ROOM"};
-        bitmapLine(mesh,head,prompt[count],.174f);
-        bitmapLine(mesh,head,count==3?"TRIGGER TO START":"HOLD HAND ABOVE CORNER",.137f);
-        bitmapLine(mesh,head,count==3?"BOTH GRIPS TO REDRAW":"TRIGGER OR INDEX PINCH",.104f);
-        if(*error)bitmapLine(mesh,head,error,.066f);
+        gothicLine(mesh,head,prompt[count],.174f,-.88f,px);
+        gothicLine(mesh,head,count==3?"TRIGGER TO START":"HOLD HAND ABOVE CORNER",.137f,-.88f,px);
+        gothicLine(mesh,head,count==3?"BOTH GRIPS TO REDRAW":"TRIGGER OR INDEX PINCH",.104f,-.88f,px);
+        if(*error)gothicLine(mesh,head,error,.066f,-.88f,px);
         const Vec3 gold{.92f,.58f,.14f},green{.1f,.8f,.65f};
         for(auto& hand:hands)if(auto p=cursor(hand)){
             auto ground=*p;ground.y=.012f;
@@ -84,7 +85,7 @@ public:
             auto r=*rectangle(corners[0],corners[1],corners[2]);
             char dimensions[40];
             std::snprintf(dimensions,sizeof(dimensions),"%.2f X %.2f M",r.area.width,r.area.depth);
-            bitmapLine(mesh,head,dimensions,.066f);
+            gothicLine(mesh,head,dimensions,.066f,-.88f,px);
             const Vec3 offset=r.origin.p*2-corners[0]-corners[1];
             rod(mesh,corners[0],corners[0]+offset,.012f,green);
             rod(mesh,corners[1],corners[1]+offset,.012f,green);

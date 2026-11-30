@@ -84,8 +84,10 @@ def audit(path,entry,base_texture='ward_detail'):
                 duration=max(a['max'][0] for a in inputs)-min(a['min'][0] for a in inputs)
                 assert isclose(duration,expected[name]/30,abs_tol=.001), (path,name,duration)
     if entry['role'] in ('melee','ranged'):
-        expected=MELEE_KEYS if entry['role']=='melee' else RANGED_KEYS
-        assert set(anim)==set(expected) and len(doc['skins'])==1,(path,'player animation set')
+        expected=set(MELEE_KEYS if entry['role']=='melee' else RANGED_KEYS)
+        if profiles()[path.stem]['family']=='pistol':
+            expected.add('breech_open')
+        assert set(anim)==expected and len(doc['skins'])==1,(path,'player animation set')
         assert any(doc['nodes'][i]['name']=='Grip' for i in doc['skins'][0]['joints']),(path,'tracked grip')
         spec=doc['meshes'][0]['extras']['vesperCombat']
         assert spec==profiles()[path.stem], (path,'incorrect weapon data')

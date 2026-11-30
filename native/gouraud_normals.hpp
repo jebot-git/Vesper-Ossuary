@@ -3,6 +3,7 @@
 #pragma once
 #include "controls_art.hpp"
 #include <bit>
+#include <span>
 
 namespace vesper::vr {
 class GouraudNormals {
@@ -21,7 +22,7 @@ class GouraudNormals {
         return h^(h>>16);
     }
 public:
-    const std::vector<Vec3>& build(const iron::WorldMesh& mesh,bool smooth) {
+    const std::vector<Vec3>& build(std::span<const iron::WorldVertex> mesh,bool smooth) {
         normals.resize(mesh.size());
         if(smooth){
             table.assign(std::bit_ceil(std::max(size_t(2),mesh.size()*2)),-1);

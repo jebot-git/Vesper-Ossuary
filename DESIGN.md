@@ -4,7 +4,11 @@ These rules govern every weapon, enemy and encounter, including the founding ros
 
 ## Melee combat
 
-Every melee encounter follows the *Until You Fall* rhythm of reading an attack, meeting it with a directional defense, breaking guard and exploiting the opening. [Schell Games’ combat overview](https://schellgames.com/games/until-you-fall)
+Stage fights as a sequence of physical exchanges. *Batman: Arkham Shadow* informs turn-taking between attackers, *Pistol Whip* informs the spacing of threats across a beat, and *Hellsweeper VR* informs switching between a blade, a firearm and an empty casting hand. The player can move, aim and strike freely throughout the phrase.
+
+In the rhythm prototype the Vesper recording supplies the clock. Each ordinary encounter brings one to six opponents down the passage in succession. Schedule a challenge every two beats while the player advances and can reach the target. Mark the required anatomical region on its animated surface. Mix firearm and blade challenges when both are drawn, and keep the casting hand independent of the chart. Slowing or stopping brings the music down and suspends new attacks. [Soundtrack and charts](audio/rhythm/README.md)
+
+In classic combat a resident claims the next available beat, shows the required defence and commits after at least two beats of warning. The directional block rail, signed cut mark, depth mark for a thrust and paired dodge arrows are the common visual vocabulary. Place the next attacker on a readable bearing and leave time to answer an opening before another resident takes over.
 
 - An enemy's wind-up shows the incoming attack direction. The player moves and angles the held weapon to meet the indicated guard in time. Attacks that call for a dodge have their own recognizable tell.
 - During openings, deliberate swings wear down the enemy’s guard. When guard breaks, expose a short sequence of directional strike opportunities. Judge each stroke by its tracked path through the opening. Recovery returns the enemy to guard and starts the next exchange.
@@ -14,22 +18,28 @@ Every melee encounter follows the *Until You Fall* rhythm of reading an attack, 
 
 Every ranged encounter combines **enemy danmaku, player interception and an aimed riposte against a weak point**. Design the incoming pattern and the player's answer together.
 
-- Draw live projectiles as large animated sprites centred on their colliders. Give catchable, dodge-only and returned shots distinct silhouettes that remain readable in grayscale. Use the shared head centre to orient both eyes’ views.
+- Draw projectiles as solid world-space marks centred on their colliders. A catchable bolt has a clear opening when it approaches head-on. A hazardous shot crosses that opening. A returned shot points back down its flight path. Leave space between the edges for the player to see the target behind them.
 - Enemies fire authored spatial patterns. For each volley, define its emitter, tell, projectile paths, openings and recovery beat. A player looking down a dungeon lane must be able to read the pattern in stereo and see which projectiles can be intercepted.
-- Give every ranged weapon a tracked firing direction and a way to intercept an incoming projectile. A well-timed interception creates a riposte opportunity. The player aims the return at an exposed weak point. Distinguish interception, a successful return and a weak-point hit through motion and sound.
+- Give every ranged weapon a tracked firing direction and a way to intercept an incoming projectile. Braced melee surfaces can stop either type of shot. A committed stroke sends a marked projectile back toward its caster. A ranged interception chambers a fresh round and creates a riposte opportunity. The player aims the return at an exposed weak point. Distinguish interception, a successful return and a weak-point hit through motion and sound.
 - Bind weak points to identifiable anatomy or moving parts. Show when they open and close. For example, the Last Visitor could unfold its arms, exposing the pendulum between two fans of bolts. A player could intercept a marked bolt and return it through that gap before the arms close.
 
 ## Six-degree-of-freedom weapons
 
-Design every weapon around a tracked grip. All three positional axes and all three rotational axes contribute to how the player presents it in space. Define the grip, striking or interception surface, and the aim or swing direction in weapon-local coordinates. A two-handed weapon also needs a support-hand contact. Buttons may release a shot or activate a held implement. Hand pose and motion determine where the action happens.
+The playable weapon archetypes are one-handed swords and pistols, plus two-handed polearms and lever-action rifles. The default exchange pairs a sword with a pistol, or keeps the other hand empty to draw spell runes. Both pairings must work with either hand leading. Define the grip, guard surface, contact point and release direction in weapon-local coordinates. The trigger releases a shot or activates a held implement. Hand pose and motion determine the direction of a guard, strike or riposte.
 
-In the melee roster, vary hand placement as well as length. A forearm guard presents its broad face to an incoming blow. A reverse-grip blade clears the wrist on recovery. A two-handed shaft needs room between the hands to rotate through its block and counter. For ranged silhouettes, prefer a short pistol, shouldered rifle or transversely limbed crossbow. Keep the projectile catch and return axis visible from the primary grip. Record the contact geometry in the exported mesh’s `vesperCombat` field.
+The default roster contains six swords, six polearms, six pistols, six lever-action rifles and six four-piece armour sets. Each suit's torso carries two visible pockets that increase available inventory space when worn. Preserve the pocket count and attachment points when fitting a new mesh.
+
+Standard pistols open or close their cylinder with a sideways weapon-hand flick or a trigger-held free-hand drag; opening preserves loaded rounds. Optional HD Condemned Visage and Vesper Bellows instead load at the muzzle. The rifle loads at its side port; with an empty chamber, a braced player holds the weapon-hand trigger and moves that hand down and back to cycle the lever, then releases the trigger before firing. Show coloured ammunition glyphs on both sides. While reloading, show the selected round between thumb and index finger. Give ball, heavy, cinder, bile and aether rounds different silhouettes as well as different tip colours.
+
+Polearms require both grips for controlled attacks. Long fluid strokes cause damage, broad around-body or overhead sweeps deplete guard only, and a front spin blocks incoming projectiles only.
+
+Vary sword guard, reach and balance. The sabre must present a readable edge during a cut, and the rapier tip must track the hand through a thrust. The pistol should leave the sword hand's guard and the enemy's attack cue visible. Keep the projectile catch and return axis visible from the grip. Record the contact geometry in the exported mesh’s `vesperCombat` field.
 
 Draw weapon references from *Bloodborne*, *Dungeon Master*, *Chaos Strikes Back* and *Legend of Grimrock*. Identify the borrowed design idea in the weapon profile and give the ossuary piece its own outline and surface treatment.
 
 Keep the weapon’s Grip joint at the tracked origin. Bake motion into the fitting that responds to the action, such as a pair of bow wings, the leaves of a fan or a sliding bellows. The game recognizes a stroke from the tracked path and resolves the guard or strike where its swept surface meets the opponent. A clip accent supplies feedback. For ranged attacks, sample the current held orientation at the actual release frame. Give counter marks a signed direction in the player’s view and give inward thrusts a distinct depth cue. [Player action contract](combat/player-weapons.md)
 
-Review each weapon at actual scale from either hand. In a prototype, hold the head still and move the weapon through a guard, a swing, or an interception and aimed return. Confirm the contact point and audio cue follow the weapon. Tune reach and timing on PC OpenXR and standalone Quest.
+Review each weapon at actual scale from either hand. Pair it with a weapon in the opposite hand, then holster the sidearm and cast with that hand. Check guard clearance, sightline, reach, rune tracing and the location of hit sounds in those poses on PC OpenXR and standalone Quest.
 
 ## Enemy and asset direction
 
@@ -43,6 +53,10 @@ Keep **all assets low-triangle**. Spend geometry on the outer contour, articulat
 
 Use Gouraud shading for dungeon architecture, enemies and items. On arches and ribs, interpolate the response to each fixture between corners and preserve hard masonry edges. Baked occlusion keeps window shadows sharp. Use broad damp highlights for exposed tissue, warm transmission for backlit thin membranes, and painted veins and bruising for close-range anatomy. Use broad lighting gradients to describe the form, painted textures for fine anatomy and wear, and emissive marks for combat information that must remain visible in darkness.
 
-Use PSX-style shading for the playable scene. Light and fog the surfaces, then reduce display colour to five bits per channel with ordered dithering. Use nearest-filtered texels when magnifying dungeon surfaces and effect sprites.
+Assign tissue, membrane and wet-eye treatments per triangle. The native mesh cook reads the source material, skin joint and, for shared swatches, the shape of the connected surface. Eyes receive the broad highlight while retaining their pupil colour. Armour, handled gear and bare hands use their authored surface finish. Rebuild the catalogue with `python3 tools/cook_controls.py`. The [coverage file](review/gouraud-coverage.json) lists triangle counts for every rest mesh. Compare eligible assets with the native renderer using `python3 tools/render_gouraud_roster.py`.
+
+Keep editable quad loops around exposed ribs, hinged jaws and other silhouettes that need repeated fitting. Count triangles after GLB export when setting the runtime budget. Vesper requests an OpenGL 3.3 core context on desktop and OpenGL ES 3.2 on Quest. Both use triangle lists. Neither context exposes a quad primitive for this draw path. The native skin and injury cookers bind moving surfaces to the resulting triangle corners, so retain the same triangulation across the mesh, motion and wound archives. An indexed triangle batch would need to preserve hard normals, UV seams and per-corner tissue treatments. [Desktop OpenGL core specification](https://registry.khronos.org/OpenGL/specs/gl/glspec33.core.pdf) · [OpenGL ES 3.2 specification](https://registry.khronos.org/OpenGL/specs/es/3.2/es_spec_3.2.pdf)
+
+Use PSX-style shading for the playable scene. Light and fog the surfaces, then reduce display colour to five bits per channel with ordered dithering. Use nearest-filtered texels when magnifying dungeon surfaces.
 
 The production game uses the **Mecha Hack XR / Iron Soldier XR C++ graphics and sound engine** for desktop and standalone Quest OpenXR. Route stereo rendering, tracked weapon placement, projectile drawing and positional audio through that engine. Place an enemy tell at the emitter, an interception at the contact and a weak-point impact at the target. Keep their timing tied to the same combat events that drive the visuals. Godot serves only the initial prototype.

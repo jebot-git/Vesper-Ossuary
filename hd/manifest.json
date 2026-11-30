@@ -1,0 +1,68 @@
+{
+  "status": "experimental opt-in prototype",
+  "weapons": [
+    "assets/weapons/condemned_visage.glb",
+    "assets/weapons/hourhand_rapier.glb",
+    "assets/weapons/last_processional.glb",
+    "assets/weapons/pallid_moon.glb",
+    "assets/weapons/sainted_sabre.glb",
+    "assets/weapons/sigil_fingers.glb",
+    "assets/weapons/twilight_shear.glb",
+    "assets/weapons/vesper_bellows.glb",
+    "assets/weapons/vestry_shard.glb"
+  ],
+  "pickups": [
+    "assets/items/armour_patchwork.glb",
+    "assets/items/sharpening_stone.glb",
+    "assets/items/suture_spool.glb"
+  ],
+  "denizens": [
+    "assets/enemies/bridle_hound.glb",
+    "assets/enemies/hearth_chimera.glb",
+    "assets/enemies/window_moth.glb",
+    "assets/enemies/salter_of_names.glb",
+    "assets/enemies/lamp_medusa.glb",
+    "assets/warden.glb",
+    "assets/enemies/vesper_astronomer.glb"
+  ],
+  "equipment_provenance": "equipment-conversion.json",
+  "version": 1,
+  "standard_denizens": {
+    "ink_surgeon": "Candidate uses a different fitting pipeline"
+  },
+  "pistolActions": {
+    "assets/weapons/condemned_visage.glb": {
+      "source": "prototypes/hd-equipment/concept-roster/physical-pass/mechanical/condemned_visage.final.glb",
+      "sha256": "62a4983888a48d25455ff570652a8b6db8e9789bb2aec4155dcf7d033b475ee9",
+      "muzzle": [
+        0.0,
+        0.17100000381469727,
+        -0.2759999930858612
+      ]
+    },
+    "assets/weapons/sigil_fingers.glb": {
+      "source": "prototypes/hd-equipment/concept-roster/physical-pass/mechanical/sigil_fingers.final.glb",
+      "sha256": "1d384ae71f1d775e52c4bbe17ba7da9dc5d6d72c9a523d3cfc8e42a8d7711992",
+      "muzzle": [
+        0.0,
+        0.14000000059604645,
+        -0.2750000059604645
+      ],
+      "cylinderFace": [
+        0.028139880519515676,
+        0.11201152936872177,
+        -0.07599998220890651
+      ],
+      "openSide": -1
+    },
+    "assets/weapons/vesper_bellows.glb": {
+      "source": "prototypes/hd-equipment/concept-roster/physical-pass/mechanical/vesper_bellows.final.glb",
+      "sha256": "959efa324941cd5f646bd9733994cd2987455f413f12dad65318c14f12bacf3d",
+      "muzzle": [
+        0.0,
+        0.14499999582767487,
+        -0.22499999403953552
+      ]
+    }
+  }
+}

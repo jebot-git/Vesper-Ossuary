@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from math import cos, pi, sin
 
 from .kit import Kit, cross, planar, unit
+from .ward_pigments import VESTMENTS, cloth, skin
 
 
 @dataclass(frozen=True)
@@ -186,22 +187,96 @@ STANCE = {
 }
 
 
+# Hand poses follow the section through the implement at each wrist socket.
+GRASPS = {
+    'ink_surgeon': ('pinch','scissors'), 'flue_keeper': ('shaft','open'),
+    'cistern_diver': ('open','nozzle'), 'mortuary_bellows': ('pinch','nozzle'),
+    'glass_lecturer': ('open','shaft'), 'vestry_porter': ('cradle','ring'),
+    'choir_twin': ('open','open'), 'vesper_astronomer': ('shaft','cradle'),
+    'night_cartographer': ('cradle','shaft'), 'tithe_weight': ('ring','ring'),
+    'latch_bailiff': ('shaft','nozzle'), 'wheel_penitent': ('shaft','ring'),
+    'urn_groom': ('cradle','pinch'), 'wax_arbitrator': ('shaft','shaft'),
+    'quay_knocker': ('fist','fist'), 'undertow_usher': ('shaft','open'),
+    'velum_dancer': ('pinch','pinch'), 'knuckle_pilgrim': ('fist','fist'),
+    'mirrorgraft': ('open','open'), 'scarlet_almoner': ('cradle','ring'),
+    'ossuary_surrogate': ('ring','open'),
+}
+
+
+def grasp(socket, sign, pose, skin):
+    # Fingers wind around the anchored handle. The open palm fans outward;
+    # a bowl rests across four flexed fingertips with its mass above the hand.
+    deep = pose in ('cradle','open','pinch','scissors')
+    x = .021 if deep else .030
+    socket.ell((sign*x,.008,.001),(.040,.041,.064),skin,7,4)
+    for digit in range(4):
+        z=.033-digit*.020
+        length=(1.,1.12,1.04,.81)[digit]
+        if deep:
+            spread=(digit-1.5)*(.020 if pose=='open' else .011)
+            flex={'open':-.082,'cradle':.030,'pinch':-.014,'scissors':.032}[pose]
+            pts=[(.027,-.012,z),(.045+spread,-.033,z-.032*length),
+                 (.035+spread,-.055*length,z+flex*length)]
+            if pose=='cradle':
+                pts[-1]=(.052+spread,-.045*length,z+.037)
+        else:
+            radius={'shaft':.029,'ring':.021,'nozzle':.044,'fist':.019}[pose]
+            pts=[(.029,-.006,z),(.014,-radius-.014,z-.008),
+                 (-radius+.005,-radius*.58,z-.012),(-radius,0,z-.012)]
+        socket.sinew([(sign*a,b,c) for a,b,c in pts],
+                     [.013,.011,.006] if deep else [.014,.012,.009,.005],skin,5)
+    socket.sinew([(sign*.036,.022,.041),(sign*.007,.037,.056),
+                  (-sign*.020,.019,.042),(-sign*.022,-.004,.027)],
+                 [.018,.017,.012,.007],skin,5)
+
+
+def ribcage(socket, profile):
+    p=profile
+    # Sloping clavicles, deep sternum and an iliac pinch between the last
+    # floating rib and the pelvis. Long-robed and plated figures carry their
+    # centre of mass at different heights.
+    waist = {'greaves':.76,'cassock':.83,'stilts':.43,'wheel':.53,
+             'train':.69,'stride':.57}[p.legs]
+    bottom=p.hip-p.chest
+    rings=[(bottom,.60,.80),(bottom*.77,waist,.78),(bottom*.46,.83,1.02),
+           (-.14,1.03,1.09),(-.065,1.04,.95),(.008,.76,.69),(.052,.33,.45)]
+    vertices=[]
+    sides=10
+    for height,width,depth in rings:
+        for i in range(sides):
+            a=2*pi*i/sides
+            y=p.lean*max(0,height/bottom)+p.girth*depth*sin(a)
+            z=height-.035*abs(cos(a)) if height>=-.065 else height
+            vertices.append(socket.pt((p.span*width*cos(a),y,z)))
+    faces=[tuple(reversed(range(sides)))]
+    for row in range(len(rings)-1):
+        for j in range(sides):
+            a=row*sides+j; b=row*sides+(j+1)%sides
+            faces.append((a,b,b+sides,a+sides))
+    faces.append(tuple(range(len(vertices)-sides,len(vertices))))
+    socket.k.use(socket.part)
+    socket.k.add(vertices,faces,p.coat)
+
+
 class Figure:
     def __init__(self, asset_id):
         p=PROFILES[asset_id]
         self.gestures=STANCE[asset_id]
+        self.grasps=GRASPS[asset_id]
         k=self.k=Kit()
+        self.pigments=VESTMENTS.get(asset_id)
         self.p=p
         hip=(0,0,p.hip)
         chest=(0,-p.lean,p.chest)
         skull=(0,-p.lean-.055,p.chest+.215)
         self.ground=self.joint('Root',(0,0,0))
         self.hips=self.joint('Hips',hip,'Root')
+        first=len(k.verts)
         self.hips.ell((0,0,0),(p.span*.8,p.girth,.13),p.coat)
         self.body=self.joint('Chest',hip,'Hips',chest)
         b=self.body
-        b.rod((0,p.lean,p.hip-p.chest),(0,0,-.10),p.span*.57,p.span*.88,p.coat,8)
-        b.ell((0,0,-.1),(p.span,p.girth,.20),p.coat)
+        ribcage(b,p)
+        cloth(k,first,self.pigments)
         b.rod((0,0,-.03),(0,-.04,.15),.075,.06,p.flesh)
         b.rod((0,p.lean*.7,p.hip-p.chest+.07),(0,p.lean*.6,p.hip-p.chest+.12),
               p.span*.66,p.span*.67,'hide',8)
@@ -228,6 +303,7 @@ class Figure:
             self.hips.rod((0,-.11,-p.hip/2),(0,.17,-p.hip/2),.078,.06,'brass')
             return
         if p.legs in ('train','cassock'):
+            first=len(self.k.verts)
             flare=p.span*(1.31 if p.legs=='train' else 1.1)
             self.hips.rod((0,.026,-.72*p.hip),(0,0,.025),flare,p.span*.68,p.coat,10)
             hem=-.79*p.hip
@@ -235,12 +311,15 @@ class Figure:
                 self.hips.panel([(side*.025,-.04),(side*p.span*.56,.03),
                                  (side*flare*.84,hem),(side*.095,hem+.05)],
                                 -.118,.035,'hide' if p.legs=='train' else p.coat)
+            cloth(self.k,first,self.pigments)
         for sign,side in [(-1,'R'),(1,'L')]:
             h=(sign*p.stance*.64,0,p.hip)
             knee=(sign*p.stance,-.08*sign-.07,p.hip*.51)
             ankle=(sign*p.stance,.075*sign,.10)
             thigh=self.joint('Thigh.'+side,h,'Hips')
+            first=len(self.k.verts)
             self.k.limb(h,knee,p.girth*.58,p.girth*.39,p.coat,7)
+            cloth(self.k,first,self.pigments)
             shin=self.joint('Shin.'+side,knee,'Thigh.'+side,ankle)
             if p.legs=='stilts':
                 self.k.limb(knee,ankle,.062,.023,'wood',6)
@@ -261,11 +340,15 @@ class Figure:
             elbow,hand = [translated(shoulder,(sign*x*p.reach,y*p.reach,z*p.reach))
                           for x,y,z in pose]
             self.joint('Arm.'+side,shoulder,'Chest')
+            first=len(self.k.verts)
             self.k.limb(shoulder,elbow,p.girth*.60,.060,p.coat,7)
             self.k.ell(shoulder,(p.girth*.64,p.girth*.66,p.girth*.66),p.coat,7,4)
+            cloth(self.k,first,self.pigments)
             socket=self.joint('Forearm.'+side,elbow,'Arm.'+side,hand)
+            first=len(self.k.verts)
             self.k.limb(elbow,hand,.058,.044,p.flesh,7)
-            socket.ell((0,0,-.012),(.053,.064,.075),p.flesh,7,4)
+            grasp(socket,sign,self.grasps[len(hands)],p.flesh)
+            skin(self.k,first,self.pigments,elbow,hand)
             hands.append(socket)
         return hands
 
@@ -1285,10 +1368,30 @@ def body_motion(f, asset_id):
     return pose
 
 
+# Centreline, thickness and surface of the loaded tissue at each striking
+# apparatus. Muscle bellies attach inside the mechanism at both endpoints.
+ORGAN_INSERTIONS = {
+    'carrion_chandler': ('WickHead', [(-.07,-.32,.29),(-.145,-.39,.36),(-.135,-.47,.49),(-.077,-.51,.57)], [.037,.080,.059,.027], 'wax'),
+    'salter_of_names': ('Claw.L', [(.20,-.15,.26),(.28,-.25,.31),(.38,-.32,.34),(.41,-.39,.35)], [.026,.071,.060,.021], 'shell_inner'),
+    'cradle_widow': ('Jaw', [(-.08,-.27,.48),(-.145,-.35,.52),(-.147,-.41,.45),(-.102,-.452,.38)], [.023,.054,.037,.012], 'choir_flesh'),
+    'hearth_chimera': ('FurnaceJaw', [(-.25,-.31,.445),(-.21,-.439,.410),(-.09,-.481,.393),(.04,-.453,.436)], [.029,.069,.052,.029], 'choir_flesh'),
+    'organ_votary': ('PipeBank', [(-.31,.09,.70),(-.21,.144,.84),(.06,.140,.92),(.20,.086,1.03)], [.054,.091,.082,.038], 'hide'),
+    'tide_chorister': ('Throat', [(-.083,-.151,.63),(-.188,-.22,.78),(-.246,-.22,.94),(-.28,-.24,1.07)], [.044,.084,.063,.026], 'shell_inner'),
+    'thorn_abbess': ('BoughArm2', [(-.08,.026,1.62),(-.26,-.024,1.68),(-.40,-.033,1.81),(-.60,-.073,1.94)], [.042,.077,.056,.022], 'shell_inner'),
+    'marrow_notary': ('QuillArm',[(.12,.105,.47),(.22,.015,.51),(.335,-.012,.53),(.38,-.113,.49)], [.034,.076,.052,.020], 'choir_flesh'),
+    'pulpit_runner': ('LanceArm',[(.27,.011,1.16),(.36,-.017,1.09),(.442,-.086,1.17),(.478,-.145,1.29)], [.027,.058,.044,.023], 'choir_flesh'),
+    'shutter_saint': ('Shutter.R',[(-.18,-.037,.592),(-.29,-.103,.568),(-.40,-.112,.636),(-.48,-.083,.682)], [.023,.064,.040,.020], 'wax'),
+    'last_archivist': ('PressJaw',[(-.04,.14,.91),(-.105,.097,.83),(-.144,-.005,.77),(-.138,-.087,.719)], [.028,.057,.041,.022], 'hide'),
+}
+
+
 def build(asset_id):
     if asset_id in UNUSUAL:
         figure = BodyPlan()
         _RECIPES[asset_id](figure)
+        joint,points,radii,tile=ORGAN_INSERTIONS[asset_id]
+        insertion=Socket(figure.k,joint,(0,0,0))
+        insertion.sinew(points,radii,tile,8)
         figure.k.pose = body_motion(figure,asset_id)
     else:
         figure = Figure(asset_id)

@@ -31,6 +31,7 @@ class Kit:
         self.materials=[]
         self.uv=[]
         self.weights=[]
+        self.vertex_tints={}
         self.parts={}
         self.current=None
         self.motion={}

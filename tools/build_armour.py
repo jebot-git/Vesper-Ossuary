@@ -8,6 +8,8 @@ from PIL import Image, ImageDraw
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from library.armour_sets import SETS,SLOTS
+from library.equipment_selection import ARMOUR
+from library.equipment_selection import ARMOUR
 from library.armour import piece
 from library.armour_gltf import export
 from library.materials import CELL,GUTTER,NAMES
@@ -53,8 +55,11 @@ def armour_atlas():
 
 def main():
     armour_atlas()
-    sets={}
+    selected='--selected' in sys.argv
+    catalog_path=ROOT/'armour/catalog.json'
+    sets=json.loads(catalog_path.read_text())['sets'] if selected and catalog_path.exists() else {}
     for slug,design in SETS.items():
+        if selected and slug not in ARMOUR: continue
         chunks={}
         for slot in SLOTS:
             k=piece(slug,slot)
@@ -64,9 +69,10 @@ def main():
             if tris>1600: raise ValueError((slug,slot,tris))
             chunks[slot]={'asset':str(rel),'triangles':tris,'sha256':sha256(path.read_bytes()).hexdigest(),
                           'joints':list(dict.fromkeys(k.weights))}
-        sets[slug]={'name':design.name,'weightClass':design.weight_class,'emblem':design.emblem,'pieces':chunks}
-    (ROOT/'armour/catalog.json').write_text(json.dumps({'version':1,'sets':sets},indent=2)+'\n')
-    print(f'{len(sets)} armour sets, {len(sets)*len(SLOTS)} wearable pieces')
+        sets[slug]={'available':slug in ARMOUR,'name':design.name,'weightClass':design.weight_class,'emblem':design.emblem,'pieces':chunks}
+    catalog_path.write_text(json.dumps({'version':1,'sets':sets},indent=2)+'\n')
+    count=len(ARMOUR) if selected else len(sets)
+    print(f'{count} armour sets built, {count*len(SLOTS)} wearable pieces')
 
 
 if __name__=='__main__':

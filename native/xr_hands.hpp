@@ -47,7 +47,7 @@ struct Input {
     std::optional<Pose> grip,aim;
     float trigger=0,squeeze=0;
     bool triggerTouched=false,thumbTouched=false;
-    bool menuDown=false;
+    bool menuDown=false,yDown=false;
 };
 struct Skeleton {
     std::array<std::string,Count> names;
@@ -79,7 +79,8 @@ struct Skeleton {
             for (int i=ThumbMeta;i<XrJoints;++i) {
                 const auto& r=rest[side];
                 const Vec3 forward=i+1<XrJoints && parent[i+1]==i?r[i+1]-r[i]:r[i]-r[parent[i]];
-                opticalBind[side][i]=anatomicalFrame(forward,{0,1,0});
+                const Vec3 dorsal=i<=ThumbTip?Vec3{side?-1.f:1.f,.42f,0}:Vec3{0,1,0};
+                opticalBind[side][i]=anatomicalFrame(forward,dorsal);
             }
         }
     }
@@ -175,9 +176,10 @@ inline ArmPose solve(const Skeleton& rig,Side side,const Input& input,Vec3 eye,f
         const auto& base=out.bones[parent].pose;
         // Spread and oppose the thumb from its own metacarpal. Independently
         // articulate the index while the other three fingers form the grip.
-        const float flex=thumb?(index==0?.50f:index==3?0.f:.72f):
+        const float flex=thumb?(index==0?.94f:index==3?0.f:.82f):
                             (index==0?.09f:index==4?0.f:index==2?1.48f:1.04f);
-        const auto hinge=thumb?unit(Vec3{-1,sign*.75f,0}):Vec3{-1,0,0};
+        // Curl the thumb across the palm toward the little finger.
+        const auto hinge=thumb?unit(Vec3{-.48f,-sign,0}):Vec3{-1,0,0};
         auto localCurl=axisAngle(hinge,curl*flex);
         if (i==ThumbMeta && !input.thumbTouched) {
             // Extend the thumb across the knuckle row as the other fingers

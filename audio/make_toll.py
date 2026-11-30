@@ -1,48 +1,62 @@
-"""Rebuild the dry ward bell as a mono, 48 kHz PCM one-shot."""
-from array import array
-from math import exp, pi, sin
+"""Edit the archived field recording into the three Last Round bell cues."""
+from io import BytesIO
 from pathlib import Path
-from random import Random
-import sys
+import subprocess
 import wave
 
-RATE = 48_000
-SECONDS = 4.0
-# Close bronze modes decay at different rates, producing a slight beating tail.
-# Each row gives a frequency in Hz, relative amplitude and amplitude decay in s.
-MODES = (
-    (231.0, 0.13, 0.67),
-    (457.6, 0.32, 0.73),
-    (461.1, 0.20, 0.61),
-    (574.0, 0.23, 0.51),
-    (933.8, 0.16, 0.36),
-    (1173.3, 0.08, 0.22),
-    (1764.9, 0.045, 0.15),
-    (2651.7, 0.035, 0.09),
-)
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent
+STRIKE = ROOT / 'sources' / 'church-bell-kgeshev.mp3'
+PEAL = ROOT / 'sources' / 'church-bell-sardin.flac'
+RATE = 48000
 
 
-def render(path):
-    random = Random(8024)
-    mixed = []
-    for index in range(round(SECONDS * RATE)):
-        t = index / RATE
-        resonances = sum(
-            level * exp(-t / decay) * sin(2 * pi * frequency * t)
-            for frequency, level, decay in MODES
-        )
-        clapper = random.uniform(-0.1, 0.1) * exp(-t / 0.004)
-        strike = 1.0 - exp(-t / 0.0015)
-        smooth_tail = min(1.0, (SECONDS - t) / 0.08)
-        mixed.append((resonances + clapper) * strike * smooth_tail)
-    gain = 0.65 * 32767 / max(abs(sample) for sample in mixed)
-    pcm = array('h', (round(sample * gain) for sample in mixed))
-    if sys.byteorder == 'big':
-        pcm.byteswap()
-    with wave.open(str(path), 'wb') as output:
-        output.setparams((1, 2, RATE, len(pcm), 'NONE', 'not compressed'))
-        output.writeframes(pcm.tobytes())
+def recording(source, speed):
+    # Changing playback speed moves the recorded attack and natural decay together.
+    # Preserve the quiet leading edge, removing the field recorder's silent leader.
+    start = .089 if source == STRIKE else 0.
+    filters = (f'atrim=start={start},aresample={RATE},asetrate={round(RATE * speed)},'
+               f'aresample={RATE},highpass=f=42')
+    raw = subprocess.check_output([
+        'ffmpeg', '-v', 'error', '-i', str(source), '-af', filters, '-ac', '1',
+        '-ar', str(RATE), '-f', 'f32le', '-',
+    ])
+    return np.frombuffer(raw, dtype='<f4')
+
+
+def phrase(source, events, seconds):
+    mix = np.zeros(round(seconds * RATE), dtype=np.float64)
+    for onset, speed, gain in events:
+        offset = round(onset * RATE)
+        take = recording(source, speed)[:len(mix) - offset]
+        mix[offset:offset + len(take)] += take * gain
+    fade = round(.18 * RATE)
+    attack = round(.003 * RATE)
+    mix[:attack] *= np.linspace(0., 1., attack)
+    mix[-fade:] *= np.linspace(1., 0., fade)
+    peak = np.max(np.abs(mix))
+    if peak < .001:
+        raise ValueError('Bell recording is silent')
+    return np.rint(mix * (.65 * 32767 / peak)).astype('<i2')
+
+
+def write(name, pcm):
+    stream = BytesIO()
+    with wave.open(stream, 'wb') as out:
+        out.setparams((1, 2, RATE, 0, 'NONE', 'not compressed'))
+        out.writeframes(pcm.tobytes())
+    path = ROOT / name
+    if path.suffix == '.wav':
+        path.write_bytes(stream.getvalue())
+    else:
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'pipe:0',
+                        '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact',
+                        '-c:a', 'libvorbis', '-q:a', '4', str(path)],
+                       input=stream.getvalue(), check=True)
 
 
 if __name__ == '__main__':
-    render(Path(__file__).with_name('ward_bell.wav'))
+    write('ward_bell.wav', phrase(STRIKE, [(0, 1., 1.)], 4.))
+    write('ward_clock.ogg', phrase(PEAL, [(0, 1., 1.)], 11.7))
+    write('warden_warning.ogg', phrase(STRIKE, [(0, 1.06, .85), (.84, 1.06, 1.)], 4.9))

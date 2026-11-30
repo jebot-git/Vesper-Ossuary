@@ -6,10 +6,13 @@
 #include <cstring>
 #include <iostream>
 #include <numeric>
+#include <chrono>
+#include <fstream>
 
 namespace vesper::vr {
 namespace {
 constexpr int sampleRate=48000;
+constexpr int musicSampleRate=32000;
 // The Mecha attenuation curve uses vehicle-scale distances. Sixteen engine units
 // per dungeon metre puts its half-amplitude point just over five metres away.
 constexpr float unitsPerMetre=16.f;
@@ -56,6 +59,36 @@ std::vector<float> loadSample(const std::filesystem::path& path, bool loop) {
     return pcm;
 }
 
+std::vector<int16_t> loadMusic(const std::filesystem::path& path) {
+    // The packer writes little-endian, stereo 16-bit PCM WAV at 32 kHz.
+    // Read the data chunk directly, avoiding both an SDL conversion workspace
+    // and a second float copy of an entire song.
+    std::ifstream in(path,std::ios::binary);
+    auto read=[&](char* bytes,std::streamsize n){if(!in.read(bytes,n))throw std::runtime_error("Truncated rhythm WAV "+path.string());};
+    auto u32=[&](){unsigned char b[4];read(reinterpret_cast<char*>(b),4);return uint32_t(b[0])|(uint32_t(b[1])<<8)|(uint32_t(b[2])<<16)|(uint32_t(b[3])<<24);};
+    auto u16=[&](){unsigned char b[2];read(reinterpret_cast<char*>(b),2);return uint16_t(b[0])|(uint16_t(b[1])<<8);};
+    char id[4];read(id,4);if(std::memcmp(id,"RIFF",4))throw std::runtime_error("Invalid rhythm WAV "+path.string());
+    (void)u32();read(id,4);if(std::memcmp(id,"WAVE",4))throw std::runtime_error("Invalid rhythm WAV "+path.string());
+    bool format=false;
+    while(in){
+        read(id,4);const auto size=u32();const auto start=in.tellg();
+        if(!std::memcmp(id,"fmt ",4)){
+            if(size<16)throw std::runtime_error("Invalid rhythm WAV format "+path.string());
+            const auto type=u16(),channels=u16();const auto rate=u32();(void)u32();(void)u16();const auto bits=u16();
+            format=type==1 && channels==2 && rate==musicSampleRate && bits==16;
+        }else if(!std::memcmp(id,"data",4)){
+            if(!format || !size || size%4)throw std::runtime_error("Unsupported rhythm WAV format "+path.string());
+            std::vector<int16_t> result(size/2);read(reinterpret_cast<char*>(result.data()),size);
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+            for(auto& sample:result)sample=static_cast<int16_t>(SDL_Swap16(static_cast<uint16_t>(sample)));
+#endif
+            return result;
+        }
+        in.seekg(start+std::streamoff(size+(size&1)));if(!in)throw std::runtime_error("Invalid rhythm WAV chunk "+path.string());
+    }
+    throw std::runtime_error("Missing rhythm WAV data "+path.string());
+}
+
 iron::SpatialAudio::Priority voicePriority(SoundPriority priority){
     using Priority=iron::SpatialAudio::Priority;
     switch(priority){
@@ -90,17 +123,50 @@ void DungeonMixer::update(const hands::Pose& listener,std::span<const SoundEvent
     if(wanted!=bed.data){
         previousBed=bed;
         bed={wanted,0,0};
+        outgoingArchitecture=architecture;
+        outgoingCursor=architectureCursor;
+        architecture=nullptr;
+        constexpr std::string_view prefix="audio/foley/district_";
+        if(wanted && bedPath.starts_with(prefix)){
+            const auto detail=samples.find("audio/foley/architecture_"+bedPath.substr(prefix.size()));
+            if(detail!=samples.end()){
+                architecture=&detail->second;
+                architectureCursor=architecture->size();
+                roomSequence=uint32_t(chamber)*747796405u+2891336453u;
+                untilArchitecture=sampleRate*(4+roomSequence%5);
+            }
+        }
     }
     for(const auto& event:events){
         const auto it=samples.find(event.path);
-        if(it!=samples.end())
-            spatial.play(it->second,event.position*unitsPerMetre,event.gain,1,voicePriority(event.priority));
+        if(it==samples.end()) continue;
+        spatial.play(it->second,event.position*unitsPerMetre,event.gain,1,voicePriority(event.priority));
+        if(event.priority==SoundPriority::Foreground && event.gain>0)
+            focusFrames=sampleRate/4;
     }
 }
 
 void DungeonMixer::silence(){
     spatial.clear();
     bed={}; previousBed={}; limiterGain=1; currentChamber=-2;
+    musicGain=0;
+    architecture=outgoingArchitecture=nullptr; focusFrames=0; bedFocus=1;
+}
+
+std::vector<int16_t> DungeonMixer::replaceMusic(std::vector<int16_t> stereo){
+    musicSamples.swap(stereo);musicCursor=0;musicGain=0;return stereo;
+}
+void DungeonMixer::music(double position,double rate,float gain,bool enabled){
+    if(!enabled || musicSamples.empty() || !std::isfinite(position) || !std::isfinite(rate) || rate<=0){
+        musicGain=0;return;
+    }
+    const double target=std::clamp(position*musicSampleRate,0.,double(musicSamples.size()/2));
+    // Keep gradual callback drift below the grading window. Seek only on a
+    // discontinuity; small errors settle without an audible splice.
+    if(musicGain==0 || std::abs(target-musicCursor)>musicSampleRate*.055)musicCursor=target;
+    const double trim=std::clamp((target-musicCursor)/musicSampleRate*.5,-.012,.012);
+    musicRate=std::clamp(rate+trim,.25,2.0);
+    musicGain=std::clamp(gain,0.f,1.f);
 }
 
 void DungeonMixer::mix(std::span<float> stereo){
@@ -115,9 +181,35 @@ void DungeonMixer::mix(std::span<float> stereo){
         return sample;
     };
     for(size_t i=0;i+1<stereo.size();i+=2){
-        const float room=tick(bed,bedGain)+tick(previousBed,0);
+        float room=tick(bed,bedGain)+tick(previousBed,0);
+        if(outgoingArchitecture && previousBed.data && outgoingCursor<outgoingArchitecture->size())
+            room+=(*outgoingArchitecture)[outgoingCursor++]*previousBed.gain*.68f;
+        if(architecture){
+            if(architectureCursor<architecture->size()){
+                room+=(*architecture)[architectureCursor++]*bed.gain*.68f;
+            }else if(untilArchitecture==0){
+                architectureCursor=0;
+                roomSequence=1664525u*roomSequence+1013904223u;
+                untilArchitecture=sampleRate*(13+(roomSequence>>16)%15);
+            }else --untilArchitecture;
+        }
+        // Give spatial foreground transients room without changing their HRTF
+        // or delaying their onset. Release the bed smoothly after the warning.
+        if(focusFrames){
+            --focusFrames;
+            bedFocus=std::max(.56f,bedFocus-1.f/(sampleRate*.04f));
+        }else bedFocus=std::min(1.f,bedFocus+1.f/(sampleRate*.66f));
+        room*=bedFocus;
         auto& l=stereo[i]; auto& r=stereo[i+1];
         l+=room; r+=room;
+        const size_t frame=size_t(musicCursor);
+        if(musicGain>0 && frame+1<musicSamples.size()/2){
+            const float a=float(musicCursor-frame);
+            constexpr float pcmScale=1.f/32768.f;
+            l+=musicGain*pcmScale*(musicSamples[2*frame]*(1-a)+musicSamples[2*frame+2]*a);
+            r+=musicGain*pcmScale*(musicSamples[2*frame+1]*(1-a)+musicSamples[2*frame+3]*a);
+            musicCursor+=musicRate*musicSampleRate/sampleRate;
+        }
         const float peak=std::max(std::abs(l),std::abs(r));
         const float target=peak>.92f?.92f/peak:1.f;
         limiterGain=std::min(target,limiterGain+(1-limiterGain)*.0002f);
@@ -125,7 +217,7 @@ void DungeonMixer::mix(std::span<float> stereo){
     }
 }
 
-DungeonAudio::DungeonAudio(const std::filesystem::path& root){
+DungeonAudio::DungeonAudio(const std::filesystem::path& root):root(root){
     if(SDL_InitSubSystem(SDL_INIT_AUDIO)!=0){
         std::cerr<<"Audio unavailable: "<<SDL_GetError()<<'\n';
         return;
@@ -155,9 +247,30 @@ void DungeonAudio::update(ControlsScene& scene,const hands::Pose& listener){
     if(!device) return;
     if(scene.soundPaused() || scene.soundGain()==0){suspend(); return;}
     const auto bedPath=scene.soundBed();
+    const auto playback=scene.rhythmPlayback();
+    std::vector<int16_t> loaded;
+    bool replace=false;
+    if(musicLoad.valid() && musicLoad.wait_for(std::chrono::seconds(0))==std::future_status::ready){
+        try { loaded=musicLoad.get(); }
+        catch(const std::exception& e){std::cerr<<"Rhythm audio unavailable: "<<e.what()<<'\n';}
+        musicPath=pendingMusic;pendingMusic.clear();replace=true;
+    }
+    if(playback.active && playback.audio!=musicPath && !musicLoad.valid()){
+        const std::filesystem::path relative(playback.audio);
+        const auto safe=relative.lexically_normal();
+        if(!relative.is_absolute() && safe.parent_path()==std::filesystem::path("audio/rhythm") && safe.extension()==".wav"){
+            pendingMusic=playback.audio;
+            const auto path=root/safe;
+            musicLoad=std::async(std::launch::async,[path]{return loadMusic(path);});
+        }else{
+            musicPath=playback.audio;loaded.clear();replace=true;
+        }
+    }
     SDL_LockAudioDevice(device);
     mixer->setGain(scene.soundGain());
     mixer->update(listener,events,bedPath,scene.chamber());
+    if(replace)loaded=mixer->replaceMusic(std::move(loaded));
+    mixer->music(playback.position,playback.rate,float(playback.gain),playback.active && playback.audio==musicPath);
     SDL_UnlockAudioDevice(device);
     if(!active){
         SDL_PauseAudioDevice(device,0);

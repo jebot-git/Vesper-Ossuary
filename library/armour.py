@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from .kit import Kit, cross, unit
 from .armour_sets import SETS
+from .equipment_selection import ARMOUR
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -177,7 +178,7 @@ def head(k,d):
         tag(k,0,.124,1.625,.092,.089,m,'leaf')
 
 
-def body(k,d):
+def body(k,d,slug=None):
     k.use('Chest')
     cut=d.body; m=d.shell;l=d.lining;t=d.hardware
     width={'cloth':.188,'leather':.196,'mail':.205,'plate':.216}[d.weight_class]
@@ -217,7 +218,7 @@ def body(k,d):
                 tube(k,(s*.096,depth+.014,1.33),(0,depth+.015,1.427),.014,.011,t)
     elif cut in ('shortcoat','pouch','capstan','collar','bellcoat'):
         for s in (-1,1):
-            if cut in ('shortcoat','pouch'):
+            if cut in ('shortcoat','pouch') and slug not in ARMOUR:
                 k.box((s*.13,.12,1.07),(.075,.064,.104),l)
                 tag(k,s*.13,.151,1.081,.074,.064,t,'point')
             if cut in ('collar','bellcoat'):
@@ -234,6 +235,15 @@ def body(k,d):
             for v in range(3):
                 z=.97-v*.069
                 tag(k,side*(.106+.016*v),.132-.008*v,z,.157,.13,m if v!=1 else t,'shield')
+    # Two physical storage pouches correspond to the two torso inventory slots.
+    # They sit below the belt on opposite sides and remain part of the Chest
+    # shell, so independently equipped arm pieces never drag them away.
+    if slug in ARMOUR:
+        for side in (-1,1):
+            x=side*.112
+            k.box((x,depth+.023,1.035),(.080,.048,.102),l)
+            k.box((x,depth+.049,1.073),(.084,.012,.031),m)
+            k.box((x,depth+.056,1.065),(.016,.009,.018),t)
     # The workshop mark is legible in relief even against polished metal.
     tag(k,0,depth+.022,1.318,.127,.144,l,'shield' if cut!='folio' else 'bar')
     glyph(k,d.emblem,0,depth+.037,1.324,.092,t)
@@ -439,5 +449,6 @@ def piece(slug,slot):
     k=Kit()
     for name,(parent,pivot) in joints(slot).items():
         k.part(name,blender(pivot),parent)
-    {'head':head,'body':body,'arms':arms,'legs':legs}[slot](k,SETS[slug])
+    if slot=='body':body(k,SETS[slug],slug)
+    else:{'head':head,'arms':arms,'legs':legs}[slot](k,SETS[slug])
     return k

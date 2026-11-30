@@ -1,4 +1,5 @@
 #pragma once
+#include "armour_wear.hpp"
 #include "encounter.hpp"
 #include "champion_injury.hpp"
 #include "xr_hands.hpp"
@@ -32,6 +33,8 @@ class Avatar {
     float injuryClock=0;
     injury::Stage condition=injury::Stage::Whole;
     injury::Remains remains;
+    iron::Vec3 complexion{};
+
 
     static uint32_t count(std::istream& in,uint32_t limit) {
         uint32_t value=0;
@@ -48,7 +51,7 @@ class Avatar {
         return text;
     }
 
-    void append(Surface& skin,hands::Pose torso,bool armour,bool capture) {
+    void append(Surface& skin,hands::Pose torso,bool armour,bool capture,int durability=100) {
         for (size_t i=0;i<skin.vertices.size();++i) {
             const auto& v=skin.vertices[i];
             iron::Vec3 p{};
@@ -64,6 +67,16 @@ class Avatar {
         }
         for (size_t i=0;i<skin.indices.size();i+=3) {
             if (!(skin.visible[skin.indices[i]] && skin.visible[skin.indices[i+1]] && skin.visible[skin.indices[i+2]])) continue;
+            float panelTint=1.f;
+            if(durability<100){
+                iron::Vec3 centre{};
+                for(int j=0;j<3;++j){
+                    const auto& v=skin.vertices[skin.indices[i+j]];
+                    centre=centre+iron::Vec3{v.p[0],v.p[1],v.p[2]};
+                }
+                panelTint=armourPanelTint(centre*(1.f/3),durability);
+                if(!panelTint)continue;
+            }
             const auto region=injury::region(skin.sections[i/3],condition);
             if(region==injury::Region::Opening || (region==injury::Region::Detached && !capture))continue;
             auto& out=region==injury::Region::Detached?(armour?remains.armour:remains.skin):posed;
@@ -73,7 +86,7 @@ class Avatar {
                 iron::Vec3 tint{v.tint[0],v.tint[1],v.tint[2]};
                 if(region==injury::Region::Bruise)
                     tint={tint.x*.65f,tint.y*(armour?.56f:.28f),tint.z*(armour?.51f:.48f)};
-                out.push_back({skin.positions[index],tint,v.uv[0],v.uv[1],2.f});
+                out.push_back({skin.positions[index],tint*panelTint,v.uv[0],v.uv[1],2.f});
             }
         }
     }
@@ -121,6 +134,9 @@ public:
         }
     }
     const hands::Skeleton& skeleton() const {return rig;}
+    // Exertion pulses along painted vessels. Hunger affects the whole complexion,
+    // while thirst accentuates dry creases on joints and palms.
+    iron::Vec3 skinCondition() const {return complexion;}
     size_t bareVertexCount() const {return bareCount;}
     const iron::WorldMesh& mesh() const {return posed;}
     const std::array<hands::ArmPose,2>& poses() const {return solved;}
@@ -136,6 +152,12 @@ public:
         if(condition!=injury::Stage::Dead)remains.clear();
         const float tick=std::isfinite(dt)?std::clamp(dt,0.f,.15f):0.f;
         injuryClock=std::fmod(injuryClock+tick,60.f);
+        const auto& c=player.champion;
+        const float fatigue=std::clamp(1.f-1.5f*c.stamina.current/c.stamina.maximum,0.f,1.f);
+        auto depletion=[](int reserve){return std::clamp((640.f-reserve)/1152.f,0.f,1.f);};
+        complexion={fatigue*(.7f+.3f*std::sin(injuryClock*2.f*iron::pi*1.5f)),
+                    depletion(c.food),depletion(c.water)};
+        if(!c.alive())complexion.x=0;
         const bool capture=condition==injury::Stage::Dead && remains.skin.empty() && solved[1].source!=hands::Source::Lost;
         if(capture)remains.pivot=solved[1].bones[hands::Wrist].pose.p;
         else if(!remains.skin.empty())remains.elapsed=std::min(3.f,remains.elapsed+tick);
@@ -147,7 +169,7 @@ public:
         remains.pool(posed,floorY);
         bareCount=posed.size();
         const auto layer=player.armourMesh(BodyPart::Arms);
-        if (!layer.empty()) append(skins.at(layer),torso,true,capture);
+        if (!layer.empty()) append(skins.at(layer),torso,true,capture,player.fabricCondition(BodyPart::Arms));
         remains.append(posed,remains.armour,floorY);
     }
 };

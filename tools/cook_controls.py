@@ -1,16 +1,20 @@
-"""Cook the rest meshes used by the native spatial inventory and practice room."""
+"""Cook the native rest-mesh library and per-surface Gouraud treatment selectors."""
 import json
 from pathlib import Path
 import struct
+from tempfile import NamedTemporaryFile
 
 import numpy as np
+
+from membrane_surfaces import membrane_mask
+from tissue_surfaces import tissue_mask, wet_eye_mask
 
 ROOT = Path(__file__).resolve().parents[1]
 DTYPE = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
 LANES = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 
 
-def model(path):
+def model(path, role):
     data = path.read_bytes()
     length, = struct.unpack_from('<I', data, 12)
     doc = json.loads(data[20:20+length])
@@ -30,29 +34,78 @@ def model(path):
     attr = surface['attributes']
     position = read(attr['POSITION'])
     colour = np.rint(read(attr['COLOR_0'])[:, :3].clip(0, 1)*255)
-    vertices = np.empty(len(position), dtype=[('p', '<f4', 3), ('uv', '<f4', 2), ('rgb', 'u1', 3)])
-    vertices['p'], vertices['uv'], vertices['rgb'] = position, read(attr['TEXCOORD_0']), colour
+    uv = read(attr['TEXCOORD_0'])
+    colour = colour.astype('u1')
+    tiles = np.floor(uv[:, 0]*4).astype(int) + 4*np.floor(uv[:, 1]*4).astype(int)
+    if 'JOINTS_0' in attr:
+        mesh_node = next(n for n in doc['nodes'] if n.get('mesh') == 0)
+        skin = doc['skins'][mesh_node['skin']]
+        names = np.array([doc['nodes'][j]['name'] for j in skin['joints']])
+        weights = read(attr['WEIGHTS_0'])
+        joints = names[read(attr['JOINTS_0'])[np.arange(len(position)), weights.argmax(axis=1)]]
+    else:
+        joints = np.full(len(position), '')
     indices = read(surface['indices']).reshape(-1)
+    # Tissue and membrane membership comes from the original authored palette.
+    selector = colour
+    if '_VESPER_BASE_COLOR' in attr:
+        selector = np.rint(read(attr['_VESPER_BASE_COLOR'])[:, :3].clip(0, 1)*255).astype('u1')
+    marker = np.full(len(position), 2, dtype='u1')
+    marker[tissue_mask(path.stem, role, tiles, selector, joints)] = 4
+    marker[wet_eye_mask(path.stem, role, tiles, selector, joints, position)] = 6
+    marker[membrane_mask(path.stem, tiles, selector, joints, position, indices)] = 5
+    marker[joints=="Cylinder"]=8
+    if path.stem == 'mercy_phial':
+        # The stopper starts inside the neck. The flange at 154 mm stays on
+        # the bottle as the player pulls out the stopper and attached cork.
+        height = position[:, 1]
+        marker[(height > .155) | np.isclose(height, .146, atol=1e-6)] = 9
+    if role == 'backpack':
+        # Isolate vellum via the padded atlas swatch; thread, leather and the
+        # nearby brass buckles retain the sack's normal illumination response.
+        vellum=(uv[:,0]<.5) & (uv[:,1]>320/512) & (uv[:,1]<448/512)
+        marker[vellum]=7
+    vertices = np.empty(len(position), dtype=[('p', '<f4', 3), ('uv', '<f4', 2), ('rgb', 'u1', 3), ('marker','u1')])
+    vertices['p'], vertices['uv'], vertices['rgb'], vertices['marker'] = position, uv, colour, marker
     assert indices.max() < len(vertices) < 65536 and not len(indices)%3
-    return struct.pack('<II', len(vertices), len(indices))+vertices.tobytes()+indices.astype('<u2').tobytes()
+    triangles = marker[indices].reshape(-1, 3)
+    if np.any(triangles != triangles[:, :1]):
+        raise ValueError(f"{path}: mixed surface treatment within triangle")
+    counts = np.bincount(triangles[:, 0], minlength=7)
+    return struct.pack('<II', len(vertices), len(indices))+vertices.tobytes()+indices.astype('<u2').tobytes(), counts
 
 
 def main():
     catalogue = json.loads((ROOT/'review/catalog.json').read_text())
     armour = json.loads((ROOT/'armour/catalog.json').read_text())['sets']
-    paths = {value['file'] for value in catalogue.values() if value['role'] in ('melee', 'ranged', 'inventory')}
-    paths.update(v['asset'] for suit in armour.values() for v in suit['pieces'].values())
-    paths.update(v['asset'] for v in json.loads((ROOT/'combat/player-weapons.json').read_text())['weapons'].values())
-    from cook_dungeon_motion import DENIZENS
-    paths.update(catalogue[name]['file'] for name in DENIZENS)
-    paths.add('player/trail-sack.glb')
+    retired = {'lancet_key', 'wax_pass', 'mourning_coin', 'wake_register'}
+    roles = {v['file']: v['role'] for key, v in catalogue.items() if key not in retired}
+    roles.update({v['asset']: 'armour' for suit in armour.values() for v in suit['pieces'].values()})
+    for weapon in json.loads((ROOT/'combat/player-weapons.json').read_text())['weapons'].values():
+        roles.setdefault(weapon['asset'], 'weapon')
+    roles['player/trail-sack.glb'] = 'backpack'
+    roles['player/munition-casket.glb'] = 'inventory'
+    roles['player/bullet-pouch.glb'] = 'inventory'
+    for kind in ('plain','heavy','cinder','bile','aether'):
+        roles[f'player/round-{kind}.glb'] = 'inventory'
+    roles['player/arms.glb'] = 'skin'
     target = ROOT/'player/controls-models.bin'
-    with target.open('wb') as out:
-        out.write(b'VCR1'+struct.pack('<I', len(paths)))
-        for path in sorted(paths):
-            encoded = path.encode()
-            out.write(struct.pack('<H', len(encoded))+encoded+model(ROOT/path))
-    print(f'{len(paths)} rest meshes, {target.stat().st_size:,} bytes')
+    coverage = {}
+    with NamedTemporaryFile(dir=target.parent, delete=False) as out:
+        temporary = Path(out.name)
+        try:
+            out.write(b'VCR2'+struct.pack('<I', len(roles)))
+            for path, role in sorted(roles.items()):
+                encoded = path.encode()
+                data, counts = model(ROOT/path, role)
+                out.write(struct.pack('<H', len(encoded))+encoded+data)
+                coverage[path] = dict(role=role, opaque=int(counts[2]+counts[7:].sum()), tissue=int(counts[4]), membrane=int(counts[5]), wet_eye=int(counts[6]))
+        except BaseException:
+            temporary.unlink(missing_ok=True)
+            raise
+    temporary.replace(target)
+    (ROOT/'review/gouraud-coverage.json').write_text(json.dumps(coverage, indent=2)+'\n')
+    print(f'{len(roles)} rest meshes, {target.stat().st_size:,} bytes')
 
 
 if __name__ == '__main__':

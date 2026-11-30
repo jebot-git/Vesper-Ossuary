@@ -1,0 +1,879 @@
+{
+  "contact/counter": [
+    "clank1",
+    "hammer-1",
+    "quiver-leather-squeeze-02"
+  ],
+  "contact/guard": [
+    "clank1",
+    "draw-1",
+    "rattle1"
+  ],
+  "contact/hit": [
+    "hammer-1",
+    "mud-steps-01"
+  ],
+  "contact/intercept": [
+    "pane0"
+  ],
+  "contact/open": [
+    "clank1",
+    "pane0"
+  ],
+  "contact/rearm": [
+    "clank1",
+    "rattle1"
+  ],
+  "contact/riposte": [
+    "clank1",
+    "sweep-1"
+  ],
+  "contact/weakpoint": [
+    "pane0"
+  ],
+  "enemy/ambulance_star-alert": [
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/attack-crush": [
+    "clank1",
+    "hammer-1"
+  ],
+  "enemy/attack-sweep": [
+    "rattle1",
+    "sweep-1"
+  ],
+  "enemy/attack-tackle": [
+    "boots-leather-jump-01",
+    "gravel-1"
+  ],
+  "enemy/attack-thrust": [
+    "claw0",
+    "draw-1"
+  ],
+  "enemy/attack-volley": [
+    "arrow-feathers-01",
+    "flutter-0"
+  ],
+  "enemy/boot-death": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "snort"
+  ],
+  "enemy/boot-hit": [
+    "boots-leather-jump-01",
+    "jaw0",
+    "snort"
+  ],
+  "enemy/boot-retreat": [
+    "boots-leather-jump-01",
+    "snort"
+  ],
+  "enemy/boot-stagger": [
+    "boots-leather-jump-01",
+    "closure-0",
+    "snort"
+  ],
+  "enemy/boot-step": [
+    "boots-leather-jump-01",
+    "gravel-1"
+  ],
+  "enemy/bridle_hound-alert": [
+    "quiver-leather-squeeze-02",
+    "saliva",
+    "throat"
+  ],
+  "enemy/brine-death": [
+    "quiver-leather-squeeze-02",
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/brine-hit": [
+    "jaw0",
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/brine-retreat": [
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/brine-stagger": [
+    "closure-0",
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/brine-step": [
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/candle_ewe-alert": [
+    "quiver-leather-squeeze-02",
+    "saliva",
+    "throat"
+  ],
+  "enemy/carrion_chandler-alert": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "snort"
+  ],
+  "enemy/catafalque_kite-alert": [
+    "flutter-0",
+    "voice-0"
+  ],
+  "enemy/chasuble_ray-alert": [
+    "flutter-0",
+    "voice-0"
+  ],
+  "enemy/choir_clam-alert": [
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/choir_twin-alert": [
+    "arrow-feathers-01",
+    "hiss0"
+  ],
+  "enemy/cistern_cantor-alert": [
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/cistern_diver-alert": [
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/clockglass_widow-alert": [
+    "claw0",
+    "closure-0"
+  ],
+  "enemy/cradle_widow-alert": [
+    "claw0",
+    "closure-0"
+  ],
+  "enemy/flue_keeper-alert": [
+    "clank1",
+    "claw0",
+    "rattle1"
+  ],
+  "enemy/font_hydra-alert": [
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/glass-death": [
+    "draw-1",
+    "pane0",
+    "quiver-leather-squeeze-02"
+  ],
+  "enemy/glass-hit": [
+    "draw-1",
+    "hammer-1",
+    "pane0"
+  ],
+  "enemy/glass-retreat": [
+    "draw-1",
+    "pane0"
+  ],
+  "enemy/glass-stagger": [
+    "closure-0",
+    "draw-1",
+    "pane0"
+  ],
+  "enemy/glass-step": [
+    "draw-1",
+    "pane0"
+  ],
+  "enemy/glass_lecturer-alert": [
+    "clank1",
+    "pane0"
+  ],
+  "enemy/grave_shingle-alert": [
+    "clank1",
+    "claw0",
+    "rattle1"
+  ],
+  "enemy/hearse_crab-alert": [
+    "claw0",
+    "closure-0"
+  ],
+  "enemy/hearth_chimera-alert": [
+    "quiver-leather-squeeze-02",
+    "saliva",
+    "throat"
+  ],
+  "enemy/hem_threader-alert": [
+    "arrow-feathers-01",
+    "hiss0"
+  ],
+  "enemy/incense_train-alert": [
+    "clank1",
+    "claw0",
+    "rattle1"
+  ],
+  "enemy/ink_surgeon-alert": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "snort"
+  ],
+  "enemy/iron-death": [
+    "clank1",
+    "claw0",
+    "quiver-leather-squeeze-02"
+  ],
+  "enemy/iron-hit": [
+    "clank1",
+    "claw0",
+    "hammer-1"
+  ],
+  "enemy/iron-retreat": [
+    "clank1",
+    "claw0"
+  ],
+  "enemy/iron-stagger": [
+    "clank1",
+    "claw0",
+    "closure-0"
+  ],
+  "enemy/iron-step": [
+    "clank1",
+    "gravel-1"
+  ],
+  "enemy/jaw-death": [
+    "mud-steps-01",
+    "quiver-leather-squeeze-02",
+    "throat"
+  ],
+  "enemy/jaw-hit": [
+    "jaw0",
+    "mud-steps-01",
+    "throat"
+  ],
+  "enemy/jaw-retreat": [
+    "mud-steps-01",
+    "throat"
+  ],
+  "enemy/jaw-stagger": [
+    "closure-0",
+    "mud-steps-01",
+    "throat"
+  ],
+  "enemy/jaw-step": [
+    "gravel-1",
+    "mud-steps-01"
+  ],
+  "enemy/knuckle_pilgrim-alert": [
+    "quiver-leather-squeeze-02",
+    "saliva",
+    "throat"
+  ],
+  "enemy/lamp_medusa-alert": [
+    "clank1",
+    "pane0"
+  ],
+  "enemy/lantern_garpike-alert": [
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/last_archivist-alert": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "snort"
+  ],
+  "enemy/last_visitor-alert": [
+    "clank1",
+    "pane0"
+  ],
+  "enemy/latch_bailiff-alert": [
+    "clank1",
+    "claw0",
+    "rattle1"
+  ],
+  "enemy/margin_mantis-alert": [
+    "claw0",
+    "closure-0"
+  ],
+  "enemy/marrow_notary-alert": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "snort"
+  ],
+  "enemy/marrow_parasol-alert": [
+    "clank1",
+    "pane0"
+  ],
+  "enemy/mirrorgraft-alert": [
+    "clank1",
+    "pane0"
+  ],
+  "enemy/mortuary_bellows-alert": [
+    "clank1",
+    "claw0",
+    "rattle1"
+  ],
+  "enemy/night_cartographer-alert": [
+    "arrow-feathers-01",
+    "hiss0"
+  ],
+  "enemy/obol_wasp-alert": [
+    "flutter-0",
+    "voice-0"
+  ],
+  "enemy/organ_votary-alert": [
+    "arrow-feathers-01",
+    "hiss0"
+  ],
+  "enemy/ossuary_surrogate-alert": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "snort"
+  ],
+  "enemy/pall_crane-alert": [
+    "flutter-0",
+    "voice-0"
+  ],
+  "enemy/pallbearer_sow-alert": [
+    "quiver-leather-squeeze-02",
+    "saliva",
+    "throat"
+  ],
+  "enemy/peal_bat-alert": [
+    "flutter-0",
+    "voice-0"
+  ],
+  "enemy/processional_hart-alert": [
+    "quiver-leather-squeeze-02",
+    "saliva",
+    "throat"
+  ],
+  "enemy/pulpit_runner-alert": [
+    "clank1",
+    "claw0",
+    "rattle1"
+  ],
+  "enemy/quay_knocker-alert": [
+    "clank1",
+    "claw0",
+    "rattle1"
+  ],
+  "enemy/reliquary_snail-alert": [
+    "claw0",
+    "closure-0"
+  ],
+  "enemy/rosary_asp-alert": [
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/sacristy_terrapin-alert": [
+    "claw0",
+    "closure-0"
+  ],
+  "enemy/salter_of_names-alert": [
+    "arrow-feathers-01",
+    "hiss0"
+  ],
+  "enemy/scarlet_almoner-alert": [
+    "arrow-feathers-01",
+    "hiss0"
+  ],
+  "enemy/sexton_scorpion-alert": [
+    "claw0",
+    "closure-0"
+  ],
+  "enemy/shell-death": [
+    "closure-0",
+    "jaw0",
+    "quiver-leather-squeeze-02"
+  ],
+  "enemy/shell-hit": [
+    "closure-0",
+    "jaw0"
+  ],
+  "enemy/shell-retreat": [
+    "closure-0",
+    "jaw0"
+  ],
+  "enemy/shell-stagger": [
+    "closure-0",
+    "jaw0"
+  ],
+  "enemy/shell-step": [
+    "closure-0",
+    "jaw0"
+  ],
+  "enemy/shutter_saint-alert": [
+    "clank1",
+    "claw0",
+    "rattle1"
+  ],
+  "enemy/siphon_courser-alert": [
+    "quiver-leather-squeeze-02",
+    "saliva",
+    "throat"
+  ],
+  "enemy/sluice_beetle-alert": [
+    "claw0",
+    "closure-0"
+  ],
+  "enemy/tell-guard": [
+    "claw0",
+    "draw-1"
+  ],
+  "enemy/tell-tackle": [
+    "gravel-1",
+    "snort"
+  ],
+  "enemy/tell-volley": [
+    "arrow-feathers-01",
+    "pane0"
+  ],
+  "enemy/thorn_abbess-alert": [
+    "arrow-feathers-01",
+    "hiss0"
+  ],
+  "enemy/tide_chorister-alert": [
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/tithe_weight-alert": [
+    "clank1",
+    "claw0",
+    "rattle1"
+  ],
+  "enemy/triptych_lynx-alert": [
+    "quiver-leather-squeeze-02",
+    "saliva",
+    "throat"
+  ],
+  "enemy/undertow_usher-alert": [
+    "saliva",
+    "stroke-1"
+  ],
+  "enemy/urn_groom-alert": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "snort"
+  ],
+  "enemy/vault_louse-alert": [
+    "claw0",
+    "closure-0"
+  ],
+  "enemy/veil-death": [
+    "arrow-feathers-01",
+    "hiss0",
+    "quiver-leather-squeeze-02"
+  ],
+  "enemy/veil-hit": [
+    "arrow-feathers-01",
+    "hiss0",
+    "jaw0"
+  ],
+  "enemy/veil-retreat": [
+    "arrow-feathers-01",
+    "hiss0"
+  ],
+  "enemy/veil-stagger": [
+    "arrow-feathers-01",
+    "closure-0",
+    "hiss0"
+  ],
+  "enemy/veil-step": [
+    "arrow-feathers-01",
+    "hiss0"
+  ],
+  "enemy/velum_dancer-alert": [
+    "arrow-feathers-01",
+    "hiss0"
+  ],
+  "enemy/vesper_astronomer-alert": [
+    "arrow-feathers-01",
+    "hiss0"
+  ],
+  "enemy/vestry_porter-alert": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "snort"
+  ],
+  "enemy/votive_flea-alert": [
+    "claw0",
+    "closure-0"
+  ],
+  "enemy/warden-alert": [
+    "clank1",
+    "claw0",
+    "rattle1"
+  ],
+  "enemy/wax_arbitrator-alert": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "snort"
+  ],
+  "enemy/wheel_penitent-alert": [
+    "clank1",
+    "claw0",
+    "rattle1"
+  ],
+  "enemy/widows_oculus-alert": [
+    "clank1",
+    "pane0"
+  ],
+  "enemy/window_moth-alert": [
+    "flutter-0",
+    "voice-0"
+  ],
+  "enemy/wing-death": [
+    "flutter-0",
+    "quiver-leather-squeeze-02",
+    "voice-0"
+  ],
+  "enemy/wing-hit": [
+    "flutter-0",
+    "jaw0",
+    "voice-0"
+  ],
+  "enemy/wing-retreat": [
+    "flutter-0",
+    "voice-0"
+  ],
+  "enemy/wing-stagger": [
+    "closure-0",
+    "flutter-0",
+    "voice-0"
+  ],
+  "enemy/wing-step": [
+    "flutter-0",
+    "voice-0"
+  ],
+  "weapon/abbey_positive-fire": [
+    "cannon-2",
+    "quiver-leather-squeeze-02",
+    "range-2",
+    "rattle1"
+  ],
+  "weapon/archivists_feather-swing": [
+    "claw0",
+    "rattle1",
+    "sweep-1"
+  ],
+  "weapon/auricle_hook-swing": [
+    "claw0",
+    "rattle1",
+    "sweep-1"
+  ],
+  "weapon/baroness_glass-fire": [
+    "quiver-leather-squeeze-02",
+    "range-1",
+    "rattle1"
+  ],
+  "weapon/bone_ladder-swing": [
+    "arrow-feathers-01",
+    "quiver-leather-squeeze-02",
+    "sweep-3"
+  ],
+  "weapon/borrowed_minute-fire": [
+    "quiver-leather-squeeze-02",
+    "range-3",
+    "rattle1"
+  ],
+  "weapon/cadaver_loom-swing": [
+    "quiver-leather-squeeze-02",
+    "rattle1",
+    "sweep-3"
+  ],
+  "weapon/chimes_of_ice-fire": [
+    "cannon-1",
+    "quiver-leather-squeeze-02",
+    "range-1",
+    "rattle1"
+  ],
+  "weapon/choir_diadem-fire": [
+    "arrow-feathers-01",
+    "closure-0",
+    "plucked_string",
+    "rattle1"
+  ],
+  "weapon/choir_rattle-swing": [
+    "quiver-leather-squeeze-02",
+    "sweep-2"
+  ],
+  "weapon/circuit_censer-fire": [
+    "bowed_string",
+    "hiss0",
+    "pane0"
+  ],
+  "weapon/cistern_talon-swing": [
+    "draw-1",
+    "quiver-leather-squeeze-02",
+    "sweep-1"
+  ],
+  "weapon/cloister_mill-swing": [
+    "quiver-leather-squeeze-02",
+    "rattle1",
+    "sweep-1"
+  ],
+  "weapon/comet_brood-fire": [
+    "cannon-1",
+    "quiver-leather-squeeze-02",
+    "range-1",
+    "rattle1"
+  ],
+  "weapon/condemned_visage-fire": [
+    "quiver-leather-squeeze-02",
+    "range-3",
+    "rattle1"
+  ],
+  "weapon/court_seal-swing": [
+    "quiver-leather-squeeze-02",
+    "sweep-2"
+  ],
+  "weapon/dolmen_oracle-fire": [
+    "cannon-3",
+    "quiver-leather-squeeze-02",
+    "range-3",
+    "rattle1"
+  ],
+  "weapon/eclipse_monocle-fire": [
+    "quiver-leather-squeeze-02",
+    "range-1",
+    "rattle1"
+  ],
+  "weapon/embalmer_comb-swing": [
+    "claw0",
+    "rattle1",
+    "sweep-1"
+  ],
+  "weapon/empty_bier-swing": [
+    "quiver-leather-squeeze-02",
+    "rattle1",
+    "sweep-1"
+  ],
+  "weapon/fever_spur-swing": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "sweep-1"
+  ],
+  "weapon/fog_horn-fire": [
+    "cannon-2",
+    "quiver-leather-squeeze-02",
+    "range-2",
+    "rattle1"
+  ],
+  "weapon/hearse_lantern-swing": [
+    "rattle1",
+    "sweep-3"
+  ],
+  "weapon/heart_of_rain-fire": [
+    "arrow-feathers-01",
+    "closure-0",
+    "plucked_string",
+    "rattle1"
+  ],
+  "weapon/hourhand_rapier-swing": [
+    "draw-1",
+    "quiver-leather-squeeze-02",
+    "sweep-1"
+  ],
+  "weapon/hypnotists_plumb-fire": [
+    "arrow-feathers-01",
+    "closure-0",
+    "plucked_string",
+    "rattle1"
+  ],
+  "weapon/iron_psalter-swing": [
+    "quiver-leather-squeeze-02",
+    "rattle1",
+    "sweep-3"
+  ],
+  "weapon/last_processional-swing": [
+    "arrow-feathers-01",
+    "quiver-leather-squeeze-02",
+    "sweep-2"
+  ],
+  "weapon/matins_clapper-swing": [
+    "rattle1",
+    "sweep-1"
+  ],
+  "weapon/merchant_scales-swing": [
+    "rattle1",
+    "sweep-1"
+  ],
+  "weapon/monastic_fan-swing": [
+    "draw-3",
+    "quiver-leather-squeeze-02",
+    "sweep-3"
+  ],
+  "weapon/mortuary_orrery-fire": [
+    "bowed_string",
+    "hiss0",
+    "pane0"
+  ],
+  "weapon/mourning_oar-swing": [
+    "quiver-leather-squeeze-02",
+    "sweep-1",
+    "sweep-3"
+  ],
+  "weapon/ossicle_hive-fire": [
+    "cannon-1",
+    "quiver-leather-squeeze-02",
+    "range-1",
+    "rattle1"
+  ],
+  "weapon/oubliette_key-swing": [
+    "quiver-leather-squeeze-02",
+    "sweep-2"
+  ],
+  "weapon/pallid_moon-swing": [
+    "quiver-leather-squeeze-02",
+    "sweep-1",
+    "sweep-3"
+  ],
+  "weapon/pilgrims_compass-fire": [
+    "quiver-leather-squeeze-02",
+    "range-2",
+    "rattle1"
+  ],
+  "weapon/pilgrims_shell-fire": [
+    "arrow-feathers-01",
+    "closure-0",
+    "plucked_string",
+    "rattle1"
+  ],
+  "weapon/rag_herald-fire": [
+    "arrow-feathers-01",
+    "closure-0",
+    "plucked_string",
+    "rattle1"
+  ],
+  "weapon/requiem_crook-swing": [
+    "claw0",
+    "rattle1",
+    "sweep-3"
+  ],
+  "weapon/rite_chalice-fire": [
+    "quiver-leather-squeeze-02",
+    "range-3",
+    "rattle1"
+  ],
+  "weapon/rook_of_frost-fire": [
+    "cannon-2",
+    "quiver-leather-squeeze-02",
+    "range-2",
+    "rattle1"
+  ],
+  "weapon/rose_of_thorns-swing": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "sweep-3"
+  ],
+  "weapon/rose_window-fire": [
+    "bowed_string",
+    "hiss0",
+    "pane0"
+  ],
+  "weapon/sainted_sabre-swing": [
+    "draw-1",
+    "quiver-leather-squeeze-02",
+    "sweep-1"
+  ],
+  "weapon/salt_wedge-swing": [
+    "quiver-leather-squeeze-02",
+    "sweep-2"
+  ],
+  "weapon/sextons_knocker-swing": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "sweep-3"
+  ],
+  "weapon/shrine_crown-swing": [
+    "boots-leather-jump-01",
+    "quiver-leather-squeeze-02",
+    "sweep-1"
+  ],
+  "weapon/shrouded_wheel-fire": [
+    "arrow-feathers-01",
+    "closure-0",
+    "plucked_string",
+    "rattle1"
+  ],
+  "weapon/sigil_fingers-fire": [
+    "quiver-leather-squeeze-02",
+    "range-1",
+    "rattle1"
+  ],
+  "weapon/signal_vesper-fire": [
+    "arrow-feathers-01",
+    "closure-0",
+    "plucked_string",
+    "rattle1"
+  ],
+  "weapon/star_almanac-fire": [
+    "arrow-feathers-01",
+    "closure-0",
+    "plucked_string",
+    "rattle1"
+  ],
+  "weapon/sunken_abbot-swing": [
+    "quiver-leather-squeeze-02",
+    "sweep-1"
+  ],
+  "weapon/tide_conch-fire": [
+    "quiver-leather-squeeze-02",
+    "range-3",
+    "rattle1"
+  ],
+  "weapon/tithe_chisel-swing": [
+    "quiver-leather-squeeze-02",
+    "sweep-1",
+    "sweep-3"
+  ],
+  "weapon/trinity_flame-fire": [
+    "quiver-leather-squeeze-02",
+    "range-1",
+    "rattle1"
+  ],
+  "weapon/triune_obelisk-fire": [
+    "cannon-2",
+    "quiver-leather-squeeze-02",
+    "range-2",
+    "rattle1"
+  ],
+  "weapon/twilight_shear-swing": [
+    "draw-3",
+    "quiver-leather-squeeze-02",
+    "sweep-3"
+  ],
+  "weapon/vesper_bellows-fire": [
+    "quiver-leather-squeeze-02",
+    "range-2",
+    "rattle1"
+  ],
+  "weapon/vesper_tollfork-swing": [
+    "draw-3",
+    "quiver-leather-squeeze-02",
+    "sweep-3"
+  ],
+  "weapon/vestry_shard-swing": [
+    "draw-1",
+    "quiver-leather-squeeze-02",
+    "sweep-1"
+  ],
+  "weapon/votive_moth-fire": [
+    "arrow-feathers-01",
+    "closure-0",
+    "plucked_string",
+    "rattle1"
+  ],
+  "weapon/widow_braid-swing": [
+    "draw-2",
+    "quiver-leather-squeeze-02",
+    "sweep-2"
+  ],
+  "weapon/witness_spindle-fire": [
+    "cannon-1",
+    "quiver-leather-squeeze-02",
+    "range-1",
+    "rattle1"
+  ],
+  "weapon/writ_of_storms-fire": [
+    "arrow-feathers-01",
+    "closure-0",
+    "plucked_string",
+    "rattle1"
+  ]
+}

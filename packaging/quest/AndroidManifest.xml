@@ -1,5 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.de_xr.vesperossuary" android:versionCode="6" android:versionName="0.6">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.de_xr.vesperossuary" android:versionCode="30" android:versionName="0.30">
   <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34" />
+  <uses-permission android:name="com.oculus.permission.USE_ANCHOR_API" />
+  <uses-permission android:name="com.oculus.permission.USE_SCENE" />
   <uses-permission android:name="com.oculus.permission.HAND_TRACKING" />
   <uses-feature android:name="oculus.software.handtracking" android:required="false" />
   <uses-permission android:name="org.khronos.openxr.permission.OPENXR" />

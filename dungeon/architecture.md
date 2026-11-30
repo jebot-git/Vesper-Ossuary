@@ -2,9 +2,19 @@
 
 Each district has sixteen fixed landmarks and two measured gallery wings. Curved galleries use a swept floor strip shared by rendering and collision. Successive rotunda halves wrap around an impassable central island. The chart’s floor union determines the interior of every corridor, stair, landing and junction. Walls follow its collision edges from the floor to the vault. They mask the next aisle around a corner. Higher window openings on the outer edges frame the district landmarks. Window glass, sills and reveals sit in real apertures.
 
+The room builder keeps the inner wall face on the collision edge and builds the masonry outward. A typical wall is 18 cm thick. Opposing walls share the available solid space where two aisles run close together. Mitred corners join consecutive edges, while coping, exposed ends and the returns around window openings show the depth of the wall. The same builder supplies the room seen through each doorway.
+
+At a district crossing, a straight landing can give up a shallow strip on either side of its opening to form masonry shoulders. The generator keeps those shoulders outside the authored walking lanes. The portal then uses the same opening from both rooms. A stone or timber jamb extends 20 cm into each room that can accommodate it. When a route turns close to the doorway, the jamb can take its depth from the straight side alone. Both room passes draw the return, including when viewed at a grazing angle.
+
 The stone vault rises with distance from the nearest solid edge. Its ridge forks over a junction and meets the eaves on the adjacent landings. A continuous roof over the pump cage clears its upper stop. Stair treads follow the collision ramp. Iron parapets carry the sidewall on a bridge.
 
 Follow the brass chevrons to advance or return through the iron arch. A branching passage has a teal split keystone. Lit signs identify the floor, forward station, return and side passages. Paired oak doors retract into the jambs as the player approaches a folded doorway; a continuous rotunda doorway looks into the incoming half of the same ring. Four bays in the outer rotunda wall frame the district skyline above a one-metre stone sill. The inner wall screens the opposite aisle, and the bays occupy the same physical positions as each successive half loads. Exterior scenery is clipped outside the occupied architectural volume so that a suspended fitting or an observation bench cannot cross the corridor.
+
+## Exterior walks and ruined crossings
+
+The two-ended annex in each district has a breach in the masonry. A tracked hop crosses the sill to an exterior landing 38 cm above the approach. The return trip crosses the same breach. The roof walk and intervening galleries remain in the same dungeon district. Low parapets leave the distant skyline visible from the walking route. An adjoining doorway draws that destination’s parapets and skyline with its own atmospheric depth.
+
+Stone voussoirs project from the door face so the arch reads in profile. Overhead braces follow the shared opening between both rooms. District furniture, including monuments, iron signs, drains, cloches and suspended votives, is built in the scenery beyond the walking chart. Traps are part of the traversable route and have their own moving meshes. A shifting deck, collapsing deck or narrow ledge occupies a cutout in the paving with masonry sides and a visible bottom.
 
 | District | Landmark seen from the approach | Construction and light |
 |---|---|---|

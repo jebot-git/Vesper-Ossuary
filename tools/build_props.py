@@ -151,19 +151,28 @@ def tollfork():
     # A bifurcated tuning iron, with a hanging ivory clapper trapped in the fork.
     s.lathe([(-.155,.017),(-.142,.036),(-.119,.027),(-.1,.018),(.09,.019),(.11,.034),(.134,.027)],
             [BRONZE,GOLD,IRON,CORD,GOLD,BRONZE])
-    for z in [-.073,-.038,-.003,.032,.067]:
-        s.lathe([(z,.020),(z+.007,.021)], [BRONZE])
+    for z, swell in [(-.073,.020),(-.039,.022),(-.005,.023),(.029,.022),(.063,.021)]:
+        s.lathe([(z,.019),(z+.009,swell),(z+.018,swell*.96),(z+.021,.019)],
+                [CORD,BRONZE,CORD],sides=10,aspect=.94)
     s.profile([(-.025,.12),(-.088,.20),(-.103,.34),(-.079,.57),(-.044,.64),(-.043,.53),(-.057,.36),(-.049,.245),(0,.192),(.049,.245),(.057,.36),(.043,.50),(.046,.574),(.081,.523),(.102,.34),(.088,.20),(.025,.12)],
               -.013,.026,IRON,INK)
     for side, tip in [(-1,.626),(1,.565)]:
         s.profile([(side*.075,.235),(side*.091,.337),(side*.075,(tip+.50)/2),
                    (side*.046,tip),(side*.06,.505),(side*.074,.338)],-.014,.0012,STEEL)
+        # Copper score marks seat in the broad root of each tuning tine.
+        for i in range(3):
+            h=.247+i*.019
+            x=.073+i*.002
+            s.profile([(side*(x-.011),h),(side*(x+.008),h+.008),
+                       (side*(x+.008),h+.012),(side*(x-.011),h+.004)],
+                      -.015,.003,GOLD,BRONZE)
     s.clapper_start=len(s.verts)
     s.pipe([(0,0,.19),(0,0,.32)],.007,GOLD)
-    s.lathe([(.30,.009),(.34,.024),(.382,.008)], [PALE,GOLD], sides=6)
+    s.lathe([(.30,.009),(.314,.012),(.336,.023),(.342,.025),(.359,.016),(.382,.008)],
+            [BRONZE,PALE,GOLD,PALE,BRONZE], sides=8)
     s.clapper_end=len(s.verts)
     s.profile([(-.054,.105),(-.081,.111),(-.093,.134),(-.06,.126),(0,.146),(.06,.126),(.093,.134),(.081,.111),(.054,.105),(0,.115)],-.019,.038,GOLD,BRONZE)
-    s.export('vesper_tollfork',500,forward=True)
+    s.export('vesper_tollfork',1000,forward=True)
 
 
 def phial():
@@ -174,6 +183,10 @@ def phial():
     s.lathe([(.146,.014),(.16,.018),(.17,.028),(.189,.019)], [CORD,BRONZE,GOLD], sides=8, aspect=.75)
     s.profile([(0,.09),(.014,.067),(.012,.051),(0,.043),(-.012,.051),(-.014,.067)],-.042,.009,GOLD)
     s.profile([(0,.079),(.007,.061),(0,.052),(-.007,.061)],-.043,.002,BLOOD)
+    for z,r in ((.028,.047),(.047,.052),(.067,.053),(.086,.050)):
+        s.pipe([(.020,-.74*(r*r-.020**2)**.5,z),
+                (.028,-.74*(r*r-.028**2)**.5,z)],.0016,PALE,4)
+    s.lathe([(.135,.018),(.139,.020),(.141,.018)], [BRONZE,GOLD], sides=8, aspect=.74)
     s.export('mercy_phial',500)
 
 

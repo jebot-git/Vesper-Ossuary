@@ -1,0 +1,80 @@
+{
+  "swatches": {
+    "bone": {
+      "donor": "prototypes/hd-equipment/concept-roster/physical-pass/condemned_visage.glb",
+      "donor_sha256": "2fc9efe7f4be812a8e284677ae59c5c76b869e8f98fa3200143677f03ccecae8",
+      "luminance_std": 19.134706497192383,
+      "note": "UV-occupied albedo patch; used as neutral centered microdetail, not copied as a new color",
+      "patch_xywh": [
+        768,
+        1152,
+        64,
+        64
+      ],
+      "source_slug": "condemned_visage",
+      "swatch_sha256": "18ca208db8c712dcd9764be8bfe098f877129e256ea236b1469d3c025ac3099b",
+      "texture_size": [
+        2048,
+        2048
+      ],
+      "uv_coverage": 1.0
+    },
+    "cloth": {
+      "donor": "prototypes/hd-equipment/concept-roster/fitted/blind_suturer__body.glb",
+      "donor_sha256": "8bbbc2e9d4b72f564d5d3e1713269d61741a55c907cf165bc158eca1cbe6c872",
+      "luminance_std": 8.077936172485352,
+      "note": "UV-occupied albedo patch; used as neutral centered microdetail, not copied as a new color",
+      "patch_xywh": [
+        64,
+        352,
+        64,
+        64
+      ],
+      "source_slug": "blind_suturer__body",
+      "swatch_sha256": "c3d6d271d48685930eb4f8f36e3de4767504f869280c0b34dbe48401d255b12b",
+      "texture_size": [
+        2048,
+        2048
+      ],
+      "uv_coverage": 1.0
+    },
+    "leather": {
+      "donor": "prototypes/hd-equipment/concept-roster/physical-pass/trail_sack.glb",
+      "donor_sha256": "ed23ea02cb18b9cda777e6feda22e164e40adc9fd3fc7f36e287beda954af58a",
+      "luminance_std": 15.293957710266113,
+      "note": "UV-occupied albedo patch; used as neutral centered microdetail, not copied as a new color",
+      "patch_xywh": [
+        256,
+        576,
+        64,
+        64
+      ],
+      "source_slug": "trail_sack",
+      "swatch_sha256": "7ce99dbc766db54d903e8f65bb545a12e1c36df4d52c5dc4ea3148f36c0da9b8",
+      "texture_size": [
+        2048,
+        2048
+      ],
+      "uv_coverage": 0.998291015625
+    },
+    "metal": {
+      "donor": "prototypes/hd-equipment/concept-roster/physical-pass/sigil_fingers.glb",
+      "donor_sha256": "924c1bbb5bc4f9571a7dddfd03c7a2b24b40f07c05034de7db0e0a7cb5512ef2",
+      "luminance_std": 9.682406425476074,
+      "note": "UV-occupied albedo patch; used as neutral centered microdetail, not copied as a new color",
+      "patch_xywh": [
+        992,
+        1440,
+        64,
+        64
+      ],
+      "source_slug": "sigil_fingers",
+      "swatch_sha256": "0f9b72243533e7fdd4483a87f63c759e51fde6b16b767b46fea1a11037173da7",
+      "texture_size": [
+        2048,
+        2048
+      ],
+      "uv_coverage": 1.0
+    }
+  }
+}

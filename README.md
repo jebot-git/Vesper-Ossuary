@@ -2,7 +2,15 @@
 
 An original gothic infirmary for a first-person, grid-based dungeon crawler. The production game uses the Mecha Hack XR / Iron Soldier XR C++ graphics and sound engine, with desktop and standalone Quest OpenXR in mind. Godot is an optional initial prototype tool.
 
+## Rhythm combat prototype
+
+The native dungeon client plays the nine-track Vesper soundtrack. Walking brings forward a score for the weapons actually held. Stop to prepare, or cast with an empty hand at any point. [Track list, beatmaps and controls](audio/rhythm/README.md)
+
+The illustrated field manual explains how to read inscriptions, treat wounds, use supplies and handle weapons. It includes the full weapon and armour tables. In the headset, open the sack to read the parchment map and inspect the wound marks on the equipment doll. [Download the field manual (PDF)](player/field-manual.pdf)
+
 The [game design rules](DESIGN.md) define directional VR melee, ranged weak-point ripostes, enemy references and texture-led art direction.
+
+The current roster includes 34 denizens and two special enemies, the mimic and the doppelganger. Six of the denizens appear in regular dungeon patrols. [Browse all 36 enemies](review/enemy-gallery/index.html)
 
 ![Approaching the bell-headed warden](review/encounter.jpg)
 
@@ -18,15 +26,17 @@ Build from the repository root on the Linux development machine. The scripts wri
 
 The desktop clients use the active OpenXR runtime. The Linux packaging script uses Fedora/Nobara RPM metadata. Cross-builds reuse the sibling Mecha Hack XR target builds and the Iron Soldier XR dependency cache. Windows also uses libpng from the sibling fltk-vr tree. Quest uses Android SDK platform 34, build-tools 36.1.0, NDK 29.0.14206865, and a JDK. The default sideload build uses the local Android debug keystore.
 
+Playable builds use the standard models. The HD equipment and denizen authoring studies are kept in a separate local archive.
+
 ## First dungeon stage
 
-Run `./build/dungeon_xr` from the repository root for a seeded descent of at least 100 physical metres per floor. Each of the eight Gothic and Victorian districts has ten main-route landmarks, two side loops and measured gallery wings. The gallery wings fold into quarter-turn cloisters or continuous rotundas according to the tracked floor. Open rotunda bays frame the surrounding district. Backwards-driven rollers and sideways ferries cross halls larger than the tracked floor. Side passages add low lintels, jump sills and grip-driven ladders between landings. Handheld lights change what you see and how each resident responds. [Launch and play](dungeon/README.md) · [District gallery](review/dungeon-districts.jpg) · [Light comparison](review/dungeon-lighting.jpg)
+Run `./build/dungeon_xr` from the repository root for a seeded descent of at least 150 physical metres per floor. Each of the eight Gothic and Victorian districts has ten main-route landmarks, two side loops and measured gallery wings. The gallery wings fold into quarter-turn cloisters or continuous rotundas according to the tracked floor. Open rotunda bays frame the surrounding district. Backwards-driven rollers and sideways ferries cross halls larger than the tracked floor. Side passages add low lintels, jump sills and grip-driven ladders between landings. Handheld lights change what you see and how each resident responds. [Launch and play](dungeon/README.md) · [District gallery](review/dungeon-districts.jpg) · [Light comparison](review/dungeon-lighting.jpg)
 
-Eight district species occupy gallery patrols, side passages and landmark encounters. They can attack and kill the champion. Their changing gait, exposed organic weapons and detached parts track actual damage. The full roster carries the new motion clips. [Injury and transformation](combat/physiology.md)
+Each floor mixes eight animated district species across patrols, side passages and landmarks. Paired residents take turns telegraphing attacks. Chests give supplies and sometimes equipment; some awaken as mimics and fight before releasing their rewards. Generated rewards hover and glint until collected, while items you drop yourself fall normally. Residents can attack and kill the champion. Their changing gait, exposed organic weapons and detached parts track actual damage. The full roster carries the new motion clips. [Injury and transformation](combat/physiology.md)
 
 ## VR controls
 
-Run `./build/controls_xr` for the OpenXR practice room. Reach behind a shoulder to pull out the backpack, drag armour and weapons onto the holographic paper doll, or draw directly from either hip. The sack has a weathered canvas body, leather harness and lashed bedroll. The room includes a practice Warden and a climbable ledge. [Controls and launch options](player/vr-controls.md) · [Spatial inventory preview](review/spatial-inventory.jpg) · [Trail sack model sheet](review/trail-sack.jpg)
+Run `./build/controls_xr` for the OpenXR practice room. Reach behind a shoulder to pull out the backpack, drag armour and weapons onto the holographic paper doll, or draw directly from either hip. The sack has a weathered canvas body, leather harness and a parchment floor map. The room includes a practice Warden and a climbable ledge. [Controls and launch options](player/vr-controls.md) · [Spatial inventory preview](review/spatial-inventory.jpg) · [Trail sack model sheet](review/trail-sack.jpg)
 
 ## Champion, tracked hands and armour
 
@@ -52,9 +62,9 @@ Drag each hand in the fitting room, change its gesture and equip different arms 
 |---|---:|---|---:|
 | [Ward denizens and apparitions](review/denizens.jpg) | 35 | Salt crab, single-stilt pulpit, spider, book press, many-armed surgeon and towering abbess | 500–2,569 |
 | [Nonhumanoid bestiary](review/beasts.jpg) | 32 | Quadrupeds, arthropods, flying, swimming and crawling creatures | 784–2,404 |
-| [Melee relics](review/melee.jpg) | 33 | Fist weapons, forearm guards, reverse hooks, one-handed blades and two-hand poles | 180–552 |
-| [Ranged relics](review/ranged.jpg) | 32 | 10 pistols, 9 rifles, 10 crossbows and 3 occult relics | 288–1,460 |
-| [Inventory](review/dungeon.jpg) | 9 | Ward key, medicine, register, suture spool, seal, coin, salt and pilgrim supplies | 48–228 |
+| [Melee relics](review/melee.jpg) | 33 archived designs | Fist weapons, forearm guards, reverse hooks, one-handed blades and historical two-hand poles | 180–552 |
+| [Ranged relics](review/ranged.jpg) | 32 archived designs | 10 pistols, 9 historical rifles, 10 historical crossbows and 3 occult relics | 288–1,460 |
+| [Inventory](review/dungeon.jpg) | 12 active types | Medicine, treatment and repair supplies, lantern and incense, and five cartridge caskets | 44–725 |
 | [Dungeon kit](review/dungeon.jpg) | 16 | Two-metre tile, corner, crossing, threshold, gate, stair, pressure plate, fixtures and furniture | 52–1,720 |
 
 The **157 models** contain 129,024 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **67 enemies** has an articulated rig, seven base clips and four wounded takes. Inventory and weapon icons are transparent renders of the shipping models.
@@ -63,19 +73,19 @@ The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, na
 
 ## Player weapon attacks
 
+The playable equipment pool contains six swords, six polearms, six pistols and six lever-action rifles; the other 41 historical weapons remain in the archive for save migration and art reference. A new descent starts with a sabre and pistol in the hip holsters; holster either to free a hand for runes or reloading.
+
 All **65 weapons** have articulated GLBs. The 33 melee weapons have strike, guard-impact and counter clips. The 32 ranged weapons have fire, intercept, riposte and rearm clips. The grip stays with the controller throughout. The Monastic Fan opens its leaves, the scales swing, crossbow wings and strings flex, and the Vesper Bellows compresses its pleats. [Weapon mechanisms](review/player-workings.webp)
 
 Each melee weapon has a named technique, a swept strike surface and a sequence of signed counter directions. The Sainted Sabre preview shows a scripted hand meeting the Bailiff’s guard line and following its exposed seal through a descending diagonal, a rising diagonal and a lateral stroke. The ranged preview shows an interception and aimed return with the Rose Window. Both are offline demonstrations of the exported assets. [Melee exchange](review/player-melee.webp) · [Ranged exchange](review/oculus-volley.webp)
 
-The player effects atlas includes separate marks for lateral strokes and a thrust into depth. Contact effects and projectile releases use the tracked pose at the event time. The action manifest records trigger conditions, grip-local contact data, animation timing, projectiles and effect bindings for the native engine. [Player attack handoff](combat/player-weapons.md) · [Player effects](effects/player.md) · [Animated effect sheet](review/player-effects.gif)
+In classic combat, the player meets the incoming rail with a tracked blade, moves into a volley’s open lane or sends a marked bolt back on a counterstroke. Enemy wind-ups begin on a 100 BPM pulse. The opposing pair shares the attack turn. [Player attack handoff](combat/player-weapons.md) · [Combat markers](effects/README.md) · [Native combat replay](review/combat-phrase.webp)
 
 ## Enemy attacks and effects
 
 At one square’s distance, the Latch Bailiff raises its key before sweeping, the Bridle Hound gathers itself for a tackle, and the fixed Widow’s Oculus opens its shutters before firing. Each of the 67 enemies has a primary attack, a movement or defensive fold, a stagger and a counter. The 268 new clips join the original 201. The Last Archivist lifts and drives its platen along the guide rods, and the Organ Votary’s pipe rank rises and recoils on its bed. The held tell, release, exposed target and return to guard have explicit frames at 30 Hz. [Attack poses](review/enemy-attacks.jpg) · [Motion comparison](review/enemy-motion.webp)
 
-The ranged roster uses six opening volleys and a single-bolt counter. A hollow ring marks a catchable bolt, three thorns mark a dodge-only shot, and an ivory lozenge marks the player's return. The preview shows the Oculus firing from its two emitters, the Rose Window catching a ring, and the return reaching the exposed lens. [Dungeon-lane playback](review/oculus-volley.webp) · [Animated effects](review/combat-particles.gif)
-
-For native playback, sample a socket on the posed skeleton. Fire the attack’s frame events once, release projectiles into world space and advance their trajectories independently of the enemy’s recovery. The attack manifest defines timings, guard directions, escape paths and weak-point openings. The effects manifest supplies flipbook rectangles, emissive masks and bounded bursts. [Attack handoff](combat/README.md) · [Effects handoff](effects/README.md)
+The six opening volleys preserve their spatial lanes. Simultaneous bolts travel together and successive waves reach the locked aim plane on separate half-beats. Hollow diamonds mark catchable shots, crossed strokes mark hazards and two forward chevrons mark a return. The effects begin at the animated sockets and stay centred on the simulated projectiles. [Attack handoff](combat/README.md) · [Marker geometry](native/combat_fx.hpp)
 
 ## Comparing sizes and grips
 
@@ -107,7 +117,7 @@ blender -b --factory-startup --python-exit-code 1 -P tools/render_refinement.py
 3. Bake the enemy clips. New rigs use **idle**, **advance** and **omen**. The first warden retains **vigil**, **procession** and **knell**. Locomotion uses in-place motion, with controller-owned square travel. The authored attack rotations drive the creature's signature parts. The rig builder retargets the archived Kimodo lateral shift and MotionBricks anticipation curves described in the [motion notes](motion/README.md).
 4. Rebuild with the command below and review the rendered sheets at inventory size and one-square encounter distance. Consult the [agent workflow](AGENTS.md) for expanding the roster.
 
-The shared tile atlas, padded UV cells, vertex tint, offline motion sampling, rigid parts and ground/grip pivots follow the earlier Mecha Hack XR production practices. The surface maps and roster designs are original to this project. [Mecha Hack XR art notes](../Mecha-Hack-XR/docs/MECHA_ART.md)
+The shared tile atlas, padded UV cells, vertex tint, offline motion sampling, rigid parts and ground/grip pivots follow the earlier Mecha Hack XR production practices. The surface maps and roster designs are original to this project. [Mecha Hack XR art notes](https://github.com/jebot-git/Iron-Soldier-XR/blob/84f4a3445c44adba213eaf38630b4878a8ec225f/docs/MECHA_ART.md)
 
 ### Rebuild and verify
 
@@ -146,5 +156,10 @@ For engine integration, cache the two atlas resources once, upload mip chains, k
 | Offering font | `1ad392a9-b678-4b32-a754-ed9c6bf82189` | 752 quads and 216 triangles | 100 credits, original pack |
 | Last Visitor lantern core | `9be304a3-7750-477c-b75b-462eb7b6b25b` | 522 quads and 226 triangles | 100 credits, expansion |
 | Widow’s Oculus housing | `6e086ab2-0c42-43f6-af1c-5ce4b16e5c6e` | 595 quads and 95 triangles | 100 credits, image-to-model refinement |
+| Bridle Hound muzzle | `6253fa4c-5935-458e-93c0-0928f6151501` | 423 quads and 306 triangles | 100 credits |
+| Pilgrim Lantern reservoir | `e7c2ecdb-971b-4390-b419-df8d1d075048` | 235 quads and 109 triangles | 100 credits |
+| Sainted Sabre guard | `171eeb38-8dbb-471d-b720-477300bc3c22` | 187 quads and 207 triangles | 100 credits |
 
-All three use **P2-20260801**. Raw FBXs, previews and receipts live in reference/tripo-out. The Visitor's core is fitted to an original eight-joint hovering rig with six folding arms and a separate pendulum. Local rigging and texturing require no service calls to rebuild. [Visitor plan](reference/visitor-plan.json) · [Offering font plan](reference/tripo-plan.json)
+All six use **P2-20260801**. The source FBXs are under `reference/tripo-out/`. Additional generation receipts and previews are kept locally. The Visitor's core is fitted to an original eight-joint hovering rig with six folding arms and a separate pendulum. Local rigging and texturing require no service calls to rebuild. [Visitor plan](reference/visitor-plan.json) · [Offering font plan](reference/tripo-plan.json)
+
+The hound muzzle, lantern reservoir and sabre basket use the archived FBXs through the shared Blender reduction and atlas-fitting recipe. Their final game meshes use 2,459, 725 and 598 triangles respectively. [Native before-and-after renders](review/tripo-fittings.jpg)

@@ -1,0 +1,1299 @@
+{
+ "audio": "audio/rhythm/ee9c358d-c5e9-44ad-9661-6c518ee03b57.wav",
+ "notes": [
+  {
+   "beat": 1,
+   "blade": {
+    "action": "block",
+    "direction": "up_left"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up_left"
+   },
+   "time_s": 0.55781
+  },
+  {
+   "beat": 3,
+   "blade": {
+    "action": "slash",
+    "direction": "right",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "slash",
+    "direction": "right",
+    "target": "left_limb"
+   },
+   "time_s": 1.43542
+  },
+  {
+   "beat": 5,
+   "blade": {
+    "action": "stab",
+    "target": "head"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "head"
+   },
+   "time_s": 2.31303
+  },
+  {
+   "beat": 7,
+   "blade": {
+    "action": "counter",
+    "direction": "up",
+    "target": "head"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "stab",
+    "target": "head"
+   },
+   "time_s": 3.19064
+  },
+  {
+   "beat": 9,
+   "blade": {
+    "action": "block",
+    "direction": "up"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "intercept"
+   },
+   "time_s": 4.06854
+  },
+  {
+   "beat": 11,
+   "blade": {
+    "action": "slash",
+    "direction": "up_left",
+    "target": "head"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "riposte",
+    "target": "head"
+   },
+   "time_s": 4.94587
+  },
+  {
+   "beat": 13,
+   "blade": {
+    "action": "stab",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "time_s": 5.82338
+  },
+  {
+   "beat": 15,
+   "blade": {
+    "action": "counter",
+    "direction": "right",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "counter",
+    "direction": "right",
+    "target": "right_limb"
+   },
+   "time_s": 6.70088
+  },
+  {
+   "beat": 17,
+   "blade": {
+    "action": "block",
+    "direction": "up_left"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up_left"
+   },
+   "time_s": 7.579
+  },
+  {
+   "beat": 19,
+   "blade": {
+    "action": "slash",
+    "direction": "up",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "slash",
+    "direction": "up",
+    "target": "left_limb"
+   },
+   "time_s": 8.45633
+  },
+  {
+   "beat": 21,
+   "blade": {
+    "action": "stab",
+    "target": "head"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "head"
+   },
+   "time_s": 9.33394
+  },
+  {
+   "beat": 23,
+   "blade": {
+    "action": "counter",
+    "direction": "up_right",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "stab",
+    "target": "torso"
+   },
+   "time_s": 10.21165
+  },
+  {
+   "beat": 25,
+   "blade": {
+    "action": "block",
+    "direction": "up"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "intercept"
+   },
+   "time_s": 11.08965
+  },
+  {
+   "beat": 27,
+   "blade": {
+    "action": "slash",
+    "direction": "up_right",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "riposte",
+    "target": "left_limb"
+   },
+   "time_s": 11.96662
+  },
+  {
+   "beat": 29,
+   "blade": {
+    "action": "stab",
+    "target": "head"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "time_s": 12.84479
+  },
+  {
+   "beat": 31,
+   "blade": {
+    "action": "counter",
+    "direction": "up_left",
+    "target": "head"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "counter",
+    "direction": "up_left",
+    "target": "head"
+   },
+   "time_s": 13.72265
+  },
+  {
+   "beat": 33,
+   "blade": {
+    "action": "stab",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "time_s": 14.60215
+  },
+  {
+   "beat": 35,
+   "blade": {
+    "action": "block",
+    "direction": "right"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "right"
+   },
+   "time_s": 15.48365
+  },
+  {
+   "beat": 37,
+   "blade": {
+    "action": "counter",
+    "direction": "right",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "counter",
+    "direction": "right",
+    "target": "torso"
+   },
+   "time_s": 16.3669
+  },
+  {
+   "beat": 39,
+   "blade": {
+    "action": "slash",
+    "direction": "up",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "stab",
+    "target": "left_limb"
+   },
+   "time_s": 17.25056
+  },
+  {
+   "beat": 41,
+   "blade": {
+    "action": "stab",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "right_limb"
+   },
+   "time_s": 18.13393
+  },
+  {
+   "beat": 43,
+   "blade": {
+    "action": "block",
+    "direction": "up"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "intercept"
+   },
+   "time_s": 19.01719
+  },
+  {
+   "beat": 45,
+   "blade": {
+    "action": "counter",
+    "direction": "up",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "riposte",
+    "target": "left_limb"
+   },
+   "time_s": 19.90065
+  },
+  {
+   "beat": 47,
+   "blade": {
+    "action": "slash",
+    "direction": "up_right",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "slash",
+    "direction": "up_right",
+    "target": "right_limb"
+   },
+   "time_s": 20.78452
+  },
+  {
+   "beat": 49,
+   "blade": {
+    "action": "stab",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "time_s": 21.66862
+  },
+  {
+   "beat": 51,
+   "blade": {
+    "action": "block",
+    "direction": "up_left"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up_left"
+   },
+   "time_s": 22.55285
+  },
+  {
+   "beat": 53,
+   "blade": {
+    "action": "counter",
+    "direction": "up_left",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "counter",
+    "direction": "up_left",
+    "target": "right_limb"
+   },
+   "time_s": 23.43744
+  },
+  {
+   "beat": 55,
+   "blade": {
+    "action": "slash",
+    "direction": "right",
+    "target": "head"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "stab",
+    "target": "head"
+   },
+   "time_s": 24.3221
+  },
+  {
+   "beat": 57,
+   "blade": {
+    "action": "stab",
+    "target": "head"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "head"
+   },
+   "time_s": 25.20692
+  },
+  {
+   "beat": 59,
+   "blade": {
+    "action": "block",
+    "direction": "up"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "intercept"
+   },
+   "time_s": 26.09204
+  },
+  {
+   "beat": 61,
+   "blade": {
+    "action": "counter",
+    "direction": "up",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "riposte",
+    "target": "right_limb"
+   },
+   "time_s": 26.97744
+  },
+  {
+   "beat": 63,
+   "blade": {
+    "action": "slash",
+    "direction": "up_right",
+    "target": "head"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "slash",
+    "direction": "up_right",
+    "target": "head"
+   },
+   "time_s": 27.86331
+  },
+  {
+   "beat": 65,
+   "blade": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "time_s": 28.74896
+  },
+  {
+   "beat": 67,
+   "blade": {
+    "action": "slash",
+    "direction": "up_left",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "slash",
+    "direction": "up_left",
+    "target": "left_limb"
+   },
+   "time_s": 29.63471
+  },
+  {
+   "beat": 69,
+   "blade": {
+    "action": "stab",
+    "target": "head"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "head"
+   },
+   "time_s": 30.52075
+  },
+  {
+   "beat": 71,
+   "blade": {
+    "action": "counter",
+    "direction": "right",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "stab",
+    "target": "torso"
+   },
+   "time_s": 31.40658
+  },
+  {
+   "beat": 73,
+   "blade": {
+    "action": "block",
+    "direction": "right"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "intercept"
+   },
+   "time_s": 32.29242
+  },
+  {
+   "beat": 75,
+   "blade": {
+    "action": "slash",
+    "direction": "up_right",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "riposte",
+    "target": "torso"
+   },
+   "time_s": 33.17779
+  },
+  {
+   "beat": 77,
+   "blade": {
+    "action": "stab",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up"
+   },
+   "time_s": 34.0631
+  },
+  {
+   "beat": 79,
+   "blade": {
+    "action": "counter",
+    "direction": "up_left",
+    "target": "head"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "counter",
+    "direction": "up_left",
+    "target": "head"
+   },
+   "time_s": 34.9475
+  },
+  {
+   "beat": 81,
+   "blade": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "time_s": 35.8315
+  },
+  {
+   "beat": 83,
+   "blade": {
+    "action": "slash",
+    "direction": "right",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "slash",
+    "direction": "right",
+    "target": "right_limb"
+   },
+   "time_s": 36.71571
+  },
+  {
+   "beat": 85,
+   "blade": {
+    "action": "stab",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "time_s": 37.59985
+  },
+  {
+   "beat": 87,
+   "blade": {
+    "action": "counter",
+    "direction": "up",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "stab",
+    "target": "torso"
+   },
+   "time_s": 38.48408
+  },
+  {
+   "beat": 89,
+   "blade": {
+    "action": "block",
+    "direction": "right"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "intercept"
+   },
+   "time_s": 39.36831
+  },
+  {
+   "beat": 91,
+   "blade": {
+    "action": "slash",
+    "direction": "up",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "riposte",
+    "target": "right_limb"
+   },
+   "time_s": 40.25238
+  },
+  {
+   "beat": 93,
+   "blade": {
+    "action": "stab",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up"
+   },
+   "time_s": 41.13667
+  },
+  {
+   "beat": 95,
+   "blade": {
+    "action": "counter",
+    "direction": "up_left",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "counter",
+    "direction": "up_left",
+    "target": "torso"
+   },
+   "time_s": 42.02077
+  },
+  {
+   "beat": 97,
+   "blade": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "time_s": 42.90465
+  },
+  {
+   "beat": 99,
+   "blade": {
+    "action": "slash",
+    "direction": "right",
+    "target": "head"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "slash",
+    "direction": "right",
+    "target": "head"
+   },
+   "time_s": 43.78848
+  },
+  {
+   "beat": 101,
+   "blade": {
+    "action": "stab",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "time_s": 44.67225
+  },
+  {
+   "beat": 103,
+   "blade": {
+    "action": "counter",
+    "direction": "up",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "stab",
+    "target": "right_limb"
+   },
+   "time_s": 45.55596
+  },
+  {
+   "beat": 105,
+   "blade": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "intercept"
+   },
+   "time_s": 46.43985
+  },
+  {
+   "beat": 107,
+   "blade": {
+    "action": "slash",
+    "direction": "right",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "riposte",
+    "target": "torso"
+   },
+   "time_s": 47.324
+  },
+  {
+   "beat": 109,
+   "blade": {
+    "action": "stab",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up_left"
+   },
+   "time_s": 48.20835
+  },
+  {
+   "beat": 111,
+   "blade": {
+    "action": "counter",
+    "direction": "up",
+    "target": "head"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "counter",
+    "direction": "up",
+    "target": "head"
+   },
+   "time_s": 49.09233
+  },
+  {
+   "beat": 113,
+   "blade": {
+    "action": "stab",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "time_s": 49.9764
+  },
+  {
+   "beat": 115,
+   "blade": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "time_s": 50.86065
+  },
+  {
+   "beat": 117,
+   "blade": {
+    "action": "counter",
+    "direction": "up",
+    "target": "head"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "counter",
+    "direction": "up",
+    "target": "head"
+   },
+   "time_s": 51.74475
+  },
+  {
+   "beat": 119,
+   "blade": {
+    "action": "slash",
+    "direction": "up_left",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "stab",
+    "target": "torso"
+   },
+   "time_s": 52.6289
+  },
+  {
+   "beat": 121,
+   "blade": {
+    "action": "stab",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "time_s": 53.51331
+  },
+  {
+   "beat": 123,
+   "blade": {
+    "action": "block",
+    "direction": "right"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "intercept"
+   },
+   "time_s": 54.39688
+  },
+  {
+   "beat": 125,
+   "blade": {
+    "action": "counter",
+    "direction": "up_left",
+    "target": "head"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "head"
+   },
+   "mixed": {
+    "action": "riposte",
+    "target": "head"
+   },
+   "time_s": 55.28123
+  },
+  {
+   "beat": 127,
+   "blade": {
+    "action": "slash",
+    "direction": "up",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "slash",
+    "direction": "up",
+    "target": "torso"
+   },
+   "time_s": 56.16508
+  },
+  {
+   "beat": 129,
+   "blade": {
+    "action": "block",
+    "direction": "right"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "right"
+   },
+   "time_s": 57.04929
+  },
+  {
+   "beat": 131,
+   "blade": {
+    "action": "slash",
+    "direction": "up_right",
+    "target": "head"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "slash",
+    "direction": "up_right",
+    "target": "head"
+   },
+   "time_s": 57.93327
+  },
+  {
+   "beat": 133,
+   "blade": {
+    "action": "stab",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "time_s": 58.81742
+  },
+  {
+   "beat": 135,
+   "blade": {
+    "action": "counter",
+    "direction": "up_left",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "stab",
+    "target": "left_limb"
+   },
+   "time_s": 59.70158
+  },
+  {
+   "beat": 137,
+   "blade": {
+    "action": "block",
+    "direction": "up_left"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "intercept"
+   },
+   "time_s": 60.5859
+  },
+  {
+   "beat": 139,
+   "blade": {
+    "action": "slash",
+    "direction": "right",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "riposte",
+    "target": "right_limb"
+   },
+   "time_s": 61.47017
+  },
+  {
+   "beat": 141,
+   "blade": {
+    "action": "stab",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "right"
+   },
+   "time_s": 62.35496
+  },
+  {
+   "beat": 143,
+   "blade": {
+    "action": "counter",
+    "direction": "up",
+    "target": "torso"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "torso"
+   },
+   "mixed": {
+    "action": "counter",
+    "direction": "up",
+    "target": "torso"
+   },
+   "time_s": 63.23933
+  },
+  {
+   "beat": 145,
+   "blade": {
+    "action": "block",
+    "direction": "up"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "up"
+   },
+   "time_s": 64.12431
+  },
+  {
+   "beat": 147,
+   "blade": {
+    "action": "slash",
+    "direction": "up_right",
+    "target": "head"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "slash",
+    "direction": "up_right",
+    "target": "head"
+   },
+   "time_s": 65.00648
+  },
+  {
+   "beat": 149,
+   "blade": {
+    "action": "stab",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "shot",
+    "target": "left_limb"
+   },
+   "time_s": 65.88787
+  },
+  {
+   "beat": 151,
+   "blade": {
+    "action": "counter",
+    "direction": "up_left",
+    "target": "right_limb"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "stab",
+    "target": "right_limb"
+   },
+   "time_s": 66.76629
+  },
+  {
+   "beat": 153,
+   "blade": {
+    "action": "block",
+    "direction": "up_right"
+   },
+   "gun": {
+    "action": "shot",
+    "target": "right_limb"
+   },
+   "mixed": {
+    "action": "intercept"
+   },
+   "time_s": 67.64248
+  },
+  {
+   "beat": 155,
+   "blade": {
+    "action": "slash",
+    "direction": "right",
+    "target": "head"
+   },
+   "gun": {
+    "action": "intercept"
+   },
+   "mixed": {
+    "action": "riposte",
+    "target": "head"
+   },
+   "time_s": 68.51921
+  },
+  {
+   "beat": 157,
+   "blade": {
+    "action": "stab",
+    "target": "left_limb"
+   },
+   "gun": {
+    "action": "riposte",
+    "target": "left_limb"
+   },
+   "mixed": {
+    "action": "block",
+    "direction": "right"
+   },
+   "time_s": 69.39501
+  }
+ ],
+ "seed": 137,
+ "title": "Nocte Tacita Intro"
+}

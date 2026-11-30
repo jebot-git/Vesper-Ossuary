@@ -5,6 +5,7 @@
 #define GL_GLEXT_PROTOTYPES 1
 #endif
 #include "controls_scene.hpp"
+#include "controls_art.hpp"
 #include "save_slot.hpp"
 #include "dungeon_audio.hpp"
 #include <unistd.h>
@@ -12,7 +13,16 @@
 #include "openxr_gl_platform.hpp"
 #include "controls_gl.hpp"
 #include "dungeon_layout.hpp"
+#include "navigation_recording.hpp"
 #include "room_definition.hpp"
+#ifdef __ANDROID__
+#include "quest_scene_map.hpp"
+#include "navigation_video.hpp"
+#endif
+#include "physical_room.hpp"
+#ifndef __ANDROID__
+#include "melee_cue.hpp"
+#endif
 #include <iostream>
 #include <thread>
 #include <chrono>
@@ -101,7 +111,11 @@ struct Eye {
         glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_RENDERBUFFER,depth);
         glBindFramebuffer(GL_FRAMEBUFFER,0);
     }
-    void draw(const ControlsGL& renderer,XrView view,iron::Vec3 offset,SDL_Window* mirror) const {
+    void draw(const ControlsGL& renderer,XrView view,iron::Vec3 offset,SDL_Window* mirror
+#ifdef __ANDROID__
+              ,NavigationVideo* video
+#endif
+              ) const {
         uint32_t index;
         XrSwapchainImageAcquireInfo acquire{XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
         XR_CALL(xrAcquireSwapchainImage(chain,&acquire,&index));
@@ -112,6 +126,9 @@ struct Eye {
         glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,images.at(index).image,0);
         if (glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE) throw std::runtime_error("Incomplete eye framebuffer");
         renderer.draw(view,offset,w,h);
+#ifdef __ANDROID__
+        if(video)video->frame(images.at(index).image,w,h);
+#endif
         if (mirror) {
             int dw,dh;
             SDL_GL_GetDrawableSize(mirror,&dw,&dh);
@@ -130,8 +147,51 @@ struct Eye {
     }
 };
 
+#ifdef __ANDROID__
+int scenePermission(bool request){
+        auto* env=static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+        auto activity=static_cast<jobject>(SDL_AndroidGetActivity());
+        if(!env || !activity)return 0;
+        auto cls=env->GetObjectClass(activity);
+        auto method=env->GetMethodID(cls,"scenePermission","(Z)I");
+        int state=method?env->CallIntMethod(activity,method,jboolean(request)):0;
+        if(env->ExceptionCheck()){env->ExceptionClear();state=0;}
+        env->DeleteLocalRef(cls);env->DeleteLocalRef(activity);
+        return state;
+    }
+std::optional<bool> intentAssetMode(){
+    auto* env=static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    auto activity=static_cast<jobject>(SDL_AndroidGetActivity());
+    if(!env || !activity)return {};
+    std::optional<bool> result;
+    auto cls=env->GetObjectClass(activity);
+    auto getIntent=env->GetMethodID(cls,"getIntent","()Landroid/content/Intent;");
+    auto intent=getIntent?env->CallObjectMethod(activity,getIntent):nullptr;
+    if(intent && !env->ExceptionCheck()){
+        auto intentClass=env->GetObjectClass(intent);
+        auto getString=env->GetMethodID(intentClass,"getStringExtra","(Ljava/lang/String;)Ljava/lang/String;");
+        auto key=env->NewStringUTF("vesper_asset_mode");
+        auto value=getString?static_cast<jstring>(env->CallObjectMethod(intent,getString,key)):nullptr;
+        if(value && !env->ExceptionCheck()){
+            const char* chars=env->GetStringUTFChars(value,nullptr);
+            if(chars){const std::string mode(chars);if(mode=="hd")result=true;else if(mode=="standard")result=false;env->ReleaseStringUTFChars(value,chars);}
+            env->DeleteLocalRef(value);
+        }
+        env->DeleteLocalRef(key);env->DeleteLocalRef(intentClass);env->DeleteLocalRef(intent);
+    }
+    if(env->ExceptionCheck())env->ExceptionClear();
+    env->DeleteLocalRef(cls);env->DeleteLocalRef(activity);
+    return result;
+}
+#endif
+
 struct RoomXR {
     DungeonAudio& audio;
+    NavigationRecording* recording=nullptr;
+#ifdef __ANDROID__
+    std::unique_ptr<NavigationVideo> video;
+#endif
+    bool navigationMarkDown=false;
     explicit RoomXR(DungeonAudio& device):audio(device){}
     XrInstance instance{};
     XrSession session{};
@@ -146,6 +206,16 @@ struct RoomXR {
     std::vector<XrEventDataReferenceSpaceChangePending> referenceChanges;
     std::optional<hands::Pose> definedOrigin;
     bool stageFloor=false;
+#ifdef __ANDROID__
+    QuestSceneMap roomMap{scenePermission};
+    bool mapping=false,mapped=false,requestedCalibration=false;
+    iron::Vec3 mapHead{};
+    bool readRoomMap(){
+        mapping=stageFloor && roomMap.start();
+        if(mapping){setup.emplace();setupMesh.clear();}
+        return mapping;
+    }
+#endif
     std::optional<dungeon::Playspace> measured() const {
         if(!stageFloor)return {};
         XrExtent2Df size{};
@@ -175,6 +245,9 @@ struct RoomXR {
     }
 
     ~RoomXR() {
+#ifdef __ANDROID__
+        roomMap.reset();
+#endif
         hands.reset();
         for (auto& e:eyes) e.close();
         if (head) xrDestroySpace(head);
@@ -183,7 +256,7 @@ struct RoomXR {
         if (actions) xrDestroyActionSet(actions);
         if (instance) xrDestroyInstance(instance);
     }
-    void open(SDL_Window* window,float fallbackHeight) {
+    void open(SDL_Window* window,float fallbackHeight,bool navigationOnly=false) {
         xr_platform::Binding binding(window);
         std::vector<const char*> extensions;
         extensions.reserve(5);
@@ -199,7 +272,10 @@ struct RoomXR {
         XR_CALL(xrEnumerateInstanceExtensionProperties(nullptr,count,&count,available.data()));
         if (std::any_of(available.begin(),available.end(),[](const auto& x){return !std::strcmp(x.extensionName,XR_EXT_LOCAL_FLOOR_EXTENSION_NAME);}))
             extensions.push_back(XR_EXT_LOCAL_FLOOR_EXTENSION_NAME);
-        hands::XrHandInput::appendExtensions(extensions);
+#ifdef __ANDROID__
+        const bool canMap=!navigationOnly && QuestSceneMap::append(extensions,available);
+#endif
+        if(!navigationOnly)hands::XrHandInput::appendExtensions(extensions);
         auto enabled=[&](const char* name){
             return std::any_of(extensions.begin(),extensions.end(),[&](const char* x){return !std::strcmp(x,name);});
         };
@@ -226,6 +302,9 @@ struct RoomXR {
         XrSessionCreateInfo sci{XR_TYPE_SESSION_CREATE_INFO};
         sci.next=binding.get(); sci.systemId=system;
         XR_CALL(xrCreateSession(instance,&sci,&session));
+#ifdef __ANDROID__
+        if(canMap)roomMap.bind(instance,session);
+#endif
 
         XR_CALL(xrEnumerateReferenceSpaces(session,0,&count,nullptr));
         std::vector<XrReferenceSpaceType> spaces(count);
@@ -281,6 +360,7 @@ struct RoomXR {
         for (size_t i=0;i<eyes.size();++i) eyes[i].create(session,sizes[i],format);
     }
     void reset(ControlsScene& scene) {
+        if(recording)recording->inactive();
         audio.suspend();redrawHold=0;
         if(setup)setup->interrupt();
         if (activeInput) scene.trackingLost();
@@ -293,6 +373,9 @@ struct RoomXR {
             auto r=xrPollEvent(instance,&event);
             if (r==XR_EVENT_UNAVAILABLE) return;
             XR_CALL(r);
+#ifdef __ANDROID__
+            roomMap.event(event);
+#endif
             if(event.type==XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING){
                 const auto& change=reinterpret_cast<const XrEventDataReferenceSpaceChangePending&>(event);
                 if(change.referenceSpaceType==baseFloor.referenceSpaceType)referenceChanges.push_back(change);
@@ -301,6 +384,12 @@ struct RoomXR {
             if (event.type!=XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED) continue;
             state=reinterpret_cast<const XrEventDataSessionStateChanged&>(event).state;
             if (state!=XR_SESSION_STATE_FOCUSED) reset(scene);
+#ifdef __ANDROID__
+            if(state==XR_SESSION_STATE_FOCUSED && mapped && !roomMap.authorized())requestRedraw=true;
+            if(state==XR_SESSION_STATE_STOPPING && (mapped || mapping)){
+                roomMap.reset();mapping=mapped=false;scene.clearPhysicalRoom();requestRedraw=true;
+            }
+#endif
             if (state==XR_SESSION_STATE_READY) {
                 XrSessionBeginInfo begin{XR_TYPE_SESSION_BEGIN_INFO};
                 begin.primaryViewConfigurationType=stereo;
@@ -327,6 +416,18 @@ struct RoomXR {
         while(!referenceChanges.empty() && time>=referenceChanges.front().changeTime){
             const auto change=referenceChanges.front();referenceChanges.erase(referenceChanges.begin());
             reset(scene);
+            if(recording){
+                const auto& p=change.poseInPreviousSpace.position;
+                const auto& q=change.poseInPreviousSpace.orientation;
+                recording->referenceChange(change.poseValid,{{p.x,p.y,p.z},{q.x,q.y,q.z,q.w}});
+            }
+#ifdef __ANDROID__
+            if(mapped || mapping){
+                scene.clearPhysicalRoom();definedOrigin.reset();setOrigin();
+                mapped=false;setup.reset();requestedCalibration=true;
+                if(!readRoomMap())defineRoom();
+            }else
+#endif
             if(setup){
                 if(change.poseValid)setup->rebase(change.poseInPreviousSpace);
             }else if(definedOrigin){
@@ -364,11 +465,26 @@ struct RoomXR {
                         std::array<hands::Input,2> input;
                         for (int i=0;i<2;++i) input[i]=hands->sample(static_cast<hands::Side>(i),floor,time);
                         const hands::Pose listener{{p.x,p.y,p.z},{q.x,q.y,q.z,q.w}};
+#ifdef __ANDROID__
+                        if(mapping){
+                            mapHead=listener.p;
+                            roomMap.tick(floor,time,listener.p);
+                            setupMesh.clear();
+                            gothicLine(setupMesh,listener,"READING QUEST ROOM",.16f);
+                        }else
+#endif
                         if(setup){
                             setup->sample(input);setup->draw(setupMesh,listener,input);
                         }else{
-                            scene.frame(dt,listener,input,input[0].menuDown);
-                            audio.update(scene,scene.worldView(listener));
+                            if(recording){
+                                scene.navigationFrame(dt,listener,input);
+                                bool down=false;
+                                if(hands->navigationMarkActive(down))navigationMarkDown=down;
+                                if(auto layout=scene.navigationLayout())recording->sample(dt,listener,*layout,navigationMarkDown);
+                            }else{
+                                scene.frame(dt,listener,input,input[0].menuDown);
+                                audio.update(scene,scene.worldView(listener));
+                            }
                             if(scene.inDungeon() && scene.soundPaused() && RoomDefinition::grab(input[0]) && RoomDefinition::grab(input[1])){
                                 redrawHold+=dt;
                                 if(redrawHold>=1.2f)requestRedraw=true;
@@ -380,14 +496,29 @@ struct RoomXR {
                 }
                 if(setup)renderer.uploadSingleMesh(setupMesh);else renderer.upload(scene);
                 for (size_t i=0;i<eyes.size();++i) {
-                    eyes[i].draw(renderer,setup?views[i]:worldEye(scene,views[i]),{},i==0?mirror:nullptr);
+                    eyes[i].draw(renderer,setup?views[i]:worldEye(scene,views[i]),{},i==0?mirror:nullptr
+#ifdef __ANDROID__
+                                 ,i==0?video.get():nullptr
+#endif
+                                 );
                     auto& view=projectionViews[i];
                     view.pose=views[i].pose; view.fov=views[i].fov;
                     view.subImage.swapchain=eyes[i].chain;
                     view.subImage.imageRect.extent={eyes[i].w,eyes[i].h};
                 }
                 end.layerCount=1; end.layers=&header;
-            } else reset(scene);
+            } else {
+                reset(scene);
+                if(recording && state==XR_SESSION_STATE_FOCUSED){
+                    XrActiveActionSet active{actions,XR_NULL_PATH};
+                    XrActionsSyncInfo sync{XR_TYPE_ACTIONS_SYNC_INFO};
+                    sync.countActiveActionSets=1;sync.activeActionSets=&active;
+                    if(xrSyncActions(session,&sync)==XR_SUCCESS){
+                        bool down=false;
+                        if(hands->navigationMarkActive(down)){navigationMarkDown=down;recording->untrackedButton(down);}
+                    }
+                }
+            }
         } else reset(scene);
         XR_CALL(xrEndFrame(session,&end));
         if (end.layerCount && mirror) SDL_GL_SwapWindow(mirror);
@@ -435,6 +566,124 @@ void dungeonPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& wind
     capture(file,w,h);
 }
 
+// Replay a tracked approach to two real encounters for art review. The first
+// frame is the attacker's tell; every subsequent frame uses normal simulation.
+void combatPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,const fs::path& root,
+                   const fs::path& directory,const std::string& subject){
+    const bool volley=subject=="volley",rhythmic=subject=="rhythm";
+    if(!volley && !rhythmic && subject!="guard")throw std::invalid_argument("Use --preview-combat guard, volley or rhythm");
+    fs::create_directories(directory);
+    scene.setRhythmEnabled(rhythmic);
+    scene.startDungeon(824,2.8f,2.6f,volley?16:19,rhythmic?std::nullopt:std::optional{LampKind::WatchBeam});
+    const auto route=scene.physicalRoute();
+    hands::Pose head{route.front(),{}};
+    head.p.y=1.66f;
+    std::array<hands::Input,2> inputs{};
+    auto kit=scene.checkpoint();
+    const char* weapon=volley?"baroness_glass":"sainted_sabre";
+    for(auto& item:kit.at("items"))if(item.at("key")==weapon){
+        item["place"]="hand";item["slot"]=1;
+    }
+    if(rhythmic)for(auto& item:kit.at("items"))if(item.at("key")=="baroness_glass"){
+        item["place"]="hand";item["slot"]=0;
+    }
+    scene.restore(kit);
+    const auto profiles=Json::parse(std::ifstream(root/"combat/player-weapons.json"));
+    const auto& blade=profiles.at("weapons").at("sainted_sabre");
+    auto vec=[](const Json& row){return iron::Vec3{row[0],row[1],row[2]};};
+    const auto& segment=blade.at("contacts").at("guardSegment");
+    const auto heel=(vec(segment[0])+vec(segment[1]))*.5f;
+    const auto tip=vec(blade.at("contacts").at("strikeFace").at("center"));
+    const auto& grip=blade.at("gripRotation");
+    const iron::Quaternion mount{grip[0],grip[1],grip[2],grip[3]};
+    const auto actors=Json::parse(std::ifstream(root/"combat/attacks.json"));
+    const auto axis=vec(actors.at("actors").at("warden").at("attack").at("guardAxisByInjuryStage")[0]);
+    const auto audio=Json::parse(std::ifstream(root/"audio/combat/index.json"));
+    const std::string tell=audio.at("enemies").at(volley?"lamp_medusa":"warden").at("tell");
+    int sample=rhythmic?0:-1,w,h;
+    std::ofstream transport;
+    if(rhythmic)transport.open(directory/"transport.tsv");
+    SDL_GL_GetDrawableSize(window.window,&w,&h);
+    auto advance=[&]{
+        if(scene.residentPresent()){
+            const auto chart=scene.worldView({head.p,{}});
+            auto toward=iron::rotate(hands::inverse(chart.q),scene.residentCenter()-chart.p);
+            head.q=iron::angles(std::atan2(-toward.x,-toward.z),
+                                std::clamp(std::atan2(toward.y,std::hypot(toward.x,toward.z)),-.24f,.12f));
+        }
+        inputs[0].grip=hands::Pose{hands::apply(head,{-.32f,-.38f,-.34f}),head.q};
+        inputs[1].grip=hands::Pose{hands::apply(head,{.28f,-.32f,-.36f}),head.q};
+        if(!volley && !rhythmic && sample>=8){
+            const auto alignment=hands::align(iron::unit(tip-heel),melee::Plane(head).direction(axis));
+            inputs[1].grip=hands::Pose{melee::guideCenter(head)-iron::rotate(alignment,(heel+tip)*.5f),
+                                      iron::compose(alignment,hands::inverse(mount))};
+        }
+        scene.frame(1.f/60,head,inputs,false);
+        for(const auto& e:scene.takeSounds())if(sample<0 && e.path==tell)sample=0;
+        if(sample<0)return;
+        if(rhythmic){
+            const auto music=scene.rhythmPlayback();
+            transport<<sample<<'\t'<<music.audio<<'\t'<<music.position<<'\t'<<music.gain<<'\n';
+        }
+        if((rhythmic && sample%6==0) || (!rhythmic && sample%4==0 && sample<=144)){
+            renderer.upload(scene);
+            renderer.finishLightmap(scene);
+            XrView eye{XR_TYPE_VIEW};eye.fov={-.79f,.79f,.64f,-.64f};
+            eye.pose={{head.q.x,head.q.y,head.q.z,head.q.w},{head.p.x,head.p.y,head.p.z}};
+            const auto world=worldEye(scene,eye);
+            renderer.draw(world,{},w,h);
+            capture(directory/(std::to_string(sample)+".png"),w,h);
+            // A second, observational camera keeps a real released bolt in
+            // frame without altering the player's pose or encounter simulation.
+            if(volley){
+                const auto shots=scene.hostileProjectiles();
+                if(!shots.empty()){
+                    auto chosen=shots.begin();
+                    for(auto i=shots.begin();i!=shots.end();++i)if(i->catchable){chosen=i;break;}
+                    const iron::Vec3 from{world.pose.position.x,world.pose.position.y,world.pose.position.z};
+                    const auto delta=chosen->position-from;
+                    if(iron::length(delta)>.35f){
+                        auto tracked=world;
+                        const auto q=iron::angles(std::atan2(-delta.x,-delta.z),
+                            std::atan2(delta.y,std::hypot(delta.x,delta.z)));
+                        tracked.pose.orientation={q.x,q.y,q.z,q.w};
+                        renderer.draw(tracked,{},w,h);
+                        capture(directory/("bolt-"+std::to_string(sample)+".png"),w,h);
+                    }
+                }
+            }
+        }
+        ++sample;
+    };
+    if(rhythmic){
+        // Follow the actual first leg, then make short return passes through
+        // the encounter while looking at the opponent. Finish standing still.
+        const auto leg=route.at(1)-route.front();
+        const auto axis=iron::unit(leg);
+        const float extent=std::min(iron::length(leg)*.75f,.80f);
+        for(int i=0;i<=840;++i){
+            const float t=std::min(i,660)/60.f;
+            const float distance=extent-std::abs(std::fmod(.43f*t,2.f*extent)-extent);
+            head.p=route.front()+axis*distance;head.p.y=1.66f;
+            advance();
+        }
+        return;
+    }
+    for(int i=0;i<3;++i)advance();
+    // Once the tell starts, hold the tracked viewpoint in place. Continuing
+    // the scripted approach walks into the resident during its volley and
+    // crops both the actor and the flight lane from the review frames.
+    for(size_t i=1;i<route.size() && sample<0;++i){
+        const auto from=head.p;
+        auto to=i+1==route.size()?route[i-1]+(route[i]-route[i-1])*.57f:route[i];
+        to.y=from.y;
+        const int steps=std::max(1,int(std::ceil(iron::length(to-from)/.025f)));
+        for(int j=1;j<=steps && sample<0;++j){head.p=from+(to-from)*(float(j)/steps);advance();}
+    }
+    for(int i=0;i<1200 && sample<=144;++i)advance();
+    if(sample<=144)throw std::runtime_error("Resident did not play its combat phrase");
+}
+
 void preview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,const fs::path& file) {
     // Simulated Touch poses exercise the same shoulder/pack path as a tracked frame.
     const hands::Pose head{{0,1.66f,0},{}};
@@ -460,6 +709,7 @@ void preview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,cons
         input[0].grip->q=iron::angles(-.32f*(1-t),-.08f*(1-t));
         tick();
     }
+    input[1].grip->p=scene.slotPosition(0)+iron::Vec3{0,.015f,.075f};tick();
     renderer.upload(scene);
     int w,h;
     SDL_GL_GetDrawableSize(window.window,&w,&h);
@@ -493,14 +743,27 @@ int main(int argc,char** argv) try {
         return n;
     };
     bool expanded=false;
+    fs::path navigationRecord;
+    std::optional<bool> assetMode;
     OrganicShading shading=OrganicShading::Gouraud;
 #ifndef __ANDROID__
-    std::string previewModel;
+    std::string previewModel,previewSpecial,previewCombat;
+    fs::path roomMapFile,beatmapExport;
     bool rearKey=false;
 #endif
+    bool rhythmMode=true;
     for (int i=1;i<argc;++i) {
         std::string arg=argv[i];
-        if(arg=="--dungeon")dungeonMode=true;
+        if(arg=="--classic-combat")rhythmMode=false;
+        else if(arg=="--rhythm-combat")rhythmMode=true;
+        else if(arg=="--dungeon")dungeonMode=true;
+        else if(arg=="--navigation-record" && i+1<argc){navigationRecord=argv[++i];dungeonMode=true;}
+        else if(arg=="--asset-mode" && i+1<argc){
+            const std::string mode=argv[++i];
+            if(mode=="hd")assetMode=true;
+            else if(mode=="standard")assetMode=false;
+            else throw std::invalid_argument("Use --asset-mode hd or standard");
+        }
         else if(arg=="--expand-playspace"){expanded=true;dungeonMode=true;}
         else if(arg=="--lamp" && i+1<argc){
             std::string key=argv[++i];
@@ -523,11 +786,15 @@ int main(int argc,char** argv) try {
         }
 #ifndef __ANDROID__
         else if(arg=="--preview-backlight")rearKey=true;
+        else if(arg=="--room-map" && i+1<argc){roomMapFile=argv[++i];dungeonMode=true;}
+        else if(arg=="--export-beatmaps" && i+1<argc)beatmapExport=argv[++i];
+        else if(arg=="--preview-combat" && i+1<argc)previewCombat=argv[++i];
         else if(arg=="--preview-model" && i+1<argc)previewModel=argv[++i];
+        else if(arg=="--preview-special" && i+1<argc)previewSpecial=argv[++i];
 #endif
         else if(arg=="--seed" && i+1<argc)seed=integer(argv[++i],UINT32_MAX);
         else if(arg=="--define-room"){defineRoom=true;dungeonMode=true;}
-        else if(arg=="--chamber" && i+1<argc)chamber=integer(argv[++i],dungeon::DungeonLayout::roomIdLimit-1);
+        else if(arg=="--chamber" && i+1<argc)chamber=integer(argv[++i],dungeon::DungeonLayout::addressLimit-1);
         else if(arg=="--view-fraction" && i+1<argc){
             fraction=std::stof(argv[++i]);if(!(fraction>=0 && fraction<=1))throw std::invalid_argument("View fraction outside [0,1]");
         }
@@ -554,33 +821,113 @@ int main(int argc,char** argv) try {
             if (!std::isfinite(height)||height<.4f||height>2.5f) throw std::runtime_error("Expected LOCAL eye height in metres");
         } else {
 #ifndef __ANDROID__
-            if(arg=="--help")std::cout<<"Model study: --preview-model ASSET.glb --preview OUTPUT.png [--preview-backlight] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen]\n";
+            if(arg=="--help")std::cout<<"Mapped dungeon preview: --room-map ROOM.json --preview OUTPUT.png\nModel study: --preview-model ASSET.glb --preview OUTPUT.png [--preview-backlight] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen]\nCombat sequence: --preview-combat guard|volley|rhythm --preview DIRECTORY\nSpecial actor: --preview-special mimic|doppelganger --preview OUTPUT.png\n";
 #endif
-            std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH | --define-room] [--expand-playspace] [--chamber ID] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
+            std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--rhythm-combat|--classic-combat] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH | --define-room] [--expand-playspace] [--chamber ID] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
             return arg=="--help"?0:2;
         }
     }
     if(defineRoom && area)throw std::invalid_argument("Choose --define-room or --playspace");
 #ifndef __ANDROID__
-    if(!previewModel.empty() && output.empty())throw std::invalid_argument("--preview-model requires --preview OUTPUT.png");
+    if(!beatmapExport.empty()){
+        const rhythm::Score score(root);
+        rhythm::Conductor clock(score);
+        const char* actions[]={"rest","block","slash","stab","shot","intercept","counter","riposte"};
+        const char* zones[]={"head","torso","left_limb","right_limb"};
+        fs::create_directories(beatmapExport);
+        int64_t first=0;
+        for(const auto& track:score.tracks){
+            clock.restore({{"audio",track.audio},{"offset",first},{"position",0.}});
+            Json chart={{"title",track.title},{"audio",track.audio},{"seed",seed},{"notes",Json::array()}};
+            for(size_t i=0;i<track.beats.size();++i){
+                const auto beat=first+int64_t(i);
+                if(beat%2)continue;
+                Json row={{"time_s",track.beats[i]},{"beat",i}};
+                for(auto [name,kit]:{std::pair{"blade",rhythm::Kit::Blade},{"gun",rhythm::Kit::Gun},{"mixed",rhythm::Kit::Mixed}}){
+                    const auto n=clock.challenge(seed,beat,kit);
+                    auto& part=row[name];part["action"]=actions[int(n.action)];
+                    if(n.action!=rhythm::Action::Block && n.action!=rhythm::Action::Intercept)part["target"]=zones[int(n.zone)];
+                    if(n.action==rhythm::Action::Block || n.action==rhythm::Action::Slash || n.action==rhythm::Action::Counter)
+                        part["direction"]=std::array{"right","up","up_right","up_left"}[n.direction];
+                }
+                chart["notes"].push_back(std::move(row));
+            }
+            std::ofstream file(beatmapExport/(fs::path(track.audio).stem().string()+".json"));
+            file<<chart.dump(1)<<'\n';
+            if(!file)throw std::runtime_error("Could not export track chart");
+            first+=int64_t(track.beats.size());
+        }
+        return 0;
+    }
+    if(!roomMapFile.empty() && (output.empty() || !previewModel.empty() || defineRoom))throw std::invalid_argument("--room-map requires a dungeon preview");
+    const int subjects=int(!previewModel.empty())+int(!previewSpecial.empty())+int(!previewCombat.empty());
+    if(subjects && output.empty())throw std::invalid_argument("Preview subject requires --preview OUTPUT.png");
+    if(subjects>1)throw std::invalid_argument("Choose one preview subject");
 #endif
     MirrorWindow window;
     window.open(!output.empty());
     ControlsScene scene(root);
+#ifdef __ANDROID__
+    if(!assetMode)assetMode=intentAssetMode();
+#endif
+    if(assetMode && !scene.overrideModelMode(*assetMode))
+        std::cerr<<"Requested model pack unavailable; keeping current model mode\n";
     ControlsGL renderer(root,shading);
+#ifdef __ANDROID__
+    // Mode 2 exercises the two lazy room uploads on the headset GPU even
+    // when the unworn headset cannot supply a tracked room or focused frame.
+    if(mipAuditMode()=='2'){
+        scene.startDungeon(137,2.f,1.5f,674,startLamp,false);
+        const auto route=scene.physicalRoute();
+        const auto dir=iron::unit(route[1]-route[0]);
+        const hands::Pose pose{route[0]+dir*.05f+iron::Vec3{0,1.56f,0},
+                               iron::angles(std::atan2(-dir.x,-dir.z))};
+        scene.frame(0,pose,{},false);
+        renderer.upload(scene);
+        renderer.finishLightmap(scene);
+        return 0;
+    }
+#endif
 #ifndef __ANDROID__
     if (!output.empty()){
-        if(!previewModel.empty()){
+        if(!previewCombat.empty()){
+            combatPreview(scene,renderer,window,root,output,previewCombat);
+        }else if(!previewSpecial.empty()){
+            scene.previewSpecial(previewSpecial);
+            const auto& batches=scene.batches();
+            auto lights=dungeonLighting(1,137,3.);
+            lights.fogDensity=0;lights.fogColor={.012f,.012f,.015f};
+            lights.add({{1.35f,1.9f,2.5f},{},{1.7f,1.18f,.88f},5,-1,1});
+            lights.add({{-.9f,.8f,1.4f},{},{.26f,.39f,.55f},4,-1,1});
+            renderer.uploadPreviewBatches(batches,&lights);
+            float minY=1e6f,maxY=-1e6f,minX=1e6f,maxX=-1e6f,maxZ=-1e6f;
+            for(const auto& batch:batches)for(const auto& v:batch){
+                minY=std::min(minY,v.position.y);maxY=std::max(maxY,v.position.y);
+                minX=std::min(minX,v.position.x);maxX=std::max(maxX,v.position.x);maxZ=std::max(maxZ,v.position.z);
+            }
+            if(maxY<minY)throw std::runtime_error("Empty special portrait");
+            XrView view{XR_TYPE_VIEW};view.pose.orientation.w=1;
+            view.fov={-.59f,.59f,.46f,-.46f};
+            view.pose.position.x=(minX+maxX)*.5f;view.pose.position.y=(minY+maxY)*.5f;
+            view.pose.position.z=maxZ+std::max((maxX-minX)*.5f/std::tan(.59f),(maxY-minY)*.5f/std::tan(.46f))/.78f;
+            if(previewSpecial=="mimic"){
+                view.pose.position.y+=.08f;
+                const auto q=hands::axisAngle({1,0,0},-.06f);
+                view.pose.orientation={q.x,q.y,q.z,q.w};
+            }
+            int w,h;SDL_GL_GetDrawableSize(window.window,&w,&h);
+            renderer.draw(view,{},w,h);capture(output,w,h);
+        }else if(!previewModel.empty()){
             // Use the actual cooked mesh, runtime atlases and shader. Fixed lighting
             // and framing keep material comparisons reproducible across runs.
             WorldMesh subject;
-            ControlsArt(root).draw(subject,previewModel,{{0,0,-1.55f},iron::angles(.57f,-.12f)},1.45f,true);
+            scene.modelArt().draw(subject,previewModel,{{0,0,-1.55f},iron::angles(.57f,-.12f)},1.45f,true);
             auto lights=dungeonLighting(1,137,3.);
             lights.fogDensity=0;lights.fogColor={.012f,.012f,.015f};
             const iron::Vec3 keyPosition=rearKey?iron::Vec3{.35f,.22f,-3.f}:iron::Vec3{1.35f,.85f,-1.72f};
             lights.add({keyPosition,{},{1.7f,1.18f,.88f},4,-1,1});
             lights.add({{-.9f,.35f,-.3f},{},{.26f,.39f,.55f},3,-1,1});
-            renderer.uploadSingleMesh(subject,&lights);
+            renderer.uploadSingleMesh(subject,&lights,modelBatch(previewModel));
             XrView view{XR_TYPE_VIEW};
             view.pose.orientation.w=1;view.fov={-.59f,.59f,.46f,-.46f};
             float cameraZ=-2.f;
@@ -593,21 +940,63 @@ int main(int argc,char** argv) try {
             int w,h;SDL_GL_GetDrawableSize(window.window,&w,&h);
             renderer.draw(view,{},w,h);capture(output,w,h);
         }else if(dungeonMode){
-            const auto size=area.value_or(dungeon::Playspace{3.2f,3.f});
+            auto size=area.value_or(dungeon::Playspace{3.2f,3.f});
+            if(!roomMapFile.empty()){
+                const auto doc=Json::parse(std::ifstream(roomMapFile));
+                auto xz=[](const Json& p)->iron::Vec3{
+                    if(!p.is_array() || p.size()!=2)throw std::invalid_argument("Expected [x,z] in metres");
+                    return {p.at(0).get<float>(),0,p.at(1).get<float>()};
+                };
+                PhysicalRoom map;
+                for(const auto& p:doc.at("floor"))map.floor.push_back(xz(p));
+                for(const auto& f:doc.at("features")){
+                    RoomFeature feature{f.at("label").get<std::string>(),{},f.at("bottom").get<float>(),f.at("top").get<float>()};
+                    for(const auto& p:f.at("footprint"))feature.footprint.push_back(xz(p));
+                    map.features.push_back(std::move(feature));
+                }
+                const auto bounds=xz(doc.at("stage"));
+                const auto clear=clearWalkingRoom(map,area.value_or(dungeon::Playspace{bounds.x,bounds.z}),xz(doc.at("head")));
+                if(!clear)throw std::runtime_error("No clear walking rectangle at the mapped head position");
+                size=clear->area;scene.setPhysicalRoom(map,clear->center);
+                std::cout<<"Mapped walking area "<<size.width<<" x "<<size.depth<<" m at "
+                         <<clear->center.x<<", "<<clear->center.z<<" from "<<map.features.size()<<" features\n";
+            }
             scene.startDungeon(seed,size.width,size.depth,chamber,startLamp,expanded);
+            if(!inventoryFile.empty())readSlot(inventoryFile,scene);
             dungeonPreview(scene,renderer,window,output,previewSeconds,fraction,pan,pitch);
         }else preview(scene,renderer,window,output);
         return 0;
     }
 #endif
+    scene.setRhythmEnabled(rhythmMode && dungeonMode && navigationRecord.empty());
     auto restore=[&]{
         if(!inventoryFile.empty())readSlot(inventoryFile,scene);
     };
     if(!dungeonMode)restore();
     DungeonAudio audio(root);
     RoomXR xr(audio);
-    xr.open(window.window,height);
-    xr.autoBounds=dungeonMode && !area;
+    xr.open(window.window,height,!navigationRecord.empty());
+    std::unique_ptr<NavigationRecording> recording;
+    if(!navigationRecord.empty()){
+        recording=std::make_unique<NavigationRecording>(navigationRecord);
+        xr.recording=recording.get();
+#ifdef __ANDROID__
+        xr.video=std::make_unique<NavigationVideo>(recording->path(),xr.eyes[0].w,xr.eyes[0].h);
+#endif
+        if(auto measured=xr.measured())area=dungeon::Playspace{std::min(2.f,measured->width),std::min(1.8f,measured->depth)};
+        else if(xr.stageFloor)area=dungeon::Playspace{2.f,1.8f};
+        else {area.reset();defineRoom=true;}
+    }
+    auto startScene=[&](float w,float d){
+        if(recording){
+            scene.startNavigation(seed,w,d,chamber);
+            const char* reference=xr.baseFloor.referenceSpaceType==XR_REFERENCE_SPACE_TYPE_STAGE?"STAGE":
+                xr.baseFloor.referenceSpaceType==XR_REFERENCE_SPACE_TYPE_LOCAL_FLOOR_EXT?"LOCAL_FLOOR":"LOCAL";
+            recording->begin(seed,w,d,reference,xr.definedOrigin.value_or(hands::Pose{}));
+        }
+        else{scene.startDungeon(seed,w,d,chamber,startLamp,expanded);restore();}
+    };
+    xr.autoBounds=dungeonMode && !area && !recording;
     int previousChamber=-1;
     bool completed=false;
     bool requested=false,menuQuit=false;
@@ -624,19 +1013,49 @@ int main(int argc,char** argv) try {
         xr.events(scene);
         if (xr.running && !xr.done) {
             if(xr.requestRedraw){
-                xr.requestRedraw=false;xr.reset(scene);xr.definedOrigin.reset();xr.setOrigin();xr.defineRoom();
+                xr.requestRedraw=false;xr.reset(scene);xr.definedOrigin.reset();xr.setOrigin();
+                scene.clearPhysicalRoom();
+#ifdef __ANDROID__
+                xr.mapped=false;xr.requestedCalibration=true;
+                if(!xr.readRoomMap())
+#endif
+                    xr.defineRoom();
             }
+#ifdef __ANDROID__
+            if(xr.mapping && xr.roomMap.complete()){
+                xr.mapping=false;
+                const auto stage=xr.measured();
+                auto& map=xr.roomMap.result;
+                const auto clear=map && stage?clearWalkingRoom(*map,*stage,xr.mapHead):std::nullopt;
+                if(clear){
+                    xr.setup->result=DefinedRoom{clear->area,{clear->center,{}}};
+                    xr.mapped=true;
+                }else if(!map && !xr.roomMap.failedPartial() && !xr.requestedCalibration && stage){
+                    xr.setup.reset();xr.roomMap.reset();xr.definedOrigin.reset();
+                    if(scene.inDungeon()){scene.resizeDungeon(stage->width,stage->depth);scene.finishRoomSetup();}
+                    else startScene(stage->width,stage->depth);
+                    std::cout<<"Using OpenXR stage bounds "<<stage->width<<" x "<<stage->depth<<" m"<<std::endl;
+                }else xr.defineRoom();
+            }
+#endif
             if(xr.setup && xr.setup->result){
                 auto room=*xr.setup->result;xr.definedOrigin=room.origin;xr.setOrigin(room.origin);xr.reset(scene);xr.setup.reset();
                 if(scene.inDungeon()){scene.resizeDungeon(room.area.width,room.area.depth);scene.finishRoomSetup();}
-                else{scene.startDungeon(seed,room.area.width,room.area.depth,chamber,startLamp,expanded);restore();}
+                else startScene(room.area.width,room.area.depth);
+#ifdef __ANDROID__
+                if(xr.mapped && xr.roomMap.result)scene.setPhysicalRoom(*xr.roomMap.result,room.origin.p);
+                xr.roomMap.reset();xr.requestedCalibration=false;
+#endif
                 std::cout<<"Defined room "<<room.area.width<<" x "<<room.area.depth<<" m"<<std::endl;
             }
             if(dungeonMode && !scene.inDungeon() && !xr.setup && xr.state==XR_SESSION_STATE_FOCUSED){
+#ifdef __ANDROID__
+                if(!area && !defineRoom && xr.readRoomMap())continue;
+#endif
                 auto size=defineRoom?std::optional<dungeon::Playspace>{}:area?area:xr.measured();
                 if(!size)xr.defineRoom();
                 else{
-                    scene.startDungeon(seed,size->width,size->depth,chamber,startLamp,expanded);restore();
+                    startScene(size->width,size->depth);
                     std::cout<<(area?"Measured override ":"OpenXR STAGE ")<<size->width<<" x "<<size->depth<<" m"<<std::endl;
                 }
             }
@@ -664,6 +1083,10 @@ int main(int argc,char** argv) try {
         }
         else std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    if(!menuQuit && !inventoryFile.empty() && (!dungeonMode || scene.inDungeon()))writeSlot(inventoryFile,scene);
+    if(recording)recording->flush();
+#ifdef __ANDROID__
+    xr.video.reset();
+#endif
+    if(!recording && !menuQuit && !inventoryFile.empty() && (!dungeonMode || scene.inDungeon()))writeSlot(inventoryFile,scene);
     return 0;
 } catch(const std::exception& e) {std::cerr<<"Vesper controls: "<<e.what()<<'\n';return 1;}

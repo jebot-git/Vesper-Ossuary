@@ -52,12 +52,49 @@ inline void drawObstacle(WorldMesh& batch,const dungeon::BodyObstacle& o){
                 beam(batch,point(x,o.clearance+.13f,face),point(x,2.35f,face),.024f,ironwork);
         }
     }else if(o.kind==BodyMove::Hop){
+        if(o.rise>0){
+            // A torn parapet marks the lip of the upper walk. Keep the loose
+            // voussoirs at the jambs below a standing player's sightline.
+            block(batch,frame,{0,o.rise*.5f,-o.halfDepth*.4f},{w,o.rise*.5f,o.halfDepth*.4f},stone);
+            for(float side:{-1.f,1.f}){
+                for(int row=0;row<3;++row){
+                    const float width=w*(.24f-.055f*row);
+                    block(batch,frame,{side*(w-width),o.rise+.085f+row*.17f,-.025f*row},
+                          {width,.078f,.105f-.012f*row},row%2?ironwork:stone);
+                }
+            }
+            return;
+        }
         const float h=o.clearance;
-        const float plinth=h-.024f;
-        block(batch,frame,{0,plinth*.5f,0},{w,plinth*.5f,o.halfDepth},stone);
-        block(batch,frame,{0,h-.012f,0},{w,.012f,o.halfDepth+.003f},brass);
-        for(int i=-2;i<=2;++i)
-            block(batch,frame,{i*.34f*w,h+.001f,0},{.023f,.002f,o.halfDepth},ironwork);
+        const float d=o.halfDepth, band=h-.024f;
+        auto quad=[&](Vec3 a,Vec3 b,Vec3 c,Vec3 e,Swatch material){
+            const auto first=batch.size();
+            for(auto v:{a,b,c,a,c,e})batch.push_back({hands::apply(frame,v),material.color,0,0,2});
+            mapFaces(batch,first,material);
+        };
+        // The inlay, nosing and plinth partition a single exposed skin.
+        // A bottom cap at floor height or stacked box lids would fight the floor.
+        for(float sign:{-1.f,1.f}){
+            const float x=sign*w,z=sign*d;
+            for(int course=0;course<2;++course){
+                const float low=course?band:0,high=course?h:band;
+                const auto material=course?brass:stone;
+                quad({-w,low,z},{w,low,z},{w,high,z},{-w,high,z},material);
+                quad({x,low,-d},{x,low,d},{x,high,d},{x,high,-d},material);
+            }
+        }
+        auto tread=[&](float left,float right,Swatch material){
+            quad({left,h,-d},{right,h,-d},{right,h,d},{left,h,d},material);
+        };
+        const float stripe=std::min(.023f,w*.055f);
+        float left=-w;
+        for(int i=-2;i<=2;++i){
+            const float x=i*.34f*w;
+            tread(left,x-stripe,brass);
+            tread(x-stripe,x+stripe,ironwork);
+            left=x+stripe;
+        }
+        tread(left,w,brass);
     }else if(o.kind==BodyMove::Ladder){
         block(batch,frame,{0,o.rise*.5f,.003f},{w,o.rise*.5f,.007f},stone);
         const float gripWidth=o.rungHalfWidth();
@@ -74,6 +111,60 @@ inline void drawObstacle(WorldMesh& batch,const dungeon::BodyObstacle& o){
     }
 }
 
+inline void drawNeedles(WorldMesh& mesh,const dungeon::NeedleCrossing& n){
+    const auto frame=frameAt(n.center,n.forward);
+    // frameAt local +X is opposite the crossing's across() axis.
+    const float safe=-n.safeOffset;
+    // Adjacent lanes share an edge. Draw only the exposed top and perimeter,
+    // so neither the dungeon floor nor an adjacent plate competes for depth.
+    auto plate=[&](float a,float b,Swatch material,bool capLeft,bool capRight){
+        auto face=[&](Vec3 p,Vec3 q,Vec3 r,Vec3 s){
+            const auto first=mesh.size();
+            for(auto v:{p,q,r,p,r,s})mesh.push_back({hands::apply(frame,v),material.color,0,0,2});
+            mapFaces(mesh,first,material);
+        };
+        const float l=std::min(a,b),r=std::max(a,b),d=n.depth,h=.018f;
+        face({l,h,-d},{r,h,-d},{r,h,d},{l,h,d});
+        for(float z:{-d,d})face({l,0,z},{r,0,z},{r,h,z},{l,h,z});
+        if(capLeft)face({l,0,-d},{l,0,d},{l,h,d},{l,h,-d});
+        if(capRight)face({r,0,-d},{r,0,d},{r,h,d},{r,h,-d});
+    };
+    plate(safe-n.safeHalf,safe+n.safeHalf,brass,false,false);
+    for(float sign:{-1.f,1.f}){
+        const float edge=safe+sign*n.safeHalf,end=sign*n.halfWidth;
+        plate(edge,end,ironwork,sign<0,sign>0);
+        const int count=std::max(1,int(std::ceil(std::abs(end-edge)/.11f)));
+        for(int i=0;i<count;++i){
+            const auto p=hands::apply(frame,{edge+(end-edge)*(i+.5f)/count,.016f,0});
+            const Vec3 x=rotate(frame.q,{.019f,0,0}),z=rotate(frame.q,{0,0,.024f});
+            const auto tip=p+Vec3{0,.072f,0};
+            const Vec3 points[]{p-x-z,p+x-z,p+x+z,p-x+z};
+            for(int j=0;j<4;++j)for(auto v:{points[j],points[(j+1)%4],tip})
+                mesh.push_back({v,{.90f,.15f,.065f},0,0,3});
+        }
+    }
+}
+
+inline void drawCarrier(WorldMesh& deckMesh,const dungeon::Carrier& car){
+    const float r=car.halfWidth;
+    const Vec3 deck{car.center.x,car.deckY,car.center.z};
+    block(deckMesh,{},deck-Vec3{0,.06f,0},{r,.06f,r},ironwork);
+    for(int i=-3;i<=3;++i){
+        block(deckMesh,{},deck+Vec3{0,.005f,r*i*.25f},{r*.97f,.005f,r*.065f},brass);
+    }
+    for(int x:{-1,1})for(int z:{-1,1}){
+        auto foot=deck+Vec3{x*r*.93f,0,z*r*.93f};
+        beam(deckMesh,foot,foot+Vec3{0,2.02f,0},.018f,brass);
+        auto top=foot+Vec3{0,2.02f,0};
+        beam(deckMesh,top,{top.x,car.highY+2.8f,top.z},.009f,steel);
+    }
+    for(const auto& axis:{car.incoming,car.outgoing*-1.f}){
+        auto edge=deck+axis*r;
+        auto side=iron::Vec3{-axis.z,0,axis.x}*r;
+        beam(deckMesh,edge-side+Vec3{0,.76f,0},edge+side+Vec3{0,.76f,0},.017f,brass);
+    }
+}
+
 inline void drawPlatform(WorldMesh& batch,const dungeon::MovingPlatform& p){
     const Pose frame{p.center,{}};
     const float w=p.halfWidth,l=p.halfLength;
@@ -85,6 +176,35 @@ inline void drawPlatform(WorldMesh& batch,const dungeon::MovingPlatform& p){
         for(float s:{-1.f,1.f}){
             block(batch,frame,{s*(w-.024f),.002f,0},{.018f,.005f,l},brass);
             block(batch,frame,{s*(w-.043f),-.096f,0},{.040f,.070f,l*.77f},steel);
+        }
+        // The sheaves wind along the overhead cable as the rider sidesteps.
+        const float phase=(p.center.z-p.start.z)/.115f;
+        for(float end:{-1.f,1.f}){
+            const Vec3 hub=p.center+Vec3{0,2.12f,end*l*.68f};
+            for(float x:{-1.f,1.f})
+                beam(batch,p.center+Vec3{x*w*.90f,0,end*l*.68f},hub,.013f,ironwork);
+            for(int i=0;i<6;++i){
+                const float a=phase+iron::pi*i/3.f,b=a+iron::pi/3.f;
+                const Vec3 rim=hub+Vec3{0,.115f*std::cos(a),.115f*std::sin(a)};
+                beam(batch,hub,rim,.009f,brass);
+                beam(batch,rim,hub+Vec3{0,.115f*std::cos(b),.115f*std::sin(b)},.016f,steel);
+            }
+        }
+        beam(batch,p.start+Vec3{0,2.235f,l},p.end+Vec3{0,2.235f,-l},.012f,steel);
+    }else if(p.stairWheel){
+        // Level, articulated steps circulate around a horizontal wheel. The
+        // interleaved tread at the crown carries the rider over the crest.
+        const float radius=l*.80f;
+        const float phase=(p.center.z-p.start.z)/radius;
+        const Vec3 hub=p.center-Vec3{0,radius+.025f,0};
+        for(int i=0;i<12;++i){
+            const float a=phase+i*iron::pi/6.f;
+            const Vec3 tread=hub+Vec3{0,radius*std::cos(a),radius*std::sin(a)};
+            block(batch,{tread,{}},{},{w,.023f,radius*.24f},i%3?oak:brass);
+            for(float side:{-1.f,1.f}){
+                const auto cap=Vec3{side*w*.93f,0,0};
+                beam(batch,hub+cap,tread+cap,.012f,ironwork);
+            }
         }
     }else{
         // A bank of slatted oak drums has a level crown beneath the feet.

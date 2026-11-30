@@ -348,6 +348,15 @@ for s in (-1, 1):
         5,
     )
 
+# Its striking hand has grown around a suspended bronze clapper. The handle
+# lies between the thumb and folded fingers and follows the striking elbow.
+knuckle=(.507,-.160,.860)
+rod("Elbow.L", (.466,-.172,.857),(.562,-.156,.875), .018,.019,"leather",7)
+rod("Elbow.L", knuckle,(.548,-.162,.750),.015,.022,"sinew",7)
+rings("Elbow.L",[(.557,-.162,.661,.021,.020),(.557,-.162,.683,.055,.050),
+                 (.550,-.162,.726,.064,.058),(.548,-.162,.760,.029,.027)],
+      8,["bronze","patina","gold"])
+
 # Red ward seal on a short sash; directional accent visible at tile distance.
 rings(
     "Chest",

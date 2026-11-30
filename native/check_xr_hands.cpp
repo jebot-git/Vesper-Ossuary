@@ -69,6 +69,11 @@ void check(const Skeleton& rig,Side side) {
     expect(near(pinch.bones[MiddleTip].pose.p,opened.bones[MiddleTip].pose.p),"pinch leaves other fingers open");
     in.squeeze=1; in.triggerTouched=true; in.trigger=1; in.thumbTouched=true;
     const auto fist=solve(rig,side,in,eye,0);
+    const auto acrossPalm=rotate(opened.bones[Palm].pose.q,{sign,0,0});
+    expect(dot(fist.bones[ThumbTip].pose.p-opened.bones[ThumbTip].pose.p,acrossPalm)>.035f,
+           "the thumb closes across the palm towards the fingers on each hand");
+    const auto dorsal=rotate(rig.opticalBind[h][ThumbDist],{0,1,0});
+    expect(dot(dorsal,Vec3{-sign,0,0})>.55f,"resting thumbnail faces the radial side");
     for (int tip:{ThumbTip,IndexTip,MiddleTip,RingTip,LittleTip})
         expect(length(fist.bones[tip].pose.p-opened.bones[tip].pose.p)>.025f,"five curling fingers");
     in.trigger=0; in.triggerTouched=false;

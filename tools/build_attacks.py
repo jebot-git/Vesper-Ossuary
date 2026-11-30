@@ -180,10 +180,10 @@ def actor(slug, model):
         joints = BANKS.get(slug,(p.weapon,)*3)
         for bank, joint in zip(('left','middle','right'),joints):
             sockets[bank] = skin.socket(slug,joint,'front')
-        counter.update(response='intercept_and_return',pattern='single_note',aimLockFrame=13)
+        counter.update(response='intercept_and_return',pattern='single_note',aimLockFrame=0)
         counter['events'].append(cue(20,'weapon_release','middle'))
         pattern_id = ASSIGNMENT[slug]
-        attack.update(response='intercept_and_return',pattern=pattern_id,aimLockFrame=18)
+        attack.update(response='intercept_and_return',pattern=pattern_id,aimLockFrame=0)
         # One release flash per fixture and per wave, even if several bolts
         # leave the same physical emitter on the same frame.
         releases = set()
@@ -201,13 +201,19 @@ def actor(slug, model):
             axis = skin.guard_axis(action['clip'],start,hit,sockets['weapon'])
             action.update(response='directional_guard',guardAxis=axis)
             action['events'].append(cue(hit,'melee_arc','weapon'))
+    if slug=='bridle_hound':
+        # Alternate the full-body rush with a deflectable snap of the muzzle.
+        counter.pop('dodgeAxis')
+        counter.pop('sweptRadiusM')
+        counter.update(response='directional_guard',guardAxis=skin.guard_axis('counter',15,20,sockets['weapon']),
+                       events=[cue(0,'tell_guard','weapon'),cue(20,'melee_arc','weapon')])
     if not skin.injury:
         raise ValueError(f'{slug}: run build_injury_motion.py before baking combat sockets')
     for name, action in (('attack',attack),('counter',counter)):
         hurt='rupture_'+name
         action['injuryClip']=hurt
         assert skin.duration_frames(hurt)==skin.duration_frames(action['clip'])
-        if guard:
+        if action['response']=='directional_guard':
             start, hit=action['tellFrames'][1],action['activeFrames'][0]
             def travel(clip):
                 return skin.pose_point(clip,hit,sockets['weapon'])-skin.pose_point(clip,start,sockets['weapon'])
@@ -266,8 +272,26 @@ def build():
         assert sum(p['projectile']=='catch' for p in pattern['shots']) == 1
         for shot in pattern['shots']:
             clearance = math.dist(shot['targetOffsetM'],pattern['safeOffsetM']) - shots[shot['projectile']]['radiusM']
-            if clearance < .13:
+            if clearance < .18: # 13 cm tracked torso plus 5 cm lane clearance.
                 raise ValueError(f'{shot} leaves only {clearance:.3f} m clearance')
+            # Rays from the outer emitters can brush a player before or after
+            # reaching the aim plane. Audit a continuous lean at minimum range.
+            sx,sy=pattern['safeOffsetM']
+            tx,ty=shot['targetOffsetM']
+            delay=shot['delayFrames']/30
+            duration=shot['flightSeconds']
+            for ox in (-.45,.45):
+                for oy in (-1.,1.):
+                    for tick in range(math.ceil((delay+duration+.45)*90)):
+                        t=tick/90
+                        f=(t-delay)/duration
+                        if f<0:continue
+                        ease=min(t/.44,1.)
+                        ease=ease*ease*(3-2*ease)
+                        player=(sx*ease,sy*ease,0)
+                        bolt=(ox+(tx-ox)*f,oy+(ty-oy)*f,1.5*(1-f))
+                        if math.dist(player,bolt)<.14+shots[shot['projectile']]['radiusM']:
+                            raise ValueError(f'{shot} obstructs the moving dodge lane')
     data = {
         'version':1,'fps':30,'space':'glTF metres; enemy +Z forward, +Y up',
         'minCastRangeM':1.5,'maxCastRangeM':4.,'projectiles':shots,

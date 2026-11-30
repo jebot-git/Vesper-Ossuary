@@ -1,12 +1,15 @@
 // Desktop OpenGL and standalone GLES renderer. Upload the simulation once and share it across both eyes.
 #pragma once
 #include "controls_scene.hpp"
+#include "dungeon_art.hpp"
+#include "looking_glass_glsl.hpp"
 #include "gouraud_normals.hpp"
 #include "organic_wrap.hpp"
 #include "organic_sheen.hpp"
 #include "membrane_light.hpp"
 #include "tissue_paint.hpp"
 #include "dungeon_lightmap.hpp"
+#include "material_response.hpp"
 #include "math.hpp"
 #ifdef __ANDROID__
 #include <GLES3/gl3.h>
@@ -16,6 +19,7 @@
 #include <GL/glext.h>
 #include <png.h>
 #endif
+#include "mipmap_gl.hpp"
 #include <filesystem>
 #include <stdexcept>
 #include <vector>
@@ -27,17 +31,29 @@ class ControlsGL {
     GLuint program{}, vao{}, buffer{};
     // Slots match ControlsScene::batches. A zero texture selects flat vertex colour.
     std::array<GLuint,std::tuple_size_v<SceneBatches>> textures{};
-    std::array<GLuint,2> emissionMaps{};
     std::array<GLsizei,std::tuple_size_v<SceneBatches>> count{};
-    GLuint stoneVao{},stoneBuffer{},stoneTexture{},wardFinish{};
+    GLuint stoneVao{},stoneBuffer{},stoneTexture{},stoneEmission{};
+    std::array<GLuint,3> finishMaps{}; // Ward and armour share the first map. Skin and sack have their own.
     GLuint normalsBuffer{},stoneNormals{},stoneUvs{},stoneLightmap{};
     GouraudNormals normals;
+    GLuint glassProgram{},glyphAtlas{};
+    bool menuOpen=false;
+    GLint hideInscriptions{};
+    GLint glassVp{},glassEye{},glassPlane{},glassNormal{};
+    std::optional<LookingGlass> mirror;
+
     DungeonLightmapBaker baker;
     GLsizei stoneCount=0;
+    std::vector<GateVista> vistas;
+    static constexpr int maxVistas=4; // entry, exit, branch, crossroad
+    iron::Vec3 skinCondition{};
+    GLint skinConditionLocation{};
+    GLint gatePlane{},gateAxis{},gatePass{},gateCount{},seamFixed{},seamFog{},handStart{};
+    GLint shaftLocation{},mistClockLocation{},fogBaseLocation{},beamLocation{};
     GLint bakedCount=0,architectureLocation{},bakedCountLocation{};
     uint64_t revision=0;
     GLint vpLocation{},textureLocation{},dungeonLocation{},eyeLocation{};
-    GLint ambientLocation{},fogLocation{},densityLocation{},countLocation{};
+    GLint ambientLocation{},fogLocation{},densityLocation{},countLocation{},probeLocation{};
     GLint positionsLocation{},directionsLocation{},coloursLocation{};
     const DungeonLighting* lighting=nullptr;
     std::filesystem::path root;
@@ -68,7 +84,7 @@ class ControlsGL {
         }
         return id;
     }
-    static void atlas(GLuint id,const std::filesystem::path& path,bool mask=false,bool effect=false) {
+    static void atlas(GLuint id,const std::filesystem::path& path,bool mask=false) {
 #ifdef __ANDROID__
         const auto image=decodeQuestAtlas(path,mask);
         const auto& pixels=image.pixels;
@@ -82,10 +98,7 @@ class ControlsGL {
 #endif
         glBindTexture(GL_TEXTURE_2D,id);
         glTexImage2D(GL_TEXTURE_2D,0,mask?GL_R8:GL_RGBA8,image.width,image.height,0,mask?GL_RED:GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
-        glGenerateMipmap(GL_TEXTURE_2D);
-        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAX_LEVEL,effect?2:3);
-        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST_MIPMAP_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+        filterMipmaps(GL_TEXTURE_2D,3,GL_NEAREST,path.filename().string());
 #ifndef __ANDROID__
         png_image_free(&image);
 #endif
@@ -118,16 +131,17 @@ public:
             layout(location=5) in vec2 lightmapCoord;
             flat out float glow;
             uniform mat4 vp; uniform int painted,dungeon,architecture;
-            uniform vec3 eye; uniform sampler2D wardORM;
+            uniform vec3 eye; uniform sampler2D surfaceORM;
             out vec3 tint,point,illumination,specular,normal;
             out vec2 uv,bakeUV;
-            out vec3 stoneFacing[3];
+            out vec3 stoneFacing[4];
             #if ORGANIC_MODE
             out vec3 lightMoment,organicEnergy;
             #endif
             void main(){
                 glow=material;tint=color;point=world;uv=texcoord;bakeUV=lightmapCoord;
                 gl_Position=vp*vec4(world,1);
+                if(material<0.)return; // Bitmap lettering has its own unlit fragment path.
                 vec3 viewLine=eye-world;
                 vec3 viewDir=viewLine*inversesqrt(max(dot(viewLine,viewLine),1e-8));
                 normal=normalize(cornerNormal);
@@ -151,8 +165,8 @@ public:
                     }
                     return;
                 }
-                bool hasFinish=painted==3 && material<16.;
-                float gloss=hasFinish?1.-textureLod(wardORM,texcoord,0.).g:0.;
+                bool hasFinish=painted>=3 && material<16.;
+                float gloss=hasFinish?1.-textureLod(surfaceORM,texcoord,0.).g:0.;
                 float exponent=mix(5.,80.,gloss*gloss);
                 for(int i=0;i<dlCount;++i){
                     vec3 ray;
@@ -175,7 +189,7 @@ public:
                         float highlight=gloss*facing*pow(peak,exponent);
                         #if (TISSUE_GOURAUD & 1)
                         // A broad dielectric reflection remains visible across sparse flesh vertices.
-                        if(material==4.){
+                        if(painted==3 && (material==4. || material==6.)){
                             float grazing=1.-clamp(dot(normal,viewDir),0.,1.);
                             highlight+=facing*(.80+.60*grazing*grazing)*pow(peak,6.);
                         }
@@ -185,10 +199,10 @@ public:
                 }
             })";
         const auto vs=shader(GL_VERTEX_SHADER,vertex.c_str());
-        const std::string fragment=shaderBase+organicWrapGLSL+organicSheenGLSL+tissuePaintGLSL+R"(
+        const std::string fragment=shaderBase+organicWrapGLSL+organicSheenGLSL+tissuePaintGLSL+materialResponseGLSL+R"(
             in vec3 tint,point,illumination,specular,normal;
             in vec2 uv,bakeUV; flat in float glow;
-            in vec3 stoneFacing[3];
+            in vec3 stoneFacing[4];
             #if ORGANIC_MODE
             in vec3 lightMoment,organicEnergy;
             // ward_detail.png and ward_orm.png share this 4x4 material layout.
@@ -199,11 +213,117 @@ public:
                 return tile==13?.55:0.; // tanned leather
             }
             #endif
-            uniform sampler2D atlas, emissionAtlas, wardORM;
-            uniform highp sampler2DArray transferAtlas;
+            uniform sampler2D atlas, emissionAtlas, surfaceORM;
+            uniform highp sampler2DArray transferAtlas, glyphAtlas;
             uniform int painted,dungeon,architecture; uniform vec3 eye;
+            uniform int shaftIndex, beamIndex;
+            uniform float fogBase;
+            uniform float mistClock;
+            // Analytic line integral of a soft ellipsoid's density (1-r²).
+            // Clip at opaque scene depth; both eyes see the same world volume.
+            float airChord(vec3 start,vec3 travel){
+                float a=max(.000001,dot(travel,travel));
+                float mid=-dot(start,travel)/a;
+                vec3 nearest=start+travel*mid;
+                float density=1.-dot(nearest,nearest);
+                if(density<=0.)return 0.;
+                float radius=sqrt(density/a);
+                float lo=clamp(mid-radius,0.,1.)-mid;
+                float hi=clamp(mid+radius,0.,1.)-mid;
+                return max(0.,(hi-lo)*(density-a*(hi*hi+lo*hi+lo*lo)/3.));
+            }
+            vec3 windowAir(vec3 airRay){
+                if(shaftIndex<0 || dlDensity<.0001)return vec3(0);
+                vec3 source=dlPosition[shaftIndex].xyz;
+                vec3 axis=normalize(dlDirection[shaftIndex].xyz+vec3(0,-.46,0));
+                vec3 side=abs(axis.y)>.999 ? vec3(1,0,0) : normalize(vec3(axis.z,0.,-axis.x));
+                vec3 up=cross(side,axis);
+                mat3 basis=transpose(mat3(side/.31,up/.48,axis/1.48));
+                vec3 centre=source+axis*1.52;
+                float shaft=airChord(basis*(eye-centre),basis*airRay);
+                vec3 low=source+axis*2.36+side*(.12*sin(mistClock+source.x));
+                vec3 scales=vec3(1.05,.19,1.12);
+                float mist=airChord((eye-low)/scales,airRay/scales);
+                return dlColour[shaftIndex].xyz*(shaft*.32+mist*.13)*length(airRay)*min(.19,dlDensity);
+            }
+            // Integrate a knee-high bank along the visible segment, including
+            // horizontal sightlines and stairs that pass through the layer.
+            float layerPrimitive(float h){
+                float t=clamp(h,0.,1.);
+                return min(h,0.)+t*(1.-.5*t);
+            }
+            float lowMist(float base){
+                float a=(eye.y-base)/.85;
+                float b=(point.y-base)/.85;
+                if(abs(b-a)<.001)return clamp(1.-.5*(a+b),0.,1.);
+                return clamp((layerPrimitive(b)-layerPrimitive(a))/(b-a),0.,1.);
+            }
+            vec3 beamAir(vec3 ray){
+                if(beamIndex<0 || dlDensity<.0001)return vec3(0);
+                vec3 axis=dlDirection[beamIndex].xyz;
+                vec3 origin=dlPosition[beamIndex].xyz;
+                float reach=dlPosition[beamIndex].w*.61;
+                vec3 relative=eye-origin-axis*(reach*.51);
+                float along=dot(relative,axis),advance=dot(ray,axis);
+                // Stretch the ellipsoid down the shutter axis. Keep the
+                // near quarter narrow so the lamp does not put a halo on the hand.
+                float width=.13*reach;
+                vec3 start=(relative-axis*along)/width+axis*(along/(reach*.50));
+                vec3 travel=(ray-axis*advance)/width+axis*(advance/(reach*.50));
+                float fraction=airChord(start,travel);
+                return dlColour[beamIndex].xyz*(fraction*length(ray)*dlDensity*.22);
+            }
+            uniform vec3 skinCondition;
+            uniform vec4 vistaPlane[4],vistaAxis[4],seamAir[4];
+            uniform vec3 seamField[16];
+            uniform int firstHand;
+            uniform int vistaPass,vistaCount,hideWorldText;
             out vec4 frag;
             void main(){
+                float seam=0.;
+                vec2 probeUV=vec2(0.);
+                int seamIndex=0;
+                if(vistaPass!=0){
+                    int owner=-1;
+                    float first=2.;
+                    for(int i=0;i<vistaCount;++i){
+                        vec4 plane=vistaPlane[i],axis=vistaAxis[i];
+                        vec3 d=point-plane.xyz;
+                        float depth=dot(d,axis.xyz);
+                        vec3 across=vec3(axis.z,0.,-axis.x);
+                        if(depth>.003){
+                            float eyeSide=dot(plane.xyz-eye,axis.xyz);
+                            float t=eyeSide/(eyeSide+depth);
+                            vec3 crossing=mix(eye,point,t)-plane.xyz;
+                            if(t<first && abs(dot(crossing,across))<=plane.w &&
+                               crossing.y>=-.015 && crossing.y<=axis.w){
+                                owner=i;first=t;
+                            }
+                        }
+                        if(vistaPass==1 || vistaPass==2+i){
+                            float lateral=dot(d,across);
+                            float weight=(1.-smoothstep(0.,1.4,abs(depth)))*(1.-smoothstep(plane.w,plane.w+.45,abs(lateral)));
+                            if(weight>seam){
+                                seam=weight;seamIndex=i;
+                                probeUV=clamp(vec2(.5+.5*lateral/plane.w,d.y/axis.w),0.,1.);
+                            }
+                        }
+                    }
+                    // A ray belongs to the first crossed doorway. The nearer
+                    // jamb and all source geometry before that plane keep depth.
+                    if((vistaPass==1 && owner>=0) || (vistaPass>=2 && owner!=vistaPass-2))discard;
+                }
+                if(glow<0.){
+                    if(hideWorldText!=0)discard;
+                    float layer=-1.-glow;
+                    vec2 cover=texture(glyphAtlas,vec3(uv,layer)).rg;
+                    if(cover.g<.004)discard;
+                    vec3 face=tint*mix(vec3(1.,.97,.84),vec3(1.,.81,.48),smoothstep(.16,.50,uv.y));
+                    // Coverage and opaque fill were filtered together. Keep the
+                    // outline and face in one sample, on the same depth plane.
+                    frag=vec4(mix(vec3(.055,.025,.04),face,cover.r/cover.g),cover.g);
+                    return;
+                }
                 vec4 texel=vec4(1);
                 if(glow>=16. && (painted==1 || painted==3)){
                     int tile=int(glow)-16;
@@ -212,13 +332,26 @@ public:
                     texel=textureGrad(atlas,wrapped,dFdx(uv)*(116./512.),dFdy(uv)*(116./512.));
                 }else if(painted!=0)texel=texture(atlas,uv);
                 bool sprite=painted==2;
-                if(sprite && texel.a<.24)discard;
-                float emission=sprite?glow*texture(emissionAtlas,uv).r:float(glow==3.0);
+                if(sprite && texel.a<.025)discard;
+                float emission=sprite?glow*texture(emissionAtlas,uv).r:
+                    glow==3.0?(architecture!=0?texture(emissionAtlas,uv).r:1.):0.;
                 #if (TISSUE_GOURAUD & 4)
                 if(painted==3 && (glow==4. || glow==5.))texel.rgb=tissuePaint(texel.rgb,texel.a);
                 #endif
+                if(painted==5 && (uv.y<255./512. || uv.y>260./512.)){
+                    float relief=(texture(surfaceORM,uv).a-128./255.)*2.;
+                    float vein=max(relief,0.);
+                    float crease=max(-relief,0.);
+                    texel.rgb*=mix(vec3(1.),vec3(1.03,.86,.56),skinCondition.y);
+                    texel.rgb=mix(texel.rgb,vec3(.84,.80,.78),skinCondition.z*.46);
+                    texel.rgb*=1.-skinCondition.z*crease*vec3(.45,.55,.51);
+                    texel.rgb=mix(texel.rgb,vec3(.22,.12,.34),vein*skinCondition.x*.94);
+                }
                 vec3 surface=tint*pow(texel.rgb,vec3(2.2));
                 vec3 energy=illumination;
+                // Vellum catches a little of its own luminous writing dye.
+                // This keeps both ink tones readable when the pack lamp is off.
+                if(glow==7.)energy=max(energy,vec3(.43,.40,.34));
                 if(architecture!=0){
                     // Each RGB layer holds three fixture transfer values. A lightning
                     // flash or a flickering candle can change colour after the bake.
@@ -226,19 +359,37 @@ public:
                         vec3 weights=texture(transferAtlas,vec3(bakeUV,float(base/3))).rgb;
                         for(int c=0;c<3;++c)if(base+c<bakedCount)energy+=weights[c]*stoneFacing[base/3][c]*dlColour[base+c].xyz;
                     }
+                    // The two charts share four fixture samples on the opening.
+                    // Fade to this field before adding the head-tracked lamps.
                     // Narrow moving cones can fall entirely inside a long wall triangle.
-                    for(int i=bakedCount;i<dlCount;++i){
+                    for(int i=bakedCount;i<firstHand;++i){
                         vec3 ray;
                         float weight=sourceWeight(i,point,ray);
                         energy+=dlColour[i].xyz*(weight*stoneFacing[i/3][i%3]);
                     }
+                    if(seam>0.){
+                        vec3 sill=mix(seamField[seamIndex*4+0],seamField[seamIndex*4+1],probeUV.x);
+                        vec3 lintel=mix(seamField[seamIndex*4+2],seamField[seamIndex*4+3],probeUV.x);
+                        energy=mix(energy,mix(sill,lintel,probeUV.y)*(.68+.32*max(0.,normalize(normal).y)),seam);
+                    }
+                    for(int i=firstHand;i<dlCount;++i){
+                        vec3 ray;
+                        float weight=sourceWeight(i,point,ray);
+                        float facing=mix(stoneFacing[i/3][i%3],diffuseFacing(normalize(normal),ray),seam);
+                        energy+=dlColour[i].xyz*(weight*facing);
+                    }
                 }
                 vec3 lit=surface*(energy+emission);
-                if(painted==3 && glow<16. && dungeon!=0){
-                    vec2 finish=texture(wardORM,uv).gb;
+                if(painted>=3 && glow<16. && dungeon!=0){
+                    vec2 finish=texture(surfaceORM,uv).gb;
                     lit+=specular*mix(vec3(.075),surface,finish.y);
+                    vec3 viewDir=normalize(eye-point);
+                    vec3 reflected=reflect(-viewDir,normalize(normal));
+                    float fresnel=pow(1.-max(dot(normalize(normal),viewDir),0.),5.);
+                    vec3 f0=mix(vec3(.04),surface,finish.y);
+                    lit+=probeReflection(reflected,finish.x)*mix(f0,vec3(1.),fresnel)*(.35*(1.-.65*finish.x));
                     #if ORGANIC_MODE
-                    float mask=organicMask(uv);
+                    float mask=painted==3?organicMask(uv):0.;
                     float magnitude=length(lightMoment);
                     if(mask>0. && magnitude>.0001){
                         // Conflicting lights cancel smoothly instead of switching highlights.
@@ -253,13 +404,20 @@ public:
                     }
                     #endif
                 }
-                if(dungeon!=0)lit=mix(dlFog,lit,exp(-dlDensity*length(point-eye)));
+                if(dungeon!=0){
+                    vec3 ray=point-eye;
+                    float base=mix(fogBase,vistaPlane[seamIndex].y,seam);
+                    float opticalDepth=mix(dlDensity,seamAir[seamIndex].a,seam)*length(ray)
+                                      *(1.+1.35*lowMist(base));
+                    lit=mix(mix(dlFog,seamAir[seamIndex].rgb,seam),lit,exp(-opticalDepth))
+                        +windowAir(ray)+beamAir(ray);
+                }
                 vec3 display=pow(clamp(lit,0.,1.),vec3(1./2.2));
                 // RGB555 output with ordered dithering in display space.
                 const int bayer[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
                 ivec2 pixel=ivec2(gl_FragCoord.xy)&ivec2(3);
                 float threshold=(float(bayer[pixel.y*4+pixel.x])+.5)/16.;
-                frag=vec4(floor(display*31.+threshold)/31.,1);
+                frag=vec4(floor(display*31.+threshold)/31.,sprite?texel.a:1.);
             })";
         const auto fs=shader(GL_FRAGMENT_SHADER,fragment.c_str());
         program=glCreateProgram();
@@ -268,17 +426,49 @@ public:
         GLint linked=0;
         glGetProgramiv(program,GL_LINK_STATUS,&linked);
         if (!linked) throw std::runtime_error("Cannot link controls shader");
+        const auto silverVS=shader(GL_VERTEX_SHADER,(std::string(preamble)+glassVertex).c_str());
+        const auto silverFS=shader(GL_FRAGMENT_SHADER,(std::string(preamble)+glassFragment).c_str());
+        glassProgram=glCreateProgram();
+        glAttachShader(glassProgram,silverVS);glAttachShader(glassProgram,silverFS);
+        glLinkProgram(glassProgram);glDeleteShader(silverVS);glDeleteShader(silverFS);
+        glGetProgramiv(glassProgram,GL_LINK_STATUS,&linked);
+        if(!linked)throw std::runtime_error("Cannot link looking glass shader");
+        glassVp=glGetUniformLocation(glassProgram,"vp");glassEye=glGetUniformLocation(glassProgram,"eye");
+        glassPlane=glGetUniformLocation(glassProgram,"glass");glassNormal=glGetUniformLocation(glassProgram,"inward");
         glUseProgram(program);
         glUniform1i(glGetUniformLocation(program,"emissionAtlas"),1);
-        glUniform1i(glGetUniformLocation(program,"wardORM"),2);
+        glUniform1i(glGetUniformLocation(program,"surfaceORM"),2);
         glUniform1i(glGetUniformLocation(program,"transferAtlas"),3);
+        glUniform1i(glGetUniformLocation(program,"glyphAtlas"),4);
+        glGenTextures(1,&glyphAtlas);
+        glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D_ARRAY,glyphAtlas);
+        const auto glyphPixels=lettering::coverage();
+        glTexImage3D(GL_TEXTURE_2D_ARRAY,0,GL_RG8,lettering::size,lettering::size,lettering::layers,
+                     0,GL_RG,GL_UNSIGNED_BYTE,glyphPixels.data());
+        glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+        filterMipmaps(GL_TEXTURE_2D_ARRAY,6,GL_LINEAR,"bitmap glyph layers");
+        glActiveTexture(GL_TEXTURE0);
+        skinConditionLocation=glGetUniformLocation(program,"skinCondition");
+        gatePlane=glGetUniformLocation(program,"vistaPlane");
+        gateAxis=glGetUniformLocation(program,"vistaAxis");
+        seamFixed=glGetUniformLocation(program,"seamField");
+        handStart=glGetUniformLocation(program,"firstHand");
+        seamFog=glGetUniformLocation(program,"seamAir");
+        gateCount=glGetUniformLocation(program,"vistaCount");
+        gatePass=glGetUniformLocation(program,"vistaPass");
+        hideInscriptions=glGetUniformLocation(program,"hideWorldText");
         architectureLocation=glGetUniformLocation(program,"architecture");
         bakedCountLocation=glGetUniformLocation(program,"bakedCount");
         vpLocation=glGetUniformLocation(program,"vp");
         textureLocation=glGetUniformLocation(program,"painted");
         dungeonLocation=glGetUniformLocation(program,"dungeon");eyeLocation=glGetUniformLocation(program,"eye");
+        fogBaseLocation=glGetUniformLocation(program,"fogBase");
+        beamLocation=glGetUniformLocation(program,"beamIndex");
+        shaftLocation=glGetUniformLocation(program,"shaftIndex");mistClockLocation=glGetUniformLocation(program,"mistClock");
         ambientLocation=glGetUniformLocation(program,"dlAmbient");fogLocation=glGetUniformLocation(program,"dlFog");
         densityLocation=glGetUniformLocation(program,"dlDensity");countLocation=glGetUniformLocation(program,"dlCount");
+        probeLocation=glGetUniformLocation(program,"reflectionProbe[0]");
         positionsLocation=glGetUniformLocation(program,"dlPosition[0]");
         directionsLocation=glGetUniformLocation(program,"dlDirection[0]");
         coloursLocation=glGetUniformLocation(program,"dlColour[0]");
@@ -296,43 +486,75 @@ public:
             glGenTextures(1,&textures[i]);
             atlas(textures[i],file);
         }
-        for(size_t i=0;i<emissionMaps.size();++i){
-            const std::string prefix=i==0?"combat":"player";
-            glGenTextures(1,&textures[combatEffectBatch+i]);glGenTextures(1,&emissionMaps[i]);
-            atlas(textures[combatEffectBatch+i],root/"effects"/(prefix+"-atlas.png"),false,true);
-            atlas(emissionMaps[i],root/"effects"/(prefix+"-emission.png"),true,true);
-        }
-        glGenTextures(1,&wardFinish);
-        atlas(wardFinish,root/"textures/ward_orm.png");
+        constexpr std::array<const char*,3> finishes{"ward_orm.png","player_skin_orm.png","trail_sack_orm.png"};
+        glGenTextures(finishMaps.size(),finishMaps.data());
+        for(size_t i=0;i<finishes.size();++i)atlas(finishMaps[i],root/"textures"/finishes[i]);
     }
     ~ControlsGL() {
         glDeleteBuffers(1,&normalsBuffer);glDeleteBuffers(1,&stoneNormals);glDeleteBuffers(1,&stoneUvs);
-        glDeleteTextures(1,&stoneLightmap);glDeleteTextures(1,&wardFinish);
-        glDeleteTextures(1,&stoneTexture);glDeleteBuffers(1,&stoneBuffer);glDeleteVertexArrays(1,&stoneVao);
-        glDeleteTextures(emissionMaps.size(),emissionMaps.data());
+        glDeleteTextures(1,&glyphAtlas);
+        glDeleteTextures(1,&stoneLightmap);glDeleteTextures(finishMaps.size(),finishMaps.data());
+        glDeleteTextures(1,&stoneTexture);glDeleteTextures(1,&stoneEmission);glDeleteBuffers(1,&stoneBuffer);glDeleteVertexArrays(1,&stoneVao);
         glDeleteTextures(textures.size(),textures.data());
-        glDeleteBuffers(1,&buffer); glDeleteVertexArrays(1,&vao); glDeleteProgram(program);
+        glDeleteBuffers(1,&buffer); glDeleteVertexArrays(1,&vao); glDeleteProgram(program);glDeleteProgram(glassProgram);
     }
     void uploadSingleMesh(const iron::WorldMesh& mesh,const DungeonLighting* modelLights=nullptr){
+        uploadSingleMesh(mesh,modelLights,modelLights?wardBatch:flatBatch);
+    }
+    void uploadSingleMesh(const iron::WorldMesh& mesh,const DungeonLighting* modelLights,size_t batch){
+        mirror.reset();vistas.clear();skinCondition={};menuOpen=false;
         const auto& list=normals.build(mesh,modelLights!=nullptr);
         glBindBuffer(GL_ARRAY_BUFFER,normalsBuffer);
         glBufferData(GL_ARRAY_BUFFER,list.size()*sizeof(iron::Vec3),list.data(),GL_STREAM_DRAW);
-        lighting=modelLights;count.fill(0);count[modelLights?0:2]=GLsizei(mesh.size());
+        lighting=modelLights;count.fill(0);count.at(batch)=GLsizei(mesh.size());
         if(modelLights){stoneCount=0;bakedCount=0;revision=0;}
         glBindBuffer(GL_ARRAY_BUFFER,buffer);
         glBufferData(GL_ARRAY_BUFFER,mesh.size()*sizeof(iron::WorldVertex),mesh.data(),GL_STREAM_DRAW);
     }
+#ifndef __ANDROID__
+    // Studio portraits retain the same per-material batches as gameplay.
+    void uploadPreviewBatches(const SceneBatches& batches,const DungeonLighting* modelLights){
+        mirror.reset();vistas.clear();skinCondition={};menuOpen=false;
+        lighting=modelLights;stoneCount=0;bakedCount=0;revision=0;
+        std::vector<iron::WorldVertex> vertices;
+        std::vector<iron::Vec3> normalData;
+        for(size_t i=0;i<batches.size();++i){
+            count[i]=GLsizei(batches[i].size());
+            vertices.insert(vertices.end(),batches[i].begin(),batches[i].end());
+            const auto& list=normals.build(batches[i],i<=sackBatch);
+            normalData.insert(normalData.end(),list.begin(),list.end());
+        }
+        glBindBuffer(GL_ARRAY_BUFFER,normalsBuffer);
+        glBufferData(GL_ARRAY_BUFFER,normalData.size()*sizeof(iron::Vec3),normalData.data(),GL_STREAM_DRAW);
+        glBindBuffer(GL_ARRAY_BUFFER,buffer);
+        glBufferData(GL_ARRAY_BUFFER,vertices.size()*sizeof(iron::WorldVertex),vertices.data(),GL_STREAM_DRAW);
+    }
+#endif
     void upload(const ControlsScene& scene) {
+        if(const auto* m=scene.lookingGlass())mirror=*m;else mirror.reset();
+        menuOpen=scene.menuOpen();
+        skinCondition=scene.skinCondition();
         const auto& batches=scene.batches();
         lighting=scene.lighting();
         if(lighting && revision!=scene.geometryRevision()) {
             const auto& mesh=*scene.architecture();
-            if(!stoneTexture){glGenTextures(1,&stoneTexture);atlas(stoneTexture,root/"textures/dungeon_detail.png");}
-            glBindBuffer(GL_ARRAY_BUFFER,stoneBuffer);
-            glBufferData(GL_ARRAY_BUFFER,mesh.size()*sizeof(iron::WorldVertex),mesh.data(),GL_STATIC_DRAW);
-            const auto& list=normals.build(mesh,true);
-            glBindBuffer(GL_ARRAY_BUFFER,stoneNormals);
-            glBufferData(GL_ARRAY_BUFFER,list.size()*sizeof(iron::Vec3),list.data(),GL_STATIC_DRAW);
+            if(!stoneTexture){
+                glGenTextures(1,&stoneTexture);atlas(stoneTexture,root/"textures/dungeon_detail.png");
+                glGenTextures(1,&stoneEmission);atlas(stoneEmission,root/"textures/dungeon_emission.png",true);
+            }
+            const auto& other=scene.architectureArt()->beyond;
+            vistas=scene.architectureArt()->vistas;
+            auto uploadBoth=[](GLuint buffer,const auto& local,const auto& extra){
+                using Value=typename std::decay_t<decltype(local)>::value_type;
+                const auto bytes=local.size()*sizeof(Value);
+                glBindBuffer(GL_ARRAY_BUFFER,buffer);
+                glBufferData(GL_ARRAY_BUFFER,bytes+extra.size()*sizeof(Value),nullptr,GL_STATIC_DRAW);
+                glBufferSubData(GL_ARRAY_BUFFER,0,bytes,local.data());
+                if(!extra.empty())glBufferSubData(GL_ARRAY_BUFFER,bytes,extra.size()*sizeof(Value),extra.data());
+            };
+            uploadBoth(stoneBuffer,mesh,other);
+            const auto localNormals=normals.build(mesh,true);
+            uploadBoth(stoneNormals,localNormals,normals.build(other,true));
             baker.submit(scene.geometryRevision(),mesh,scene.architectureFixtures());
             glBindVertexArray(stoneVao);
             glDisableVertexAttribArray(5);
@@ -346,12 +568,11 @@ public:
             glEnableVertexAttribArray(5);
             if(!stoneLightmap)glGenTextures(1,&stoneLightmap);
             glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D_ARRAY,stoneLightmap);
-            glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
             glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
             glPixelStorei(GL_UNPACK_ALIGNMENT,1);
             glTexImage3D(GL_TEXTURE_2D_ARRAY,0,GL_RGB8,bake->size,bake->size,bake->layers,0,GL_RGB,GL_UNSIGNED_BYTE,bake->pixels.data());
+            filterMipmaps(GL_TEXTURE_2D_ARRAY,bake->size>1?1:0,GL_LINEAR,"fixture transfer");
             glPixelStorei(GL_UNPACK_ALIGNMENT,4);
             glActiveTexture(GL_TEXTURE0);
             bakedCount=static_cast<GLint>(scene.architectureFixtures().size());
@@ -368,7 +589,7 @@ public:
         GLintptr normalsOffset=0;
         for(size_t i=0;i<batches.size();++i){
             if(batches[i].empty())continue;
-            const bool smooth=i==0 || i==1 || i==3 || i==4;
+            const bool smooth=i<=sackBatch;
             const auto& list=normals.build(batches[i],smooth);
             const auto size=list.size()*sizeof(iron::Vec3);
             glBufferSubData(GL_ARRAY_BUFFER,normalsOffset,size,list.data());
@@ -400,8 +621,11 @@ public:
             glClearColor(std::pow(c.x,1/2.2f),std::pow(c.y,1/2.2f),std::pow(c.z,1/2.2f),1);
         }else glClearColor(.045f,.052f,.060f,1.f);
         glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+        glEnable(GL_BLEND);
+        glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
         glEnable(GL_DEPTH_TEST); glUseProgram(program); glBindVertexArray(vao);
-        glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,wardFinish);
+        glUniform1i(hideInscriptions,menuOpen);
+        glUniform3f(skinConditionLocation,skinCondition.x,skinCondition.y,skinCondition.z);
         glActiveTexture(GL_TEXTURE0);
         glUniformMatrix4fv(vpLocation,1,GL_FALSE,vp.data());
         glUniform1i(dungeonLocation,lighting!=nullptr);
@@ -411,43 +635,137 @@ public:
             const auto& l=*lighting;
             glUniform1i(architectureLocation,1);glUniform1i(bakedCountLocation,bakedCount);
             glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D_ARRAY,stoneLightmap);glActiveTexture(GL_TEXTURE0);
-            glUniform3f(ambientLocation,l.ambient.x,l.ambient.y,l.ambient.z);
-            glUniform3f(fogLocation,l.fogColor.x,l.fogColor.y,l.fogColor.z);
-            glUniform1f(densityLocation,l.fogDensity);glUniform1i(countLocation,l.count);
-            std::array<float,4 * std::tuple_size_v<decltype(l.points)>> positions{},directions{},colours{};
-            for(unsigned i=0;i<l.count;++i){
-                const auto& a=l.points[i];
-                const std::array<float,4> p{a.position.x,a.position.y,a.position.z,a.radius};
-                const std::array<float,4> d{a.direction.x,a.direction.y,a.direction.z,a.outerCos};
-                const std::array<float,4> c{a.color.x,a.color.y,a.color.z,a.innerCos};
-                std::copy(p.begin(),p.end(),positions.begin()+4*i);
-                std::copy(d.begin(),d.end(),directions.begin()+4*i);
-                std::copy(c.begin(),c.end(),colours.begin()+4*i);
-            }
-            glUniform4fv(positionsLocation,l.count,positions.data());glUniform4fv(directionsLocation,l.count,directions.data());
-            glUniform4fv(coloursLocation,l.count,colours.data());
+            auto illuminate=[&](const DungeonLighting& l){
+                glUniform1f(fogBaseLocation,l.roomAnchor.y);
+                int beam=-1;
+                for(unsigned i=0;i<l.count;++i){
+                    if(l.points[i].handKind==int(LampKind::WatchBeam)){
+                        beam=int(i);
+                        break;
+                    }
+                }
+                glUniform1i(beamLocation,beam);
+                glUniform1i(shaftLocation,l.shaft);
+                unsigned first=l.count;
+                while(first && l.points[first-1].handKind>=0)--first;
+                glUniform1i(handStart,first);
+                glUniform1f(mistClockLocation,float(std::fmod(l.seconds,40.*iron::pi))*.35f);
+                const auto probe=roomReflectionProbe(l,l.roomAnchor+iron::Vec3{0,1.2f,0});
+                std::array<float,18> probeValues{};
+                for(size_t i=0;i<probe.size();++i){
+                    probeValues[3*i]=probe[i].x;probeValues[3*i+1]=probe[i].y;probeValues[3*i+2]=probe[i].z;
+                }
+                glUniform3fv(probeLocation,6,probeValues.data());
+                glUniform3f(ambientLocation,l.ambient.x,l.ambient.y,l.ambient.z);
+                glUniform3f(fogLocation,l.fogColor.x,l.fogColor.y,l.fogColor.z);
+                glUniform1f(densityLocation,l.fogDensity);glUniform1i(countLocation,l.count);
+                std::array<float,4 * std::tuple_size_v<decltype(l.points)>> positions{},directions{},colours{};
+                for(unsigned i=0;i<l.count;++i){
+                    const auto& a=l.points[i];
+                    const std::array<float,4> p{a.position.x,a.position.y,a.position.z,a.radius};
+                    const std::array<float,4> d{a.direction.x,a.direction.y,a.direction.z,a.outerCos};
+                    const std::array<float,4> c{a.color.x,a.color.y,a.color.z,a.innerCos};
+                    std::copy(p.begin(),p.end(),positions.begin()+4*i);
+                    std::copy(d.begin(),d.end(),directions.begin()+4*i);
+                    std::copy(c.begin(),c.end(),colours.begin()+4*i);
+                }
+                glUniform4fv(positionsLocation,l.count,positions.data());glUniform4fv(directionsLocation,l.count,directions.data());
+                glUniform4fv(coloursLocation,l.count,colours.data());
+            };
+            illuminate(l);
+            glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,stoneEmission);glActiveTexture(GL_TEXTURE0);
             glBindVertexArray(stoneVao);glBindTexture(GL_TEXTURE_2D,stoneTexture);
+            const iron::Vec3 eye{view.pose.position.x,view.pose.position.y,view.pose.position.z};
+            struct PortalPass {const GateVista* gate; GateVista::Scissor rect; DungeonLighting lights;};
+            std::array<PortalPass,maxVistas> passes{};
+            std::array<float,4*maxVistas> planes{},axes{},air{};
+            std::array<float,12*maxVistas> field{};
+            int n=0;
+            for(const auto& g:vistas){
+                auto rect=g.scissor(eye,vp,w,h);
+                if(!rect || n==maxVistas)continue;
+                using Layout=dungeon::DungeonLayout;
+                auto& pass=passes[n];pass.gate=&g;pass.rect=*rect;
+                auto& next=pass.lights;
+                next=vistaLighting(l,Layout::district(g.destination),g.seed,Layout::exposureId(g.destination));
+                if(g.outdoors)next.openSky();
+                next.roomAnchor=g.center+g.outward*1.2f;
+                for(const auto& fixture:g.fixtures)next.addFixture(fixture);
+                for(unsigned i=0;i<l.count;++i)if(l.points[i].handKind>=0)next.add(l.points[i]);
+                const iron::Vec3 across{g.outward.z,0,-g.outward.x};
+                for(int i=0;i<4;++i){
+                    const auto p=g.center+across*((i%2?1.f:-1.f)*g.halfWidth)+iron::Vec3{0,i<2?.02f:g.height,0};
+                    const auto energy=(l.fixedSample(p)+next.fixedSample(p))*.5f;
+                    const auto at=12*n+3*i;
+                    field[at]=energy.x;field[at+1]=energy.y;field[at+2]=energy.z;
+                }
+                auto set=[n](auto& values,iron::Vec3 xyz,float last){
+                    const std::array<float,4> entry{xyz.x,xyz.y,xyz.z,last};
+                    std::copy(entry.begin(),entry.end(),values.begin()+4*n);
+                };
+                set(planes,g.center,g.halfWidth);set(axes,g.outward,g.height);
+                set(air,(l.fogColor+next.fogColor)*.5f,(l.fogDensity+next.fogDensity)*.5f);
+                ++n;
+            }
+            glUniform1i(gateCount,n);glUniform1i(gatePass,n?1:0);
+            if(n){
+                glUniform3fv(seamFixed,4*n,field.data());glUniform4fv(seamFog,n,air.data());
+                glUniform4fv(gatePlane,n,planes.data());glUniform4fv(gateAxis,n,axes.data());
+            }
             glUniform1i(textureLocation,1);glDrawArrays(GL_TRIANGLES,0,stoneCount);
+            if(n){
+                glUniform1i(bakedCountLocation,0);glDisableVertexAttribArray(5);
+                glEnable(GL_SCISSOR_TEST);
+                for(int i=0;i<n;++i){
+                    const auto& pass=passes[i];const auto r=pass.rect;
+                    glScissor(r.x,r.y,r.width,r.height);
+                    illuminate(pass.lights);glUniform1i(gatePass,2+i);
+                    glDrawArrays(GL_TRIANGLES,stoneCount+pass.gate->first,pass.gate->count);
+                }
+                glDisable(GL_SCISSOR_TEST);
+                if(bakedCount)glEnableVertexAttribArray(5);
+                glUniform1i(gatePass,0);illuminate(l);
+            }
             glUniform1i(architectureLocation,0);glBindVertexArray(vao);
+        }
+        if(mirror){
+            const auto& m=*mirror;
+            const auto& e=view.pose.position;
+            iron::Vec3 eye{e.x,e.y,e.z};
+            if(iron::dot(eye-m.center,m.inward)>.015f && iron::length(eye-m.center)<6.f){
+                glUseProgram(glassProgram);
+                glUniformMatrix4fv(glassVp,1,GL_FALSE,vp.data());glUniform3f(glassEye,e.x,e.y,e.z);
+                glUniform4f(glassPlane,m.center.x,m.center.y,m.center.z,m.halfWidth);
+                glUniform3f(glassNormal,m.inward.x,m.inward.y,m.inward.z);
+                GLint start=0;
+                for(size_t i=0;i<=sackBatch;++i){
+                    if(i!=flatBatch && count[i])glDrawArrays(GL_TRIANGLES,start,count[i]);
+                    start+=count[i];
+                }
+                glUseProgram(program);
+            }
         }
         GLint first=0;
         for (size_t i=0;i<count.size();++i) {
             if(!count[i])continue;
-            const bool spriteBatch=i==combatEffectBatch || i==playerEffectBatch;
             // Project the real contact point separately in each eye. A close weapon,
             // sleeve or resident can cover that point while a block is still possible.
             const bool overlay=i==menuBatch || i==meleeCueBatch;
+            if(i==menuBatch && menuOpen)glUniform1i(hideInscriptions,0);
             if(overlay){glDisable(GL_DEPTH_TEST);glUniform1i(dungeonLocation,0);}
-            if(spriteBatch){
-                glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,emissionMaps[i-combatEffectBatch]);
-                glActiveTexture(GL_TEXTURE0);
+            int painted=int(textures[i]!=0);
+            if(i==wardBatch || i==armourBatch || i==skinBatch || i==sackBatch){
+                const size_t finish=i==skinBatch?1:i==sackBatch?2:0;
+                glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,finishMaps[finish]);glActiveTexture(GL_TEXTURE0);
+                painted=i==wardBatch?3:i==skinBatch?5:4;
             }
-            glUniform1i(textureLocation,spriteBatch?2:(i==0?3:int(textures[i]!=0)));
+            glUniform1i(textureLocation,painted);
             glBindTexture(GL_TEXTURE_2D,textures[i]);
             glDrawArrays(GL_TRIANGLES,first,count[i]);
             first+=count[i];
             if(overlay)glEnable(GL_DEPTH_TEST);
         }
+        glDisable(GL_BLEND);
     }
 };
 }

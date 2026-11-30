@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from library.materials import SURFACES,CELL,GUTTER,SIZE
+from library.paid_microdetail import apply as paid_microdetail
 
 def pattern(name,idx):
     n=CELL-2*GUTTER
@@ -174,20 +175,23 @@ def main():
     for idx,(name,(_,roughness,metalness)) in enumerate(SURFACES.items()):
         j,i=divmod(idx,4)
         region=np.s_[j*CELL:(j+1)*CELL,i*CELL:(i+1)*CELL]
+        if name in ('blood','hide','scale','wax'):
+            # Shared RGB swatches stay intact. Only tagged living surfaces read vascular alpha.
+            paint[region]=np.pad(vascular_paint(name),GUTTER,mode='edge')
         if name in ('hide','scale','blood'):
             colour,packed=organic_tile(name,idx)
             padding=((GUTTER,GUTTER),(GUTTER,GUTTER),(0,0))
             base[region]=np.pad(colour,padding,mode='edge')
-            if name in ('blood','hide'):
-                paint[region]=np.pad(vascular_paint(name),GUTTER,mode='edge')
             orm[region]=np.pad(packed,padding,mode='edge')
             continue
-        value=np.pad(pattern(name,idx),GUTTER,mode='edge')
+        tile_pattern=pattern(name,idx)
+        original=np.pad(tile_pattern,GUTTER,mode='edge')
+        value=np.pad(paid_microdetail(name,tile_pattern),GUTTER,mode='edge')
         base[region]=value[:,:,None]
         tile=orm[region]
         tile[:,:,0]=255
-        tile[:,:,1]=np.clip(roughness*255+(225.-value)*.43,0,255)
-        tile[:,:,2]=np.clip(metalness*255-np.maximum(0,196.-value)*.8,0,255)
+        tile[:,:,1]=np.clip(roughness*255+(225.-original)*.43,0,255)
+        tile[:,:,2]=np.clip(metalness*255-np.maximum(0,196.-original)*.8,0,255)
     out=ROOT/'textures'
     out.mkdir(exist_ok=True)
     for name,array in [('ward_detail',np.dstack((base,paint))),('ward_orm',orm)]:

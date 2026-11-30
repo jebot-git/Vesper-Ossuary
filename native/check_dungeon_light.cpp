@@ -1,4 +1,5 @@
 #include "dungeon_lightmap.hpp"
+#include "material_response.hpp"
 #include "gouraud_normals.hpp"
 #include <iostream>
 #include <set>
@@ -28,13 +29,20 @@ void checkLightmap(){
     auto result=baker.take(2);
     require(result.has_value() && !baker.take(2),"bake completion lost or duplicated");
     const auto& map=*result;
-    require(map.uv.size()==mesh.size() && map.layers==2 && map.size<=256 &&
+    require(map.uv.size()==mesh.size() && map.layers==2 && map.size<=512 &&
             map.pixels.size()==size_t(map.size*map.size*6),"invalid lightmap storage");
     auto sample=[](const DungeonLightmap& atlas,int vertex,int source){
         const auto uv=atlas.uv.at(vertex);
         const int x=int(uv[0]*atlas.size),y=int(uv[1]*atlas.size);
         return atlas.pixels.at(((source/3*atlas.size+y)*atlas.size+x)*3+source%3);
     };
+    // Left of the base-edge start is the seam most likely to read a
+    // neighbouring fixture when level one shrinks the chart by half.
+    const auto start=*std::min_element(clear.uv.begin(),clear.uv.end());
+    const int x=int(start[0]*clear.size),y=int(start[1]*clear.size);
+    const auto pixel=[&](int u,int v){return clear.pixels.at(3*(v*clear.size+u));};
+    require(x%2==0 && y%2==0 && pixel(x-1,y)==pixel(x,y) && pixel(x-2,y)==pixel(x,y),
+            "lightmap mip gutter did not preserve the chart edge");
     require(sample(clear,0,0)>70 && sample(map,0,0)==0,"shelving failed to shadow the receiver");
     DungeonLighting unoccluded;
     unoccluded.addFixture(lights[1]);
@@ -43,6 +51,12 @@ void checkLightmap(){
     require(sample(map,0,1)>10 && sample(map,0,2)==0,"fixture channels leaked across lighting states");
     require(sample(map,1,0)>0 && sample(map,1,3)==sample(map,1,0) && sample(map,0,3)==0,
             "chart lost local detail or the second atlas layer");
+    // Narrow mullion covers the source centre, leaving both shoulders of
+    // the mantle visible to the receiver at the origin.
+    for(size_t i=3;i<mesh.size();++i)mesh[i].position.x*=.035f;
+    const auto penumbra=bakeDungeonLightmap(mesh,lights);
+    require(sample(penumbra,0,0)>0 && sample(penumbra,0,0)<sample(clear,0,0),
+            "finite gas mantle lost its partial shadow");
 }
 void checkCornerNormals(){
     const Vec3 a{0,0,0},b{1,0,0},c{0,1,0};
@@ -58,6 +72,24 @@ void checkCornerNormals(){
     require(near(plane[0].y,0) && near(plane[0].z,1),"architectural face normal lost its plane");
 }
 void checkSources() {
+    int litChambers=0,shafts=0;
+    for(int room=0;room<192;++room){
+        auto air=dungeonLighting(0,137,3,room);
+        if(air.fixtureFlux>.1f)++litChambers;
+        const DungeonFixture window{FixtureKind::Window,{0,1.5f,0},{0,0,1}};
+        air.addFixture(window);
+        if(air.shaft>=0)++shafts;
+        auto broken=window;broken.broken=true;
+        air.addFixture(broken);
+        require(air.shaft==1,"broken glass did not admit a shaft");
+    }
+    require(shafts>litChambers/8 && shafts<litChambers/2,"dusty shafts lost their sparse distribution");
+    auto sealed=dungeonLighting(6,0,17.01,-2);
+    sealed.addFixture(FixtureKind::Window,{0,1,0},{0,0,-1});
+    const auto unlit=lightLuminance(sealed.sample({0,1,-1}));
+    require(sealed.flash==0 && unlit<.003f,"deep crypt admits daylight");
+    sealed.addHand(LampKind::WatchBeam,{0,1,0},{0,0,-1});
+    require(lightLuminance(sealed.sample({0,1,-1}))>unlit+.5f,"crypt suppresses carried light");
     auto dark=dungeonLighting(7,123,8);
     auto cool=dark;
     cool.addHand(LampKind::BlueSalt,{0,1,0},{0,0,-1});
@@ -83,9 +115,10 @@ void checkSources() {
     for(int i=0;i<6;++i)budget.addFixture(FixtureKind::Gas,{0,1,float(i)});
     budget.addHand(LampKind::BlueSalt,{},{});budget.addHand(LampKind::WatchBeam,{},{});
     budget.addHand(LampKind::Tallow,{},{});
+    budget.addHand(LampKind::BlueSalt,{0,1.8f,0},{}); // The witchlight follows the caster.
     bool rejected=false;
     try { budget.addFixture(FixtureKind::Ember,{}); } catch(const std::length_error&) {rejected=true;}
-    require(rejected && budget.count==9,"light array overflow");
+    require(rejected && budget.count==10,"light array overflow");
 }
 void checkWeather() {
     const auto leading=dungeonLighting(6,0,17.01);
@@ -131,6 +164,33 @@ void checkDenizens() {
 }
 }
 int main() try {
+    std::set<float> exposures;
+    for(int room=1;room<=120;++room){
+        auto lights=dungeonLighting(0,137,1,room);
+        exposures.insert(lights.fixtureFlux);
+        if(lights.fixtureFlux>.05f)continue;
+        lights.addFixture(FixtureKind::Gas,{0,1,0});
+        const Vec3 stone{0,1,-1};
+        const float dark=lightLuminance(lights.sample(stone));
+        const auto doorway=lights.fixedSample(stone);
+        lights.addHand(LampKind::Tallow,{0,1,0},{0,0,-1});
+        require(near(lightLuminance(lights.fixedSample(stone)),lightLuminance(doorway)),"hand light baked into doorway exposure");
+        require(lightLuminance(lights.sample(stone))>dark*8,"lamp loses contrast in the dark");
+    }
+    require(exposures.size()==4,"seeded chamber exposure range");
+    DungeonLighting probeRoom;
+    probeRoom.addFixture(FixtureKind::Gas,{1,1.2f,0});
+    const Vec3 anchor{0,1.2f,0};
+    const auto faces=roomReflectionProbe(probeRoom,anchor);
+    require(faces[0].y>faces[1].y,"reflection probe lost direction to gas mantle");
+    probeRoom.addHand(LampKind::Tallow,anchor,{0,0,-1});
+    const auto carried=roomReflectionProbe(probeRoom,anchor);
+    for(size_t i=0;i<faces.size();++i)
+        require(iron::length(faces[i]-carried[i])<.00001f,"portable light leaked into fixed probe");
+    { auto normal=dungeonLighting(0,137,1,9544); auto before=vistaLighting(normal,0,137,9545); auto expected=dungeonLighting(0,137,1,9545);
+      require(iron::length(before.ambient-expected.ambient)<.00001f && before.fogDensity==expected.fogDensity,"gameplay vista changed");
+      normal.survey();auto vista=vistaLighting(normal,0,137,9545);
+      require(vista.navigationSurvey && iron::length(vista.ambient-normal.ambient)<.00001f && vista.fogDensity<=.015f,"navigation vista lost survey illumination"); }
     checkCornerNormals();checkSources();checkWeather();checkDenizens();checkLightmap();
     std::cout<<"Eight atmospheres, portable and fixed emitters, storm clock, sight and phototaxis passed\n";
     return 0;

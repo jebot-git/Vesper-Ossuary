@@ -441,7 +441,7 @@
   "presets": {
     "player_edge": {
       "sprite": "player_edge",
-      "diameterM": 0.29,
+      "diameterM": 0.429,
       "lifeS": 0.2,
       "orientation": "swing_plane",
       "emissionGain": 0.56,
@@ -449,7 +449,7 @@
     },
     "player_point": {
       "sprite": "player_point",
-      "diameterM": 0.18,
+      "diameterM": 0.266,
       "lifeS": 0.18,
       "orientation": "velocity",
       "emissionGain": 0.61,
@@ -457,7 +457,7 @@
     },
     "player_blunt": {
       "sprite": "player_blunt",
-      "diameterM": 0.23,
+      "diameterM": 0.34,
       "lifeS": 0.22,
       "orientation": "camera",
       "emissionGain": 0.48,
@@ -465,7 +465,7 @@
         {
           "sprite": "foil",
           "count": 3,
-          "diameterM": 0.036,
+          "diameterM": 0.076,
           "lifeS": 0.18,
           "speedMps": 0.42,
           "gravityMps2": 1.5,
@@ -476,7 +476,7 @@
     },
     "player_parry": {
       "sprite": "player_parry",
-      "diameterM": 0.24,
+      "diameterM": 0.355,
       "lifeS": 0.22,
       "orientation": "guard_line",
       "emissionGain": 0.75,
@@ -484,7 +484,7 @@
         {
           "sprite": "foil",
           "count": 3,
-          "diameterM": 0.036,
+          "diameterM": 0.076,
           "lifeS": 0.18,
           "speedMps": 0.42,
           "gravityMps2": 1.5,
@@ -495,7 +495,7 @@
     },
     "player_counter": {
       "sprite": "player_counter",
-      "diameterM": 0.28,
+      "diameterM": 0.414,
       "lifeS": 0.24,
       "orientation": "swing_plane",
       "emissionGain": 0.73,
@@ -503,7 +503,7 @@
     },
     "player_cast": {
       "sprite": "player_cast",
-      "diameterM": 0.16,
+      "diameterM": 0.237,
       "lifeS": 0.16,
       "orientation": "camera",
       "emissionGain": 0.8,
@@ -511,7 +511,7 @@
         {
           "sprite": "foil",
           "count": 2,
-          "diameterM": 0.036,
+          "diameterM": 0.076,
           "lifeS": 0.18,
           "speedMps": 0.42,
           "gravityMps2": 1.5,
@@ -522,7 +522,7 @@
     },
     "player_loose": {
       "sprite": "player_loose",
-      "diameterM": 0.16,
+      "diameterM": 0.237,
       "lifeS": 0.2,
       "orientation": "camera",
       "emissionGain": 0.6,
@@ -530,7 +530,7 @@
     },
     "player_focus": {
       "sprite": "player_focus",
-      "diameterM": 0.2,
+      "diameterM": 0.296,
       "lifeS": 0.24,
       "orientation": "camera",
       "emissionGain": 0.67,
@@ -538,7 +538,7 @@
     },
     "player_catch": {
       "sprite": "player_catch",
-      "diameterM": 0.18,
+      "diameterM": 0.266,
       "lifeS": 0.25,
       "orientation": "camera",
       "emissionGain": 0.73,
@@ -546,7 +546,7 @@
         {
           "sprite": "foil",
           "count": 2,
-          "diameterM": 0.036,
+          "diameterM": 0.076,
           "lifeS": 0.18,
           "speedMps": 0.42,
           "gravityMps2": 1.5,
@@ -557,7 +557,7 @@
     },
     "player_rearm": {
       "sprite": "player_rearm",
-      "diameterM": 0.11,
+      "diameterM": 0.163,
       "lifeS": 0.28,
       "orientation": "camera",
       "emissionGain": 0.48,
@@ -565,7 +565,7 @@
     },
     "player_shot": {
       "sprite": "player_shot",
-      "diameterM": 0.24,
+      "diameterM": 0.355,
       "lifeS": 1.2,
       "orientation": "velocity",
       "emissionGain": 0.83,
@@ -573,7 +573,7 @@
     },
     "player_mark_direction": {
       "sprite": "player_mark_direction",
-      "diameterM": 0.32,
+      "diameterM": 0.474,
       "lifeS": 0.55,
       "orientation": "signed_view_axis",
       "emissionGain": 0.68,
@@ -581,7 +581,7 @@
     },
     "player_mark_inward": {
       "sprite": "player_mark_inward",
-      "diameterM": 0.32,
+      "diameterM": 0.474,
       "lifeS": 0.55,
       "orientation": "camera",
       "emissionGain": 0.68,

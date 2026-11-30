@@ -87,6 +87,36 @@ void swing(float hz) {
     const Support support=std::pair{Vec3{0,0,-.3f},grip.p+Vec3{.3f,0,0}};
     const auto s=light.step(dt,grip,tip,.6f,support);
     expect(!s.started && length(vesper::hands::apply(s.pose,{0,0,-.3f})-support->second)<.005f,"two hand contact");
+    WeightedWeapon cuts;
+    Pose cutPose{{0,1,-.3f},{}};
+    cuts.step(dt,cutPose,tip,.6f);
+    int strokes=0;
+    for(float side:{1.f,-1.f,1.f})
+        for(int frame=0;frame<int(hz*.39f);++frame){
+            cutPose.p.x+=side*dt*1.2f;
+            strokes+=cuts.step(dt,cutPose,tip,.6f).started;
+        }
+    expect(strokes==3,"alternating deliberate cuts required a stationary pause");
+    WeightedWeapon wiggle;
+    Pose wrist{{0,1,0},{}};
+    for(int i=0;i<int(hz*2);++i){
+        wrist.p.x=.065f*std::sin(2*iron::pi*10.f*i*dt);
+        expect(!wiggle.step(dt,wrist,tip,.6f).started,"short fast wiggles qualified as weighted strokes");
+    }
+    WeightedWeapon flick;
+    wrist.p.x=0;flick.step(dt,wrist,tip,.6f);
+    wrist.p.x=.31f;
+    for(int i=0;i<int(hz*.40f);++i)
+        expect(!flick.step(dt,wrist,tip,.6f).started,"spring ring-down extended a one-frame input into a stroke");
+    WeightedWeapon sweep;
+    float best=0;int count=0;
+    for(int i=0;i<int(hz);++i){
+        wrist.p.x=i*dt*.70f;
+        const auto stroke=sweep.step(dt,wrist,tip,2.f);
+        if(stroke.started)++count;
+        if(stroke.active)best=std::max(best,stroke.followThrough);
+    }
+    expect(count==1 && best>.9f,"a smooth slow cut did not earn full follow-through");
     MotionRoom room;
     WeightedWeapon blocked;
     Pose nearWall{{1.65f,1,0},{}};
@@ -102,6 +132,50 @@ void swing(float hz) {
     for (int i=0;i<int(hz);++i) {
         grip.p=grip.p+walk;
         expect(!light.step(dt,grip,tip,.6f,{},walk).active,"walking triggered a stroke");
+    }
+}
+void thrustAndParry(float hz){
+    const float dt=1.f/hz;
+    Pose grip{{0,1.36f,-.35f},{}};
+    const Vec3 point{0,0,-1.08f};
+    WeightedWeapon sword;
+    sword.minTravel=.20f;
+    auto step=[&](Vec3 body=Vec3{}){return sword.step(dt,grip,point,2.8f,{},body,nullptr,false,1.f,true);};
+    step();
+    bool parry=false;
+    int hits=0;
+    const int frames=std::lround(.12f*hz);
+    for(int i=0;i<frames;++i){
+        grip.p.z-=.155f/frames;
+        grip.q=iron::angles(.008f*std::sin(i*.96f));
+        auto moved=step();
+        parry|=moved.parrying;
+        if(moved.started){
+            ++hits;
+            expect(dot(moved.direction,{0,0,-1})>.88f,"axial thrust used wrist jitter as its direction");
+        }
+    }
+    for(int i=0;i<hz*.36f;++i)hits+=step().started;
+    expect(hits==1 && parry,"a controlled forward thrust did not qualify once or failed to parry");
+    sword.reset();step();int extensions=0;
+    for(float direction:{-1.f,1.f,-1.f}){
+        for(int i=0;i<frames;++i){
+            grip.p.z+=direction*.16f/frames;
+            const auto stroke=step();
+            if(stroke.started){
+                expect(direction<0,"withdrawing the point spent a hit");
+                ++extensions;
+            }
+        }
+    }
+    expect(extensions==2,"successive jabs needed an idle pause");
+    sword.reset();step();grip.p.z-=.22f;
+    for(int i=0;i<hz*.5f;++i)expect(!step().started,"single pose jump counted as thrust");
+    sword.reset();step();
+    for(int i=0;i<hz*.5f;++i){
+        Vec3 walk{0,0,-1.4f*dt};grip.p=grip.p+walk;
+        auto moved=step(walk);
+        expect(!moved.started && !moved.parrying,"walking with a level point qualified");
     }
 }
 void flexibleWeapon(float hz) {
@@ -144,7 +218,7 @@ void flexibleWeapon(float hz) {
 }
 
 int main() try {
-    roomScale();climb();for(float hz:{60.f,72.f,90.f,120.f}){swing(hz);flexibleWeapon(hz);}
+    roomScale();climb();for(float hz:{60.f,72.f,90.f,120.f}){swing(hz);thrustAndParry(hz);flexibleWeapon(hz);}
     std::cout<<"Room-scale pose, jump, climb, ledge collision, mass and two-hand swing checks passed\n";
     return 0;
 } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

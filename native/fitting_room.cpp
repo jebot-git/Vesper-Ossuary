@@ -1,6 +1,7 @@
 // Native desktop rehearsal of the production hand solver. The EGL review and
 // FLTK viewport both draw the same posed WorldMesh through the same renderer.
 #include "avatar.hpp"
+#include "gouraud_normals.hpp"
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <FL/Fl.H>
@@ -8,7 +9,10 @@
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Gl_Window.H>
+#define GL_GLEXT_PROTOTYPES 1
 #include <FL/gl.h>
+#include <GL/glext.h>
+#include "mipmap_gl.hpp"
 #include <fontconfig/fontconfig.h>
 #include <png.h>
 #include <iomanip>
@@ -61,16 +65,16 @@ GLuint loadAtlas(const fs::path& path) {
     GLuint id;
     glGenTextures(1,&id);
     glBindTexture(GL_TEXTURE_2D,id);
-    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
     glPixelStorei(GL_UNPACK_ALIGNMENT,1);
     glTexImage2D(GL_TEXTURE_2D,0,GL_RGB,image.width,image.height,0,GL_RGB,GL_UNSIGNED_BYTE,rgb.data());
+    vr::filterMipmaps(GL_TEXTURE_2D,3,GL_LINEAR,path.filename().string());
     png_image_free(&image);
     return id;
 }
 
 struct Renderer {
     std::array<GLuint,2> atlas{};
+    vr::GouraudNormals normals;
     void draw(Fitting& f,int w,int h) {
         if (!atlas[0]) {
             atlas[0]=loadAtlas(f.root/"textures/player_skin.png");
@@ -95,20 +99,20 @@ struct Renderer {
         for (int layer=0;layer<2;++layer) {
             const auto first=layer?f.avatar.bareVertexCount():0;
             const auto end=layer?mesh.size():f.avatar.bareVertexCount();
+            const auto surface=std::span(mesh).subspan(first,end-first);
+            const auto& corners=normals.build(surface,true);
             glBindTexture(GL_TEXTURE_2D,atlas[layer]);
+            glShadeModel(GL_SMOOTH);
             glBegin(GL_TRIANGLES);
-            for (size_t i=first;i<end;i+=3) {
-                const auto a=mesh[i].position;
-                auto n=unit(cross(mesh[i+1].position-a,mesh[i+2].position-a));
-                if (dot(n,f.eye-a)<0) n=n*-1.f;
+            for(size_t i=0;i<surface.size();++i){
+                const auto& v=surface[i];
+                auto n=iron::unit(corners[i]);
+                if(dot(n,f.eye-v.position)<0)n=n*-1.f;
                 const float diffuse=.58f+.42f*std::max(0.f,dot(n,Vec3{-.30f,.84f,.45f}));
-                for (size_t j=i;j<i+3;++j) {
-                    const auto& v=mesh[j];
-                    const auto display=[&](float c){return std::pow(std::clamp(c*diffuse,0.f,1.f),1.f/2.2f);};
-                    glColor3f(display(v.color.x),display(v.color.y),display(v.color.z));
-                    glTexCoord2f(v.u,v.v);
-                    glVertex3f(v.position.x,v.position.y,v.position.z);
-                }
+                const auto display=[&](float c){return std::pow(std::clamp(c*diffuse,0.f,1.f),1.f/2.2f);};
+                glColor3f(display(v.color.x),display(v.color.y),display(v.color.z));
+                glTexCoord2f(v.u,v.v);
+                glVertex3f(v.position.x,v.position.y,v.position.z);
             }
             glEnd();
         }
@@ -234,7 +238,7 @@ void review(Fitting& f,const fs::path& dest,bool injuries) {
         if (!png_image_write_to_file(&im,filename.c_str(),0,rgb.data(),-width*3,nullptr)) throw std::runtime_error(im.message);
     };
     if(injuries) {
-        for(const std::string id:{"","gilded_scarab"}){
+        for(const std::string id:{"","gate_custodian"}){
             f.player.wear(BodyPart::Arms,id);
             for(int health:{75,54,34,15,0}){
                 f.player.champion.health.current=health;
@@ -242,9 +246,14 @@ void review(Fitting& f,const fs::path& dest,bool injuries) {
                 capture((id.empty()?"bare":id)+"-"+std::to_string(health));
             }
         }
-    }else for(const std::string id:{"","candle_novice","gilded_scarab"}){
-        f.player.wear(BodyPart::Arms,id);
-        capture(id.empty()?"bare":id);
+    }else{
+        for(const std::string id:{"","candle_novice","gate_custodian"}){
+            f.player.wear(BodyPart::Arms,id);
+            capture(id.empty()?"bare":id);
+        }
+        f.player.wear(BodyPart::Arms,"");
+        f.gestures={Fist,Fist};
+        capture("controller_fist");
     }
     eglMakeCurrent(display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
     eglDestroyContext(display,context);

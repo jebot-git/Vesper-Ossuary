@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build and sign a standalone Quest 3 APK from the native dungeon and Mecha Quest libraries."""
+import argparse
 import hashlib
 import os
 from pathlib import Path
@@ -7,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
+import xml.etree.ElementTree as ET
 
 from stage_runtime import stage
 
@@ -28,9 +30,31 @@ def run(*args):
     subprocess.run(args, check=True)
 
 
-def package(tmp):
+def manifest_for(tmp, navigation):
+    source = PACKAGE / "AndroidManifest.xml"
+    if not navigation:
+        return source
+    ns = "http://schemas.android.com/apk/res/android"
+    ET.register_namespace("android", ns)
+    manifest = ET.parse(source)
+    root = manifest.getroot()
+    game_package = root.attrib["package"]
+    root.set("package", game_package + ".navigation")
+    for node in list(root):
+        name = node.get(f"{{{ns}}}name", "")
+        if name in {"com.oculus.permission.USE_ANCHOR_API", "com.oculus.permission.USE_SCENE",
+                    "com.oculus.permission.HAND_TRACKING", "oculus.software.handtracking"}:
+            root.remove(node)
+    root.find("application").set(f"{{{ns}}}label", "Vesper Navigation Recorder")
+    root.find("application/activity").set(f"{{{ns}}}name", game_package + ".DungeonActivity")
+    path = tmp / "AndroidManifest.xml"
+    manifest.write(path, encoding="utf-8", xml_declaration=True)
+    return path
+
+
+def package(tmp, navigation, output, include_hd=False):
     game = tmp / "assets/game"
-    stage(game, ENGINE)
+    stage(game, ENGINE, include_hd)
     licenses = game / "licenses"
     for source, name in [(DEPS / "sdl2/LICENSE.txt", "SDL2.txt"), (DEPS / "openxr-android/META-INF/LICENSE", "openxr.txt"),
                          (NDK / "NOTICE", "Android-NDK.txt"), (NDK / "NOTICE.toolchain", "Android-toolchain.txt")]:
@@ -56,7 +80,7 @@ def package(tmp):
     run("jar", "cf", tmp / "classes.jar", "-C", tmp / "classes", ".")
     run(TOOLS / "d8", "--min-api", "30", "--lib", PLATFORM, "--output", tmp / "dex", tmp / "classes.jar")
     unsigned = tmp / "unsigned.apk"
-    run(TOOLS / "aapt2", "link", "-I", PLATFORM, "--manifest", PACKAGE / "AndroidManifest.xml", "-o", unsigned)
+    run(TOOLS / "aapt2", "link", "-I", PLATFORM, "--manifest", manifest_for(tmp, navigation), "-o", unsigned)
     with zipfile.ZipFile(unsigned, "a", zipfile.ZIP_DEFLATED) as archive:
         archive.write(tmp / "dex/classes.dex", "classes.dex")
         for directory in [tmp / "assets", tmp / "lib"]:
@@ -73,10 +97,15 @@ def package(tmp):
         "--ks-pass", "file:" + password_file if store else "pass:android", "--v4-signing-enabled", "false", apk)
     run(TOOLS / "apksigner", "verify", "--verbose", apk)
     run(TOOLS / "zipalign", "-c", "-P", "16", "4", apk)
-    os.replace(apk, OUTPUT)
+    os.replace(apk, output)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--navigation", action="store_true", help="Package the standalone dungeon playtest recorder")
+    parser.add_argument("--include-hd", action="store_true", help="Include the optional HD graphics pack")
+    options = parser.parse_args()
+    output = OUTPUT.with_name("vesper-navigation-quest3-arm64.apk") if options.navigation else OUTPUT
     if "JAVA_HOME" in os.environ:
         os.environ["PATH"] = os.path.join(os.environ["JAVA_HOME"], "bin") + os.pathsep + os.environ["PATH"]
     run("cmake", "-S", PACKAGE, "-B", BUILD, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
@@ -86,5 +115,5 @@ if __name__ == "__main__":
     run("cmake", "--build", BUILD, "--parallel", "4")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=BUILD) as temporary:
-        package(Path(temporary))
-    print(OUTPUT)
+        package(Path(temporary), options.navigation, output, options.include_hd)
+    print(output)

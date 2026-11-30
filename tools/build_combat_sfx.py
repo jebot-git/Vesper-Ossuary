@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the Vesper combat bank from archived close-miked Foley and modal layers."""
+"""Render the Vesper combat bank from archived close-miked field and Foley recordings."""
 import argparse
 import hashlib
 import json
@@ -11,13 +11,13 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'audio/combat'
 RATE = 32000
-TAU = 2 * np.pi
+
 # Keys are basenames of the checked-in Mecha Hack XR authoring recordings.
 RECORDINGS = {
     'kaiju-audio-prototype/sources/arthropod': 'voice-0 flutter-0 closure-0',
     'kaiju-audio-prototype/sources/stalker': 'throat snort hiss0 jaw0 saliva pane0 claw0',
     'kaiju-audio-prototype/sources/motion': 'gravel-1 mud-steps-01 boots-leather-jump-01 arrow-feathers-01 quiver-leather-squeeze-02 stroke-1',
-    'weapon-audio-prototype/recordings/reports': 'range-1 cannon-1 sweep-1 draw-1 hammer-1',
+    'weapon-audio-prototype/recordings/reports': 'range-1 range-2 range-3 cannon-1 cannon-2 cannon-3 sweep-1 sweep-2 sweep-3 draw-1 draw-2 draw-3 hammer-1 hammer-2',
     'combat-foley': 'clank1 rattle1',
 }
 
@@ -32,16 +32,16 @@ CAST = {
     'veil': 'choir_twin hem_threader night_cartographer organ_votary salter_of_names scarlet_almoner thorn_abbess velum_dancer vesper_astronomer',
     'boot': 'carrion_chandler ink_surgeon last_archivist marrow_notary ossuary_surrogate urn_groom vestry_porter wax_arbitrator',
 }
-# Voice, moving/contact material, resonant body frequency, foot contact spacings.
+# Voice, moving/contact material, foot contact spacings.
 BODY = {
-    'jaw': ('throat', 'mud-steps-01', 95, (0, .082)),
-    'shell': ('closure-0', 'jaw0', 480, (0, .037, .095)),
-    'wing': ('voice-0', 'flutter-0', 690, (0, .077)),
-    'brine': ('saliva', 'stroke-1', 158, (0,)),
-    'glass': ('pane0', 'draw-1', 780, (0, .105)),
-    'iron': ('claw0', 'clank1', 186, (0, .065)),
-    'veil': ('hiss0', 'arrow-feathers-01', 325, (0,)),
-    'boot': ('snort', 'boots-leather-jump-01', 128, (0,)),
+    'jaw': ('throat', 'mud-steps-01', (0, .082)),
+    'shell': ('closure-0', 'jaw0', (0, .037, .095)),
+    'wing': ('voice-0', 'flutter-0', (0, .077)),
+    'brine': ('saliva', 'stroke-1', (0,)),
+    'glass': ('pane0', 'draw-1', (0, .105)),
+    'iron': ('claw0', 'clank1', (0, .065)),
+    'veil': ('hiss0', 'arrow-feathers-01', (0,)),
+    'boot': ('snort', 'boots-leather-jump-01', (0,)),
 }
 
 def import_foley(mecha):
@@ -64,6 +64,7 @@ class Cue:
     def __init__(self, key, length, stems):
         self.key = key
         self.stems = stems
+        self.sources = set()
         seed = int.from_bytes(hashlib.blake2s(key.encode(), digest_size=8).digest(), 'little')
         self.rng = np.random.default_rng(seed)
         self.data = np.zeros(round(length * RATE))
@@ -75,8 +76,9 @@ class Cue:
         if n > 1:
             self.data[start:start + n] += sound[:n] * gain
 
-    def foley(self, stem, at, duration, speed, gain):
-        pcm = self.stems[stem]
+    def foley(self, stem, at, duration, speed, gain, offset=0):
+        self.sources.add(stem)
+        pcm = self.stems[stem][round(offset*RATE):]
         n = min(round(duration * RATE), int(len(pcm) / speed))
         if n < 2:
             return
@@ -86,15 +88,6 @@ class Cue:
         ramps = np.arange(n) / RATE
         samples *= np.minimum(1, ramps / .001) * np.minimum(1, ramps[::-1] / .014)
         self.place(samples, at, gain)
-
-    def ring(self, at, duration, hz, gain, ratios=(1, 1.53, 2.73), slide=0):
-        t = np.arange(round(duration * RATE)) / RATE
-        x = t / duration
-        # Linearly varying instantaneous frequency; resonances die faster higher up.
-        phase = TAU * hz * (t + slide * t * x / 2)
-        sound = sum(np.sin(r * phase) * np.exp(-(3.3 + r * .32) * x) / r
-                    for r in ratios) * np.minimum(1, t / .003)
-        self.place(sound, at, gain)
 
     def write(self, peak):
         samples = self.data
@@ -113,109 +106,134 @@ class Cue:
         return path.relative_to(ROOT).as_posix()
 
 
+# An alert exposes the physical cause of the voice before it peaks. The
+# second contact is placed relative to an actor's intake, so creatures with
+# the same skeleton can answer at different times without changing tell frames.
+ALERT_CONTACT = {
+    'jaw': ('quiver-leather-squeeze-02', .56, .019, 'saliva', .91),
+    'shell': ('closure-0', 1.29, .039, 'claw0', 1.40),
+    'wing': ('flutter-0', .82, .052, 'flutter-0', 1.31),
+    'brine': ('stroke-1', .55, .072, 'saliva', .63),
+    'glass': ('pane0', 1.57, .041, 'clank1', 1.48),
+    'iron': ('rattle1', .65, .057, 'clank1', .77),
+    'veil': ('arrow-feathers-01', .68, .082, 'hiss0', 1.15),
+    'boot': ('quiver-leather-squeeze-02', .79, .056, 'boots-leather-jump-01', .89),
+}
+
+
 def enemy_phrase(c, family, event):
-    voice, foot, pitch, contacts = BODY[family]
-    pitch *= c.pitch
+    voice, foot, contacts = BODY[family]
+    # Fold the recording at a different point in its physical gesture for
+    # each anatomy. The individual alert retains its own seeded vocal pitch.
     if event == 'alert':
-        # A two-syllable call leaves silence between the intake and answer.
         gap = c.rng.uniform(.10, .19)
-        c.foley(voice, 0, gap * .85, c.pitch * 1.13, .48)
-        c.foley(voice, gap, .40, c.pitch * .82, .84)
-        c.ring(gap, .31, pitch, .14, slide=.28)
+        first, rate, delay, answer, release = ALERT_CONTACT[family]
+        c.foley(first, 0, gap*.72, rate*c.pitch, .58)
+        c.foley(voice, .012, gap*.73, c.pitch*1.08, .51)
+        c.foley(voice, gap, .42, c.pitch*.77, .86, .011)
+        c.foley(answer, gap+delay, .21, release*c.pitch, .45)
     elif event == 'step':
         for i, at in enumerate(contacts):
-            c.foley(foot, at, .19, c.pitch * (1 + i * .13), .95 / (1 + i))
-        c.ring(0, .095, pitch * .52, .12)
+            c.foley(foot, at, .22, c.pitch*(.93+i*.13), .95/(1+i))
+        c.foley('gravel-1' if family in ('iron','boot','jaw') else voice,
+                .047, .14, .71, .16, .028)
     elif event == 'retreat':
-        c.foley(foot, 0, .13, 1.33, .85)
-        c.foley(foot, .11, .15, 1.57, .50)
-        c.foley(voice, .06, .17, 1.4, .28)
+        c.foley(foot, 0, .14, 1.23, .85)
+        c.foley(voice, .044, .19, 1.17, .35, .032)
+        c.foley(foot, .129, .15, 1.44, .51, .016)
     elif event == 'hit':
-        c.foley('hammer-1' if family in ('glass','iron') else 'jaw0', 0, .10, 1.30, .7)
-        c.foley(voice, .012, .19, 1.37, .63)
+        c.foley('hammer-1' if family in ('glass','iron') else 'jaw0', 0, .11, 1.23, .73)
+        c.foley(voice, .018, .20, 1.24, .68)
+        c.foley(foot, .052, .11, .77, .19, .012)
     elif event == 'stagger':
-        c.foley(foot, 0, .20, .81, .65)
-        c.foley(voice, .055, .23, .9, .55)
-        c.foley('closure-0', .16, .09, .8, .4)
-        c.ring(.015, .30, pitch * .85, .22, slide=-.48)
+        c.foley(foot, 0, .22, .73, .69)
+        c.foley(voice, .046, .26, .86, .62)
+        c.foley('closure-0', .175, .12, .72, .42)
     elif event == 'death':
-        c.foley(voice, 0, .43, .68, .85)
-        c.foley(foot, .26, .23, .72, .7)
-        c.foley(foot, .40, .15, .86, .22)
-        c.ring(.25, .28, pitch * .53, .26, slide=-.32)
+        c.foley(voice, 0, .46, .61, .87)
+        c.foley('quiver-leather-squeeze-02', .097, .22, .72, .26)
+        c.foley(foot, .251, .27, .66, .68)
+        c.foley(foot, .416, .15, .85, .26, .045)
 
 
 def enemy_attack(c, motion, tell):
     if tell:
-        # Distinct contour for what the player must physically do (block, dodge, catch).
         if motion == 'volley':
-            for i, at in enumerate([0, .092, .185]):
-                c.ring(at, .12, 440 * 1.18 ** i, .46)
-            c.foley('arrow-feathers-01', 0, .27, .72, .4)
+            # Three successively tighter window taps cue an interception.
+            for at, speed in [(0,.78),(.092,.97),(.185,1.20)]:
+                c.foley('pane0', at, .115, speed, .64)
+            c.foley('arrow-feathers-01', .009, .26, .64, .38)
         elif motion == 'tackle':
-            c.foley('snort', 0, .18, .85, .8)
-            c.foley('gravel-1', .16, .16, .70, .56)
-            c.ring(.12, .17, 102, .49, slide=-.3)
+            c.foley('snort', 0, .185, .76, .87)
+            c.foley('gravel-1', .154, .161, .63, .73)
         else:
-            c.foley('draw-1', 0, .23, .75, .8)
-            c.ring(.13, .15, 460, .19, slide=.22)
+            c.foley('draw-1', 0, .24, .68, .85)
+            c.foley('claw0', .113, .195, 1.18, .48, .023)
         return
-    choices = {'volley': ('flutter-0', 460), 'tackle': ('gravel-1', 83),
-               'crush': ('hammer-1', 103), 'thrust': ('draw-1', 590),
-               'sweep': ('sweep-1', 210)}
-    source, pitch = choices[motion]
-    c.foley(source, 0, .25, .94, .88)
-    c.ring(0, .20, pitch, .32, slide=-.56)
+    parts = {'volley': ('flutter-0','arrow-feathers-01'), 'tackle': ('gravel-1','boots-leather-jump-01'),
+             'crush': ('hammer-1','clank1'), 'thrust': ('draw-1','claw0'), 'sweep': ('sweep-1','rattle1')}
+    material, tail = parts[motion]
+    c.foley(material, 0, .255, .92, .88)
+    c.foley(tail, .045, .206, .74, .40)
 
 
 def player_attack(c, family, mass):
-    pitch = c.pitch / max(.75, (mass / 2) ** .18)
-    if family in ('rifle', 'pistol'):
-        c.foley('range-1', .002, .17, pitch, .95)
+    speed = c.pitch / max(.75, (mass/2)**.18)
+    if family in ('rifle','pistol'):
+        report = int(c.rng.integers(1,4))
+        c.foley(f'range-{report}', 0, .19, speed, 1.)
         if family == 'rifle':
-            c.foley('cannon-1', .010, .27, .86 * pitch, .52)
-        c.ring(.006, .14, pitch * (103 if family == 'rifle' else 150), .32, slide=-.4)
-        c.foley('rattle1', c.rng.uniform(.040, .085), .12, pitch * 1.14, .28)
+            c.foley(f'cannon-{report}', .011, .28, .79*speed, .54)
+        c.foley('rattle1', c.rng.uniform(.04,.085), .12, speed*1.13, .30)
+        c.foley('quiver-leather-squeeze-02', .086, .14, speed*.72, .24)
     elif family == 'crossbow':
-        c.foley('closure-0', 0, .07, .86 * pitch, .82)
-        c.ring(.004, .20, pitch * 202, .45, (1, 2, 3, 4.02), -.24)
-        c.foley('arrow-feathers-01', .017, .18, pitch * 1.26, .58)
+        c.foley('closure-0', 0, .081, .83*speed, .86)
+        c.foley('plucked_string', .004, .26, 1.35*speed, .72)
+        c.foley('arrow-feathers-01', .023, .19, 1.29*speed, .66)
+        c.foley('rattle1', .087, .12, .61*speed, .18)
     elif family == 'relic':
-        c.foley('pane0', 0, .085, pitch, .62)
-        c.ring(0, .29, pitch * 350, .52, slide=.61)
-        c.ring(.049, .21, pitch * 525, .29, slide=-.27)
+        c.foley('pane0', 0, .16, .84*speed, .74)
+        c.foley('bowed_string', .016, .26, 1.12*speed, .68, .025)
+        c.foley('hiss0', .084, .20, .75*speed, .45)
     else:
-        # Strike is the tracked acceleration through air; contact plays a separate cue.
-        c.foley('sweep-1', 0, .24, pitch, .82)
-        choices = {'point': ('draw-1', .031, .34), 'long_point': ('arrow-feathers-01', .02, .42),
-                   'long_edge': ('sweep-1', .046, .64), 'edge': ('draw-1', .040, .38),
-                   'hook': ('claw0', .032, .3), 'hammer': ('quiver-leather-squeeze-02', .021, .48),
-                   'knuckle': ('boots-leather-jump-01', .025, .27),
-                   'shield': ('quiver-leather-squeeze-02', 0, .52),
-                   'pendulum': ('rattle1', .014, .64)}
-        stem, at, gain = choices[family]
-        c.foley(stem, at, .19, pitch, gain)
-        c.ring(.023, .17, 132 * pitch, .095, (1, 1.67), -.3)
+        swing = int(c.rng.integers(1,4))
+        c.foley(f'sweep-{swing}', 0, .25, speed, .82)
+        parts = {'point': ('draw-1', .031, .40), 'long_point': ('arrow-feathers-01', .02, .49),
+                 'long_edge': ('sweep-1', .052, .58), 'edge': ('draw-1', .038, .45),
+                 'hook': ('claw0', .032, .39), 'hammer': ('quiver-leather-squeeze-02', .02, .56),
+                 'knuckle': ('boots-leather-jump-01', .025, .38), 'shield': ('quiver-leather-squeeze-02', 0, .61),
+                 'pendulum': ('rattle1', .014, .68)}
+        stem, at, gain = parts[family]
+        if stem=='draw-1':
+            stem=f'draw-{swing}'
+        c.foley(stem, at, .19, speed, gain)
+        fittings = 'rattle1' if family in ('hook','pendulum','shield') else 'quiver-leather-squeeze-02'
+        c.foley(fittings, .067+min(mass,6)*.012, .15, speed*.69, .36)
 
 
 def feedback(c, action):
-    # Confirmed contacts are short, with separate pitches and rhythms for openings and returns.
     if action in ('guard','hit','counter'):
-        stem, freq = {'guard': ('clank1', 510), 'hit': ('hammer-1', 142),
-                      'counter': ('hammer-1', 650)}[action]
-        c.foley(stem, 0, .20, 1, .84)
-        c.ring(.002, .20, freq, .32)
-        if action == 'counter':
-            c.ring(.068, .17, freq * 1.52, .31)
+        strike = 'hammer-1' if action=='hit' else 'clank1'
+        c.foley(strike, 0, .22, .88, .94)
+        if action=='counter':
+            c.foley('hammer-1', .071, .19, 1.45, .63)
+            c.foley('quiver-leather-squeeze-02', .026, .11, .63, .26)
+        elif action=='guard':
+            c.foley('draw-1', .017, .15, .70, .34)
+            c.foley('rattle1', .091, .11, .83, .25)
+        else:
+            c.foley('mud-steps-01', .021, .16, .66, .47)
     elif action in ('open','intercept','riposte','weakpoint'):
-        pitches = {'open': (440, 660, 880), 'intercept': (940, 730),
-                   'riposte': (720, 1140), 'weakpoint': (1200, 680, 390)}[action]
-        c.foley('pane0' if action != 'riposte' else 'sweep-1', 0, .16, 1.14, .58)
-        for i, hz in enumerate(pitches):
-            c.ring(.041 * i, .17, hz, .34, (1, 2.40), -.15 if action == 'weakpoint' else .06)
-    elif action == 'rearm':
-        c.foley('rattle1', 0, .085, 1.24, .6)
-        c.foley('clank1', .088, .095, 1.48, .76)
+        speeds = {'open': (.71,.95,1.23), 'intercept': (1.25,.85),
+                  'riposte': (.80,1.24), 'weakpoint': (1.39,.94,.63)}
+        c.foley('pane0' if action!='riposte' else 'sweep-1', 0, .17, 1.12, .67)
+        for i,speed in enumerate(speeds[action]):
+            c.foley('clank1' if action in ('open','riposte') else 'pane0',
+                    .046*i, .16, speed, .53)
+    elif action=='rearm':
+        c.foley('rattle1', 0, .103, 1.12, .71)
+        c.foley('clank1', .098, .14, 1.39, .83)
+
 
 # Bind to existing event arrays. Their own frame and socket remain authoritative.
 BINDINGS = {
@@ -239,13 +257,19 @@ def build():
         raise ValueError(f'Check enemy sound casting: {family_of.keys() ^ actors.keys()}')
     with np.load(OUT / 'foley.npz') as archive:
         stems = {name: archive[name].astype(float) / 32768 for name in archive.files}
+    # These two newly sourced instruments share the lossless foley masters.
+    from build_dungeon_foley import recording
+    for instrument in ('bowed_string','plucked_string'):
+        stems[instrument] = recording(instrument)
     rendered = {}
+    sources = {}
 
     def render(key, duration, peak, fn, *args):
         if key not in rendered:
             cue = Cue(key, duration, stems)
             fn(cue, *args)
             rendered[key] = cue.write(peak)
+            sources[key] = sorted(cue.sources)
         return rendered[key]
 
     def shared(action):
@@ -300,6 +324,7 @@ def build():
                 assert key in equipment[name] and 'socket' in e
                 if e['on'] == 'clip_frame':
                     assert isinstance(e['frame'], int)
+    (OUT / 'cue-sources.json').write_text(json.dumps(sources, indent=2, sort_keys=True)+'\n')
     index = {'version': 1, 'sampleRate': RATE, 'bindings': BINDINGS, 'enemies': enemies, 'weapons': equipment}
     (OUT / 'index.json').write_text(json.dumps(index, indent=2) + '\n')
     print(f'{len(rendered)} combat WAVs for {len(enemies)} enemies and {len(equipment)} weapons')

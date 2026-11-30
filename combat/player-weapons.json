@@ -8,9 +8,9 @@
   },
   "actionSets": {
     "melee": {
-      "guardToleranceDeg": 32,
-      "guardContactRadiusM": 0.026,
-      "counterMarkToleranceDeg": 38,
+      "guardToleranceDeg": 42,
+      "guardContactRadiusM": 0.145,
+      "counterMarkToleranceDeg": 49,
       "resetQuietSeconds": 0.1,
       "resetSpeedMps": 0.18,
       "strokeSampleWindowSeconds": 0.28,
@@ -94,40 +94,40 @@
       "secondsPerCounterMark": 0.85,
       "strokeThresholds": {
         "point": {
-          "minTravelM": 0.065,
-          "minSpeedMps": 0.36
+          "minTravelM": 0.12,
+          "minSpeedMps": 0.27
         },
         "long_point": {
-          "minTravelM": 0.105,
-          "minSpeedMps": 0.4
+          "minTravelM": 0.15,
+          "minSpeedMps": 0.3
         },
         "knuckle": {
-          "minTravelM": 0.05,
-          "minSpeedMps": 0.32
+          "minTravelM": 0.12,
+          "minSpeedMps": 0.24
         },
         "shield": {
-          "minTravelM": 0.06,
-          "minSpeedMps": 0.34
+          "minTravelM": 0.12,
+          "minSpeedMps": 0.26
         },
         "edge": {
-          "minTravelM": 0.09,
-          "minSpeedMps": 0.42
+          "minTravelM": 0.13,
+          "minSpeedMps": 0.32
         },
         "long_edge": {
-          "minTravelM": 0.14,
-          "minSpeedMps": 0.5
-        },
-        "hook": {
-          "minTravelM": 0.075,
+          "minTravelM": 0.2,
           "minSpeedMps": 0.38
         },
+        "hook": {
+          "minTravelM": 0.12,
+          "minSpeedMps": 0.29
+        },
         "hammer": {
-          "minTravelM": 0.085,
-          "minSpeedMps": 0.4
+          "minTravelM": 0.125,
+          "minSpeedMps": 0.3
         },
         "pendulum": {
-          "minTravelM": 0.1,
-          "minSpeedMps": 0.42
+          "minTravelM": 0.145,
+          "minSpeedMps": 0.32
         }
       }
     },
@@ -194,6 +194,7 @@
       "asset": "assets/weapons/abbey_positive.glb",
       "role": "ranged",
       "family": "rifle",
+      "available": true,
       "gripStyle": "shoulder stock and forward cradle",
       "technique": {
         "cast": "choir_lance"
@@ -233,7 +234,22 @@
             0,
             -1
           ]
-        }
+        },
+        "loadWindow": [
+          0.053,
+          0.056,
+          -0.112
+        ],
+        "glyphMount": [
+          0.053,
+          0.091,
+          -0.112
+        ],
+        "leverGrip": [
+          0,
+          -0.094,
+          -0.021
+        ]
       },
       "actions": {
         "fire": {
@@ -253,7 +269,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "choir_lance",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -293,12 +309,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -311,14 +327,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 6,
+        "working": "lever",
+        "spinCock": false
       }
     },
     "archivists_feather": {
       "asset": "assets/weapons/archivists_feather.glb",
       "role": "melee",
       "family": "reverse quill",
+      "available": false,
       "gripStyle": "reverse single grip",
       "technique": {
         "name": "Reverse Inscription",
@@ -423,12 +446,19 @@
             "left"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        0.61237244,
+        0.35355339,
+        0.70710678
+      ]
     },
     "auricle_hook": {
       "asset": "assets/weapons/auricle_hook.glb",
       "role": "melee",
       "family": "reversed hook",
+      "available": false,
       "gripStyle": "reverse transverse grip",
       "technique": {
         "name": "Crooked Refrain",
@@ -533,12 +563,19 @@
             "left"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0.32101976,
+        -0.32101976,
+        -0.63003676,
+        0.63003676
+      ]
     },
     "baroness_glass": {
       "asset": "assets/weapons/baroness_glass.glb",
       "role": "ranged",
       "family": "pistol",
+      "available": true,
       "gripStyle": "raked one-hand grip",
       "technique": {
         "cast": "sigil_round"
@@ -594,7 +631,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "sigil_round",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -634,12 +671,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -652,18 +689,32 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.07,
           "next": "ready"
+        },
+        "breach": {
+          "clip": "breech_open",
+          "durationFrames": 20,
+          "trigger": "offhand_trigger_drag",
+          "events": [],
+          "playback": "scrub_reverse_to_close"
         }
+      },
+      "feed": {
+        "capacity": 6,
+        "working": "hammer",
+        "spinCock": true
       }
     },
     "bone_ladder": {
       "asset": "assets/weapons/bone_ladder.glb",
       "role": "melee",
-      "family": "ladder fork",
-      "gripStyle": "spaced two-hand grip",
+      "family": "halberd",
+      "available": true,
+      "gripStyle": "spaced two-hand haft",
       "technique": {
-        "name": "Rung and Tine",
-        "stroke": "long_point"
+        "name": "Harvest the Rungs",
+        "stroke": "long_edge"
       },
       "contacts": {
         "grip": [
@@ -673,34 +724,39 @@
         ],
         "supportGrip": [
           0,
-          0.18698,
-          -0.21509
+          0.220262,
+          -0.272001
         ],
         "guardSegment": [
           [
-            -0.088,
-            0.60489,
-            -0.69584
+            0.019,
+            0.289487,
+            -0.357487
           ],
           [
-            0.088,
-            0.6167,
-            -0.70943
+            0.019,
+            0.541216,
+            -0.668346
           ]
         ],
         "strikeFace": {
           "center": [
-            0.103,
-            0.81679,
-            -0.93961
+            0.24,
+            0.635614,
+            -0.784917
           ],
           "normal": [
+            1,
             0,
-            0.65606,
-            -0.75471
+            0
           ],
-          "radius": 0.019
-        }
+          "radius": 0.066
+        },
+        "glyphMount": [
+          0.026,
+          0.302074,
+          -0.37303
+        ]
       },
       "actions": {
         "strike": {
@@ -713,7 +769,7 @@
               "socket": "strikeFace",
               "effect": {
                 "pack": "player",
-                "preset": "player_point"
+                "preset": "player_edge"
               }
             }
           ],
@@ -748,7 +804,7 @@
               "socket": "strikeFace",
               "effect": {
                 "pack": "player",
-                "preset": "player_point"
+                "preset": "player_edge"
               }
             },
             {
@@ -764,8 +820,8 @@
           "contact": "swept_strike_disk",
           "accentFrame": 7,
           "marks": [
-            "inward",
-            "left"
+            "left",
+            "fall_right"
           ]
         }
       }
@@ -774,6 +830,7 @@
       "asset": "assets/weapons/borrowed_minute.glb",
       "role": "ranged",
       "family": "pistol",
+      "available": true,
       "gripStyle": "raked one-hand grip",
       "technique": {
         "cast": "sigil_round"
@@ -829,7 +886,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "sigil_round",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -869,12 +926,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -887,14 +944,28 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.07,
           "next": "ready"
+        },
+        "breach": {
+          "clip": "breech_open",
+          "durationFrames": 20,
+          "trigger": "offhand_trigger_drag",
+          "events": [],
+          "playback": "scrub_reverse_to_close"
         }
+      },
+      "feed": {
+        "capacity": 6,
+        "working": "hammer",
+        "spinCock": true
       }
     },
     "cadaver_loom": {
       "asset": "assets/weapons/cadaver_loom.glb",
       "role": "melee",
       "family": "framed lattice",
+      "available": false,
       "gripStyle": "enclosed transverse grip",
       "technique": {
         "name": "Lattice Blow",
@@ -999,12 +1070,25 @@
             "inward"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0.70105738,
+        0.70105738,
+        -0.09229596,
+        -0.09229596
+      ],
+      "leftGripRotation": [
+        0.70105738,
+        -0.70105738,
+        0.09229596,
+        -0.09229596
+      ]
     },
     "chimes_of_ice": {
       "asset": "assets/weapons/chimes_of_ice.glb",
       "role": "ranged",
       "family": "rifle",
+      "available": true,
       "gripStyle": "shoulder stock and forward cradle",
       "technique": {
         "cast": "choir_lance"
@@ -1044,7 +1128,22 @@
             0,
             -1
           ]
-        }
+        },
+        "loadWindow": [
+          0.053,
+          0.056,
+          -0.112
+        ],
+        "glyphMount": [
+          0.053,
+          0.091,
+          -0.112
+        ],
+        "leverGrip": [
+          0,
+          -0.094,
+          -0.021
+        ]
       },
       "actions": {
         "fire": {
@@ -1064,7 +1163,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "choir_lance",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -1104,12 +1203,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -1122,14 +1221,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 5,
+        "working": "lever",
+        "spinCock": false
       }
     },
     "choir_diadem": {
       "asset": "assets/weapons/choir_diadem.glb",
       "role": "ranged",
       "family": "crossbow",
+      "available": false,
       "gripStyle": "rear grip and forward cradle",
       "technique": {
         "cast": "votive_quarrel"
@@ -1189,7 +1295,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "votive_quarrel",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -1229,12 +1335,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -1247,14 +1353,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.16,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "string",
+        "spinCock": false
       }
     },
     "choir_rattle": {
       "asset": "assets/weapons/choir_rattle.glb",
       "role": "melee",
       "family": "cage mace",
+      "available": false,
       "gripStyle": "short forward grip",
       "technique": {
         "name": "Rattle the Choir",
@@ -1365,6 +1478,7 @@
       "asset": "assets/weapons/circuit_censer.glb",
       "role": "ranged",
       "family": "relic",
+      "available": false,
       "gripStyle": "upright relic handle",
       "technique": {
         "cast": "ward_orb"
@@ -1420,7 +1534,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "ward_orb",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -1460,12 +1574,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -1478,14 +1592,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "breech",
+        "spinCock": false
       }
     },
     "cistern_talon": {
       "asset": "assets/weapons/cistern_talon.glb",
       "role": "melee",
       "family": "three-tooth claw",
+      "available": false,
       "gripStyle": "across-palm fist grip",
       "technique": {
         "name": "Three-Tooth Rake",
@@ -1591,12 +1712,25 @@
             "right"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        -0.11061587,
+        0.11061587,
+        -0.69840112,
+        0.69840112
+      ],
+      "leftGripRotation": [
+        -0.11061587,
+        -0.11061587,
+        0.69840112,
+        0.69840112
+      ]
     },
     "cloister_mill": {
       "asset": "assets/weapons/cloister_mill.glb",
       "role": "melee",
       "family": "spoked wheel",
+      "available": false,
       "gripStyle": "rear crossbar grip",
       "technique": {
         "name": "Wheel of Office",
@@ -1701,12 +1835,25 @@
             "inward"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0.69933982,
+        0.69933982,
+        -0.10451704,
+        -0.10451704
+      ],
+      "leftGripRotation": [
+        0.69933982,
+        -0.69933982,
+        0.10451704,
+        -0.10451704
+      ]
     },
     "comet_brood": {
       "asset": "assets/weapons/comet_brood.glb",
       "role": "ranged",
       "family": "rifle",
+      "available": true,
       "gripStyle": "shoulder stock and forward cradle",
       "technique": {
         "cast": "choir_lance"
@@ -1746,7 +1893,22 @@
             0,
             -1
           ]
-        }
+        },
+        "loadWindow": [
+          0.053,
+          0.056,
+          -0.112
+        ],
+        "glyphMount": [
+          0.053,
+          0.091,
+          -0.112
+        ],
+        "leverGrip": [
+          0,
+          -0.094,
+          -0.021
+        ]
       },
       "actions": {
         "fire": {
@@ -1766,7 +1928,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "choir_lance",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -1806,12 +1968,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -1824,14 +1986,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 4,
+        "working": "lever",
+        "spinCock": false
       }
     },
     "condemned_visage": {
       "asset": "assets/weapons/condemned_visage.glb",
       "role": "ranged",
       "family": "pistol",
+      "available": true,
       "gripStyle": "raked one-hand grip",
       "technique": {
         "cast": "sigil_round"
@@ -1887,7 +2056,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "sigil_round",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -1927,12 +2096,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -1945,14 +2114,28 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.07,
           "next": "ready"
+        },
+        "breach": {
+          "clip": "breech_open",
+          "durationFrames": 20,
+          "trigger": "offhand_trigger_drag",
+          "events": [],
+          "playback": "scrub_reverse_to_close"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "hammer",
+        "spinCock": false
       }
     },
     "court_seal": {
       "asset": "assets/weapons/court_seal.glb",
       "role": "melee",
       "family": "seal hammer",
+      "available": false,
       "gripStyle": "short forward grip",
       "technique": {
         "name": "Stamp the Writ",
@@ -2063,6 +2246,7 @@
       "asset": "assets/weapons/dolmen_oracle.glb",
       "role": "ranged",
       "family": "rifle",
+      "available": true,
       "gripStyle": "shoulder stock and forward cradle",
       "technique": {
         "cast": "choir_lance"
@@ -2102,7 +2286,22 @@
             0,
             -1
           ]
-        }
+        },
+        "loadWindow": [
+          0.053,
+          0.056,
+          -0.112
+        ],
+        "glyphMount": [
+          0.053,
+          0.091,
+          -0.112
+        ],
+        "leverGrip": [
+          0,
+          -0.094,
+          -0.021
+        ]
       },
       "actions": {
         "fire": {
@@ -2122,7 +2321,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "choir_lance",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -2162,12 +2361,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -2180,14 +2379,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 4,
+        "working": "lever",
+        "spinCock": false
       }
     },
     "eclipse_monocle": {
       "asset": "assets/weapons/eclipse_monocle.glb",
       "role": "ranged",
       "family": "pistol",
+      "available": false,
       "gripStyle": "raked one-hand grip",
       "technique": {
         "cast": "sigil_round"
@@ -2243,7 +2449,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "sigil_round",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -2283,12 +2489,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -2301,14 +2507,28 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.07,
           "next": "ready"
+        },
+        "breach": {
+          "clip": "breech_open",
+          "durationFrames": 20,
+          "trigger": "offhand_trigger_drag",
+          "events": [],
+          "playback": "scrub_reverse_to_close"
         }
+      },
+      "feed": {
+        "capacity": 4,
+        "working": "hammer",
+        "spinCock": false
       }
     },
     "embalmer_comb": {
       "asset": "assets/weapons/embalmer_comb.glb",
       "role": "melee",
       "family": "side rake",
+      "available": false,
       "gripStyle": "offset single grip",
       "technique": {
         "name": "Rake the Shroud",
@@ -2413,12 +2633,19 @@
             "left"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        0.63554337,
+        -0.30997521,
+        0.70710678
+      ]
     },
     "empty_bier": {
       "asset": "assets/weapons/empty_bier.glb",
       "role": "melee",
       "family": "coffin shield",
+      "available": false,
       "gripStyle": "rear axial grip",
       "technique": {
         "name": "Coffin Corner",
@@ -2523,12 +2750,19 @@
             "inward"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        0.98768834,
+        -0.15643447,
+        0.0
+      ]
     },
     "fever_spur": {
       "asset": "assets/weapons/fever_spur.glb",
       "role": "melee",
       "family": "offset star",
+      "available": false,
       "gripStyle": "transverse side grip",
       "technique": {
         "name": "Fever Star",
@@ -2633,12 +2867,25 @@
             "rise_left"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        -0.1830127,
+        0.1830127,
+        -0.6830127,
+        0.6830127
+      ],
+      "leftGripRotation": [
+        -0.1830127,
+        -0.1830127,
+        0.6830127,
+        0.6830127
+      ]
     },
     "fog_horn": {
       "asset": "assets/weapons/fog_horn.glb",
       "role": "ranged",
       "family": "rifle",
+      "available": false,
       "gripStyle": "shoulder stock and forward cradle",
       "technique": {
         "cast": "choir_lance"
@@ -2698,7 +2945,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "choir_lance",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -2738,12 +2985,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -2756,14 +3003,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 5,
+        "working": "pump",
+        "spinCock": false
       }
     },
     "hearse_lantern": {
       "asset": "assets/weapons/hearse_lantern.glb",
       "role": "melee",
       "family": "hanging censer",
+      "available": false,
       "gripStyle": "single lantern handle",
       "technique": {
         "name": "Last Light",
@@ -2868,12 +3122,19 @@
             "fall_left"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        0.63554337,
+        -0.30997521,
+        0.70710678
+      ]
     },
     "heart_of_rain": {
       "asset": "assets/weapons/heart_of_rain.glb",
       "role": "ranged",
       "family": "crossbow",
+      "available": false,
       "gripStyle": "rear grip and forward cradle",
       "technique": {
         "cast": "votive_quarrel"
@@ -2933,7 +3194,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "votive_quarrel",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -2973,12 +3234,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -2991,14 +3252,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.16,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "string",
+        "spinCock": false
       }
     },
     "hourhand_rapier": {
       "asset": "assets/weapons/hourhand_rapier.glb",
       "role": "melee",
       "family": "clock rapier",
+      "available": true,
       "gripStyle": "single fencing grip",
       "technique": {
         "name": "Last Minute",
@@ -3106,8 +3374,8 @@
       },
       "gripRotation": [
         0,
-        0.48224759,
-        -0.51714337,
+        0.48224567,
+        -0.51714516,
         0.70710678
       ]
     },
@@ -3115,6 +3383,7 @@
       "asset": "assets/weapons/hypnotists_plumb.glb",
       "role": "ranged",
       "family": "crossbow",
+      "available": false,
       "gripStyle": "rear grip and forward cradle",
       "technique": {
         "cast": "votive_quarrel"
@@ -3174,7 +3443,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "votive_quarrel",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -3214,12 +3483,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -3232,14 +3501,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.16,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "string",
+        "spinCock": false
       }
     },
     "iron_psalter": {
       "asset": "assets/weapons/iron_psalter.glb",
       "role": "melee",
       "family": "book buckler",
+      "available": false,
       "gripStyle": "rear axial grip",
       "technique": {
         "name": "Bind the Volume",
@@ -3344,16 +3620,23 @@
             "inward"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        0.97437006,
+        -0.22495105,
+        0.0
+      ]
     },
     "last_processional": {
       "asset": "assets/weapons/last_processional.glb",
       "role": "melee",
-      "family": "taper trident",
-      "gripStyle": "spaced two-hand grip",
+      "family": "processional sword",
+      "available": true,
+      "gripStyle": "guarded single grip",
       "technique": {
         "name": "Three Tapers",
-        "stroke": "long_point"
+        "stroke": "edge"
       },
       "contacts": {
         "grip": [
@@ -3361,33 +3644,29 @@
           0,
           0
         ],
-        "supportGrip": [
-          0,
-          0.22164,
-          -0.28368
-        ],
+        "supportGrip": null,
         "guardSegment": [
           [
-            -0.124,
-            0.64029,
-            -0.81953
+            -0.122,
+            0.09423,
+            -0.091
           ],
           [
-            0.124,
-            0.64029,
-            -0.81953
+            0.122,
+            0.09423,
+            -0.091
           ]
         ],
         "strikeFace": {
           "center": [
             0,
-            0.83361,
-            -1.06697
+            0.54238,
+            -0.52377
           ],
           "normal": [
             0,
-            0.61566,
-            -0.78801
+            0.71934,
+            -0.69466
           ],
           "radius": 0.021
         }
@@ -3403,7 +3682,7 @@
               "socket": "strikeFace",
               "effect": {
                 "pack": "player",
-                "preset": "player_point"
+                "preset": "player_edge"
               }
             }
           ],
@@ -3438,7 +3717,7 @@
               "socket": "strikeFace",
               "effect": {
                 "pack": "player",
-                "preset": "player_point"
+                "preset": "player_edge"
               }
             },
             {
@@ -3454,16 +3733,24 @@
           "contact": "swept_strike_disk",
           "accentFrame": 7,
           "marks": [
-            "inward",
-            "left"
+            "fall_right",
+            "rise_left",
+            "right"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        0.50865005,
+        -0.49119764,
+        0.70710678
+      ]
     },
     "matins_clapper": {
       "asset": "assets/weapons/matins_clapper.glb",
       "role": "melee",
       "family": "reliquary flail",
+      "available": false,
       "gripStyle": "single flail grip",
       "technique": {
         "name": "First Peal",
@@ -3568,16 +3855,23 @@
             "fall_left"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        0.61844953,
+        -0.34281217,
+        0.70710678
+      ]
     },
     "merchant_scales": {
       "asset": "assets/weapons/merchant_scales.glb",
       "role": "melee",
-      "family": "balance hammer",
-      "gripStyle": "centered single grip",
+      "family": "scythe",
+      "available": true,
+      "gripStyle": "spaced two-hand haft",
       "technique": {
-        "name": "Settle the Balance",
-        "stroke": "pendulum"
+        "name": "Reap the Balance",
+        "stroke": "long_edge"
       },
       "contacts": {
         "grip": [
@@ -3585,32 +3879,41 @@
           0,
           0
         ],
-        "supportGrip": null,
+        "supportGrip": [
+          0,
+          0.184698,
+          -0.236403
+        ],
         "guardSegment": [
           [
-            -0.312,
-            0.11111,
-            -0.08681
+            0.019,
+            0.252421,
+            -0.323084
           ],
           [
-            0.274,
-            0.11111,
-            -0.08681
+            0.019,
+            0.467903,
+            -0.598888
           ]
         ],
         "strikeFace": {
           "center": [
-            -0.305,
-            -0.05831,
-            0.04556
+            -0.37,
+            0.412493,
+            -0.527967
           ],
           "normal": [
+            -1,
             0,
-            -0.78801,
-            0.61566
+            0
           ],
-          "radius": 0.031
-        }
+          "radius": 0.066
+        },
+        "glyphMount": [
+          0.026,
+          0.264734,
+          -0.338845
+        ]
       },
       "actions": {
         "strike": {
@@ -3623,7 +3926,7 @@
               "socket": "strikeFace",
               "effect": {
                 "pack": "player",
-                "preset": "player_blunt"
+                "preset": "player_edge"
               }
             }
           ],
@@ -3658,7 +3961,7 @@
               "socket": "strikeFace",
               "effect": {
                 "pack": "player",
-                "preset": "player_blunt"
+                "preset": "player_edge"
               }
             },
             {
@@ -3674,8 +3977,8 @@
           "contact": "swept_strike_disk",
           "accentFrame": 7,
           "marks": [
-            "right",
-            "fall_left"
+            "left",
+            "fall_right"
           ]
         }
       }
@@ -3684,6 +3987,7 @@
       "asset": "assets/weapons/monastic_fan.glb",
       "role": "melee",
       "family": "ritual war fan",
+      "available": false,
       "gripStyle": "across-palm fan grip",
       "technique": {
         "name": "Unfurl the Fan",
@@ -3789,12 +4093,25 @@
             "right"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        -0.39540909,
+        0.39540909,
+        -0.58621809,
+        0.58621809
+      ],
+      "leftGripRotation": [
+        -0.39540909,
+        -0.39540909,
+        0.58621809,
+        0.58621809
+      ]
     },
     "mortuary_orrery": {
       "asset": "assets/weapons/mortuary_orrery.glb",
       "role": "ranged",
       "family": "relic",
+      "available": false,
       "gripStyle": "upright relic handle",
       "technique": {
         "cast": "ward_orb"
@@ -3850,7 +4167,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "ward_orb",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -3890,12 +4207,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -3908,17 +4225,24 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "breech",
+        "spinCock": false
       }
     },
     "mourning_oar": {
       "asset": "assets/weapons/mourning_oar.glb",
       "role": "melee",
-      "family": "processional paddle",
-      "gripStyle": "spaced two-hand grip",
+      "family": "scythe",
+      "available": true,
+      "gripStyle": "spaced two-hand haft",
       "technique": {
-        "name": "Paddle of Mourning",
+        "name": "Mourning Sweep",
         "stroke": "long_edge"
       },
       "contacts": {
@@ -3929,34 +4253,39 @@
         ],
         "supportGrip": [
           0,
-          0.17634,
-          -0.24271
+          0.209939,
+          -0.241507
         ],
         "guardSegment": [
           [
-            -0.024,
-            0.57128,
-            -0.73696
+            0.019,
+            0.282105,
+            -0.324525
           ],
           [
-            0.017,
-            0.75819,
-            -0.99423
+            0.019,
+            0.577332,
+            -0.664144
           ]
         ],
         "strikeFace": {
           "center": [
-            0.018,
-            0.77,
-            -1.05981
+            0.39,
+            0.452681,
+            -0.52075
           ],
           "normal": [
+            1,
             0,
-            0.58779,
-            -0.80902
+            0
           ],
-          "radius": 0.034
-        }
+          "radius": 0.066
+        },
+        "glyphMount": [
+          0.026,
+          0.295227,
+          -0.339619
+        ]
       },
       "actions": {
         "strike": {
@@ -4030,6 +4359,7 @@
       "asset": "assets/weapons/ossicle_hive.glb",
       "role": "ranged",
       "family": "rifle",
+      "available": false,
       "gripStyle": "shoulder stock and forward cradle",
       "technique": {
         "cast": "choir_lance"
@@ -4089,7 +4419,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "choir_lance",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -4129,12 +4459,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -4147,14 +4477,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 5,
+        "working": "pump",
+        "spinCock": false
       }
     },
     "oubliette_key": {
       "asset": "assets/weapons/oubliette_key.glb",
       "role": "melee",
       "family": "offset key club",
+      "available": false,
       "gripStyle": "transverse side grip",
       "technique": {
         "name": "Turn the Ward",
@@ -4259,15 +4596,545 @@
             "rise_left"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        -0.23603709,
+        0.23603709,
+        -0.66654819,
+        0.66654819
+      ],
+      "leftGripRotation": [
+        -0.23603709,
+        -0.23603709,
+        0.66654819,
+        0.66654819
+      ]
     },
     "pallid_moon": {
       "asset": "assets/weapons/pallid_moon.glb",
       "role": "melee",
-      "family": "crescent glaive",
-      "gripStyle": "spaced two-hand grip",
+      "family": "moon sabre",
+      "available": true,
+      "gripStyle": "guarded single grip",
       "technique": {
         "name": "Harvest Crescent",
+        "stroke": "edge"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "guardSegment": [
+          [
+            -0.083,
+            0.10215,
+            -0.09864
+          ],
+          [
+            0.066,
+            0.10287,
+            -0.09934
+          ]
+        ],
+        "strikeFace": {
+          "center": [
+            -0.217,
+            0.46541,
+            -0.44944
+          ],
+          "normal": [
+            -0.81,
+            0.42153,
+            -0.40707
+          ],
+          "radius": 0.021
+        }
+      },
+      "actions": {
+        "strike": {
+          "clip": "strike",
+          "durationFrames": 18,
+          "trigger": "tracked_stroke",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            }
+          ],
+          "intent": "guard_pressure",
+          "contact": "swept_strike_disk",
+          "accentFrame": 6
+        },
+        "guard": {
+          "clip": "guard_impact",
+          "durationFrames": 12,
+          "trigger": "confirmed_directional_block",
+          "events": [
+            {
+              "on": "block_confirmed",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_parry"
+              }
+            }
+          ],
+          "contact": "swept_guard_segment",
+          "accentFrame": 2
+        },
+        "counter": {
+          "clip": "counter",
+          "durationFrames": 21,
+          "trigger": "tracked_stroke_in_opening",
+          "events": [
+            {
+              "on": "stroke_qualified",
+              "socket": "strikeFace",
+              "effect": {
+                "pack": "player",
+                "preset": "player_edge"
+              }
+            },
+            {
+              "on": "counter_hit",
+              "socket": "contact",
+              "effect": {
+                "pack": "player",
+                "preset": "player_counter"
+              }
+            }
+          ],
+          "intent": "directional_opening",
+          "contact": "swept_strike_disk",
+          "accentFrame": 7,
+          "marks": [
+            "fall_right",
+            "rise_left",
+            "right"
+          ]
+        }
+      },
+      "gripRotation": [
+        0,
+        0.50865005,
+        -0.49119764,
+        0.70710678
+      ]
+    },
+    "pilgrims_compass": {
+      "asset": "assets/weapons/pilgrims_compass.glb",
+      "role": "ranged",
+      "family": "pistol",
+      "available": true,
+      "gripStyle": "raked one-hand grip",
+      "technique": {
+        "cast": "sigil_round"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": null,
+        "interceptDisk": {
+          "center": [
+            0,
+            0.133,
+            -0.041
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.039
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.133,
+            -0.245
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "sigil_round",
+          "next": "uncocked"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_cast"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "ready"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "working_cycled_with_round_available",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "pullM": 0.07,
+          "next": "ready"
+        },
+        "breach": {
+          "clip": "breech_open",
+          "durationFrames": 20,
+          "trigger": "offhand_trigger_drag",
+          "events": [],
+          "playback": "scrub_reverse_to_close"
+        }
+      },
+      "feed": {
+        "capacity": 6,
+        "working": "hammer",
+        "spinCock": true
+      }
+    },
+    "pilgrims_shell": {
+      "asset": "assets/weapons/pilgrims_shell.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "available": false,
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.185
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.145,
+            -0.127
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.042
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.145,
+            -0.425
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "uncocked"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "ready"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "working_cycled_with_round_available",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "pullM": 0.16,
+          "next": "ready"
+        }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "string",
+        "spinCock": false
+      }
+    },
+    "rag_herald": {
+      "asset": "assets/weapons/rag_herald.glb",
+      "role": "ranged",
+      "family": "crossbow",
+      "available": false,
+      "gripStyle": "rear grip and forward cradle",
+      "technique": {
+        "cast": "votive_quarrel"
+      },
+      "contacts": {
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "supportGrip": [
+          0,
+          0.045,
+          -0.225
+        ],
+        "interceptDisk": {
+          "center": [
+            0,
+            0.156,
+            -0.12
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "radius": 0.052
+        },
+        "returnSocket": {
+          "center": [
+            0,
+            0.156,
+            -0.53
+          ],
+          "direction": [
+            0,
+            0,
+            -1
+          ]
+        }
+      },
+      "actions": {
+        "fire": {
+          "clip": "fire",
+          "durationFrames": 15,
+          "trigger": "trigger_edge_ready",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 3
+            }
+          ],
+          "releaseFrame": 3,
+          "projectile": "votive_quarrel",
+          "next": "uncocked"
+        },
+        "intercept": {
+          "clip": "intercept",
+          "durationFrames": 18,
+          "trigger": "confirmed_marked_bolt_crossing",
+          "events": [
+            {
+              "on": "bolt_caught",
+              "socket": "interceptDisk",
+              "effect": {
+                "pack": "player",
+                "preset": "player_catch"
+              }
+            }
+          ],
+          "accentFrame": 2,
+          "contact": "swept_intercept_disk",
+          "carryFrames": [
+            6,
+            12
+          ]
+        },
+        "riposte": {
+          "clip": "riposte",
+          "durationFrames": 18,
+          "trigger": "trigger_edge_charged",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "returnSocket",
+              "effect": {
+                "pack": "player",
+                "preset": "player_loose"
+              },
+              "frame": 4
+            }
+          ],
+          "releaseFrame": 4,
+          "projectile": "return",
+          "next": "ready"
+        },
+        "rearm": {
+          "clip": "rearm",
+          "durationFrames": 24,
+          "trigger": "working_cycled_with_round_available",
+          "events": [
+            {
+              "on": "clip_frame",
+              "socket": "grip",
+              "effect": {
+                "pack": "player",
+                "preset": "player_rearm"
+              },
+              "frame": 18
+            }
+          ],
+          "seatFrame": 18,
+          "pullM": 0.16,
+          "next": "ready"
+        }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "string",
+        "spinCock": false
+      }
+    },
+    "requiem_crook": {
+      "asset": "assets/weapons/requiem_crook.glb",
+      "role": "melee",
+      "family": "scythe",
+      "available": true,
+      "gripStyle": "spaced two-hand haft",
+      "technique": {
+        "name": "Crook of Reprieve",
         "stroke": "long_edge"
       },
       "contacts": {
@@ -4278,34 +5145,39 @@
         ],
         "supportGrip": [
           0,
-          0.21855,
-          -0.26046
+          0.18928,
+          -0.27032
         ],
         "guardSegment": [
           [
-            0.022,
-            0.24426,
-            -0.2911
+            0.019,
+            0.252374,
+            -0.360427
           ],
           [
-            0.022,
-            0.48209,
-            -0.57453
+            0.019,
+            0.470333,
+            -0.671705
           ]
         ],
         "strikeFace": {
           "center": [
-            -0.463,
-            0.56437,
-            -0.67259
+            -0.47,
+            0.521955,
+            -0.745428
           ],
           "normal": [
-            -0.94386,
-            -0.21235,
-            0.25306
+            -1,
+            0,
+            0
           ],
-          "radius": 0.029
-        }
+          "radius": 0.066
+        },
+        "glyphMount": [
+          0.026,
+          0.263845,
+          -0.37681
+        ]
       },
       "actions": {
         "strike": {
@@ -4375,495 +5247,11 @@
         }
       }
     },
-    "pilgrims_compass": {
-      "asset": "assets/weapons/pilgrims_compass.glb",
-      "role": "ranged",
-      "family": "pistol",
-      "gripStyle": "raked one-hand grip",
-      "technique": {
-        "cast": "sigil_round"
-      },
-      "contacts": {
-        "grip": [
-          0,
-          0,
-          0
-        ],
-        "supportGrip": null,
-        "interceptDisk": {
-          "center": [
-            0,
-            0.133,
-            -0.041
-          ],
-          "normal": [
-            0,
-            0,
-            -1
-          ],
-          "radius": 0.039
-        },
-        "returnSocket": {
-          "center": [
-            0,
-            0.133,
-            -0.245
-          ],
-          "direction": [
-            0,
-            0,
-            -1
-          ]
-        }
-      },
-      "actions": {
-        "fire": {
-          "clip": "fire",
-          "durationFrames": 15,
-          "trigger": "trigger_edge_ready",
-          "events": [
-            {
-              "on": "clip_frame",
-              "socket": "returnSocket",
-              "effect": {
-                "pack": "player",
-                "preset": "player_cast"
-              },
-              "frame": 3
-            }
-          ],
-          "releaseFrame": 3,
-          "projectile": "sigil_round",
-          "next": "rearm"
-        },
-        "intercept": {
-          "clip": "intercept",
-          "durationFrames": 18,
-          "trigger": "confirmed_marked_bolt_crossing",
-          "events": [
-            {
-              "on": "bolt_caught",
-              "socket": "interceptDisk",
-              "effect": {
-                "pack": "player",
-                "preset": "player_catch"
-              }
-            }
-          ],
-          "accentFrame": 2,
-          "contact": "swept_intercept_disk",
-          "carryFrames": [
-            6,
-            12
-          ]
-        },
-        "riposte": {
-          "clip": "riposte",
-          "durationFrames": 18,
-          "trigger": "trigger_edge_charged",
-          "events": [
-            {
-              "on": "clip_frame",
-              "socket": "returnSocket",
-              "effect": {
-                "pack": "player",
-                "preset": "player_cast"
-              },
-              "frame": 4
-            }
-          ],
-          "releaseFrame": 4,
-          "projectile": "return",
-          "next": "rearm"
-        },
-        "rearm": {
-          "clip": "rearm",
-          "durationFrames": 24,
-          "trigger": "release_clip_finished",
-          "events": [
-            {
-              "on": "clip_frame",
-              "socket": "grip",
-              "effect": {
-                "pack": "player",
-                "preset": "player_rearm"
-              },
-              "frame": 18
-            }
-          ],
-          "seatFrame": 18,
-          "next": "ready"
-        }
-      }
-    },
-    "pilgrims_shell": {
-      "asset": "assets/weapons/pilgrims_shell.glb",
-      "role": "ranged",
-      "family": "crossbow",
-      "gripStyle": "rear grip and forward cradle",
-      "technique": {
-        "cast": "votive_quarrel"
-      },
-      "contacts": {
-        "grip": [
-          0,
-          0,
-          0
-        ],
-        "supportGrip": [
-          0,
-          0.045,
-          -0.185
-        ],
-        "interceptDisk": {
-          "center": [
-            0,
-            0.145,
-            -0.127
-          ],
-          "normal": [
-            0,
-            0,
-            -1
-          ],
-          "radius": 0.042
-        },
-        "returnSocket": {
-          "center": [
-            0,
-            0.145,
-            -0.425
-          ],
-          "direction": [
-            0,
-            0,
-            -1
-          ]
-        }
-      },
-      "actions": {
-        "fire": {
-          "clip": "fire",
-          "durationFrames": 15,
-          "trigger": "trigger_edge_ready",
-          "events": [
-            {
-              "on": "clip_frame",
-              "socket": "returnSocket",
-              "effect": {
-                "pack": "player",
-                "preset": "player_loose"
-              },
-              "frame": 3
-            }
-          ],
-          "releaseFrame": 3,
-          "projectile": "votive_quarrel",
-          "next": "rearm"
-        },
-        "intercept": {
-          "clip": "intercept",
-          "durationFrames": 18,
-          "trigger": "confirmed_marked_bolt_crossing",
-          "events": [
-            {
-              "on": "bolt_caught",
-              "socket": "interceptDisk",
-              "effect": {
-                "pack": "player",
-                "preset": "player_catch"
-              }
-            }
-          ],
-          "accentFrame": 2,
-          "contact": "swept_intercept_disk",
-          "carryFrames": [
-            6,
-            12
-          ]
-        },
-        "riposte": {
-          "clip": "riposte",
-          "durationFrames": 18,
-          "trigger": "trigger_edge_charged",
-          "events": [
-            {
-              "on": "clip_frame",
-              "socket": "returnSocket",
-              "effect": {
-                "pack": "player",
-                "preset": "player_loose"
-              },
-              "frame": 4
-            }
-          ],
-          "releaseFrame": 4,
-          "projectile": "return",
-          "next": "rearm"
-        },
-        "rearm": {
-          "clip": "rearm",
-          "durationFrames": 24,
-          "trigger": "release_clip_finished",
-          "events": [
-            {
-              "on": "clip_frame",
-              "socket": "grip",
-              "effect": {
-                "pack": "player",
-                "preset": "player_rearm"
-              },
-              "frame": 18
-            }
-          ],
-          "seatFrame": 18,
-          "next": "ready"
-        }
-      }
-    },
-    "rag_herald": {
-      "asset": "assets/weapons/rag_herald.glb",
-      "role": "ranged",
-      "family": "crossbow",
-      "gripStyle": "rear grip and forward cradle",
-      "technique": {
-        "cast": "votive_quarrel"
-      },
-      "contacts": {
-        "grip": [
-          0,
-          0,
-          0
-        ],
-        "supportGrip": [
-          0,
-          0.045,
-          -0.225
-        ],
-        "interceptDisk": {
-          "center": [
-            0,
-            0.156,
-            -0.12
-          ],
-          "normal": [
-            0,
-            0,
-            -1
-          ],
-          "radius": 0.052
-        },
-        "returnSocket": {
-          "center": [
-            0,
-            0.156,
-            -0.53
-          ],
-          "direction": [
-            0,
-            0,
-            -1
-          ]
-        }
-      },
-      "actions": {
-        "fire": {
-          "clip": "fire",
-          "durationFrames": 15,
-          "trigger": "trigger_edge_ready",
-          "events": [
-            {
-              "on": "clip_frame",
-              "socket": "returnSocket",
-              "effect": {
-                "pack": "player",
-                "preset": "player_loose"
-              },
-              "frame": 3
-            }
-          ],
-          "releaseFrame": 3,
-          "projectile": "votive_quarrel",
-          "next": "rearm"
-        },
-        "intercept": {
-          "clip": "intercept",
-          "durationFrames": 18,
-          "trigger": "confirmed_marked_bolt_crossing",
-          "events": [
-            {
-              "on": "bolt_caught",
-              "socket": "interceptDisk",
-              "effect": {
-                "pack": "player",
-                "preset": "player_catch"
-              }
-            }
-          ],
-          "accentFrame": 2,
-          "contact": "swept_intercept_disk",
-          "carryFrames": [
-            6,
-            12
-          ]
-        },
-        "riposte": {
-          "clip": "riposte",
-          "durationFrames": 18,
-          "trigger": "trigger_edge_charged",
-          "events": [
-            {
-              "on": "clip_frame",
-              "socket": "returnSocket",
-              "effect": {
-                "pack": "player",
-                "preset": "player_loose"
-              },
-              "frame": 4
-            }
-          ],
-          "releaseFrame": 4,
-          "projectile": "return",
-          "next": "rearm"
-        },
-        "rearm": {
-          "clip": "rearm",
-          "durationFrames": 24,
-          "trigger": "release_clip_finished",
-          "events": [
-            {
-              "on": "clip_frame",
-              "socket": "grip",
-              "effect": {
-                "pack": "player",
-                "preset": "player_rearm"
-              },
-              "frame": 18
-            }
-          ],
-          "seatFrame": 18,
-          "next": "ready"
-        }
-      }
-    },
-    "requiem_crook": {
-      "asset": "assets/weapons/requiem_crook.glb",
-      "role": "melee",
-      "family": "crook staff",
-      "gripStyle": "spaced two-hand grip",
-      "technique": {
-        "name": "Crook of Reprieve",
-        "stroke": "hook"
-      },
-      "contacts": {
-        "grip": [
-          0,
-          0,
-          0
-        ],
-        "supportGrip": [
-          0,
-          0.22081,
-          -0.24524
-        ],
-        "guardSegment": [
-          [
-            0.022,
-            0.2342,
-            -0.2601
-          ],
-          [
-            0.022,
-            0.52192,
-            -0.57965
-          ]
-        ],
-        "strikeFace": {
-          "center": [
-            -0.25,
-            0.58415,
-            -0.64877
-          ],
-          "normal": [
-            0.91381,
-            -0.27176,
-            0.30182
-          ],
-          "radius": 0.024
-        }
-      },
-      "actions": {
-        "strike": {
-          "clip": "strike",
-          "durationFrames": 18,
-          "trigger": "tracked_stroke",
-          "events": [
-            {
-              "on": "stroke_qualified",
-              "socket": "strikeFace",
-              "effect": {
-                "pack": "player",
-                "preset": "player_edge"
-              }
-            }
-          ],
-          "intent": "guard_pressure",
-          "contact": "swept_strike_disk",
-          "accentFrame": 6
-        },
-        "guard": {
-          "clip": "guard_impact",
-          "durationFrames": 12,
-          "trigger": "confirmed_directional_block",
-          "events": [
-            {
-              "on": "block_confirmed",
-              "socket": "contact",
-              "effect": {
-                "pack": "player",
-                "preset": "player_parry"
-              }
-            }
-          ],
-          "contact": "swept_guard_segment",
-          "accentFrame": 2
-        },
-        "counter": {
-          "clip": "counter",
-          "durationFrames": 21,
-          "trigger": "tracked_stroke_in_opening",
-          "events": [
-            {
-              "on": "stroke_qualified",
-              "socket": "strikeFace",
-              "effect": {
-                "pack": "player",
-                "preset": "player_edge"
-              }
-            },
-            {
-              "on": "counter_hit",
-              "socket": "contact",
-              "effect": {
-                "pack": "player",
-                "preset": "player_counter"
-              }
-            }
-          ],
-          "intent": "directional_opening",
-          "contact": "swept_strike_disk",
-          "accentFrame": 7,
-          "marks": [
-            "rise_right",
-            "left"
-          ]
-        }
-      }
-    },
     "rite_chalice": {
       "asset": "assets/weapons/rite_chalice.glb",
       "role": "ranged",
       "family": "pistol",
+      "available": false,
       "gripStyle": "raked one-hand grip",
       "technique": {
         "cast": "sigil_round"
@@ -4919,7 +5307,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "sigil_round",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -4959,12 +5347,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -4977,14 +5365,28 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.07,
           "next": "ready"
+        },
+        "breach": {
+          "clip": "breech_open",
+          "durationFrames": 20,
+          "trigger": "offhand_trigger_drag",
+          "events": [],
+          "playback": "scrub_reverse_to_close"
         }
+      },
+      "feed": {
+        "capacity": 4,
+        "working": "hammer",
+        "spinCock": false
       }
     },
     "rook_of_frost": {
       "asset": "assets/weapons/rook_of_frost.glb",
       "role": "ranged",
       "family": "rifle",
+      "available": true,
       "gripStyle": "shoulder stock and forward cradle",
       "technique": {
         "cast": "choir_lance"
@@ -5024,7 +5426,22 @@
             0,
             -1
           ]
-        }
+        },
+        "loadWindow": [
+          0.053,
+          0.056,
+          -0.112
+        ],
+        "glyphMount": [
+          0.053,
+          0.091,
+          -0.112
+        ],
+        "leverGrip": [
+          0,
+          -0.094,
+          -0.021
+        ]
       },
       "actions": {
         "fire": {
@@ -5044,7 +5461,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "choir_lance",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -5084,12 +5501,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -5102,14 +5519,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 6,
+        "working": "lever",
+        "spinCock": false
       }
     },
     "rose_of_thorns": {
       "asset": "assets/weapons/rose_of_thorns.glb",
       "role": "melee",
       "family": "flower cestus",
+      "available": false,
       "gripStyle": "across-palm fist grip",
       "technique": {
         "name": "Bloom of Thorns",
@@ -5214,12 +5638,25 @@
             "rise_left"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        -0.07391279,
+        0.07391279,
+        -0.70323318,
+        0.70323318
+      ],
+      "leftGripRotation": [
+        -0.07391279,
+        -0.07391279,
+        0.70323318,
+        0.70323318
+      ]
     },
     "rose_window": {
       "asset": "assets/weapons/rose_window.glb",
       "role": "ranged",
       "family": "relic",
+      "available": false,
       "gripStyle": "upright relic handle",
       "technique": {
         "cast": "ward_orb"
@@ -5275,7 +5712,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "ward_orb",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -5315,12 +5752,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -5333,14 +5770,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "breech",
+        "spinCock": false
       }
     },
     "sainted_sabre": {
       "asset": "assets/weapons/sainted_sabre.glb",
       "role": "melee",
       "family": "bow-hilt sabre",
+      "available": true,
       "gripStyle": "guarded single grip",
       "technique": {
         "name": "Procession Cut",
@@ -5449,8 +5893,8 @@
       },
       "gripRotation": [
         0,
-        0.50864781,
-        -0.49119997,
+        0.50865005,
+        -0.49119764,
         0.70710678
       ]
     },
@@ -5458,6 +5902,7 @@
       "asset": "assets/weapons/salt_wedge.glb",
       "role": "melee",
       "family": "stone maul",
+      "available": false,
       "gripStyle": "short hammer grip",
       "technique": {
         "name": "Salt the Seal",
@@ -5562,12 +6007,19 @@
             "rise_left"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        -0.47314679,
+        0.52548275,
+        0.70710678
+      ]
     },
     "sextons_knocker": {
       "asset": "assets/weapons/sextons_knocker.glb",
       "role": "melee",
       "family": "stone knuckle",
+      "available": false,
       "gripStyle": "across-palm fist grip",
       "technique": {
         "name": "Knock at the Gate",
@@ -5672,12 +6124,25 @@
             "rise_left"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        -0.14097442,
+        0.14097442,
+        -0.6929114,
+        0.6929114
+      ],
+      "leftGripRotation": [
+        -0.14097442,
+        -0.14097442,
+        0.6929114,
+        0.6929114
+      ]
     },
     "shrine_crown": {
       "asset": "assets/weapons/shrine_crown.glb",
       "role": "melee",
       "family": "coronet cestus",
+      "available": false,
       "gripStyle": "across-palm fist grip",
       "technique": {
         "name": "Crown of Teeth",
@@ -5782,12 +6247,25 @@
             "rise_left"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        -0.12885998,
+        0.12885998,
+        -0.69526621,
+        0.69526621
+      ],
+      "leftGripRotation": [
+        -0.12885998,
+        -0.12885998,
+        0.69526621,
+        0.69526621
+      ]
     },
     "shrouded_wheel": {
       "asset": "assets/weapons/shrouded_wheel.glb",
       "role": "ranged",
       "family": "crossbow",
+      "available": false,
       "gripStyle": "rear grip and forward cradle",
       "technique": {
         "cast": "votive_quarrel"
@@ -5847,7 +6325,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "votive_quarrel",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -5887,12 +6365,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -5905,14 +6383,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.16,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "string",
+        "spinCock": false
       }
     },
     "sigil_fingers": {
       "asset": "assets/weapons/sigil_fingers.glb",
       "role": "ranged",
       "family": "pistol",
+      "available": true,
       "gripStyle": "raked one-hand grip",
       "technique": {
         "cast": "sigil_round"
@@ -5968,7 +6453,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "sigil_round",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -6008,12 +6493,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -6026,14 +6511,28 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.07,
           "next": "ready"
+        },
+        "breach": {
+          "clip": "breech_open",
+          "durationFrames": 20,
+          "trigger": "offhand_trigger_drag",
+          "events": [],
+          "playback": "scrub_reverse_to_close"
         }
+      },
+      "feed": {
+        "capacity": 6,
+        "working": "hammer",
+        "spinCock": false
       }
     },
     "signal_vesper": {
       "asset": "assets/weapons/signal_vesper.glb",
       "role": "ranged",
       "family": "crossbow",
+      "available": false,
       "gripStyle": "rear grip and forward cradle",
       "technique": {
         "cast": "votive_quarrel"
@@ -6093,7 +6592,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "votive_quarrel",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -6133,12 +6632,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -6151,14 +6650,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.16,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "string",
+        "spinCock": false
       }
     },
     "star_almanac": {
       "asset": "assets/weapons/star_almanac.glb",
       "role": "ranged",
       "family": "crossbow",
+      "available": false,
       "gripStyle": "rear grip and forward cradle",
       "technique": {
         "cast": "votive_quarrel"
@@ -6218,7 +6724,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "votive_quarrel",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -6258,12 +6764,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -6276,15 +6782,22 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.16,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "string",
+        "spinCock": false
       }
     },
     "sunken_abbot": {
       "asset": "assets/weapons/sunken_abbot.glb",
       "role": "melee",
-      "family": "double-ended anchor staff",
-      "gripStyle": "spaced two-hand grip",
+      "family": "halberd",
+      "available": true,
+      "gripStyle": "spaced two-hand haft",
       "technique": {
         "name": "Anchor Sweep",
         "stroke": "long_edge"
@@ -6297,34 +6810,39 @@
         ],
         "supportGrip": [
           0,
-          0.18756,
-          -0.19422
+          0.245519,
+          -0.263287
         ],
         "guardSegment": [
           [
-            -0.153,
-            0.51891,
-            -0.53735
+            0.019,
+            0.320539,
+            -0.343736
           ],
           [
-            0.153,
-            0.51891,
-            -0.53735
+            0.019,
+            0.620619,
+            -0.665532
           ]
         ],
         "strikeFace": {
           "center": [
-            0.235,
-            0.68077,
-            -0.70495
+            -0.29,
+            0.647898,
+            -0.694786
           ],
           "normal": [
-            0.32491,
-            0.65697,
-            -0.68031
+            -1,
+            0,
+            0
           ],
-          "radius": 0.021
-        }
+          "radius": 0.066
+        },
+        "glyphMount": [
+          0.026,
+          0.334179,
+          -0.358363
+        ]
       },
       "actions": {
         "strike": {
@@ -6398,6 +6916,7 @@
       "asset": "assets/weapons/tide_conch.glb",
       "role": "ranged",
       "family": "pistol",
+      "available": false,
       "gripStyle": "raked one-hand grip",
       "technique": {
         "cast": "sigil_round"
@@ -6453,7 +6972,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "sigil_round",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -6493,12 +7012,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -6511,15 +7030,29 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.07,
           "next": "ready"
+        },
+        "breach": {
+          "clip": "breech_open",
+          "durationFrames": 20,
+          "trigger": "offhand_trigger_drag",
+          "events": [],
+          "playback": "scrub_reverse_to_close"
         }
+      },
+      "feed": {
+        "capacity": 4,
+        "working": "hammer",
+        "spinCock": false
       }
     },
     "tithe_chisel": {
       "asset": "assets/weapons/tithe_chisel.glb",
       "role": "melee",
-      "family": "slab greatsword",
-      "gripStyle": "spaced two-hand grip",
+      "family": "halberd",
+      "available": true,
+      "gripStyle": "spaced two-hand haft",
       "technique": {
         "name": "Divide the Tithe",
         "stroke": "long_edge"
@@ -6532,34 +7065,39 @@
         ],
         "supportGrip": [
           0,
-          0.14107,
-          -0.19416
+          0.153677,
+          -0.245934
         ],
         "guardSegment": [
           [
-            -0.11,
-            0.26333,
-            -0.36244
+            0.019,
+            0.211968,
+            -0.339219
           ],
           [
-            0.096,
-            0.26333,
-            -0.36244
+            0.019,
+            0.376243,
+            -0.602114
           ]
         ],
         "strikeFace": {
           "center": [
-            -0.034,
-            0.58308,
-            -0.80254
+            -0.22,
+            0.466329,
+            -0.746282
           ],
           "normal": [
-            -0.31623,
-            0.55762,
-            -0.7675
+            -1,
+            0,
+            0
           ],
-          "radius": 0.04
-        }
+          "radius": 0.066
+        },
+        "glyphMount": [
+          0.026,
+          0.222566,
+          -0.35618
+        ]
       },
       "actions": {
         "strike": {
@@ -6627,18 +7165,13 @@
             "fall_right"
           ]
         }
-      },
-      "gripRotation": [
-        0,
-        -0.41562626,
-        0.5720619,
-        0.70710678
-      ]
+      }
     },
     "trinity_flame": {
       "asset": "assets/weapons/trinity_flame.glb",
       "role": "ranged",
       "family": "pistol",
+      "available": false,
       "gripStyle": "raked one-hand grip",
       "technique": {
         "cast": "sigil_round"
@@ -6694,7 +7227,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "sigil_round",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -6734,12 +7267,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -6752,14 +7285,28 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.07,
           "next": "ready"
+        },
+        "breach": {
+          "clip": "breech_open",
+          "durationFrames": 20,
+          "trigger": "offhand_trigger_drag",
+          "events": [],
+          "playback": "scrub_reverse_to_close"
         }
+      },
+      "feed": {
+        "capacity": 4,
+        "working": "hammer",
+        "spinCock": false
       }
     },
     "triune_obelisk": {
       "asset": "assets/weapons/triune_obelisk.glb",
       "role": "ranged",
       "family": "rifle",
+      "available": true,
       "gripStyle": "shoulder stock and forward cradle",
       "technique": {
         "cast": "choir_lance"
@@ -6799,7 +7346,22 @@
             0,
             -1
           ]
-        }
+        },
+        "loadWindow": [
+          0.053,
+          0.056,
+          -0.112
+        ],
+        "glyphMount": [
+          0.053,
+          0.091,
+          -0.112
+        ],
+        "leverGrip": [
+          0,
+          -0.094,
+          -0.021
+        ]
       },
       "actions": {
         "fire": {
@@ -6819,7 +7381,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "choir_lance",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -6859,12 +7421,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -6877,15 +7439,22 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 5,
+        "working": "lever",
+        "spinCock": false
       }
     },
     "twilight_shear": {
       "asset": "assets/weapons/twilight_shear.glb",
       "role": "melee",
-      "family": "split scissors",
-      "gripStyle": "single loop grip",
+      "family": "twilight sword",
+      "available": true,
+      "gripStyle": "guarded single grip",
       "technique": {
         "name": "Closing Shear",
         "stroke": "edge"
@@ -6899,28 +7468,28 @@
         "supportGrip": null,
         "guardSegment": [
           [
-            -0.04,
-            0.06436,
-            -0.06002
+            -0.091,
+            0.09495,
+            -0.09169
           ],
           [
-            0.059,
-            0.06436,
-            -0.06002
+            0.088,
+            0.11294,
+            -0.10906
           ]
         ],
         "strikeFace": {
           "center": [
-            0.125,
-            0.33057,
-            -0.30826
+            0.102,
+            0.50426,
+            -0.48696
           ],
           "normal": [
-            0.28735,
-            0.70051,
-            -0.65324
+            0.27,
+            0.69272,
+            -0.66896
           ],
-          "radius": 0.018
+          "radius": 0.021
         }
       },
       "actions": {
@@ -6993,8 +7562,8 @@
       },
       "gripRotation": [
         0,
-        0.51714374,
-        -0.48224719,
+        0.50865005,
+        -0.49119764,
         0.70710678
       ]
     },
@@ -7002,6 +7571,7 @@
       "asset": "assets/weapons/vesper_bellows.glb",
       "role": "ranged",
       "family": "pistol",
+      "available": true,
       "gripStyle": "raked one-hand grip",
       "technique": {
         "cast": "sigil_round"
@@ -7057,7 +7627,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "sigil_round",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -7097,12 +7667,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -7115,14 +7685,28 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.07,
           "next": "ready"
+        },
+        "breach": {
+          "clip": "breech_open",
+          "durationFrames": 20,
+          "trigger": "offhand_trigger_drag",
+          "events": [],
+          "playback": "scrub_reverse_to_close"
         }
+      },
+      "feed": {
+        "capacity": 12,
+        "working": "hammer",
+        "spinCock": false
       }
     },
     "vesper_tollfork": {
       "asset": "assets/vesper_tollfork.glb",
       "role": "melee",
       "family": "tuning fork",
+      "available": false,
       "gripStyle": "single central grip",
       "technique": {
         "name": "Toll the Twin Tines",
@@ -7232,11 +7816,12 @@
     "vestry_shard": {
       "asset": "assets/weapons/vestry_shard.glb",
       "role": "melee",
-      "family": "glass dirk",
-      "gripStyle": "short forward grip",
+      "family": "glass sword",
+      "available": true,
+      "gripStyle": "guarded single grip",
       "technique": {
-        "name": "Shard Prick",
-        "stroke": "point"
+        "name": "Shard Cut",
+        "stroke": "edge"
       },
       "contacts": {
         "grip": [
@@ -7247,28 +7832,28 @@
         "supportGrip": null,
         "guardSegment": [
           [
-            -0.045,
-            0.03843,
-            -0.05488
+            -0.056,
+            0.10215,
+            -0.09864
           ],
           [
-            0.058,
-            0.03843,
-            -0.05488
+            0.056,
+            0.10215,
+            -0.09864
           ]
         ],
         "strikeFace": {
           "center": [
-            0.031,
-            0.15659,
-            -0.22363
+            0.035,
+            0.39851,
+            -0.38484
           ],
           "normal": [
-            0.40614,
-            0.52414,
-            -0.74855
+            0.12,
+            0.7143,
+            -0.6898
           ],
-          "radius": 0.019
+          "radius": 0.021
         }
       },
       "actions": {
@@ -7282,7 +7867,7 @@
               "socket": "strikeFace",
               "effect": {
                 "pack": "player",
-                "preset": "player_point"
+                "preset": "player_edge"
               }
             }
           ],
@@ -7317,7 +7902,7 @@
               "socket": "strikeFace",
               "effect": {
                 "pack": "player",
-                "preset": "player_point"
+                "preset": "player_edge"
               }
             },
             {
@@ -7333,15 +7918,16 @@
           "contact": "swept_strike_disk",
           "accentFrame": 7,
           "marks": [
-            "inward",
-            "rise_right"
+            "fall_right",
+            "rise_left",
+            "right"
           ]
         }
       },
       "gripRotation": [
         0,
-        0.4055796,
-        -0.57922809,
+        0.50865005,
+        -0.49119764,
         0.70710678
       ]
     },
@@ -7349,6 +7935,7 @@
       "asset": "assets/weapons/votive_moth.glb",
       "role": "ranged",
       "family": "crossbow",
+      "available": false,
       "gripStyle": "rear grip and forward cradle",
       "technique": {
         "cast": "votive_quarrel"
@@ -7408,7 +7995,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "votive_quarrel",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -7448,12 +8035,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -7466,14 +8053,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.16,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "string",
+        "spinCock": false
       }
     },
     "widow_braid": {
       "asset": "assets/weapons/widow_braid.glb",
       "role": "melee",
       "family": "braided scourge",
+      "available": false,
       "gripStyle": "single cane grip",
       "technique": {
         "name": "Widow’s Cadence",
@@ -7579,12 +8173,19 @@
             "right"
           ]
         }
-      }
+      },
+      "gripRotation": [
+        0,
+        -0.54952518,
+        0.44499672,
+        0.70710678
+      ]
     },
     "witness_spindle": {
       "asset": "assets/weapons/witness_spindle.glb",
       "role": "ranged",
       "family": "rifle",
+      "available": false,
       "gripStyle": "shoulder stock and forward cradle",
       "technique": {
         "cast": "choir_lance"
@@ -7644,7 +8245,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "choir_lance",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -7684,12 +8285,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -7702,14 +8303,21 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.1,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 5,
+        "working": "pump",
+        "spinCock": false
       }
     },
     "writ_of_storms": {
       "asset": "assets/weapons/writ_of_storms.glb",
       "role": "ranged",
       "family": "crossbow",
+      "available": false,
       "gripStyle": "rear grip and forward cradle",
       "technique": {
         "cast": "votive_quarrel"
@@ -7769,7 +8377,7 @@
           ],
           "releaseFrame": 3,
           "projectile": "votive_quarrel",
-          "next": "rearm"
+          "next": "uncocked"
         },
         "intercept": {
           "clip": "intercept",
@@ -7809,12 +8417,12 @@
           ],
           "releaseFrame": 4,
           "projectile": "return",
-          "next": "rearm"
+          "next": "ready"
         },
         "rearm": {
           "clip": "rearm",
           "durationFrames": 24,
-          "trigger": "release_clip_finished",
+          "trigger": "working_cycled_with_round_available",
           "events": [
             {
               "on": "clip_frame",
@@ -7827,8 +8435,14 @@
             }
           ],
           "seatFrame": 18,
+          "pullM": 0.16,
           "next": "ready"
         }
+      },
+      "feed": {
+        "capacity": 1,
+        "working": "string",
+        "spinCock": false
       }
     }
   }

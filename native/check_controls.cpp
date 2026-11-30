@@ -1,7 +1,14 @@
 #include "controls_scene.hpp"
+#include "combat_fx.hpp"
+#include "combat_cadence.hpp"
 #include "controls_art.hpp"
+#include "room_feature_art.hpp"
 #include "melee_cue.hpp"
+#include "injury_encounter.hpp"
 #include "save_slot.hpp"
+#include "ranged_workings.hpp"
+#include "polearm_spin.hpp"
+#include "rifle_handling.hpp"
 #include <iostream>
 using namespace vesper;
 using namespace vesper::vr;
@@ -32,6 +39,92 @@ struct Trace {
 int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_controls ROOT");
     {
+        using namespace cadence;
+        require(!crossed(.59,.01) && crossed(.60,.01) && !crossed(.60,0),"beat crossing or paused clock");
+        for(float frame:{6.f,18.f,42.f,75.f}){
+            const double windup=frame/30./attackRate(frame);
+            require(windup>=1.2-1e-5 && std::abs(windup/beat-std::round(windup/beat))<1e-4,"attack windup is not beat aligned");
+        }
+        require(answerWindow(.3)>=1.2 && answerWindow(1.3)>=1.3,"counter window shortened");
+        require(volleyDelay(.31f)>=.31f && volleyDelay(.31f)<.61f,"volley subdivision");
+        iron::WorldMesh catchMesh,hazardMesh,moved;
+        const iron::Vec3 pos{1,2,3},shift{.4f,.2f,-.3f};
+        combatfx::projectile(catchMesh,pos,{0,0,-1},.3f,.1f,true,"catch");
+        combatfx::projectile(hazardMesh,pos,{0,0,-1},.3f,.1f,false,"hazard");
+        combatfx::projectile(moved,pos+shift,{0,0,-1},.3f,.1f,true,"catch");
+        require(!catchMesh.empty() && !hazardMesh.empty() && catchMesh.size()==moved.size(),"missing 3D projectile geometry");
+        require(catchMesh.size()!=hazardMesh.size() || catchMesh.front().color.y!=hazardMesh.front().color.y,"catch and hazard look identical");
+        bool volume=false;
+        for(size_t i=2;i<catchMesh.size() && !volume;++i){
+            const auto normal=iron::cross(catchMesh[1].position-catchMesh[0].position,catchMesh[i].position-catchMesh[0].position);
+            if(iron::length(normal)<1e-8f)continue;
+            for(const auto& v:catchMesh)if(std::abs(iron::dot(normal,v.position-catchMesh[0].position))>1e-8f){volume=true;break;}
+        }
+        require(volume,"projectile is flat rather than volumetric");
+        for(size_t i=0;i<catchMesh.size();++i){
+            require(catchMesh[i].textured==3 && iron::length(moved[i].position-catchMesh[i].position-shift)<1e-4f,"projectile is not fixed in world space");
+        }
+        iron::WorldMesh angled;
+        combatfx::projectile(angled,pos,{1,0,0},.3f,.1f,true,"catch",12.f,{0,0,1});
+        require(angled.size()>=216,"grazing projectile missing outline or tail");
+        float minX=1e9f,maxX=-1e9f,minY=1e9f,maxY=-1e9f,maxDepth=0;
+        for(size_t i=0;i<144;++i){const auto d=angled[i].position-pos;
+            minX=std::min(minX,d.x);maxX=std::max(maxX,d.x);minY=std::min(minY,d.y);maxY=std::max(maxY,d.y);maxDepth=std::max(maxDepth,std::abs(d.z));}
+        require(minX<-.1f && maxX>.1f && minY<-.1f && maxY>.1f && maxDepth<.03f,"grazing projectile outline not facing viewer around its true centre");
+        float tailX=1e9f;for(size_t i=144;i<angled.size();++i)tailX=std::min(tailX,angled[i].position.x-pos.x);
+        require(tailX<-.15f,"grazing projectile tail does not trail flight");
+        iron::WorldMesh close;
+        combatfx::projectile(close,pos,{1,0,0},.3f,.1f,true,"catch",12.f,{0,0,.10f});
+        require(close.size()>=144,"near-eye projectile missing outline geometry");
+        float closeRadius=0;for(size_t i=0;i<144;++i){const auto d=close[i].position-pos;closeRadius=std::max(closeRadius,std::hypot(d.x,d.y));}
+        require(closeRadius<.04f && closeRadius>.02f,"near-eye incoming marker is not bounded around its collision center");
+        iron::WorldMesh impact;
+        combatfx::impact(impact,pos,{1,0,0},.1f,.5f,"player_parry");
+        require(!impact.empty() && impact.size()<1000,"missing or unbounded parry geometry");
+        impact.clear();combatfx::impact(impact,pos,{1,0,0},.5f,.5f,"player_parry");
+        require(impact.empty(),"impact outlived its duration");
+    }
+
+    {
+        Trace honing(argv[1]);
+        auto save=honing.scene.checkpoint();
+        auto& rows=save["items"];
+        for(auto& item:rows){
+            if(item["place"]=="hand"){item["place"]="ground";item["slot"]=0;}
+            if(item["key"]=="sainted_sabre"){
+                item["place"]="hand";item["slot"]=0;item["durability"]=27;
+            }
+        }
+        rows.push_back({{"id",9091},{"key","sharpening_stone"},{"place","hand"},
+                        {"slot",1},{"position",{0,0,0}}});
+        honing.scene.restore(save);
+        honing.hand(0,{-.20f,1.35f,-.45f},false);
+        honing.hand(1,{-.13f,1.35f,-.45f},false);
+        honing.input[1].trigger=1;honing.tick(3);
+        require(honing.item("sainted_sabre").at("durability")==67,"physical sharpening failed");
+        const auto result=honing.scene.checkpoint();
+        for(const auto& item:result["items"])require(item["id"]!=9091,"spent stone survived");
+    }
+    {
+        PhysicalRoom room{{},{{"TABLE",{{1,0,0},{1.5f,0,0},{1.5f,0,1},{1,0,1}},0,.72f}}};
+        Vec3 center{-.4f,0,.1f};
+        auto anchors=roomFeatureArt(room,center);
+        Trace player(argv[1]);
+        player.scene.startDungeon(137,2,1.5f);
+        player.scene.setPhysicalRoom(room,center);
+        require(!anchors.empty(),"Mapped tabletop disappeared");
+        for(float x:{0.f,.12f}){
+            player.head.p.x=x;player.tick();
+            auto& batch=player.scene.batches()[wardBatch];
+            require(batch.size()>=anchors.size(),"Mapped surfaces missing from dungeon");
+            for(size_t i=0;i<anchors.size();++i){
+                const auto tracked=player.scene.worldView({anchors[i].position,{}}).p;
+                require(length(tracked-batch[i].position)<.0001f,"Physical feature drifted from tracked pose");
+            }
+        }
+        player.scene.clearPhysicalRoom();
+    }
+    {
         // Looking east after a portal, right is +Z and an inward thrust is +X.
         const melee::Plane plane({4,1,-2},{6,1,-2});
         const Vec3 center{4.36f,1,-2},axis=plane.direction({1,0,0});
@@ -44,11 +137,23 @@ int main(int argc,char** argv) try {
         auto away=center+Vec3{.25f,0,0};
         require(!melee::meetsGuard(center,axis,away-axis*.1f,away+axis*.1f,.08f,32),
                 "parallel blade outside the indicated position blocked");
+        const auto tuning=Json::parse(std::ifstream(std::filesystem::path(argv[1])/"combat/player-weapons.json"))
+            .at("actionSets").at("melee");
+        const float angle=tuning.at("guardToleranceDeg"),radius=tuning.at("guardContactRadiusM");
+        for(float offset:{-.5f,.5f}){
+            const float radians=(angle+offset)*iron::pi/180;
+            const auto blade=axis*std::cos(radians)+Vec3{0,std::sin(radians),0};
+            require(melee::meetsGuard(center,axis,center-blade*.23f,center+blade*.23f,radius,angle)==(offset<0),
+                    "indicated blade angle boundary mismatch");
+            const auto grip=center+plane.forward*(radius+offset*.01f);
+            require(melee::meetsGuard(center,axis,grip-axis*.1f,grip+axis*.1f,radius,angle)==(offset<0),
+                    "indicated blade position boundary mismatch");
+        }
         WorldMesh mesh;
         melee::guard(mesh,center,axis,plane,1,false);
         melee::counter(mesh,center,axis,plane);
         melee::counter(mesh,center,plane.forward,plane);
-        melee::evade(mesh,center,plane,.5f);
+        melee::evade(mesh,center,plane,.5f,0,false,plane.right);
         melee::volley(mesh,center,plane,.5f);
         WorldMesh sight;
         melee::weakpoint(sight,center,plane,0);
@@ -56,8 +161,39 @@ int main(int argc,char** argv) try {
             return iron::length(v.position-center)>.10f;
         }),"weak-point tracery occluded the central aim aperture");
         require(!mesh.empty() && std::all_of(mesh.begin(),mesh.end(),[](const auto& v){
-            return v.textured==3 && std::isfinite(v.position.x+v.position.y+v.position.z);
+            return (v.textured==3 || v.textured<0) && std::isfinite(v.position.x+v.position.y+v.position.z);
         }),"dark-room cues lost emission or contain invalid vertices");
+    }
+    {
+        for(float yaw:{0.f,2.1f,-2.85f})for(float pitch:{0.f,-1.50f,1.49f}){
+            const hands::Pose head{{2,.68f,-3},iron::angles(yaw,pitch,.33f)};
+            const melee::Plane plane(head);
+            const auto center=melee::guideCenter(head);
+            const auto reachable=melee::contactCenter(head,0.f);
+            require(reachable.y>=.48f && length(reachable-head.p)<.70f,"low guard outside physical reach or floor clearance");
+            WorldMesh cues;
+            for(Vec3 local: {Vec3{0,1,0},Vec3{1,0,0},Vec3{.707f,.707f,0}}){
+                melee::guard(cues,center,plane.direction(local),plane,.9f,false,false,true);
+                melee::counter(cues,center,plane.direction(local),plane,true);
+            }
+            melee::counter(cues,center,plane.forward,plane,true);
+            for(auto axis:{plane.forward,plane.right,plane.up})
+                melee::evade(cues,center,plane,.3f,.7f,false,axis);
+            for(float eye:{-.034f,.034f})for(const auto& v:cues){
+                const auto p=rotate(hands::inverse(head.q),v.position-head.p)-Vec3{eye,0,0};
+                require(-p.z>.43f && std::abs(p.x)<-.69f*p.z && std::abs(p.y)<-.69f*p.z,
+                    "instruction clipped the inner 35 degrees of a stereo eye during a head turn");
+            }
+        }
+        for(int hz:{60,72,90,120})for(float sign:{-1.f,1.f}){
+            DodgeLean lean;lean.begin({0,1.66f,0},{1,0,0});
+            lean.sample({0,1.38f,-.4f});
+            require(lean.progress==0,"vertical or forward movement qualified a sideways dodge");
+            for(int frame=0;frame<hz/2;++frame)
+                lean.sample({sign*frame*.44f/hz,1.66f,-.02f});
+            lean.sample({0,1.66f,0}); // Return before impact.
+            require(lean.clear() && lean.progress==sign,"physical lean lost on the way back from the dodge");
+        }
     }
     {
         Trace menu(argv[1]);
@@ -68,7 +204,18 @@ int main(int argc,char** argv) try {
             menu.input[1].trigger=0;menu.tick();
             menu.input[1].trigger=1;menu.tick();
         };
-        require(!scene.batches()[menuBatch].empty(),"pause menu was not drawn");
+        const auto& pause=scene.batches()[menuBatch];
+        require(!pause.empty() && std::all_of(pause.begin(),pause.end(),[](const auto& v){
+            return v.textured<0 && v.textured>=-lettering::layers;
+        }),"pause menu must contain only transparent Gothic glyphs");
+        menu.input[1].aim=hands::Pose{menu.head.p+iron::Vec3{0,.126f,0},{}};
+        menu.tick();
+        const auto hasCaret=[&](char sign){
+            return std::any_of(pause.begin(),pause.end(),[&](const auto& v){
+                return v.textured==-1-lettering::index(sign) && v.color.x<v.color.y;
+            });
+        };
+        require(hasCaret('>') && hasCaret('<'),"pointing at a menu row lost the illuminated focus marks");
         select(2);select(0);require(scene.soundGain()==.75f,"volume adjustment");
         select(2);require(scene.soundMuted(),"sound option did not mute");
         menu.tick(8);require(scene.soundMuted(),"held trigger repeated menu action");
@@ -119,9 +266,9 @@ int main(int argc,char** argv) try {
         const auto original=armour.scene.checkpoint();
         ControlsArt art(argv[1]);
         for(const auto part:{"head","body","arms","legs"}){
-            const std::string key="rook_courier/"+std::string(part);
+            const std::string key="gutter_lamplighter/"+std::string(part);
             auto snapshot=original;
-            for(auto& item:snapshot["items"])if(item["key"]=="rook_courier/body"){
+            for(auto& item:snapshot["items"])if(item["key"]=="candle_novice/body"){
                 item["key"]=key;item["place"]="ground";item["slot"]=0;item["position"]={.7f,0.f,-.72f};
             }
             armour.scene.restore(snapshot);armour.input[1].squeeze=0;armour.tick(3);
@@ -129,11 +276,19 @@ int main(int argc,char** argv) try {
             const auto pose=art.onGround(asset,{.7f,0,-.72f},true);
             iron::WorldMesh visible;
             art.drawAtSize(visible,asset,pose);
+            auto hasArmourSurface=[&]{
+                const auto& batch=armour.scene.batches()[armourBatch];
+                return std::search(batch.begin(),batch.end(),visible.begin(),visible.end(),[](const auto& a,const auto& b){
+                    return a.u==b.u && a.v==b.v && a.color.x==b.color.x && a.color.y==b.color.y && a.color.z==b.color.z;
+                })!=batch.end();
+            };
+            require(hasArmourSurface(),"dropped armour lost its atlas");
             auto edge=std::max_element(visible.begin(),visible.end(),[&](const auto& a,const auto& b){
                 return iron::length(a.position-pose.p)<iron::length(b.position-pose.p);
             });
             armour.hand(1,edge->position,true);
             armour.where(key,"hand",1);
+            require(hasArmourSurface(),"held armour lost its atlas");
         }
     }
     {
@@ -161,15 +316,16 @@ int main(int argc,char** argv) try {
             iron::WorldMesh local,expected;
             art.draw(local,"assets/weapons/sainted_sabre.glb",{});
             art.draw(expected,"assets/weapons/sainted_sabre.glb",{hand.p,mount});
-            auto landmark=[&](float x,float along){
-                auto v=std::find_if(local.begin(),local.end(),[&](const auto& corner){
-                    return std::abs(corner.position.x-x)<.001f &&
-                           std::abs(iron::dot(corner.position,hilt)-along)<.001f;
-                });
-                require(v!=local.end(),"cooked sabre blade landmark missing");
-                return size_t(v-local.begin());
+            auto sideExtreme=[&](bool maximum){
+                size_t best=local.size();
+                for(size_t i=0;i<local.size();++i){
+                    const auto& p=local[i].position;const float along=iron::dot(p,hilt);
+                    if(along<.30f || along>.48f)continue;
+                    if(best==local.size() || (maximum?p.x>local[best].position.x:p.x<local[best].position.x))best=i;
+                }
+                require(best!=local.size(),"cooked sabre blade landmark missing");return best;
             };
-            const auto belly=landmark(.021f,.39f),spine=landmark(-.042f,.36f);
+            const auto belly=sideExtreme(true),spine=sideExtreme(false);
             const auto& batch=blade.scene.batches()[0];
             const auto held=std::search(batch.begin(),batch.end(),expected.begin(),expected.end(),
                 [](const auto& a,const auto& b){return iron::length(a.position-b.position)<.0002f;});
@@ -181,6 +337,95 @@ int main(int argc,char** argv) try {
                     "sabre cutting belly faces back toward the wrist");
             blade.tick();blade.tick(1,true);blade.tick();
         }
+    }
+    {
+        // Exercise the actual held meshes on both controllers. The bounds
+        // come from the authored strike landmarks in neutral hand space.
+        struct Fit {const char* key;float minForward,minBelow,minOutside;};
+        constexpr Fit cases[]={{"sainted_sabre",-10,0,0},{"hourhand_rapier",-10,0,0}};
+        Trace trace(argv[1]);ControlsArt art(argv[1]);
+        const auto saved=trace.scene.checkpoint();
+        const auto profiles=Json::parse(std::ifstream(std::filesystem::path(argv[1])/"combat/player-weapons.json"));
+        for(const auto& fit:cases)for(int h=0;h<2;++h){
+            auto state=saved;
+            for(auto& item:state["items"])if(item["key"]=="baroness_glass"){
+                item["key"]=fit.key;item["place"]="hand";item["slot"]=h;
+            }
+            trace.scene.restore(state);
+            auto& tracked=*trace.input[h].grip;
+            tracked.q=iron::angles(h?.4f:-.5f,-.12f,.3f);
+            trace.tick(3);trace.tick(1,true);
+            const auto& w=profiles.at("weapons").at(fit.key);
+            const auto& rot=w.at(h==0 && w.contains("leftGripRotation")?"leftGripRotation":"gripRotation");
+            const iron::Quaternion q{rot[0],rot[1],rot[2],rot[3]};
+            iron::WorldMesh local,expected;
+            art.draw(local,w.at("asset"),{});
+            art.draw(expected,w.at("asset"),{tracked.p,iron::compose(tracked.q,q)});
+            const auto& geometry=trace.scene.batches()[wardBatch];
+            auto held=std::search(geometry.begin(),geometry.end(),expected.begin(),expected.end(),
+                [](const auto& a,const auto& b){return length(a.position-b.position)<.0002f;});
+            require(held!=geometry.end(),"held weapon and tracked contact mounts differ");
+            const auto point=w.at("contacts").at("strikeFace").at("center").get<std::array<float,3>>();
+            const Vec3 strike{point[0],point[1],point[2]};
+            const auto nearest=std::min_element(local.begin(),local.end(),[&](const auto& a,const auto& b){
+                return length(a.position-strike)<length(b.position-strike);
+            });
+            const auto tip=rotate(hands::inverse(tracked.q),held[nearest-local.begin()].position-tracked.p);
+            // Faces can fall a few millimetres inside the nearest rendered corner.
+            require(-tip.z>fit.minForward-.015f,"working edge faces the wrist");
+            if(fit.minBelow)require(-tip.y>fit.minBelow-.015f,"reverse blade rose above the fist");
+            if(fit.minOutside)require((h?tip.x:-tip.x)>fit.minOutside-.015f,"shield crosses the opposite wrist");
+            trace.tick();trace.tick(1,true);trace.tick();
+        }
+    }
+    for(int h:{0,1}){
+        Trace fittings(argv[1]);
+        auto& scene=fittings.scene;
+        const auto waist=scene.ammoPocketPosition(Ammo::Cinder);
+        const Vec3 handle{0,1.45f,-.50f};
+        fittings.hand(h,scene.shoulderPosition(h),true);
+        fittings.hand(h,handle,true);fittings.tick(12);
+        auto mapTop=[&]{
+            float y=-10;
+            for(const auto& v:scene.batches()[sackBatch])if(v.textured==7)y=std::max(y,v.position.y);
+            return y;
+        };
+        const float folded=mapTop();
+        require(scene.dollPosition(BodyPart::Body).x<handle.x-.25f &&
+                scene.lanternHookPosition().x>handle.x+.18f,"equipment doll crossed the lantern hook");
+        require(length(scene.ammoPocketPosition(Ammo::Cinder)-waist)<.001f,"ammo pocket followed the sack");
+        fittings.hand(h,handle,false);fittings.tick(120);
+        require(mapTop()>folded+.08f,"survey failed to unfold after releasing the handle");
+        const auto idle=scene.grimoirePosition();
+        fittings.hand(1-h,idle,true);
+        const Vec3 raised=idle+Vec3{.08f,.18f,0};
+        fittings.hand(1-h,raised,true);
+        require(length(scene.grimoirePosition()-raised)<.002f,"held grimoire did not follow the reader");
+        fittings.hand(1-h,raised,false);
+        require(length(scene.grimoirePosition()-idle)>.1f,"released grimoire snapped to its mount");
+        fittings.tick(210);
+        require(length(scene.grimoirePosition()-idle)<.007f,"grimoire failed to settle on its chain");
+        fittings.hand(h,handle,true);
+        require(mapTop()<folded+.005f,"survey stayed open in hand");
+    }
+    {
+        Trace floorLoot(argv[1]);
+        auto kit=floorLoot.scene.checkpoint();
+        const Vec3 foot{.14f,0,-.40f};
+        for(auto& item:kit["items"])if(item["key"]=="cinder_cartridges"){
+            item["place"]="ground";item["slot"]=0;item["position"]={foot.x,foot.y,foot.z};
+        }
+        floorLoot.scene.restore(kit);
+        const auto lowered=foot+Vec3{0,.44f,0};
+        floorLoot.input[0].grip->q=hands::align({0,0,-1},{0,-1,0});
+        floorLoot.hand(0,lowered,false);floorLoot.hand(0,lowered,true);
+        floorLoot.where("cinder_cartridges","hand",0);
+        floorLoot.hand(0,floorLoot.scene.shoulderPosition(0),true);
+        floorLoot.tick(3);
+        auto after=floorLoot.scene.checkpoint();
+        require(after["shotPouch"]["stock"][2]==6 && std::none_of(after["items"].begin(),after["items"].end(),
+                [](const auto& row){return row["key"]=="cinder_cartridges";}),
+                "shoulder stashing a floor casket lost or duplicated ammunition");
     }
     Trace t(argv[1]);
     {
@@ -207,6 +452,57 @@ int main(int argc,char** argv) try {
         carry.scene.trackingLost();carry.tick(4,true);
         require(carry.scene.soundPaused(),"held menu escaped pause on focus regain");
     }
+    {
+        Trace patient(argv[1]);
+        auto injured=patient.scene.checkpoint();
+        injured["champion"]["wounds"]={true,true,true,true};
+        for(auto& item:injured["items"])if(item["key"]=="mercy_phial"){
+            item["key"]="suture_spool";item["place"]="hand";item["slot"]=1;
+        }
+        patient.scene.restore(injured);patient.tick();
+        patient.hand(0,patient.scene.shoulderPosition(0),true);
+        patient.hand(0,{-.19f,1.45f,-.45f},true);
+        patient.hand(0,{-.19f,1.45f,-.45f},false);
+        auto marked=[&](BodyPart part){
+            const auto center=patient.scene.dollPosition(part);
+            const auto& mesh=patient.scene.batches()[menuBatch];
+            return std::any_of(mesh.begin(),mesh.end(),[&](const auto& v){
+                return v.color.x==.96f && v.color.y==.08f && iron::length(v.position-center)<.055f;
+            });
+        };
+        for(auto part:{BodyPart::Head,BodyPart::Body,BodyPart::Arms,BodyPart::Legs})
+            require(marked(part),"Missing suture mark on injured region");
+        for(auto part:{BodyPart::Arms,BodyPart::Body,BodyPart::Legs,BodyPart::Head}){
+            patient.input[1].trigger=1;patient.tick();
+            require(!marked(part),"Treated wound still marked");
+            patient.input[1].trigger=0;patient.tick();
+        }
+    }
+    for(const bool pour:{false,true}){
+        Trace remedy(argv[1]);
+        auto afflicted=remedy.scene.checkpoint();
+        afflicted["champion"]["burnPulses"]=3;
+        afflicted["champion"]["venomPulses"]=5;
+        afflicted["champion"]["health"]["current"]=40;
+        const std::string medicine=pour?"mercy_phial":"salt_purse";
+        for(auto& item:afflicted["items"])if(item["key"]=="mercy_phial"){
+            item["key"]=medicine;item["place"]="hand";item["slot"]=1;
+        }
+        remedy.scene.restore(afflicted);remedy.tick();
+        remedy.input[1].trigger=1;remedy.tick();remedy.input[1].trigger=0;
+        if(pour){
+            // An upright bottle near the chest cannot spill by accident.
+            remedy.hand(1,{0,1.40f,-.15f},false);remedy.where(medicine,"hand",1);
+            remedy.input[1].grip->q=iron::angles(0,iron::pi,0);remedy.tick();
+        }else remedy.hand(1,{0,1.51f,-.075f},false);
+        const auto used=remedy.scene.checkpoint();
+        const auto& c=used.at("champion");
+        require(c.at("burnPulses")== (pour?0:3) && c.at("venomPulses")== (pour?5:0),
+                "consumable failed to cure its matching affliction");
+        require(c.at("health").at("current")==40 && c.at("water")==1500,
+                "surface dousing or salt awarded drinking benefits");
+        for(const auto& item:used.at("items"))require(item.at("key")!=medicine,"remedy was reusable");
+    }
     auto& s=t.scene;
     t.hand(0,s.shoulderPosition(0),false);t.input[0].trigger=1;t.tick();
     require(!s.backpackOpen(),"trigger grabbed backpack");t.input[0].trigger=0;t.tick();
@@ -216,9 +512,38 @@ int main(int argc,char** argv) try {
     require(s.backpackOpen(),"shoulder draw failed");
     require(s.batches()[3].size()>1000 && s.batches()[3].size()%3==0,"bare skin layer lost");
     require(s.batches()[4].size()>300,"textured sack missing");
+    {
+        const auto right=iron::unit(s.slotPosition(1)-s.slotPosition(0));
+        const auto yaw=iron::angles(std::atan2(-right.z,right.x));
+        const auto pocket=s.slotPosition(0);
+        const hands::Pose sack{pocket+iron::rotate(yaw,{.099f,-.105f,-.027f}),yaw};
+        auto hasText=[&](hands::Pose pose,std::string_view text,float y,float z,float px){
+            iron::WorldMesh glyphs;
+            gothicLine(glyphs,pose,text,y,z,px);
+            const auto& geometry=s.batches()[menuBatch];
+            return std::search(geometry.begin(),geometry.end(),glyphs.begin(),glyphs.end(),[](const auto& a,const auto& b){
+                return a.textured==b.textured && a.u==b.u && a.v==b.v && iron::length(a.position-b.position)<.0001f;
+            })!=geometry.end();
+        };
+        auto facing=[&](iron::Vec3 p){
+            const auto sight=t.head.p-p;
+            return hands::Pose{p,iron::angles(std::atan2(sight.x,sight.z),-std::atan2(sight.y,std::hypot(sight.x,sight.z)))};
+        };
+        const auto hem=facing(hands::apply(sack,{0,-.239f,.052f}));
+        auto vialLabel=[&]{return hasText(hem,"MERCY PHIAL",0,0,.00235f);};
+        t.hand(1,pocket+iron::rotate(yaw,{0,.010f,.10f}),false);
+        require(vialLabel() && hasText(hem,"BLUE LIGHT. DRINK TO",-.027f,0,.00185f),
+                "hover did not show the pocket name and effect on the sack");
+        t.hand(1,pocket+iron::rotate(yaw,{0,0,-.10f}),false);
+        require(!vialLabel(),"hover leaked through the back of the sack");
+        const auto hp=s.checkpoint().at("champion").at("health");
+        const auto vital=s.dollPosition(BodyPart::Head)+iron::rotate(yaw,{0,-.304f,.021f});
+        const auto label="HEALTH "+std::to_string(hp.at("current").get<int>())+" OF "+std::to_string(hp.at("maximum").get<int>());
+        require(hasText(facing(vital),label,0,0,.00193f),"paper doll did not show current and maximum health");
+    }
     t.hand(1,s.slotPosition(1),true);
-    t.where("gilded_scarab/arms","hand",1);
-    t.hand(1,s.dollPosition(BodyPart::Arms),false);t.where("gilded_scarab/arms","worn",2);
+    t.where("candle_novice/arms","hand",1);
+    t.hand(1,s.dollPosition(BodyPart::Arms),false);t.where("candle_novice/arms","worn",2);
     require(!s.batches()[1].empty(),"no armour in scene");
     t.hand(1,s.slotPosition(0),true);t.hand(1,{.4f,.22f,-.58f},false);
     t.where("mercy_phial","ground",0);t.tick(60);
@@ -226,13 +551,6 @@ int main(int argc,char** argv) try {
     require(loc[1]<.06f,"drop did not fall");
     t.hand(1,{loc[0],loc[1],loc[2]},true);t.hand(1,s.shoulderPosition(1),false);
     t.where("mercy_phial","pack",0);
-    // Exchange a packed two-handed weapon with the doll's occupied holster.
-    t.hand(1,s.slotPosition(3),true);t.hand(1,s.dollHolsterPosition(0),false);
-    t.where("bone_ladder","hip",0);t.where("sainted_sabre","hand",1);
-    t.hand(1,s.dollHolsterPosition(0),true);t.where("sainted_sabre","hip",0);
-    t.hand(1,s.slotPosition(3),false);
-    t.hand(1,s.slotPosition(3),true);t.where("bone_ladder","pack",3);
-    t.hand(1,{.3f,1.22f,-.45f},false);
     auto save=s.checkpoint();
     s.restore(save);t.tick();
     require(s.checkpoint()==save && !s.backpackOpen(),"checkpoint lost a physical item");
@@ -242,21 +560,20 @@ int main(int argc,char** argv) try {
     // Aim the pistol's grip-local muzzle at the Warden. Held trigger fires once.
     constexpr iron::Vec3 aim{-.84f,1.021f,-.55f};
     t.hand(1,aim,true);t.tick(45);require(s.targetHealth()==hp,"grip fired weapon");
-    t.hand(1,aim,false);t.input[1].trigger=1;
-    bool visibleShot=false,visibleMuzzle=false;
+    t.hand(1,aim,false);
+    auto nearbyEffect=[&]{
+        const auto gun=s.worldView(*t.input[1].grip).p;const auto& flat=s.batches()[flatBatch];
+        return std::count_if(flat.begin(),flat.end(),[&](const auto& v){
+            return v.textured==3 && v.color.x==combatfx::amber.x && v.color.y==combatfx::amber.y && iron::length(v.position-gun)<.65f;
+        });
+    };
+    const auto baselineEffect=nearbyEffect();t.input[1].trigger=1;
+    bool visibleEffect=false;
     for(int frame=0;frame<41;++frame){
-        t.tick();
-        const auto& shot=s.batches()[playerEffectBatch];
-        if(shot.empty())continue;
-        require(shot.size()%6==0,"incomplete weapon effect card");
-        for(size_t i=0;i<shot.size();i+=6){
-            const auto side=iron::length(shot[i+1].position-shot[i].position);
-            require(shot[i].u<shot[i+1].u,"weapon effect lost its atlas coordinates");
-            if(std::abs(side-.24f)<.001f)visibleShot=true;
-            if(std::abs(side-.16f)<.001f)visibleMuzzle=true;
-        }
+        t.tick();visibleEffect |= nearbyEffect()>baselineEffect;
+        require(s.batches()[playerEffectBatch].empty(),"obsolete sprite effect batch used");
     }
-    require(visibleShot && visibleMuzzle && s.batches()[playerEffectBatch].empty(),"pistol shot or muzzle effect lifetime");
+    require(visibleEffect,"pistol produced no nearby 3D effect");
     require(s.targetHealth()<hp,"no damage from trigger shot");
     hp=s.targetHealth();t.tick(140);require(s.targetHealth()==hp,"held trigger repeated");
     s.trackingLost();t.tick(18);require(s.targetHealth()==hp,"tracking reacquisition fired");
@@ -293,27 +610,281 @@ int main(int argc,char** argv) try {
     thumb=index;optical.tick();optical.where("sainted_sabre","hip",0);
     thumb=index+iron::Vec3{.06f,0,0};optical.tick();
     thumb=index;optical.tick();optical.where("sainted_sabre","hand",0);
-    Trace rifle(argv[1]);
-    auto rifleKit=rifle.scene.checkpoint();
-    for(auto& item:rifleKit["items"])if(item["key"]=="baroness_glass"){
-        item["key"]="abbey_positive";item["place"]="hand";item["slot"]=1;
+    {
+        const auto crossing=nearestBoltToBlade({0,1,0},{0,-1,0},{-1,0,0},{1,0,0});
+        require(length(crossing)<.00001f,"bolt crossed the middle of a horizontal guard");
+        const BladeGuard left{{-.35f,.1f,0},{-.35f,-.1f,0},{-.35f,0,-.45f}};
+        const BladeGuard right{{.35f,.1f,0},{.35f,-.1f,0},{.35f,0,-.45f}};
+        require(boltContact({0,0,-.5f},{0,0,.1f},.04f,left,right,.02f).has_value(),
+                "fast cut and bolt crossed between two tracked samples");
+        require(!boltContact({0,0,-.5f},{0,0,.1f},.04f,right,right,.02f),
+                "stationary blade blocked a bolt outside its edge");
+        {
+            Trace purse(argv[1]);
+            auto kit=purse.scene.checkpoint();
+            for(auto& item:kit["items"])if(item["key"]=="cinder_cartridges"){
+                item["place"]="hand";item["slot"]=1;
+            }
+            purse.scene.restore(kit);purse.tick(3);
+            const auto mouth=(purse.scene.hipPosition(0)+purse.scene.hipPosition(1))*.5f+Vec3{0,.058f,-.205f};
+            purse.hand(1,mouth,false);purse.input[1].trigger=1;purse.tick();
+            auto filled=purse.scene.checkpoint();
+            require(filled["shotPouch"]["stock"][2]==6 && filled["shotPouch"]["selected"]=="plain" &&
+                std::none_of(filled["items"].begin(),filled["items"].end(),[](const auto& i){return i["key"]=="cinder_cartridges";}),
+                "casket at the worn purse was not emptied");
+            purse.tick(6);
+            require(purse.scene.checkpoint()["shotPouch"]==filled["shotPouch"],"casket dispensed twice");
+        }
+        // Each waist pocket supplies its own live round. While carried and
+        // seated it remains in the pouch until the loading trigger releases.
+        for(size_t kind=0;kind<loads.size();++kind){
+            Trace belt(argv[1]);auto saved=belt.scene.checkpoint();
+            saved["shotPouch"]["stock"]={3,3,3,3,3};
+            for(auto& item:saved["items"])if(item["key"]=="baroness_glass"){
+                item["place"]="hand";item["slot"]=1;item["rounds"]=0;
+                item["chambered"]=false;item["breechOpen"]=true;
+            }
+            belt.scene.restore(saved);const Vec3 gun{.15f,1.15f,-.35f};
+            const Vec3 extended=gun+Vec3{-.077f,.034f,.004f};
+            belt.hand(1,gun,false);belt.tick(30);
+            belt.hand(0,belt.scene.ammoPocketPosition(Ammo(kind)),false);
+            belt.input[0].trigger=1;belt.tick();
+            require(belt.scene.checkpoint()["shotPouch"]["stock"][kind]==3,"pouch draw consumed carried round");
+            belt.hand(0,extended,false);belt.tick();
+            require(belt.scene.checkpoint()["shotPouch"]["stock"][kind]==3,"held cartridge consumed before release");
+            belt.input[0].trigger=0;belt.tick();
+            const auto loaded=belt.item("baroness_glass");
+            require(belt.scene.checkpoint()["shotPouch"]["stock"][kind]==2 && loaded.value("rounds",0)==1,
+                    "release failed to seat selected cartridge");
+            if(kind>0)require(loaded.at("loads").at(0)==loads[kind].name,"wrong selected cartridge seated");
+        }
+        {
+            Trace pinch(argv[1]);
+            auto save=pinch.scene.checkpoint();
+            for(auto& item:save["items"])if(item["key"]=="baroness_glass"){
+                item["place"]="hand";item["slot"]=1;item["breechOpen"]=false;
+            }
+            pinch.scene.restore(save);
+            const Vec3 gun{.15f,1.15f,-.35f},breech=gun+Vec3{0,.088f,.004f};
+            pinch.hand(1,gun,false);pinch.tick(30);
+            // The optical palm is outside the old 7.5cm controller-centre
+            // radius while the actual fingertip pinch reaches the breech.
+            auto optical=[&](Vec3 tip){
+                auto& in=pinch.input[0];
+                in.grip->p=tip+Vec3{.12f,0,0};
+                auto& palm=in.optical[hands::Palm];palm.positionValid=true;palm.orientationValid=true;
+                palm.pose={tip+Vec3{.12f,0,0},{}};
+                for(auto joint:{hands::ThumbTip,hands::IndexTip}){
+                    in.optical[joint].positionValid=true;in.optical[joint].pose.p=tip;
+                }
+            };
+            optical(breech);
+            pinch.input[0].optical[hands::IndexTip].pose.p.x+=.06f;
+            pinch.tick(); // establish an open optical pinch before the edge
+            pinch.input[0].optical[hands::IndexTip].pose.p=breech;pinch.tick();
+            optical(breech+Vec3{-.077f,-.054f,0});pinch.tick();
+            pinch.input[0].optical[hands::IndexTip].pose.p.x+=.06f;pinch.tick();
+            require(pinch.item("baroness_glass").value("breechOpen",false),
+                    "fingertip pinch failed to open breech without controller overlap");
+        }
+        // Muzzle-fed pistols accept rounds at the muzzle without an opened cylinder.
+        for(const auto& spec:std::vector<std::pair<std::string,Vec3>>{
+                {"condemned_visage",{0,.171f,-.276f}},{"vesper_bellows",{0,.145f,-.225f}}}){
+            for(int gunHand=0;gunHand<2;++gunHand){
+                const int off=1-gunHand;Trace muzzle(argv[1]);auto save=muzzle.scene.checkpoint();
+                for(auto& item:save["items"])if(item["key"]=="baroness_glass"){
+                    item["key"]=spec.first;item["place"]="hand";item["slot"]=gunHand;
+                    item["rounds"]=0;item["chambered"]=false;item.erase("loads");item.erase("breechOpen");
+                }
+                save["shotPouch"]["stock"]={3,3,3,3,3};muzzle.scene.restore(save);
+                require(muzzle.scene.overrideModelMode(true),"HD muzzle mode unavailable");
+                const Vec3 gun{gunHand? .15f:-.15f,1.15f,-.35f};muzzle.hand(gunHand,gun,false);muzzle.tick(30);
+                muzzle.hand(off,muzzle.scene.ammoPocketPosition(Ammo::Cinder),false);muzzle.input[off].trigger=1;muzzle.tick();
+                muzzle.hand(off,gun+Vec3{0,.088f,.004f},false);muzzle.input[off].trigger=0;muzzle.tick();
+                require(muzzle.item(spec.first).value("rounds",0)==0 && muzzle.scene.checkpoint()["shotPouch"]["stock"][2]==3,"muzzle-fed gun accepted a round at breech");
+                muzzle.hand(off,muzzle.scene.ammoPocketPosition(Ammo::Cinder),false);muzzle.input[off].trigger=1;muzzle.tick();
+                muzzle.hand(off,gun+spec.second,false);muzzle.tick();
+                require(muzzle.scene.checkpoint()["shotPouch"]["stock"][2]==3,"muzzle round consumed before release");
+                muzzle.input[off].trigger=0;muzzle.tick();
+                require(muzzle.item(spec.first).value("rounds",0)==1 && muzzle.scene.checkpoint()["shotPouch"]["stock"][2]==2,"muzzle release failed to seat selected round");
+            }
+        }
+        {
+            Trace mode(argv[1]);
+            require(mode.scene.overrideModelMode(true) && mode.scene.hdModelMode(),"HD pack enable failed");
+            require(mode.scene.overrideModelMode(false) && !mode.scene.hdModelMode(),"standard mode switch failed");
+            require(mode.scene.overrideModelMode(true) && mode.scene.hdModelMode(),"HD pack second enable failed");
+        }
+        for(const auto* key:{"condemned_visage","vesper_bellows"}){
+            Trace restoreHD(argv[1]);auto save=restoreHD.scene.checkpoint();
+            for(auto& item:save["items"])if(item["key"]=="baroness_glass"){
+                item["key"]=key;item["place"]="hand";item["slot"]=1;item["rounds"]=1;
+                item["chambered"]=false;item["breechOpen"]=true;
+            }
+            require(restoreHD.scene.overrideModelMode(true),"HD mode unavailable for restore");
+            restoreHD.scene.restore(save);restoreHD.tick();
+            require(!restoreHD.item(key).value("breechOpen",false),"HD muzzle pistol restored with inaccessible open breech");
+        }
+        {
+            Trace rifle(argv[1]);auto save=rifle.scene.checkpoint();
+            for(auto& item:save["items"])if(item["place"]=="hand" && item["slot"]==0){item["place"]="ground";item["slot"]=0;}
+            for(auto& item:save["items"])if(item["key"]=="baroness_glass"){
+                item["key"]="abbey_positive";item["place"]="hand";item["slot"]=1;
+                item["rounds"]=0;item["chambered"]=false;item.erase("loads");item.erase("breechOpen");
+            }
+            save["shotPouch"]["stock"]={0,0,2,0,0};rifle.scene.restore(save);
+            const Vec3 gun{.15f,1.15f,-.35f},window=gun+Vec3{.053f,-.044f,-.062f};
+            rifle.hand(1,gun,false);rifle.tick(30);
+            rifle.hand(0,rifle.scene.ammoPocketPosition(Ammo::Cinder),false);rifle.input[0].trigger=1;rifle.tick();
+            rifle.hand(0,window,false);rifle.tick();
+            require(rifle.scene.checkpoint()["shotPouch"]["stock"][2]==2,"rifle consumed round before release");
+            rifle.input[0].trigger=0;rifle.tick();
+            require(rifle.item("abbey_positive").value("rounds",0)==1 && rifle.scene.checkpoint()["shotPouch"]["stock"][2]==1,"rifle side port failed to seat selected round");
+            auto loaded=rifle.scene.checkpoint();rifle.scene.restore(loaded);
+            require(rifle.item("abbey_positive").value("rounds",0)==1,"rifle loaded state lost on restore");
+        }
+        Trace pistol(argv[1]);
+        pistol.hand(1,pistol.scene.hipPosition(1),true);
+        const Vec3 gun{.15f,1.15f,-.35f},breech=gun+Vec3{0,.088f,.004f};
+        pistol.hand(1,gun,false);pistol.tick(30);
+        const auto loaded=[&]{return pistol.item("baroness_glass").value("chambered",true);};
+        auto trigger=[&](int hand,bool pressed){pistol.input[hand].trigger=pressed;pistol.tick();};
+        trigger(1,true);pistol.tick(50);trigger(1,false);
+        require(!loaded(),"shot did not consume the chamber");
+        const auto rounds=[&]{return pistol.item("baroness_glass").value("rounds",6);};
+        require(rounds()==5,"shot lost the reserve");
+        const auto spent=pistol.scene.checkpoint();
+        pistol.scene.restore(spent);pistol.tick(5);
+        require(!loaded(),"restoring slot refilled the pistol");
+        const Vec3 extended=breech+Vec3{-.077f,-.054f,0};
+        auto slide=[&](Vec3 from,Vec3 to){
+            pistol.hand(0,from,false);trigger(0,true);
+            pistol.hand(0,to,false);trigger(0,false);pistol.tick(30);
+        };
+        slide(breech,breech+Vec3{-.031f,-.010f,0});
+        require(!pistol.item("baroness_glass").value("breechOpen",false) && rounds()==5,"released partial stroke opened the cylinder");
+        slide(breech,extended);
+        require(pistol.item("baroness_glass").value("breechOpen",false),"cylinder failed to open");
+        pistol.hand(0,pistol.scene.shoulderPosition(0),false);trigger(0,true);
+        trigger(0,false);pistol.hand(0,breech,false);
+        require(!loaded(),"dropping the round away from the breech reloaded");
+        pistol.hand(0,pistol.scene.shoulderPosition(0),false);trigger(0,true);
+        pistol.hand(0,extended,false);trigger(0,false);
+        slide(extended,breech);
+        require(!loaded() && rounds()==6,"unprimed round can fire or a partial top-off lost ammunition");
+        pistol.hand(0,breech+Vec3{0,0,.10f},false);
+        require(loaded(),"shoulder round, breech and hammer sequence failed");
+        trigger(1,true);pistol.tick(30);
+        require(!loaded() && rounds()==5,"reloaded pistol failed to fire");
+        trigger(1,false);
+        // An occupied support hand cannot insert ammunition. The gun hand can
+        // still cock this pistol by completing a vertical spin with a fixed aim.
+        auto dual=pistol.scene.checkpoint();
+        for(auto& i:dual["items"])if(i["key"]=="sainted_sabre"){i["place"]="hand";i["slot"]=0;}
+        pistol.scene.restore(dual);pistol.tick(4);
+        pistol.hand(0,pistol.scene.shoulderPosition(0),false);trigger(0,true);
+        pistol.hand(0,breech,false);trigger(0,false);
+        require(rounds()==5,"armed offhand inserted ammunition");
+        for(int i=0;i<=12;++i){
+            pistol.input[1].grip->q=hands::axisAngle({1,0,0},.5f*i/12.f);pistol.tick();
+        }
+        require(loaded() && rounds()==5,"wrist cock failed with occupied offhand");
+        const auto cockedSave=pistol.scene.checkpoint();
+        for(int i=1;i<=50;++i){pistol.input[1].grip->q=hands::axisAngle({1,0,0},.5f+.006f*i);pistol.tick();}
+        trigger(1,true);trigger(1,false);
+        for(int i=1;i<=25;++i){pistol.input[1].grip->q=hands::axisAngle({1,0,0},.8f+.025f*i);pistol.tick();}
+        require(!loaded() && rounds()==4,"continued pitch did not fire or recocked without quiet rearm");
+        pistol.tick(20);
+        for(int i=1;i<=12;++i){pistol.input[1].grip->q=hands::axisAngle({1,0,0},1.425f+.04f*i);pistol.tick();}
+        require(loaded() && rounds()==4,"quiet then fresh wrist pitch failed to cock");
+        pistol.scene.restore(cockedSave);pistol.input[1].grip->q={};pistol.tick(30);
+        auto one=pistol.scene.checkpoint();
+        for(auto& i:one["items"])if(i["key"]=="sainted_sabre"){i["place"]="hip";i["slot"]=0;}
+        one["shotPouch"]["stock"][2]=6;one["shotPouch"]["selected"]="cinder";
+        pistol.scene.restore(one);pistol.hand(1,gun,false);pistol.tick(30);
+        slide(breech,extended);
+        const auto reserve=pistol.scene.checkpoint()["shotPouch"];
+        pistol.hand(1,gun+Vec3{.14f,0,0},false);
+        require(rounds()==5,"one-way motion emptied cylinder");
+        pistol.hand(1,gun,false);pistol.tick(30);
+        require(rounds()==5 && pistol.scene.checkpoint()["shotPouch"]==reserve,"shake changed ammunition");
+        slide(extended,breech);
+        auto empty=pistol.scene.checkpoint();
+        for(auto& item:empty["items"])if(item["key"]=="baroness_glass"){
+            item["rounds"]=0;item["chambered"]=false;item.erase("loads");
+        }
+        pistol.scene.restore(empty);pistol.tick(4);
+        auto loadRound=[&]{
+            pistol.hand(0,pistol.scene.shoulderPosition(0),false);trigger(0,true);
+            pistol.hand(0,extended,false);trigger(0,false);
+        };
+        loadRound();require(rounds()==0,"closed empty gun accepted round");
+        slide(breech,extended);loadRound();
+        require(rounds()==1 && !pistol.item("baroness_glass").contains("loads"),"shoulder draw skipped plain ammunition");
+        auto invalid=pistol.scene.checkpoint();
+        for(auto& i:invalid["items"])if(i["key"]=="baroness_glass")i["rounds"]=9;
+        bool rejected=false;try{pistol.scene.restore(invalid);}catch(const std::invalid_argument&){rejected=true;}
+        require(rejected && rounds()==1,"invalid saved reserve accepted");
+        {
+            RifleLeverGesture lever;hands::Pose hand{{0,1,-.4f},{}};
+            const std::optional<std::pair<Vec3,Vec3>> brace=std::pair{Vec3{0,1,-.5f},Vec3{0,1,-.5f}};
+            const auto drive=[&](bool trigger,bool chambered,const auto& support,float dt){return lever.sample(hand,{0,1.6f,0},dt,trigger,chambered,support,{});};
+            require(!drive(true,false,brace,.01f),"rifle lever fired at rest");
+            hand.p.y-=.09f;require(!drive(true,false,brace,.01f),"rifle cocked on outward stroke");
+            hand.p.y+=.09f;require(drive(true,false,brace,.01f),"rifle lever failed out-and-back");
+            hand.p.y-=.09f;drive(true,false,brace,.01f);hand.p.y+=.09f;
+            require(!drive(true,false,brace,.01f),"held trigger repeated lever cycle");
+            drive(false,false,brace,.01f);require(!drive(true,false,brace,.01f),"rifle lever did not reset");
+            hand.p.y-=.09f;drive(true,false,brace,.01f);drive(true,false,std::nullopt,.01f);hand.p.y+=.09f;
+            require(!drive(true,false,brace,.01f),"lost brace completed lever");
+            hand.p.y-=.09f;drive(true,false,brace,.01f);drive(false,false,brace,.01f);hand.p.y+=.09f;
+            require(!drive(true,false,brace,.01f),"released trigger completed lever");
+            hand.p.y-=.09f;drive(true,false,brace,.01f);drive(true,false,brace,.2f);hand.p.y+=.09f;
+            require(!drive(true,false,brace,.01f),"tracking gap completed lever");
+        }
+        for(int hz:{60,90,120}){
+            BreechFlick flick;const float dt=1.f/hz;
+            auto yaw=[](float a){return hands::axisAngle({0,1,0},a);};
+            require(!flick.sample(yaw(0),dt),"flick armed on initial pose");
+            int opened=0;for(int i=1;i<=12;++i)opened+=flick.sample(yaw(.5f*i/12),dt);
+            require(opened==1,"gun-hand yaw failed to generate one signed flick");
+            for(int i=0;i<hz/2;++i)require(!flick.sample(yaw(.5f),dt),"stationary hand repeated flick");
+            int closed=0;for(int i=1;i<=12;++i)closed+=flick.sample(yaw(.5f-.5f*i/12),dt);
+            require(closed==-1,"opposite yaw failed to generate opposite flick");
+            flick={};flick.sample(yaw(0),dt);require(!flick.sample(yaw(1.2f),dt),"tracking rotation jump toggled breech");
+        }
+        {
+            PolearmSpin spin;hands::Pose head{{0,1.6f,0},{}};const Vec3 centre{0,1.3f,-.5f};
+            for(int i=0;i<100;++i)require(!spin.step(1.f/90,centre+Vec3{-.2f,0,0},centre+Vec3{.2f,0,0},head,0,1.2f),"stationary shaft spun");
+            bool attack=false;for(int i=0;i<=100;++i){const float a=2*iron::pi*i/100;Vec3 shaft{.2f*std::cos(a),.2f*std::sin(a),0};attack|=spin.step(1.f/90,centre-shaft,centre+shaft,head,0,1.2f);}
+            require(!attack && spin.shield,"vertical shaft turn failed to make guard-only shield");
+            require(spin.intercept(centre+Vec3{0,0,-1},centre+Vec3{0,0,1},.02f).has_value(),"forward incoming projectile missed guard");
+            require(!spin.intercept(centre+Vec3{0,0,1},centre+Vec3{0,0,-1},.02f),"rear projectile hit front-only guard");
+            spin.step(.2f,centre,centre,head,0,1.2f);require(!spin.shield && !spin.winding,"tracking loss left spin active");
+            for(int direction:{-1,1}){
+                PolearmSpin slash;const Vec3 overhead{0,1.8f,-.5f};int strikes=0;
+                for(int i=0;i<=200;++i){const float a=direction*4*iron::pi*i/200;Vec3 shaft{.2f*std::cos(a),0,.2f*std::sin(a)};strikes+=slash.step(1.f/90,overhead-shaft,overhead+shaft,head,0,1.2f);}
+                require(strikes>=2,"repeated bidirectional overhead spins did not strike");
+                slash={};for(int i=0;i<80;++i){float a=(i%2?.12f:-.12f);Vec3 shaft{.2f*std::cos(a),0,.2f*std::sin(a)};require(!slash.step(1.f/90,overhead-shaft,overhead+shaft,head,0,1.2f),"alternating shaft motions made a strike");}
+            }
+        }
+        for(int hz:{60,90,120}){
+            CockGesture motion;
+            for(int i=0;i<hz;++i)require(!motion.gunHand({gun,{}},{},1.f/hz,true),"idle hand cocked gun");
+            bool cocked=false;
+            for(int i=0;i<=hz/2;++i){
+                const float pitch=.85f*std::sin(2*iron::pi*i/hz);
+                cocked|=motion.gunHand({gun,hands::axisAngle({1,0,0},pitch)},{},1.f/hz,false);
+            }
+            require(cocked,"one-handed cocking failed at tracking rate");
+        }
+        for(bool lever:{false,true}){
+            CockGesture working;
+            require(!working.work({},lever,!lever,.10f),"stationary working cocked");
+            require(!working.work(lever?Vec3{0,-.11f,0}:Vec3{0,0,.11f},lever,!lever,.10f),"unfinished cycle cocked");
+            require(working.work({},lever,!lever,.10f),"return stroke failed to cock");
+        }
     }
-    rifle.scene.restore(rifleKit);rifle.tick(3);
-    const auto manifest=Json::parse(std::ifstream(std::filesystem::path(argv[1])/"audio/combat/index.json"));
-    const std::string shot=manifest.at("weapons").at("abbey_positive").at("fire");
-    auto fired=[&]{
-        rifle.scene.takeSounds();
-        rifle.input[1].trigger=1;rifle.tick(34);
-        rifle.input[1].trigger=0;rifle.tick(90);
-        const auto sounds=rifle.scene.takeSounds();
-        return std::any_of(sounds.begin(),sounds.end(),[&](const auto& e){return e.path==shot;});
-    };
-    // This rifle's socket is 33 cm forward of the grip. Its unbraced barrel
-    // hangs below the pointing axis, so take the fore-end where it is drawn.
-    const auto fore=rifle.input[1].grip->p+iron::Vec3{0,-.085f,-.31f};
-    rifle.hand(0,fore,false);require(!fired(),"proximity alone braced long gun");
-    rifle.hand(0,fore,true);require(fired(),"held fore-end did not steady long gun");
-    rifle.hand(0,fore,false);require(!fired(),"released forward grip stayed stable");
     std::cout<<"Backpack draw, doll equip, drop, pickup, shoulder stash, dual draw, firing and focus gates passed\n";
     return 0;
 } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

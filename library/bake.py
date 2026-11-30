@@ -140,7 +140,8 @@ def export(module,slug,path,cap):
         rgba=tuple(int(rgb[i:i+2],16)/255 for i in (0,2,4))+(1.,)
         for i,xy in zip(f.loop_indices,uv,strict=True):
             layer.data[i].uv=atlas_uv(material,xy)
-            attr.data[i].color_srgb=rgba
+            pigment=k.vertex_tints.get(mesh.loops[i].vertex_index)
+            attr.data[i].color_srgb=(*pigment,1.) if pigment is not None else rgba
     mat=bpy.data.materials.new('Ward atlas')
     mat.use_nodes=True
     vc=mat.node_tree.nodes.new('ShaderNodeVertexColor')

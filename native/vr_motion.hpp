@@ -164,12 +164,15 @@ struct Swing {
     Pose pose{};
     Vec3 from{},to{};
     bool started=false,active=false;
+    Vec3 direction{};
+    float followThrough=0;
+    bool tracked=false,parrying=false;
 };
 
 class WeightedWeapon {
     Pose simulated{},lastGrip{};
-    Vec3 velocity{},angularVelocity{},tip{};
-    bool ready=false,engaged=false,wasSupported=false;
+    Vec3 velocity{},angularVelocity{},tip{},strokeAxis{},strokeOrigin{},peakPalm{};
+    bool ready=false,engaged=false,wasSupported=false,thrusting=false;
     // The blade end has its own damped mass. Bend is transverse to the shaft,
     // stored in world metres so the shaft can lag behind a turning wrist.
     Vec3 flexMass{},flexVelocity{},bend{},localAxis{0,0,-1};
@@ -178,8 +181,8 @@ class WeightedWeapon {
         const float t=std::max(0.f,(dot(local,localAxis)-flexStart)/flexSpan);
         return t<=1.f?t*t*(1.5f-.5f*t):1.f+1.5f*(t-1.f);
     }
-    float clock=0,quiet=0;
-    struct Sample { float at; Vec3 p; };
+    float clock=0,quiet=0,strokeLength=0,strokeStart=0;
+    struct Sample { float at; Vec3 p,tracked,palm; };
     std::deque<Sample> path;
     static Vec3 rotationError(Quaternion target,Quaternion current) {
         const auto q=iron::normalized(compose(target,hands::inverse(current)));
@@ -221,7 +224,8 @@ class WeightedWeapon {
         }
     }
 public:
-    float minTravel=.09f,minSpeed=.42f,quietSeconds=.10f,resetSpeed=.18f,sampleWindow=.28f;
+    float minTravel=.13f,minSpeed=.32f,quietSeconds=.10f,resetSpeed=.18f,sampleWindow=.28f;
+    float idealTravel=.51f,idealSeconds=.24f;
     void reset() {
         ready=false;engaged=false;quiet=clock=0;path.clear();
         velocity={};angularVelocity={};flexVelocity={};bend={};
@@ -233,6 +237,8 @@ public:
         return unit(point(socket+ray*.005f)-point(socket));
     }
     bool initialized()const{return ready;}
+    float strokeSeconds()const{return engaged?std::max(.001f,clock-strokeStart):0.f;}
+    float strokeSpeed()const{return engaged?strokeLength/strokeSeconds():0.f;}
     void strikeRecoil(Vec3 travel,bool guard){
         if(!ready || length(travel)<.001f)return;
         // The leading section rebounds first when a guard catches the edge.
@@ -253,14 +259,15 @@ public:
         return primary;
     }
     Swing step(float dt,Pose grip,Vec3 strikeCenter,float massKg,const Support& support={},Vec3 bodyDelta={},
-               const MotionRoom* room=nullptr,bool needsBrace=false,float compliance=1.f) {
+               const MotionRoom* room=nullptr,bool needsBrace=false,float compliance=1.f,bool allowThrust=false) {
         // Transport existing weapon and gesture history alongside the wearer. A
         // steady hand during walking, jumping or climbing earns no stroke.
         if (ready) {
             simulated.p=simulated.p+bodyDelta;
             tip=tip+bodyDelta;flexMass=flexMass+bodyDelta;
+            strokeOrigin=strokeOrigin+bodyDelta;peakPalm=peakPalm+bodyDelta;
             lastGrip.p=lastGrip.p+bodyDelta;
-            for (auto& sample:path) sample.p=sample.p+bodyDelta;
+            for (auto& sample:path) {sample.p=sample.p+bodyDelta;sample.tracked=sample.tracked+bodyDelta;sample.palm=sample.palm+bodyDelta;}
         }
         Pose target=supported(grip,support);
         const float mass=std::clamp(massKg,.15f,20.f);
@@ -276,7 +283,7 @@ public:
             const float sag=std::clamp(.18f+.08f*mass*reach,.18f,.68f);
             target.q=iron::normalized(compose(hands::align(axis,axis+(gravity-axis*dot(axis,gravity))*sag),target.q));
         }
-        const float softness=std::clamp(compliance,.05f,2.f);
+        const float softness=std::clamp(compliance,.05f,5.f);
         const float bendRate=std::clamp(21.f/(std::sqrt(mass*softness)*flexSpan),9.f,65.f)*(support?1.55f:1.f);
         const Vec3 gravity{0,-9.81f*softness,0};
         auto restBend=[&](Pose pose){
@@ -291,7 +298,7 @@ public:
             bend=restBend(simulated);
             if (room) deflect(strikeCenter,*room);
             tip=point(strikeCenter);flexMass=tip;
-            path.push_back({0,tip});
+            path.push_back({0,tip,hands::apply(target,strikeCenter),grip.p});
             return {simulated,tip,tip,false,false};
         }
         clock+=dt;
@@ -330,22 +337,78 @@ public:
         lastGrip=grip;
         const Vec3 start=tip;
         tip=point(strikeCenter);
+        const Vec3 trackedTip=hands::apply(target,strikeCenter);
         while (!path.empty() && clock-path.front().at>sampleWindow) path.pop_front();
-        bool started=false;
+        bool started=false,parrying=false;
         Vec3 sweepFrom=start;
-        if (!engaged) {
-            for (const auto& sample:path) {
-                const float distance=length(tip-sample.p);
-                if (distance>=minTravel && distance>=minSpeed*(clock-sample.at)) {
-                    started=engaged=true; quiet=0; sweepFrom=sample.p; break;
-                }
-            }
-        } else {
-            quiet=length(tip-start)<resetSpeed*dt ? quiet+dt : 0;
-            if (quiet>=quietSeconds) {engaged=false; path.clear();}
+        // Match a contiguous arc of both the controller and the weighted edge.
+        // A flick followed by spring oscillation has too little moving-hand time.
+        if(engaged && thrusting){
+            const float extension=dot(grip.p-peakPalm,strokeAxis);
+            if(extension>0)peakPalm=grip.p;
+            if(extension<-.060f){engaged=false;path.clear();}
         }
-        path.push_back({clock,tip});
-        return {simulated,sweepFrom,tip,started,engaged};
+        float edgeTravel=0,handTravel=0,movingSeconds=0;
+        float palmTravel=0,palmSeconds=0;
+        unsigned palmSteps=0;
+        const auto shaft=rotate(target.q,localAxis);
+        Sample newer{clock,tip,trackedTip,grip.p};
+        for(auto it=path.rbegin();it!=path.rend();++it){
+            const float interval=newer.at-it->at;
+            const float handStep=length(newer.tracked-it->tracked);
+            edgeTravel+=length(newer.p-it->p);
+            handTravel+=handStep;
+            if(handStep>=interval*resetSpeed)movingSeconds+=interval;
+            const float palmStep=length(newer.palm-it->palm);
+            palmTravel+=palmStep;
+            if(palmStep>=interval*resetSpeed){palmSeconds+=interval;++palmSteps;}
+            newer=*it;
+            const Vec3 edge=tip-it->p,hand=trackedTip-it->tracked;
+            const float travel=length(edge);
+            // A timed deflection needs enough tracked movement to distinguish
+            // it from holding a guard, even early in a longer attack.
+            if(clock-it->at<=.14f && movingSeconds>=.040f && travel>=.045f &&
+               length(hand)>=.065f && length(hand)>=.82f*handTravel && dot(hand,edge)>.65f*length(hand)*travel)
+                parrying=true;
+            const Vec3 palm=grip.p-it->palm;
+            const float forward=dot(palm,shaft);
+            // A jab is driven by the grip. Small wrist adjustments on a long
+            // weapon can describe a much larger arc at the tracked tip.
+            if(allowThrust && -forward>palmTravel*.82f && -forward>.055f && dot(edge,shaft)<-travel*.75f)continue;
+            const bool thrust=allowThrust && palmSteps>=3 && palmSeconds>=.055f &&
+                forward>=.095f && forward>=palmTravel*.78f &&
+                forward>=minSpeed*(clock-it->at) && dot(edge,shaft)>=.055f;
+            if(!thrust && (movingSeconds<.095f || travel<minTravel ||
+               travel<minSpeed*(clock-it->at) || travel<.80f*edgeTravel ||
+               length(hand)<.80f*handTravel || dot(hand,edge)<travel*travel*.62f))continue;
+            if(engaged && dot(edge,strokeAxis)>-travel*.42f)continue;
+            started=engaged=true;quiet=0;sweepFrom=strokeOrigin=it->p;
+            thrusting=thrust;peakPalm=grip.p;
+            strokeAxis=thrust?unit(palm):unit(edge);
+            strokeStart=it->at;strokeLength=edgeTravel;
+            // Reversal detection starts from the new stroke and cannot recycle
+            // the previous stroke's arc or its wind-up time.
+            path.clear();
+            break;
+        }
+        if(engaged && !started){
+            strokeLength+=length(tip-start);
+            quiet=length(tip-start)<resetSpeed*dt ? quiet+dt : 0;
+            if(quiet>=quietSeconds){engaged=false;path.clear();}
+        }
+        Vec3 heading=tip-sweepFrom;
+        if(engaged && !started){
+            for(const auto& sample:path)if(clock-sample.at<=.065f){
+                heading=tip-sample.p;break;
+            }
+        }
+        const float reachTravel=length(tip-strokeOrigin);
+        const float distanceCredit=std::clamp((reachTravel-.17f)/(idealTravel-.17f),0.f,1.f);
+        const float durationCredit=std::clamp((clock-strokeStart-.09f)/(idealSeconds-.09f),0.f,1.f);
+        const float continuity=std::clamp((reachTravel/std::max(strokeLength,.001f)-.55f)/.32f,0.f,1.f);
+        const float followThrough=std::min(distanceCredit,durationCredit)*continuity;
+        path.push_back({clock,tip,trackedTip,grip.p});
+        return {simulated,sweepFrom,tip,started,engaged,thrusting && dot(heading,strokeAxis)>0?strokeAxis:unit(heading,{}),followThrough,true,parrying};
     }
 };
 } // namespace vesper::vr

@@ -37,6 +37,7 @@ struct Triangle {
     Vec3 a,ab,ac;
     Bounds bounds;
     unsigned sources=0;
+    bool castsShadow=true;
 };
 struct Ray {
     Vec3 start,direction,inverse;
@@ -111,7 +112,7 @@ class ShadowTree {
         if(node.count){
             for(int i=node.first;i<node.first+node.count;++i){
                 int id=order[i];
-                if(id!=receiver && ray.intersects(triangles[id]))return true;
+                if(id!=receiver && triangles[id].castsShadow && ray.intersects(triangles[id]))return true;
             }
             return false;
         }
@@ -146,12 +147,18 @@ inline bool pack(std::vector<Chart>& charts,int size,float density){
         if(a.h!=b.h)return a.h>b.h;
         return a.face<b.face;
     });
-    // Row zero contains a shared black texel for out-of-range triangles.
-    int x=0,y=1,row=0;
+    // Keep chart blocks aligned to the level-one footprint and reserve two
+    // duplicated edge texels on every side for trilinear reads. Row zero's
+    // 2x2 mip footprint stays black for out-of-range triangles.
+    int x=0,y=2,row=0;
     for(auto& c:charts){
-        if(x+c.w>size){x=0;y+=row;row=0;}
-        if(y+c.h>size)return false;
-        c.x=x;c.y=y;row=std::max(row,c.h);x+=c.w;
+        // A constant chart needs only a single aligned mip-one texel.
+        // Its four identical children also isolate bilinear base-level reads.
+        const bool constant=c.w==1 && c.h==1;
+        const int width=constant?2:(c.w+5)&~1,height=constant?2:(c.h+5)&~1;
+        if(x+width>size){x=0;y+=row;row=0;}
+        if(y+height>size)return false;
+        c.x=x+(constant?0:2);c.y=y+(constant?0:2);row=std::max(row,height);x+=width;
     }
     return true;
 }
@@ -166,6 +173,16 @@ inline DungeonLightmap bakeDungeonLightmap(const iron::WorldMesh& mesh,std::span
     if(fixtures.empty() || mesh.empty()){out.pixels.resize(3*out.layers);return out;}
     DungeonLighting lights;
     for(const auto& f:fixtures)lights.addFixture(f);
+    // Leaded glass, gas mantles and embers occupy a finite area. Three
+    // deterministic visibility samples give their cast shadows a penumbra.
+    // Keep the source's range and angle at its authored photometric centre.
+    std::array<Vec3,6> spread{};
+    for(size_t i=0;i<fixtures.size();++i){
+        const auto& f=fixtures[i];
+        const float width=f.kind==FixtureKind::Window?.19f:f.kind==FixtureKind::Gas?.055f:
+                          f.kind==FixtureKind::Ember?.09f:0.f;
+        spread[i]=iron::unit(iron::cross(f.inward,{0,1,0}),{1,0,0})*width;
+    }
     std::vector<Triangle> faces;
     std::vector<Chart> charts;
     faces.reserve(mesh.size()/3);charts.reserve(mesh.size()/3);
@@ -173,6 +190,7 @@ inline DungeonLightmap bakeDungeonLightmap(const iron::WorldMesh& mesh,std::span
         const Vec3 p[]{mesh[i].position,mesh[i+1].position,mesh[i+2].position};
         Triangle tri{p[0],p[1]-p[0],p[2]-p[0],{}};
         for(auto v:p)tri.bounds.add(v);
+        if(mesh[i].textured<0){tri.castsShadow=false;faces.push_back(tri);continue;}
         for(unsigned j=0;j<lights.count;++j){
             const auto& light=lights.points[j];
             if(tri.bounds.distance2(light.position)<light.radius*light.radius)tri.sources|=1u<<j;
@@ -194,7 +212,7 @@ inline DungeonLightmap bakeDungeonLightmap(const iron::WorldMesh& mesh,std::span
         if(height>.00001f)charts.push_back({int(i/3),base,length,height,std::clamp(projection/length,0.f,1.f)});
     }
     int size=64;
-    constexpr int limit=256;
+    constexpr int limit=512;
     float density=4.f;
     while(!pack(charts,size,density)){
         if(size<limit){size*=2;continue;}
@@ -209,7 +227,10 @@ inline DungeonLightmap bakeDungeonLightmap(const iron::WorldMesh& mesh,std::span
         const auto a=mesh[base+c.origin].position;
         const auto ab=mesh[base+(c.origin+1)%3].position-a;
         const auto ac=mesh[base+(c.origin+2)%3].position-a;
-        auto uv=[&](float u,float v){return std::array<float,2>{
+        const bool constant=c.w==1 && c.h==1;
+        auto uv=[&](float u,float v){
+            if(constant)return std::array<float,2>{(c.x+1.f)/size,(c.y+1.f)/size};
+            return std::array<float,2>{
             (c.x+.5f+u*(c.w-1))/size,(c.y+.5f+v*(c.h-1))/size};};
         out.uv[base+c.origin]=uv(0,0);out.uv[base+(c.origin+1)%3]=uv(1,0);
         out.uv[base+(c.origin+2)%3]=uv(c.apex,1);
@@ -225,12 +246,30 @@ inline DungeonLightmap bakeDungeonLightmap(const iron::WorldMesh& mesh,std::span
                 const auto& light=lights.points[j];
                 const float weight=lightWeight(light,point);
                 if(weight<.5f/255.f)continue;
-                const auto delta=light.position-point;
-                const float distance=iron::length(delta);
-                const auto direction=delta*(1.f/std::max(.00001f,distance));
-                if(!shadow.visible(point,direction,distance,c.face))continue;
+                const auto visible=[&](Vec3 emitter){
+                    const auto delta=emitter-point;
+                    const float distance=iron::length(delta);
+                    return shadow.visible(point,delta*(1.f/std::max(.00001f,distance)),distance,c.face);
+                };
+                float visibility=visible(light.position)?1.f:0.f;
+                if(iron::dot(spread[j],spread[j])>0){
+                    visibility=visibility*.5f
+                              +.25f*visible(light.position-spread[j])
+                              +.25f*visible(light.position+spread[j]);
+                }
                 auto idx=((j/3*size+c.y+y)*size+c.x+x)*3+j%3;
-                out.pixels[idx]=static_cast<unsigned char>(std::round(255*weight));
+                out.pixels[idx]=static_cast<unsigned char>(std::round(255*weight*visibility));
+            }
+        }
+        const int lo=constant?0:-2;
+        const int endX=constant?2:c.w+2,endY=constant?2:c.h+2;
+        for(int y=lo;y<endY;++y)for(int x=lo;x<endX;++x){
+            if(y>=0 && y<c.h && x>=0 && x<c.w)continue;
+            const int sx=c.x+std::clamp(x,0,c.w-1),sy=c.y+std::clamp(y,0,c.h-1);
+            for(int layer=0;layer<out.layers;++layer){
+                const auto src=((layer*size+sy)*size+sx)*3;
+                const auto dst=((layer*size+c.y+y)*size+c.x+x)*3;
+                std::copy_n(out.pixels.begin()+src,3,out.pixels.begin()+dst);
             }
         }
     }

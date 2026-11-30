@@ -47,25 +47,73 @@ void sample(DungeonLayout& layout,Vec3 a,Vec3 b){
         layout.step(point,1.f/90);
         const auto world=layout.world(point);
         require(layout.room().walkable(world),"view left rendered floor");
-        require(layout.room().obstacle.kind==BodyMove::Ladder || std::abs(world.y-layout.room().height(world.x,world.z)-point.y)<.0005f,"floor missed camera");
+        require(layout.room().obstacle.kind==BodyMove::Ladder || std::abs(world.y-layout.room().height(world.x,world.z)-point.y-layout.traversal().jumpOffset+layout.hazardMotion().drop)<.0005f,"floor missed camera");
         const auto hand=point+Vec3{.17f,-.34f,-.32f};
         require(near(layout.world(hand)-world,iron::rotate(iron::angles(layout.yaw()),hand-point)),"tracking scale or hand rotation changed");
         auto pose=layout.world(vesper::hands::Pose{hand,iron::angles(.7f,-.8f,.15f)});
         require(near(pose.p,layout.world(hand)),"position did not match hand pose");
     }
 }
+void samplePath(DungeonLayout& layout,std::vector<Vec3> path,bool reverse=false){
+    if(reverse)std::reverse(path.begin(),path.end());
+    for(size_t i=1;i<path.size();++i)sample(layout,path[i-1],path[i]);
+}
 void follow(DungeonLayout& layout,int n,bool reverse){
     auto path=layout.stagePath(n);
     if(reverse)std::reverse(path.begin(),path.end());
+    size_t deckSegment=0;
+    Vec3 deckPoint{};
+    if(n==8){
+        const auto* cage=layout.carrier();
+        require(cage!=nullptr,"pump room lacks carrier geometry");
+        // The cage is in chart space, which can be expanded relative to
+        // tracked metres. Invert that mapping before projecting on the path.
+        const auto target=layout.stagePath(n).front()+
+            layout.galleryStageDelta(cage->center-layout.room().path.front());
+        float best=std::numeric_limits<float>::max();
+        for(size_t i=1;i<path.size();++i){
+            auto delta=path[i]-path[i-1];delta.y=0;
+            auto offset=target-path[i-1];offset.y=0;
+            const float length2=iron::dot(delta,delta);
+            if(length2<1e-10f)continue;
+            const float t=std::clamp(iron::dot(offset,delta)/length2,0.f,1.f);
+            const float distance=iron::length(offset-delta*t);
+            if(distance<best){best=distance;deckSegment=i;deckPoint=path[i-1]+(path[i]-path[i-1])*t;}
+        }
+        require(deckSegment && best<.001f,"route misses pump deck centre");
+    }
     for(size_t i=1;i<path.size();++i){
-        sample(layout,path[i-1],path[i]);
-        if(n==8 && i==1){
-            auto onDeck=path[i];onDeck.y=1.66f;
+        if(i==deckSegment){
+            sample(layout,path[i-1],deckPoint);
+            auto onDeck=deckPoint;onDeck.y=1.66f;
             for(int frame=0;frame<310;++frame)layout.step(onDeck,1.f/90);
             const auto* c=layout.carrier();
             require(c && !c->moving && c->aboard && (reverse?c->progress==0:c->progress==1),"pump cage failed to dock");
+            sample(layout,deckPoint,path[i]);
+        }else sample(layout,path[i-1],path[i]);
+    }
+}
+void trackedDungeonJump(){
+    DungeonLayout layout(137,{2.f,1.5f});
+    const auto path=layout.stagePath(layout.index());
+    const Vec3 stage=path.front()+(path[1]-path.front())*.25f;
+    constexpr float standing=1.57f,tick=1.f/90.f;
+    float peak=0;
+    for(int n=0;n<100;++n){
+        const float seconds=std::max(0.f,(n-20)*tick);
+        const float physical=std::max(0.f,1.2f*seconds-5.f*seconds*seconds);
+        const auto head=stage+Vec3{0,standing+physical,0};
+        layout.step(head,tick);
+        const auto center=layout.world(head);
+        peak=std::max(peak,center.y-layout.room().height(center.x,center.z)-standing);
+        for(float x:{-.032f,.032f,.21f}){
+            const auto child=head+Vec3{x,x>.1f?-.35f:0.f,-.01f};
+            require(near(layout.world(child)-center,iron::rotate(iron::angles(layout.yaw()),child-head)),
+                "jump separated eyes or hands from the stage transform");
         }
     }
+    require(peak>.20f && peak<.29f,"small physical jump never raised the dungeon view");
+    require(!layout.traversal().airborne && layout.traversal().jumpOffset==0,"did not land on the dungeon floor");
 }
 void rollingCrossings(){
     using L=DungeonLayout;
@@ -102,9 +150,23 @@ void pumpCage(){
     DungeonLayout lift(11,{3,2.5f});
     lift.enter(8);
     auto path=lift.stagePath(8);
-    Vec3 center=path[1];center.y=1.63f;
+    auto cageStation=[](const DungeonLayout& map){
+        auto p=map.stagePath(8).front()+map.galleryStageDelta(map.carrier()->center-map.room().path.front());
+        p.y=1.63f;return p;
+    };
+    Vec3 center=cageStation(lift);
+    size_t leg=1;float closest=1e9f;
+    for(size_t i=1;i<path.size();++i){
+        auto d=path[i]-path[i-1];const float l=iron::dot(d,d);
+        if(l<1e-8f)continue;
+        auto q=path[i-1]+d*std::clamp(iron::dot(center-path[i-1],d)/l,0.f,1.f);
+        const float distance=std::hypot(center.x-q.x,center.z-q.z);
+        if(distance<closest){closest=distance;leg=i;}
+    }
     auto entrance=path.front();entrance.y=1.63f;
-    lift.step(entrance,0);sample(lift,path[0],path[1]);
+    lift.step(entrance,0);
+    for(size_t i=1;i<leg;++i)sample(lift,path[i-1],path[i]);
+    sample(lift,path[leg-1],center);
     for(int i=0;i<100;++i)lift.step(center,.01f);
     const auto ride=*lift.carrier();
     require(ride.moving && ride.aboard && ride.deckY>.4f && ride.deckY<1.3f,"stationary rider did not rise");
@@ -119,17 +181,21 @@ void pumpCage(){
     resumed.step(center,0);
     require(near(resumed.world(center),eye)&&resumed.carrier()->moving,"mid-stroke save lost rider");
     resumed.setBounds({3.4f,2.9f});
-    center=resumed.stagePath(8)[1];center.y=1.63f;
+    center=cageStation(resumed);
     resumed.step(center,0);
     require(std::abs(resumed.world(center).y-eye.y)<.001f && resumed.carrier()->aboard,"resized cage lost stroke");
     // Stepping into the destination shaft before the car docks holds the rider
     // inside the cage. It takes a fresh physical step after docking to leave.
-    sample(lift,path[1],path[2]);
-    auto outside=path[2];outside.y=1.63f;
+    // The visible exit may contain several bends and landing points.  Follow
+    // all of them to the actual doorway rather than treating path[2] as exit.
+    std::vector<Vec3> exitPath{cageStation(lift)};
+    exitPath.insert(exitPath.end(),path.begin()+leg,path.end());
+    samplePath(lift,exitPath);
+    auto outside=path.back();outside.y=1.63f;
     for(int i=0;i<320;++i)lift.step(outside,.01f);
     require(lift.index()==8 && lift.carrier()->aboard && lift.carrier()->progress==1.f,"escaped a moving cage");
     require(lift.carrier()->contains(lift.world(outside)),"early dismount entered upper landing");
-    sample(lift,path[2],path[1]);sample(lift,path[1],path[2]);
+    samplePath(lift,exitPath,true);samplePath(lift,exitPath);
     require(lift.index()==9,"could not dismount after a fresh physical step");
 }
 void run(Playspace area,uint32_t seed,bool expanded=false){
@@ -190,13 +256,13 @@ void forks(Playspace area,unsigned seed,bool expanded=false){
         require(layout.room().branch && layout.room().branch->destination==layout.sideDoor(id),"wrong fork destination");
         for(auto p:arm)require(std::abs(p.x)<area.width*.5f && std::abs(p.z)<area.depth*.5f,"branch outside playspace");
         auto start=arm.front();start.y=1.65f;
-        layout.step(start);sample(layout,arm.front(),arm.back());
+        layout.step(start);samplePath(layout,arm);
         const int dest=layout.sideDoor(id);
         require(layout.index()==dest,"failed fork crossing");
         reached.insert(dest);
         if(!layout.stageBranchPath(dest).empty() && layout.sideDoor(dest)==id){
             const auto other=layout.stageBranchPath(dest);
-            sample(layout,other.back(),other.front());sample(layout,other.front(),other.back());
+            samplePath(layout,other,true);samplePath(layout,other);
             require(layout.index()==id,"failed side-passage crossover return");
         }else{
             const auto path=layout.stagePath(dest);
@@ -207,8 +273,7 @@ void forks(Playspace area,unsigned seed,bool expanded=false){
             sample(layout,from,inward);sample(layout,inward,from);
             require(layout.index()==id,"failed return to branch threshold");
             // Walk the complete alternate circuit and rejoin the main spine.
-            auto source=arm.back();source.y=1.65f;
-            sample(layout,source,arm.front());sample(layout,arm.front(),arm.back());
+            samplePath(layout,arm,true);samplePath(layout,arm);
             for(int step=0;step<3;++step){
                 reached.insert(layout.index());follow(layout,layout.index(),reverse);
             }
@@ -260,7 +325,7 @@ void floorDistance(Playspace area,bool expanded,uint32_t seed,bool report=false)
             layout.enter(L::passage(wing,1));
             if(layout.room().exitTurn){
                 circuits[side]=cloisterDistance(layout,wing,area);
-                require(circuits[side]>=49.999,"corner-cutting bound below 50 physical metres in cloister wing");
+                require(circuits[side]>=74.999,"corner-cutting bound below 75 physical metres in cloister wing");
             }
         }
         std::map<int,double> best;
@@ -273,11 +338,11 @@ void floorDistance(Playspace area,bool expanded,uint32_t seed,bool report=false)
             layout.enter(id);
             auto& r=layout.room();double guaranteed=0;
             const int side=id>=L::landmarkCount?(id-L::landmarkCount)%2:0;
-            if(id>=L::landmarkCount && circuits[side]>0){
+            if((L::gallery(id) || L::parallel(id)) && circuits[side]>0){
                 // Every route through this wing crosses the first interior room.
                 // Charge the sequence of physical gate planes once per wing.
-                if(L::ordinal(id)==1)guaranteed=circuits[side];
-            }else if(id>=L::landmarkCount){
+                if(L::ordinal(L::primaryPassage(id))==1)guaranteed=circuits[side];
+            }else if(L::gallery(id) || L::parallel(id)){
                 const auto& path=layout.stagePath(id);
                 // Project gate endpoints into the physical width/depth frame.
                 auto sideExtent=[&](const Gate& gate){
@@ -300,7 +365,7 @@ void floorDistance(Playspace area,bool expanded,uint32_t seed,bool report=false)
                 }
                 guaranteed=std::max(guaranteed,sweep);
             }
-            for(int next:{layout.nextRoom(id),layout.previousRoom(id),layout.sideDoor(id)})
+            for(int next:{layout.nextRoom(id),layout.previousRoom(id),layout.sideDoor(id),layout.crossroadDoor(id)})
                 if(next>=0 && L::district(next)==district && !best.contains(next))queue.emplace(cost+guaranteed,next);
         }
         if(report){
@@ -312,7 +377,146 @@ void floorDistance(Playspace area,bool expanded,uint32_t seed,bool report=false)
             std::cout<<area.width<<"x"<<area.depth<<","<<expanded<<","<<seed<<","<<district+1<<","
                      <<best.at(L::roomId(district,9))<<","<<main<<"\n";
         }
-        require(best.at(L::roomId(district,9))>=99.999,"floor shortcut under 100 physical metres");
+        require(best.at(L::roomId(district,9))>=149.999,"floor shortcut under 150 physical metres");
+    }
+}
+void crossroads(){
+    using L=DungeonLayout;
+    for(auto area:{Playspace{2,1.5f},Playspace{5,5}}){
+        L layout(137,area);
+        for(int d=0;d<8;++d){
+            int junctions=0;
+            for(int n:{1,3,6,8}){
+                const int id=L::roomId(d,n),dest=layout.crossroadDoor(id);
+                if(dest<0)continue;
+                ++junctions;layout.enter(id);
+                auto arm=layout.stageCrossroadPath(id);
+                require(layout.room().branch && layout.room().crossroad && layout.crossroadDoor(dest)==id,
+                        "fourth mouth does not return to the same room");
+                require(!L::sameHall(id,dest) && near(arm.back(),layout.stageCrossroadPath(dest).back()),
+                        "crossroads did not preserve physical portal position");
+                auto head=arm.front();head.y=1.66f;layout.step(head);
+                samplePath(layout,arm);
+                require(layout.index()==dest,"fourth portal did not cross");
+                arm=layout.stageCrossroadPath(dest);samplePath(layout,arm,true);samplePath(layout,arm);
+                require(layout.index()==id,"fourth portal did not return");
+            }
+            require(junctions>=2,"floor missing reciprocal four-way junctions");
+        }
+    }
+}
+void wardBranches(){
+    using L=DungeonLayout;
+    for(auto area:{Playspace{.6f,.6f},Playspace{1.f,2.f},Playspace{2.f,1.5f},Playspace{5.f,5.f}}){
+        for(unsigned seed:{137u,824u}){
+            L layout(seed,area);
+            int traps=0,votives=0;
+            for(int d=0;d<8;++d){
+                const auto hub=L::annex(d,0);
+                for(int n=0;n<L::annexesPerFloor;++n){
+                    const auto id=L::annex(d,n);
+                    require(layout.containsRoom(id) && L::district(id)==d,"annex bank");
+                    const int parent=layout.previousRoom(id);
+                    layout.enter(parent);
+                    const auto branch=layout.sideDoor(parent)==id;
+                    const auto arm=branch?layout.stageBranchPath(parent):layout.stageCrossroadPath(parent);
+                    require(!arm.empty() && (branch || layout.crossroadDoor(parent)==id),"missing transept passage");
+                    auto head=arm.front();head.y=1.6f;
+                    layout.step(head);samplePath(layout,arm);
+                    if(layout.index()!=id)throw std::runtime_error("missed annex "+std::to_string(id)+" from "+std::to_string(parent));
+                    const auto path=layout.stagePath(id);
+                    if(n){
+                        require(layout.nextRoom(id)<0 && !layout.room().crossroad && !layout.room().branch,"dead end has onward portal");
+                        require(std::any_of(layout.room().edges.begin(),layout.room().edges.end(),[&](const WallEdge& e){
+                            const auto delta=e.b-e.a;
+                            const auto q=e.a+delta*std::clamp(iron::dot(layout.room().exit.center-e.a,delta)/iron::dot(delta,delta),0.f,1.f);
+                            return std::hypot(q.x-layout.room().exit.center.x,q.z-layout.room().exit.center.z)<.005f;
+                        }),"blind end exposes doorway gap");
+                    }else require(layout.room().crossroad && layout.room().branch && layout.nextRoom(hub)!=parent,"missing four-way transept");
+                    sample(layout,path.front(),path[1]);sample(layout,path[1],path.front());
+                    require(layout.index()==parent,"cannot return from vault");
+                }
+                layout.enter(hub);
+                auto path=layout.stagePath(hub);auto head=path[1];head.y=1.6f;layout.step(head);
+                for(size_t i=1;i+1<path.size() && layout.index()==hub;++i)sample(layout,path[i],path[i+1]);
+                require(layout.index()==layout.nextRoom(hub),"transept does not reconnect side loop");
+                for(int id:{L::roomId(d,0),L::roomId(d,1),L::roomId(d,3),L::roomId(d,5),L::roomId(d,6),L::roomId(d,9),hub,L::annex(d,2)}){
+                    layout.enter(id);traps+=layout.room().needles.has_value();votives+=layout.room().hangingVotive.has_value();
+                }
+            }
+            require(traps && votives,"large room trap and dressing variation");
+        }
+    }
+}
+
+// Use the actual grip/head traversal path through each new street mouth. The
+// outer route must cross the same physical stations as the route it parallels.
+void walkStreetNetwork(){
+    using L=DungeonLayout;
+    for(auto bounds:{Playspace{.6f,.6f},Playspace{1,2},Playspace{2,1.5f},Playspace{2.4f,2.4f},Playspace{5,5}}){
+        L layout(137,bounds);
+        layout.restoreWings(layout.wingCounts());
+        for(int floor=0;floor<8;++floor){
+            const int entry=L::roomId(floor,0);
+            require(layout.crossroadDoor(entry)>=0 || layout.sideDoor(entry)>=0,"floor begins in a single corridor");
+            for(int wing:{2*floor,2*floor+1}){
+                for(int group=0;;++group){
+                    const int crossing=L::junctionRoom(wing,group,0);
+                    if(!layout.containsRoom(crossing))break;
+                    for(int id=crossing;id<crossing+4;++id){
+                        layout.enter(id);
+                        const auto room=layout.room();
+                        if(id==crossing)require(room.branch && room.crossroad,"missing four-way gallery crossing");
+                        if(id==crossing+1)require(room.branch.has_value(),"missing joining T at the end of a side gallery");
+                        if(id==crossing || id==crossing+1){
+                            const auto entry=room.entry.center+room.entry.forward*.12f;
+                            // A legitimate routed bend may hide the far lintel
+                            // from the entry. Its advance notice must sit on a
+                            // visible approach, and the final branch segment
+                            // must offer a clear view of the real doorway.
+                            const auto notice=room.entry.center+room.entry.forward*.185f;
+                            require(room.lineOfSight(entry,notice),"junction approach notice is not visible");
+                            auto visibleAtDoor=[&](const std::vector<Vec3>& path,const Gate& gate){
+                                require(path.size()>=2,"junction branch lacks a decision approach");
+                                const auto a=path[path.size()-2],b=path.back();
+                                require(room.lineOfSight(a+(b-a)*.65f,gate.center),
+                                        "junction doorway hidden from its final approach");
+                            };
+                            visibleAtDoor(room.branchPath,*room.branch);
+                            if(room.crossroad)visibleAtDoor(room.crossroadPath,*room.crossroad);
+                        }
+                        for(int port=0;port<4;++port){
+                            if((port==2 && !room.branch) || (port==3 && !room.crossroad))continue;
+                            const int dest=port==0?room.entry.destination:port==1?room.exit.destination:
+                                port==2?room.branch->destination:room.crossroad->destination;
+                            require(layout.containsRoom(dest),"street gate lacks a receiving room");
+                            auto arm=port<2?layout.stagePath(id):port==2?layout.stageBranchPath(id):layout.stageCrossroadPath(id);
+                            if(port==0)std::reverse(arm.begin(),arm.end());
+                            layout.enter(id);const auto a=arm[arm.size()-2],b=arm.back();
+                            const auto approach=a+(b-a)*.60f;
+                            layout.step(approach+Vec3{0,1.64f,0});
+                            sample(layout,approach,b);
+                            if(layout.index()!=dest)throw std::runtime_error("street threshold "+std::to_string(id)+
+                                " port "+std::to_string(port)+" reached "+std::to_string(layout.index())+" instead of "+std::to_string(dest));
+                            const auto& next=layout.room();
+                            require(next.entry.destination==id || next.exit.destination==id || (next.branch && next.branch->destination==id) ||
+                                (next.crossroad && next.crossroad->destination==id),"one-way gallery threshold");
+                        }
+                    }
+                    if(group%2==1){
+                        const int prior=L::junctionRoom(wing,group-1,3);
+                        const int first=L::ordinal(L::primaryPassage(prior))+1,last=L::ordinal(L::primaryPassage(crossing));
+                        require(layout.nextRoom(prior)==L::parallelRoom(wing,first),"outer street fails to leave its junction");
+                        require(layout.nextRoom(L::parallelRoom(wing,last))==crossing+3,"outer street fails to rejoin ahead");
+                        for(int n=first;n<=last;++n){
+                            const auto& outer=layout.stagePath(L::parallelRoom(wing,n));
+                            const auto& inner=layout.stagePath(L::passage(wing,n));
+                            require(near(outer.front(),inner.front()) && near(outer.back(),inner.back()),"outer walk skips locomotion");
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 void circularWalk(){
@@ -332,7 +536,7 @@ void circularWalk(){
     large.enter(b);require(large.nextRoom(b)==ring.nextRoom(b),"saved wing became unreachable");
 }
 
-void compactGalleryCircuits(Playspace area,bool round,uint32_t seed){
+void compactGalleryCircuits(Playspace area,uint32_t seed){
     using L=DungeonLayout;
     L layout(seed,area),repeat(seed,area);
     for(int wing=0;wing<16;++wing){
@@ -352,24 +556,12 @@ void compactGalleryCircuits(Playspace area,bool round,uint32_t seed){
             require(near(path.back(),next.front()),"compact galleries have disconnected physical gates");
             const auto incoming=iron::unit(path.back()-path[path.size()-2]);
             const auto outgoing=iron::unit(next[1]-next.front());
-            if(round){
-                require(layout.room().roundGallery && !layout.room().sectors.empty(),
-                        "room-scale square lost its rotunda");
-                require(iron::dot(incoming,outgoing)>.95f,"rotunda seams broke walking tangent");
-            }else{
-                require(iron::dot(incoming,outgoing)>-.1f,"compact gallery requires a physical U-turn");
-                const int forwardCue=layout.room().exitTurn;
-                const float crossY=iron::cross(incoming,outgoing).y;
-                if(std::abs(crossY)>.7f){
-                    require(forwardCue==(crossY<0?1:-1),"cloister lintel points away from the next aisle");
-                    layout.enter(layout.nextRoom(id));
-                    require(layout.room().entryTurn==-forwardCue,"return lintel points away from the previous aisle");
-                }
-                if(std::none_of(thresholds.begin(),thresholds.end(),[&](Vec3 p){return near(p,path.front());}))
-                    thresholds.push_back(path.front());
-            }
+            require(iron::dot(incoming,outgoing)>.999f,
+                    "compact gallery seams require a physical turn");
+            if(std::none_of(thresholds.begin(),thresholds.end(),[&](Vec3 p){return near(p,path.front());}))
+                thresholds.push_back(path.front());
         }
-        if(!round)require(thresholds.size()>=3,"compact gallery walks back and forth between two gates");
+        require(thresholds.size()>=3,"compact gallery walks back and forth between two gates");
     }
     const int first=L::passage(0,1);
     layout.enter(first);
@@ -383,8 +575,8 @@ void compactGalleryCircuits(Playspace area,bool round,uint32_t seed){
     }
     // Step inside the next section to arm its return threshold.
     auto turn=layout.stagePath(layout.index());
-    if(turn.size()==2)turn.insert(turn.begin()+1,(turn.front()+turn.back())*.5f);
-    const size_t middle=turn.size()/2;
+    if(turn.size()==2)turn.insert(turn.begin()+1,turn.front()+(turn.back()-turn.front())*.22f);
+    const size_t middle=std::max<size_t>(1,turn.size()/4);
     for(size_t n=1;n<=middle;++n)sample(layout,turn[n-1],turn[n]);
     for(size_t n=middle;n>0;--n)sample(layout,turn[n],turn[n-1]);
     for(int section=4;section>=1;--section){
@@ -395,6 +587,238 @@ void compactGalleryCircuits(Playspace area,bool round,uint32_t seed){
     require(layout.index()==layout.previousRoom(first),"compact gallery missed its return adapter");
 }
 
+void authoredAisles(){
+    using L=DungeonLayout;
+    for(auto area:{Playspace{1,1},Playspace{1,2},Playspace{2,1.5f},Playspace{2.4f,2.4f}}){
+        L layout(137,area);
+        int smoothCorners=0;
+        for(int wing=0;wing<16;++wing)for(int n=1;n+1<layout.wingCounts()[wing];++n){
+            const int id=L::passage(wing,n);
+            layout.enter(id);
+            const auto& room=layout.room();
+            for(const auto& sector:room.sectors){
+                for(int i=0;i<4;++i){
+                    const auto a=sector.corners[(i+1)%4]-sector.corners[i];
+                    const auto b=sector.corners[(i+2)%4]-sector.corners[(i+1)%4];
+                    require(a.x*b.z-a.z*b.x>0,"inside wall folded across a walking aisle");
+                }
+            }
+            const auto& path=layout.stagePath(id);
+            const auto& next=layout.stagePath(layout.nextRoom(id));
+            if(!near(path.back(),next.front()))continue;
+            const auto in=iron::unit(path.back()-path[path.size()-2]);
+            const auto out=iron::unit(next[1]-next.front());
+            if(std::abs(in.x)>.1f && std::abs(in.z)>.1f && iron::dot(in,out)>.999f)++smoothCorners;
+        }
+        if(area.width==2)require(smoothCorners>=8,"missing walk-through bevels on room-scale floors");
+    }
+}
+void foldedStoreys(){
+    using L=DungeonLayout;
+    for(auto area:{Playspace{2,1.5f},Playspace{5,5}}){
+        L layout(137,area);
+        layout.enter(L::passage(0,2));
+        // Rendering can fall back from sectors without changing the storey
+        // cadence. Locate the first actual inverted district, not its mesh type.
+        int lap=0;
+        for(int n=2;n<16;++n){
+            layout.enter(L::passage(0,n));
+            if(layout.room().aspect==GalleryAspect::Inverted){lap=n-1;break;}
+        }
+        require(lap==2 || lap==4,"missing first inverted storey");
+        const int first=L::passage(0,2),inverted=L::passage(0,2+lap);
+        const auto path=layout.stagePath(first);
+        const auto repeated=layout.stagePath(inverted);
+        // Room-specific junctions may take different lanes on the next
+        // storey, but both storeys must fit the same calibrated rectangle.
+        for(const auto* route:{&path,&repeated}){
+            require(route->size()>=2,"missing folded storey aisle");
+            for(auto p:*route)require(std::abs(p.x)<area.width*.5f && std::abs(p.z)<area.depth*.5f,
+                                       "fold moved the aisle outside tracking bounds");
+        }
+        if(lap==4){
+            // Charts have independent origins. Compare both door frames in
+            // tracking coordinates, including junctions inserted into a lap.
+            float walked=0;
+            int id=first;
+            for(int link=0;id!=inverted && link<32;++link){
+                layout.enter(id);
+                const auto& outgoing=layout.stagePath(id);
+                for(size_t i=1;i<outgoing.size();++i)walked+=length(outgoing[i]-outgoing[i-1]);
+                const auto from=outgoing.back();
+                const auto out=iron::unit(layout.galleryStageDelta(layout.room().exit.forward));
+                id=layout.nextRoom(id);
+                require(id>=0,"processional hall terminates before completing its lap");
+                layout.enter(id);
+                const auto in=iron::unit(layout.galleryStageDelta(layout.room().entry.forward));
+                require(near(from,layout.stagePath(id).front()) && iron::dot(out,in)>.9999f,
+                        "processional hall breaks the tracked walking direction");
+            }
+            require(id==inverted && walked>2*area.depth,"missing continuous processional lap");
+        }
+        const int boundary=L::passage(0,lap);
+        layout.enter(boundary);
+        auto head=layout.stagePath(boundary).front();head.y=1.66f;
+        layout.step(head);
+        follow(layout,boundary,false);
+        const int arrival=layout.nextRoom(boundary);
+        require(layout.index()==arrival && layout.room().aspect==GalleryAspect::Inverted,"physical portal failed to invert the district");
+        L restored(137,area);restored.restoreWings(layout.wingCounts());restored.enter(arrival);
+        auto incoming=restored.stagePath(arrival);
+        head=incoming.front();head.y=1.66f;
+        restored.step(head);
+        for(int i=0;i<12;++i)require(!restored.step(head),"idle restored portal retriggered");
+        auto middle=incoming.front()+(incoming[1]-incoming.front())*.22f;
+        // The first approach leg arms the threshold without crossing a body
+        // obstacle later in the room; this test exercises the restored portal.
+        const auto station=size_t{1};
+        for(size_t i=1;i<=station;++i)sample(restored,incoming[i-1],i==station && incoming.size()==2?middle:incoming[i]);
+        for(size_t i=station;i>0;--i)sample(restored,i==station && incoming.size()==2?middle:incoming[i],incoming[i-1]);
+        require(restored.index()==boundary && restored.room().aspect==GalleryAspect::Street,"return portal failed to restore street aspect");
+    }
+}
+
+// Inspect the stored tracked-space graph itself, independently of the arrows
+// and of the runtime's doorway-crossing state machine.  Every directed door
+// must have one geometrically reciprocal door with a continuous tangent.
+void reciprocalTrackedRoutes(){
+    using L=DungeonLayout;
+    struct End { int room,other,kind; Vec3 point,outward; };
+    for(auto area:{Playspace{1,2},Playspace{2,1.5f},Playspace{5,5}}){
+        for(bool expanded:{false,true}){
+            L layout(137,area,expanded);
+            std::map<std::pair<int,int>,std::vector<End>> endpoints;
+            int entryCount=0,exitCount=0,branchCount=0,crossCount=0,platformCount=0;
+            auto finite=[](Vec3 p){return std::isfinite(p.x)&&std::isfinite(p.y)&&std::isfinite(p.z);};
+            auto checkPath=[&](const std::vector<Vec3>& path){
+                require(path.size()>=2,"tracked route has fewer than two points");
+                for(const auto p:path){
+                    require(finite(p),"tracked route has a non-finite point");
+                    require(std::abs(p.x)<=area.width*.5f+.001f &&
+                            std::abs(p.z)<=area.depth*.5f+.001f,
+                            "tracked route leaves surveyed bounds");
+                }
+                for(size_t i=1;i<path.size();++i){
+                    const auto segment=path[i]-path[i-1];
+                    const float length=iron::length(segment);
+                    require(std::isfinite(length)&&length>.00001f,"tracked route has a zero or invalid segment");
+                    if(i+1<path.size()){
+                        const auto next=path[i+1]-path[i];
+                        const float nextLength=iron::length(next);
+                        require(std::isfinite(nextLength)&&nextLength>.00001f,"tracked route has a zero or invalid segment");
+                        require(iron::dot(segment,next)/(length*nextLength)>-.999f,
+                                "tracked route contains an interior cusp");
+                    }
+                }
+            };
+            auto add=[&](int room,int other,int kind,const std::vector<Vec3>& path,bool front){
+                if(other<0)return;
+                require(layout.containsRoom(other),"tracked door destination has no route");
+                require(path.size()>=2,"tracked door has no approach path");
+                const auto point=front?path.front():path.back();
+                const auto delta=front?path.front()-path[1]:path.back()-path[path.size()-2];
+                const float length=iron::length(delta);
+                require(finite(point)&&finite(delta)&&std::isfinite(length)&&length>.00001f,
+                        "tracked door has an invalid tangent");
+                endpoints[{room,other}].push_back({room,other,kind,point,delta*(1.f/length)});
+            };
+            for(int id=0;id<L::addressLimit;++id){
+                if(!layout.containsRoom(id))continue;
+                const auto& main=layout.stagePath(id);
+                const auto& branch=layout.stageBranchPath(id);
+                const auto& cross=layout.stageCrossroadPath(id);
+                checkPath(main);
+                if(!branch.empty())checkPath(branch);
+                if(!cross.empty())checkPath(cross);
+                if(layout.previousRoom(id)>=0){add(id,layout.previousRoom(id),0,main,true);++entryCount;}
+                if(layout.nextRoom(id)>=0){add(id,layout.nextRoom(id),1,main,false);++exitCount;}
+                if(layout.sideDoor(id)>=0){add(id,layout.sideDoor(id),2,branch,false);++branchCount;}
+                if(layout.crossroadDoor(id)>=0){add(id,layout.crossroadDoor(id),3,cross,false);++crossCount;}
+                if(L::platformRoom(id))++platformCount;
+            }
+            require(entryCount&&exitCount&&branchCount&&crossCount&&platformCount,
+                    "tracked graph did not exercise all door and platform categories");
+            for(const auto& [edge,doors]:endpoints){
+                const auto reverse=endpoints.find({edge.second,edge.first});
+                require(reverse!=endpoints.end(),"tracked door is missing its reciprocal");
+                require(doors.size()==reverse->second.size(),"tracked door reciprocal count differs");
+                std::vector<bool> matched(reverse->second.size(),false);
+                for(const auto& door:doors){
+                    bool found=false;
+                    for(size_t i=0;i<reverse->second.size();++i){
+                        const auto& other=reverse->second[i];
+                        if(matched[i] || !near(door.point,other.point,.0005f))continue;
+                        if(iron::dot(door.outward,other.outward)>-.999f)continue;
+                        matched[i]=true;found=true;break;
+                    }
+                    require(found,"tracked reciprocal doors differ in position or approach tangent");
+                }
+            }
+        }
+    }
+}
+
+void breachHopPaths(){
+    using L=DungeonLayout;
+    for(auto area:{Playspace{2,1.8f},Playspace{5,5}})for(int floor=0;floor<8;++floor){
+        const int hub=L::annex(floor,0);L base(137,area);base.enter(hub);
+        require(base.room().brokenWall && base.room().obstacle.kind==BodyMove::Hop && std::abs(base.room().obstacle.rise-.38f)<.0001f,"breach hop missing");
+        auto path=base.stagePath(hub);require(path.size()>1,"breach path missing");
+        auto blocked=base;auto head=path.front();head.y=1.66f;blocked.step(head);
+        for(size_t i=1;i<path.size();++i){
+            int n=std::max(1,int(std::ceil(iron::length(path[i]-path[i-1])/.02f)));
+            for(int j=1;j<=n;++j){auto p=path[i-1]+(path[i]-path[i-1])*(float(j)/n);p.y=1.66f;blocked.step(p,1.f/90);}
+        }
+        require(blocked.index()==hub && !blocked.traversal().farSide,"breach crossing succeeded without tracked hop");
+        auto walking=base;head=path.front();head.y=1.66f;walking.step(head);samplePath(walking,path);
+        require(walking.index()==walking.nextRoom(hub),"tracked hop failed forward");
+        auto reverse=walking.stageCrossroadPath(walking.index());require(reverse.size()>1 && walking.crossroadDoor(walking.index())==hub,"missing reciprocal breach portal");sample(walking,reverse.back(),reverse[reverse.size()-2]);sample(walking,reverse[reverse.size()-2],reverse.back());require(walking.index()==hub,"breach return did not enter hub");samplePath(walking,walking.stagePath(hub),true);
+        require(walking.index()==walking.previousRoom(hub),"tracked hop failed reverse");
+    }
+}
+void timedHazardState(){
+    Hazard h;h.center={0,0,0};h.forward={0,0,1};h.halfWidth=.6f;h.halfLength=.35f;
+    h.kind=HazardKind::CrumblingFloor;HazardState state;
+    const Vec3 outside{0,0,1},inside{0,0,0};
+    for(int n=0;n<20;++n)state.step(h,outside,outside,.1f);
+    require(state.drop==0,"crumbling tile lowered an off-tile player");
+    for(int n=0;n<20;++n)state.step(h,inside,inside,.1f);
+    require(std::abs(state.drop-.38f)<.001f,"occupied crumbling tile did not lower");
+    for(int n=0;n<20;++n)state.step(h,outside,outside,.1f);
+    require(state.drop==0,"crumbling displacement persisted after departure");
+    h.kind=HazardKind::ShiftingFloor;state.reset();
+    for(int n=0;n<5;++n)state.step(h,inside,inside,.1f);
+    require(std::abs(state.carry)>.01f,"occupied shifting tile did not carry");
+    for(int n=0;n<20;++n)state.step(h,outside,outside,.1f);
+    require(std::abs(state.carry)<.0001f,"shifting displacement persisted after departure");
+    for(auto kind:{HazardKind::FlameJets,HazardKind::SpikePress}){
+        h.kind=kind;
+        for(bool reverse:{false,true}){
+            state.reset();state.time=1.3f;
+            const Vec3 a{0,0,reverse?2.f:-2.f},b{0,0,reverse?-3.f:3.f};
+            require(state.step(h,a,b,.01f),"active hazard missed tracked swept crossing");
+            state.reset();require(!state.step(h,a,b,.01f),"inactive hazard injured a crossing");
+        }
+    }
+    h.kind=HazardKind::SwingingBlade;
+    for(bool reverse:{false,true}){
+        state.reset();state.time=1.f;
+        const Vec3 a{reverse?.6f:-.6f,0,0},b{reverse?-.6f:.6f,0,0};
+        require(state.step(h,a,b,.1f),"blade missed lateral sweep");
+    }
+    state.reset();require(state.step(h,{.4f,0,0},{.4f,0,0},1.f),"moving blade missed stationary player");
+    state.reset();state.time=1.f;
+    require(!state.step(h,{-.6f,0,0},{-.3f,0,0},.1f),"blade hit at a different time");
+    state.reset();require(!state.step(h,{-.6f,0,1},{.6f,0,1},.1f),"blade hit outside longitudinal plane");
+    for(float dt:{1.f/60,1.f/90,1.f/120}){
+        state.reset();require(state.step(h,inside,inside,dt),"blade initial contact missed");
+        require(!state.step(h,inside,inside,dt),"blade cooldown failed");
+    }
+    h.kind=HazardKind::NarrowLedge;state.reset();
+    require(!state.step(h,{0,0,-.5f},{0,0,.5f},.1f,.5f),"slow centred ledge crossing injured");
+    state.reset();require(state.step(h,{0,0,-.5f},{0,0,.5f},.1f,.9f),"fast ledge crossing did not trigger");
+}
+
 }
 int main(int argc,char** argv) try {
     if(argc==2 && std::string_view(argv[1])=="--distances"){
@@ -403,13 +827,15 @@ int main(int argc,char** argv) try {
             for(bool expanded:{false,true})floorDistance(area,expanded,137,true);
         return 0;
     }
+    reciprocalTrackedRoutes();
+    wardBranches();crossroads();foldedStoreys();authoredAisles();
     circularWalk();
     for(unsigned seed:{137u,824u}){
-        compactGalleryCircuits({2.4f,2.4f},true,seed);
-        compactGalleryCircuits({2.f,1.5f},false,seed);
+        compactGalleryCircuits({2.4f,2.4f},seed);
+        compactGalleryCircuits({2.f,1.5f},seed);
     }
     floorDistance({1.f,1.5f},true,137);
-    for(auto area:{Playspace{.6f,.6f},Playspace{1,2},Playspace{2,1.5f},Playspace{5,5},Playspace{8,8}})
+    for(auto area:{Playspace{.6f,.6f},Playspace{1,2},Playspace{2,1.5f},Playspace{2.4f,2.4f},Playspace{5,5},Playspace{8,8}})
         for(bool expanded:{false,true})for(unsigned seed:{137u,824u})floorDistance(area,expanded,seed);
 
     for(auto area:{Playspace{1,1},Playspace{1,2},Playspace{2,1}}){
@@ -420,15 +846,18 @@ int main(int argc,char** argv) try {
     }
     run({2,1.5f},137,true);
     forks({2,1.5f},137,true);
-    DungeonLayout expanded(137,{2,1.5f},true),reference(137,{2.5f,2});
+    DungeonLayout expanded(137,{2,1.5f},true);
     for(int id=0;id<DungeonLayout::landmarkCount;++id){
-        expanded.enter(id);reference.enter(id);
+        expanded.enter(id);
+        if(expanded.room().platform)continue; // Moving decks have their own tracking tests.
         const auto& tracked=expanded.stagePath(id);
-        const auto& visual=reference.stagePath(id);
+        const auto& visual=expanded.room().path;
         require(tracked.size()==visual.size(),"expanded corridor topology");
-        for(size_t i=0;i<tracked.size();++i){
-            require(near({tracked[i].x*1.25f,0,tracked[i].z*(2.f/1.5f)},visual[i]),"walking gain mismatch");
-            require(near(expanded.room().path[i],reference.room().path[i]),"expanded geometry mismatch");
+        for(size_t i=1;i<tracked.size();++i){
+            auto chartStep=visual[i]-visual[i-1];chartStep.y=0;
+            const auto physical=tracked[i]-tracked[i-1];
+            require(near(expanded.galleryStageDelta(chartStep),physical),"expanded aisle misses tracked leg");
+            require(iron::length(chartStep)+.0005f>=1.25f*iron::length(physical),"missing walking gain");
         }
     }
     {
@@ -457,7 +886,10 @@ int main(int argc,char** argv) try {
         for(auto seed:{0u,27u,35028u})run(area,seed);
     for(auto size:{Playspace{.60f,.60f},Playspace{2.4f,2.4f},Playspace{2.f,3.3f}})
         for(auto seed:{101u,782u})forks(size,seed);
-    rollingCrossings();pumpCage();
+    breachHopPaths();
+    timedHazardState();
+    walkStreetNetwork();
+    trackedDungeonJump();rollingCrossings();pumpCage();
     DungeonLayout d(47,{3,3});
     d.enter(4);const auto rev=d.revision();
     d.step({1.39f,1.71f,1.34f});
@@ -497,6 +929,6 @@ int main(int argc,char** argv) try {
     Vec3 a{.15f,0,.2f},b{.95f,0,.2f};
     require(!u.lineOfSight(a,b)&&u.walk(a,b).x<.31f,"crossed the void between disconnected edges");
     require(u.lineOfSight({.15f,0,1.85f},{.95f,0,1.85f}),"overlapping ground blocked LOS");
-    std::cout<<"100 m floor minima, continuous rotunda laps, reciprocal forks and physical playspace checks passed\n";
+    std::cout<<"150 m floor minima, continuous rotunda laps, reciprocal forks and physical playspace checks passed\n";
     return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

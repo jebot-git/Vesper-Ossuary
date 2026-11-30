@@ -9,7 +9,7 @@ struct Runtime {
     std::map<std::string,XrPath> paths;
     std::map<XrAction,std::string> names;
     std::map<XrSpace,XrPath> spaces;
-    bool optical=true,grip=true;
+    bool optical=true,grip=true,yActive=true,yDown=false;
     int trackers=0;
 } runtime;
 template<class Handle> Handle handle(size_t n) { return reinterpret_cast<Handle>(n); }
@@ -49,7 +49,8 @@ XRAPI_ATTR XrResult XRAPI_CALL xrStringToPath(XrInstance,const char* name,XrPath
     *out=runtime.paths.try_emplace(name,runtime.paths.size()+1).first->second; return XR_SUCCESS;
 }
 XRAPI_ATTR XrResult XRAPI_CALL xrCreateAction(XrActionSet,const XrActionCreateInfo* info,XrAction* out) {
-    check(info->countSubactionPaths==(std::strcmp(info->actionName,"vo_menu")?2u:1u),"action subpaths");
+    const bool leftOnly=!std::strcmp(info->actionName,"vo_menu") || !std::strcmp(info->actionName,"vo_navigation_mark");
+    check(info->countSubactionPaths==(leftOnly?1u:2u),"action subpaths");
     *out=handle<XrAction>(runtime.names.size()+1);
     runtime.names.emplace(*out,info->actionName); return XR_SUCCESS;
 }
@@ -73,6 +74,10 @@ XRAPI_ATTR XrResult XRAPI_CALL xrGetActionStateFloat(XrSession,const XrActionSta
     return XR_SUCCESS;
 }
 XRAPI_ATTR XrResult XRAPI_CALL xrGetActionStateBoolean(XrSession,const XrActionStateGetInfo* get,XrActionStateBoolean* out) {
+    if(runtime.names.at(get->action)=="vo_navigation_mark"){
+        check(get->subactionPath==runtime.paths.at("/user/hand/left"),"Y queried for left hand");
+        out->isActive=runtime.yActive;out->currentState=runtime.yDown;return XR_SUCCESS;
+    }
     out->isActive=runtime.grip; out->currentState=runtime.names.at(get->action)=="vo_hand_index_touch" || runtime.names.at(get->action)=="vo_menu";
     return XR_SUCCESS;
 }
@@ -95,13 +100,28 @@ int main(int argc,char** argv) try {
         XrHandInput input(handle<XrInstance>(1),handle<XrActionSet>(1));
         std::vector<XrActionSuggestedBinding> bindings;
         input.appendTouchBindings(bindings);
-        check(bindings.size()==19 && runtime.paths.contains("/user/hand/left/input/menu/click") && runtime.paths.contains("/user/hand/left/input/x/touch")
+        check(bindings.size()==20 && runtime.paths.contains("/user/hand/left/input/menu/click") && runtime.paths.contains("/user/hand/left/input/x/touch")
             && runtime.paths.contains("/user/hand/right/input/a/touch")
-            && runtime.paths.contains("/user/hand/right/input/thumbstick/touch"),"Touch gesture bindings");
+            && runtime.paths.contains("/user/hand/right/input/thumbstick/touch")
+            && runtime.paths.contains("/user/hand/left/input/y/click"),"Touch gesture bindings");
+        bool yBound=false;
+        for(const auto& binding:bindings)
+            if(binding.binding==runtime.paths.at("/user/hand/left/input/y/click"))
+                yBound=runtime.names.at(binding.action)=="vo_navigation_mark";
+        check(yBound && !runtime.paths.contains("/user/hand/right/input/y/click"),"left Y action binding");
         auto read=[&](Side s){return input.sample(s,handle<XrSpace>(15),42);};
         input.startSession(handle<XrSession>(1),1,true,true);
         auto left=read(Side::Left),right=read(Side::Right);
         check(left.menuDown && !right.menuDown,"left Touch menu");
+        bool mark=true;
+        check(input.navigationMarkActive(mark) && !mark && !left.yDown && !right.yDown,"released left Y");
+        runtime.yDown=true;
+        check(input.navigationMarkActive(mark) && mark && read(Side::Left).yDown && !read(Side::Right).yDown,"pressed left Y");
+        check(input.navigationMarkActive(mark) && mark,"held left Y repeat");
+        runtime.yActive=false;mark=true;
+        check(!input.navigationMarkActive(mark) && mark && !read(Side::Left).yDown,"inactive Y preserves caller state");
+        runtime.yActive=true;runtime.yDown=false;
+        check(input.navigationMarkActive(mark) && !mark && read(Side::Left).menuDown,"Y release preserves menu");
         check(left.optical[ThumbTip].positionValid && !left.optical[ThumbTip].orientationValid,"partial XR location");
         check(solve(rig,Side::Left,left,{0,1.66f,0},0).source==Source::Optical,"optical priority");
         check(solve(rig,Side::Right,right,{0,1.66f,0},0).source==Source::Touch,"right Touch fallback");

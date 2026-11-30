@@ -32,6 +32,15 @@ void check(const DungeonMotion& motion,const ControlsArt& art,const std::string&
         for(size_t i=0;i<pose.size();++i)
             require(iron::length(vesper::hands::apply(frame,pose[i].position*.72f)-placed[i].position)<.0001f,"Actor placement");
     }
+    WorldMesh stunned,held;
+    motion.draw(stunned,art,asset,{},1,0,0,0,-1,false,.4);
+    motion.draw(held,art,asset,{},1,1,0,0,-1,false,1.4);
+    bool recoiled=false;
+    for(size_t i=0;i<stunned.size();++i){
+        require(iron::length(stunned[i].position-held[i].position)<.0001f,"stagger released before counter window closed");
+        recoiled|=iron::length(stunned[i].position-original[i].position)>.01f;
+    }
+    require(recoiled,"stagger pose missing");
     for(bool counter:{false,true}){
         const double release=(counter?20.:28.)/30;
         const double duration=(counter?36.:48.)/30;

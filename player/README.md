@@ -1,6 +1,6 @@
 # Tracked arms and hands
 
-The first-person body uses a 2,308-triangle bare mesh with continuous elbow, wrist and finger creases, knuckle silhouettes and individually modelled nails. Each arm has 28 joints, including all 26 OpenXR palm, wrist and finger landmarks. Left and right share one torso root. The mesh uses one material with dedicated skin colour and ORM atlases. The left and right forearms have distinct blue-violet vein networks, with olive undertones in the skin and finer branches toward the knuckles. Palms, fingertips and nail beds have their own texture regions. All four weighted influences fit the native skin format. [Bare arms](arms.glb) · [Bind skeleton](rig.json)
+The first-person body uses a 2,048-triangle bare mesh with continuous elbow, wrist and finger creases, knuckle silhouettes and nail beds built into the dorsal facets of each distal finger segment. The thumbnails face the radial side of the hand. Each arm has 28 joints, including all 26 OpenXR palm, wrist and finger landmarks. Left and right share one torso root. The mesh uses one material with dedicated skin colour and ORM atlases. The left and right forearms have distinct blue-violet vein networks, with olive undertones in the skin and finer branches toward the knuckles. Palms, fingertips and nail beds have their own texture regions. All four weighted influences fit the native skin format. [Bare arms](arms.glb) · [Bind skeleton](rig.json)
 
 ## Pose and equipment
 

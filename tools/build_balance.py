@@ -24,6 +24,8 @@ def weapon_stats(slug, record, seconds_per_mark):
         base+=5
     elif slug in ('trinity_flame','comet_brood','vesper_bellows'):
         damage='fire'
+    elif slug in ('embalmer_comb','fever_spur','widow_braid','rose_of_thorns','hypnotists_plumb','ossicle_hive'):
+        damage='poison'
     elif slug in ('star_almanac','borrowed_minute','sigil_fingers'):
         damage='magic'
     costs=max(1,math.ceil(kg))
@@ -32,8 +34,12 @@ def weapon_stats(slug, record, seconds_per_mark):
         # Intercept and guard are confirmed defence events. Rearm is a visual
         # state; it spends no additional resources and grants no practice.
         power={'strike':base,'counter':round(base*1.45),'fire':base,'riposte':base+8}.get(key,0)
-        xp={'strike':10,'counter':20,'guard':9,'fire':10,'intercept':13,'riposte':24,'rearm':0}[key]
-        stamina=0 if key=='rearm' else (1 if key in ('guard','intercept','riposte') else costs)
+        if key=='fire' and record['feed']['capacity']==1:
+            power=max(22,round(power*1.6))
+        if key=='fire' and slug in {'condemned_visage','sigil_fingers','vesper_bellows'}:
+            power={'condemned_visage':24,'sigil_fingers':16,'vesper_bellows':10}[slug]
+        xp={'strike':10,'counter':20,'guard':9,'fire':10,'intercept':13,'riposte':24,'rearm':0,'breach':0}[key]
+        stamina=0 if key in ('rearm','breach') else (1 if key in ('guard','intercept','riposte') else costs)
         if key=='intercept' or key=='riposte':
             branch,specialty='priest','defend'
         elif key=='guard':
@@ -69,16 +75,29 @@ def enemy_stats(slug, record, band):
     if affinity:
         resist[affinity]=28
         resist[{'fire':'magic','magic':'physical','poison':'fire'}[affinity]]=-12
+    if slug in ('pallbearer_sow','siphon_courser','hearth_chimera','ambulance_star','flue_keeper'):
+        resist['poison']=-20
     if heavy:
         resist['physical']+=22
     if fragile:
         resist['physical']-=12
     impact=4+band*3+{'sweep':1,'crush':5,'tackle':3,'thrust':2,'volley':0}[move]
+    if slug=='bridle_hound':
+        impact=6
     actions={}
     for key in ('attack','counter','movement','stagger'):
         action=record[key]
         power=impact if key=='attack' else round(impact*.78) if key=='counter' else 0
-        actions[key]={'clip':action['clip'],'damageType':affinity or 'physical','power':power}
+        element=affinity or 'physical'
+        if key=='counter':
+            # These wounded creatures expose a second delivery mechanism.
+            if slug in ('cradle_widow','ink_surgeon','rosary_asp'):
+                element='physical'  # sweeping legs and surgical blades
+            elif slug in ('siphon_courser','hearse_crab','undertow_usher'):
+                element='poison'    # leaking siphon, spoiled carrion and bilge
+            elif slug in ('tithe_weight','wax_arbitrator'):
+                element='fire'      # furnace ballast and molten wax
+        actions[key]={'clip':action['clip'],'damageType':element,'power':power}
         if power:
             actions[key]['response']=action['response']
     return {'band':band,'health':hp,'guard':10+4*band+(8 if heavy else 0),

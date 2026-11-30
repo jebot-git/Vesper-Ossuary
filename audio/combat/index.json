@@ -60,8 +60,8 @@
       "death": "audio/combat/enemy/jaw-death.wav",
       "tell": "audio/combat/enemy/tell-tackle.wav",
       "attack": "audio/combat/enemy/attack-tackle.wav",
-      "counter": "audio/combat/enemy/attack-tackle.wav",
-      "counter_tell": "audio/combat/enemy/tell-tackle.wav",
+      "counter": "audio/combat/enemy/attack-sweep.wav",
+      "counter_tell": "audio/combat/enemy/tell-guard.wav",
       "open": "audio/combat/contact/open.wav"
     },
     "candle_ewe": {

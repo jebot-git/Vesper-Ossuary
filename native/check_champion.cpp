@@ -86,6 +86,68 @@ int main() try {
     require(mage.cast(Spell::Light,6)==CastResult::Fizzled && mage.practice[12]>0 && mage.mana.current<100,
             "failed high-power casting should spend mana and practice");
 
+    for(int n=0;n<8;++n){
+        const auto spell=RuneSpell(n);
+        Champion wizard;
+        wizard.takeHit(BodyPart::Arms,DamageType::Poison,4,0);
+        wizard.takeHit(BodyPart::Head,DamageType::Fire,4,0);
+        wizard.wounds.fill(true);wizard.stamina.current=0;
+        int before=wizard.health.current;
+        const int power=2,cost=Champion::runeCost(spell,power);
+        constexpr std::array expected{Skill::Air,Skill::Fire,Skill::Water,Skill::Earth,Skill::Defend,Skill::Heal,Skill::Heal,Skill::Heal};
+        const auto skill=int(expected[n]);
+        const auto discipline=skill/4;
+        // Well above every required rank, so the treatment assertions never
+        // depend on a random success. Baselines also isolate XP per school.
+        wizard.practice[skill]=wizard.experience[discipline]=8000;
+        const auto beforePractice=wizard.practice;
+        const auto beforeXP=wizard.experience;
+        wizard.mana.current=cost-1;
+        const auto unpaid=wizard.save();
+        require(wizard.castRune(spell,power)==CastResult::InsufficientMana && wizard.save()==unpaid,"unpaid rune altered state");
+        wizard.mana.current=cost;
+        require(wizard.castRune(spell,power)==CastResult::Cast && wizard.mana.current==0 &&
+            wizard.experience[discipline]>beforeXP[discipline],"rune mana cost or discipline");
+        for(int i=0;i<16;++i)require((wizard.practice[i]>beforePractice[i])==(i==skill),"wrong rune school trained");
+        for(int i=0;i<4;++i)require((wizard.experience[i]>beforeXP[i])==(i==discipline),"wrong parent discipline trained");
+        require(wizard.witchlight()==(n==0),"witchlight duration missing or applied to another spell");
+        if(n==4 || n==5){
+            const auto type=n==4?DamageType::Fire:DamageType::Poison;
+            require((n==4?!wizard.burning():!wizard.poisoned()) && wizard.takeHit(BodyPart::Head,type,20,0)==0,"curative ward did not suppress its element");
+            auto reload=Champion::load(wizard.save());
+            for(int t=0;t<power;++t)reload.tick();
+            require(reload.takeHit(BodyPart::Head,type,20,0)>0,"ward did not expire after the purchased power");
+        }
+        if(n==6)require(wizard.health.current==std::min(before+10,wizard.health.maximum) && !wizard.wounded(BodyPart::Head) &&
+            !wizard.wounded(BodyPart::Body) && wizard.wounded(BodyPart::Arms),"knit failed to bind two wounds");
+        if(n==7)require(wizard.stamina.current==16,"second wind stamina amount");
+        if(n==0){
+            auto restored=Champion::load(wizard.save());
+            for(int t=0;t<8;++t){restored.tick();require(restored.witchlight(),"witchlight went dark early");}
+            restored.tick();require(!restored.witchlight(),"witchlight failed to expire");
+        }
+    }
+
+    // At one rank below the requirement, WIS 40 succeeds on 56 of
+    // 128 rolls. Two missing ranks must pass the same check twice.
+    for(int power:{1,2}){
+        int successes=0;
+        for(unsigned seed=1;seed<=1024;++seed){
+            Champion novice(seed);
+            const auto spell=RuneSpell::KnitFlesh;
+            novice.health.current=10;
+            auto replay=Champion::load(novice.save());
+            const auto result=novice.castRune(spell,power);
+            require(replay.castRune(spell,power)==result && replay.save()==novice.save(),"saved rune roll diverged");
+            if(result==CastResult::Cast)++successes;
+            else require(result==CastResult::Fizzled && novice.health.current==10,"failed rune applied healing");
+            require(novice.mana.current==18-Champion::runeCost(spell,power) &&
+                    novice.experience[2]>0 && novice.experience[3]==0,"fizzle payment or practice");
+        }
+        const auto expectedRate=std::pow(56./128.,power);
+        require(std::abs(successes/1024.-expectedRate)<.035,"rank-gap wisdom probability");
+    }
+
     auto loaded=Champion::load(mage.save());
     require(loaded.save()==mage.save(),"save roundtrip");
     require(loaded.luckTest(32)==mage.luckTest(32),"random stream roundtrip");

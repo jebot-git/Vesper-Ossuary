@@ -29,11 +29,12 @@ def point(name):
     return Vector(joints[name]['position'])
 
 
-def tube(rings, count, side, region):
+def tube(rings, count, side, region, dorsal=(0, 1, 0), wrist_row=None, nail_row=None):
     """Smooth, connected cross sections with a two-joint crease at each bend."""
     verts = []
     faces = []
     uvs = []
+    regions = []
     offset = len(kit.verts)
     for row, (center, radius, thickness, weights) in enumerate(rings):
         before = rings[max(0, row-1)][0]
@@ -41,7 +42,7 @@ def tube(rings, count, side, region):
         axis = (after-before).normalized()
         # Forward-facing fingers have a broad dorsal plane. Align cross sections
         # to its normal so finger tips and palms stay flattened in a fist.
-        across = Vector((0, 1, 0)).cross(axis).normalized()
+        across = Vector(dorsal).cross(axis).normalized()
         normal = axis.cross(across).normalized()
         for k in range(count):
             angle = 2*pi*k/count
@@ -53,29 +54,46 @@ def tube(rings, count, side, region):
                 a = (row-1)*count+k
                 b = (row-1)*count+(k+1)%count
                 faces.append((a,b,b+count,a+count))
-                uvs.append([(k/count,(row-1)/(len(rings)-1)),((k+1)/count,(row-1)/(len(rings)-1)),
-                            ((k+1)/count,row/(len(rings)-1)),(k/count,row/(len(rings)-1))])
+                surface = region
+                u0, u1 = k/count, (k+1)/count
+                start, end = 0, len(rings)-1
+                if wrist_row is not None:
+                    if row <= wrist_row:
+                        end = wrist_row
+                    else:
+                        surface, start = 'palm', wrist_row
+                if nail_row == row and k in (1, 2, 3):
+                    # Two facets of the distal skin itself form a keratin plate.
+                    # Shared vertices keep the nail seated at every flexion angle.
+                    surface, start, end = 'nail', row-1, row
+                    u0, u1 = (k-1)/3, k/3
+                v0, v1 = (row-1-start)/(end-start), (row-start)/(end-start)
+                uvs.append([(u0,v0),(u1,v0),(u1,v1),(u0,v1)])
+                regions.append(side+':'+surface)
     for ids in (list(reversed(range(count))), list(range(len(verts)-count,len(verts)))):
         faces.append(ids)
         uvs.append([(.5+.45*cos(2*pi*(idx%count)/count),.5+.45*sin(2*pi*(idx%count)/count)) for idx in ids])
     kit.add(verts,faces,side+':'+region,uvs)
-    kit.materials[-2:]=[side+':cap']*2
+    kit.materials[-len(faces):] = regions + [side+':cap']*2
 
 
 def hand(side):
     def j(part):
         return part+'.'+side
     s, e, w, p = (point(j(n)) for n in ('UpperArm','Forearm','Wrist','Palm'))
-    upper, fore, wrist, palm = ({j(n):1} for n in ('UpperArm','Forearm','Wrist','Palm'))
+    upper, fore, palm = ({j(n):1} for n in ('UpperArm','Forearm','Palm'))
     tube([(s,.063,.072,upper),(s.lerp(e,.20),.064,.065,upper),
           (s.lerp(e,.50),.063,.055,upper),(s.lerp(e,.86),.045,.042,upper),
           (e,.044,.043,{j('UpperArm'):.5,j('Forearm'):.5}),
           (e.lerp(w,.16),.049,.049,fore),(e.lerp(w,.40),.046,.047,fore),
-          (e.lerp(w,.75),.035,.034,fore),(w,.030,.022,{j('Forearm'):.5,j('Wrist'):.5})],10,side,'arm')
-    kit.use(j('Palm'))
-    tube([(w,.028,.018,wrist),(w.lerp(p,.50),.034,.017,{j('Wrist'):.6,j('Palm'):.4}),
+          (e.lerp(w,.75),.035,.034,fore),
+          (e.lerp(w,.93),.030,.023,{j('Forearm'):.74,j('Wrist'):.26}),
+          (w,.029,.019,{j('Forearm'):.30,j('Wrist'):.70}),
+          (w.lerp(p,.25),.031,.018,{j('Wrist'):.80,j('Palm'):.20}),
+          (w.lerp(p,.50),.034,.017,{j('Wrist'):.6,j('Palm'):.4}),
+          (w.lerp(p,.75),.038,.016,{j('Wrist'):.30,j('Palm'):.70}),
           (p,.041,.014,palm),(p+Vector((0,0,-.029)),.039,.013,palm),
-          (p+Vector((0,0,-.037)),.033,.010,palm)],10,side,'palm')
+          (p+Vector((0,0,-.037)),.033,.010,palm)],10,side,'arm',wrist_row=9)
     for digit,r in [('Thumb',.0115),('Index',.0095),('Middle',.010),('Ring',.0093),('Little',.008)]:
         bones=[j(n) for n in rig['xrJointOrder'] if n.startswith(digit)]
         rings=[]
@@ -90,21 +108,17 @@ def hand(side):
             rings.append((pos,size,size*.83,{previous:.4,bone:.6}))
             if i<len(bones)-1:
                 end=point(bones[i+1])
-                rings.append((pos.lerp(end,.41),size*.94,size*.77,{bone:1}))
-        tube(rings,7,side,digit)
-        # Flat keratin nail covers a portion of the final phalanx. A short tip
-        # patch remains tip-weighted, giving the XR tip a visible influence.
-        distal,tip=bones[-2:]
-        kit.use(distal)
-        nail=point(distal).lerp(point(tip),.63)+Vector((0,r*.58,0))
-        first_face=len(kit.faces)
-        kit.ell(to_blender(nail),(r*.55,r*.79,.0016),side+':nail',8,3)
-        nx,ny,_=to_blender(nail)
-        for face in range(first_face,len(kit.faces)):
-            kit.uv[face]=[(.5+(kit.verts[i][0]-nx)/(r*1.10),.5+(kit.verts[i][1]-ny)/(r*1.58))
-                          for i in kit.faces[face]]
-        kit.use(tip)
-        kit.ell(to_blender(point(tip)),(r*.33,r*.32,r*.27),side+':tip',7,3)
+                if i == len(bones)-2:
+                    rings.append((pos.lerp(end,.26),size*.99,size*.83,{bone:1}))
+                    nail_row = len(rings)
+                    rings.append((pos.lerp(end,.81),size*.73,size*.61,{bone:1}))
+                else:
+                    rings.append((pos.lerp(end,.41),size*.94,size*.77,{bone:1}))
+        # The thumbnails face the radial side when the thumb opposes the pads.
+        radial = -1 if side == 'R' else 1
+        dorsal = (radial,.30,0) if digit=='Thumb' else (0,1,0)
+        tube(rings,8,side,digit,dorsal=dorsal,nail_row=nail_row)
+
 
 
 def build():

@@ -59,6 +59,16 @@ def build(slug):
                 coords.append([(j/6,0),((j+1)/6,0),((j+1)/6,1),(j/6,1)])
         k.add(vertices,faces,'blood',coords)
         k.materials[-6:]=['hide']*6
+        # Three arms retain the dark retractor that pulls the hooked phalanx
+        # shut. Their alternating bare counterparts expose the bone levers.
+        if i in (0,2,4):
+            def point(radius, height, offset):
+                return (radius*cos(t)-offset*sin(t),radius*sin(t)+offset*cos(t),height)
+            joint=point(.61,1.49,.052)
+            heel=point(.67,1.29,.057)
+            k.limb(b,joint,.032,.063,'hide',7)
+            k.limb(joint,heel,.063,.038,'choir_flesh',7)
+            k.limb(heel,c,.038,.014,'shell_inner',6)
         k.motion[f'Arm{i}']=(14*sin(t),14*cos(t),8)
     k.part('Pendulum',(0,0,1.01),'Body')
     k.limb((0,0,.99),(0,0,.37),.012,.014,'brass')
