@@ -49,7 +49,11 @@ public:
                key=="comet_brood" || key=="triune_obelisk" || key=="rook_of_frost";
     }
     static bool retired(std::string_view key){
-        return key=="lancet_key" || key=="wax_pass" || key=="mourning_coin" || key=="wake_register";
+        static constexpr std::string_view legacyKeys[]{
+#include "../combat/retired-pickups.inc"
+        };
+        for (auto legacy : legacyKeys) if (key==legacy) return true;
+        return false;
     }
     Inventory(const std::filesystem::path& root,Adventurer& actor):player(actor) {
         const auto roster=Json::parse(std::ifstream(root/"review/catalog.json"));

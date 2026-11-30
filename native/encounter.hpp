@@ -201,9 +201,10 @@ public:
     }
     // Call at a qualified melee stroke or actual projectile release. An unused ticket
     // is closed by miss(), e.g. on timeout, blocked travel or a tracking interruption.
-    uint64_t begin(size_t hand,const std::string& key,Ammo ammo=Ammo::Plain) {
+    uint64_t begin(size_t hand,const std::string& key,Ammo ammo=Ammo::Plain,bool groupStroke=false) {
         const auto& id=player.weapon(hand);
-        if (id.empty()||(hp<=0 && key!="fire")||!player.champion.alive()) return 0;
+        if (id.empty() || !player.champion.alive()) return 0;
+        if (hp<=0 && key!="fire" && !(groupStroke && key=="strike")) return 0;
         const auto& actions=player.balance.weapon(id).at("actions");
         if (!actions.contains(key)) return 0;
         const auto& a=actions.at(key);
@@ -251,11 +252,26 @@ public:
         return token;
     }
     void miss(uint64_t token) {pending.erase(token);}
+    // A stroke or shot spends its resources at release. Resolve that same use
+    // on the body it actually reached, even when another resident led the cue.
+    HitResult hitOther(uint64_t token,Encounter& recipient,float followThrough=0) {
+        auto use=pending.extract(token);
+        if(use.empty() || !recipient.health() || &player!=&recipient.player)return {};
+        auto& action=use.mapped();
+        if(action.action=="strike" || action.action=="counter"){
+            action.action=recipient.counterOpening()?"counter":"strike";
+            action.opening=recipient.opening;
+        }else if(action.action!="fire")return {}; // Returns belong to their caster.
+        return recipient.resolveHit(action,false,true,followThrough);
+    }
     HitResult hit(uint64_t token,bool weakpoint=false,bool bodyContact=false,float followThrough=0) {
-        HitResult result;
         auto node=pending.extract(token);
-        if (node.empty() || hp==0) return result;
-        const auto& use=node.mapped();
+        if (node.empty() || hp==0) return {};
+        return resolveHit(node.mapped(),weakpoint,bodyContact,followThrough);
+    }
+private:
+    HitResult resolveHit(const Use& use,bool weakpoint,bool bodyContact,float followThrough) {
+        HitResult result;
         if (!use.projectile && player.equipmentRevision(use.hand)!=use.revision) return result;
         if (use.action=="counter" && ((!weakpoint && !bodyContact) || !exposed() || use.opening!=opening)) return result;
         const bool returned=use.action=="riposte" || use.action=="deflect";
@@ -288,6 +304,7 @@ public:
         practice(a);
         return result;
     }
+public:
     // contactId identifies a single attack collision or one individual bolt. A
     // marked catch awards one live charge, even if the two hands overlap it.
     int receive(uint64_t contactId,BodyPart location,const std::string& move,Defence defence,

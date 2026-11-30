@@ -570,8 +570,8 @@ void dungeonPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& wind
 // frame is the attacker's tell; every subsequent frame uses normal simulation.
 void combatPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,const fs::path& root,
                    const fs::path& directory,const std::string& subject){
-    const bool volley=subject=="volley",rhythmic=subject=="rhythm";
-    if(!volley && !rhythmic && subject!="guard")throw std::invalid_argument("Use --preview-combat guard, volley or rhythm");
+    const bool volley=subject=="volley",rhythmic=subject=="rhythm" || subject=="rhythm-recovery";
+    if(!volley && !rhythmic && subject!="guard")throw std::invalid_argument("Use --preview-combat guard, volley, rhythm or rhythm-recovery");
     fs::create_directories(directory);
     scene.setRhythmEnabled(rhythmic);
     scene.startDungeon(824,2.8f,2.6f,volley?16:19,rhythmic?std::nullopt:std::optional{LampKind::WatchBeam});
@@ -587,7 +587,9 @@ void combatPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& windo
     if(rhythmic)for(auto& item:kit.at("items"))if(item.at("key")=="baroness_glass"){
         item["place"]="hand";item["slot"]=0;
     }
+    if(rhythmic)kit["champion"]["witchlight"]=21;
     scene.restore(kit);
+    if(subject=="rhythm-recovery")scene.previewFlankRecovery();
     const auto profiles=Json::parse(std::ifstream(root/"combat/player-weapons.json"));
     const auto& blade=profiles.at("weapons").at("sainted_sabre");
     auto vec=[](const Json& row){return iron::Vec3{row[0],row[1],row[2]};};
@@ -601,18 +603,54 @@ void combatPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& windo
     const auto audio=Json::parse(std::ifstream(root/"audio/combat/index.json"));
     const std::string tell=audio.at("enemies").at(volley?"lamp_medusa":"warden").at("tell");
     int sample=rhythmic?0:-1,w,h;
-    std::ofstream transport;
-    if(rhythmic)transport.open(directory/"transport.tsv");
+    std::ofstream transport, cameras;
+    if(rhythmic){
+        transport.open(directory/"transport.tsv");
+        cameras.open(directory/"camera.tsv");
+    }
     SDL_GL_GetDrawableSize(window.window,&w,&h);
     auto advance=[&]{
-        if(scene.residentPresent()){
+        if(scene.residentPresent() && !(rhythmic && scene.rhythmCombatActive())){
             const auto chart=scene.worldView({head.p,{}});
             auto toward=iron::rotate(hands::inverse(chart.q),scene.residentCenter()-chart.p);
             head.q=iron::angles(std::atan2(-toward.x,-toward.z),
                                 std::clamp(std::atan2(toward.y,std::hypot(toward.x,toward.z)),-.24f,.12f));
         }
+        if(rhythmic && scene.rhythmCombatActive()){
+            // Follow the opponent's height on landing while preserving the
+            // authored pitch and roll throughout airborne maneuvers.
+            const auto basis=scene.worldView({head.p,{}});
+            if(iron::rotate(basis.q,{0,1,0}).y>.99f){
+                auto residents=scene.rhythmFlankCenters();
+                if(scene.residentPresent())residents.push_back(scene.residentCenter());
+                const auto forward=iron::rotate(head.q,{0,0,-1});
+                const auto yaw=std::atan2(-forward.x,-forward.z);
+                const auto gaze=iron::rotate(iron::angles(yaw),{0,0,-1});
+                float best=.3f;
+                for(auto point:residents){
+                    const auto to=iron::rotate(hands::inverse(basis.q),point-basis.p);
+                    const float facing=iron::dot(iron::unit(iron::Vec3{to.x,0,to.z}),gaze);
+                    if(facing<=best)continue;
+                    best=facing;
+                    const auto pitch=std::clamp(std::atan2(to.y,std::hypot(to.x,to.z)),-.72f,.28f);
+                    head.q=iron::angles(yaw,pitch);
+                }
+            }
+        }
         inputs[0].grip=hands::Pose{hands::apply(head,{-.32f,-.38f,-.34f}),head.q};
         inputs[1].grip=hands::Pose{hands::apply(head,{.28f,-.32f,-.36f}),head.q};
+        if(rhythmic && scene.rhythmCombatActive()){
+            const auto flanks=scene.rhythmFlankCenters();
+            if(!flanks.empty()){
+                auto& pistol=*inputs[0].grip;
+                const auto world=scene.worldView(pistol);
+                const auto to=flanks.front()-world.p;
+                const auto aim=hands::align({0,0,-1},iron::unit(to));
+                const auto sight=hands::align({0,0,-1},iron::unit(to-iron::rotate(aim,{0,.139f,0})));
+                pistol.q=iron::compose(hands::inverse(scene.worldView(hands::Pose{}).q),sight);
+                inputs[0].trigger=sample==300;
+            }
+        }
         if(!volley && !rhythmic && sample>=8){
             const auto alignment=hands::align(iron::unit(tip-heel),melee::Plane(head).direction(axis));
             inputs[1].grip=hands::Pose{melee::guideCenter(head)-iron::rotate(alignment,(heel+tip)*.5f),
@@ -622,10 +660,13 @@ void combatPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& windo
         for(const auto& e:scene.takeSounds())if(sample<0 && e.path==tell)sample=0;
         if(sample<0)return;
         if(rhythmic){
+            const auto pose=scene.worldView(head);
+            cameras<<sample<<'\t'<<pose.p.x<<'\t'<<pose.p.y<<'\t'<<pose.p.z
+                   <<'\t'<<pose.q.x<<'\t'<<pose.q.y<<'\t'<<pose.q.z<<'\t'<<pose.q.w<<'\n';
             const auto music=scene.rhythmPlayback();
             transport<<sample<<'\t'<<music.audio<<'\t'<<music.position<<'\t'<<music.gain<<'\n';
         }
-        if((rhythmic && sample%6==0) || (!rhythmic && sample%4==0 && sample<=144)){
+        if((rhythmic && sample%3==0) || (!rhythmic && sample%4==0 && sample<=144)){
             renderer.upload(scene);
             renderer.finishLightmap(scene);
             XrView eye{XR_TYPE_VIEW};eye.fov={-.79f,.79f,.64f,-.64f};
@@ -656,14 +697,14 @@ void combatPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& windo
         ++sample;
     };
     if(rhythmic){
-        // Follow the actual first leg, then make short return passes through
-        // the encounter while looking at the opponent. Finish standing still.
         const auto leg=route.at(1)-route.front();
         const auto axis=iron::unit(leg);
         const float extent=std::min(iron::length(leg)*.75f,.80f);
-        for(int i=0;i<=840;++i){
-            const float t=std::min(i,660)/60.f;
-            const float distance=extent-std::abs(std::fmod(.43f*t,2.f*extent)-extent);
+        float distance=0;
+        for(int i=0;i<=480;++i){
+            if(!scene.rhythmCombatActive() && i<360)distance=std::min(extent,distance+.43f/60);
+            if(i>390)distance=std::max(0.f,distance-.36f/60);
+            inputs[0].yDown=i==360;
             head.p=route.front()+axis*distance;head.p.y=1.66f;
             advance();
         }
@@ -821,7 +862,7 @@ int main(int argc,char** argv) try {
             if (!std::isfinite(height)||height<.4f||height>2.5f) throw std::runtime_error("Expected LOCAL eye height in metres");
         } else {
 #ifndef __ANDROID__
-            if(arg=="--help")std::cout<<"Mapped dungeon preview: --room-map ROOM.json --preview OUTPUT.png\nModel study: --preview-model ASSET.glb --preview OUTPUT.png [--preview-backlight] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen]\nCombat sequence: --preview-combat guard|volley|rhythm --preview DIRECTORY\nSpecial actor: --preview-special mimic|doppelganger --preview OUTPUT.png\n";
+            if(arg=="--help")std::cout<<"Mapped dungeon preview: --room-map ROOM.json --preview OUTPUT.png\nModel study: --preview-model ASSET.glb --preview OUTPUT.png [--preview-backlight] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen]\nCombat sequence: --preview-combat guard|volley|rhythm|rhythm-recovery --preview DIRECTORY\nSpecial actor: --preview-special mimic|doppelganger --preview OUTPUT.png\n";
 #endif
             std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--rhythm-combat|--classic-combat] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH | --define-room] [--expand-playspace] [--chamber ID] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
             return arg=="--help"?0:2;

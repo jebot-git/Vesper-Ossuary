@@ -63,6 +63,13 @@ void check(const Skeleton& rig,Side side) {
     in.aim.reset();
     const auto opened=solve(rig,side,in,eye,0);
     expect(opened.source==Source::Touch && near(opened.weaponGrip.p,origin),"controller owns weapon");
+    const Pose cartwheel{{1.2f,.3f,-.6f},iron::angles(.4f,0,iron::pi)};
+    auto inverted=in;
+    inverted.grip=Pose{apply(cartwheel,origin),compose(cartwheel.q,turn)};
+    const auto upsideDown=solve(rig,side,inverted,apply(cartwheel,eye),cartwheel.q);
+    for(int j=0;j<Count;++j)
+        expect(near(upsideDown.bones[j].pose.p,apply(cartwheel,opened.bones[j].pose.p)),
+               "arm joint left the player's inverted frame");
     in.trigger=.68f; in.thumbTouched=true;
     const auto pinch=solve(rig,side,in,eye,0);
     expect(length(pinch.bones[ThumbTip].pose.p-pinch.bones[IndexTip].pose.p)<.018f,"pinching fingertip pads meet");

@@ -39,6 +39,8 @@ public:
     bool soundMuted() const;
     void setRhythmEnabled(bool enabled);
     rhythm::Playback rhythmPlayback() const;
+    std::vector<iron::Vec3> rhythmFlankCenters() const;
+    bool rhythmCombatActive() const;
     // Transient launch override; does not alter the saved graphics preference.
     bool overrideModelMode(bool hd);
     bool hdModelMode() const;
@@ -53,6 +55,7 @@ public:
     void navigationFrame(float dt,hands::Pose head,const std::array<hands::Input,2>& inputs);
 #ifndef __ANDROID__
     void previewSpecial(std::string_view name);
+    void previewFlankRecovery();
 #endif
     const dungeon::DungeonLayout* navigationLayout() const;
     void resizeDungeon(float width,float depth);

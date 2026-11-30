@@ -63,7 +63,8 @@ struct DungeonRun {
     // those identities until the run ends so damage and severance still match.
     std::map<int,unsigned> savedSpecies;
     std::set<int> legacySolo;
-    bool hasPair()const{return mimic.active<0 && pairedRoom(layout.index()) && !legacySolo.contains(layout.index());}
+    bool rhythmGroups=false;
+    bool hasPair()const{return !rhythmGroups && mimic.active<0 && pairedRoom(layout.index()) && !legacySolo.contains(layout.index());}
     unsigned speciesAt(int key) const {
         if(auto i=savedSpecies.find(key);i!=savedSpecies.end())return i->second;
         using Layout=dungeon::DungeonLayout;

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesper Ossuary · Denizen roster</title>
+<style>
+:root { color-scheme:dark; font:15px/1.45 "Source Sans 3",system-ui,sans-serif; color:#f2e8d6; background:#111414; }
+* { box-sizing:border-box; }
+body { margin:0; padding:24px clamp(16px,4vw,64px); max-width:1560px; margin-inline:auto; }
+header, .title, .bar { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+header { border-bottom:1px solid #45493e; padding-bottom:15px; justify-content:space-between; }
+header div { display:flex; align-items:baseline; gap:18px; }
+header strong { font:500 clamp(1.45rem,3vw,2.15rem)/1.2 "Cormorant Garamond",Georgia,serif; }
+header span, small { color:#b5b5a7; }
+h1 { font:500 clamp(1.8rem,4vw,3.2rem)/1.05 "Cormorant Garamond",Georgia,serif; margin:0; }
+.title { justify-content:space-between; padding:18px 0 14px; min-height:75px; }
+#stage { position:relative; display:flex; height:clamp(300px,58vh,730px); background:#22272a; border:1px solid #424540; }
+#reference { position:relative; width:42%; margin:0; background:#292923; border-right:1px solid #58584c; }
+#reference img { width:100%; height:100%; object-fit:contain; display:block; }
+#reference figcaption, #reference:not([hidden]) + #modelview::after { position:absolute; left:8px; top:8px; font-size:.78rem; color:#f1e9d7; background:#191d1de6; padding:3px 7px; pointer-events:none; }
+#reference:not([hidden]) + #modelview::after { content:'Three.js remodel'; }
+#modelview { position:relative; flex:1; min-width:0; }
+#modelview canvas { display:block; width:100%; height:100%; touch-action:none; }
+#status { margin:0; position:absolute; inset:auto 0 0; color:#f8e1bd; background:#171919ee; padding:10px 15px; }
+#status:empty { display:none; }
+.bar { padding:14px 0; }
+a { color:#d5bd91; text-underline-offset:.18em; }
+.meta, nav { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+nav { margin-top:14px; }
+button, select { font:inherit; background:#242827; color:inherit; border:1px solid #656659; border-radius:3px; padding:6px 10px; }
+button { cursor:pointer; }
+button:disabled, select:disabled { opacity:.55; }
+button:hover:enabled, select:hover:enabled { border-color:#d7bc82; }
+:focus-visible { outline:2px solid #e3bc82; outline-offset:2px; }
+label { color:#c3c2b6; display:flex; align-items:center; gap:.6rem; }
+input { accent-color:#d7b27a; min-width:100px; flex:1; }
+output, #metrics { font-variant-numeric:tabular-nums; color:#c5bead; }
+#play { min-width:5rem; }
+.help { margin:0; font-size:.87rem; color:#a5a89e; }
+@media(max-width:600px) { #stage { height:auto; flex-direction:column; } #modelview { flex:none; height:clamp(300px,46vh,440px); } #reference { width:100%; height:220px; border-right:0; border-bottom:1px solid #58584c; } body { padding-top:16px; } header div { gap:9px; } .bar { gap:8px; } header { align-items:flex-start; } }
+</style>
+</head>
+<body>
+<header><div><strong>Vesper Ossuary</strong><span id="catalogue">Denizen roster</span></div>
+<label>Resident<select id="actor" disabled aria-label="Resident"></select></label></header>
+<main>
+<div class="title"><h1 id="name">Denizen roster</h1><div class="meta"><span id="metrics"></span><button type="button" id="compare" hidden aria-pressed="false">Compare design</button><a id="concept" hidden>Design reference</a><a id="model" hidden>Model file</a></div></div>
+<div id="stage"><figure id="reference" hidden><img id="reference-image" alt=""><figcaption>Design reference</figcaption></figure><div id="modelview"><canvas id="model-canvas" aria-label="Interactive three-dimensional model"></canvas></div><p id="status" role="status">Loading roster…</p></div>
+<div class="bar">
+<label>Motion<select id="clip" disabled></select></label>
+<button type="button" id="play" disabled>Play</button>
+<input type="range" id="time" min="0" max="1" step=".001" value="0" disabled aria-label="Animation time">
+<output id="clock" for="time">0.00 s</output>
+<button type="button" id="contact" hidden>Go to contact</button>
+<button type="button" id="reset" disabled>Frame model</button>
+</div>
+<p class="help">Drag to orbit · Scroll or pinch to zoom · Right-drag to pan</p>
+<nav aria-label="Rendered roster sheets"><a href="../../../review/three-roster/lineup.jpg">Common-scale lineup</a><a href="../../../review/three-roster/attacks.webp">Attack motions</a><span id="plates"></span></nav>
+</main>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="./viewer.mjs"></script>
+</body>
+</html>

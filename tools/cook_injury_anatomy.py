@@ -87,21 +87,28 @@ def bind(skin, joint, target):
     return int(choose[np.linalg.norm(skin.verts[corners[choose]] - target, axis=1).argmin()])
 
 
-def main():
-    actors = json.loads((ROOT/'combat/attacks.json').read_text())['actors']
-    catalog = json.loads((ROOT/'review/catalog.json').read_text())
+def main(root=None, cast=None, torsos=None):
+    root = ROOT if root is None else root
+    if cast is None:
+        cast = [line.split() for line in CAST.strip().splitlines()]
+    actors = json.loads((root/'combat/attacks.json').read_text())['actors']
+    catalog = json.loads((root/'review/catalog.json').read_text())
     records = {}
-    for line in CAST.strip().splitlines():
-        slug, part, form = line.split()
-        skin = Skin(ROOT/catalog[slug]['file'])
+    for slug, part, form in cast:
+        skin = Skin(root/catalog[slug]['file'])
         lo, hi = skin.verts.min(axis=0), skin.verts.max(axis=0)
         span = hi-lo
         socket = actors[slug]['sockets']['weapon']
         bind_matrix = np.linalg.inv(skin.inverse[skin.names.index(socket['joint'])])
         emitter = bind(skin, socket['joint'], (bind_matrix @ [*socket['offsetM'], 1])[:3])
-        torso = next(n for n in ('Chest','body','Body','Root','Masonry','Hips') if n in skin.names)
+        if torsos is None:
+            torso = next(n for n in ('Chest','body','Body','Root','Masonry','Hips') if n in skin.names)
+        else:
+            torso = torsos[slug]
         core = skin.verts[skin.joint == skin.names.index(torso)]
         if not len(core):
+            if torsos is not None:
+                raise ValueError(f'{slug}: exposed core {torso} has no weighted surface')
             torso = max(skin.names, key=lambda n:np.count_nonzero(skin.joint == skin.names.index(n)))
             core = skin.verts[skin.joint == skin.names.index(torso)]
         clo, chi = core.min(axis=0), core.max(axis=0)
@@ -132,7 +139,7 @@ def main():
         # Corner indices use the same ordering as the removable triangle runs.
         records[slug]['separationSupportCorners']=[int(i) for _,group in support for i in group]
     assert set(records) == set(actors)
-    (ROOT/'combat/anatomy.json').write_text(json.dumps(records,indent=1)+'\n')
+    (root/'combat/anatomy.json').write_text(json.dumps(records,indent=1)+'\n')
     print(f'Bound {len(records)} actors, {sum(len(r["runs"]) for r in records.values())} detached surface runs')
 
 

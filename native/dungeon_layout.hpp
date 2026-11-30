@@ -330,6 +330,7 @@ public:
     explicit DungeonLayout(uint32_t seed=1,Playspace bounds={},bool expand=false):key(seed),expanded(expand){setBounds(bounds);}
     void setBounds(Playspace bounds){
         if(!bounds.valid())throw std::invalid_argument("Dungeon playspace axes must be between 0.60 and 64 metres");
+        returnAnchor.reset();
         auto car=active.carrier;
         const auto deck=active.platform;
         const auto priorKind=active.obstacle.kind;
@@ -387,7 +388,7 @@ public:
     void enter(int roomIndex,bool completed=false){
         if(!containsRoom(roomIndex))throw std::out_of_range("Unknown dungeon chamber");
         if(completed&&roomIndex!=finalRoom)throw std::invalid_argument("Only the final chamber can hold a completed descent");
-        finished=completed;load(roomIndex);
+        returnAnchor.reset();finished=completed;load(roomIndex);
     }
     const BodyTraversal& traversal()const{return body;}
     void restoreTraversal(bool far,float lift){
@@ -455,10 +456,49 @@ public:
         return {world(stage.p),iron::compose(iron::angles(yaw()),stage.q)};
     }
 
+    // Bind the player's current physical station to the station where the
+    // encounter suspended navigation. Keep the edges of the STAGE rectangle
+    // fixed, so either end of a narrow aisle remains reachable afterwards.
+    void resumeWalking(Vec3 stageHead){
+        if(!previous)return;
+        const Vec3 shift{previous->x-stageHead.x,0,previous->z-stageHead.z};
+        if(std::abs(shift.x)+std::abs(shift.z)<.0001f)returnAnchor.reset();
+        else returnAnchor=ReturnAnchor{stageHead,shift,stageHead};
+    }
     bool step(Vec3 stageHead,float dt=0,bool allowCrossing=true,const std::array<hands::Input,2>& trackedHands={}){
         if(!std::isfinite(stageHead.x)||!std::isfinite(stageHead.y)||!std::isfinite(stageHead.z)){
-            interrupt();return false;
+            returnAnchor.reset();interrupt();return false;
         }
+        if(!returnAnchor)return stepChart(stageHead,dt,allowCrossing,trackedHands);
+        auto& anchor=*returnAnchor;
+        auto axis=[](float real,float from,float last,float& shift,float halfSpan){
+            auto weight=[&](float p){
+                const float remaining=p<from?halfSpan+from:halfSpan-from;
+                return 1.f-std::clamp(std::abs(p-from)/std::max(.001f,remaining),0.f,1.f);
+            };
+            const float w=weight(real);
+            const float travel=real-last+(w-weight(last))*shift;
+            // Release only a fraction of this axis's charted step so returning
+            // from near a boundary cannot ever reverse the walking direction.
+            const float release=.35f*std::abs(travel);
+            shift-=std::clamp(shift,-release,release);
+            return real+w*shift;
+        };
+        auto chartHead=stageHead;
+        chartHead.x=axis(stageHead.x,anchor.actual.x,anchor.last.x,anchor.shift.x,area.width*.5f);
+        chartHead.z=axis(stageHead.z,anchor.actual.z,anchor.last.z,anchor.shift.z,area.depth*.5f);
+        anchor.last=stageHead;
+        if(std::abs(anchor.shift.x)+std::abs(anchor.shift.z)<.0001f)returnAnchor.reset();
+        const bool crossed=stepChart(chartHead,dt,allowCrossing,trackedHands);
+        // Keep stereo separation and reach rigid around the actual tracked
+        // head while the walking chart absorbs the change of station.
+        offset=offset+spin(chartHead-stageHead);
+        return crossed;
+    }
+private:
+    struct ReturnAnchor {Vec3 actual,shift,last;};
+    std::optional<ReturnAnchor> returnAnchor;
+    bool stepChart(Vec3 stageHead,float dt,bool allowCrossing,const std::array<hands::Input,2>& trackedHands){
         dt=std::isfinite(dt)&&dt>=0&&dt<=.25f?dt:0;
         Vec3 stage=bound(stageHead);
         Vec3 next=chart(stage);
@@ -597,7 +637,6 @@ public:
         }
         return changed;
     }
-private:
     uint32_t key;
     const bool expanded;
     Playspace area,visual;

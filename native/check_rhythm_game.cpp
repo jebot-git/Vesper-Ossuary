@@ -16,6 +16,12 @@ int main() try {
         if(!(b%2) && kit==Kit::Blade)require(n.action==Action::Block || n.action==Action::Slash || n.action==Action::Stab || n.action==Action::Counter,"blade kit requested gun action");
         if(!(b%2) && kit==Kit::Gun)require(n.action==Action::Shot || n.action==Action::Intercept || n.action==Action::Riposte,"gun kit requested blade action");
     }
+    for(int64_t downbeat=0;downbeat<=32;downbeat+=4){
+        require(nextFlankStrike(downbeat,0)==downbeat && nextFlankStrike(downbeat,1)==downbeat,
+                "both flanks must strike on the same downbeat");
+        require(nextFlankStrike(downbeat+1,0)==downbeat+1 && nextFlankStrike(downbeat+1,1)==downbeat+3,
+                "alternating flank accents fell off their beats");
+    }
     const auto start=c.position();c.tick(0,1);require(c.position()==start && !c.engaged(),"paused clock moved");
     for(int i=0;i<100;++i)c.tick(.01,.004);
     require(c.engaged() && c.rate()>.78 && c.gain()>.14,"forward travel did not engage phrase");

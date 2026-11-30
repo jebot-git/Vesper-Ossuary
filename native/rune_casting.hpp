@@ -148,6 +148,14 @@ class Caster {
     void cancelStroke(){hand=-1;stroke.clear();}
 public:
     void reset(){cancelStroke();count=timedStrokes=0;phase=Phase::Writing;armed={};elapsed=pointTime=idle=0;}
+    void reframe(Pose change){
+        for(auto* frame:{&plane,&wordPlane}){
+            frame->p=hands::apply(change,frame->p);
+            frame->q=iron::compose(change.q,frame->q);
+        }
+        tip=hands::apply(change,tip);direction=rotate(change.q,direction);
+        sealed.origin=hands::apply(change,sealed.origin);sealed.direction=rotate(change.q,sealed.direction);
+    }
     bool aiming()const{return phase==Phase::Aiming;}
     void approve(const Cast& cast){
         sealed=cast;phase=Phase::Siphon;elapsed=0;armed={};

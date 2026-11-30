@@ -108,7 +108,7 @@ inline Quaternion gripToHand(Side side) {
 inline bool usablePosition(Vec3 v) {
     return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
 }
-inline ArmPose solve(const Skeleton& rig,Side side,const Input& input,Vec3 eye,float torsoYaw) {
+inline ArmPose solve(const Skeleton& rig,Side side,const Input& input,Vec3 eye,Quaternion torso) {
     ArmPose out;
     const int h=int(side);
     const auto& r=rig.rest[h];
@@ -123,10 +123,9 @@ inline ArmPose solve(const Skeleton& rig,Side side,const Input& input,Vec3 eye,f
         if (length(dorsal)>.00005f) knuckleFrame=anatomicalFrame(f,dorsal);
     }
     const bool optical=(pos(Wrist)||pos(Palm)) && (ori(Wrist)||ori(Palm)||knuckleFrame||touch);
-    if ((!optical && !touch) || !usablePosition(eye) || !std::isfinite(torsoYaw)) return out;
+    if ((!optical && !touch) || !usablePosition(eye) || !valid(torso)) return out;
     out.source=optical?Source::Optical:Source::Touch;
     const float sign=h?1.f:-1.f;
-    const auto torso=iron::angles(torsoYaw);
     Quaternion hand{};
     const auto pointing=input.aim && valid(input.aim->q)?normalized(input.aim->q):touch?normalized(input.grip->q):Quaternion{};
     if (touch) hand=compose(pointing,gripToHand(side));
@@ -152,7 +151,8 @@ inline ArmPose solve(const Skeleton& rig,Side side,const Input& input,Vec3 eye,f
     const float span=length(line),upper=length(r[Forearm]-r[UpperArm]),fore=length(r[Wrist]-r[Forearm]);
     const auto aim=unit(line,rotate(torso,{0,0,-1}));
     const auto pole=rotate(torso,{sign*.8f,-1,.2f});
-    const auto backup=std::abs(aim.y)<.8f?Vec3{0,1,0}:Vec3{0,0,1};
+    const auto up=rotate(torso,{0,1,0});
+    const auto backup=std::abs(dot(aim,up))<.8f?up:rotate(torso,{0,0,1});
     const auto bend=unit(pole-aim*dot(pole,aim),unit(cross(backup,aim)));
     const float distance=std::clamp(span,std::abs(upper-fore)+.0001f,upper+fore-.0001f);
     const float along=(upper*upper-fore*fore+distance*distance)/(2*distance);
@@ -222,6 +222,9 @@ inline ArmPose solve(const Skeleton& rig,Side side,const Input& input,Vec3 eye,f
         }
     }
     return out;
+}
+inline ArmPose solve(const Skeleton& rig,Side side,const Input& input,Vec3 eye,float torsoYaw) {
+    return solve(rig,side,input,eye,iron::angles(torsoYaw));
 }
 
 struct Binding { int side=-1,joint=-1; };

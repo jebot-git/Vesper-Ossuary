@@ -26,13 +26,13 @@ struct PolearmSpin {
     float shieldRadius=0;
     bool winding=false,shield=false,continuingSweep=false;
     bool step(float dt,iron::Vec3 grip,iron::Vec3 support,hands::Pose head,float yaw,float reach,
-              iron::Quaternion trackingRotation={}){
+              iron::Quaternion trackingRotation={},iron::Quaternion bodyFrame={}){
         if(dt<=0 || dt>.15f){*this={};return false;}
         // Measure gestures in tracking space. Rotation supplied by a moving
         // platform can move a guard through the room but cannot wind a spin.
         const auto toTracking=hands::inverse(trackingRotation);
         const iron::Vec3 up{0,1,0},shaft=iron::rotate(toTracking,support-grip);
-        normal=iron::rotate(iron::angles(yaw),{0,0,-1});
+        normal=iron::rotate(iron::compose(bodyFrame,iron::angles(yaw)),{0,0,-1});
         center=(grip+support)*.5f;
         const auto relative=iron::rotate(toTracking,center-head.p);
         const auto facing=iron::rotate(toTracking,normal);

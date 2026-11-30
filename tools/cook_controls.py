@@ -14,7 +14,7 @@ DTYPE = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
 LANES = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 
 
-def model(path, role):
+def model(path, role, *, stopper_joint=None):
     data = path.read_bytes()
     length, = struct.unpack_from('<I', data, 12)
     doc = json.loads(data[20:20+length])
@@ -56,10 +56,16 @@ def model(path, role):
     marker[membrane_mask(path.stem, tiles, selector, joints, position, indices)] = 5
     marker[joints=="Cylinder"]=8
     if path.stem == 'mercy_phial':
-        # The stopper starts inside the neck. The flange at 154 mm stays on
-        # the bottle as the player pulls out the stopper and attached cork.
-        height = position[:, 1]
-        marker[(height > .155) | np.isclose(height, .146, atol=1e-6)] = 9
+        if stopper_joint is None:
+            # The original stopper starts inside the neck. Its fixed flange
+            # stays on the bottle when the player pulls the cork.
+            height = position[:, 1]
+            moving = (height > .155) | np.isclose(height, .146, atol=1e-6)
+        else:
+            moving = joints == stopper_joint
+            if not moving.any() or moving.all():
+                raise ValueError(f'{path}: incomplete stopper binding {stopper_joint}')
+        marker[moving] = 9
     if role == 'backpack':
         # Isolate vellum via the padded atlas swatch; thread, leather and the
         # nearby brass buckles retain the sack's normal illumination response.

@@ -43,6 +43,14 @@ inline Note note(uint32_t seed,int64_t beat,Kit kit,unsigned arrangement=0){
     return n;
 }
 
+// Each four-beat bar opens with a unison strike. The left and right
+// flanks answer individually on the second and fourth beat.
+inline int64_t nextFlankStrike(int64_t first,unsigned lane){
+    first=std::max<int64_t>(0,first);
+    for(int64_t beat=first;;++beat)
+        if(beat%4==0 || beat%4==(lane==0?1:3))return beat;
+}
+
 struct Track { std::string audio,title; double duration; std::vector<double> beats; std::vector<double> sections{}; };
 struct Score {
     std::vector<Track> tracks;
@@ -107,16 +115,18 @@ public:
         if(!std::isfinite(saved) || saved<0 || saved>=found->duration || first<0 || first>1000000000)return;
         track=static_cast<size_t>(found-score.tracks.begin());time=saved;offset=first;
     }
-    void tick(double dt,double forwardMetres,bool canEngage=true){
+    void tick(double dt,double forwardMetres,bool canEngage=true,bool inCombat=false){
         if(!std::isfinite(dt) || dt<=0 || dt>.5)return;
         const double measured=std::isfinite(forwardMetres)?std::clamp(forwardMetres/dt,0.,2.):0.;
         speed+=(measured-speed)*(-std::expm1(-dt/.30));
-        if(!canEngage){playingPhrase=false;stillFor=0;}
+        if(inCombat){playingPhrase=true;stillFor=0;}
+        else if(!canEngage){playingPhrase=false;stillFor=0;}
         else if(speed>=.15){playingPhrase=true;stillFor=0;}
         else if(speed<.070){stillFor+=dt;if(stillFor>=.75)playingPhrase=false;}
         else stillFor=0;
-        const double stride=std::clamp((speed-.07)/.48,0.,1.);
-        transportRate+=(.78+.22*stride-transportRate)*(-std::expm1(-dt/.42));
+        const double stride=inCombat?1.:std::clamp((speed-.07)/.48,0.,1.);
+        if(inCombat)transportRate=1.;
+        else transportRate+=(.78+.22*stride-transportRate)*(-std::expm1(-dt/.42));
         const double level=playingPhrase?.57+.28*stride:.14;
         volume+=(level-volume)*(-std::expm1(-dt/.42));
         time+=dt*transportRate;

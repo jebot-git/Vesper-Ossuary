@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesper Ossuary · Attack study</title>
+<style>
+  :root { color-scheme: dark; font: 16px/1.4 "Source Sans 3", system-ui, sans-serif; background: #17191b; color: #eee9df; }
+  body { max-width: 1040px; margin: auto; padding: 3vh 3vw; }
+  header, footer, .captions { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+  h1 { font: 500 clamp(1.45rem, 4vw, 2.2rem) Georgia, serif; margin: .4em 0; }
+  button, select { font: inherit; background: #292a2b; color: inherit; border: 1px solid #756c5c; border-radius: 4px; padding: .4em .7em; }
+  .captions { text-align: center; border-bottom: 1px solid #504b43; padding: .6rem 0; }
+  .captions span { width: 50%; }
+  canvas { width: 100%; height: clamp(260px, 49vw, 510px); display: block; }
+  footer { flex-wrap: wrap; margin: 1rem 0; }
+  input { flex: 1; min-width: 100px; accent-color: #cab386; }
+  output { min-width: 13ch; font-variant-numeric: tabular-nums; }
+  #status { color: #dfb790; }
+</style>
+<header>
+  <h1>Attack study</h1>
+  <select id="actor" aria-label="Resident">
+    <option value="bridle_hound">Bridle Hound</option>
+    <option value="ink_surgeon">Ink Surgeon</option>
+  </select>
+</header>
+<div class="captions"><span>Original take</span><span>Three.js take</span></div>
+<canvas aria-label="Two views of the same attack at the selected animation frame"></canvas>
+<footer>
+  <button id="play" disabled>Play</button>
+  <input id="frame" type="range" aria-label="Animation frame" min="0" step="1" value="20" disabled>
+  <output id="phase" for="frame"></output>
+  <button id="contact" disabled>Go to contact</button>
+</footer>
+<p id="status" role="status">Loading rigs…</p>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="./viewer.mjs"></script>
+</html>

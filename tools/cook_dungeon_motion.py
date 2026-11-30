@@ -100,18 +100,20 @@ def separation_support(skin,removable,clips):
             for joint in np.unique(joints[keep])]
 
 
-def main():
+def main(root=None, denizens=DENIZENS, removable=None):
     from cook_injury_anatomy import CAST
-    catalogue = json.loads((ROOT/'review/catalog.json').read_text())
-    attacks=json.loads((ROOT/'combat/attacks.json').read_text())['actors']
-    removable={slug:part for slug,part,_ in (line.split() for line in CAST.strip().splitlines())}
-    output = bytearray(b'VDM4'+struct.pack('<I', len(DENIZENS)))
-    for enemy in DENIZENS:
+    root = ROOT if root is None else root
+    catalogue = json.loads((root/'review/catalog.json').read_text())
+    attacks=json.loads((root/'combat/attacks.json').read_text())['actors']
+    if removable is None:
+        removable={slug:part for slug,part,_ in (line.split() for line in CAST.strip().splitlines())}
+    output = bytearray(b'VDM4'+struct.pack('<I', len(denizens)))
+    for enemy in denizens:
         path = catalogue[enemy]['file']
-        skin = Skin(ROOT/path)
+        skin = Skin(root/path)
         # The runtime meshes are rigid multipart skins. Refuse silently losing a
         # second weighted influence if a future character changes that contract.
-        raw = (ROOT/path).read_bytes()
+        raw = (root/path).read_bytes()
         doc = json.loads(raw[20:20+struct.unpack_from('<I', raw, 12)[0]])
         attrs = doc['meshes'][0]['primitives'][0]['attributes']
         weights = skin.array(attrs['WEIGHTS_0'])
@@ -145,10 +147,10 @@ def main():
             points=skin.verts[skin.triangles.ravel()[indices]].astype('<f4')
             output.extend(struct.pack('<BH',joint,len(points)))
             output.extend(points.tobytes())
-    path = ROOT/'dungeon/denizen-motion.bin'
+    path = root/'dungeon/denizen-motion.bin'
     path.parent.mkdir(exist_ok=True)
     path.write_bytes(output)
-    print(f'{len(DENIZENS)} denizens, 72 gait, offensive and stagger takes, {len(output):,} bytes')
+    print(f'{len(denizens)} denizens, {9*len(denizens)} gait, offensive and stagger takes, {len(output):,} bytes')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,82 @@
+{
+  "beasts-quadrupeds.png": [
+    [
+      "bridle_hound",
+      "processional_hart",
+      "pallbearer_sow",
+      "siphon_courser"
+    ],
+    [
+      "sacristy_terrapin",
+      "grave_shingle",
+      "triptych_lynx",
+      "candle_ewe"
+    ]
+  ],
+  "beasts-arthropods.png": [
+    [
+      "hearse_crab",
+      "clockglass_widow",
+      "sexton_scorpion",
+      "incense_train"
+    ],
+    [
+      "margin_mantis",
+      "sluice_beetle",
+      "votive_flea",
+      "vault_louse"
+    ]
+  ],
+  "beasts-fliers.png": [
+    [
+      "window_moth",
+      "peal_bat",
+      "pall_crane",
+      "chasuble_ray"
+    ],
+    [
+      "catafalque_kite",
+      "obol_wasp",
+      "lamp_medusa",
+      "lantern_garpike"
+    ]
+  ],
+  "beasts-radials.png": [
+    [
+      "reliquary_snail",
+      "hem_threader",
+      "ambulance_star",
+      "rosary_asp"
+    ],
+    [
+      "font_hydra",
+      "choir_clam",
+      "marrow_parasol",
+      "cistern_cantor"
+    ]
+  ],
+  "reliquaries.png": [
+    [
+      "warden",
+      "last_visitor"
+    ],
+    [
+      "widows_oculus",
+      "mimic",
+      "doppelganger"
+    ]
+  ],
+  "bestiary.png": [
+    [
+      "bridle_hound",
+      "window_moth",
+      "salter_of_names",
+      "ink_surgeon"
+    ],
+    [
+      "vesper_astronomer",
+      "lamp_medusa",
+      "hearth_chimera"
+    ]
+  ]
+}

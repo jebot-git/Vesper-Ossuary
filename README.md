@@ -4,7 +4,7 @@ An original gothic infirmary for a first-person, grid-based dungeon crawler. The
 
 ## Rhythm combat prototype
 
-The native dungeon client plays the nine-track Vesper soundtrack. Walking brings forward a score for the weapons actually held. Stop to prepare, or cast with an empty hand at any point. [Track list, beatmaps and controls](audio/rhythm/README.md)
+The native dungeon client plays the nine-track Vesper soundtrack. Approach a group to enter beat-timed combat. The score moves you between opponents while your tracked hands aim, guard, strike or cast. Defeat the group or retreat to return to tracked walking. [Track list, beatmaps and controls](audio/rhythm/README.md)
 
 The illustrated field manual explains how to read inscriptions, treat wounds, use supplies and handle weapons. It includes the full weapon and armour tables. In the headset, open the sack to read the parchment map and inspect the wound marks on the equipment doll. [Download the field manual (PDF)](player/field-manual.pdf)
 
@@ -25,6 +25,8 @@ Build from the repository root on the Linux development machine. The scripts wri
 | Standalone Quest 3 | `python3 tools/build_quest.py` | Sideload the APK and open Vesper Ossuary from Unknown Sources. |
 
 The desktop clients use the active OpenXR runtime. The Linux packaging script uses Fedora/Nobara RPM metadata. Cross-builds reuse the sibling Mecha Hack XR target builds and the Iron Soldier XR dependency cache. Windows also uses libpng from the sibling fltk-vr tree. Quest uses Android SDK platform 34, build-tools 36.1.0, NDK 29.0.14206865, and a JDK. The default sideload build uses the local Android debug keystore.
+
+Explore the [animated Three.js enemy roster](tools/three_rhythm/remodel/README.md) and the [Three.js equipment gallery](tools/three_rhythm/equipment/README.md) to inspect 36 active enemies including the Mimic and Doppelganger, 24 weapons, 20 items and inventory accessories, and six modular outfits.
 
 Playable builds use the standard models. The HD equipment and denizen authoring studies are kept in a separate local archive.
 

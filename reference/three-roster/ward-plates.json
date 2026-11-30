@@ -1,0 +1,75 @@
+{
+  "method": "Built-in ImageGen, using bestiary.png as the visual reference. Each continuation was generated in one pass.",
+  "sourceBrief": "review/denizen-variety.md",
+  "layout": "Four full bodies across the top and three across the bottom. Read both rows left to right.",
+  "promptPrefix": "Create a new landscape 3:2 high-detail concept design sheet for the Vesper Ossuary gothic infirmary game. Use the provided bestiary.png only as STYLE REFERENCE for this original new artwork. Seven different creatures, four isolated full-body models along the top and three along the bottom, exactly in the order specified. Match the graceful small silhouette decisions, aged painted ivory porcelain, tarnished brass filigree, faded embroidered oxblood velvet, smoky teal glass and isolated amber weak-point lamps of the reference. Soft neutral warm grey atelier background, grounded contact shadows, material-rich soft studio lighting, front three-quarter views, unobscured contours, readable negative spaces. Each subject is anatomically and mechanically distinct. No type, labels, frames, letters or numbers. Allow breathing space around each silhouette. Exact figures in left-to-right order:",
+  "patrol": {
+    "file": "bestiary.png",
+    "top": {
+      "3": "salter_of_names",
+      "4": "ink_surgeon"
+    },
+    "bottom": {
+      "1": "vesper_astronomer",
+      "3": "hearth_chimera"
+    }
+  },
+  "plates": {
+    "ward-officers.png": {
+      "top": [
+        "flue_keeper",
+        "cistern_diver",
+        "mortuary_bellows",
+        "glass_lecturer"
+      ],
+      "bottom": [
+        "vestry_porter",
+        "choir_twin",
+        "night_cartographer"
+      ],
+      "promptSuffix": "Top row: (1) Flue Keeper, a lean sooty beaked sexton with two tall off-centre shoulder chimneys, air sacs and a hooked lantern; (2) Cistern Diver, squat broad-bellied armoured diver, brass round helmet, barred porthole, flaring gill cages, wrist nozzle; (3) Mortuary Bellows, broad oxhide enforcer with pleated twin lungs held in ivory rib stays, respirator face and an enormous flared horn forearm; (4) Glass Lecturer, stilt-legged scholar with split turquoise glass ampoule cranium revealing a soft lobe, halo and high ring staff. Bottom row: (5) Vestry Porter, bent beneath an enormous high peaked reliquary chest strapped on its back with ivory hooked hands, a hanging iron ring in its fist; (6) Choir Twin, two asymmetric singing faces under one halo, red joined throats, burgundy cassock and bronze handbell; (7) Night Cartographer, short hunched blind surveyor with pointed mask, monocular loupe, oversized inverted-V dividers over its back bearing a parchment chart and a graduated rod."
+    },
+    "ward-magistrates.png": {
+      "top": [
+        "tithe_weight",
+        "latch_bailiff",
+        "wheel_penitent",
+        "urn_groom"
+      ],
+      "bottom": [
+        "wax_arbitrator",
+        "quay_knocker",
+        "undertow_usher"
+      ],
+      "promptSuffix": "Top row: (1) Tithe Weight, heavy slab-faced stone and brass golem with exposed red heart behind slipped ribs and twin dangling plumb bobs; (2) Latch Bailiff, tall serrated key-bit helmet, upright key-shaped mace and open portcullis shield, central warm red wax chest seal; (3) Wheel Penitent, bent skeletal torso riding one large spoked wheel in place of legs, sinew axle and a dark spade; (4) Urn Groom, small porcelain-bodied porter with an urn for a head, open handles on both sides, pale stalks feel through one broken cheek, medic's phial. Bottom row: (5) Wax Arbitrator, blindfolded judge, three wax seals on the crown, sagging wax jaw, oversized hand stamp and mallet; (6) Quay Knocker, stocky iron-grey dock brute whose jaw is a giant brass door knocker ring running through its tongue, oversized armoured knuckle gloves, red flexor cables; (7) Undertow Usher, long fin-eared fishlike acolyte in a trailing teal scale robe with flared gill slots and a tall forked scepter."
+    },
+    "ward-devotees.png": {
+      "top": [
+        "velum_dancer",
+        "knuckle_pilgrim",
+        "mirrorgraft",
+        "scarlet_almoner"
+      ],
+      "bottom": [
+        "ossuary_surrogate",
+        "carrion_chandler",
+        "cradle_widow"
+      ],
+      "promptSuffix": "Top row: (1) Velum Dancer, tall porcelain masked performer with one large high and one low pleated oxblood and teal handfan using ivory fingerbones as radial stays, loose ribbon; (2) Knuckle Pilgrim, hunched beast on two short legs and long knuckle-bearing arms, raised arches of red shoulder sinew, bowed spine; (3) Mirrorgraft, stilt-legged figure with three stalked cranial mirrors, two faceted splitting hand shutters around a central iris; (4) Scarlet Almoner, small hooded crimson-robed collector with a wide brass bowl with biting lip and coins hanging over its rim, opposite hand hangs a chain and donation weight. Bottom row: (5) Ossuary Surrogate, slender four-armed ivory marionette hanging from a yoke and four visible wires, open ribcage around suspended cord, second jaw and lower bone blades; (6) Carrion Chandler, very low legless slug of tallow, hanging ivory wax rivulets, living mouth and multiple burning wicks on the slug's raised neck and back; (7) Cradle Widow, eight-legged dark spider, distinct elevated cradle strapped to its swollen abdomen, pale wax swaddling and egg membranes above bright front fangs."
+    },
+    "ward-apparatus.png": {
+      "top": [
+        "organ_votary",
+        "tide_chorister",
+        "thorn_abbess",
+        "marrow_notary"
+      ],
+      "bottom": [
+        "pulpit_runner",
+        "shutter_saint",
+        "last_archivist"
+      ],
+      "promptSuffix": "Top row: (1) Organ Votary, four-legged antique pipe organ with keyboard and seven tall fluted brass pipes, each with living lip and vocal cord, suspended bellows below; (2) Tide Chorister, blue green scaled coiled marine gastropod, seven separate flared ivory throat horns fan like a crown over a single larynx; (3) Thorn Abbess, tall gnarled tree with five walking roots, four distinct crooked branches ending in ivory sickles, face tucked into split bark, red larynx cord; (4) Marrow Notary, small animated open manuscript sled bearing an ivory skull seal and a single articulated bony arm brandishing a giant split quill. Bottom row: (5) Pulpit Runner, an elegant tilted wooden lectern on exactly one tall stilt with a tendon running down it, a small preaching mouth in its bookrest and a side-mounted lance; (6) Shutter Saint, small grounded Gothic triptych on a stone altar pedestal, a single teal staring eye and two wide hinged oxblood doors lined with brass spikes; (7) Last Archivist, mobile antique printing press on four small iron wheels, twin columns supporting a dentate platen suspended above a stack of ledgers, small indexing claw reaching sideways."
+    }
+  }
+}

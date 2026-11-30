@@ -237,6 +237,18 @@ public:
         return unit(point(socket+ray*.005f)-point(socket));
     }
     bool initialized()const{return ready;}
+    // Carry an existing stroke through a change of the player's tracking frame.
+    // World positions move with the origin, directions and velocities only rotate.
+    void reframe(Pose change) {
+        if(!ready)return;
+        auto move=[&](Vec3& p){p=hands::apply(change,p);};
+        auto turn=[&](Vec3& v){v=rotate(change.q,v);};
+        move(simulated.p);move(lastGrip.p);move(tip);move(flexMass);move(strokeOrigin);move(peakPalm);
+        simulated.q=compose(change.q,simulated.q);
+        lastGrip.q=compose(change.q,lastGrip.q);
+        turn(velocity);turn(angularVelocity);turn(flexVelocity);turn(bend);turn(strokeAxis);
+        for(auto& sample:path){move(sample.p);move(sample.tracked);move(sample.palm);}
+    }
     float strokeSeconds()const{return engaged?std::max(.001f,clock-strokeStart):0.f;}
     float strokeSpeed()const{return engaged?strokeLength/strokeSeconds():0.f;}
     void strikeRecoil(Vec3 travel,bool guard){

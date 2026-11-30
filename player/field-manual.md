@@ -57,7 +57,7 @@ Stow the sack and sweep the strike face smoothly through the target. Longer arcs
 
 Brace both grips on a polearm. Long, fluid cuts deal damage; a broad sweep around the body or overhead drains guard only. A front spin blocks incoming projectiles only.
 
-Walk along the passage to bring up the music. Opponents approach in groups of one to six, taking turns. Slow down or stop to let the music recede while you reload or change equipment.
+Watch both flankers as the lead resident signals your next action. The beat moves you around the group, even standing still. Aim on landing. Defeat the group or retreat with left Y or a left thumb-to-ring-finger pinch to return to your walking position.
 
 With a blade, align it with BLOCK, sweep along a SLASH or COUNTER arrow, or drive the point through STAB. Brackets mark the head, torso or limb to strike. With a pistol or rifle, SHOOT the marked region. Meet INTERCEPT at the pistol’s aperture, then aim the earned RETURN. Carry a blade and firearm together to alternate between both sets of cues.
 

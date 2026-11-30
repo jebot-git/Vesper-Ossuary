@@ -101,6 +101,19 @@ void checkFight(const Balance& b) {
     shortCut.openForCounter(0);fullCut.openForCounter(0);
     need(shortCut.hit(shortCut.begin(0,"counter"),true).healthLoss <
          fullCut.hit(fullCut.begin(0,"counter"),true,true,1).healthLoss,"full swing damage reward");
+    {
+        Encounter lead(p,"warden"),flank(p,"bridle_hound");
+        const int initialHealth=lead.health();
+        auto shot=lead.begin(1,"fire");
+        need(lead.hitOther(shot,flank).healthLoss>0 && lead.health()==initialHealth &&
+             !lead.hitOther(shot,flank).healthLoss,"a redirected shot must hit exactly one resident");
+        lead.restoreHealth(0);
+        auto cut=lead.begin(0,"strike",Ammo::Plain,true);
+        need(lead.hitOther(cut,flank,1).guardLoss>0,"a surviving flank must take guard damage");
+        flank.openForCounter(0);
+        cut=lead.begin(0,"strike",Ammo::Plain,true);
+        need(lead.hitOther(cut,flank,1).healthLoss>0,"a surviving flank must take counter damage");
+    }
     Encounter melee(p,"warden");
     auto before=p.champion.stamina.current;
     auto missed=melee.begin(0,"strike");

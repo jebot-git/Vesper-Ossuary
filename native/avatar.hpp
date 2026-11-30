@@ -143,10 +143,10 @@ public:
     void resetInjuryMotion(){remains.clear();injuryClock=0;}
     injury::Stage injuryStage()const{return condition;}
     // Update once at the predicted display time and draw the resulting shared pose in both eyes.
-    void update(const Adventurer& player,const std::array<hands::Input,2>& input,iron::Vec3 eye,float torsoYaw,float dt=0,float floorY=0) {
+    void update(const Adventurer& player,const std::array<hands::Input,2>& input,iron::Vec3 eye,iron::Quaternion bodyRotation,float dt=0,float floorY=0) {
         for (size_t i=0;i<2;++i)
-            solved[i]=hands::solve(rig,static_cast<hands::Side>(i),input[i],eye,torsoYaw);
-        const hands::Pose torso{eye-iron::Vec3{0,rig.eyeHeight,0},iron::angles(torsoYaw)};
+            solved[i]=hands::solve(rig,static_cast<hands::Side>(i),input[i],eye,bodyRotation);
+        const hands::Pose torso{eye-iron::rotate(bodyRotation,{0,rig.eyeHeight,0}),bodyRotation};
         posed.clear();
         condition=injury::stage(player.champion);
         if(condition!=injury::Stage::Dead)remains.clear();
@@ -171,6 +171,9 @@ public:
         const auto layer=player.armourMesh(BodyPart::Arms);
         if (!layer.empty()) append(skins.at(layer),torso,true,capture,player.fabricCondition(BodyPart::Arms));
         remains.append(posed,remains.armour,floorY);
+    }
+    void update(const Adventurer& player,const std::array<hands::Input,2>& input,iron::Vec3 eye,float torsoYaw,float dt=0,float floorY=0) {
+        update(player,input,eye,iron::angles(torsoYaw),dt,floorY);
     }
 };
 } // namespace vesper
