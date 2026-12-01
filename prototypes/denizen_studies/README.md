@@ -31,3 +31,9 @@ python3 publish.py /tmp/denizen-plates --fonts /path/to/liberation-fonts
 ```
 
 The font directory option selects Liberation Serif, Sans and Mono for plate lettering. Omit it to use the available Pillow fonts. Publishing validates the population, geometry, pose count and framing of every rendered view.
+
+## Downloadable models
+
+Each numbered plate and each landmark pose links to two exports. GLBs embed the collection’s skin and use metres, Y up, with the character facing +Z. MD3s use one static frame, Z up, +X forward and 32 units per metre. Copy the collection’s `models/denizens/NN/skin.tga` with its MD3s, keeping that relative path under the asset root. Each landmark’s three gait poses and three attack poses are separate snapshots, including grafts that change topology between poses.
+
+The [export manifest](models/manifest.json) maps collection, plate or pose, model name, paths and triangle count. Rebuild all 516 form pairs and 72 pose pairs by running `blender -b --factory-startup --python-exit-code 1 -P export_models.py` from this directory. The exporter evaluates the same part profiles and pose transforms as the four-view renderer and assigns more geometry to larger anatomical features.

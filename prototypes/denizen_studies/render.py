@@ -26,10 +26,11 @@ def signed_power(value, exponent):
 
 
 @lru_cache(maxsize=None)
-def topology(kind):
+def topology(kind, n=None, m=None):
     # Recipes use Y up, with an anterior surface at +Z. Torus apertures
     # run through Z. All templates occupy the unit half-extent envelope.
-    n, m = (16,10) if kind in ('finger','shank','muscle') else (24,16)
+    if n is None:
+        n, m = (16,10) if kind in ('finger','shank','muscle') else (24,16)
     a, b = np.meshgrid(np.arange(n)*tau/n, np.linspace(0, 1, m+1))
     phi = (b-.5)*np.pi
     x, y, z = np.cos(a)*np.cos(phi), np.sin(phi), np.sin(a)*np.cos(phi)
@@ -81,28 +82,34 @@ def topology(kind):
     return vertices, np.array(faces, dtype=np.int32)
 
 
+def pose_part(part, xyz, i):
+    kind, x, y, z, rx, ry, rz, material, tilt, *pitch = part
+    u,v,w = xyz.T
+    # Small anatomical surface variation: skin folds, tendon bands and
+    # sparse mottling. Use local coordinates so details turn with the part.
+    fold = np.sin(15*v + 2.8*w + np.sin(4*u + i))
+    marbling = np.sin(8*u + 3*np.sin(3*v) + 2*w + i)
+    organic = kind in ('egg','ring') and material != 1
+    radius = 1 + (.018*fold + .013*marbling) * (1-v*v) if organic else 1
+    p = xyz * np.array([rx,ry,rz]) * np.asarray(radius).reshape(-1,1)
+    c,s = cos(radians(tilt)),sin(radians(tilt))
+    if pitch:
+        angle=radians(pitch[0])
+        p[:,1],p[:,2] = p[:,1]*cos(angle)-p[:,2]*sin(angle), p[:,1]*sin(angle)+p[:,2]*cos(angle)
+    xx = x + p[:,0]*c - p[:,1]*s
+    yy = y + p[:,0]*s + p[:,1]*c
+    zz = z + p[:,2]
+    return np.column_stack([xx,yy,zz]), fold, marbling, organic
+
+
 def create_mesh(form, palette):
     verts, faces, colours = [], [], []
     offset = 0
     for i, part in enumerate(form['parts']):
         kind, x, y, z, rx, ry, rz, material, tilt, *pitch = part
         xyz, quads = topology(kind)
-        u,v,w = xyz.T
-        # Small anatomical surface variation: skin folds, tendon bands and
-        # sparse mottling. Use local coordinates so details turn with the part.
-        fold = np.sin(15*v + 2.8*w + np.sin(4*u + i))
-        marbling = np.sin(8*u + 3*np.sin(3*v) + 2*w + i)
-        organic = kind in ('egg','ring') and material != 1
-        radius = 1 + (.018*fold + .013*marbling) * (1-v*v) if organic else 1
-        p = xyz * np.array([rx,ry,rz]) * np.asarray(radius).reshape(-1,1)
-        c,s = cos(radians(tilt)),sin(radians(tilt))
-        if pitch:
-            angle=radians(pitch[0])
-            p[:,1],p[:,2] = p[:,1]*cos(angle)-p[:,2]*sin(angle), p[:,1]*sin(angle)+p[:,2]*cos(angle)
-        xx = x + p[:,0]*c - p[:,1]*s
-        yy = y + p[:,0]*s + p[:,1]*c
-        zz = z + p[:,2]
-        verts.append(np.column_stack([xx,-zz,yy]))
+        posed,fold,marbling,organic = pose_part(part,xyz,i)
+        verts.append(np.column_stack([posed[:,0],-posed[:,2],posed[:,1]]))
         tone = .96 + .045*fold + .045*marbling
         if organic:
             tone -= .15*np.exp(-18*marbling**2)

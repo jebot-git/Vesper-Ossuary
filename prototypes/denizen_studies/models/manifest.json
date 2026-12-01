@@ -1,0 +1,4706 @@
+[
+  {
+    "collection": "01_the_sounding_line",
+    "form": "01",
+    "name": "Limpet Pilot",
+    "triangles": 3756,
+    "path": "models/denizens/01/01",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "02",
+    "name": "Draught Eel",
+    "triangles": 3780,
+    "path": "models/denizens/01/02",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "03",
+    "name": "Keel Sister",
+    "triangles": 3792,
+    "path": "models/denizens/01/03",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "04",
+    "name": "Carrack Widow",
+    "triangles": 3336,
+    "path": "models/denizens/01/04",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "05",
+    "name": "Netting Jack",
+    "triangles": 3512,
+    "path": "models/denizens/01/05",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "06",
+    "name": "Trawl Kite",
+    "triangles": 3944,
+    "path": "models/denizens/01/06",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "07",
+    "name": "Skein Whelk",
+    "triangles": 3748,
+    "path": "models/denizens/01/07",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "08",
+    "name": "Haul Mother",
+    "triangles": 3684,
+    "path": "models/denizens/01/08",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "09",
+    "name": "Chalk Fry",
+    "triangles": 3772,
+    "path": "models/denizens/01/09",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "10",
+    "name": "Bathyscope",
+    "triangles": 3708,
+    "path": "models/denizens/01/10",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "11",
+    "name": "Scald Skate",
+    "triangles": 3352,
+    "path": "models/denizens/01/11",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "12",
+    "name": "Kiln Whale",
+    "triangles": 3456,
+    "path": "models/denizens/01/12",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "13",
+    "name": "Margin Sole",
+    "triangles": 3772,
+    "path": "models/denizens/01/13",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "14",
+    "name": "Sounding Nail",
+    "triangles": 3788,
+    "path": "models/denizens/01/14",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "15",
+    "name": "Bearing Pup",
+    "triangles": 3792,
+    "path": "models/denizens/01/15",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "16",
+    "name": "Latitude Head",
+    "triangles": 3948,
+    "path": "models/denizens/01/16",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "17",
+    "name": "Gate Brood",
+    "triangles": 3644,
+    "path": "models/denizens/01/17",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "18",
+    "name": "Tar Snail",
+    "triangles": 3760,
+    "path": "models/denizens/01/18",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "19",
+    "name": "Plug Brother",
+    "triangles": 3720,
+    "path": "models/denizens/01/19",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "20",
+    "name": "Ballast Choir",
+    "triangles": 3752,
+    "path": "models/denizens/01/20",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "21",
+    "name": "Spat Runner",
+    "triangles": 3660,
+    "path": "models/denizens/01/21",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "22",
+    "name": "Nacre Sleeve",
+    "triangles": 3844,
+    "path": "models/denizens/01/22",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "23",
+    "name": "Graft Diver",
+    "triangles": 3756,
+    "path": "models/denizens/01/23",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "24",
+    "name": "The Unstrung Pearl",
+    "triangles": 3712,
+    "path": "models/denizens/01/24",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "25",
+    "name": "Spindrift Foal",
+    "triangles": 3368,
+    "path": "models/denizens/01/25",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "26",
+    "name": "Fluke Keeper",
+    "triangles": 3832,
+    "path": "models/denizens/01/26",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "27",
+    "name": "Tide Flea",
+    "triangles": 3948,
+    "path": "models/denizens/01/27",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "28",
+    "name": "Weather Ear",
+    "triangles": 3740,
+    "path": "models/denizens/01/28",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "29",
+    "name": "Dredge Child",
+    "triangles": 3800,
+    "path": "models/denizens/01/29",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "30",
+    "name": "Lead Line",
+    "triangles": 3404,
+    "path": "models/denizens/01/30",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "31",
+    "name": "Widow's Anchor",
+    "triangles": 3728,
+    "path": "models/denizens/01/31",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "32",
+    "name": "The Keel Below",
+    "triangles": 3756,
+    "path": "models/denizens/01/32",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "33",
+    "name": "Knuckle Buoy",
+    "triangles": 3820,
+    "path": "models/denizens/01/33",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "34",
+    "name": "Dead Reckoner",
+    "triangles": 3344,
+    "path": "models/denizens/01/34",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "35",
+    "name": "The Wet Reflection",
+    "triangles": 3728,
+    "path": "models/denizens/01/35",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "36",
+    "name": "The Dry Berth \u2014 Pilot\u2019s tackle chest",
+    "triangles": 3944,
+    "path": "models/denizens/01/36",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "37",
+    "name": "The Dry Berth \u2014 Net-mending hamper",
+    "triangles": 3784,
+    "path": "models/denizens/01/37",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "38",
+    "name": "The Dry Berth \u2014 Lime sample jar",
+    "triangles": 3708,
+    "path": "models/denizens/01/38",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "39",
+    "name": "The Dry Berth \u2014 Chart drawer",
+    "triangles": 3860,
+    "path": "models/denizens/01/39",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "40",
+    "name": "The Dry Berth \u2014 Bilge plug locker",
+    "triangles": 4084,
+    "path": "models/denizens/01/40",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "41",
+    "name": "The Dry Berth \u2014 Pearl assay case",
+    "triangles": 3848,
+    "path": "models/denizens/01/41",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "42",
+    "name": "The Dry Berth \u2014 Storm-lamp carrier",
+    "triangles": 3772,
+    "path": "models/denizens/01/42",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "43",
+    "name": "The Dry Berth \u2014 Lead-line drum",
+    "triangles": 3808,
+    "path": "models/denizens/01/43",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "gait_1",
+    "name": "Heel plants",
+    "triangles": 3336,
+    "path": "models/denizens/01/gait_1",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "gait_2",
+    "name": "Hip clears keel",
+    "triangles": 3336,
+    "path": "models/denizens/01/gait_2",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "gait_3",
+    "name": "Trailing boot lifts",
+    "triangles": 3336,
+    "path": "models/denizens/01/gait_3",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "attack_1",
+    "name": "Draw the sheet",
+    "triangles": 3324,
+    "path": "models/denizens/01/attack_1",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "attack_2",
+    "name": "Batten broadside",
+    "triangles": 3340,
+    "path": "models/denizens/01/attack_2",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "01_the_sounding_line",
+    "form": "attack_3",
+    "name": "Reef the sail",
+    "triangles": 3316,
+    "path": "models/denizens/01/attack_3",
+    "skin": "models/denizens/01/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "01",
+    "name": "Lint Button",
+    "triangles": 3632,
+    "path": "models/denizens/02/01",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "02",
+    "name": "Half Stocking",
+    "triangles": 3756,
+    "path": "models/denizens/02/02",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "03",
+    "name": "Selvedge Runner",
+    "triangles": 3516,
+    "path": "models/denizens/02/03",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "04",
+    "name": "The Long Petticoat",
+    "triangles": 3212,
+    "path": "models/denizens/02/04",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "05",
+    "name": "Nap Child",
+    "triangles": 3664,
+    "path": "models/denizens/02/05",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "06",
+    "name": "Carding Mistress",
+    "triangles": 3608,
+    "path": "models/denizens/02/06",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "07",
+    "name": "Flock Moth",
+    "triangles": 3540,
+    "path": "models/denizens/02/07",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "08",
+    "name": "Whole Fleece",
+    "triangles": 3320,
+    "path": "models/denizens/02/08",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "09",
+    "name": "Woad Diver",
+    "triangles": 3636,
+    "path": "models/denizens/02/09",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "10",
+    "name": "Tint Fugitive",
+    "triangles": 3628,
+    "path": "models/denizens/02/10",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "11",
+    "name": "Vat Bubble",
+    "triangles": 3560,
+    "path": "models/denizens/02/11",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "12",
+    "name": "The Running Colour",
+    "triangles": 3300,
+    "path": "models/denizens/02/12",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "13",
+    "name": "Allowance",
+    "triangles": 3808,
+    "path": "models/denizens/02/13",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "14",
+    "name": "Dart Pigeon",
+    "triangles": 3600,
+    "path": "models/denizens/02/14",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "15",
+    "name": "Bias Wheel",
+    "triangles": 3308,
+    "path": "models/denizens/02/15",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "16",
+    "name": "Dressmaker's Double",
+    "triangles": 3572,
+    "path": "models/denizens/02/16",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "17",
+    "name": "Stay Kitten",
+    "triangles": 3292,
+    "path": "models/denizens/02/17",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "18",
+    "name": "Try-on Hand",
+    "triangles": 3596,
+    "path": "models/denizens/02/18",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "19",
+    "name": "Basting Flea",
+    "triangles": 3636,
+    "path": "models/denizens/02/19",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "20",
+    "name": "The Fitting Witness",
+    "triangles": 3620,
+    "path": "models/denizens/02/20",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "21",
+    "name": "Organ Pleat",
+    "triangles": 3216,
+    "path": "models/denizens/02/21",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "22",
+    "name": "Cassock Fly",
+    "triangles": 3620,
+    "path": "models/denizens/02/22",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "23",
+    "name": "Prayer Spool",
+    "triangles": 3696,
+    "path": "models/denizens/02/23",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "24",
+    "name": "Fourfold Cantor",
+    "triangles": 3604,
+    "path": "models/denizens/02/24",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "25",
+    "name": "Rucked Sheet",
+    "triangles": 3544,
+    "path": "models/denizens/02/25",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "26",
+    "name": "Sleepless Thimble",
+    "triangles": 3324,
+    "path": "models/denizens/02/26",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "27",
+    "name": "Ladder Stitch",
+    "triangles": 3604,
+    "path": "models/denizens/02/27",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "28",
+    "name": "The Seam Allowance",
+    "triangles": 3588,
+    "path": "models/denizens/02/28",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "29",
+    "name": "Funeral Bow",
+    "triangles": 3616,
+    "path": "models/denizens/02/29",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "30",
+    "name": "Widow's Selvage",
+    "triangles": 3632,
+    "path": "models/denizens/02/30",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "31",
+    "name": "Bridesmaid Knot",
+    "triangles": 3576,
+    "path": "models/denizens/02/31",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "32",
+    "name": "The Hand Within",
+    "triangles": 3212,
+    "path": "models/denizens/02/32",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "33",
+    "name": "Buttonhole Scout",
+    "triangles": 3636,
+    "path": "models/denizens/02/33",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "34",
+    "name": "Processional Singer",
+    "triangles": 3772,
+    "path": "models/denizens/02/34",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "35",
+    "name": "The Wrong Fitting",
+    "triangles": 3276,
+    "path": "models/denizens/02/35",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "36",
+    "name": "The Bottom Hem \u2014 Button tin",
+    "triangles": 3884,
+    "path": "models/denizens/02/36",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "37",
+    "name": "The Bottom Hem \u2014 Carding basket",
+    "triangles": 3668,
+    "path": "models/denizens/02/37",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "38",
+    "name": "The Bottom Hem \u2014 Dye-salt crock",
+    "triangles": 3788,
+    "path": "models/denizens/02/38",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "39",
+    "name": "The Bottom Hem \u2014 Pattern folio",
+    "triangles": 4076,
+    "path": "models/denizens/02/39",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "40",
+    "name": "The Bottom Hem \u2014 Stay case",
+    "triangles": 3892,
+    "path": "models/denizens/02/40",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "41",
+    "name": "The Bottom Hem \u2014 Hymnal box",
+    "triangles": 3892,
+    "path": "models/denizens/02/41",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "42",
+    "name": "The Bottom Hem \u2014 Cot-linen hamper",
+    "triangles": 3708,
+    "path": "models/denizens/02/42",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "43",
+    "name": "The Bottom Hem \u2014 Glove drawer",
+    "triangles": 3820,
+    "path": "models/denizens/02/43",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "gait_1",
+    "name": "Heel anchors",
+    "triangles": 3208,
+    "path": "models/denizens/02/gait_1",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "gait_2",
+    "name": "Hem passes knee",
+    "triangles": 3212,
+    "path": "models/denizens/02/gait_2",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "gait_3",
+    "name": "Back foot lifts",
+    "triangles": 3212,
+    "path": "models/denizens/02/gait_3",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "attack_1",
+    "name": "Train gathers",
+    "triangles": 3200,
+    "path": "models/denizens/02/attack_1",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "attack_2",
+    "name": "Broadside flare",
+    "triangles": 3208,
+    "path": "models/denizens/02/attack_2",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "02_vestment_house",
+    "form": "attack_3",
+    "name": "Pleats close",
+    "triangles": 3208,
+    "path": "models/denizens/02/attack_3",
+    "skin": "models/denizens/02/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "01",
+    "name": "Canal Mite",
+    "triangles": 3964,
+    "path": "models/denizens/03/01",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "02",
+    "name": "Threshold Meter",
+    "triangles": 3924,
+    "path": "models/denizens/03/02",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "03",
+    "name": "Pocket Listener",
+    "triangles": 3756,
+    "path": "models/denizens/03/03",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "04",
+    "name": "Chief Examiner",
+    "triangles": 3612,
+    "path": "models/denizens/03/04",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "05",
+    "name": "Steam Otter",
+    "triangles": 3872,
+    "path": "models/denizens/03/05",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "06",
+    "name": "Whistle Blister",
+    "triangles": 3820,
+    "path": "models/denizens/03/06",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "07",
+    "name": "Reed Loper",
+    "triangles": 3504,
+    "path": "models/denizens/03/07",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "08",
+    "name": "The Stopped Flute",
+    "triangles": 3768,
+    "path": "models/denizens/03/08",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "09",
+    "name": "Copper Pinna",
+    "triangles": 3716,
+    "path": "models/denizens/03/09",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "10",
+    "name": "Sheet Beater",
+    "triangles": 3912,
+    "path": "models/denizens/03/10",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "11",
+    "name": "Lobed Riveter",
+    "triangles": 3896,
+    "path": "models/denizens/03/11",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "12",
+    "name": "Mill Foreman",
+    "triangles": 3900,
+    "path": "models/denizens/03/12",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "13",
+    "name": "Blank Disc",
+    "triangles": 3900,
+    "path": "models/denizens/03/13",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "14",
+    "name": "Dead-Air Bat",
+    "triangles": 3496,
+    "path": "models/denizens/03/14",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "15",
+    "name": "Baffle Girl",
+    "triangles": 3420,
+    "path": "models/denizens/03/15",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "16",
+    "name": "The Listening Test",
+    "triangles": 3776,
+    "path": "models/denizens/03/16",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "17",
+    "name": "Flight Counter",
+    "triangles": 3760,
+    "path": "models/denizens/03/17",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "18",
+    "name": "Riser Cat",
+    "triangles": 4008,
+    "path": "models/denizens/03/18",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "19",
+    "name": "Echo Toad",
+    "triangles": 3776,
+    "path": "models/denizens/03/19",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "20",
+    "name": "Missing Octave",
+    "triangles": 3912,
+    "path": "models/denizens/03/20",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "21",
+    "name": "Felt Hammer",
+    "triangles": 3864,
+    "path": "models/denizens/03/21",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "22",
+    "name": "Anvil Skate",
+    "triangles": 3952,
+    "path": "models/denizens/03/22",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "23",
+    "name": "Ringing Worm",
+    "triangles": 3880,
+    "path": "models/denizens/03/23",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "24",
+    "name": "The Great Stapes",
+    "triangles": 3524,
+    "path": "models/denizens/03/24",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "25",
+    "name": "Shift Whistler",
+    "triangles": 3828,
+    "path": "models/denizens/03/25",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "26",
+    "name": "Blanket Moth",
+    "triangles": 3432,
+    "path": "models/denizens/03/26",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "27",
+    "name": "Wristwatch",
+    "triangles": 3848,
+    "path": "models/denizens/03/27",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "28",
+    "name": "Tinnitus Queen",
+    "triangles": 3912,
+    "path": "models/denizens/03/28",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "29",
+    "name": "Bell Foetus",
+    "triangles": 3656,
+    "path": "models/denizens/03/29",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "30",
+    "name": "Clapper Calf",
+    "triangles": 3676,
+    "path": "models/denizens/03/30",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "31",
+    "name": "Bronze Cochlea",
+    "triangles": 3860,
+    "path": "models/denizens/03/31",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "32",
+    "name": "First Impact",
+    "triangles": 3892,
+    "path": "models/denizens/03/32",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "33",
+    "name": "Wax Breadcrumb",
+    "triangles": 3968,
+    "path": "models/denizens/03/33",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "34",
+    "name": "Walking Receiver",
+    "triangles": 3464,
+    "path": "models/denizens/03/34",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "35",
+    "name": "Feedback Portrait",
+    "triangles": 3820,
+    "path": "models/denizens/03/35",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "36",
+    "name": "The Sound Drawer \u2014 Earplug tin",
+    "triangles": 3972,
+    "path": "models/denizens/03/36",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "37",
+    "name": "The Sound Drawer \u2014 Whistle drawer",
+    "triangles": 3908,
+    "path": "models/denizens/03/37",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "38",
+    "name": "The Sound Drawer \u2014 Rivet hopper",
+    "triangles": 3696,
+    "path": "models/denizens/03/38",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "39",
+    "name": "The Sound Drawer \u2014 Meter case",
+    "triangles": 3964,
+    "path": "models/denizens/03/39",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "40",
+    "name": "The Sound Drawer \u2014 Tuning-fork case",
+    "triangles": 3904,
+    "path": "models/denizens/03/40",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "41",
+    "name": "The Sound Drawer \u2014 Felt pad bin",
+    "triangles": 3820,
+    "path": "models/denizens/03/41",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "42",
+    "name": "The Sound Drawer \u2014 Lunch pail",
+    "triangles": 3772,
+    "path": "models/denizens/03/42",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "43",
+    "name": "The Sound Drawer \u2014 Bell pattern chest",
+    "triangles": 4084,
+    "path": "models/denizens/03/43",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "gait_1",
+    "name": "Near heel down",
+    "triangles": 3612,
+    "path": "models/denizens/03/gait_1",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "gait_2",
+    "name": "Torso sways",
+    "triangles": 3612,
+    "path": "models/denizens/03/gait_2",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "gait_3",
+    "name": "Far knee clears",
+    "triangles": 3612,
+    "path": "models/denizens/03/gait_3",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "attack_1",
+    "name": "Cheek draws in",
+    "triangles": 3616,
+    "path": "models/denizens/03/attack_1",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "attack_2",
+    "name": "Tympanum strikes",
+    "triangles": 3620,
+    "path": "models/denizens/03/attack_2",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "03_the_listening_works",
+    "form": "attack_3",
+    "name": "Cage releases",
+    "triangles": 3612,
+    "path": "models/denizens/03/attack_3",
+    "skin": "models/denizens/03/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "01",
+    "name": "Collar Slug",
+    "triangles": 3472,
+    "path": "models/denizens/04/01",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "02",
+    "name": "Heel Shoot",
+    "triangles": 3680,
+    "path": "models/denizens/04/02",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "03",
+    "name": "Root Hare",
+    "triangles": 3272,
+    "path": "models/denizens/04/03",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "04",
+    "name": "The Unburied Graft",
+    "triangles": 3376,
+    "path": "models/denizens/04/04",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "05",
+    "name": "Scion Wasp",
+    "triangles": 3660,
+    "path": "models/denizens/04/05",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "06",
+    "name": "Cutting Child",
+    "triangles": 3672,
+    "path": "models/denizens/04/06",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "07",
+    "name": "Grafting Knife",
+    "triangles": 3580,
+    "path": "models/denizens/04/07",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "08",
+    "name": "The Blind Union",
+    "triangles": 3756,
+    "path": "models/denizens/04/08",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "09",
+    "name": "Gum Button",
+    "triangles": 3756,
+    "path": "models/denizens/04/09",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "10",
+    "name": "Amber Ox",
+    "triangles": 3380,
+    "path": "models/denizens/04/10",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "11",
+    "name": "Slit Tongue",
+    "triangles": 3320,
+    "path": "models/denizens/04/11",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "12",
+    "name": "The Weeping Row",
+    "triangles": 3216,
+    "path": "models/denizens/04/12",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "13",
+    "name": "Pollen Thief",
+    "triangles": 3696,
+    "path": "models/denizens/04/13",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "14",
+    "name": "Anther Kite",
+    "triangles": 3532,
+    "path": "models/denizens/04/14",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "15",
+    "name": "Dust Collector",
+    "triangles": 3360,
+    "path": "models/denizens/04/15",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "16",
+    "name": "The Sixth Stamen",
+    "triangles": 3720,
+    "path": "models/denizens/04/16",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "17",
+    "name": "Canker Porter",
+    "triangles": 3708,
+    "path": "models/denizens/04/17",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "18",
+    "name": "Cot Nurse",
+    "triangles": 3568,
+    "path": "models/denizens/04/18",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "19",
+    "name": "Bandage Creeper",
+    "triangles": 3764,
+    "path": "models/denizens/04/19",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "20",
+    "name": "Isolation Fruit",
+    "triangles": 3616,
+    "path": "models/denizens/04/20",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "21",
+    "name": "Press Gosling",
+    "triangles": 3228,
+    "path": "models/denizens/04/21",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "22",
+    "name": "Pomace Rind",
+    "triangles": 3580,
+    "path": "models/denizens/04/22",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "23",
+    "name": "Sump Boy",
+    "triangles": 3680,
+    "path": "models/denizens/04/23",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "24",
+    "name": "The Counterweight",
+    "triangles": 3612,
+    "path": "models/denizens/04/24",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "25",
+    "name": "Germ Carrier",
+    "triangles": 3568,
+    "path": "models/denizens/04/25",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "26",
+    "name": "Chaff Doe",
+    "triangles": 3260,
+    "path": "models/denizens/04/26",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "27",
+    "name": "Broker's Pip",
+    "triangles": 3384,
+    "path": "models/denizens/04/27",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "28",
+    "name": "The Open Packet",
+    "triangles": 3560,
+    "path": "models/denizens/04/28",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "29",
+    "name": "Dormant Bud",
+    "triangles": 3520,
+    "path": "models/denizens/04/29",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "30",
+    "name": "Winter Spinner",
+    "triangles": 3772,
+    "path": "models/denizens/04/30",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "31",
+    "name": "Rime Gull",
+    "triangles": 3648,
+    "path": "models/denizens/04/31",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "32",
+    "name": "The Root That Remembers",
+    "triangles": 3652,
+    "path": "models/denizens/04/32",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "33",
+    "name": "Gleaner Midge",
+    "triangles": 3452,
+    "path": "models/denizens/04/33",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "34",
+    "name": "Pollen Courier",
+    "triangles": 3680,
+    "path": "models/denizens/04/34",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "35",
+    "name": "The Second Cutting",
+    "triangles": 3160,
+    "path": "models/denizens/04/35",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "36",
+    "name": "The Nursery Bed \u2014 Rooting pot",
+    "triangles": 3780,
+    "path": "models/denizens/04/36",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "37",
+    "name": "The Nursery Bed \u2014 Scion sleeve",
+    "triangles": 3868,
+    "path": "models/denizens/04/37",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "38",
+    "name": "The Nursery Bed \u2014 Gum crock",
+    "triangles": 3784,
+    "path": "models/denizens/04/38",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "39",
+    "name": "The Nursery Bed \u2014 Pollen sieve",
+    "triangles": 3700,
+    "path": "models/denizens/04/39",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "40",
+    "name": "The Nursery Bed \u2014 Fruit carrying tray",
+    "triangles": 3792,
+    "path": "models/denizens/04/40",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "41",
+    "name": "The Nursery Bed \u2014 Pomace bin",
+    "triangles": 3664,
+    "path": "models/denizens/04/41",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "42",
+    "name": "The Nursery Bed \u2014 Seed strongbox",
+    "triangles": 3744,
+    "path": "models/denizens/04/42",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "43",
+    "name": "The Nursery Bed \u2014 Cold-frame basket",
+    "triangles": 3720,
+    "path": "models/denizens/04/43",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "gait_1",
+    "name": "Gardener plants",
+    "triangles": 3352,
+    "path": "models/denizens/04/gait_1",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "gait_2",
+    "name": "Pelvis passes",
+    "triangles": 3376,
+    "path": "models/denizens/04/gait_2",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "gait_3",
+    "name": "Rear heel rises",
+    "triangles": 3348,
+    "path": "models/denizens/04/gait_3",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "attack_1",
+    "name": "Sap gathers",
+    "triangles": 3500,
+    "path": "models/denizens/04/attack_1",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "attack_2",
+    "name": "Spiral strikes",
+    "triangles": 3136,
+    "path": "models/denizens/04/attack_2",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "04_grafts_without_stock",
+    "form": "attack_3",
+    "name": "Coil recoils",
+    "triangles": 3276,
+    "path": "models/denizens/04/attack_3",
+    "skin": "models/denizens/04/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "01",
+    "name": "Chalk Taster",
+    "triangles": 4072,
+    "path": "models/denizens/05/01",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "02",
+    "name": "Wedge Apprentice",
+    "triangles": 4076,
+    "path": "models/denizens/05/02",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "03",
+    "name": "Seam Biter",
+    "triangles": 4028,
+    "path": "models/denizens/05/03",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "04",
+    "name": "The Prospecting Mother",
+    "triangles": 4048,
+    "path": "models/denizens/05/04",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "05",
+    "name": "Spoil Raker",
+    "triangles": 4112,
+    "path": "models/denizens/05/05",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "06",
+    "name": "The Left Hewer",
+    "triangles": 4040,
+    "path": "models/denizens/05/06",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "07",
+    "name": "Tar Anointer",
+    "triangles": 4016,
+    "path": "models/denizens/05/07",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "08",
+    "name": "Survey Chainman",
+    "triangles": 3996,
+    "path": "models/denizens/05/08",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "09",
+    "name": "Slate Midwife",
+    "triangles": 4088,
+    "path": "models/denizens/05/09",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "10",
+    "name": "Bore Minder",
+    "triangles": 4076,
+    "path": "models/denizens/05/10",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "11",
+    "name": "Grade Reader",
+    "triangles": 4060,
+    "path": "models/denizens/05/11",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "12",
+    "name": "The Seam Notary",
+    "triangles": 3996,
+    "path": "models/denizens/05/12",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "13",
+    "name": "Stone Appraiser",
+    "triangles": 4048,
+    "path": "models/denizens/05/13",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "14",
+    "name": "Core Hooker",
+    "triangles": 3996,
+    "path": "models/denizens/05/14",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "15",
+    "name": "Pit Archivist",
+    "triangles": 4056,
+    "path": "models/denizens/05/15",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "16",
+    "name": "The Lapidary",
+    "triangles": 4124,
+    "path": "models/denizens/05/16",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "17",
+    "name": "Flint Dentist",
+    "triangles": 4000,
+    "path": "models/denizens/05/17",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "18",
+    "name": "Level Keeper",
+    "triangles": 4092,
+    "path": "models/denizens/05/18",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "19",
+    "name": "Bob Carrier",
+    "triangles": 4028,
+    "path": "models/denizens/05/19",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "20",
+    "name": "The Core Librarian",
+    "triangles": 4092,
+    "path": "models/denizens/05/20",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "21",
+    "name": "Surveyor in Debt",
+    "triangles": 4024,
+    "path": "models/denizens/05/21",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "22",
+    "name": "Lime Mourner",
+    "triangles": 4048,
+    "path": "models/denizens/05/22",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "23",
+    "name": "Shingle Porter",
+    "triangles": 4092,
+    "path": "models/denizens/05/23",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "24",
+    "name": "The Fault Foreman",
+    "triangles": 4120,
+    "path": "models/denizens/05/24",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "25",
+    "name": "Rind Chanter",
+    "triangles": 4016,
+    "path": "models/denizens/05/25",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "26",
+    "name": "Pocket Driller",
+    "triangles": 4080,
+    "path": "models/denizens/05/26",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "27",
+    "name": "Counterweight Boy",
+    "triangles": 4008,
+    "path": "models/denizens/05/27",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "28",
+    "name": "The Lift Engineer",
+    "triangles": 4012,
+    "path": "models/denizens/05/28",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "29",
+    "name": "Lode Assayer",
+    "triangles": 4048,
+    "path": "models/denizens/05/29",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "30",
+    "name": "Nodule Nurse",
+    "triangles": 4080,
+    "path": "models/denizens/05/30",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "31",
+    "name": "Spawl Packer",
+    "triangles": 4064,
+    "path": "models/denizens/05/31",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "32",
+    "name": "The Last Measurement",
+    "triangles": 4076,
+    "path": "models/denizens/05/32",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "33",
+    "name": "Tailings Scout",
+    "triangles": 4044,
+    "path": "models/denizens/05/33",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "34",
+    "name": "Fault Cantor",
+    "triangles": 4016,
+    "path": "models/denizens/05/34",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "35",
+    "name": "Assay Double",
+    "triangles": 4092,
+    "path": "models/denizens/05/35",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "36",
+    "name": "Hollow Inclusion \u00b7 Sample drawer",
+    "triangles": 4132,
+    "path": "models/denizens/05/36",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "37",
+    "name": "Hollow Inclusion \u00b7 Sieve hamper",
+    "triangles": 4108,
+    "path": "models/denizens/05/37",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "38",
+    "name": "Hollow Inclusion \u00b7 Slate tablet case",
+    "triangles": 4044,
+    "path": "models/denizens/05/38",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "39",
+    "name": "Hollow Inclusion \u00b7 Core tube rack",
+    "triangles": 4152,
+    "path": "models/denizens/05/39",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "40",
+    "name": "Hollow Inclusion \u00b7 Lime hod",
+    "triangles": 4124,
+    "path": "models/denizens/05/40",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "41",
+    "name": "Hollow Inclusion \u00b7 Survey level case",
+    "triangles": 4108,
+    "path": "models/denizens/05/41",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "42",
+    "name": "Hollow Inclusion \u00b7 Lift wage box",
+    "triangles": 4108,
+    "path": "models/denizens/05/42",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "43",
+    "name": "Hollow Inclusion \u00b7 Geode reliquary",
+    "triangles": 4056,
+    "path": "models/denizens/05/43",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "gait_1",
+    "name": "Boot plants",
+    "triangles": 4048,
+    "path": "models/denizens/05/gait_1",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "gait_2",
+    "name": "Load passes to hip",
+    "triangles": 4048,
+    "path": "models/denizens/05/gait_2",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "gait_3",
+    "name": "Wrist lifts clear",
+    "triangles": 4048,
+    "path": "models/denizens/05/gait_3",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "attack_1",
+    "name": "Crystal palm sights",
+    "triangles": 4048,
+    "path": "models/denizens/05/attack_1",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "attack_2",
+    "name": "Wrist fires rings",
+    "triangles": 4052,
+    "path": "models/denizens/05/attack_2",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "05_stone_that_remembers",
+    "form": "attack_3",
+    "name": "Heavy palm sinks",
+    "triangles": 4052,
+    "path": "models/denizens/05/attack_3",
+    "skin": "models/denizens/05/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "01",
+    "name": "Ticket Taker",
+    "triangles": 3956,
+    "path": "models/denizens/06/01",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "02",
+    "name": "Tent Dresser",
+    "triangles": 3888,
+    "path": "models/denizens/06/02",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "03",
+    "name": "Flying Pin Boy",
+    "triangles": 3928,
+    "path": "models/denizens/06/03",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "04",
+    "name": "The Gate Hoop",
+    "triangles": 3972,
+    "path": "models/denizens/06/04",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "05",
+    "name": "Streamer Tailor",
+    "triangles": 3876,
+    "path": "models/denizens/06/05",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "06",
+    "name": "Ring Porter",
+    "triangles": 4004,
+    "path": "models/denizens/06/06",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "07",
+    "name": "Pointe Mistress",
+    "triangles": 3996,
+    "path": "models/denizens/06/07",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "08",
+    "name": "The Laugh Collector",
+    "triangles": 3928,
+    "path": "models/denizens/06/08",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "09",
+    "name": "Porcelain Usher",
+    "triangles": 3960,
+    "path": "models/denizens/06/09",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "10",
+    "name": "Cheek Clapper",
+    "triangles": 3980,
+    "path": "models/denizens/06/10",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "11",
+    "name": "Cord Handler",
+    "triangles": 3856,
+    "path": "models/denizens/06/11",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "12",
+    "name": "The Vanishing Bedmaker",
+    "triangles": 3888,
+    "path": "models/denizens/06/12",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "13",
+    "name": "Wing Understudy",
+    "triangles": 3884,
+    "path": "models/denizens/06/13",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "14",
+    "name": "Sawhorse Usher",
+    "triangles": 3968,
+    "path": "models/denizens/06/14",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "15",
+    "name": "Foul Juggler",
+    "triangles": 3892,
+    "path": "models/denizens/06/15",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "16",
+    "name": "The Drum Major",
+    "triangles": 4000,
+    "path": "models/denizens/06/16",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "17",
+    "name": "Hat Liner",
+    "triangles": 3924,
+    "path": "models/denizens/06/17",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "18",
+    "name": "Counterbalance",
+    "triangles": 3884,
+    "path": "models/denizens/06/18",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "19",
+    "name": "Loop Swallower",
+    "triangles": 4008,
+    "path": "models/denizens/06/19",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "20",
+    "name": "The Ladder Artist",
+    "triangles": 3868,
+    "path": "models/denizens/06/20",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "21",
+    "name": "Crinoline Valet",
+    "triangles": 3872,
+    "path": "models/denizens/06/21",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "22",
+    "name": "Paint Keeper",
+    "triangles": 3964,
+    "path": "models/denizens/06/22",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "23",
+    "name": "The Passing Hat",
+    "triangles": 3940,
+    "path": "models/denizens/06/23",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "24",
+    "name": "The Peg Choir",
+    "triangles": 3888,
+    "path": "models/denizens/06/24",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "25",
+    "name": "Ribbon Fitter",
+    "triangles": 3888,
+    "path": "models/denizens/06/25",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "26",
+    "name": "Suture Walker",
+    "triangles": 4008,
+    "path": "models/denizens/06/26",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "27",
+    "name": "Snare Sweeper",
+    "triangles": 3984,
+    "path": "models/denizens/06/27",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "28",
+    "name": "The Catcher's Mouth",
+    "triangles": 3960,
+    "path": "models/denizens/06/28",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "29",
+    "name": "Aerial Rigger",
+    "triangles": 3880,
+    "path": "models/denizens/06/29",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "30",
+    "name": "Left Shoe Alone",
+    "triangles": 3956,
+    "path": "models/denizens/06/30",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "31",
+    "name": "Parade Marshal",
+    "triangles": 3932,
+    "path": "models/denizens/06/31",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "32",
+    "name": "The Closing Act",
+    "triangles": 4016,
+    "path": "models/denizens/06/32",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "33",
+    "name": "Call Sheet",
+    "triangles": 3892,
+    "path": "models/denizens/06/33",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "34",
+    "name": "Announcer of Falls",
+    "triangles": 3964,
+    "path": "models/denizens/06/34",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "35",
+    "name": "Curtain Double",
+    "triangles": 3960,
+    "path": "models/denizens/06/35",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "36",
+    "name": "Mislaid Property \u00b7 Ticket drawer",
+    "triangles": 4052,
+    "path": "models/denizens/06/36",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "37",
+    "name": "Mislaid Property \u00b7 Rope coffer",
+    "triangles": 4040,
+    "path": "models/denizens/06/37",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "38",
+    "name": "Mislaid Property \u00b7 Paint pot",
+    "triangles": 3988,
+    "path": "models/denizens/06/38",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "39",
+    "name": "Mislaid Property \u00b7 Peg chest",
+    "triangles": 4056,
+    "path": "models/denizens/06/39",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "40",
+    "name": "Mislaid Property \u00b7 Hat basket",
+    "triangles": 4056,
+    "path": "models/denizens/06/40",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "41",
+    "name": "Mislaid Property \u00b7 Mask cabinet",
+    "triangles": 4020,
+    "path": "models/denizens/06/41",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "42",
+    "name": "Mislaid Property \u00b7 Drum case",
+    "triangles": 4024,
+    "path": "models/denizens/06/42",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "43",
+    "name": "Mislaid Property \u00b7 Collecting box",
+    "triangles": 4012,
+    "path": "models/denizens/06/43",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "gait_1",
+    "name": "Toe points",
+    "triangles": 3972,
+    "path": "models/denizens/06/gait_1",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "gait_2",
+    "name": "Weight passes over toe",
+    "triangles": 3972,
+    "path": "models/denizens/06/gait_2",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "gait_3",
+    "name": "Hoop clears ankle",
+    "triangles": 3972,
+    "path": "models/denizens/06/gait_3",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "attack_1",
+    "name": "Ring frames chest",
+    "triangles": 3972,
+    "path": "models/denizens/06/attack_1",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "attack_2",
+    "name": "Wrist shoves rim",
+    "triangles": 3972,
+    "path": "models/denizens/06/attack_2",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "06_the_last_matinee",
+    "form": "attack_3",
+    "name": "Bursa stretches",
+    "triangles": 3972,
+    "path": "models/denizens/06/attack_3",
+    "skin": "models/denizens/06/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "01",
+    "name": "Brine Sifter",
+    "triangles": 3888,
+    "path": "models/denizens/07/01",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "02",
+    "name": "Ice Watchman",
+    "triangles": 3940,
+    "path": "models/denizens/07/02",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "03",
+    "name": "Float Tender",
+    "triangles": 3876,
+    "path": "models/denizens/07/03",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "04",
+    "name": "The Tuning Fork",
+    "triangles": 3876,
+    "path": "models/denizens/07/04",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "05",
+    "name": "Snow Reader",
+    "triangles": 3824,
+    "path": "models/denizens/07/05",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "06",
+    "name": "Cairn Builder",
+    "triangles": 3884,
+    "path": "models/denizens/07/06",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "07",
+    "name": "Wake Dancer",
+    "triangles": 3876,
+    "path": "models/denizens/07/07",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "08",
+    "name": "The Socket Diver",
+    "triangles": 3980,
+    "path": "models/denizens/07/08",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "09",
+    "name": "Drift Surveyor",
+    "triangles": 3876,
+    "path": "models/denizens/07/09",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "10",
+    "name": "Pelt Bailer",
+    "triangles": 3860,
+    "path": "models/denizens/07/10",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "11",
+    "name": "Stove Doctor",
+    "triangles": 3924,
+    "path": "models/denizens/07/11",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "12",
+    "name": "The Pressure Gardener",
+    "triangles": 3908,
+    "path": "models/denizens/07/12",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "13",
+    "name": "Melt Listener",
+    "triangles": 3912,
+    "path": "models/denizens/07/13",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "14",
+    "name": "Fluke Dresser",
+    "triangles": 3924,
+    "path": "models/denizens/07/14",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "15",
+    "name": "Spindle Keeper",
+    "triangles": 3836,
+    "path": "models/denizens/07/15",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "16",
+    "name": "The Pack Bellows",
+    "triangles": 3876,
+    "path": "models/denizens/07/16",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "17",
+    "name": "Current Pilot",
+    "triangles": 3924,
+    "path": "models/denizens/07/17",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "18",
+    "name": "Core Cutter",
+    "triangles": 3884,
+    "path": "models/denizens/07/18",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "19",
+    "name": "Lichen Counter",
+    "triangles": 3868,
+    "path": "models/denizens/07/19",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "20",
+    "name": "The Filter Sister",
+    "triangles": 3840,
+    "path": "models/denizens/07/20",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "21",
+    "name": "Calving Steward",
+    "triangles": 3880,
+    "path": "models/denizens/07/21",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "22",
+    "name": "Hooded Guide",
+    "triangles": 3924,
+    "path": "models/denizens/07/22",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "23",
+    "name": "Flurry Rigger",
+    "triangles": 3876,
+    "path": "models/denizens/07/23",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "24",
+    "name": "The Hearing Sledge",
+    "triangles": 3876,
+    "path": "models/denizens/07/24",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "25",
+    "name": "Lance Warden",
+    "triangles": 3884,
+    "path": "models/denizens/07/25",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "26",
+    "name": "Cutwater Roper",
+    "triangles": 3852,
+    "path": "models/denizens/07/26",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "27",
+    "name": "Snowblind Rooter",
+    "triangles": 3924,
+    "path": "models/denizens/07/27",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "28",
+    "name": "The Open Lead",
+    "triangles": 3932,
+    "path": "models/denizens/07/28",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "29",
+    "name": "Brash Gleaner",
+    "triangles": 3816,
+    "path": "models/denizens/07/29",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "30",
+    "name": "Rime Broker",
+    "triangles": 3924,
+    "path": "models/denizens/07/30",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "31",
+    "name": "The Flipper Crutch",
+    "triangles": 3904,
+    "path": "models/denizens/07/31",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "32",
+    "name": "The Last Breather",
+    "triangles": 3936,
+    "path": "models/denizens/07/32",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "33",
+    "name": "Sleet Scout",
+    "triangles": 3860,
+    "path": "models/denizens/07/33",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "34",
+    "name": "Aurora Caller",
+    "triangles": 3876,
+    "path": "models/denizens/07/34",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "35",
+    "name": "Warm Shadow",
+    "triangles": 3868,
+    "path": "models/denizens/07/35",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "36",
+    "name": "Winter Stomach \u00b7 Ration drawer",
+    "triangles": 3980,
+    "path": "models/denizens/07/36",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "37",
+    "name": "Winter Stomach \u00b7 Stove scuttle",
+    "triangles": 3960,
+    "path": "models/denizens/07/37",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "38",
+    "name": "Winter Stomach \u00b7 Bait pail",
+    "triangles": 3884,
+    "path": "models/denizens/07/38",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "39",
+    "name": "Winter Stomach \u00b7 Auger case",
+    "triangles": 3972,
+    "path": "models/denizens/07/39",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "40",
+    "name": "Winter Stomach \u00b7 Oil hopper",
+    "triangles": 4028,
+    "path": "models/denizens/07/40",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "41",
+    "name": "Winter Stomach \u00b7 Medicine safe",
+    "triangles": 3932,
+    "path": "models/denizens/07/41",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "42",
+    "name": "Winter Stomach \u00b7 Winch housing",
+    "triangles": 3948,
+    "path": "models/denizens/07/42",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "43",
+    "name": "Winter Stomach \u00b7 Specimen urn",
+    "triangles": 3984,
+    "path": "models/denizens/07/43",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "gait_1",
+    "name": "Boot plants",
+    "triangles": 3876,
+    "path": "models/denizens/07/gait_1",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "gait_2",
+    "name": "Hand feels print",
+    "triangles": 3876,
+    "path": "models/denizens/07/gait_2",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "gait_3",
+    "name": "Listener lifts chin",
+    "triangles": 3876,
+    "path": "models/denizens/07/gait_3",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "attack_1",
+    "name": "Cheek fork quivers",
+    "triangles": 3876,
+    "path": "models/denizens/07/attack_1",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "attack_2",
+    "name": "Shoulder drives rake",
+    "triangles": 3876,
+    "path": "models/denizens/07/attack_2",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "07_below_the_pack",
+    "form": "attack_3",
+    "name": "Bright root exposed",
+    "triangles": 3876,
+    "path": "models/denizens/07/attack_3",
+    "skin": "models/denizens/07/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "01",
+    "name": "Threshold Porter",
+    "triangles": 4100,
+    "path": "models/denizens/08/01",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "02",
+    "name": "Drain Slipper",
+    "triangles": 4060,
+    "path": "models/denizens/08/02",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "03",
+    "name": "Porch Watcher",
+    "triangles": 4020,
+    "path": "models/denizens/08/03",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "04",
+    "name": "The Tenant Below",
+    "triangles": 4088,
+    "path": "models/denizens/08/04",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "05",
+    "name": "Vent Cleaner",
+    "triangles": 4132,
+    "path": "models/denizens/08/05",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "06",
+    "name": "Mullion Setter",
+    "triangles": 4140,
+    "path": "models/denizens/08/06",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "07",
+    "name": "Keyhole Surveyor",
+    "triangles": 4112,
+    "path": "models/denizens/08/07",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "08",
+    "name": "The Shutter Widow",
+    "triangles": 4100,
+    "path": "models/denizens/08/08",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "09",
+    "name": "Tile Witness",
+    "triangles": 4104,
+    "path": "models/denizens/08/09",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "10",
+    "name": "Stair Rod Keeper",
+    "triangles": 4096,
+    "path": "models/denizens/08/10",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "11",
+    "name": "Cistern Hand",
+    "triangles": 4084,
+    "path": "models/denizens/08/11",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "12",
+    "name": "The Load-Bearing Son",
+    "triangles": 4112,
+    "path": "models/denizens/08/12",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "13",
+    "name": "Shutter Fitter",
+    "triangles": 4116,
+    "path": "models/denizens/08/13",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "14",
+    "name": "Cornice Steward",
+    "triangles": 4060,
+    "path": "models/denizens/08/14",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "15",
+    "name": "Soft Landing",
+    "triangles": 4108,
+    "path": "models/denizens/08/15",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "16",
+    "name": "The Rafter Dogman",
+    "triangles": 4012,
+    "path": "models/denizens/08/16",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "17",
+    "name": "Grout Reader",
+    "triangles": 4088,
+    "path": "models/denizens/08/17",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "18",
+    "name": "Lint Sweeper",
+    "triangles": 4080,
+    "path": "models/denizens/08/18",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "19",
+    "name": "Hatch Attendant",
+    "triangles": 4096,
+    "path": "models/denizens/08/19",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "20",
+    "name": "The Empty Cupboard",
+    "triangles": 4132,
+    "path": "models/denizens/08/20",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "21",
+    "name": "Flue Nurse",
+    "triangles": 4132,
+    "path": "models/denizens/08/21",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "22",
+    "name": "Ridge Hand",
+    "triangles": 4020,
+    "path": "models/denizens/08/22",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "23",
+    "name": "Skirting Cutter",
+    "triangles": 4116,
+    "path": "models/denizens/08/23",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "24",
+    "name": "The Door That Kneels",
+    "triangles": 4084,
+    "path": "models/denizens/08/24",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "25",
+    "name": "Chimney Porter",
+    "triangles": 4116,
+    "path": "models/denizens/08/25",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "26",
+    "name": "Closet Clerk",
+    "triangles": 4132,
+    "path": "models/denizens/08/26",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "27",
+    "name": "Gable Tenant",
+    "triangles": 4004,
+    "path": "models/denizens/08/27",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "28",
+    "name": "The Gutter Singer",
+    "triangles": 4064,
+    "path": "models/denizens/08/28",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "29",
+    "name": "The Laid Table",
+    "triangles": 4144,
+    "path": "models/denizens/08/29",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "30",
+    "name": "False Riser",
+    "triangles": 4080,
+    "path": "models/denizens/08/30",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "31",
+    "name": "Mortar Inspector",
+    "triangles": 4128,
+    "path": "models/denizens/08/31",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "32",
+    "name": "The House at Rest",
+    "triangles": 4092,
+    "path": "models/denizens/08/32",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "33",
+    "name": "Joist Scout",
+    "triangles": 4004,
+    "path": "models/denizens/08/33",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "34",
+    "name": "Hallway Voice",
+    "triangles": 4128,
+    "path": "models/denizens/08/34",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "35",
+    "name": "The Other Private Door",
+    "triangles": 4124,
+    "path": "models/denizens/08/35",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "36",
+    "name": "Rent Receiver \u00b7 Parcel drawer",
+    "triangles": 4192,
+    "path": "models/denizens/08/36",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "37",
+    "name": "Rent Receiver \u00b7 Key coffer",
+    "triangles": 4184,
+    "path": "models/denizens/08/37",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "38",
+    "name": "Rent Receiver \u00b7 Tile jar",
+    "triangles": 4120,
+    "path": "models/denizens/08/38",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "39",
+    "name": "Rent Receiver \u00b7 Tool case",
+    "triangles": 4192,
+    "path": "models/denizens/08/39",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "40",
+    "name": "Rent Receiver \u00b7 Linen hamper",
+    "triangles": 4208,
+    "path": "models/denizens/08/40",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "41",
+    "name": "Rent Receiver \u00b7 Stopcock cabinet",
+    "triangles": 4160,
+    "path": "models/denizens/08/41",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "42",
+    "name": "Rent Receiver \u00b7 Ash pan",
+    "triangles": 4160,
+    "path": "models/denizens/08/42",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "43",
+    "name": "Rent Receiver \u00b7 Rent box",
+    "triangles": 4160,
+    "path": "models/denizens/08/43",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "gait_1",
+    "name": "Heel plants",
+    "triangles": 4108,
+    "path": "models/denizens/08/gait_1",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "gait_2",
+    "name": "Hip takes weight",
+    "triangles": 4088,
+    "path": "models/denizens/08/gait_2",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "gait_3",
+    "name": "Trailing foot rises",
+    "triangles": 4108,
+    "path": "models/denizens/08/gait_3",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "attack_1",
+    "name": "Highest tread sinks",
+    "triangles": 4088,
+    "path": "models/denizens/08/attack_1",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "attack_2",
+    "name": "Shoulder drives",
+    "triangles": 4108,
+    "path": "models/denizens/08/attack_2",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "08_tenant_lung",
+    "form": "attack_3",
+    "name": "Lowest gum opens",
+    "triangles": 4108,
+    "path": "models/denizens/08/attack_3",
+    "skin": "models/denizens/08/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "01",
+    "name": "Blink Sentry",
+    "triangles": 3964,
+    "path": "models/denizens/09/01",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "02",
+    "name": "The Wick Reader",
+    "triangles": 4052,
+    "path": "models/denizens/09/02",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "03",
+    "name": "Milky Veil",
+    "triangles": 4012,
+    "path": "models/denizens/09/03",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "04",
+    "name": "Keeper of the Last Lamp",
+    "triangles": 3888,
+    "path": "models/denizens/09/04",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "05",
+    "name": "The Bedside Sitter",
+    "triangles": 3920,
+    "path": "models/denizens/09/05",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "06",
+    "name": "Nod Carpenter",
+    "triangles": 4136,
+    "path": "models/denizens/09/06",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "07",
+    "name": "Vellum Porter",
+    "triangles": 3968,
+    "path": "models/denizens/09/07",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "08",
+    "name": "The Guest Still Watching",
+    "triangles": 3964,
+    "path": "models/denizens/09/08",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "09",
+    "name": "Hourglass Squinter",
+    "triangles": 4084,
+    "path": "models/denizens/09/09",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "10",
+    "name": "Watch Relief",
+    "triangles": 3912,
+    "path": "models/denizens/09/10",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "11",
+    "name": "Wick-Lid Usher",
+    "triangles": 3972,
+    "path": "models/denizens/09/11",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "12",
+    "name": "Nine-Minute Witness",
+    "triangles": 4068,
+    "path": "models/denizens/09/12",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "13",
+    "name": "Dayblind Tenant",
+    "triangles": 3848,
+    "path": "models/denizens/09/13",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "14",
+    "name": "Spare Retina",
+    "triangles": 3944,
+    "path": "models/denizens/09/14",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "15",
+    "name": "The Looking Tenant",
+    "triangles": 4052,
+    "path": "models/denizens/09/15",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "16",
+    "name": "The Noon Error",
+    "triangles": 4116,
+    "path": "models/denizens/09/16",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "17",
+    "name": "Yawning Mason",
+    "triangles": 4044,
+    "path": "models/denizens/09/17",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "18",
+    "name": "Milkglass Shiver",
+    "triangles": 4008,
+    "path": "models/denizens/09/18",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "19",
+    "name": "Dormer Guest",
+    "triangles": 4004,
+    "path": "models/denizens/09/19",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "20",
+    "name": "The Leftward Dream",
+    "triangles": 3956,
+    "path": "models/denizens/09/20",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "21",
+    "name": "Second Shutter",
+    "triangles": 3940,
+    "path": "models/denizens/09/21",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "22",
+    "name": "Blackspot Clerk",
+    "triangles": 4040,
+    "path": "models/denizens/09/22",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "23",
+    "name": "Parallax Surveyor",
+    "triangles": 3896,
+    "path": "models/denizens/09/23",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "24",
+    "name": "The Unexposed Plate",
+    "triangles": 4004,
+    "path": "models/denizens/09/24",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "25",
+    "name": "Dawn Ragpicker",
+    "triangles": 4120,
+    "path": "models/denizens/09/25",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "26",
+    "name": "Marginal Eye",
+    "triangles": 3884,
+    "path": "models/denizens/09/26",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "27",
+    "name": "Ciliary Bellringer",
+    "triangles": 3956,
+    "path": "models/denizens/09/27",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "28",
+    "name": "Godmother of Glare",
+    "triangles": 4028,
+    "path": "models/denizens/09/28",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "29",
+    "name": "Last Lid",
+    "triangles": 3868,
+    "path": "models/denizens/09/29",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "30",
+    "name": "Cataract Purl",
+    "triangles": 3980,
+    "path": "models/denizens/09/30",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "31",
+    "name": "Needle at Sunrise",
+    "triangles": 4044,
+    "path": "models/denizens/09/31",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "32",
+    "name": "The Eye That Woke Alone",
+    "triangles": 4148,
+    "path": "models/denizens/09/32",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "33",
+    "name": "Mote Under Glass",
+    "triangles": 4012,
+    "path": "models/denizens/09/33",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "34",
+    "name": "The Long Eyewitness",
+    "triangles": 3968,
+    "path": "models/denizens/09/34",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "35",
+    "name": "The Delayed Pupil",
+    "triangles": 4072,
+    "path": "models/denizens/09/35",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "36",
+    "name": "Blink Case \u2014 Lamp-trimming box",
+    "triangles": 4160,
+    "path": "models/denizens/09/36",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "37",
+    "name": "Blink Case \u2014 Bedside spectacles case",
+    "triangles": 4164,
+    "path": "models/denizens/09/37",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "38",
+    "name": "Blink Case \u2014 Watch oil drum",
+    "triangles": 4092,
+    "path": "models/denizens/09/38",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "39",
+    "name": "Blink Case \u2014 Survey transit case",
+    "triangles": 4072,
+    "path": "models/denizens/09/39",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "40",
+    "name": "Blink Case \u2014 Curtain-weight hamper",
+    "triangles": 4180,
+    "path": "models/denizens/09/40",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "41",
+    "name": "Blink Case \u2014 Chart-slide drawer",
+    "triangles": 4236,
+    "path": "models/denizens/09/41",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "42",
+    "name": "Blink Case \u2014 Signal mirror locker",
+    "triangles": 4152,
+    "path": "models/denizens/09/42",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "43",
+    "name": "Blink Case \u2014 Bed-foot blanket chest",
+    "triangles": 4148,
+    "path": "models/denizens/09/43",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "gait_1",
+    "name": "Press rear heel",
+    "triangles": 3888,
+    "path": "models/denizens/09/gait_1",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "gait_2",
+    "name": "Carry pelvis past ankle",
+    "triangles": 3888,
+    "path": "models/denizens/09/gait_2",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "gait_3",
+    "name": "Plant toe under sights",
+    "triangles": 3888,
+    "path": "models/denizens/09/gait_3",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "attack_1",
+    "name": "Lift the high eye",
+    "triangles": 3888,
+    "path": "models/denizens/09/attack_1",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "attack_2",
+    "name": "Discharge at two heights",
+    "triangles": 3888,
+    "path": "models/denizens/09/attack_2",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "09_house_of_the_last_blink",
+    "form": "attack_3",
+    "name": "Blink low at the fork",
+    "triangles": 3888,
+    "path": "models/denizens/09/attack_3",
+    "skin": "models/denizens/09/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "01",
+    "name": "Pickle Porter",
+    "triangles": 3944,
+    "path": "models/denizens/10/01",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "02",
+    "name": "Peel Scraper",
+    "triangles": 3936,
+    "path": "models/denizens/10/02",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "03",
+    "name": "Vinegar Cantor",
+    "triangles": 3940,
+    "path": "models/denizens/10/03",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "04",
+    "name": "The Brining Knee",
+    "triangles": 3952,
+    "path": "models/denizens/10/04",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "05",
+    "name": "Proof Reader",
+    "triangles": 3940,
+    "path": "models/denizens/10/05",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "06",
+    "name": "Wooden Spoon Aide",
+    "triangles": 3896,
+    "path": "models/denizens/10/06",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "07",
+    "name": "Gluten Weaver",
+    "triangles": 3924,
+    "path": "models/denizens/10/07",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "08",
+    "name": "The Dough That Remembers",
+    "triangles": 3896,
+    "path": "models/denizens/10/08",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "09",
+    "name": "Whey Beggar",
+    "triangles": 3956,
+    "path": "models/denizens/10/09",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "10",
+    "name": "False Curd",
+    "triangles": 3908,
+    "path": "models/denizens/10/10",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "11",
+    "name": "Pastry Draper",
+    "triangles": 3888,
+    "path": "models/denizens/10/11",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "12",
+    "name": "Rennet Widow",
+    "triangles": 3940,
+    "path": "models/denizens/10/12",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "13",
+    "name": "Brass Belcher",
+    "triangles": 3940,
+    "path": "models/denizens/10/13",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "14",
+    "name": "Pellicle Dogman",
+    "triangles": 3872,
+    "path": "models/denizens/10/14",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "15",
+    "name": "Little Tapkeeper",
+    "triangles": 3952,
+    "path": "models/denizens/10/15",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "16",
+    "name": "The Overflow",
+    "triangles": 3940,
+    "path": "models/denizens/10/16",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "17",
+    "name": "Press Ratchet",
+    "triangles": 3928,
+    "path": "models/denizens/10/17",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "18",
+    "name": "Pulp Bearer",
+    "triangles": 3920,
+    "path": "models/denizens/10/18",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "19",
+    "name": "Must Colander",
+    "triangles": 3908,
+    "path": "models/denizens/10/19",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "20",
+    "name": "The Pipsmith",
+    "triangles": 3900,
+    "path": "models/denizens/10/20",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "21",
+    "name": "Hanging Steward",
+    "triangles": 3956,
+    "path": "models/denizens/10/21",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "22",
+    "name": "Saumure Butcher",
+    "triangles": 3944,
+    "path": "models/denizens/10/22",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "23",
+    "name": "Rind Sailer",
+    "triangles": 3928,
+    "path": "models/denizens/10/23",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "24",
+    "name": "The Long Cure",
+    "triangles": 3872,
+    "path": "models/denizens/10/24",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "25",
+    "name": "Candling Factor",
+    "triangles": 3928,
+    "path": "models/denizens/10/25",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "26",
+    "name": "Yeast Rector",
+    "triangles": 3952,
+    "path": "models/denizens/10/26",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "27",
+    "name": "The Unripe Warden",
+    "triangles": 3912,
+    "path": "models/denizens/10/27",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "28",
+    "name": "Mother in the Rind",
+    "triangles": 3912,
+    "path": "models/denizens/10/28",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "29",
+    "name": "Feast Steward",
+    "triangles": 3972,
+    "path": "models/denizens/10/29",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "30",
+    "name": "Course of Fingers",
+    "triangles": 3872,
+    "path": "models/denizens/10/30",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "31",
+    "name": "Heel of the Loaf",
+    "triangles": 3948,
+    "path": "models/denizens/10/31",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "32",
+    "name": "The Table Swallows Last",
+    "triangles": 3900,
+    "path": "models/denizens/10/32",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "33",
+    "name": "Crumb Listener",
+    "triangles": 3872,
+    "path": "models/denizens/10/33",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "34",
+    "name": "Cellar Whistle",
+    "triangles": 3952,
+    "path": "models/denizens/10/34",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "35",
+    "name": "The Aftertaste",
+    "triangles": 4028,
+    "path": "models/denizens/10/35",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "36",
+    "name": "Palate Crock \u2014 Salt keeper",
+    "triangles": 4088,
+    "path": "models/denizens/10/36",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "37",
+    "name": "Palate Crock \u2014 Proofing cloche",
+    "triangles": 3948,
+    "path": "models/denizens/10/37",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "38",
+    "name": "Palate Crock \u2014 Whey churn",
+    "triangles": 3928,
+    "path": "models/denizens/10/38",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "39",
+    "name": "Palate Crock \u2014 Cooper\u2019s sample cask",
+    "triangles": 3940,
+    "path": "models/denizens/10/39",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "40",
+    "name": "Palate Crock \u2014 Pip drawer",
+    "triangles": 4092,
+    "path": "models/denizens/10/40",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "41",
+    "name": "Palate Crock \u2014 Hanging spice hamper",
+    "triangles": 4136,
+    "path": "models/denizens/10/41",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "42",
+    "name": "Palate Crock \u2014 Tallow crock",
+    "triangles": 3924,
+    "path": "models/denizens/10/42",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "43",
+    "name": "Palate Crock \u2014 Lidded tureen",
+    "triangles": 3948,
+    "path": "models/denizens/10/43",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "gait_1",
+    "name": "Load the near knee",
+    "triangles": 3952,
+    "path": "models/denizens/10/gait_1",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "gait_2",
+    "name": "Sway under the crop",
+    "triangles": 3952,
+    "path": "models/denizens/10/gait_2",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "gait_3",
+    "name": "Plant the opposite heel",
+    "triangles": 3952,
+    "path": "models/denizens/10/gait_3",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "attack_1",
+    "name": "Compress the four bands",
+    "triangles": 3952,
+    "path": "models/denizens/10/attack_1",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "attack_2",
+    "name": "Swing the heavy drop",
+    "triangles": 3952,
+    "path": "models/denizens/10/attack_2",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "10_the_cellar_with_teeth",
+    "form": "attack_3",
+    "name": "Hold the open seam",
+    "triangles": 3952,
+    "path": "models/denizens/10/attack_3",
+    "skin": "models/denizens/10/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "01",
+    "name": "Dial Surveyor",
+    "triangles": 3980,
+    "path": "models/denizens/11/01",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "02",
+    "name": "Bandworm Receiver",
+    "triangles": 4020,
+    "path": "models/denizens/11/02",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "03",
+    "name": "Static Vane",
+    "triangles": 3992,
+    "path": "models/denizens/11/03",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "04",
+    "name": "Antenna of the Pit",
+    "triangles": 3872,
+    "path": "models/denizens/11/04",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "05",
+    "name": "Dead Air Listener",
+    "triangles": 3924,
+    "path": "models/denizens/11/05",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "06",
+    "name": "Waveband Walker",
+    "triangles": 4064,
+    "path": "models/denizens/11/06",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "07",
+    "name": "Mouth of the Station",
+    "triangles": 3972,
+    "path": "models/denizens/11/07",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "08",
+    "name": "The First Broadcast",
+    "triangles": 3948,
+    "path": "models/denizens/11/08",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "09",
+    "name": "Flint Singer",
+    "triangles": 4084,
+    "path": "models/denizens/11/09",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "10",
+    "name": "Tuning Bailiff",
+    "triangles": 3912,
+    "path": "models/denizens/11/10",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "11",
+    "name": "Silt Spooler",
+    "triangles": 3908,
+    "path": "models/denizens/11/11",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "12",
+    "name": "The Chord in the Wall",
+    "triangles": 3912,
+    "path": "models/denizens/11/12",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "13",
+    "name": "Marrow Cassettist",
+    "triangles": 3948,
+    "path": "models/denizens/11/13",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "14",
+    "name": "Headless Lector",
+    "triangles": 3988,
+    "path": "models/denizens/11/14",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "15",
+    "name": "Needle Bailor",
+    "triangles": 3984,
+    "path": "models/denizens/11/15",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "16",
+    "name": "The Voice in Reverse",
+    "triangles": 4112,
+    "path": "models/denizens/11/16",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "17",
+    "name": "Buried Piper",
+    "triangles": 3904,
+    "path": "models/denizens/11/17",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "18",
+    "name": "Petrified Hiss",
+    "triangles": 3980,
+    "path": "models/denizens/11/18",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "19",
+    "name": "Kilohertz Bailiff",
+    "triangles": 4020,
+    "path": "models/denizens/11/19",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "20",
+    "name": "The Receiver's Jaw",
+    "triangles": 3868,
+    "path": "models/denizens/11/20",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "21",
+    "name": "Quarter-Tone Herald",
+    "triangles": 3912,
+    "path": "models/denizens/11/21",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "22",
+    "name": "Salt Crank",
+    "triangles": 4048,
+    "path": "models/denizens/11/22",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "23",
+    "name": "Backscatter Sexton",
+    "triangles": 3976,
+    "path": "models/denizens/11/23",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "24",
+    "name": "The Mast Below",
+    "triangles": 3996,
+    "path": "models/denizens/11/24",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "25",
+    "name": "Basalt Ear",
+    "triangles": 4004,
+    "path": "models/denizens/11/25",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "26",
+    "name": "Valve Asleep",
+    "triangles": 3948,
+    "path": "models/denizens/11/26",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "27",
+    "name": "Spark Groom",
+    "triangles": 3920,
+    "path": "models/denizens/11/27",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "28",
+    "name": "Dead Father's Channel",
+    "triangles": 3912,
+    "path": "models/denizens/11/28",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "29",
+    "name": "Drop Needle",
+    "triangles": 3952,
+    "path": "models/denizens/11/29",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "30",
+    "name": "Side B",
+    "triangles": 3996,
+    "path": "models/denizens/11/30",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "31",
+    "name": "The Shell in the Wire",
+    "triangles": 3944,
+    "path": "models/denizens/11/31",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "32",
+    "name": "Silence at the Carrier",
+    "triangles": 4064,
+    "path": "models/denizens/11/32",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "33",
+    "name": "Contact Runner",
+    "triangles": 3908,
+    "path": "models/denizens/11/33",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "34",
+    "name": "Interval Signal",
+    "triangles": 4004,
+    "path": "models/denizens/11/34",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "35",
+    "name": "The Returned Voice",
+    "triangles": 4080,
+    "path": "models/denizens/11/35",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "36",
+    "name": "Listening Cabinet \u2014 Contact survey box",
+    "triangles": 4160,
+    "path": "models/denizens/11/36",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "37",
+    "name": "Listening Cabinet \u2014 Valve carrier",
+    "triangles": 4144,
+    "path": "models/denizens/11/37",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "38",
+    "name": "Listening Cabinet \u2014 Crystal drum",
+    "triangles": 3992,
+    "path": "models/denizens/11/38",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "39",
+    "name": "Listening Cabinet \u2014 Tape transit case",
+    "triangles": 4088,
+    "path": "models/denizens/11/39",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "40",
+    "name": "Listening Cabinet \u2014 Cable splice canister",
+    "triangles": 4000,
+    "path": "models/denizens/11/40",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "41",
+    "name": "Listening Cabinet \u2014 Signal lamp locker",
+    "triangles": 4176,
+    "path": "models/denizens/11/41",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "42",
+    "name": "Listening Cabinet \u2014 Bellows cabinet",
+    "triangles": 4208,
+    "path": "models/denizens/11/42",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "43",
+    "name": "Listening Cabinet \u2014 Master disc drawer",
+    "triangles": 4068,
+    "path": "models/denizens/11/43",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "gait_1",
+    "name": "Touch stone with forefoot",
+    "triangles": 3872,
+    "path": "models/denizens/11/gait_1",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "gait_2",
+    "name": "Transfer onto the stone",
+    "triangles": 3872,
+    "path": "models/denizens/11/gait_2",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "gait_3",
+    "name": "Bring rear foot under throat",
+    "triangles": 3872,
+    "path": "models/denizens/11/gait_3",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "attack_1",
+    "name": "Gather the aerial tips",
+    "triangles": 3872,
+    "path": "models/denizens/11/attack_1",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "attack_2",
+    "name": "Splay on the carrier pulse",
+    "triangles": 3872,
+    "path": "models/denizens/11/attack_2",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "11_the_marrows_on_air",
+    "form": "attack_3",
+    "name": "Let the amber tips droop",
+    "triangles": 3872,
+    "path": "models/denizens/11/attack_3",
+    "skin": "models/denizens/11/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "01",
+    "name": "Umbilical Surveyor",
+    "triangles": 3992,
+    "path": "models/denizens/12/01",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "02",
+    "name": "Pale Meniscus",
+    "triangles": 3940,
+    "path": "models/denizens/12/02",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "03",
+    "name": "Flood Twin",
+    "triangles": 3984,
+    "path": "models/denizens/12/03",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "04",
+    "name": "The Waxing Child",
+    "triangles": 4032,
+    "path": "models/denizens/12/04",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "05",
+    "name": "Wax Sentinel",
+    "triangles": 3972,
+    "path": "models/denizens/12/05",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "06",
+    "name": "Solar Midwife",
+    "triangles": 3940,
+    "path": "models/denizens/12/06",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "07",
+    "name": "Rill Nurse",
+    "triangles": 4024,
+    "path": "models/denizens/12/07",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "08",
+    "name": "The Second Contour",
+    "triangles": 3972,
+    "path": "models/denizens/12/08",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "09",
+    "name": "Pod Walker",
+    "triangles": 3956,
+    "path": "models/denizens/12/09",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "10",
+    "name": "Tidal Wick",
+    "triangles": 3988,
+    "path": "models/denizens/12/10",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "11",
+    "name": "Eyeless Eclipse",
+    "triangles": 3980,
+    "path": "models/denizens/12/11",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "12",
+    "name": "First Heart Under Glass",
+    "triangles": 3984,
+    "path": "models/denizens/12/12",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "13",
+    "name": "Dust Cocooner",
+    "triangles": 4016,
+    "path": "models/denizens/12/13",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "14",
+    "name": "Apogee Attendant",
+    "triangles": 3912,
+    "path": "models/denizens/12/14",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "15",
+    "name": "Mother's Hitch",
+    "triangles": 3916,
+    "path": "models/denizens/12/15",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "16",
+    "name": "The Egg at Standstill",
+    "triangles": 3956,
+    "path": "models/denizens/12/16",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "17",
+    "name": "Umbra Page",
+    "triangles": 3916,
+    "path": "models/denizens/12/17",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "18",
+    "name": "Retrograde Twin",
+    "triangles": 3952,
+    "path": "models/denizens/12/18",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "19",
+    "name": "Apse Comet",
+    "triangles": 3956,
+    "path": "models/denizens/12/19",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "20",
+    "name": "The Long Conjunction",
+    "triangles": 4024,
+    "path": "models/denizens/12/20",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "21",
+    "name": "Low Tide Sieve",
+    "triangles": 3976,
+    "path": "models/denizens/12/21",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "22",
+    "name": "Cradle Drift",
+    "triangles": 3976,
+    "path": "models/denizens/12/22",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "23",
+    "name": "Pinhole Planet",
+    "triangles": 4040,
+    "path": "models/denizens/12/23",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "24",
+    "name": "Mother of Small Orbits",
+    "triangles": 3880,
+    "path": "models/denizens/12/24",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "25",
+    "name": "Caul Bearer",
+    "triangles": 3972,
+    "path": "models/denizens/12/25",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "26",
+    "name": "Late Arrival",
+    "triangles": 3972,
+    "path": "models/denizens/12/26",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "27",
+    "name": "Comet Factor",
+    "triangles": 3932,
+    "path": "models/denizens/12/27",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "28",
+    "name": "The Moon is Breech",
+    "triangles": 3996,
+    "path": "models/denizens/12/28",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "29",
+    "name": "White Crater",
+    "triangles": 3944,
+    "path": "models/denizens/12/29",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "30",
+    "name": "First Foot",
+    "triangles": 3940,
+    "path": "models/denizens/12/30",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "31",
+    "name": "Night Pessary",
+    "triangles": 3996,
+    "path": "models/denizens/12/31",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "32",
+    "name": "The Unborn Meridian",
+    "triangles": 3972,
+    "path": "models/denizens/12/32",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "33",
+    "name": "Transit Waif",
+    "triangles": 3960,
+    "path": "models/denizens/12/33",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "34",
+    "name": "Perigee Crier",
+    "triangles": 3932,
+    "path": "models/denizens/12/34",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "35",
+    "name": "The Next Phase",
+    "triangles": 4072,
+    "path": "models/denizens/12/35",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "36",
+    "name": "Cradle Instrument \u2014 Ephemeris box",
+    "triangles": 4156,
+    "path": "models/denizens/12/36",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "37",
+    "name": "Cradle Instrument \u2014 Tide gauge case",
+    "triangles": 4140,
+    "path": "models/denizens/12/37",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "38",
+    "name": "Cradle Instrument \u2014 Transit drum",
+    "triangles": 3944,
+    "path": "models/denizens/12/38",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "39",
+    "name": "Cradle Instrument \u2014 Counterweight basket",
+    "triangles": 4176,
+    "path": "models/denizens/12/39",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "40",
+    "name": "Cradle Instrument \u2014 Dial transit chest",
+    "triangles": 4152,
+    "path": "models/denizens/12/40",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "41",
+    "name": "Cradle Instrument \u2014 Water clock jar",
+    "triangles": 3908,
+    "path": "models/denizens/12/41",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "42",
+    "name": "Cradle Instrument \u2014 Caul litter",
+    "triangles": 4132,
+    "path": "models/denizens/12/42",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "43",
+    "name": "Cradle Instrument \u2014 Birth register drawer",
+    "triangles": 4148,
+    "path": "models/denizens/12/43",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "gait_1",
+    "name": "Lift knee over cradle",
+    "triangles": 4036,
+    "path": "models/denizens/12/gait_1",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "gait_2",
+    "name": "Carry the oval forward",
+    "triangles": 4036,
+    "path": "models/denizens/12/gait_2",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "gait_3",
+    "name": "Settle beneath its rim",
+    "triangles": 4036,
+    "path": "models/denizens/12/gait_3",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "attack_1",
+    "name": "Lift the pale satellite",
+    "triangles": 4036,
+    "path": "models/denizens/12/attack_1",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "attack_2",
+    "name": "Oppose the red body",
+    "triangles": 4032,
+    "path": "models/denizens/12/attack_2",
+    "skin": "models/denizens/12/skin.tga"
+  },
+  {
+    "collection": "12_the_unborn_observatory",
+    "form": "attack_3",
+    "name": "Expose the sagging moon",
+    "triangles": 4036,
+    "path": "models/denizens/12/attack_3",
+    "skin": "models/denizens/12/skin.tga"
+  }
+]

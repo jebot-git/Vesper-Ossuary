@@ -120,6 +120,11 @@ def check_data(data):
         assert len({json.dumps(p['parts']) for p in ms[phase]})==3
 
 
+def model_links(slug, key):
+    stem=f'models/denizens/{slug[:2]}/{key}'
+    return f'<a href="{stem}.glb">GLB</a> · <a href="{stem}.md3">MD3</a>'
+
+
 def publish(source, raw, fonts):
     data=json.loads(source.read_text())
     check_data(data)
@@ -157,7 +162,7 @@ def publish(source, raw, fonts):
             for j,pose in enumerate(ms[key]):
                 pic=trim_cell(im,j,i)
                 strip.paste(pic,(j*CELL,0),pic)
-                captions.append('<span>'+escape(pose['label'])+'</span>')
+                captions.append('<span>'+escape(pose['label'])+' · '+model_links(slug,f'{key}_{j+1}')+'</span>')
             strip.save(folder/f'{key}.webp',quality=88)
             panels.append(f'<figure><h4>{key.title()}</h4>'+image_tag(prefix+key+'.webp',key+' of '+data['forms'][ms['form']]['name'])+
                           '<figcaption class="poses">'+''.join(captions)+'</figcaption></figure>')
@@ -171,7 +176,7 @@ def publish(source, raw, fonts):
         info=[('Anatomy',form['shape']),('Movement',form['move']),('Attack',form['attack'])]
         return (f'<article id="form-{i+1}"><header><p>{escape(role)}</p><h3>{escape(form["name"])}</h3></header>'
                 +'<a href="'+prefix+f'{i+1:02}.webp">'+image_tag(prefix+f'{i+1:02}.webp',form['name']+' in front, right, back and left views')+'</a>'
-                +'<dl>'+''.join('<div><dt>'+k+'</dt><dd>'+escape(v)+'</dd></div>' for k,v in info)+'</dl>'
+                +'<p>'+model_links(slug,f'{i+1:02}')+'</p><dl>'+''.join('<div><dt>'+k+'</dt><dd>'+escape(v)+'</dd></div>' for k,v in info)+'</dl>'
                 +('<p class="studyref">Design reference · '+escape(reference)+'</p>' if reference else '')+'</article>')
     floors=[]
     for f,floor in enumerate(data['floors']):
@@ -183,6 +188,7 @@ def publish(source, raw, fonts):
     header=f'<header class="mast"><a href="index.html">← All enemy sets</a><a href="#top">Back to top ↑</a></header>'
     intro=f'<div class="intro"><p>Vesper Ossuary / Humanoid enemy set {slug[:2]}</p><h1>{title}</h1><p class="deck">{escape(data["thesis"])}</p></div>'
     mimic='<p class="intro-note">The shared mimic, '+escape(data['mimic'])+', has one local disguise per floor.</p>'
+    mimic+=f' <a href="models/denizens/{slug[:2]}/skin.tga">MD3 skin</a>'
     ref=data.get('reference')
     if isinstance(ref,str):
         mimic+='<p class="studyref">Design reference · '+escape(ref)+'</p>'
