@@ -1,20 +1,20 @@
 # Sound design
 
-The dungeon uses close, dry contact sounds for the hands and lets the headset mix locate movement, threats and weather in the room. Eight district beds sit beneath those spatial cues. A second, diffuse layer carries distant architecture during quieter exploration. A greenhouse sounds like rain on panes. The pumpworks has a running boiler and embers. The viaduct opens into wind.
+The native dungeon uses the 48 kHz real-sample redesign for combat, enemies, interactions and ambience. Hands, contacts, threats and fixtures have world-space emitters. Six atmospheric beds and their distant architectural responses follow the eight districts' art studies. The glasshouse carries rain on panes, the caisson has a pressure valve, and the meridian galleries carry cable noise. [Sound catalogue and source recordings](../prototypes/sfx_redesign/README.md)
 
 [Listen to the 33-second rehearsal](../review/dungeon-sfx.flac). At 0:00, follow stone steps into a pack and phial interaction. At 0:07, listen for the bridle hound and sabre exchange. At 0:16, the Widow’s Oculus signals a volley, followed by an interception and pistol return. At 0:22, the gate, lift and thunder play over the conservatory. This mono edit demonstrates cue identity and timing. In the headset, the same PCM receives head-tracked binaural placement.
 
 ## Banks and playback
 
-- **Enemies and weapons.** Every enemy has its own alert and every weapon its own qualified swing or release. Other contacts share samples according to anatomy, mechanism or combat meaning. The index maps authored animation and confirmed-contact events to cues. [Combat bank](combat/README.md) · [Event index](combat/index.json)
+- **Enemies and weapons.** Study alerts and attacks, special encounters, weapon actions, ammunition reports and confirmed contacts have dedicated cues. The legacy combat index supplies additional actor and weapon events. [Combat redesign](../prototypes/sfx_redesign/combat_weapons/manifest.json) · [Enemy redesign](../prototypes/sfx_redesign/enemies_and_horror/manifest.json) · [Legacy event index](combat/index.json)
 - **Items and player.** Each inventory prop has a pickup and floor impact. Footfall material follows the floor under the player, with three variations per surface. Lamp switches, holsters and the shoulder sack emit at the interacting hand. [Foley bank and sources](foley/README.md)
-- **Environment.** Each district has an eight-second looping bed. A distant bell, trolley, steam chest, pane, cistern, orrery, cable or vault responds independently. Its first sound arrives four to eight seconds into a district. A further 13–27 seconds of quiet separates successive responses. The pump cage, thresholds, final arch and first flash of a storm emit one-shots. Thunder begins with a distant rumble and builds after the flash.
+- **Environment.** Each study has an eight-second looping bed. A distant architectural response first sounds after four to eight seconds, then repeats after intervals of 13–27 seconds. The pump cage, thresholds, final arch and first flash of a storm trigger separate effects. [District cues and recordings](../prototypes/sfx_redesign/environments_and_studies/manifest.json)
 
 The native OpenXR hosts use Mecha Hack XR’s 48 kHz spatial renderer and measured KEMAR head-related transfer functions. Up to 24 positional voices share a priority budget. Footsteps yield to alerts and confirmed counters. District beds crossfade over 120 ms. A foreground cue briefly lowers the diffuse bus by up to 5 dB so players can locate the onset in stereo. The room level recovers smoothly over about 0.3 seconds after the quarter-second hold. Chamber changes clear voices in the old coordinate frame, and pause or tracking loss suspends playback.
 
 Dungeon play triggers awareness, travel, impact and defeat, plus tracked weapon and inventory actions. Resident attacks also trigger tells, releases, guards, interceptions and ripostes. The listening rehearsal includes these authored exchanges.
 
-The mixer predecodes 262 bank clips and the dry bell as 48 kHz mono floats. Distributions using this mixer should carry the measured-filter notice from `Mecha-Hack-XR/data/hrtf/LICENSE.txt`, the JPLSpatial and libmysofa notices, and the recording credits in both bank directories.
+The mixer predecodes the 102 redesigned effects and the legacy banks as 48 kHz mono floats. The desktop and Quest packager includes the four redesign manifests, their per-cue source records, the master recording credits, and the Conner impulse-response license with the existing audio notices. [Master credits](../prototypes/sfx_redesign/sources/CREDITS.json) · [Impulse-response license](foley/sources/LICENSE-Conner.txt)
 
 Rebuild the shipped banks from archived sources with `python3 tools/build_combat_sfx.py` and `python3 tools/build_dungeon_foley.py`. Rebuild the listening reel with `python3 tools/render_sfx_review.py` (NumPy and FFmpeg).
 

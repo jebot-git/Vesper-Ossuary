@@ -116,7 +116,7 @@ public:
         attacks(Json::parse(std::ifstream(root/"combat/attacks.json")).at("actors")) {
         player.wield(0,"sainted_sabre");
         player.wield(1,"baroness_glass");
-        std::cout<<"Ward trial | simulated 6DoF contacts\nSainted Sabre and Baroness Glass pistol equipped.\n";
+        std::cout<<"Ward trial | simulated 6DoF contacts\nSainted Sabre and Grafting Knuckle pistol equipped.\n";
         help();
     }
     bool run(const std::string& line) {

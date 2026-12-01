@@ -2215,9 +2215,9 @@
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.425,
-    "geometry_sha256": "55ae297d83ab17bf25c3e6810563f3842b608e3688af5f21bc0204173c12b281",
-    "atlas_tiles": 6,
-    "triangles": 916,
+    "geometry_sha256": "a66306fb5fb77068784e67e34c22e712e20782929c3faa14567c645b0c5ca916",
+    "atlas_tiles": 5,
+    "triangles": 1128,
     "surfaces": 1,
     "clips": [
       "breech_open",
@@ -2226,8 +2226,8 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 127852,
-    "sha256": "e37225e25ad98b2a57fbd8e1a4261b5995f0c3ce81382147397d4659291fa467"
+    "bytes": 155288,
+    "sha256": "b2168e5da7cb3f56d2569db87e852b8e240f1db2c78f0e88c54edc66b14ec0e6"
   },
   "bone_ladder": {
     "name": "Bone Ladder",
@@ -2257,9 +2257,9 @@
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.355,
-    "geometry_sha256": "852c968bdca13db79208bdd579c2d09cca57ea396508d185b8b65ec9609b7f76",
+    "geometry_sha256": "1ef1d87144f80ed8d60c0cc48e706c60a999a939cb4edd3c78f09fe4d5ed32b8",
     "atlas_tiles": 6,
-    "triangles": 920,
+    "triangles": 1300,
     "surfaces": 1,
     "clips": [
       "breech_open",
@@ -2268,8 +2268,8 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 131020,
-    "sha256": "a9715ed572454b0ca157728083f3555e0c464dc907b9f798ab9faec96935889c"
+    "bytes": 180204,
+    "sha256": "0ca247c2767f3ea6fe079f4bf8846c879d70c494863a17bf97437ffe97aa2b62"
   },
   "cadaver_loom": {
     "name": "Cadaver Loom",
@@ -2443,9 +2443,9 @@
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.338,
-    "geometry_sha256": "5396e3625d425ca6debd0b401f07ae0379a10919976f3ae0b11535da3efe23e3",
+    "geometry_sha256": "d402a489339201db208475d6797ff3c0aeb78426a95f297e116bc512123953ae",
     "atlas_tiles": 5,
-    "triangles": 1452,
+    "triangles": 1584,
     "surfaces": 1,
     "clips": [
       "breech_open",
@@ -2454,8 +2454,8 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 194248,
-    "sha256": "3fa1ad15a6e821b16c92e383a7d38aa7b620d40b90ed4eb46ce0619ffbf93c49"
+    "bytes": 211988,
+    "sha256": "a289d17af810a16ab33bfa33eedc6bcbb51db35c5d75dbb73e0300e40e8a9b7e"
   },
   "court_seal": {
     "name": "Court Seal",
@@ -2893,9 +2893,9 @@
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.292,
-    "geometry_sha256": "d1168d627c1adb6afc0cbf443e461fd3bed33373b2505927b3aafb37be9f6d66",
+    "geometry_sha256": "f94f91beb4e890c612bd79e8d179e16e5bdb647153a65ee0a1426fab08256765",
     "atlas_tiles": 6,
-    "triangles": 876,
+    "triangles": 1060,
     "surfaces": 1,
     "clips": [
       "breech_open",
@@ -2904,8 +2904,8 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 126160,
-    "sha256": "43a132d147f79ee90bc2ba084a325f6f68d15e3cc787900eea3c4973ca744d69"
+    "bytes": 149972,
+    "sha256": "a932920b526a9725b556028ffb333b6d1c369172b9dc386a9356712c3189a074"
   },
   "pilgrims_shell": {
     "name": "Pilgrim's Shell",
@@ -3162,9 +3162,9 @@
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.321,
-    "geometry_sha256": "79e78028c553336ae65f303584371e76a560bdd73ad3b148b87b61e746f5ee21",
+    "geometry_sha256": "ae33dd0338c0782ff8eeff016ea130eefbaa4b9c3714710fada697d402f8c366",
     "atlas_tiles": 4,
-    "triangles": 1040,
+    "triangles": 1424,
     "surfaces": 1,
     "clips": [
       "breech_open",
@@ -3173,8 +3173,8 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 156688,
-    "sha256": "a32834df0a86eb3537fb263e9adda3ec1607d941628262ee7320c0589030b09a"
+    "bytes": 197580,
+    "sha256": "ea22fb338aefe606a3c031d6d7c4f59ea9d9ca026994a02f210ebb8c2899e112"
   },
   "signal_vesper": {
     "name": "Vesper Arc Caster",
@@ -3351,9 +3351,9 @@
     "family": "pistol",
     "grip_style": "raked one-hand grip",
     "max_grip_extent_m": 0.282,
-    "geometry_sha256": "7323c496516ea11fb13411a1ad216988eb1a1c2a89b74324c9c234a31cb5406b",
+    "geometry_sha256": "55950b4b6d087f9f36876d6a11afd6b139022b151439644ea39eeec27d7acc28",
     "atlas_tiles": 6,
-    "triangles": 856,
+    "triangles": 1284,
     "surfaces": 1,
     "clips": [
       "breech_open",
@@ -3362,8 +3362,8 @@
       "rearm",
       "riposte"
     ],
-    "bytes": 144096,
-    "sha256": "d42285c8f81075a51bd710b2e183a7300ddd9b4981c51a4d36ad61db703930aa"
+    "bytes": 191456,
+    "sha256": "918d5b4167ec96edc1cb85a3583d8ccf754353f02cc91352eef3266fa6620248"
   },
   "vestry_shard": {
     "name": "Vestry Shard",

@@ -45,7 +45,7 @@ Look down side passages. Each floor has one working left in a reliquary. A parch
 
 Read the four large signs from left to right. The small diamond marks where to begin each stroke. Follow the arrow. The small signs beneath the verse are alternate strengths for the first seal, ordered from faintest to strongest. Start with the weakest. Greater power costs more mana and tests your training.
 
-A small grimoire hangs on a chain beneath the equipment doll. Grip its cover to open it and hold it up to read. While holding it, tap the trigger to turn a page. Release it to let it swing back on its chain. Grip either page near its outer edge to leaf backward or forward, or grip the spine to close it. The first pages are blank until you read or cast a working.
+A small grimoire rests beneath the sack. Grip its cover to open it and lift it to read. Release it to leave it floating, then grip any part to reposition it without turning the page. While holding it, tap the trigger to turn a page, or grip an outer page edge with the free hand to leaf backward or forward. To close and put it away, release it near its place beneath the open sack. A floating, unheld book returns to its dock when you enter another room; a held book stays with your hand. The first pages are blank until you read or cast a working.
 
 Stow the sack and free one hand. With hand tracking, point your index finger and curl the others. With Touch controllers, squeeze the grip and lift your index finger clear of the trigger. Trace each sign about a handspan wide or tall in front of you, then relax the pointing pose to seal it. Accepted strokes hang in the air while you write. Twelve seconds of inactivity clears an unfinished word.
 
@@ -87,7 +87,7 @@ Point the posed muzzle, then pull the trigger. Pistols and rifles need their act
 
 ## Opening and clearing a weapon
 
-**Pistols.** In standard graphics, all pistols load through the open cylinder. Condemned Visage holds one round, Sigil Fingers six and Vesper Bellows twelve. In optional HD graphics, Condemned Visage and Vesper Bellows load at the muzzle instead; the Bellows folds expand as its reserve fills.
+**Pistols.** Your starting Grafting Knuckle holds six rounds. The heavier-hitting Breathmark Pistol holds four and the Azimuth Palm holds five. For longer exchanges, the Soot Cup carries eight, the Napbreaker ten, and the Offset Palm twelve. All six take the same five cartridge types. Open the cylinder to see which chambers hold live rounds.
 
 **Open a cylinder.** Flick the weapon hand sideways to open or close it, or hold the empty-hand trigger at it and slide it sideways. Opening keeps loaded rounds. Seat new rounds at the extended cylinder; they replace spent cases as needed. Close it and cock the pistol.
 

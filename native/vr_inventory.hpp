@@ -26,6 +26,7 @@ struct Item {
     bool carriedOnly=false;
     int cylinderIndex=0;
     int spent=0;
+    bool headAhead=false; // The next queued round is one physical chamber ahead.
 };
 struct ItemDef {
     Kind kind;
@@ -66,11 +67,13 @@ public:
             const auto& stats=player.balance.weapon(key);
             const bool support=!profile.at("contacts").at("supportGrip").is_null();
             const auto& action=stats.at("actions").at(profile.at("role")=="ranged"?"fire":"strike");
+            const auto capacity=profile.contains("feed")?profile.at("feed").at("capacity").get<int>():0;
             const auto description=profile.at("family").get<std::string>()+". "+
                 (support?"Two hand grip. ":"One hand grip. ")+action.at("damageType").get<std::string>()+" power "+std::to_string(action.at("power").get<int>())+".";
+            const auto detail=description+(profile.at("family")=="pistol"?" Capacity "+std::to_string(capacity)+".":"");
             definitions.emplace(key,ItemDef{Kind::Weapon,profile.at("asset"),stats.at("weightKg"),{},support,0,false,
-                                            roster.at(key).at("name"),description,
-                                            profile.contains("feed")?profile.at("feed").at("capacity").get<int>():0,profile.at("family")=="pistol" && key!="condemned_visage" && key!="vesper_bellows",profile.at("family")=="pistol"});
+                                            profile.value("displayName",roster.at(key).at("name").get<std::string>()),detail,
+                                            capacity,profile.at("family")=="pistol",profile.at("family")=="pistol"});
         }
         const auto armour=Json::parse(std::ifstream(root/"armour/catalog.json"));
         for (const auto& [set,entry]:armour.at("sets").items()) {
@@ -118,6 +121,7 @@ public:
     Inventory& operator=(const Inventory&)=delete;
 
     const std::map<uint64_t,Item>& items() const { return objects; }
+    const std::map<std::string,ItemDef>& itemDefinitions() const { return definitions; }
     const ItemDef& definition(const std::string& key) const { return definitions.at(key); }
     uint64_t at(Place place,int slot) const {
         if (place!=Place::Ground) for (const auto& [id,item]:objects)
@@ -197,7 +201,7 @@ public:
         const auto& item=objects.at(id);
         const auto& def=definition(item.key);
         if(requirePistolBreech && def.pistol)return item.breechOpen;
-        return leverRifle(item.key) || item.breechOpen || def.magazineCapacity==1 || item.key=="vesper_bellows" || (!def.cylinder && !item.magazine.empty());
+        return leverRifle(item.key) || item.breechOpen || (!def.cylinder && (def.magazineCapacity==1 || !item.magazine.empty()));
     }
     bool seatFromPouch(uint64_t id,Ammo type,bool requirePistolBreech=false){
         if(!loadAccessible(id,requirePistolBreech) || !stock(type) || !insertRound(id,type))return false;
@@ -215,14 +219,19 @@ public:
         auto& item=objects.at(id);
         if(item.breechOpen || item.magazine.empty() || item.chambered)return false;
         item.chambered=true;
-        if(item.key=="sigil_fingers")item.cylinderIndex=(item.cylinderIndex+1)%6;
+        if(definition(item.key).pistol && item.headAhead)
+            item.cylinderIndex=(item.cylinderIndex+1)%definition(item.key).magazineCapacity;
+        item.headAhead=false;
         return true;
     }
     void discharge(uint64_t id){
         auto& item=objects.at(id);
         if(!item.chambered || item.magazine.empty())throw std::logic_error("Dry discharge");
         item.magazine.erase(item.magazine.begin());item.chambered=false;
-        if(definition(item.key).pistol)item.spent=std::min(item.spent+1,definition(item.key).magazineCapacity-int(item.magazine.size()));
+        if(definition(item.key).pistol){
+            item.spent=std::min(item.spent+1,definition(item.key).magazineCapacity-int(item.magazine.size()));
+            item.headAhead=true;
+        }
     }
     bool repairable(uint64_t id,Kind kind)const{
         const auto found=objects.find(id);
@@ -348,6 +357,7 @@ public:
             if(item.breechOpen)rows.back()["breechOpen"]=true;
             if(item.spent)rows.back()["spent"]=item.spent;
             if(item.cylinderIndex)rows.back()["cylinderIndex"]=item.cylinderIndex;
+            if(definition(item.key).pistol)rows.back()["headAhead"]=item.headAhead;
             if(!item.chambered)rows.back()["chambered"]=false;
             if(item.durability!=100)rows.back()["durability"]=item.durability;
             if(item.incensed)rows.back()["incensed"]=true;
@@ -411,12 +421,14 @@ public:
                 if(incensed && key!="pilgrim_lantern")throw std::invalid_argument("Incense requires a lantern");
                 const bool cocked=row.value("chambered",true);
                 const int capacity=definition(key).magazineCapacity;
-                const bool singleMigration=key=="condemned_visage";
-                const int legacyCapacity=key=="condemned_visage" || key=="vesper_bellows" ? 4 : capacity;
+                const bool shrinkMigration=(key=="condemned_visage" || key=="pilgrims_compass");
+                const int legacyMax=(key=="condemned_visage" || key=="pilgrims_compass")?6:capacity;
+                const int legacyCapacity=(key=="condemned_visage" || key=="vesper_bellows")?4:capacity;
                 auto roundsValue=row.value("rounds",Json(cocked?legacyCapacity:0));
-                if(singleMigration && roundsValue.is_number_integer() && roundsValue.get<int>()>capacity){
+                bool migratedRounds=false;
+                if(shrinkMigration && roundsValue.is_number_integer() && roundsValue.get<int>()>capacity){
                     const auto oldCount=roundsValue.get<int>();
-                    if(oldCount>4)throw std::invalid_argument("Invalid legacy ammunition count");
+                    if(oldCount>legacyMax)throw std::invalid_argument("Invalid legacy ammunition count");
                     const auto& oldLoads=row.value("loads",Json::array());
                     if(!oldLoads.empty() && (!oldLoads.is_array() || oldLoads.size()!=size_t(oldCount)))
                         throw std::invalid_argument("Invalid mixed magazine");
@@ -425,6 +437,7 @@ public:
                         ++supply[size_t(type)];
                     }
                     roundsValue=capacity;
+                    migratedRounds=true;
                 }
                 if (migrated && roundsValue.is_number_integer()) roundsValue=std::clamp(roundsValue.get<int>(),0,capacity);
                 if(!roundsValue.is_number_integer() || roundsValue<0 || roundsValue>capacity ||
@@ -433,7 +446,7 @@ public:
                 std::vector<Ammo> magazine(roundsValue.get<int>(),Ammo::Plain);
                 if(row.contains("loads")){
                     const auto& types=row.at("loads");
-                    if(!types.is_array() || (!migrated && !singleMigration && types.size()!=magazine.size()) || (migrated && types.size()<magazine.size()))throw std::invalid_argument("Invalid mixed magazine");
+                    if(!types.is_array() || (!migrated && !migratedRounds && types.size()!=magazine.size()) || ((migrated || migratedRounds) && types.size()<magazine.size()))throw std::invalid_argument("Invalid mixed magazine");
                     for(size_t i=0;i<magazine.size();++i)magazine[i]=readLoad(types[i].get_ref<const std::string&>());
                 }
                 if (!id || !fits(definition(key),loc) || (loc.place!=Place::Ground && !occupied.emplace(loc.place,loc.slot).second)
@@ -446,8 +459,12 @@ public:
                 if(spent<0 || spent>capacity-int(restored.at(id).magazine.size()) || (spent && !definition(key).pistol))
                     throw std::invalid_argument("Invalid spent cartridge count");
                 restored.at(id).spent=spent;
-                const int cylinderIndex=row.value("cylinderIndex",0);
-                if(cylinderIndex<0 || cylinderIndex>=6 || (cylinderIndex && key!="sigil_fingers"))throw std::invalid_argument("Invalid cylinder index");
+                const bool headAhead=row.value("headAhead",!cocked && spent>0);
+                if(headAhead && (!definition(key).pistol || cocked))throw std::invalid_argument("Invalid pistol queue position");
+                restored.at(id).headAhead=headAhead;
+                int cylinderIndex=row.value("cylinderIndex",0);
+                if(shrinkMigration && cylinderIndex>=capacity && cylinderIndex<legacyMax)cylinderIndex%=capacity;
+                if(cylinderIndex<0 || (cylinderIndex && (!definition(key).pistol || cylinderIndex>=capacity)))throw std::invalid_argument("Invalid cylinder index");
                 restored.at(id).cylinderIndex=cylinderIndex;
                 const bool carried=row.value("carriedOnly",false);
                 if(carried && (loc.place!=Place::Hand || definition(key).kind!=Kind::Weapon))

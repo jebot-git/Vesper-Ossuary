@@ -1,0 +1,2046 @@
+{
+  "armour/assets/ash_physician/arms.glb": {
+    "role": "armour",
+    "opaque": 760,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/ash_physician/body.glb": {
+    "role": "armour",
+    "opaque": 320,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/ash_physician/head.glb": {
+    "role": "armour",
+    "opaque": 228,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/ash_physician/legs.glb": {
+    "role": "armour",
+    "opaque": 564,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/astral_penitent/arms.glb": {
+    "role": "armour",
+    "opaque": 696,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/astral_penitent/body.glb": {
+    "role": "armour",
+    "opaque": 332,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/astral_penitent/head.glb": {
+    "role": "armour",
+    "opaque": 320,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/astral_penitent/legs.glb": {
+    "role": "armour",
+    "opaque": 568,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/bell_verger/arms.glb": {
+    "role": "armour",
+    "opaque": 656,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/bell_verger/body.glb": {
+    "role": "armour",
+    "opaque": 256,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/bell_verger/head.glb": {
+    "role": "armour",
+    "opaque": 266,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/bell_verger/legs.glb": {
+    "role": "armour",
+    "opaque": 548,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/blind_suturer/arms.glb": {
+    "role": "armour",
+    "opaque": 604,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/blind_suturer/body.glb": {
+    "role": "armour",
+    "opaque": 344,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/blind_suturer/head.glb": {
+    "role": "armour",
+    "opaque": 244,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/blind_suturer/legs.glb": {
+    "role": "armour",
+    "opaque": 520,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/bone_lectern/arms.glb": {
+    "role": "armour",
+    "opaque": 620,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/bone_lectern/body.glb": {
+    "role": "armour",
+    "opaque": 284,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/bone_lectern/head.glb": {
+    "role": "armour",
+    "opaque": 244,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/bone_lectern/legs.glb": {
+    "role": "armour",
+    "opaque": 608,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/candle_novice/arms.glb": {
+    "role": "armour",
+    "opaque": 656,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/candle_novice/body.glb": {
+    "role": "armour",
+    "opaque": 560,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/candle_novice/head.glb": {
+    "role": "armour",
+    "opaque": 340,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/candle_novice/legs.glb": {
+    "role": "armour",
+    "opaque": 532,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/censer_bearer/arms.glb": {
+    "role": "armour",
+    "opaque": 744,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/censer_bearer/body.glb": {
+    "role": "armour",
+    "opaque": 232,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/censer_bearer/head.glb": {
+    "role": "armour",
+    "opaque": 326,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/censer_bearer/legs.glb": {
+    "role": "armour",
+    "opaque": 516,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/chain_psalmist/arms.glb": {
+    "role": "armour",
+    "opaque": 620,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/chain_psalmist/body.glb": {
+    "role": "armour",
+    "opaque": 224,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/chain_psalmist/head.glb": {
+    "role": "armour",
+    "opaque": 280,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/chain_psalmist/legs.glb": {
+    "role": "armour",
+    "opaque": 524,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/choir_widow/arms.glb": {
+    "role": "armour",
+    "opaque": 684,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/choir_widow/body.glb": {
+    "role": "armour",
+    "opaque": 284,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/choir_widow/head.glb": {
+    "role": "armour",
+    "opaque": 256,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/choir_widow/legs.glb": {
+    "role": "armour",
+    "opaque": 496,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/funeral_rook/arms.glb": {
+    "role": "armour",
+    "opaque": 692,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/funeral_rook/body.glb": {
+    "role": "armour",
+    "opaque": 388,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/funeral_rook/head.glb": {
+    "role": "armour",
+    "opaque": 330,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/funeral_rook/legs.glb": {
+    "role": "armour",
+    "opaque": 656,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gate_custodian/arms.glb": {
+    "role": "armour",
+    "opaque": 676,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gate_custodian/body.glb": {
+    "role": "armour",
+    "opaque": 504,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gate_custodian/head.glb": {
+    "role": "armour",
+    "opaque": 306,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gate_custodian/legs.glb": {
+    "role": "armour",
+    "opaque": 668,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gilded_scarab/arms.glb": {
+    "role": "armour",
+    "opaque": 776,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gilded_scarab/body.glb": {
+    "role": "armour",
+    "opaque": 428,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gilded_scarab/head.glb": {
+    "role": "armour",
+    "opaque": 288,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gilded_scarab/legs.glb": {
+    "role": "armour",
+    "opaque": 680,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/glass_falconer/arms.glb": {
+    "role": "armour",
+    "opaque": 696,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/glass_falconer/body.glb": {
+    "role": "armour",
+    "opaque": 280,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/glass_falconer/head.glb": {
+    "role": "armour",
+    "opaque": 320,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/glass_falconer/legs.glb": {
+    "role": "armour",
+    "opaque": 540,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gutter_lamplighter/arms.glb": {
+    "role": "armour",
+    "opaque": 680,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gutter_lamplighter/body.glb": {
+    "role": "armour",
+    "opaque": 288,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gutter_lamplighter/head.glb": {
+    "role": "armour",
+    "opaque": 326,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/gutter_lamplighter/legs.glb": {
+    "role": "armour",
+    "opaque": 524,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/ink_executioner/arms.glb": {
+    "role": "armour",
+    "opaque": 640,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/ink_executioner/body.glb": {
+    "role": "armour",
+    "opaque": 260,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/ink_executioner/head.glb": {
+    "role": "armour",
+    "opaque": 256,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/ink_executioner/legs.glb": {
+    "role": "armour",
+    "opaque": 528,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/key_bailiff/arms.glb": {
+    "role": "armour",
+    "opaque": 760,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/key_bailiff/body.glb": {
+    "role": "armour",
+    "opaque": 272,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/key_bailiff/head.glb": {
+    "role": "armour",
+    "opaque": 292,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/key_bailiff/legs.glb": {
+    "role": "armour",
+    "opaque": 548,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/leech_warden/arms.glb": {
+    "role": "armour",
+    "opaque": 856,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/leech_warden/body.glb": {
+    "role": "armour",
+    "opaque": 292,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/leech_warden/head.glb": {
+    "role": "armour",
+    "opaque": 284,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/leech_warden/legs.glb": {
+    "role": "armour",
+    "opaque": 524,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/marsh_pilgrim/arms.glb": {
+    "role": "armour",
+    "opaque": 712,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/marsh_pilgrim/body.glb": {
+    "role": "armour",
+    "opaque": 256,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/marsh_pilgrim/head.glb": {
+    "role": "armour",
+    "opaque": 246,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/marsh_pilgrim/legs.glb": {
+    "role": "armour",
+    "opaque": 488,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/mirror_duellist/arms.glb": {
+    "role": "armour",
+    "opaque": 724,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/mirror_duellist/body.glb": {
+    "role": "armour",
+    "opaque": 384,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/mirror_duellist/head.glb": {
+    "role": "armour",
+    "opaque": 236,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/mirror_duellist/legs.glb": {
+    "role": "armour",
+    "opaque": 668,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/moon_paladin/arms.glb": {
+    "role": "armour",
+    "opaque": 924,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/moon_paladin/body.glb": {
+    "role": "armour",
+    "opaque": 468,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/moon_paladin/head.glb": {
+    "role": "armour",
+    "opaque": 320,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/moon_paladin/legs.glb": {
+    "role": "armour",
+    "opaque": 616,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/moth_cantor/arms.glb": {
+    "role": "armour",
+    "opaque": 776,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/moth_cantor/body.glb": {
+    "role": "armour",
+    "opaque": 320,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/moth_cantor/head.glb": {
+    "role": "armour",
+    "opaque": 308,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/moth_cantor/legs.glb": {
+    "role": "armour",
+    "opaque": 508,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/organ_sentinel/arms.glb": {
+    "role": "armour",
+    "opaque": 824,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/organ_sentinel/body.glb": {
+    "role": "armour",
+    "opaque": 440,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/organ_sentinel/head.glb": {
+    "role": "armour",
+    "opaque": 308,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/organ_sentinel/legs.glb": {
+    "role": "armour",
+    "opaque": 612,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/ossuary_ox/arms.glb": {
+    "role": "armour",
+    "opaque": 696,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/ossuary_ox/body.glb": {
+    "role": "armour",
+    "opaque": 432,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/ossuary_ox/head.glb": {
+    "role": "armour",
+    "opaque": 320,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/ossuary_ox/legs.glb": {
+    "role": "armour",
+    "opaque": 648,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/reliquary_escort/arms.glb": {
+    "role": "armour",
+    "opaque": 800,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/reliquary_escort/body.glb": {
+    "role": "armour",
+    "opaque": 452,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/reliquary_escort/head.glb": {
+    "role": "armour",
+    "opaque": 326,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/reliquary_escort/legs.glb": {
+    "role": "armour",
+    "opaque": 560,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/rook_courier/arms.glb": {
+    "role": "armour",
+    "opaque": 880,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/rook_courier/body.glb": {
+    "role": "armour",
+    "opaque": 296,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/rook_courier/head.glb": {
+    "role": "armour",
+    "opaque": 320,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/rook_courier/legs.glb": {
+    "role": "armour",
+    "opaque": 484,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/salt_dowser/arms.glb": {
+    "role": "armour",
+    "opaque": 608,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/salt_dowser/body.glb": {
+    "role": "armour",
+    "opaque": 240,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/salt_dowser/head.glb": {
+    "role": "armour",
+    "opaque": 320,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/salt_dowser/legs.glb": {
+    "role": "armour",
+    "opaque": 488,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/shroud_reader/arms.glb": {
+    "role": "armour",
+    "opaque": 684,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/shroud_reader/body.glb": {
+    "role": "armour",
+    "opaque": 288,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/shroud_reader/head.glb": {
+    "role": "armour",
+    "opaque": 236,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/shroud_reader/legs.glb": {
+    "role": "armour",
+    "opaque": 560,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/spindle_guard/arms.glb": {
+    "role": "armour",
+    "opaque": 728,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/spindle_guard/body.glb": {
+    "role": "armour",
+    "opaque": 272,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/spindle_guard/head.glb": {
+    "role": "armour",
+    "opaque": 228,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/spindle_guard/legs.glb": {
+    "role": "armour",
+    "opaque": 572,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/tallow_cooper/arms.glb": {
+    "role": "armour",
+    "opaque": 844,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/tallow_cooper/body.glb": {
+    "role": "armour",
+    "opaque": 336,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/tallow_cooper/head.glb": {
+    "role": "armour",
+    "opaque": 266,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/tallow_cooper/legs.glb": {
+    "role": "armour",
+    "opaque": 564,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/thistle_lancer/arms.glb": {
+    "role": "armour",
+    "opaque": 744,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/thistle_lancer/body.glb": {
+    "role": "armour",
+    "opaque": 232,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/thistle_lancer/head.glb": {
+    "role": "armour",
+    "opaque": 388,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/thistle_lancer/legs.glb": {
+    "role": "armour",
+    "opaque": 492,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/thorn_regent/arms.glb": {
+    "role": "armour",
+    "opaque": 656,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/thorn_regent/body.glb": {
+    "role": "armour",
+    "opaque": 344,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/thorn_regent/head.glb": {
+    "role": "armour",
+    "opaque": 348,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/thorn_regent/legs.glb": {
+    "role": "armour",
+    "opaque": 588,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/tithe_reeve/arms.glb": {
+    "role": "armour",
+    "opaque": 784,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/tithe_reeve/body.glb": {
+    "role": "armour",
+    "opaque": 300,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/tithe_reeve/head.glb": {
+    "role": "armour",
+    "opaque": 240,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "armour/assets/tithe_reeve/legs.glb": {
+    "role": "armour",
+    "opaque": 552,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/bone_drawers.glb": {
+    "role": "dungeon",
+    "opaque": 204,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/crossing_vault.glb": {
+    "role": "dungeon",
+    "opaque": 680,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/debtor_plate.glb": {
+    "role": "dungeon",
+    "opaque": 52,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/descending_steps.glb": {
+    "role": "dungeon",
+    "opaque": 96,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/dispensary_chest.glb": {
+    "role": "dungeon",
+    "opaque": 180,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/gate_of_receipts.glb": {
+    "role": "dungeon",
+    "opaque": 338,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/ink_basin.glb": {
+    "role": "dungeon",
+    "opaque": 128,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/ossuary_corner.glb": {
+    "role": "dungeon",
+    "opaque": 292,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/patient_cot.glb": {
+    "role": "dungeon",
+    "opaque": 184,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/tithe_altar.glb": {
+    "role": "dungeon",
+    "opaque": 80,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/ward_flagstones.glb": {
+    "role": "dungeon",
+    "opaque": 216,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/dungeon/ward_partition.glb": {
+    "role": "dungeon",
+    "opaque": 180,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/ambulance_star.glb": {
+    "role": "beast",
+    "opaque": 1700,
+    "tissue": 664,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/bridle_hound.glb": {
+    "role": "beast",
+    "opaque": 2575,
+    "tissue": 326,
+    "membrane": 0,
+    "wet_eye": 96
+  },
+  "assets/enemies/candle_ewe.glb": {
+    "role": "beast",
+    "opaque": 1236,
+    "tissue": 360,
+    "membrane": 48,
+    "wet_eye": 144
+  },
+  "assets/enemies/carrion_chandler.glb": {
+    "role": "denizen",
+    "opaque": 842,
+    "tissue": 276,
+    "membrane": 0,
+    "wet_eye": 48
+  },
+  "assets/enemies/catafalque_kite.glb": {
+    "role": "beast",
+    "opaque": 752,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 96
+  },
+  "assets/enemies/chasuble_ray.glb": {
+    "role": "beast",
+    "opaque": 608,
+    "tissue": 40,
+    "membrane": 104,
+    "wet_eye": 96
+  },
+  "assets/enemies/choir_clam.glb": {
+    "role": "beast",
+    "opaque": 748,
+    "tissue": 522,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/choir_twin.glb": {
+    "role": "denizen",
+    "opaque": 1620,
+    "tissue": 460,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/cistern_cantor.glb": {
+    "role": "beast",
+    "opaque": 876,
+    "tissue": 392,
+    "membrane": 192,
+    "wet_eye": 128
+  },
+  "assets/enemies/cistern_diver.glb": {
+    "role": "denizen",
+    "opaque": 1880,
+    "tissue": 462,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/clockglass_widow.glb": {
+    "role": "beast",
+    "opaque": 1256,
+    "tissue": 80,
+    "membrane": 0,
+    "wet_eye": 120
+  },
+  "assets/enemies/cradle_widow.glb": {
+    "role": "denizen",
+    "opaque": 1032,
+    "tissue": 960,
+    "membrane": 144,
+    "wet_eye": 96
+  },
+  "assets/enemies/flue_keeper.glb": {
+    "role": "denizen",
+    "opaque": 1268,
+    "tissue": 584,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/font_hydra.glb": {
+    "role": "beast",
+    "opaque": 2046,
+    "tissue": 0,
+    "membrane": 96,
+    "wet_eye": 144
+  },
+  "assets/enemies/glass_lecturer.glb": {
+    "role": "denizen",
+    "opaque": 1730,
+    "tissue": 52,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/grave_shingle.glb": {
+    "role": "beast",
+    "opaque": 728,
+    "tissue": 548,
+    "membrane": 0,
+    "wet_eye": 96
+  },
+  "assets/enemies/hearse_crab.glb": {
+    "role": "beast",
+    "opaque": 1180,
+    "tissue": 80,
+    "membrane": 64,
+    "wet_eye": 0
+  },
+  "assets/enemies/hearth_chimera.glb": {
+    "role": "denizen",
+    "opaque": 888,
+    "tissue": 256,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/hem_threader.glb": {
+    "role": "beast",
+    "opaque": 182,
+    "tissue": 1204,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/incense_train.glb": {
+    "role": "beast",
+    "opaque": 1488,
+    "tissue": 0,
+    "membrane": 48,
+    "wet_eye": 96
+  },
+  "assets/enemies/ink_surgeon.glb": {
+    "role": "denizen",
+    "opaque": 2098,
+    "tissue": 66,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/knuckle_pilgrim.glb": {
+    "role": "denizen",
+    "opaque": 1064,
+    "tissue": 760,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/lamp_medusa.glb": {
+    "role": "beast",
+    "opaque": 1896,
+    "tissue": 320,
+    "membrane": 80,
+    "wet_eye": 108
+  },
+  "assets/enemies/lantern_garpike.glb": {
+    "role": "beast",
+    "opaque": 760,
+    "tissue": 0,
+    "membrane": 56,
+    "wet_eye": 96
+  },
+  "assets/enemies/last_archivist.glb": {
+    "role": "denizen",
+    "opaque": 942,
+    "tissue": 118,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/last_visitor.glb": {
+    "role": "apparition",
+    "opaque": 1850,
+    "tissue": 424,
+    "membrane": 288,
+    "wet_eye": 0
+  },
+  "assets/enemies/latch_bailiff.glb": {
+    "role": "denizen",
+    "opaque": 1588,
+    "tissue": 568,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/margin_mantis.glb": {
+    "role": "beast",
+    "opaque": 832,
+    "tissue": 32,
+    "membrane": 0,
+    "wet_eye": 96
+  },
+  "assets/enemies/marrow_notary.glb": {
+    "role": "denizen",
+    "opaque": 576,
+    "tissue": 154,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/marrow_parasol.glb": {
+    "role": "beast",
+    "opaque": 846,
+    "tissue": 44,
+    "membrane": 96,
+    "wet_eye": 0
+  },
+  "assets/enemies/mirrorgraft.glb": {
+    "role": "denizen",
+    "opaque": 1758,
+    "tissue": 156,
+    "membrane": 0,
+    "wet_eye": 96
+  },
+  "assets/enemies/mortuary_bellows.glb": {
+    "role": "denizen",
+    "opaque": 1434,
+    "tissue": 596,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/night_cartographer.glb": {
+    "role": "denizen",
+    "opaque": 1512,
+    "tissue": 52,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/obol_wasp.glb": {
+    "role": "beast",
+    "opaque": 880,
+    "tissue": 0,
+    "membrane": 40,
+    "wet_eye": 96
+  },
+  "assets/enemies/organ_votary.glb": {
+    "role": "denizen",
+    "opaque": 1580,
+    "tissue": 414,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/ossuary_surrogate.glb": {
+    "role": "denizen",
+    "opaque": 2018,
+    "tissue": 92,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/pall_crane.glb": {
+    "role": "beast",
+    "opaque": 700,
+    "tissue": 0,
+    "membrane": 8,
+    "wet_eye": 96
+  },
+  "assets/enemies/pallbearer_sow.glb": {
+    "role": "beast",
+    "opaque": 912,
+    "tissue": 388,
+    "membrane": 0,
+    "wet_eye": 96
+  },
+  "assets/enemies/peal_bat.glb": {
+    "role": "beast",
+    "opaque": 435,
+    "tissue": 282,
+    "membrane": 80,
+    "wet_eye": 96
+  },
+  "assets/enemies/processional_hart.glb": {
+    "role": "beast",
+    "opaque": 728,
+    "tissue": 312,
+    "membrane": 32,
+    "wet_eye": 96
+  },
+  "assets/enemies/pulpit_runner.glb": {
+    "role": "denizen",
+    "opaque": 404,
+    "tissue": 198,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/quay_knocker.glb": {
+    "role": "denizen",
+    "opaque": 1144,
+    "tissue": 856,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/reliquary_snail.glb": {
+    "role": "beast",
+    "opaque": 1008,
+    "tissue": 392,
+    "membrane": 80,
+    "wet_eye": 128
+  },
+  "assets/enemies/rosary_asp.glb": {
+    "role": "beast",
+    "opaque": 1246,
+    "tissue": 0,
+    "membrane": 80,
+    "wet_eye": 96
+  },
+  "assets/enemies/sacristy_terrapin.glb": {
+    "role": "beast",
+    "opaque": 984,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 96
+  },
+  "assets/enemies/salter_of_names.glb": {
+    "role": "denizen",
+    "opaque": 1212,
+    "tissue": 76,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/scarlet_almoner.glb": {
+    "role": "denizen",
+    "opaque": 1674,
+    "tissue": 370,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/sexton_scorpion.glb": {
+    "role": "beast",
+    "opaque": 1488,
+    "tissue": 72,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/shutter_saint.glb": {
+    "role": "denizen",
+    "opaque": 408,
+    "tissue": 104,
+    "membrane": 0,
+    "wet_eye": 48
+  },
+  "assets/enemies/siphon_courser.glb": {
+    "role": "beast",
+    "opaque": 418,
+    "tissue": 920,
+    "membrane": 64,
+    "wet_eye": 0
+  },
+  "assets/enemies/sluice_beetle.glb": {
+    "role": "beast",
+    "opaque": 992,
+    "tissue": 100,
+    "membrane": 16,
+    "wet_eye": 96
+  },
+  "assets/enemies/thorn_abbess.glb": {
+    "role": "denizen",
+    "opaque": 800,
+    "tissue": 52,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/tide_chorister.glb": {
+    "role": "denizen",
+    "opaque": 590,
+    "tissue": 920,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/tithe_weight.glb": {
+    "role": "denizen",
+    "opaque": 2172,
+    "tissue": 110,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/triptych_lynx.glb": {
+    "role": "beast",
+    "opaque": 670,
+    "tissue": 688,
+    "membrane": 0,
+    "wet_eye": 96
+  },
+  "assets/enemies/undertow_usher.glb": {
+    "role": "denizen",
+    "opaque": 1652,
+    "tissue": 228,
+    "membrane": 20,
+    "wet_eye": 0
+  },
+  "assets/enemies/urn_groom.glb": {
+    "role": "denizen",
+    "opaque": 1952,
+    "tissue": 156,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/vault_louse.glb": {
+    "role": "beast",
+    "opaque": 1296,
+    "tissue": 100,
+    "membrane": 0,
+    "wet_eye": 96
+  },
+  "assets/enemies/velum_dancer.glb": {
+    "role": "denizen",
+    "opaque": 1684,
+    "tissue": 52,
+    "membrane": 80,
+    "wet_eye": 0
+  },
+  "assets/enemies/vesper_astronomer.glb": {
+    "role": "denizen",
+    "opaque": 2038,
+    "tissue": 104,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/vestry_porter.glb": {
+    "role": "denizen",
+    "opaque": 1382,
+    "tissue": 584,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/votive_flea.glb": {
+    "role": "beast",
+    "opaque": 948,
+    "tissue": 108,
+    "membrane": 0,
+    "wet_eye": 96
+  },
+  "assets/enemies/wax_arbitrator.glb": {
+    "role": "denizen",
+    "opaque": 1882,
+    "tissue": 314,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/wheel_penitent.glb": {
+    "role": "denizen",
+    "opaque": 2204,
+    "tissue": 104,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/enemies/widows_oculus.glb": {
+    "role": "apparition",
+    "opaque": 2153,
+    "tissue": 408,
+    "membrane": 0,
+    "wet_eye": 240
+  },
+  "assets/enemies/window_moth.glb": {
+    "role": "beast",
+    "opaque": 1504,
+    "tissue": 0,
+    "membrane": 56,
+    "wet_eye": 0
+  },
+  "assets/gallery_bay.glb": {
+    "role": "dungeon",
+    "opaque": 660,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/items/armour_patchwork.glb": {
+    "role": "inventory",
+    "opaque": 228,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/items/incense_cone.glb": {
+    "role": "inventory",
+    "opaque": 220,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/items/pilgrim_lantern.glb": {
+    "role": "inventory",
+    "opaque": 833,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/items/salt_purse.glb": {
+    "role": "inventory",
+    "opaque": 356,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/items/sharpening_stone.glb": {
+    "role": "inventory",
+    "opaque": 236,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/items/suture_spool.glb": {
+    "role": "inventory",
+    "opaque": 756,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/mercy_phial.glb": {
+    "role": "inventory",
+    "opaque": 308,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/offering_font.glb": {
+    "role": "dungeon",
+    "opaque": 1720,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/vesper_tollfork.glb": {
+    "role": "melee",
+    "opaque": 812,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/vigil_arch.glb": {
+    "role": "dungeon",
+    "opaque": 708,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/ward_sconce.glb": {
+    "role": "dungeon",
+    "opaque": 400,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/warden.glb": {
+    "role": "denizen",
+    "opaque": 2448,
+    "tissue": 204,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/abbey_positive.glb": {
+    "role": "ranged",
+    "opaque": 1236,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/archivists_feather.glb": {
+    "role": "melee",
+    "opaque": 480,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/auricle_hook.glb": {
+    "role": "melee",
+    "opaque": 428,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/baroness_glass.glb": {
+    "role": "ranged",
+    "opaque": 1840,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/bone_ladder.glb": {
+    "role": "melee",
+    "opaque": 828,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/borrowed_minute.glb": {
+    "role": "ranged",
+    "opaque": 2072,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/cadaver_loom.glb": {
+    "role": "melee",
+    "opaque": 608,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/chimes_of_ice.glb": {
+    "role": "ranged",
+    "opaque": 2178,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/choir_diadem.glb": {
+    "role": "ranged",
+    "opaque": 892,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/choir_rattle.glb": {
+    "role": "melee",
+    "opaque": 472,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/circuit_censer.glb": {
+    "role": "ranged",
+    "opaque": 764,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/cistern_talon.glb": {
+    "role": "melee",
+    "opaque": 440,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/cloister_mill.glb": {
+    "role": "melee",
+    "opaque": 788,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/comet_brood.glb": {
+    "role": "ranged",
+    "opaque": 2102,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/condemned_visage.glb": {
+    "role": "ranged",
+    "opaque": 2182,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/court_seal.glb": {
+    "role": "melee",
+    "opaque": 716,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/dolmen_oracle.glb": {
+    "role": "ranged",
+    "opaque": 1470,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/eclipse_monocle.glb": {
+    "role": "ranged",
+    "opaque": 944,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/embalmer_comb.glb": {
+    "role": "melee",
+    "opaque": 480,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/empty_bier.glb": {
+    "role": "melee",
+    "opaque": 504,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/fever_spur.glb": {
+    "role": "melee",
+    "opaque": 616,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/fog_horn.glb": {
+    "role": "ranged",
+    "opaque": 844,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/hearse_lantern.glb": {
+    "role": "melee",
+    "opaque": 600,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/heart_of_rain.glb": {
+    "role": "ranged",
+    "opaque": 796,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/hourhand_rapier.glb": {
+    "role": "melee",
+    "opaque": 808,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/hypnotists_plumb.glb": {
+    "role": "ranged",
+    "opaque": 828,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/iron_psalter.glb": {
+    "role": "melee",
+    "opaque": 532,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/last_processional.glb": {
+    "role": "melee",
+    "opaque": 808,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/matins_clapper.glb": {
+    "role": "melee",
+    "opaque": 596,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/merchant_scales.glb": {
+    "role": "melee",
+    "opaque": 720,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/monastic_fan.glb": {
+    "role": "melee",
+    "opaque": 616,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/mortuary_orrery.glb": {
+    "role": "ranged",
+    "opaque": 904,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/mourning_oar.glb": {
+    "role": "melee",
+    "opaque": 732,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/ossicle_hive.glb": {
+    "role": "ranged",
+    "opaque": 1344,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/oubliette_key.glb": {
+    "role": "melee",
+    "opaque": 476,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/pallid_moon.glb": {
+    "role": "melee",
+    "opaque": 768,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/pilgrims_compass.glb": {
+    "role": "ranged",
+    "opaque": 2216,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/pilgrims_shell.glb": {
+    "role": "ranged",
+    "opaque": 788,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/rag_herald.glb": {
+    "role": "ranged",
+    "opaque": 756,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/requiem_crook.glb": {
+    "role": "melee",
+    "opaque": 732,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/rite_chalice.glb": {
+    "role": "ranged",
+    "opaque": 852,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/rook_of_frost.glb": {
+    "role": "ranged",
+    "opaque": 1240,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/rose_of_thorns.glb": {
+    "role": "melee",
+    "opaque": 540,
+    "tissue": 120,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/rose_window.glb": {
+    "role": "ranged",
+    "opaque": 1624,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/sainted_sabre.glb": {
+    "role": "melee",
+    "opaque": 906,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/salt_wedge.glb": {
+    "role": "melee",
+    "opaque": 364,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/sextons_knocker.glb": {
+    "role": "melee",
+    "opaque": 568,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/shrine_crown.glb": {
+    "role": "melee",
+    "opaque": 636,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/shrouded_wheel.glb": {
+    "role": "ranged",
+    "opaque": 1004,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/sigil_fingers.glb": {
+    "role": "ranged",
+    "opaque": 2812,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/signal_vesper.glb": {
+    "role": "ranged",
+    "opaque": 756,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/star_almanac.glb": {
+    "role": "ranged",
+    "opaque": 788,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/sunken_abbot.glb": {
+    "role": "melee",
+    "opaque": 768,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/tide_conch.glb": {
+    "role": "ranged",
+    "opaque": 908,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/tithe_chisel.glb": {
+    "role": "melee",
+    "opaque": 748,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/trinity_flame.glb": {
+    "role": "ranged",
+    "opaque": 972,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/triune_obelisk.glb": {
+    "role": "ranged",
+    "opaque": 2188,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/twilight_shear.glb": {
+    "role": "melee",
+    "opaque": 860,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/vesper_bellows.glb": {
+    "role": "ranged",
+    "opaque": 2408,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/vestry_shard.glb": {
+    "role": "melee",
+    "opaque": 660,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/votive_moth.glb": {
+    "role": "ranged",
+    "opaque": 788,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/widow_braid.glb": {
+    "role": "melee",
+    "opaque": 536,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/witness_spindle.glb": {
+    "role": "ranged",
+    "opaque": 944,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "assets/weapons/writ_of_storms.glb": {
+    "role": "ranged",
+    "opaque": 820,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "player/arms.glb": {
+    "role": "skin",
+    "opaque": 2128,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "player/bullet-pouch.glb": {
+    "role": "inventory",
+    "opaque": 384,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "player/munition-casket.glb": {
+    "role": "inventory",
+    "opaque": 392,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "player/round-aether.glb": {
+    "role": "inventory",
+    "opaque": 126,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "player/round-bile.glb": {
+    "role": "inventory",
+    "opaque": 184,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "player/round-cinder.glb": {
+    "role": "inventory",
+    "opaque": 132,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "player/round-heavy.glb": {
+    "role": "inventory",
+    "opaque": 164,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "player/round-plain.glb": {
+    "role": "inventory",
+    "opaque": 168,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  },
+  "player/trail-sack.glb": {
+    "role": "backpack",
+    "opaque": 1013,
+    "tissue": 0,
+    "membrane": 0,
+    "wet_eye": 0
+  }
+}

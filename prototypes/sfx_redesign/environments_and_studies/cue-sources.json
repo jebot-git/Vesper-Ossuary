@@ -1,0 +1,205 @@
+{
+  "bed_01_caisson": {
+    "wav": "wav/bed_01_caisson.wav",
+    "loop": true,
+    "sources": [
+      "boiler",
+      "bsb_steam_hiss",
+      "drips",
+      "vault_ir",
+      "water"
+    ],
+    "description": "Study 01 Ninth Caisson 8s seamless bed: deep boiler, submerged current, vault drips, pressure seam."
+  },
+  "bed_02_meridian": {
+    "wav": "wav/bed_02_meridian.wav",
+    "loop": true,
+    "sources": [
+      "bowed_string",
+      "flue",
+      "wind",
+      "yard_ir"
+    ],
+    "description": "Study 02 Meridian of Needles 8s seamless bed: polar wind, slowed magnetic bowed resonance, cold flue ticks."
+  },
+  "bed_03_orchard": {
+    "wav": "wav/bed_03_orchard.wav",
+    "loop": true,
+    "sources": [
+      "bsb_mud_squelch",
+      "drips",
+      "leaves",
+      "rain",
+      "yard_ir"
+    ],
+    "description": "Study 03 Orchard of Second Mouth 8s seamless bed: glasshouse rain, rustling leaves, yard drips, wet soil."
+  },
+  "bed_04_glaze": {
+    "wav": "wav/bed_04_glaze.wav",
+    "loop": true,
+    "sources": [
+      "boiler",
+      "fire",
+      "flue",
+      "vault_ir"
+    ],
+    "description": "Study 04 Glaze Debt 8s seamless bed: kiln fire embers, furnace boiler hum, contracting ceramic flue."
+  },
+  "bed_05_velvet": {
+    "wav": "wav/bed_05_velvet.wav",
+    "loop": true,
+    "sources": [
+      "bowed_string",
+      "brush",
+      "leaves",
+      "vault_ir",
+      "wind"
+    ],
+    "description": "Study 05 Velvet Sleep 8s seamless bed: muffled curtain draft, distant bowed rigging tension, velvet brush."
+  },
+  "bed_06_carbon": {
+    "wav": "wav/bed_06_carbon.wav",
+    "loop": true,
+    "sources": [
+      "boiler",
+      "bsb_paper_rustle",
+      "cage_ir",
+      "flue"
+    ],
+    "description": "Study 06 Carbon Parish 8s seamless bed: press-room boiler drone, dry carbon-paper rustle, iron flue ticks."
+  },
+  "arch_01_caisson_valve": {
+    "wav": "wav/arch_01_caisson_valve.wav",
+    "loop": false,
+    "sources": [
+      "bsb_barn_lock",
+      "bsb_steam_hiss",
+      "clank",
+      "vault_ir"
+    ],
+    "description": "Distant caisson pressure valve turn, steam purge, and bulkhead ring in vault_ir."
+  },
+  "arch_02_meridian_cable": {
+    "wav": "wav/arch_02_meridian_cable.wav",
+    "loop": false,
+    "sources": [
+      "bowed_string",
+      "bsb_knife_ping",
+      "gate_metal",
+      "yard_ir"
+    ],
+    "description": "Distant polar guy-wire magnetic tension groan and cold metallic snap in yard_ir."
+  },
+  "arch_03_orchard_glass": {
+    "wav": "wav/arch_03_orchard_glass.wav",
+    "loop": false,
+    "sources": [
+      "bsb_bottle_clink",
+      "bsb_glass_shatter",
+      "leaves",
+      "pane",
+      "yard_ir"
+    ],
+    "description": "Distant conservatory glasshouse pane stress crack and settling shards in yard_ir."
+  },
+  "arch_04_glaze_kiln_crack": {
+    "wav": "wav/arch_04_glaze_kiln_crack.wav",
+    "loop": false,
+    "sources": [
+      "bsb_glass_shatter",
+      "bsb_twig_snap",
+      "flue",
+      "thud",
+      "vault_ir"
+    ],
+    "description": "Distant cooling sagger porcelain thermal craze crack and kiln-brick shift in vault_ir."
+  },
+  "arch_05_velvet_pulley": {
+    "wav": "wav/arch_05_velvet_pulley.wav",
+    "loop": false,
+    "sources": [
+      "brush",
+      "bsb_barn_creak",
+      "catch",
+      "vault_ir"
+    ],
+    "description": "Distant theatre fly-rigging wooden pulley groan, ratchet catch, and curtain drag in vault_ir."
+  },
+  "arch_06_carbon_press": {
+    "wav": "wav/arch_06_carbon_press.wav",
+    "loop": false,
+    "sources": [
+      "bsb_iron_chain",
+      "bsb_paper_rustle",
+      "clank",
+      "thud",
+      "vault_ir"
+    ],
+    "description": "Distant cast-iron platen press drop, chase lock, folio slap, and chain settle in vault_ir."
+  },
+  "gate_heavy_iron": {
+    "wav": "wav/gate_heavy_iron.wav",
+    "loop": false,
+    "sources": [
+      "bsb_barn_lock",
+      "bsb_iron_chain",
+      "gate_metal",
+      "thud",
+      "vault_ir"
+    ],
+    "description": "Threshold heavy iron gate: drawbolt release, dark grinding hinge scrape, chain weight, and seat."
+  },
+  "lift_ratchet_start": {
+    "wav": "wav/lift_ratchet_start.wav",
+    "loop": false,
+    "sources": [
+      "boiler",
+      "bsb_iron_chain",
+      "cage_ir",
+      "catch"
+    ],
+    "description": "Pump cage departure: accelerating ratchet teeth, chain pull, and boiler engage in cage_ir."
+  },
+  "lift_cage_dock": {
+    "wav": "wav/lift_cage_dock.wav",
+    "loop": false,
+    "sources": [
+      "bsb_barn_lock",
+      "cage_ir",
+      "clank",
+      "thud"
+    ],
+    "description": "Pump cage landing stop: three slowing iron contacts resolving into heavy bolt seat in cage_ir."
+  },
+  "storm_thunder_crack": {
+    "wav": "wav/storm_thunder_crack.wav",
+    "loop": false,
+    "sources": [
+      "cmb_cannon_1",
+      "thunder",
+      "yard_ir"
+    ],
+    "description": "Window lightning thunder: distant rolling air building into crisp 0.57 s crack in yard_ir."
+  },
+  "ward_bell_toll": {
+    "wav": "wav/ward_bell_toll.wav",
+    "loop": false,
+    "sources": [
+      "bsb_gong_strike",
+      "church_bell_kgeshev",
+      "vault_ir"
+    ],
+    "description": "Last Round ward bell: close recorded church bell strike with deep bronze gong undertone in vault_ir."
+  },
+  "descent_complete_chime": {
+    "wav": "wav/descent_complete_chime.wav",
+    "loop": false,
+    "sources": [
+      "bsb_gong_strike",
+      "church_bell_kgeshev",
+      "church_bell_sardin",
+      "vault_ir"
+    ],
+    "description": "Final arch completion: three spaced ascending bronze bell strikes over gong shimmer in vault_ir."
+  }
+}

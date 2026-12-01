@@ -12,6 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
+from annotate_rhythm import annotate
+
 ROOT = Path(__file__).resolve().parents[1]
 RATE = 22050
 HOP = 256
@@ -70,6 +72,35 @@ def file_sha256(path):
     return digest.hexdigest()
 
 
+def reusable_performance(previous, track):
+    """Keep verified annotations only for identical chart and recording."""
+    if not previous or not track.get('audio_sha256'):
+        return False
+    if any(previous.get(key) != track.get(key)
+           for key in ('id', 'beats', 'sections', 'duration', 'audio_sha256')):
+        return False
+    values = previous.get('performance')
+    if not isinstance(values, list) or len(values) != len(track['beats']):
+        return False
+    prior_phrase = -1
+    for row in values:
+        if not isinstance(row, dict):
+            return False
+        if any(isinstance(row.get(key), bool) or not isinstance(row.get(key), (int, float))
+               or not np.isfinite(row[key]) or not 0 <= row[key] <= 1
+               for key in ('energy', 'accent')):
+            return False
+        if (isinstance(row.get('phrase'), bool) or not isinstance(row.get('phrase'), int)
+                or row['phrase'] < 0 or not isinstance(row.get('phrase_start'), bool)
+                or not isinstance(row.get('rest'), bool)):
+            return False
+        phrase = row['phrase']
+        if phrase not in (prior_phrase, prior_phrase + 1) or row['phrase_start'] != (phrase == prior_phrase + 1):
+            return False
+        prior_phrase = phrase
+    return isinstance(previous.get('performance_analysis'), str) and bool(previous['performance_analysis'])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('audio', nargs='*', type=Path, help='Source files, in playlist order')
@@ -79,6 +110,12 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT / 'audio/rhythm')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
+    previous_path = args.output / 'playlist.json'
+    if previous_path.is_file():
+        previous_doc = json.loads(previous_path.read_text())
+        previous_tracks = {row['id']: row for row in previous_doc.get('tracks', []) if 'id' in row}
+    else:
+        previous_tracks = {}
     tracks = []
     if args.order:
         if args.audio:
@@ -133,13 +170,23 @@ def main():
             relative = output.resolve().relative_to(ROOT).as_posix()
         except ValueError as exc:
             raise ValueError('Output must be inside project for game-relative paths') from exc
-        tracks.append({'id': identity, 'title': title, 'audio': relative,
-                       'duration': duration, 'beats': timestamps,
-                       'source_sha256': digest, 'audio_sha256': file_sha256(output) if output.is_file() else None,
-                       'analysis': analysis,
-                       'audio_present': output.is_file(),
-                       'bpm': data.get('bpm'), 'sections': data.get('sections', []),
-                       'bar_positions': bar_positions})
+        track = {'id': identity, 'title': title, 'audio': relative,
+                 'duration': duration, 'beats': timestamps,
+                 'source_sha256': digest, 'audio_sha256': file_sha256(output) if output.is_file() else None,
+                 'analysis': analysis,
+                 'audio_present': output.is_file(),
+                 'bpm': data.get('bpm'), 'sections': data.get('sections', []),
+                 'bar_positions': bar_positions}
+        previous = previous_tracks.get(identity)
+        if reusable_performance(previous, track):
+            track['performance'] = previous['performance']
+            track['performance_analysis'] = previous['performance_analysis']
+        elif track['audio_present']:
+            track['performance'] = annotate(track)
+            track['performance_analysis'] = 'rms_multiband_flux_phrase_v1'
+        # Chart-only runs without a recording remain valid but cannot claim
+        # recording-derived energy or accent measurements.
+        tracks.append(track)
     path = args.output / 'playlist.json'
     temporary = path.with_suffix('.json.tmp')
     temporary.write_text(json.dumps({'version': 1, 'tracks': tracks}, indent=2) + '\n')

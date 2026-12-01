@@ -1,0 +1,283 @@
+{
+  "study01_caisson_alert": {
+    "wav": "wav/study01_caisson_alert.wav",
+    "stems": [
+      "boiler",
+      "bsb_steam_hiss",
+      "gate_metal",
+      "vault_ir",
+      "water"
+    ],
+    "ir": "vault_ir",
+    "description": "Flooded iron boiler groan, pressure-valve steam hiss, and heavy wet flange shift."
+  },
+  "study01_caisson_attack": {
+    "wav": "wav/study01_caisson_attack.wav",
+    "stems": [
+      "bsb_iron_chain",
+      "bsb_steam_hiss",
+      "cmb_boots_leather_jump_01",
+      "thud",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Violent steam purge, heavy iron chain slam, and flooded flange boot stomp."
+  },
+  "study02_meridian_alert": {
+    "wav": "wav/study02_meridian_alert.wav",
+    "stems": [
+      "bowed_string",
+      "breath",
+      "bsb_knife_ping",
+      "cage_ir",
+      "cmb_rattle1"
+    ],
+    "ir": "cage_ir",
+    "description": "Taut bowed wire scrape, brass compass rattle, and frost-hollow polar breath."
+  },
+  "study02_meridian_attack": {
+    "wav": "wav/study02_meridian_attack.wav",
+    "stems": [
+      "bsb_blade_scrape",
+      "bsb_knife_ping",
+      "cage_ir",
+      "cmb_snort",
+      "cmb_sweep_2"
+    ],
+    "ir": "cage_ir",
+    "description": "Razor magnetic needle-blade draw, taut wire whip, and metallic ping impact."
+  },
+  "study03_orchard_alert": {
+    "wav": "wav/study03_orchard_alert.wav",
+    "stems": [
+      "bsb_mud_squelch",
+      "cmb_hiss0",
+      "cmb_saliva",
+      "leaves",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Wet botanical husk squelch, rustling dry orchard leaves, and guttural hiss."
+  },
+  "study03_orchard_attack": {
+    "wav": "wav/study03_orchard_attack.wav",
+    "stems": [
+      "bsb_mud_squelch",
+      "bsb_twig_snap",
+      "cmb_claw0",
+      "cmb_jaw0",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Violent second-mouth jaw snap, splintering twig/bone crunch, and wet rind split."
+  },
+  "study04_glaze_alert": {
+    "wav": "wav/study04_glaze_alert.wav",
+    "stems": [
+      "bsb_bottle_clink",
+      "bsb_steam_hiss",
+      "fire",
+      "pane",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Stress-cracking kiln porcelain, hollow glass chime, and dry ember hiss."
+  },
+  "study04_glaze_attack": {
+    "wav": "wav/study04_glaze_attack.wav",
+    "stems": [
+      "bsb_bottle_clink",
+      "bsb_glass_shatter",
+      "cmb_hammer_1",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Explosive glazed porcelain shatter, heavy kiln hammer thump, and flying shards."
+  },
+  "study05_velvet_alert": {
+    "wav": "wav/study05_velvet_alert.wav",
+    "stems": [
+      "breath",
+      "bsb_barn_creak",
+      "bsb_gong_strike",
+      "cmb_flutter_0",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Creaking stage timber, muffled moth-wing flutter, distant gong swell, and eerie breath."
+  },
+  "study05_velvet_attack": {
+    "wav": "wav/study05_velvet_attack.wav",
+    "stems": [
+      "bsb_gong_strike",
+      "cmb_sweep_1",
+      "cmb_voice_0",
+      "hide",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Sudden heavy velvet drape whip, low theatre gong impact, and muffled vocal rasp."
+  },
+  "study06_carbon_alert": {
+    "wav": "wav/study06_carbon_alert.wav",
+    "stems": [
+      "bsb_barn_lock",
+      "bsb_paper_rustle",
+      "cage_ir",
+      "cmb_throat"
+    ],
+    "ir": "cage_ir",
+    "description": "Dry newsprint rustle, heavy iron press latch, and hollow doubled throat breath."
+  },
+  "study06_carbon_attack": {
+    "wav": "wav/study06_carbon_attack.wav",
+    "stems": [
+      "bsb_paper_rustle",
+      "cage_ir",
+      "cmb_clank1",
+      "cmb_closure_0",
+      "hammer"
+    ],
+    "ir": "cage_ir",
+    "description": "Slamming cast-iron platen press clack, tearing folio sheets, and metallic clank."
+  },
+  "mimic_creak_lure": {
+    "wav": "wav/mimic_creak_lure.wav",
+    "stems": [
+      "bsb_barn_creak",
+      "bsb_barn_lock",
+      "cmb_saliva",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Deceptive iron latch click, slow groaning coffer lid creak, and wet breathing inside."
+  },
+  "mimic_jaw_snap": {
+    "wav": "wav/mimic_jaw_snap.wav",
+    "stems": [
+      "bsb_mud_squelch",
+      "bsb_twig_snap",
+      "cmb_closure_0",
+      "cmb_jaw0",
+      "cmb_snort",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Explosive iron-and-bone jaw clamp, splintering teeth, wet gullet squelch, and feral snort."
+  },
+  "mimic_defeat": {
+    "wav": "wav/mimic_defeat.wav",
+    "stems": [
+      "bsb_iron_chain",
+      "bsb_mud_squelch",
+      "cmb_voice_0",
+      "thud",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Shattering iron hinges, wet collapsing gullet, and heavy wooden-iron carcass fall."
+  },
+  "doppelganger_whisper": {
+    "wav": "wav/doppelganger_whisper.wav",
+    "stems": [
+      "bowed_string",
+      "breath",
+      "cmb_voice_0",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Uncanny reversed and forward layered human breath with glass harmonic resonance."
+  },
+  "doppelganger_mirror_strike": {
+    "wav": "wav/doppelganger_mirror_strike.wav",
+    "stems": [
+      "breath",
+      "bsb_blade_scrape",
+      "bsb_knife_ping",
+      "cage_ir",
+      "pane"
+    ],
+    "ir": "cage_ir",
+    "description": "Razor silver-blade ring, crystalline glass crack, and reversed breath slash."
+  },
+  "doppelganger_shatter": {
+    "wav": "wav/doppelganger_shatter.wav",
+    "stems": [
+      "breath",
+      "bsb_glass_shatter",
+      "bsb_knife_ping",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Catastrophic mirror glass explosion, ringing metallic shards, and fading reversed gasp."
+  },
+  "enemy_tackle_scuff": {
+    "wav": "wav/enemy_tackle_scuff.wav",
+    "stems": [
+      "cmb_boots_leather_jump_01",
+      "cmb_gravel_1",
+      "effort",
+      "grit1",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Heavy gravel-stone slide, leather boot stomp, and strained vocal lunge effort."
+  },
+  "enemy_stagger_open": {
+    "wav": "wav/enemy_stagger_open.wav",
+    "stems": [
+      "clank",
+      "cmb_hammer_2",
+      "cmb_throat",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Heavy iron-and-bone guard collapse, dull hammer thump, and ragged recoil gasp."
+  },
+  "arterial_rupture": {
+    "wav": "wav/arterial_rupture.wav",
+    "stems": [
+      "bsb_mud_squelch",
+      "bsb_steam_hiss",
+      "bsb_twig_snap",
+      "cmb_saliva",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Visceral wet flesh tear, pressurized mud/ichor spray, and sharp bone-cartilage snap."
+  },
+  "bone_splinter_break": {
+    "wav": "wav/bone_splinter_break.wav",
+    "stems": [
+      "bsb_twig_snap",
+      "cage_ir",
+      "cmb_jaw0",
+      "thud"
+    ],
+    "ir": "cage_ir",
+    "description": "Layered dry twig-and-jaw fractures with deep sub-thud and crumbling grit."
+  },
+  "weakpoint_expose_pulse": {
+    "wav": "wav/weakpoint_expose_pulse.wav",
+    "stems": [
+      "bowed_string",
+      "breath",
+      "church_bell_kgeshev",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Eerie taut bowed-string harmonic swell, reversed breath intake, and hollow chime."
+  },
+  "enemy_defeat_collapse": {
+    "wav": "wav/enemy_defeat_collapse.wav",
+    "stems": [
+      "bsb_iron_chain",
+      "cmb_mud_steps_01",
+      "cmb_voice_0",
+      "thud",
+      "vault_ir"
+    ],
+    "ir": "vault_ir",
+    "description": "Final ragged vocal exhale, heavy body-weight floor thud, and settling iron gear."
+  }
+}

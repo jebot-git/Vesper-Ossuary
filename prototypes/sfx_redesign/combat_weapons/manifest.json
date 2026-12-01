@@ -1,0 +1,506 @@
+{
+  "bank_id": "combat_weapons",
+  "title": "Combat Weapons, Contacts, Interceptions & 5-Ammo Reports",
+  "sample_rate": 48000,
+  "channels": 1,
+  "format": "PCM16",
+  "cue_count": 26,
+  "reel": "reel_weapons_combat.flac",
+  "spectrogram_sheet": "renders/weapons_spectrogram.png",
+  "cue_sources": "cue-sources.json",
+  "cues": [
+    {
+      "id": "sword_sabre_swing",
+      "name": "Sabre Swing",
+      "category": "weapons",
+      "wav": "wav/sword_sabre_swing.wav",
+      "duration_s": 0.72,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -22.48,
+      "legacy_path": "audio/combat/weapon/hourhand_rapier-swing.wav",
+      "sources": [
+        "bsb_blade_scrape",
+        "cage_ir",
+        "cmb_quiver_leather_squeeze_02",
+        "cmb_sweep_1"
+      ],
+      "description": "Curved steel sabre air-cut with high blade shimmer and delayed leather grip settle."
+    },
+    {
+      "id": "sword_estoc_thrust",
+      "name": "Estoc Thrust",
+      "category": "weapons",
+      "wav": "wav/sword_estoc_thrust.wav",
+      "duration_s": 0.675,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -24.38,
+      "legacy_path": "audio/combat/weapon/hourhand_rapier-swing.wav",
+      "sources": [
+        "bsb_knife_ping",
+        "cage_ir",
+        "cmb_draw_1",
+        "cmb_sweep_2"
+      ],
+      "description": "High-velocity piercing thrust with crisp steel needle whine and wrist snap."
+    },
+    {
+      "id": "polearm_sweep",
+      "name": "Polearm Broad Sweep",
+      "category": "weapons",
+      "wav": "wav/polearm_sweep.wav",
+      "duration_s": 0.86,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -17.92,
+      "legacy_path": "audio/combat/weapon/last_processional-swing.wav",
+      "sources": [
+        "bsb_iron_chain",
+        "cmb_stroke_1",
+        "cmb_sweep_3",
+        "vault_ir"
+      ],
+      "description": "Heavy two-handed shaft air displacement followed by iron collar rattle."
+    },
+    {
+      "id": "polearm_overhead",
+      "name": "Polearm Overhead Cleave",
+      "category": "weapons",
+      "wav": "wav/polearm_overhead.wav",
+      "duration_s": 1.017,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -18.07,
+      "legacy_path": "audio/combat/weapon/last_processional-swing.wav",
+      "sources": [
+        "bsb_blade_scrape",
+        "cmb_boots_leather_jump_01",
+        "cmb_sweep_3",
+        "vault_ir"
+      ],
+      "description": "Weighted downward polearm arc with deep air drop and heavy steel edge bite."
+    },
+    {
+      "id": "pistol_fire",
+      "name": "Pistol Report",
+      "category": "weapons",
+      "wav": "wav/pistol_fire.wav",
+      "duration_s": 0.818,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -20.7,
+      "legacy_path": "audio/combat/weapon/eclipse_monocle-fire.wav",
+      "sources": [
+        "bsb_barn_lock",
+        "cage_ir",
+        "cmb_cannon_1",
+        "cmb_quiver_leather_squeeze_02",
+        "cmb_range_1"
+      ],
+      "description": "Hammer sear click into sharp black-powder crack, low body thump, and recoil leather settle."
+    },
+    {
+      "id": "pistol_cylinder_flick",
+      "name": "Pistol Cylinder Flick",
+      "category": "weapons",
+      "wav": "wav/pistol_cylinder_flick.wav",
+      "duration_s": 0.992,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -25.23,
+      "legacy_path": null,
+      "sources": [
+        "bsb_barn_lock",
+        "cage_ir",
+        "cmb_clank1",
+        "cmb_rattle1"
+      ],
+      "description": "Mechanical side-flick releasing, spinning, and latching the revolving cylinder."
+    },
+    {
+      "id": "rifle_fire",
+      "name": "Lever-Rifle Report",
+      "category": "weapons",
+      "wav": "wav/rifle_fire.wav",
+      "duration_s": 0.948,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -18.07,
+      "legacy_path": "audio/combat/weapon/condemned_visage-fire.wav",
+      "sources": [
+        "bsb_barn_lock",
+        "bsb_iron_chain",
+        "cmb_cannon_2",
+        "cmb_range_2",
+        "vault_ir"
+      ],
+      "description": "Heavy iron sear drop into thunderous rifle crack, chest sub-punch, and sling rattle."
+    },
+    {
+      "id": "rifle_lever_cycle",
+      "name": "Rifle Lever Cycle",
+      "category": "weapons",
+      "wav": "wav/rifle_lever_cycle.wav",
+      "duration_s": 1.072,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -25.58,
+      "legacy_path": "audio/combat/contact/rearm.wav",
+      "sources": [
+        "bsb_barn_lock",
+        "bsb_iron_chain",
+        "cage_ir",
+        "catch",
+        "cmb_clank1"
+      ],
+      "description": "Two-stroke mechanical iron lever throw, breech slide, and crisp chamber lock."
+    },
+    {
+      "id": "crossbow_loose",
+      "name": "Crossbow Loose",
+      "category": "weapons",
+      "wav": "wav/crossbow_loose.wav",
+      "duration_s": 0.86,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -22.55,
+      "legacy_path": null,
+      "sources": [
+        "cage_ir",
+        "cmb_arrow_feathers_01",
+        "plucked_string"
+      ],
+      "description": "Taut plucked string snap, feathered bolt launch, and lower secondary limb vibration."
+    },
+    {
+      "id": "relic_cast",
+      "name": "Relic Cast",
+      "category": "weapons",
+      "wav": "wav/relic_cast.wav",
+      "duration_s": 0.95,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -13.43,
+      "legacy_path": "audio/combat/weapon/chimes_of_ice-fire.wav",
+      "sources": [
+        "bowed_string",
+        "bsb_bottle_clink",
+        "bsb_steam_hiss",
+        "vault_ir"
+      ],
+      "description": "Bowed harmonic glass tone exhaling into a pressurized steam/breath release."
+    },
+    {
+      "id": "ammo_ball_shot",
+      "name": "Ammo: Ball Shot",
+      "category": "ammo",
+      "wav": "wav/ammo_ball_shot.wav",
+      "duration_s": 0.815,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -20.32,
+      "legacy_path": null,
+      "sources": [
+        "bsb_barn_lock",
+        "cage_ir",
+        "cmb_clank1",
+        "cmb_range_3"
+      ],
+      "description": "Clean standard lead-ball powder crack with crisp brass casing ring."
+    },
+    {
+      "id": "ammo_heavy_shot",
+      "name": "Ammo: Heavy Slug",
+      "category": "ammo",
+      "wav": "wav/ammo_heavy_shot.wav",
+      "duration_s": 1.116,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -16.17,
+      "legacy_path": null,
+      "sources": [
+        "cmb_cannon_3",
+        "cmb_range_2",
+        "thud",
+        "vault_ir"
+      ],
+      "description": "Concussive heavy iron slug boom with deep sub-recoil and vault resonance."
+    },
+    {
+      "id": "ammo_cinder_shot",
+      "name": "Ammo: Cinder Round",
+      "category": "ammo",
+      "wav": "wav/ammo_cinder_shot.wav",
+      "duration_s": 0.95,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -21.06,
+      "legacy_path": null,
+      "sources": [
+        "bsb_steam_hiss",
+        "cage_ir",
+        "cmb_range_1",
+        "fire"
+      ],
+      "description": "Incendiary powder report erupting into roaring fire crackle and ember hiss."
+    },
+    {
+      "id": "ammo_bile_shot",
+      "name": "Ammo: Bile Ampoule",
+      "category": "ammo",
+      "wav": "wav/ammo_bile_shot.wav",
+      "duration_s": 0.785,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -21.31,
+      "legacy_path": null,
+      "sources": [
+        "bsb_glass_shatter",
+        "bsb_mud_squelch",
+        "cage_ir",
+        "cmb_range_3"
+      ],
+      "description": "Damped pneumatic launch rupturing a glass vial into wet corrosive squelch."
+    },
+    {
+      "id": "ammo_aether_shot",
+      "name": "Ammo: Aether Spire",
+      "category": "ammo",
+      "wav": "wav/ammo_aether_shot.wav",
+      "duration_s": 0.91,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -15.85,
+      "legacy_path": null,
+      "sources": [
+        "bowed_string",
+        "bsb_knife_ping",
+        "cmb_range_1",
+        "vault_ir"
+      ],
+      "description": "High-harmonic crystalline report with ringing steel overtone and bowed shimmer."
+    },
+    {
+      "id": "contact_edge",
+      "name": "Contact: Edge Cut",
+      "category": "contacts",
+      "wav": "wav/contact_edge.wav",
+      "duration_s": 0.635,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -28.14,
+      "legacy_path": "audio/combat/contact/hit.wav",
+      "sources": [
+        "bsb_blade_scrape",
+        "bsb_mud_squelch",
+        "bsb_twig_snap",
+        "cage_ir"
+      ],
+      "description": "Razor steel bite slicing wet tissue with fast air follow-through."
+    },
+    {
+      "id": "contact_point_weakpoint",
+      "name": "Contact: Weak-Point Rupture",
+      "category": "contacts",
+      "wav": "wav/contact_point_weakpoint.wav",
+      "duration_s": 0.78,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -21.08,
+      "legacy_path": "audio/combat/contact/weakpoint.wav",
+      "sources": [
+        "bsb_bottle_clink",
+        "bsb_glass_shatter",
+        "bsb_twig_snap",
+        "vault_ir"
+      ],
+      "description": "Crystalline seal shatter and bone puncture with three falling glass confirmation tones."
+    },
+    {
+      "id": "contact_blunt_stagger",
+      "name": "Contact: Blunt / Stagger",
+      "category": "contacts",
+      "wav": "wav/contact_blunt_stagger.wav",
+      "duration_s": 1.096,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -17.11,
+      "legacy_path": "audio/combat/contact/hit.wav",
+      "sources": [
+        "bsb_twig_snap",
+        "cmb_hammer_1",
+        "thud",
+        "vault_ir"
+      ],
+      "description": "Heavy bone-crushing hammer impact with deep sub-thud and fracture snap."
+    },
+    {
+      "id": "contact_parry_steel",
+      "name": "Contact: Steel Parry",
+      "category": "contacts",
+      "wav": "wav/contact_parry_steel.wav",
+      "duration_s": 0.931,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -21.93,
+      "legacy_path": "audio/combat/contact/guard.wav",
+      "sources": [
+        "bsb_blade_scrape",
+        "bsb_knife_ping",
+        "cage_ir",
+        "clank"
+      ],
+      "description": "High ringing steel-on-steel deflection confirming a clean tracked guard."
+    },
+    {
+      "id": "contact_counter_strike",
+      "name": "Contact: Counter Strike",
+      "category": "contacts",
+      "wav": "wav/contact_counter_strike.wav",
+      "duration_s": 0.925,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -18.05,
+      "legacy_path": "audio/combat/contact/counter.wav",
+      "sources": [
+        "bsb_knife_ping",
+        "cage_ir",
+        "cmb_hammer_2"
+      ],
+      "description": "Decisive counter blow crowned by a double ascending steel confirmation ring."
+    },
+    {
+      "id": "contact_cast_rune",
+      "name": "Contact: Cast Rune",
+      "category": "contacts",
+      "wav": "wav/contact_cast_rune.wav",
+      "duration_s": 0.97,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -14.98,
+      "legacy_path": "audio/combat/contact/open.wav",
+      "sources": [
+        "bowed_string",
+        "bsb_bottle_clink",
+        "bsb_gong_strike",
+        "vault_ir"
+      ],
+      "description": "Resonant bronze gong swell and bowed string harmonic locking a drawn spell rune."
+    },
+    {
+      "id": "intercept_catch",
+      "name": "Intercept Catch",
+      "category": "cues",
+      "wav": "wav/intercept_catch.wav",
+      "duration_s": 0.72,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -19.43,
+      "legacy_path": "audio/combat/contact/intercept.wav",
+      "sources": [
+        "bsb_bottle_clink",
+        "bsb_knife_ping",
+        "cage_ir",
+        "catch"
+      ],
+      "description": "Two falling glass tones closing cleanly into a crisp steel aperture lock."
+    },
+    {
+      "id": "riposte_return",
+      "name": "Riposte Return",
+      "category": "cues",
+      "wav": "wav/riposte_return.wav",
+      "duration_s": 0.77,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -22.27,
+      "legacy_path": "audio/combat/contact/riposte.wav",
+      "sources": [
+        "bsb_bottle_clink",
+        "bsb_knife_ping",
+        "cage_ir",
+        "cmb_sweep_2"
+      ],
+      "description": "Rising dual-harmonic muzzle release launching a caught bolt back at a weak point."
+    },
+    {
+      "id": "cue_block_tell",
+      "name": "Cue: Block Tell",
+      "category": "cues",
+      "wav": "wav/cue_block_tell.wav",
+      "duration_s": 1.036,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -24.39,
+      "legacy_path": null,
+      "sources": [
+        "bsb_blade_scrape",
+        "cage_ir",
+        "cmb_clank1"
+      ],
+      "description": "Steel scrape rising into a crisp metallic lock telegraphing an incoming blockable blow."
+    },
+    {
+      "id": "cue_dodge_tell",
+      "name": "Cue: Dodge Tell",
+      "category": "cues",
+      "wav": "wav/cue_dodge_tell.wav",
+      "duration_s": 1.033,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -17.15,
+      "legacy_path": null,
+      "sources": [
+        "cmb_gravel_1",
+        "cmb_snort",
+        "cmb_sweep_3",
+        "vault_ir"
+      ],
+      "description": "Sharp warning snort, gravel scuff, and low wind shear signaling a lateral dodge."
+    },
+    {
+      "id": "cue_volley_tell",
+      "name": "Cue: Volley Tell",
+      "category": "cues",
+      "wav": "wav/cue_volley_tell.wav",
+      "duration_s": 0.78,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -19.83,
+      "legacy_path": null,
+      "sources": [
+        "bsb_bottle_clink",
+        "cmb_flutter_0",
+        "vault_ir"
+      ],
+      "description": "Three ascending crystalline partials over wing-flutter warning of an incoming danmaku volley."
+    }
+  ]
+}

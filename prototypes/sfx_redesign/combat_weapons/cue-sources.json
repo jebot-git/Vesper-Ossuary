@@ -1,0 +1,442 @@
+{
+  "sword_sabre_swing": {
+    "wav": "wav/sword_sabre_swing.wav",
+    "stems": [
+      "bsb_blade_scrape",
+      "cmb_quiver_leather_squeeze_02",
+      "cmb_sweep_1"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_blade_scrape",
+      "cage_ir",
+      "cmb_quiver_leather_squeeze_02",
+      "cmb_sweep_1"
+    ]
+  },
+  "sword_estoc_thrust": {
+    "wav": "wav/sword_estoc_thrust.wav",
+    "stems": [
+      "bsb_knife_ping",
+      "cmb_draw_1",
+      "cmb_sweep_2"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_knife_ping",
+      "cage_ir",
+      "cmb_draw_1",
+      "cmb_sweep_2"
+    ]
+  },
+  "polearm_sweep": {
+    "wav": "wav/polearm_sweep.wav",
+    "stems": [
+      "bsb_iron_chain",
+      "cmb_stroke_1",
+      "cmb_sweep_3"
+    ],
+    "irs": [
+      "vault_ir"
+    ],
+    "all_sources": [
+      "bsb_iron_chain",
+      "cmb_stroke_1",
+      "cmb_sweep_3",
+      "vault_ir"
+    ]
+  },
+  "polearm_overhead": {
+    "wav": "wav/polearm_overhead.wav",
+    "stems": [
+      "bsb_blade_scrape",
+      "cmb_boots_leather_jump_01",
+      "cmb_sweep_3"
+    ],
+    "irs": [
+      "vault_ir"
+    ],
+    "all_sources": [
+      "bsb_blade_scrape",
+      "cmb_boots_leather_jump_01",
+      "cmb_sweep_3",
+      "vault_ir"
+    ]
+  },
+  "pistol_fire": {
+    "wav": "wav/pistol_fire.wav",
+    "stems": [
+      "bsb_barn_lock",
+      "cmb_cannon_1",
+      "cmb_quiver_leather_squeeze_02",
+      "cmb_range_1"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_barn_lock",
+      "cage_ir",
+      "cmb_cannon_1",
+      "cmb_quiver_leather_squeeze_02",
+      "cmb_range_1"
+    ]
+  },
+  "pistol_cylinder_flick": {
+    "wav": "wav/pistol_cylinder_flick.wav",
+    "stems": [
+      "bsb_barn_lock",
+      "cmb_clank1",
+      "cmb_rattle1"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_barn_lock",
+      "cage_ir",
+      "cmb_clank1",
+      "cmb_rattle1"
+    ]
+  },
+  "rifle_fire": {
+    "wav": "wav/rifle_fire.wav",
+    "stems": [
+      "bsb_barn_lock",
+      "bsb_iron_chain",
+      "cmb_cannon_2",
+      "cmb_range_2"
+    ],
+    "irs": [
+      "vault_ir"
+    ],
+    "all_sources": [
+      "bsb_barn_lock",
+      "bsb_iron_chain",
+      "cmb_cannon_2",
+      "cmb_range_2",
+      "vault_ir"
+    ]
+  },
+  "rifle_lever_cycle": {
+    "wav": "wav/rifle_lever_cycle.wav",
+    "stems": [
+      "bsb_barn_lock",
+      "bsb_iron_chain",
+      "catch",
+      "cmb_clank1"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_barn_lock",
+      "bsb_iron_chain",
+      "cage_ir",
+      "catch",
+      "cmb_clank1"
+    ]
+  },
+  "crossbow_loose": {
+    "wav": "wav/crossbow_loose.wav",
+    "stems": [
+      "cmb_arrow_feathers_01",
+      "plucked_string"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "cage_ir",
+      "cmb_arrow_feathers_01",
+      "plucked_string"
+    ]
+  },
+  "relic_cast": {
+    "wav": "wav/relic_cast.wav",
+    "stems": [
+      "bowed_string",
+      "bsb_bottle_clink",
+      "bsb_steam_hiss"
+    ],
+    "irs": [
+      "vault_ir"
+    ],
+    "all_sources": [
+      "bowed_string",
+      "bsb_bottle_clink",
+      "bsb_steam_hiss",
+      "vault_ir"
+    ]
+  },
+  "ammo_ball_shot": {
+    "wav": "wav/ammo_ball_shot.wav",
+    "stems": [
+      "bsb_barn_lock",
+      "cmb_clank1",
+      "cmb_range_3"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_barn_lock",
+      "cage_ir",
+      "cmb_clank1",
+      "cmb_range_3"
+    ]
+  },
+  "ammo_heavy_shot": {
+    "wav": "wav/ammo_heavy_shot.wav",
+    "stems": [
+      "cmb_cannon_3",
+      "cmb_range_2",
+      "thud"
+    ],
+    "irs": [
+      "vault_ir"
+    ],
+    "all_sources": [
+      "cmb_cannon_3",
+      "cmb_range_2",
+      "thud",
+      "vault_ir"
+    ]
+  },
+  "ammo_cinder_shot": {
+    "wav": "wav/ammo_cinder_shot.wav",
+    "stems": [
+      "bsb_steam_hiss",
+      "cmb_range_1",
+      "fire"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_steam_hiss",
+      "cage_ir",
+      "cmb_range_1",
+      "fire"
+    ]
+  },
+  "ammo_bile_shot": {
+    "wav": "wav/ammo_bile_shot.wav",
+    "stems": [
+      "bsb_glass_shatter",
+      "bsb_mud_squelch",
+      "cmb_range_3"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_glass_shatter",
+      "bsb_mud_squelch",
+      "cage_ir",
+      "cmb_range_3"
+    ]
+  },
+  "ammo_aether_shot": {
+    "wav": "wav/ammo_aether_shot.wav",
+    "stems": [
+      "bowed_string",
+      "bsb_knife_ping",
+      "cmb_range_1"
+    ],
+    "irs": [
+      "vault_ir"
+    ],
+    "all_sources": [
+      "bowed_string",
+      "bsb_knife_ping",
+      "cmb_range_1",
+      "vault_ir"
+    ]
+  },
+  "contact_edge": {
+    "wav": "wav/contact_edge.wav",
+    "stems": [
+      "bsb_blade_scrape",
+      "bsb_mud_squelch",
+      "bsb_twig_snap"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_blade_scrape",
+      "bsb_mud_squelch",
+      "bsb_twig_snap",
+      "cage_ir"
+    ]
+  },
+  "contact_point_weakpoint": {
+    "wav": "wav/contact_point_weakpoint.wav",
+    "stems": [
+      "bsb_bottle_clink",
+      "bsb_glass_shatter",
+      "bsb_twig_snap"
+    ],
+    "irs": [
+      "vault_ir"
+    ],
+    "all_sources": [
+      "bsb_bottle_clink",
+      "bsb_glass_shatter",
+      "bsb_twig_snap",
+      "vault_ir"
+    ]
+  },
+  "contact_blunt_stagger": {
+    "wav": "wav/contact_blunt_stagger.wav",
+    "stems": [
+      "bsb_twig_snap",
+      "cmb_hammer_1",
+      "thud"
+    ],
+    "irs": [
+      "vault_ir"
+    ],
+    "all_sources": [
+      "bsb_twig_snap",
+      "cmb_hammer_1",
+      "thud",
+      "vault_ir"
+    ]
+  },
+  "contact_parry_steel": {
+    "wav": "wav/contact_parry_steel.wav",
+    "stems": [
+      "bsb_blade_scrape",
+      "bsb_knife_ping",
+      "clank"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_blade_scrape",
+      "bsb_knife_ping",
+      "cage_ir",
+      "clank"
+    ]
+  },
+  "contact_counter_strike": {
+    "wav": "wav/contact_counter_strike.wav",
+    "stems": [
+      "bsb_knife_ping",
+      "cmb_hammer_2"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_knife_ping",
+      "cage_ir",
+      "cmb_hammer_2"
+    ]
+  },
+  "contact_cast_rune": {
+    "wav": "wav/contact_cast_rune.wav",
+    "stems": [
+      "bowed_string",
+      "bsb_bottle_clink",
+      "bsb_gong_strike"
+    ],
+    "irs": [
+      "vault_ir"
+    ],
+    "all_sources": [
+      "bowed_string",
+      "bsb_bottle_clink",
+      "bsb_gong_strike",
+      "vault_ir"
+    ]
+  },
+  "intercept_catch": {
+    "wav": "wav/intercept_catch.wav",
+    "stems": [
+      "bsb_bottle_clink",
+      "bsb_knife_ping",
+      "catch"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_bottle_clink",
+      "bsb_knife_ping",
+      "cage_ir",
+      "catch"
+    ]
+  },
+  "riposte_return": {
+    "wav": "wav/riposte_return.wav",
+    "stems": [
+      "bsb_bottle_clink",
+      "bsb_knife_ping",
+      "cmb_sweep_2"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_bottle_clink",
+      "bsb_knife_ping",
+      "cage_ir",
+      "cmb_sweep_2"
+    ]
+  },
+  "cue_block_tell": {
+    "wav": "wav/cue_block_tell.wav",
+    "stems": [
+      "bsb_blade_scrape",
+      "cmb_clank1"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "bsb_blade_scrape",
+      "cage_ir",
+      "cmb_clank1"
+    ]
+  },
+  "cue_dodge_tell": {
+    "wav": "wav/cue_dodge_tell.wav",
+    "stems": [
+      "cmb_gravel_1",
+      "cmb_snort",
+      "cmb_sweep_3"
+    ],
+    "irs": [
+      "vault_ir"
+    ],
+    "all_sources": [
+      "cmb_gravel_1",
+      "cmb_snort",
+      "cmb_sweep_3",
+      "vault_ir"
+    ]
+  },
+  "cue_volley_tell": {
+    "wav": "wav/cue_volley_tell.wav",
+    "stems": [
+      "bsb_bottle_clink",
+      "cmb_flutter_0"
+    ],
+    "irs": [
+      "vault_ir"
+    ],
+    "all_sources": [
+      "bsb_bottle_clink",
+      "cmb_flutter_0",
+      "vault_ir"
+    ]
+  }
+}

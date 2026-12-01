@@ -1,0 +1,661 @@
+{
+  "bank_id": "foley_and_items",
+  "title": "Foley, Spatial Inventory, Lanterns & Items",
+  "sample_rate": 48000,
+  "channels": 1,
+  "format": "PCM16 WAV",
+  "cue_count": 34,
+  "reel": "reel_foley_items.flac",
+  "spectrogram": "renders/foley_spectrogram.png",
+  "cue_sources": "cue-sources.json",
+  "cues": [
+    {
+      "id": "step_stone_1",
+      "name": "Footstep Stone 1",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_stone_1.wav",
+      "legacy_path": "audio/foley/step_stone_1.wav",
+      "duration_s": 0.641,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -22.38,
+      "sources": [
+        "boot",
+        "cage_ir",
+        "grit1"
+      ],
+      "description": "Crisp leather boot heel strike on flagstone followed by dry mineral toe grit."
+    },
+    {
+      "id": "step_stone_2",
+      "name": "Footstep Stone 2",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_stone_2.wav",
+      "legacy_path": "audio/foley/step_stone_2.wav",
+      "duration_s": 0.669,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -22.72,
+      "sources": [
+        "boot",
+        "cage_ir",
+        "grit2"
+      ],
+      "description": "Slightly heavier stone stride with mid-sole rock scuff and short vault tail."
+    },
+    {
+      "id": "step_stone_3",
+      "name": "Footstep Stone 3",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_stone_3.wav",
+      "legacy_path": "audio/foley/step_stone_3.wav",
+      "duration_s": 0.65,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -24.98,
+      "sources": [
+        "cage_ir",
+        "cmb_boots_leather_jump_01",
+        "grit3"
+      ],
+      "description": "Quick stone footfall with crisp heel-click and trailing grit brush."
+    },
+    {
+      "id": "step_iron_1",
+      "name": "Footstep Iron 1",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_iron_1.wav",
+      "legacy_path": "audio/foley/step_iron_1.wav",
+      "duration_s": 0.716,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -22.71,
+      "sources": [
+        "boot",
+        "cage_ir",
+        "clank",
+        "grit1"
+      ],
+      "description": "Boot heel landing on iron catwalk grating, exciting short metallic deck ring."
+    },
+    {
+      "id": "step_iron_2",
+      "name": "Footstep Iron 2",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_iron_2.wav",
+      "legacy_path": "audio/foley/step_iron_2.wav",
+      "duration_s": 0.724,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -22.63,
+      "sources": [
+        "boot",
+        "bsb_iron_chain",
+        "cage_ir",
+        "cmb_clank1"
+      ],
+      "description": "Solid iron deck footfall with secondary grate rattle and crisp cage resonance."
+    },
+    {
+      "id": "step_iron_3",
+      "name": "Footstep Iron 3",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_iron_3.wav",
+      "legacy_path": "audio/foley/step_iron_3.wav",
+      "duration_s": 0.697,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -23.91,
+      "sources": [
+        "cage_ir",
+        "clank",
+        "cmb_boots_leather_jump_01",
+        "grit2"
+      ],
+      "description": "Brisk iron bridge stride with tight metallic clatter and heel scrape."
+    },
+    {
+      "id": "step_wood_1",
+      "name": "Footstep Wood 1",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_wood_1.wav",
+      "legacy_path": "audio/foley/step_wood_1.wav",
+      "duration_s": 0.193,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -16.91,
+      "sources": [
+        "boot",
+        "bsb_barn_creak",
+        "thud"
+      ],
+      "description": "Hollow timber plank boot fall with dry wood creak and subtle toe dust."
+    },
+    {
+      "id": "step_wood_2",
+      "name": "Footstep Wood 2",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_wood_2.wav",
+      "legacy_path": "audio/foley/step_wood_2.wav",
+      "duration_s": 0.22,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -17.92,
+      "sources": [
+        "boot",
+        "bsb_twig_snap",
+        "thud"
+      ],
+      "description": "Warm oak floorboard stride with subtle plank settle and soft sole scuff."
+    },
+    {
+      "id": "step_wood_3",
+      "name": "Footstep Wood 3",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_wood_3.wav",
+      "legacy_path": "audio/foley/step_wood_3.wav",
+      "duration_s": 0.18,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -21.41,
+      "sources": [
+        "bsb_barn_creak",
+        "cmb_boots_leather_jump_01",
+        "thud"
+      ],
+      "description": "Quick dry wooden stair tread with board knock and light leather brush."
+    },
+    {
+      "id": "step_wet_gravel_1",
+      "name": "Footstep Wet Gravel 1",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_wet_gravel_1.wav",
+      "legacy_path": null,
+      "duration_s": 0.295,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -21.12,
+      "sources": [
+        "boot",
+        "bsb_mud_squelch",
+        "grit1"
+      ],
+      "description": "Firm boot heel into wet dungeon gravel with damp mud squelch and grit scatter."
+    },
+    {
+      "id": "step_wet_gravel_2",
+      "name": "Footstep Wet Gravel 2",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_wet_gravel_2.wav",
+      "legacy_path": null,
+      "duration_s": 0.292,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -21.22,
+      "sources": [
+        "boot",
+        "cmb_mud_steps_01",
+        "grit2"
+      ],
+      "description": "Damp cistern gravel stride with wet heel suction and crunching pebbles."
+    },
+    {
+      "id": "step_wet_gravel_3",
+      "name": "Footstep Wet Gravel 3",
+      "bank": "foley_and_items",
+      "group": "footsteps",
+      "wav": "wav/step_wet_gravel_3.wav",
+      "legacy_path": null,
+      "duration_s": 0.318,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -21.71,
+      "sources": [
+        "bsb_mud_squelch",
+        "cmb_boots_leather_jump_01",
+        "grit3"
+      ],
+      "description": "Slick wet gravel step with trailing mud pull and fine shingle brush."
+    },
+    {
+      "id": "jump",
+      "name": "Jump Push-Off",
+      "bank": "foley_and_items",
+      "group": "traversal",
+      "wav": "wav/jump.wav",
+      "legacy_path": "audio/foley/jump.wav",
+      "duration_s": 0.3,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -20.9,
+      "sources": [
+        "brush",
+        "cmb_boots_leather_jump_01",
+        "effort"
+      ],
+      "description": "Leather boot spring off dungeon stone paired with cloth lift and quiet effort breath."
+    },
+    {
+      "id": "land",
+      "name": "Heavy Landing",
+      "bank": "foley_and_items",
+      "group": "traversal",
+      "wav": "wav/land.wav",
+      "legacy_path": "audio/foley/land.wav",
+      "duration_s": 0.31,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -17.65,
+      "sources": [
+        "boot",
+        "grit2",
+        "hide",
+        "thud"
+      ],
+      "description": "Grounded two-boot impact with stone weight, grit scatter, and leather gear settle."
+    },
+    {
+      "id": "climb_grip",
+      "name": "Climb Handhold Grip",
+      "bank": "foley_and_items",
+      "group": "traversal",
+      "wav": "wav/climb_grip.wav",
+      "legacy_path": "audio/foley/climb.wav",
+      "duration_s": 0.315,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -22.76,
+      "sources": [
+        "effort",
+        "grit3",
+        "hide"
+      ],
+      "description": "Gloved hand seizing a rough stone ledge with leather creak and grit scrape."
+    },
+    {
+      "id": "player_hurt",
+      "name": "Player Hurt Impact",
+      "bank": "foley_and_items",
+      "group": "traversal",
+      "wav": "wav/player_hurt.wav",
+      "legacy_path": "audio/foley/hurt.wav",
+      "duration_s": 0.502,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.2,
+      "rms_dbfs": -21.98,
+      "sources": [
+        "breath",
+        "cmb_jaw0",
+        "thud"
+      ],
+      "description": "Blunt chest impact followed by a sharp winded human outbreath."
+    },
+    {
+      "id": "player_exert",
+      "name": "Player Voluntary Exert",
+      "bank": "foley_and_items",
+      "group": "traversal",
+      "wav": "wav/player_exert.wav",
+      "legacy_path": "audio/foley/exert.wav",
+      "duration_s": 0.38,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -3.0,
+      "rms_dbfs": -16.69,
+      "sources": [
+        "brush",
+        "effort"
+      ],
+      "description": "Short close-mic voluntary exhale paired with subtle cloth and leather shift."
+    },
+    {
+      "id": "pack_open",
+      "name": "Trail Sack Open",
+      "bank": "foley_and_items",
+      "group": "inventory",
+      "wav": "wav/pack_open.wav",
+      "legacy_path": "audio/foley/pack_open.wav",
+      "duration_s": 0.445,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.0,
+      "rms_dbfs": -21.07,
+      "sources": [
+        "brush",
+        "bsb_barn_lock",
+        "cmb_quiver_leather_squeeze_02"
+      ],
+      "description": "Brass buckle click preceding creaking quiver hide and brushed canvas opening."
+    },
+    {
+      "id": "pack_close",
+      "name": "Trail Sack Close",
+      "bank": "foley_and_items",
+      "group": "inventory",
+      "wav": "wav/pack_close.wav",
+      "legacy_path": "audio/foley/pack_close.wav",
+      "duration_s": 0.34,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.0,
+      "rms_dbfs": -26.96,
+      "sources": [
+        "brush",
+        "catch",
+        "cmb_closure_0",
+        "hide"
+      ],
+      "description": "Brushed canvas fold and hide settle resolving on a crisp brass latch snap."
+    },
+    {
+      "id": "stash_pocket",
+      "name": "Stash in Torso Pocket",
+      "bank": "foley_and_items",
+      "group": "inventory",
+      "wav": "wav/stash_pocket.wav",
+      "legacy_path": "audio/foley/stash.wav",
+      "duration_s": 0.26,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -21.28,
+      "sources": [
+        "brush",
+        "hide",
+        "thud"
+      ],
+      "description": "Quick cloth-and-hide pocket slide ending in a muffled tactile seat thump."
+    },
+    {
+      "id": "holster_draw",
+      "name": "Holster Weapon Draw",
+      "bank": "foley_and_items",
+      "group": "inventory",
+      "wav": "wav/holster_draw.wav",
+      "legacy_path": "audio/foley/holster_draw.wav",
+      "duration_s": 0.267,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.8,
+      "rms_dbfs": -25.98,
+      "sources": [
+        "bsb_blade_scrape",
+        "cmb_closure_0",
+        "cmb_draw_1"
+      ],
+      "description": "Retention catch release followed by crisp leather-and-steel weapon draw."
+    },
+    {
+      "id": "holster_seat",
+      "name": "Holster Weapon Seat",
+      "bank": "foley_and_items",
+      "group": "inventory",
+      "wav": "wav/holster_seat.wav",
+      "legacy_path": "audio/foley/holster_seat.wav",
+      "duration_s": 0.263,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.8,
+      "rms_dbfs": -18.3,
+      "sources": [
+        "bsb_barn_lock",
+        "cmb_draw_2",
+        "thud"
+      ],
+      "description": "Leather slide and settled weight ending with the brass keeper snapping shut."
+    },
+    {
+      "id": "armour_equip",
+      "name": "Armour Plate Equip",
+      "bank": "foley_and_items",
+      "group": "inventory",
+      "wav": "wav/armour_equip.wav",
+      "legacy_path": "audio/foley/armour_equip.wav",
+      "duration_s": 0.38,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.8,
+      "rms_dbfs": -22.06,
+      "sources": [
+        "bsb_iron_chain",
+        "catch",
+        "clank",
+        "hide"
+      ],
+      "description": "Armour plate sliding beneath a leather strap with iron links and buckle catch."
+    },
+    {
+      "id": "inventory_full",
+      "name": "Inventory Full Rejection",
+      "bank": "foley_and_items",
+      "group": "inventory",
+      "wav": "wav/inventory_full.wav",
+      "legacy_path": "audio/foley/inventory_full.wav",
+      "duration_s": 0.248,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -15.52,
+      "sources": [
+        "pane",
+        "thud"
+      ],
+      "description": "Blunt double knock on a full leather-and-wood pocket rejecting stowage."
+    },
+    {
+      "id": "lamp_watch_on",
+      "name": "Watch Lantern Shutter Open",
+      "bank": "foley_and_items",
+      "group": "lanterns_items",
+      "wav": "wav/lamp_watch_on.wav",
+      "legacy_path": "audio/foley/watch_on.wav",
+      "duration_s": 0.28,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.0,
+      "rms_dbfs": -24.93,
+      "sources": [
+        "bsb_barn_lock",
+        "catch",
+        "fire"
+      ],
+      "description": "Crisp watch-lantern brass shutter unlatching with a tiny warm ember flare."
+    },
+    {
+      "id": "lamp_watch_off",
+      "name": "Watch Lantern Shutter Close",
+      "bank": "foley_and_items",
+      "group": "lanterns_items",
+      "wav": "wav/lamp_watch_off.wav",
+      "legacy_path": "audio/foley/watch_off.wav",
+      "duration_s": 0.2,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.0,
+      "rms_dbfs": -23.99,
+      "sources": [
+        "bsb_steam_hiss",
+        "clank",
+        "cmb_closure_0"
+      ],
+      "description": "Damped brass lantern shutter snapping closed with a brief warm snuffed hiss."
+    },
+    {
+      "id": "tallow_ignite",
+      "name": "Tallow Candle Ignite",
+      "bank": "foley_and_items",
+      "group": "lanterns_items",
+      "wav": "wav/tallow_ignite.wav",
+      "legacy_path": "audio/foley/tallow_on.wav",
+      "duration_s": 0.53,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.0,
+      "rms_dbfs": -15.36,
+      "sources": [
+        "bsb_knife_ping",
+        "bsb_steam_hiss",
+        "fire"
+      ],
+      "description": "Sharp flint-steel spark igniting a soft tallow wick catch and wax crackle."
+    },
+    {
+      "id": "item_glass_phial_pickup",
+      "name": "Glass Phial Pickup",
+      "bank": "foley_and_items",
+      "group": "lanterns_items",
+      "wav": "wav/item_glass_phial_pickup.wav",
+      "legacy_path": "audio/foley/item_mercy_phial_pickup.wav",
+      "duration_s": 0.165,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -17.69,
+      "sources": [
+        "brush",
+        "bsb_bottle_clink"
+      ],
+      "description": "Delicate ringed glass phial chime lifted cleanly by a gloved hand."
+    },
+    {
+      "id": "item_glass_phial_drop",
+      "name": "Glass Phial Drop",
+      "bank": "foley_and_items",
+      "group": "lanterns_items",
+      "wav": "wav/item_glass_phial_drop.wav",
+      "legacy_path": "audio/foley/item_mercy_phial_drop.wav",
+      "duration_s": 0.596,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.0,
+      "rms_dbfs": -20.83,
+      "sources": [
+        "bsb_bottle_clink",
+        "cage_ir",
+        "pane"
+      ],
+      "description": "Glass ampoule tapping dungeon stone with a crisp secondary rebound ring."
+    },
+    {
+      "id": "item_brass_key_pickup",
+      "name": "Brass Key Pickup",
+      "bank": "foley_and_items",
+      "group": "lanterns_items",
+      "wav": "wav/item_brass_key_pickup.wav",
+      "legacy_path": "audio/foley/item_lancet_key_pickup.wav",
+      "duration_s": 0.188,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -19.15,
+      "sources": [
+        "bsb_iron_chain",
+        "bsb_knife_ping"
+      ],
+      "description": "Bright brass ward-key ring and light metallic clink on pickup."
+    },
+    {
+      "id": "item_brass_key_drop",
+      "name": "Brass Key Drop",
+      "bank": "foley_and_items",
+      "group": "lanterns_items",
+      "wav": "wav/item_brass_key_drop.wav",
+      "legacy_path": "audio/foley/item_lancet_key_drop.wav",
+      "duration_s": 0.593,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.0,
+      "rms_dbfs": -24.42,
+      "sources": [
+        "bsb_knife_ping",
+        "cage_ir",
+        "clank"
+      ],
+      "description": "Brass key hitting stone with two rapid metallic rebound skitters."
+    },
+    {
+      "id": "item_porcelain_relic_pickup",
+      "name": "Porcelain Relic Pickup",
+      "bank": "foley_and_items",
+      "group": "lanterns_items",
+      "wav": "wav/item_porcelain_relic_pickup.wav",
+      "legacy_path": "audio/foley/item_pickup.wav",
+      "duration_s": 0.21,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -19.46,
+      "sources": [
+        "brush",
+        "bsb_bottle_clink",
+        "pane"
+      ],
+      "description": "Crisp glazed ceramic tap and dry cloth-gloved handling of a porcelain relic."
+    },
+    {
+      "id": "item_register_book_pickup",
+      "name": "Register Book Pickup",
+      "bank": "foley_and_items",
+      "group": "lanterns_items",
+      "wav": "wav/item_register_book_pickup.wav",
+      "legacy_path": "audio/foley/item_wake_register_pickup.wav",
+      "duration_s": 0.291,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -21.69,
+      "sources": [
+        "bsb_paper_rustle",
+        "hide"
+      ],
+      "description": "Dry parchment page rustle and stitched leather binding lifted in hand."
+    },
+    {
+      "id": "item_coin_purse_drop",
+      "name": "Coin Purse Drop",
+      "bank": "foley_and_items",
+      "group": "lanterns_items",
+      "wav": "wav/item_coin_purse_drop.wav",
+      "legacy_path": "audio/foley/item_mourning_coin_drop.wav",
+      "duration_s": 0.218,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -2.0,
+      "rms_dbfs": -16.2,
+      "sources": [
+        "bsb_iron_chain",
+        "bsb_knife_ping",
+        "hide",
+        "thud"
+      ],
+      "description": "Soft leather pouch impact absorbing rebound with muted metallic coin clinks inside."
+    }
+  ]
+}

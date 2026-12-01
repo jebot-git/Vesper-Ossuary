@@ -36,8 +36,9 @@ def weapon_stats(slug, record, seconds_per_mark):
         power={'strike':base,'counter':round(base*1.45),'fire':base,'riposte':base+8}.get(key,0)
         if key=='fire' and record['feed']['capacity']==1:
             power=max(22,round(power*1.6))
-        if key=='fire' and slug in {'condemned_visage','sigil_fingers','vesper_bellows'}:
-            power={'condemned_visage':24,'sigil_fingers':16,'vesper_bellows':10}[slug]
+        if key=='fire' and slug in {'condemned_visage','pilgrims_compass','baroness_glass','sigil_fingers','borrowed_minute','vesper_bellows'}:
+            power={'condemned_visage':19,'pilgrims_compass':11,'baroness_glass':12,
+                   'sigil_fingers':15,'borrowed_minute':11,'vesper_bellows':10}[slug]
         xp={'strike':10,'counter':20,'guard':9,'fire':10,'intercept':13,'riposte':24,'rearm':0,'breach':0}[key]
         stamina=0 if key in ('rearm','breach') else (1 if key in ('guard','intercept','riposte') else costs)
         if key=='intercept' or key=='riposte':

@@ -115,7 +115,8 @@ public:
     // Apply articulation in grip space, then the independent manual cylinder
     // travel. The caller supplies the unshifted mesh, including for no clip.
     void apply(WorldMesh& mesh,size_t first,const std::string& asset,const std::string& label,
-               float seconds,Vec3 cylinderOffset)const{
+               float seconds,Vec3 cylinderOffset,float cylinderIndex=0.f,int cylinderCapacity=6,
+               Vec3 pivot={0,.088f,-.015f},float breechFraction=-1.f,float cylinderDirection=1.f)const{
         const auto found=models.find(asset);
         if(found==models.end())return;
         const auto& model=found->second;
@@ -126,19 +127,34 @@ public:
         if(at!=model.clips.end()){
             const auto& clip=at->second;
             for(unsigned joint=0;joint<model.joints;++joint)
-                pose[joint]=sample(clip,model.joints,joint,seconds*30.f);
+                if(!(breechFraction>=0.f && label=="rearm" && joint==model.cylinder))
+                    pose[joint]=sample(clip,model.joints,joint,seconds*30.f);
+        }
+        // New pistol mechanisms include a separate sliding carriage. Apply the
+        // complete authored opening pose, not just the Cylinder translation.
+        if(breechFraction>=0.f){
+            const auto open=model.clips.find("breech_open");
+            if(open==model.clips.end())throw std::runtime_error("Missing pistol opening clip");
+            const auto frame=std::clamp(breechFraction,0.f,1.f)*(open->second.frames-1);
+            for(unsigned joint=0;joint<model.joints;++joint)
+                pose[joint]=compose(pose[joint],sample(open->second,model.joints,joint,frame));
         }
         std::vector<bool> moving(model.joints);
         for(unsigned j=0;j<model.joints;++j)moving[j]=pose[j]!=identity;
+        const bool indexDrum=cylinderIndex!=0 && cylinderCapacity>0;
+        const auto rotation=indexDrum?hands::axisAngle({0,0,1},cylinderDirection*2*iron::pi*cylinderIndex/cylinderCapacity):iron::Quaternion{};
         for(size_t i=0;i<model.joint.size();++i){
             auto& p=mesh[first+i].position;
             const auto joint=model.joint[i];
             const auto& m=pose[joint];
+            // Index in local bind space so recoil also carries the rotated drum.
+            if(indexDrum && joint==model.cylinder)p=pivot+rotate(rotation,p-pivot);
             if(moving[joint])
                 p=transform(m,p);
             if(joint==model.cylinder)p=p+cylinderOffset;
         }
     }
+    const std::vector<uint8_t>& cornerJoints(const std::string& asset)const { return models.at(asset).joint; }
     bool hasClip(const std::string& asset,const std::string& clip)const {
         const auto m=models.find(asset);return m!=models.end() && m->second.clips.contains(clip);
     }

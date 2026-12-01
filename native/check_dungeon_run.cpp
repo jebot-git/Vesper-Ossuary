@@ -1,3 +1,6 @@
+#include "retro_vfx.hpp"
+#include "redesigned_sfx.hpp"
+#include "pistol_chambers.hpp"
 #include "controls_scene.hpp"
 #include "combat_fx.hpp"
 #include "combat_cadence.hpp"
@@ -92,7 +95,9 @@ struct Walkthrough {
         require(!lamp(LampKind::BlueSalt),"phial did not latch and toggle");
         inputs[1].trigger=0;tick();inputs[1].trigger=1;tick();inputs[1].trigger=0;tick();
         checkEmitter(1,LampKind::BlueSalt);
-        for(const char* id:{"watch_off","watch_on","salt_off","salt_on","pack_open","pack_close","stash","item_mercy_phial_pickup"})
+        for(const char* id:{"lamp_watch_off","lamp_watch_on","pack_open","pack_close","stash_pocket","item_glass_phial_pickup"})
+            require(cues[sfx::foley(id)]==1,std::string("Unexpected cue count for ")+id);
+        for(const char* id:{"salt_off","salt_on"})
             require(cues["audio/foley/"+std::string(id)+".wav"]==1,std::string("Unexpected cue count for ")+id);
     }
     void climbRoute(const dungeon::DungeonLayout& plan,float width,float depth,float& highest,bool inspectLamp=true) {
@@ -400,24 +405,30 @@ void defeatAndReturn(const char* root) {
         const auto grip=eye.p+iron::rotate(eye.q,w.offsets[1]);
         const auto direction=iron::unit(aim-grip);
         auto rotation=hands::align({0,0,-1},direction);
-        const auto barrelOffset=iron::rotate(rotation,{0,.139f,0});
+        const auto barrelOffset=iron::rotate(rotation,{0,.074f,0});
         rotation=hands::align({0,0,-1},iron::unit(aim-grip-barrelOffset));
         w.inputs[1].grip->q=iron::compose(hands::inverse(eye.q),rotation);
         w.inputs[1].trigger=0;w.tick(12);
         if(shot){
             const auto q=w.inputs[1].grip->q;
-            const auto breech=w.offsets[1]+rotate(q,{0,.088f,.004f});
-            const auto cylinder=breech+rotate(q,{-.077f,-.054f,0});
+            const auto breech=w.offsets[1]+rotate(q,{0,.058f,-.0625f});
+            const auto cylinder=breech+rotate(q,{.063175f,0,0});
             if(shot%6==0){
                 w.offsets[0]=breech;w.tick();w.inputs[0].trigger=1;w.tick();
-                w.offsets[0]=cylinder;w.tick();w.inputs[0].trigger=0;w.tick();
+                w.offsets[0]=breech+rotate(q,{.085f,0,0});w.tick();w.inputs[0].trigger=0;w.tick(6);
                 for(int round=0;round<6;++round){
+                    const auto saved=w.scene.checkpoint();
+                    int index=0;bool ahead=false;for(const auto& item:saved.at("items"))if(item.at("key")=="baroness_glass"){
+                        index=item.value("cylinderIndex",0);ahead=item.value("headAhead",false);
+                    }
+                    const int slot=pistol::loadSlot(index,ahead,round,6);
+                    const auto mouth=pistol::rearOffset(float(index),slot,6,.016f);
                     w.handWorld(0,w.scene.shoulderPosition(0),false);
-                    w.inputs[0].trigger=1;w.tick();w.offsets[0]=cylinder;w.tick();
+                    w.inputs[0].trigger=1;w.tick();w.offsets[0]=cylinder+rotate(q,mouth);w.tick();
                     w.inputs[0].trigger=0;w.tick();
                 }
-                w.inputs[0].trigger=1;w.tick();w.offsets[0]=breech;w.tick();
-                w.inputs[0].trigger=0;w.tick();
+                w.offsets[0]=cylinder;w.inputs[0].trigger=1;w.tick();
+                w.offsets[0]=cylinder+rotate(q,{-.085f,0,0});w.tick();w.inputs[0].trigger=0;w.tick(6);
             }
             w.offsets[0]=breech;w.tick();
             w.offsets[0]=breech+rotate(w.inputs[1].grip->q,{0,0,.10f});w.tick();
@@ -434,9 +445,8 @@ void defeatAndReturn(const char* root) {
     }
     require(checkedInjury,"no living injury persisted");
     require(before>0 && w.scene.targetHealth()==0,"tracked shots failed to clear the resident");
-    const auto sound=Json::parse(std::ifstream(std::filesystem::path(root)/"audio/combat/index.json"));
-    require(w.cues[sound.at("weapons").at("baroness_glass").at("fire").get<std::string>()]>0,"Tracked weapon emitted no shot");
-    require(w.cues[sound.at("enemies").at("bridle_hound").at("death").get<std::string>()]==1,"Expected one positioned death cue");
+    require(w.cues[sfx::combat("pistol_fire")]>0,"Tracked weapon emitted no shot");
+    require(w.cues[sfx::enemy("enemy_defeat_collapse")]==1,"Expected one positioned death cue");
     auto save=w.scene.checkpoint();
     require(save.at("items").size()==beforeItems+1,"missing resident drop");
     require(save.at("dungeon").at("cleared")==Json::array({1}),"resident clearance was not recorded");
@@ -573,8 +583,7 @@ void queuedDispensary(const char* root){
         {{"room",id},{"species",0},{"hp",25},{"x",1},{"z",-2},{"yaw",0}},
         {{"room",second},{"species",0},{"hp",23},{"x",-1},{"z",-2},{"yaw",0}}});
     w.scene.restore(save);w.tick();
-    const auto tell=Json::parse(std::ifstream(w.root/"audio/combat/index.json"))
-        .at("enemies").at("bridle_hound").at("tell").get<std::string>();
+    const auto tell=sfx::combat("cue_dodge_tell");
     std::vector<int> order;std::vector<double> tellTimes;
     auto listen=[&]{
         const int before=w.cues[tell];w.tick();
@@ -864,20 +873,24 @@ void rangedTell(const char* root){
         item["place"]="hand";item["slot"]=1;item["chambered"]=false;
     }
     w.scene.restore(dry);w.tick(3);
-    const auto manifest=Json::parse(std::ifstream(w.root/"audio/combat/index.json"));
-    const auto& pistol=manifest.at("weapons").at("baroness_glass");
-    const auto catchSound=pistol.at("intercept").get<std::string>();
+    const auto catchSound=sfx::combat("intercept_catch");
     bool crown=false,projectile=false,markedVisible=false;
+    retrofx::Library vfx(w.root);
+    WorldMesh catchPalette,hazardPalette;
+    vfx.draw(catchPalette,"proj_catch_diamond",{},{1,0,0},{0,1,0},{0,0,1},{1,1,1});
+    vfx.draw(hazardPalette,"proj_hazard_cross",{},{1,0,0},{0,1,0},{0,0,1},{1,1,1});
     auto observe=[&]{
         w.tick();
         if(!w.scene.batches()[meleeCueBatch].empty())crown=true;
         const auto& flat=w.scene.batches()[flatBatch];
         for(const auto& bolt:w.scene.hostileProjectiles()){
             require(crown,"volley fired before its tell");projectile=true;
-            const auto tint=bolt.catchable?combatfx::ice:combatfx::amber;
-            const bool shown=std::any_of(flat.begin(),flat.end(),[&](const auto& v){
-                return v.textured==3 && v.color.x==tint.x && v.color.y==tint.y && iron::length(v.position-bolt.position)<.35f;
+            const auto& palette=bolt.catchable?catchPalette:hazardPalette;
+            const auto corners=std::count_if(flat.begin(),flat.end(),[&](const auto& v){
+                return v.textured==3 && iron::length(v.position-bolt.position)<.35f &&
+                    std::any_of(palette.begin(),palette.end(),[&](const auto& p){return iron::length(v.color-p.color)<.001f;});
             });
+            const bool shown=corners>=12;
             require(shown,"released projectile has no nearby world-space marker");
             if(bolt.catchable){
                 markedVisible=true;const auto eye=w.scene.worldView(w.head);
@@ -899,7 +912,7 @@ void rangedTell(const char* root){
     require(crown && projectile && markedVisible,"missing volley tell or marked projectile in live scene");
     require(w.cues[catchSound]>0,"empty pistol failed to catch the marked bolt in its aperture");
     w.inputs[1].trigger=1;w.tick(4);
-    require(w.cues[pistol.at("riposte").get<std::string>()]>0,"earned return failed to fire");
+    require(w.cues[sfx::combat("riposte_return")]>0,"earned return failed to fire");
     const auto caught=w.scene.checkpoint();
     for(const auto& item:caught.at("items"))if(item["key"]=="baroness_glass")
         require(item.value("chambered",true),"timed catch and return left the pistol empty");
@@ -948,8 +961,9 @@ void lethalEncounter(const char* root) {
     const auto a=(vector(segment[0])+vector(segment[1]))*.5f,b=vector(weapon.at("contacts").at("strikeFace").at("center"));
     const auto& rot=weapon.at("gripRotation");
     const iron::Quaternion mount{rot[0],rot[1],rot[2],rot[3]};
-    const std::string guarded=Json::parse(std::ifstream(w.root/"audio/combat/index.json"))
-        .at("weapons").at("sainted_sabre").at("guard");
+    const std::string guarded=sfx::combat("contact_parry_steel");
+    const auto attacks=Json::parse(std::ifstream(w.root/"combat/attacks.json"));
+    const auto guardAxis=vector(attacks.at("actors").at("warden").at("attack").at("guardAxisByInjuryStage").at(0));
     unsigned tellFrames=0;bool contactFlash=false;
     auto combatTick=[&]{
         w.tick();
@@ -957,25 +971,24 @@ void lethalEncounter(const char* root) {
         const auto line=std::find_if(batch.begin(),batch.end(),[](const auto& v){
             return v.textured==3 && v.color.x==melee::amber.x && v.color.y==melee::amber.y && v.color.z==melee::amber.z;
         });
+        const auto eye=w.scene.worldView(w.head);
+        const melee::Plane plane(eye);
+        const auto center=melee::guideCenter(eye);
         if(w.cues[guarded]){
-            if(batch.size()>=36){
-                Vec3 center{};for(size_t i=0;i<36;++i)center=center+batch[i].position*(1.f/36);
-                const auto& flat=w.scene.batches()[flatBatch];
-                contactFlash |= std::any_of(flat.begin(),flat.end(),[&](const auto& v){
-                    return v.textured==3 && v.color.x==combatfx::ice.x && v.color.y==combatfx::ice.y && iron::length(v.position-center)<.20f;
-                });
-            }
+            const auto& effects=w.scene.batches()[retroEffectBatch];
+            // Hit strip occupies row 0; a real parry emits its billboard at
+            // the physical contact. Do not depend on baked RGB or guard art.
+            contactFlash |= std::any_of(effects.begin(),effects.end(),[&](const auto& v){
+                return v.v>=0.f && v.v<.25f && iron::length(v.position-center)<.35f;
+            });
             w.offsets[1]={.2f,-.65f,0};return;
         }
         if(line==batch.end())return;
         ++tellFrames;
-        // Present the actual cooked blade to the luminous bar from the stereo batch.
-        require(batch.end()-line>=36,"Incomplete parry bar");
-        const auto axis=iron::unit((line+1)->position-line->position);
-        Vec3 center{};
-        for(int i=0;i<36;++i)center=center+(line+i)->position*(1.f/36);
+        // Aim the real tracked blade from the authored guard direction and
+        // shared reachable contact plane, independent of decorative geometry.
+        const auto axis=iron::unit(plane.direction(guardAxis));
         const auto orientation=hands::align(iron::unit(b-a),axis);
-        const auto eye=w.scene.worldView(w.head);
         const auto stage=hands::inverse(eye.q);
         w.offsets[1]=iron::rotate(stage,center-iron::rotate(orientation,(a+b)*.5f)-eye.p);
         w.inputs[1].grip->q=iron::compose(stage,iron::compose(orientation,hands::inverse(mount)));
@@ -994,7 +1007,7 @@ void lethalEncounter(const char* root) {
     require(contactFlash,"confirmed parry lacked its 3D contact marker");
     auto dead=w.scene.checkpoint();
     require(dead.at("champion").at("health").at("current")==0,"A committed unguarded Warden attack failed to kill the injured player");
-    require(w.cues["audio/foley/hurt.wav"]>0,"Lethal damage emitted no player cue");
+    require(w.cues[sfx::foley("player_hurt")]>0,"Lethal damage emitted no player cue");
     for(const auto& item:dead.at("items"))require(item.at("place")!="hand","Dead player retained a held item");
     w.scene.restore(dead);w.tick(6);
     require(w.scene.checkpoint().at("champion").at("health").at("current")==0,"Dead checkpoint revived player");
@@ -1062,29 +1075,38 @@ void dodgeEncounter(const char* root,bool armed=false){
         }
         require(w.scene.targetHealth()<hp && w.scene.checkpoint()["champion"]["health"]["current"]==initial,
                 "tracked sabre counter failed to damage the stunned hound safely");
-        const auto guardSound=Json::parse(std::ifstream(w.root/"audio/combat/index.json"))
-            ["weapons"]["sainted_sabre"]["guard"].get<std::string>();
-        // Hold the rendered rail with the middle of the blade on the next (jaw) attack.
+        const auto guardSound=sfx::combat("contact_parry_steel");
+        // Aim at the authored jaw guard, independent of decorative mesh order.
         const auto& guard=sabre["contacts"]["guardSegment"];
         auto point=[](const Json& p){return Vec3{p[0],p[1],p[2]};};
         const Vec3 heel=(point(guard[0])+point(guard[1]))*.5f;
+        const auto attacks=Json::parse(std::ifstream(w.root/"combat/attacks.json"));
+        const auto guardAxes=attacks["actors"]["bridle_hound"]["counter"]["guardAxisByInjuryStage"];
+        bool visibleEndpoints=false;
         for(int i=0;i<200 && !w.cues[guardSound];++i){
             w.tick();
             const auto& batch=w.scene.batches()[meleeCueBatch];
-            if(batch.size()<36 || batch[0].color.x!=melee::amber.x || batch[0].color.y!=melee::amber.y)continue;
-            Vec3 rail{};
-            for(int k=0;k<36;++k)rail=rail+batch[k].position*(1.f/36);
-            const auto q=hands::align(iron::unit(localTip-heel),iron::unit(batch[1].position-batch[0].position));
+            if(batch.empty())continue;
+            const auto eye=w.scene.worldView(w.head);
+            const auto axis=iron::unit(melee::Plane(eye).direction(point(guardAxes[std::min(3,w.scene.residentInjury())])));
+            const auto center=melee::guideCenter(eye);
+            auto nearEnd=[&](float sign){return std::any_of(batch.begin(),batch.end(),[&](const auto& v){
+                return v.textured==3 && v.color.x>v.color.y*1.1f && v.color.y>v.color.z*1.2f && iron::length(v.position-(center+axis*(sign*.22f)))<.025f;
+            });};
+            visibleEndpoints |= nearEnd(-1.f) && nearEnd(1.f);
+            const auto q=hands::align(iron::unit(localTip-heel),axis);
             const auto basis=w.scene.worldView(Pose{});
-            w.offsets[1]=rotate(hands::inverse(basis.q),rail-rotate(q,(localTip+heel)*.5f)-basis.p)-w.head.p;
-            w.inputs[1].grip->q=iron::compose(hands::inverse(basis.q),iron::compose(q,hands::inverse(mount)));
+            const auto stage=hands::inverse(basis.q);
+            w.offsets[1]=rotate(stage,melee::guideCenter(eye)-rotate(q,(localTip+heel)*.5f)-basis.p)-w.head.p;
+            w.inputs[1].grip->q=iron::compose(stage,iron::compose(q,hands::inverse(mount)));
         }
+        require(visibleEndpoints,"hound guard cue lacks endpoints at the physical guard axis");
         require(w.cues[guardSound]==1 && w.scene.targetGuard()==0 &&
                 w.scene.checkpoint()["champion"]["health"]["current"]==initial,
                 "hound snap could not be parried into a second opening");
         return;
     }
-    for(int i=0;i<200 && !w.cues["audio/foley/hurt.wav"];++i)w.tick();
+    for(int i=0;i<200 && !w.cues[sfx::foley("player_hurt")];++i)w.tick();
     require(w.scene.checkpoint().at("champion").at("health").at("current")<initial,
             "standing through the next tackle retained dodge immunity");
 }
@@ -1125,7 +1147,7 @@ void run(const char* root) {
         require(scene.chamber()==i,"did not enter chamber "+std::to_string(i));
         require(scene.architecture() && scene.architecture()->size()>250,"empty architecture");
         require(scene.lighting()->count<=9,"light budget exceeded");
-        require(scene.soundBed()=="audio/foley/district_"+std::to_string(dungeon::DungeonLayout::district(i))+".wav","Wrong district bed");
+        require(scene.soundBed()==sfx::environment(sfx::studyForLevel(dungeon::DungeonLayout::district(i)).bed),"Wrong district bed");
         styles.insert(scene.districtName());
         const auto fwd=iron::rotate(scene.worldView(walker.head).q,{0,0,-1});
         chartYaws.insert(static_cast<int>(std::lround(std::atan2(-fwd.x,-fwd.z)/(iron::pi*.5f))));
@@ -1147,8 +1169,10 @@ void run(const char* root) {
     }
     require(styles.size()==8 && chartYaws.size()>1 && highest>.7f,"district, non-Euclidean turn or elevation missing");
     require(walker.scene.dungeonComplete(),"final gate missed");
-    for(const char* cue:{"gate","lift_start","lift_dock","descent_complete","step_wood_1","step_iron_2","step_stone_3"})
-        require(walker.cues["audio/foley/"+std::string(cue)+".wav"]>0,std::string("No route cue ")+cue);
+    for(const char* cue:{"gate_heavy_iron","lift_ratchet_start","lift_cage_dock","descent_complete_chime"})
+        require(walker.cues[sfx::environment(cue)]>0,std::string("No route cue ")+cue);
+    for(const char* cue:{"step_wood_1","step_iron_2","step_stone_3"})
+        require(walker.cues[sfx::foley(cue)]>0,std::string("No route cue ")+cue);
     auto completed=walker.scene.checkpoint();
     walker.scene.startDungeon(91,width,depth);walker.tick();
     walker.scene.restore(completed);walker.tick();

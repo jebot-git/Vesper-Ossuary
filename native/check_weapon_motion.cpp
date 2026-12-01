@@ -15,13 +15,7 @@ int main(int argc,char** argv){
     for(const auto& [key,weapon]:profiles.at("weapons").items()){
         const auto asset=weapon.at("asset").get<std::string>();
         if(weapon.at("family")=="pistol"){
-            const auto right=motion.cylinderTravel(asset,1,1);
-            const auto left=motion.cylinderTravel(asset,0,1);
-            require(right.x<-.07f && right.y<-.04f && std::abs(right.x+left.x)<.00001f &&
-                    std::abs(right.y-left.y)<.00001f && iron::length(motion.cylinderTravel(asset,1,0))<.0001f,
-                    key+" invalid left/right breech poses");
-            const auto latch=motion.cylinderTravel(asset,1,.1f);
-            require(std::abs(latch.x)<.001f && latch.z>.002f,key+" missing initial unlatching motion");
+            require(motion.hasClip(asset,"breech_open") && motion.hasClip(asset,"rearm"),key+" missing pistol mechanisms");
         }
         const auto label=weapon.at("role")=="ranged"?"fire":"strike";
         const float duration=motion.duration(asset,label);
@@ -40,7 +34,6 @@ int main(int argc,char** argv){
         }
         require(fixed && moved,key+" action lacks both fixed grip and moving parts");
     }
-    // Manual breech travel must work alone and add exactly once on a clip.
     {
         const std::string sigil="assets/weapons/sigil_fingers.glb";
         ControlsArt hdArt(root/"hd");WeaponMotion hdMotion(root/"hd");
@@ -71,27 +64,60 @@ int main(int argc,char** argv){
             require(worst<.001f,"HD Sigil index changes at rearm completion");
         }
     }
-    const std::string pistol="assets/weapons/baroness_glass.glb";
-    const Vec3 travel{.038f,-.015f,0};
-    WorldMesh raw,staticOpen;
-    art.draw(raw,pistol,{});
-    art.draw(staticOpen,pistol,{},1,false,100,travel);
-    auto open=raw;
-    motion.apply(open,0,pistol,"",0,travel);
-    size_t movedCylinder=0;
-    for(size_t i=0;i<raw.size();++i){
-        require(iron::length(open[i].position-staticOpen[i].position)<.00001f,
-                "idle cylinder travel disagrees with resting draw");
-        if(iron::length(open[i].position-raw[i].position)>.0001f)++movedCylinder;
-    }
-    require(movedCylinder>0 && movedCylinder<raw.size(),"manual cylinder did not move separately");
-    auto animated=raw,animatedOpen=raw;
-    motion.apply(animated,0,pistol,"fire",.1f,{});
-    motion.apply(animatedOpen,0,pistol,"fire",.1f,travel);
-    for(size_t i=0;i<raw.size();++i){
-        const auto expected=staticOpen[i].position-raw[i].position;
-        require(iron::length(animatedOpen[i].position-animated[i].position-expected)<.00001f,
-                "animation changed or doubled manual cylinder travel");
+    // Actual fitted pistols: index the physical rotor once around the
+    // authored pivot; the carriage must move independently while opening.
+    for(const auto& [key,cap]:std::vector<std::pair<std::string,int>>{
+        {"condemned_visage",4},{"pilgrims_compass",5},{"baroness_glass",6},
+        {"sigil_fingers",8},{"borrowed_minute",10},{"vesper_bellows",12}}){
+        const auto& w=profiles.at("weapons").at(key);const auto asset=w.at("asset").get<std::string>();
+        const auto& p=w.at("contacts").at("cylinderPivot");const Vec3 pivot{p[0],p[1],p[2]};
+        WorldMesh raw;art.draw(raw,asset,{});require(!raw.empty(),key+" missing fitted mesh");
+        const auto& joints=motion.cornerJoints(asset);require(joints.size()==raw.size(),key+" cooked joint topology mismatch");
+        float minX=100,maxX=-100,minZ=100,maxZ=-100;size_t cradleCount=0,guideCount=0;
+        for(size_t i=0;i<raw.size();++i){
+            if(joints[i]==2){const auto p=raw[i].position;++cradleCount;minX=std::min(minX,p.x);maxX=std::max(maxX,p.x);minZ=std::min(minZ,p.z);maxZ=std::max(maxZ,p.z);}
+            if(joints[i]==5)++guideCount;
+        }
+        require(cradleCount && guideCount && maxZ-minZ>2*(maxX-minX),key+" cradle must run fore-aft rather than sideways");
+        float restAnchor=100;for(size_t i=0;i<raw.size();++i)if(joints[i]==5)restAnchor=std::min(restAnchor,raw[i].position.x);
+        for(float fraction:{0.f,.5f,1.f}){
+            auto posed=raw;motion.apply(posed,0,asset,"",0,{},0,cap,pivot,fraction,-1.f);
+            float anchor=100,guideEnd=-100,cradleEnd=-100;
+            for(size_t i=0;i<raw.size();++i){
+                if(joints[i]==5){
+                    anchor=std::min(anchor,posed[i].position.x);guideEnd=std::max(guideEnd,posed[i].position.x);
+                    if(raw[i].position.x<restAnchor+.0001f)require(iron::length(posed[i].position-raw[i].position)<.001f,key+" guide receiver end drifted");
+                }
+                if(joints[i]==2 && raw[i].position.z>maxZ-.004f)cradleEnd=std::max(cradleEnd,posed[i].position.x);
+            }
+            float nearest=100;
+            for(size_t i=0;i<raw.size();++i)if(joints[i]==5 && posed[i].position.x>guideEnd-.002f)
+                for(size_t j=0;j<raw.size();++j)if(joints[j]==2 && raw[j].position.z>maxZ-.004f)
+                    nearest=std::min(nearest,iron::length(posed[i].position-posed[j].position));
+            require(std::abs(anchor)<.003f && std::abs(cradleEnd-guideEnd)<.006f && nearest<.010f,key+" guide must stay anchored and connected to cradle");
+        }
+
+        auto opened=raw,indexed=raw,openedIndexed=raw,wrapped=raw,half=raw,rearming=raw;
+        motion.apply(opened,0,asset,"",0,{},0,cap,pivot,1.f,-1.f);
+        motion.apply(indexed,0,asset,"",0,{},1,cap,pivot,0.f,-1.f);
+        motion.apply(openedIndexed,0,asset,"",0,{},1,cap,pivot,1.f,-1.f);
+        motion.apply(wrapped,0,asset,"",0,{},cap,cap,pivot,0.f,-1.f);
+        motion.apply(half,0,asset,"",0,{},.5f,cap,pivot,0.f,-1.f);
+        motion.apply(rearming,0,asset,"rearm",motion.duration(asset,"rearm")*.5f,{},.5f,cap,pivot,0.f,-1.f);
+        size_t rotor=0,carriage=0,fixed=0;const auto q=vesper::hands::axisAngle({0,0,1},-2*iron::pi/cap);
+        for(size_t i=0;i<raw.size();++i){
+            const float shift=iron::length(opened[i].position-raw[i].position);
+            const float turn=iron::length(indexed[i].position-raw[i].position);
+            require(iron::length(wrapped[i].position-raw[i].position)<.0001f,key+" index does not wrap");
+            if(turn>.0001f){
+                ++rotor;require(iron::length(indexed[i].position-(pivot+iron::rotate(q,raw[i].position-pivot)))<.0001f,key+" rotor index/pivot mismatch");
+                const auto halfTurn=vesper::hands::axisAngle({0,0,1},-iron::pi/cap);
+                require(iron::length(half[i].position-(pivot+iron::rotate(halfTurn,raw[i].position-pivot)))<.0001f,key+" rotor did not move smoothly at mid-cock");
+                require(iron::length(rearming[i].position-half[i].position)<.0001f,key+" rearm double-applied cylinder motion");
+                require(iron::length((openedIndexed[i].position-indexed[i].position)-(opened[i].position-raw[i].position))<.0001f,key+" indexed opening mismatches rotor travel");
+            }else if(shift>.0001f)++carriage;else ++fixed;
+        }
+        require(rotor && carriage && fixed,key+" missing independent rotor, carriage or receiver");
     }
     for(const auto* kind:{"plain","heavy","cinder","bile","aether"}){
         WorldMesh round;

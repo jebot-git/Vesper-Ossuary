@@ -8,7 +8,7 @@ inline Accent accent(std::string_view kind){
     if(kind=="player_parry" || kind=="intercept_spark" || kind=="player_catch")return Accent::Parry;
     if(kind=="player_blunt" || kind=="stagger_break")return Accent::Blunt;
     if(kind=="player_point" || kind=="player_shot" || kind=="weakpoint_hit")return Accent::Point;
-    if(kind=="player_counter")return Accent::Counter;
+    if(kind=="player_counter" || kind=="counter_open")return Accent::Counter;
     if(kind=="player_cast" || kind=="player_loose" || kind=="player_focus")return Accent::Cast;
     return Accent::Edge;
 }

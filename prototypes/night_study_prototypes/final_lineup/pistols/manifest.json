@@ -1,0 +1,118 @@
+{
+  "pistols": [
+    {
+      "slug": "breathmark_pistol",
+      "study": "01_the_ninth_caisson",
+      "module": "gun_01_breathmark",
+      "capacity": 4,
+      "r_outer_m": 0.025,
+      "r_chamber_m": 0.0145,
+      "bore_z_m": 0.0725,
+      "index_deg": 90.0,
+      "tris": 2182,
+      "size_kb": 1029.8,
+      "clips": [
+        "breech_open"
+      ],
+      "magFilters": [
+        9728
+      ],
+      "frame_cylinder_clips": 0
+    },
+    {
+      "slug": "azimuth_palm",
+      "study": "02_meridian_of_needles",
+      "module": "gun_02_azimuth",
+      "capacity": 5,
+      "r_outer_m": 0.0235,
+      "r_chamber_m": 0.014,
+      "bore_z_m": 0.072,
+      "index_deg": 72.0,
+      "tris": 2216,
+      "size_kb": 1010.4,
+      "clips": [
+        "breech_open"
+      ],
+      "magFilters": [
+        9728
+      ],
+      "frame_cylinder_clips": 0
+    },
+    {
+      "slug": "grafting_knuckle",
+      "study": "03_orchard_of_the_second_mouth",
+      "module": "gun_03_grafting",
+      "capacity": 6,
+      "r_outer_m": 0.0255,
+      "r_chamber_m": 0.016,
+      "bore_z_m": 0.074,
+      "index_deg": 60.0,
+      "tris": 1840,
+      "size_kb": 993.7,
+      "clips": [
+        "breech_open"
+      ],
+      "magFilters": [
+        9728
+      ],
+      "frame_cylinder_clips": 0
+    },
+    {
+      "slug": "soot_cup",
+      "study": "04_the_glaze_debt",
+      "module": "gun_04_soot_cup",
+      "capacity": 8,
+      "r_outer_m": 0.028,
+      "r_chamber_m": 0.0185,
+      "bore_z_m": 0.0765,
+      "index_deg": 45.0,
+      "tris": 2812,
+      "size_kb": 1212.6,
+      "clips": [
+        "breech_open"
+      ],
+      "magFilters": [
+        9728
+      ],
+      "frame_cylinder_clips": 0
+    },
+    {
+      "slug": "napbreaker",
+      "study": "05_the_velvet_sleep",
+      "module": "gun_05_napbreaker",
+      "capacity": 10,
+      "r_outer_m": 0.0305,
+      "r_chamber_m": 0.021,
+      "bore_z_m": 0.079,
+      "index_deg": 36.0,
+      "tris": 2072,
+      "size_kb": 1095.7,
+      "clips": [
+        "breech_open"
+      ],
+      "magFilters": [
+        9728
+      ],
+      "frame_cylinder_clips": 0
+    },
+    {
+      "slug": "offset_palm",
+      "study": "06_the_carbon_parish",
+      "module": "gun_06_offset_palm",
+      "capacity": 12,
+      "r_outer_m": 0.032,
+      "r_chamber_m": 0.0225,
+      "bore_z_m": 0.0805,
+      "index_deg": 30.0,
+      "tris": 2408,
+      "size_kb": 1155.9,
+      "clips": [
+        "breech_open"
+      ],
+      "magFilters": [
+        9728
+      ],
+      "frame_cylinder_clips": 0
+    }
+  ]
+}

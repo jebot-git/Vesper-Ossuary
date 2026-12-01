@@ -154,7 +154,8 @@ def main():
     profiles=load('combat/player-weapons.json')['weapons']
     balance=load('combat/balance.json')
     for role,title in styles.items():
-        weapons=sorted(((roster[k]['name'],k,p) for k,p in profiles.items() if p['role']==role and p.get('available',True)))
+        weapons=sorted((p.get('displayName',roster[k]['name']),k,p) for k,p in profiles.items()
+                       if p['role']==role and p.get('available',True))
         for first in range(0,len(weapons),17):
             batch=weapons[first:first+17]
             y=start(title,'Equipment tables')

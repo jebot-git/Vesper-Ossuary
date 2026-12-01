@@ -1,0 +1,186 @@
+{
+  "pack_id": "impacts_and_spells",
+  "title": "Saturn / Dreamcast / PSX Combat Impacts, Spell Runes & Horror FX",
+  "max_triangles": 1500,
+  "module": "impacts_spells.mjs",
+  "exports": [
+    "spawnImpact",
+    "updateImpacts",
+    "clearImpacts",
+    "IMPACT_KINDS"
+  ],
+  "render_sheet": "renders/impacts_spells_sheet.png",
+  "flipbooks": {
+    "hit_sparks": {
+      "path": "textures/flipbook_hit_sparks.png",
+      "cellPx": 64,
+      "frames": 6,
+      "fps": 18,
+      "blend": "additive"
+    },
+    "ichor_splash": {
+      "path": "textures/flipbook_ichor_splash.png",
+      "cellPx": 64,
+      "frames": 6,
+      "fps": 16,
+      "blend": "alpha"
+    },
+    "dither_smoke": {
+      "path": "textures/flipbook_dither_smoke.png",
+      "cellPx": 64,
+      "frames": 6,
+      "fps": 12,
+      "blend": "alpha"
+    },
+    "rune_sigil": {
+      "path": "textures/flipbook_rune_sigil.png",
+      "cellPx": 64,
+      "frames": 6,
+      "fps": 12,
+      "blend": "additive"
+    }
+  },
+  "assets": [
+    {
+      "id": "impact_edge",
+      "name": "Impact: Edge Slash",
+      "group": "accent",
+      "accent": "Edge",
+      "combat_events": [
+        "player_edge",
+        "melee_arc"
+      ],
+      "glb": "glb/impact_edge.glb",
+      "triangles": 220,
+      "max_triangles": 1500
+    },
+    {
+      "id": "impact_point_weakpoint",
+      "name": "Impact: Point / Weakpoint",
+      "group": "accent",
+      "accent": "Point",
+      "combat_events": [
+        "player_point",
+        "player_shot",
+        "weakpoint_hit"
+      ],
+      "glb": "glb/impact_point_weakpoint.glb",
+      "triangles": 170,
+      "max_triangles": 1500
+    },
+    {
+      "id": "impact_blunt_stagger",
+      "name": "Impact: Blunt / Stagger",
+      "group": "accent",
+      "accent": "Blunt",
+      "combat_events": [
+        "player_blunt",
+        "stagger_break"
+      ],
+      "glb": "glb/impact_blunt_stagger.glb",
+      "triangles": 468,
+      "max_triangles": 1500
+    },
+    {
+      "id": "impact_parry_catch",
+      "name": "Impact: Parry / Catch",
+      "group": "accent",
+      "accent": "Parry",
+      "combat_events": [
+        "player_parry",
+        "intercept_spark",
+        "player_catch"
+      ],
+      "glb": "glb/impact_parry_catch.glb",
+      "triangles": 308,
+      "max_triangles": 1500
+    },
+    {
+      "id": "impact_counter",
+      "name": "Impact: Counter Strike",
+      "group": "accent",
+      "accent": "Counter",
+      "combat_events": [
+        "player_counter",
+        "counter_open"
+      ],
+      "glb": "glb/impact_counter.glb",
+      "triangles": 176,
+      "max_triangles": 1500
+    },
+    {
+      "id": "impact_cast_rune",
+      "name": "Impact: Cast Rune Sigil",
+      "group": "accent",
+      "accent": "Cast",
+      "combat_events": [
+        "player_cast",
+        "player_loose",
+        "player_focus"
+      ],
+      "glb": "glb/impact_cast_rune.glb",
+      "triangles": 328,
+      "max_triangles": 1500
+    },
+    {
+      "id": "fx_tackle_shockwave",
+      "name": "FX: Tackle Shockwave",
+      "group": "special",
+      "accent": "Tackle",
+      "combat_events": [
+        "tackle_dust"
+      ],
+      "glb": "glb/fx_tackle_shockwave.glb",
+      "triangles": 700,
+      "max_triangles": 1500
+    },
+    {
+      "id": "fx_rupture_spray",
+      "name": "FX: Rupture Ichor Spray",
+      "group": "special",
+      "accent": "Rupture",
+      "combat_events": [
+        "rupture_spray"
+      ],
+      "glb": "glb/fx_rupture_spray.glb",
+      "triangles": 272,
+      "max_triangles": 1500
+    },
+    {
+      "id": "fx_lantern_cone",
+      "name": "FX: Volumetric Lantern",
+      "group": "special",
+      "accent": "Lantern",
+      "combat_events": [
+        "lantern_cone"
+      ],
+      "glb": "glb/fx_lantern_cone.glb",
+      "triangles": 576,
+      "max_triangles": 1500
+    },
+    {
+      "id": "fx_mimic_snap",
+      "name": "FX: Mimic Reveal Snap",
+      "group": "special",
+      "accent": "Mimic",
+      "combat_events": [
+        "mimic_snap"
+      ],
+      "glb": "glb/fx_mimic_snap.glb",
+      "triangles": 500,
+      "max_triangles": 1500
+    },
+    {
+      "id": "fx_doppelganger_shatter",
+      "name": "FX: Doppelganger Shatter",
+      "group": "special",
+      "accent": "Doppelganger",
+      "combat_events": [
+        "doppelganger_shatter"
+      ],
+      "glb": "glb/fx_doppelganger_shatter.glb",
+      "triangles": 236,
+      "max_triangles": 1500
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 #include "rhythm_game.hpp"
+#include "rhythm_group.hpp"
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
@@ -12,16 +13,33 @@ int main() try {
     require(note(71,0,Kit::Empty).action==Action::Rest,"empty kit issued a note");
     for(auto kit:{Kit::Blade,Kit::Gun,Kit::Mixed})for(int b=0;b<32;++b){
         const auto n=note(71,b,kit);require((n.action==Action::Rest)==bool(b%2),"kit phrase/rest schedule");
-        require(n.beat==b && n.direction>=0 && n.direction<4,"invalid phrase data");
+        require(n.beat==b && n.direction>=0 && n.direction<8,"invalid phrase data");
         if(!(b%2) && kit==Kit::Blade)require(n.action==Action::Block || n.action==Action::Slash || n.action==Action::Stab || n.action==Action::Counter,"blade kit requested gun action");
         if(!(b%2) && kit==Kit::Gun)require(n.action==Action::Shot || n.action==Action::Intercept || n.action==Action::Riposte,"gun kit requested blade action");
     }
-    for(int64_t downbeat=0;downbeat<=32;downbeat+=4){
-        require(nextFlankStrike(downbeat,0)==downbeat && nextFlankStrike(downbeat,1)==downbeat,
-                "both flanks must strike on the same downbeat");
-        require(nextFlankStrike(downbeat+1,0)==downbeat+1 && nextFlankStrike(downbeat+1,1)==downbeat+3,
-                "alternating flank accents fell off their beats");
+    for (auto kit : {Kit::Blade,Kit::Gun,Kit::Mixed,Kit::HeavyBlade,Kit::HeavyGun})
+        for (unsigned tier=0;tier<3;++tier) for (int b=0;b<64;++b) {
+            const auto n=note(71,b,kit,tier);
+            require(n.beat==b && n.direction>=0 && n.direction<8,"invalid tier note");
+            if(b%2) require(n.action==Action::Rest,"missing recovery beat");
+            if(n.action==Action::Block || n.action==Action::Intercept) {
+                const auto next=note(71,b+2,kit,tier);
+                require(next.action==(n.action==Action::Block?Action::Counter:Action::Riposte),"defence missing reply");
+                require(next.zone==n.zone,"defence and reply target differ");
+            }
+        }
+    int flanks[2]={};
+    Performance active{.9f,.9f,0,false,false};
+    for(int b=0;b<128;++b) for(auto kit:{Kit::Blade,Kit::Gun,Kit::Mixed,Kit::HeavyBlade,Kit::HeavyGun}) {
+        active.phrase=b/16;const auto n=note(71,b,kit);const auto lane=flankLane(active,n);
+        require(lane>=-1 && lane<=1,"invalid flank lane");
+        if(lane>=0) {
+            ++flanks[lane];
+            require(n.action==Action::Slash || n.action==Action::Stab || n.action==Action::Shot,"flank replaced defence or recovery");
+            auto quiet=active;quiet.rest=true;require(flankLane(quiet,n)<0,"flank played during rest");
+        }
     }
+    require(flanks[0]>0 && flanks[1]>0,"both flank lanes must be exercised");
     const auto start=c.position();c.tick(0,1);require(c.position()==start && !c.engaged(),"paused clock moved");
     for(int i=0;i<100;++i)c.tick(.01,.004);
     require(c.engaged() && c.rate()>.78 && c.gain()>.14,"forward travel did not engage phrase");

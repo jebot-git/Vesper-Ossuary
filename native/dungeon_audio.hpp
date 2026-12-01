@@ -19,6 +19,7 @@ public:
     auto statistics() const { return spatial.statistics(); }
 private:
     std::map<std::string,std::vector<float>> samples;
+    std::map<std::string,const std::vector<float>*> roomDetails;
     iron::SpatialAudio spatial;
     struct Bed {
         const std::vector<float>* data=nullptr;

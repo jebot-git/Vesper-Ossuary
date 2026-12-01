@@ -13,6 +13,7 @@
 #include "melee_cue.hpp"
 #include "combat_cadence.hpp"
 #include "polearm_spin.hpp"
+#include "pistol_chambers.hpp"
 #include "vr_inventory.hpp"
 #include "vr_motion.hpp"
 #include "dungeon_run.hpp"
@@ -21,7 +22,10 @@
 #include "gothic_label.hpp"
 #include "combat_recipes.hpp"
 #include "combat_fx.hpp"
-#include "rhythm_game.hpp"
+#include "redesigned_sfx.hpp"
+#include "retro_vfx.hpp"
+#include "retro_flipbook.hpp"
+#include "rhythm_group.hpp"
 #include "rhythm_motion.hpp"
 #include "rhythm_targets.hpp"
 #include "ranged_workings.hpp"
@@ -51,7 +55,7 @@ struct Grip {
     CockGesture cock;
     RifleLeverGesture rifleLever;
     BreechFlick flick,pistolCock;
-    float breechVisual=0,spinTime=0;
+    float breechVisual=0,spinTime=0,indexAnimation=-1;
     std::optional<Vec3> cylinderTouch;
     bool cylinderUsesPinch=false;
     float cylinderTravel=0;
@@ -63,7 +67,7 @@ struct Grip {
     std::string clip;
 };
 struct RhythmStamp {bool onBeat=false;std::optional<rhythm::Note> note;};
-struct Bolt {Vec3 p,velocity; float remaining,radius; uint64_t ticket; std::string weapon; bool returned; DamageType element; AttackDynamics fx; float age=0;RhythmStamp rhythm;};
+struct Bolt {Vec3 p,velocity; float remaining,radius; uint64_t ticket; std::string weapon; bool returned; DamageType element; AttackDynamics fx; float age=0;RhythmStamp rhythm;Ammo ammo=Ammo::Plain;};
 struct Target { Location location; Vec3 p; float radius; uint64_t groundId=0; };
 }
 struct ControlsScene::State {
@@ -75,11 +79,11 @@ struct ControlsScene::State {
     WeaponMotion weaponMotion;
     bool hdModels=false;
     std::set<std::string> hdDenizens;
-    std::map<std::string,Json> hdPistols;
     std::optional<ControlsArt> canonicalArt;
     std::optional<DungeonMotion> canonicalMotion;
     InjuryArt injuries;
     CombatRecipes sprites;
+    retrofx::Library retroEffects;
     rhythm::Score rhythmScore;
     rhythm::Conductor rhythmClock;
     bool rhythmEnabled=false;
@@ -87,7 +91,7 @@ struct ControlsScene::State {
     int retreatedRoom=-1;
     bool retreatHeld=false;
     Vec3 springBodyDelta{};
-    int64_t rhythmConsumed=-1;
+    int64_t rhythmConsumed=-1,guardedBeat=-1;
     int rhythmBonus=0;
     float rhythmFeedback=0;
     void showBeatBonus(int amount){rhythmBonus=amount;rhythmFeedback=.42f;}
@@ -117,9 +121,20 @@ struct ControlsScene::State {
         for(int h=0;h<2;++h){
             const auto& id=player.weapon(h);if(id.empty())continue;
             const auto& def=inv.definition(id);
+            if(def.twoHanded)return def.magazineCapacity>0?rhythm::Kit::HeavyGun:rhythm::Kit::HeavyBlade;
             if(def.magazineCapacity>0)gun=true;else blade=true;
         }
         return blade?(gun?rhythm::Kit::Mixed:rhythm::Kit::Blade):(gun?rhythm::Kit::Gun:rhythm::Kit::Empty);
+    }
+    int performingFlank(const rhythm::Note& note,Vec3 chest)const{
+        for(unsigned i=0;i<rhythmFlanks.size();++i)
+            if(note.beat>=0 && liveRhythmFlank(i) &&
+               (rhythmFlanks[i].due==note.beat || rhythmFlanks[i].lastStrike==note.beat))return int(i);
+        int lane=rhythm::flankLane(rhythmClock.performanceAt(note.beat),note);
+        if(lane<0)return -1;
+        for(int i:{lane,1-lane})
+            if(liveRhythmFlank(i) && dungeon->layout.room().lineOfSight(rhythmFlankCenter(i),chest))return i;
+        return -1;
     }
     std::optional<rhythm::Note> rhythmNote()const{
         if(!rhythmEnabled || !dungeon || !combatMotion.active() || !rhythmClock.engaged() || !hasTarget() || !target->health())return {};
@@ -127,6 +142,8 @@ struct ControlsScene::State {
         const double elapsed=-rhythmClock.secondsTo(b);
         if(b<0 || b%2 || elapsed>.125 || b==rhythmConsumed){++b;if(b%2)++b;}
         auto n=rhythmClock.challenge(dungeon->seed,b,rhythmKit());
+        if(performingFlank(n,body({0,-.26f,0}))>=0)return {};
+        if(n.action==rhythm::Action::Counter && guardedBeat!=b-2 && !target->counterOpening())n.action=rhythm::Action::Slash;
         if(n.action==rhythm::Action::Riposte && !target->charged(0) && !target->charged(1))n.action=rhythm::Action::Shot;
         if(n.action==rhythm::Action::Rest)return {};
         if(n.action==rhythm::Action::Block || n.action==rhythm::Action::Slash || n.action==rhythm::Action::Stab || n.action==rhythm::Action::Counter){
@@ -189,9 +206,90 @@ struct ControlsScene::State {
         const auto& sprite=(playerFx?sprites.player:sprites.combat).at(name);
         flashes.push_back({&sprite,at,axis,0,dynamics,name});
     }
+    struct RoomEffect {
+        std::string_view model;
+        Vec3 at,axis;
+        double start;
+        float duration,diameter;
+        int room;
+    };
+    std::vector<RoomEffect> roomEffects;
+    void roomEffect(std::string_view model,Vec3 at,Vec3 axis,float duration,float diameter){
+        const int roomIndex=dungeon->layout.index();
+        const double now=dungeon->time;
+        std::erase_if(roomEffects,[&](const RoomEffect& e){
+            return e.room!=roomIndex || now<e.start || now-e.start>=e.duration;
+        });
+        if(roomEffects.size()>=8)roomEffects.erase(roomEffects.begin());
+        roomEffects.push_back({model,at,axis,now,duration,diameter,roomIndex});
+    }
+    void districtBurst(Vec3 at){
+        // Use the art study of each district's signature denizen.
+        constexpr std::string_view model[]{
+            "fx_05_velvet_stage_moth","fx_04_glaze_kiln_shatter","fx_04_glaze_kiln_shatter",
+            "fx_03_orchard_dental_spore","fx_01_caisson_brine_vent","fx_02_meridian_aurora_arc",
+            "fx_02_meridian_aurora_arc","fx_06_carbon_ink_duplication"
+        };
+        roomEffect(model[dungeon->layout.room().level],at,{0,0,1},.68f,.39f);
+    }
+    void rupture(Vec3 at,Vec3 axis,float floor,int severity,AttackDynamics dynamics={}){
+        dungeon->spray.burst(at,axis,floor,severity,dynamics);
+        roomEffect("fx_rupture_spray",at,axis,.50f*dynamics.persistence(),.18f*dynamics.width());
+        emit(sfx::enemy("arterial_rupture"),at,.7f,SoundPriority::Normal);
+    }
+    void drawRoomEffects(WorldMesh& mesh){
+        for(const auto& e:roomEffects){
+            const float age=float(dungeon->time-e.start);
+            if(e.room!=dungeon->layout.index() || age<0 || age>=e.duration)continue;
+            const float t=age/e.duration;
+            Vec3 f,r,u;combatfx::basis(e.axis,f,r,u);
+            const float size=e.diameter*(.35f+.65f*std::sin(t*iron::pi*.7f));
+            if(e.model=="fx_rupture_spray")
+                retroflip::draw(meshes[retroEffectBatch],motion.head,e.at,size,age,retroflip::Kind::Ichor);
+            retroEffects.draw(mesh,e.model,e.at+f*(.08f*t),r*-1.f,u,f,{size,size,size},1.f-t);
+        }
+    }
     void weaponFlash(const Json& action,const char* event,Vec3 at,Vec3 axis={},AttackDynamics dynamics={}){
         for(const auto& e:action.at("events"))if(e.at("on")==event)
             flash(true,e.at("effect").at("preset").get<std::string>(),at,axis,dynamics);
+    }
+    void retroProjectile(WorldMesh& mesh,Vec3 at,Vec3 velocity,float diameter,float age,
+                         std::string_view kind,Vec3 viewer={})const {
+        Vec3 f,r,u;combatfx::basis(velocity,f,r,u);
+        const float distance=length(viewer);
+        const bool incoming=(kind=="catch" || kind=="hazard") && distance>.0001f;
+        if(incoming)combatfx::basis(viewer,f,r,u);
+        // combatfx::basis uses a camera-style right/up/-forward frame;
+        // authored GLBs use a right-handed local +Z forward frame.
+        r=r*-1.f;
+        const float original=std::clamp(diameter*.5f,.045f,.24f);
+        const float size=incoming?std::min(original,std::max(.028f,distance*.18f)):original;
+        const char* id=kind=="catch"?"proj_catch_diamond":kind=="hazard"?"proj_hazard_cross":
+                       kind=="return"?"proj_return_chevron":kind=="rune"?"proj_rune_lance":"proj_shot_bolt";
+        // A bounded pulse animates the baked faceted shape without altering its collision.
+        const float pulse=.95f+.05f*std::sin(age*8.f);
+        retroEffects.draw(mesh,id,at,r,u,f,{2*size*pulse,2*size*pulse,2*size},1.f);
+    }
+    void retroImpact(WorldMesh& mesh,const Flash& effect) {
+        const float duration=effect.sprite->duration*effect.dynamics.persistence();
+        if(duration<=0 || effect.age>=duration)return;
+        const float t=std::clamp(effect.age/duration,0.f,1.f);
+        const auto shape=combatfx::accent(effect.kind);
+        const char* id=shape==combatfx::Accent::Parry?"impact_parry_catch":
+                       shape==combatfx::Accent::Blunt?"impact_blunt_stagger":
+                       shape==combatfx::Accent::Point?"impact_point_weakpoint":
+                       shape==combatfx::Accent::Counter?"impact_counter":
+                       shape==combatfx::Accent::Cast?"impact_cast_rune":"impact_edge";
+        if(effect.kind=="tackle_dust")id="fx_tackle_shockwave";
+        Vec3 f,r,u;combatfx::basis(effect.axis,f,r,u);r=r*-1.f;
+        const float size=(.10f+.20f*std::sin(t*iron::pi*.8f))*std::clamp(.8f+effect.dynamics.power*.015f,.8f,1.4f);
+        const auto strip=effect.kind=="tackle_dust" || shape==combatfx::Accent::Blunt?retroflip::Kind::Smoke:
+                         shape==combatfx::Accent::Cast?retroflip::Kind::Rune:retroflip::Kind::Hit;
+        retroflip::draw(meshes[retroEffectBatch],motion.head,effect.at,size*.72f,effect.age,strip);
+        retroEffects.draw(mesh,id,effect.at,r,u,f,{size,size,size},1.f-.55f*t);
+        if(shape==combatfx::Accent::Edge || shape==combatfx::Accent::Parry)
+            retroEffects.draw(mesh,shape==combatfx::Accent::Edge?"trail_edge_slash":"trail_parry_arc",
+                              effect.at,r,u,f,{size*.8f,size*.8f,size*.35f},.65f*(1.f-t));
     }
     Json profiles, soundIndex, attacks;
     uint64_t contactSerial=0;
@@ -202,17 +300,79 @@ struct ControlsScene::State {
         if(sounds.size()<64)sounds.push_back({std::move(path),p,gain,priority});
     }
     void foley(const std::string& cue,Vec3 p,float gain=1,SoundPriority priority=SoundPriority::Normal){
-        emit("audio/foley/"+cue+".wav",p,gain,priority);
+        static const std::map<std::string,std::string,std::less<>> replacement{
+            {"climb","climb_grip"},{"hurt","player_hurt"},{"exert","player_exert"},
+            {"stash","stash_pocket"},{"watch_on","lamp_watch_on"},{"watch_off","lamp_watch_off"},
+            {"tallow_on","tallow_ignite"},{"item_mercy_phial_pickup","item_glass_phial_pickup"},
+            {"item_mercy_phial_drop","item_glass_phial_drop"},
+            {"item_salt_purse_drop","item_coin_purse_drop"}
+        };
+        static const std::array<std::string_view,15> direct{
+            "step_stone_1","step_stone_2","step_stone_3","step_iron_1","step_iron_2","step_iron_3",
+            "step_wood_1","step_wood_2","step_wood_3","jump","land","pack_open","pack_close","holster_draw","holster_seat"
+        };
+        static const std::map<std::string,std::string,std::less<>> environment{
+            {"gate","gate_heavy_iron"},{"lift_start","lift_ratchet_start"},{"lift_dock","lift_cage_dock"},
+            {"thunder","storm_thunder_crack"},{"descent_complete","descent_complete_chime"}
+        };
+        if(const auto found=environment.find(cue);found!=environment.end())emit(sfx::environment(found->second),p,gain,priority);
+        else if(const auto found=replacement.find(cue);found!=replacement.end())emit(sfx::foley(found->second),p,gain,priority);
+        else if(std::find(direct.begin(),direct.end(),cue)!=direct.end() || cue=="armour_equip" || cue=="inventory_full")emit(sfx::foley(cue),p,gain,priority);
+        else emit("audio/foley/"+cue+".wav",p,gain,priority);
     }
     std::string itemCue(const std::string& key,const char* event) const{
         if(boxLoad(key))return std::string("item_")+event;
         return (inv.definition(key).kind==Kind::Item?"item_"+key:"item")+"_"+event;
     }
-    void combat(const char* group,const std::string& id,const char* cue,Vec3 p,float gain=1){
+    void combat(const char* group,const std::string& id,const char* cue,Vec3 p,float gain=1,bool overhead=false){
         const std::string_view action=cue;
         const auto priority=action=="step"?SoundPriority::Background:
             (action=="tell" || action=="counter_tell" || action=="counter" || action=="weakpoint" || action=="alert" || action=="open" || action=="death")?
                 SoundPriority::Foreground:SoundPriority::Normal;
+        std::string replacement;
+        if(std::string_view(group)=="weapons"){
+            const auto& weapon=profiles.at("weapons").at(id);
+            const auto family=weapon.at("family").get<std::string>();
+            if(action=="guard")replacement="contact_parry_steel";
+            else if(action=="intercept")replacement="intercept_catch";
+            else if(action=="riposte")replacement="riposte_return";
+            else if(action=="counter")replacement="contact_counter_strike";
+            else if(action=="weakpoint")replacement="contact_point_weakpoint";
+            else if(action=="hit")replacement="contact_edge";
+            else if(action=="rearm" && family=="rifle")replacement="rifle_lever_cycle";
+            else if(action=="swing"){
+                const auto stroke=weapon.at("technique").value("stroke",std::string{});
+                replacement=weapon.at("contacts").at("supportGrip").is_null()?
+                    (stroke=="point"?"sword_estoc_thrust":"sword_sabre_swing"):(overhead?"polearm_overhead":"polearm_sweep");
+            }
+            if(!replacement.empty()){emit(sfx::combat(replacement),p,gain,priority);return;}
+        }else if(std::string_view(group)=="enemies"){
+            const bool mimic=dungeon && dungeon->mimic.active>=0 && id==dungeon->actorId();
+            const bool mirror=dungeon && dungeon->isDouble() && id==dungeon->actorId();
+            if(mimic){
+                if(action=="alert")return; // the sealed chest already creaked when awakened
+                if(action=="attack" || action=="counter")replacement="mimic_jaw_snap";
+                else if(action=="death")replacement="mimic_defeat";
+            }else if(mirror){
+                if(action=="alert")replacement="doppelganger_whisper";
+                else if(action=="attack" || action=="counter")replacement="doppelganger_mirror_strike";
+                else if(action=="death")replacement="doppelganger_shatter";
+            }else if(dungeon && (action=="alert" || action=="attack" || action=="counter")){
+                replacement="study"+std::string(sfx::studyForLevel(dungeon->layout.room().level).family)+
+                            (action=="alert"?"_alert":"_attack");
+            }else if(action=="death"){
+                replacement="enemy_defeat_collapse";
+            }
+            if((action=="tell" || action=="counter_tell") && attacks.at("actors").contains(id)){
+                const auto& actor=attacks.at("actors").at(id);
+                const auto& move=actor.at(action=="tell"?"attack":"counter");
+                const char* kind=move.contains("pattern")?"cue_volley_tell":
+                    move.value("response",std::string{})=="evade_sideways"?"cue_dodge_tell":"cue_block_tell";
+                emit(sfx::combat(kind),p,gain,priority);return;
+            }
+            if(action=="open")replacement="enemy_stagger_open";
+            if(!replacement.empty()){emit(sfx::enemy(replacement),p,gain,priority);return;}
+        }
         emit(soundIndex.at(group).at(id).at(cue).get<std::string>(),p,gain,priority);
     }
     void enemySound(const char* cue,float gain=1){
@@ -309,7 +469,7 @@ struct ControlsScene::State {
     }
     Vec3 rhythmAxis(int direction)const{
         static constexpr std::array<Vec3,4> axes{{{1,0,0},{0,1,0},{.7071f,.7071f,0},{-.7071f,.7071f,0}}};
-        return melee::Plane(motion.head).direction(axes[direction%4]);
+        return melee::Plane(motion.head).direction(axes[direction%4]*(direction>=4?-1.f:1.f));
     }
     static const char* flankActor(uint32_t seed,int key,unsigned lane){
         const size_t first=chamberNoise(seed^0x72687974u,key)%activeDungeonSpecies.size();
@@ -369,7 +529,7 @@ struct ControlsScene::State {
         if(hit.guardLoss)
             flash(false,hit.opened?"stagger_break":"intercept_spark",point,direction,fx);
         if(hit.healthLoss)
-            dungeon->spray.burst(point,direction,f.foot.y,injuryStage(hp,f.foe->maximumHealth()),fx);
+            rupture(point,direction,f.foot.y,injuryStage(hp,f.foe->maximumHealth()),fx);
         if(!hp || hit.opened){f.due=-1;f.animation=-1;f.flashTime=0;}
         combat("enemies",f.id,!hp?"death":hit.opened?"open":hit.healthLoss?"stagger":"hit",point);
     }
@@ -429,7 +589,13 @@ struct ControlsScene::State {
             if(f.due<0){
                 // Lock aim over the preceding beat. Starting late in a beat
                 // skips the attack instead of hitting without its warning.
-                const auto due=rhythm::nextFlankStrike(std::max(f.lastStrike+1,rhythmClock.beatIndex()+1),i);
+                const auto due=rhythmClock.beatIndex()+1;
+                if(due<=f.lastStrike)continue;
+                const auto kit=rhythmKit();
+                // With both hands free the player can still evade the group.
+                // Treat a dodge as occupying the gun arrangement's shot slot.
+                const auto note=rhythmClock.challenge(dungeon->seed,due,kit==rhythm::Kit::Empty?rhythm::Kit::Gun:kit);
+                if(performingFlank(note,chest)!=int(i))continue;
                 const double until=rhythmClock.secondsTo(due);
                 if(until<.20 || until>1.08*rhythmClock.period()/rhythmClock.rate())continue;
                 f.yaw=std::atan2(chest.x-f.foot.x,chest.z-f.foot.z);
@@ -437,7 +603,8 @@ struct ControlsScene::State {
                 f.source=flankEmitter(f,stage,0,chest);
                 if(!room.lineOfSight(f.source,chest))continue;
                 f.aim=chest;f.due=due;
-                combat("enemies",f.id,"tell",f.source,.8f);
+                const bool blade=kit==rhythm::Kit::Blade || kit==rhythm::Kit::HeavyBlade || kit==rhythm::Kit::Mixed;
+                emit(sfx::combat(blade?"cue_block_tell":"cue_dodge_tell"),f.source,.8f,SoundPriority::Foreground);
             }
             const double until=rhythmClock.secondsTo(f.due);
             const double contact=attacks.at("actors").at(f.id).at("attack").at("activeFrames")[0].get<double>()/30.;
@@ -453,6 +620,7 @@ struct ControlsScene::State {
             for(int h=0;h<2;++h)if(auto held=alignedGuard(h,meleeContact(),axis)){
                 f.foe->receive(++contactSerial,BodyPart::Arms,"attack",Defence::MatchedGuard,h,false,nullptr,true);
                 combat("weapons",player.weapon(h),"guard",meleeContact());
+                rhythmGrade(rhythm::Action::Block,player.weapon(h),meleeContact());
                 flash(true,"player_parry",meleeContact(),*held);guarded=true;break;
             }
             if(!guarded){
@@ -463,7 +631,8 @@ struct ControlsScene::State {
         }
     }
     void drawRhythmFlanks(){
-        for(const auto& f:rhythmFlanks){
+        for(unsigned i=0;i<rhythmFlanks.size();++i){
+            const auto& f=rhythmFlanks[i];
             if(!f.foe || !dungeon)continue;
             const int stage=injuryStage(f.foe->health(),f.foe->maximumHealth());
             const Pose pose{f.foot,iron::angles(f.yaw)};
@@ -476,7 +645,16 @@ struct ControlsScene::State {
             if(!paused && !open && combatMotion.active() && (f.due>=0 || f.flashTime>0)){
                 auto& cue=meshes[meleeCueBatch];
                 const melee::Plane plane(motion.head.p,f.source);
-                if(f.due>=0)melee::volley(cue,f.source,plane,std::clamp(float(rhythmClock.secondsTo(f.due)),0.f,1.f));
+                if(f.due>=0){
+                    const float seconds=std::clamp(float(rhythmClock.secondsTo(f.due)),0.f,1.f);
+                    melee::volley(cue,f.source,plane,seconds);
+                    const melee::Plane view(motion.head);
+                    const auto centre=melee::guideCenter(motion.head);
+                    const auto kit=rhythmKit();
+                    const bool blade=kit==rhythm::Kit::Blade || kit==rhythm::Kit::HeavyBlade || kit==rhythm::Kit::Mixed;
+                    if(blade)melee::guard(cue,centre,rhythmAxis(int(i)),view,seconds,false);
+                    melee::word(cue,centre-view.up*.15f,view,blade?"LEAN OR GUARD":"LEAN CLEAR",.0048f);
+                }
                 melee::stroke(cue,f.source,f.aim,f.flashTime>0?.024f:.006f,f.flashTime>0?melee::white:melee::amber);
             }
         }
@@ -502,7 +680,7 @@ struct ControlsScene::State {
                 for(int h=0;h<2;++h)if(target->openForCounter(h)){counterWeapon=player.weapon(h);mark=0;break;}
             if(threatArmed && (threatAction==rhythm::Action::Block || threatAction==rhythm::Action::Intercept)){
                 clock.seconds=0;clock.released=false;clock.counter=false;
-                enemySound("tell");
+                emit(sfx::combat(threatAction==rhythm::Action::Intercept?"cue_volley_tell":"cue_block_tell"),targetCenter(),1.f,SoundPriority::Foreground);
             }
         }
         // Launch on the preceding beat so the aperture reaches the hands on
@@ -533,7 +711,9 @@ struct ControlsScene::State {
             const auto axis=rhythmAxis(step->direction);
             for(int h=0;h<2;++h)if(auto held=alignedGuard(h,meleeContact(),axis)){
                 target->receive(++contactSerial,BodyPart::Arms,"attack",Defence::MatchedGuard,h,false,nullptr,true);
+                guardedBeat=step->beat;
                 inv.abrade(inv.at(Place::Hand,h),1);grip[h].clip="guard_impact";grip[h].clipTime=0;
+                enemySound("attack");
                 combat("weapons",player.weapon(h),"guard",meleeContact());
                 flash(true,"player_parry",meleeContact(),*held);
                 rhythmGrade(rhythm::Action::Block,player.weapon(h),meleeContact());
@@ -554,7 +734,12 @@ struct ControlsScene::State {
         const float until=std::clamp(float(rhythmClock.secondsTo(step->beat)*rhythmClock.rate()/rhythmClock.period()),0.f,2.f);
         melee::beatAccent(cue,centre,plane,until,rhythmClock.pulse());
         if(step->action==rhythm::Action::Block){
-            melee::guard(cue,centre,rhythmAxis(step->direction),plane,until*.5f,false);
+            const auto axis=iron::unit(rhythmAxis(step->direction),plane.up);
+            const auto across=iron::unit(iron::cross(plane.forward,axis),plane.right);
+            // The authored rail runs along local X, the same unsigned axis
+            // used by the guard intersection; its brackets close with the beat.
+            retroEffects.draw(cue,"cue_block_rail",centre,axis,across,iron::unit(iron::cross(axis,across),plane.forward),{.44f,.14f+.05f*std::min(until,1.f),.06f},1.f);
+            melee::word(cue,centre-plane.up*(.073f+std::abs(iron::dot(axis,plane.up))*.235f),plane,"BLOCK",.0045f);
             return;
         }
         if(step->action==rhythm::Action::Intercept){
@@ -582,9 +767,17 @@ struct ControlsScene::State {
         melee::word(cue,centre-plane.up*.15f,plane,std::string(verb)+"  "+zones[int(step->zone)],.0048f);
         if(step->action==rhythm::Action::Slash || step->action==rhythm::Action::Counter){
             const auto axis=rhythmAxis(step->direction);
+            const auto across=iron::unit(iron::cross(plane.forward,axis),plane.right);
+            // The ribbon progresses toward +X; its finial tangent is 68°
+            // from +X. Rotate that tangent onto the accepted signed stroke.
+            const auto ribbonX=axis*.3746066f-across*.9271839f;
+            const auto ribbonY=axis*.9271839f+across*.3746066f;
+            const float size=.20f+.025f*std::min(until,1.f);
+            retroEffects.draw(cue,"cue_cut_ribbon",pos,ribbonX,ribbonY,iron::unit(iron::cross(ribbonX,ribbonY),plane.forward),{size,size,.035f},.65f);
             melee::arrow(cue,pos,axis,iron::unit(iron::cross(plane.forward,axis)),.115f,melee::ice);
         }
         if(step->action==rhythm::Action::Stab){
+            retroEffects.draw(cue,"cue_thrust_arches",pos,plane.right,plane.up,plane.forward*-1.f,{.16f,.16f,.24f},.7f);
             for(int i=1;i<=3;++i){
                 const auto ring=pos+plane.forward*(-.09f*i);
                 melee::stroke(cue,ring-plane.right*.020f,ring+plane.up*.018f,.003f,melee::ice);
@@ -641,6 +834,7 @@ struct ControlsScene::State {
                 auto at=enemySocket(run,pose,residentStage(),onset/30.,clock.counter,e.at("socket"));
                 if(e.value("projectToFloor",false))at.y=room.height(at.x,at.z)+.08f;
                 const auto& fx=e.at("fx").get_ref<const std::string&>();
+                if(fx=="tackle_dust")emit(sfx::enemy("enemy_tackle_scuff"),at,.65f,SoundPriority::Normal);
                 auto direction=clock.aim-at;
                 if(fx=="tell_dodge"){
                     direction=rotate(iron::angles(run.enemyYaw),{1,0,0});
@@ -817,11 +1011,23 @@ struct ControlsScene::State {
                     if(dot(normal,iron::unit(b.from-b.to))<std::cos(angle*iron::pi/180) ||
                        !touches({},previous-(*g.previousDisk+(centre-*g.previousDisk)*start),
                                 next-(*g.previousDisk+(centre-*g.previousDisk)*end),b.radius+disk.at("radius").get<float>()))continue;
-                    target->receive(b.contact,BodyPart::Arms,b.counter?"counter":"attack",Defence::Catch,h,true,nullptr,charted);
+                    double returnWindow=0;
+                    if(charted && threatBeat>=0){
+                        const auto reply=threatAction==rhythm::Action::Intercept?threatBeat+2:threatBeat;
+                        const auto speed=profiles.at("projectiles").at("return").at("speedMps").get<float>();
+                        // The returned bolt resolves on contact. Keep the charge
+                        // valid through the late hit window and its flight.
+                        returnWindow=rhythmClock.secondsTo(reply)+.125+length(targetCenter()-centre)/speed+.15;
+                    }
+                    target->receive(b.contact,BodyPart::Arms,b.counter?"counter":"attack",Defence::Catch,h,true,nullptr,charted,returnWindow);
                     if(target->charged(h)){
                         if(charted)rhythmGrade(rhythm::Action::Intercept,player.weapon(h),centre);
                         const auto caught=inv.at(Place::Hand,h);
-                        inv.insertRound(caught,Ammo::Plain);inv.cock(caught);grip[h].cock={};grip[h].reload={};grip[h].cooldown=0;grip[h].release=-1;
+                        const int priorIndex=inv.items().at(caught).cylinderIndex;
+                        inv.insertRound(caught,Ammo::Plain);
+                        if(inv.cock(caught) && inv.items().at(caught).cylinderIndex!=priorIndex &&
+                           profile(h).at("contacts").contains("cylinderOpenSide"))g.indexAnimation=0;
+                        grip[h].cock={};grip[h].reload={};grip[h].cooldown=0;grip[h].release=-1;
                         flash(true,"player_catch",centre,b.from-b.to,{length(b.to-b.from)/b.duration,b.power,b.duration});
                         g.clip="intercept";g.clipTime=0;
                         combat("weapons",player.weapon(h),"intercept",centre);hint("AIM RETURN");ended=true;break;
@@ -845,12 +1051,13 @@ struct ControlsScene::State {
 
         if(dungeon)dungeon->awaitingApproach=false;
         if(dungeon && result.opened){
+            districtBurst(contact);
             dungeon->yieldAttackTurn=true;
             dungeon->attack.interrupt();
         }
         if(dungeon && result.healthLoss){
             rememberWound();
-            dungeon->spray.burst(contact,iron::unit(contact-motion.head.p),dungeon->denizen.y,residentStage(),fx);
+            rupture(contact,iron::unit(contact-motion.head.p),dungeon->denizen.y,residentStage(),fx);
             if(target->health()==0)dungeon->attack.interrupt();
         }
         if(!weapon.empty())combat("weapons",weapon,precision?"weakpoint":"hit",contact);
@@ -930,7 +1137,7 @@ struct ControlsScene::State {
     float walked=0;
     float torsoYaw=0,metabolic=0,errorSignal=0,hitSignal=0;
     std::string counterWeapon;
-    explicit State(const std::filesystem::path& root):balance(root),player(balance),inv(root,player),avatar(root),art(root),weaponMotion(root),injuries(root),sprites(root),rhythmScore(root),rhythmClock(rhythmScore),
+    explicit State(const std::filesystem::path& root):balance(root),player(balance),inv(root,player),avatar(root),art(root),weaponMotion(root),injuries(root),sprites(root),retroEffects(root),rhythmScore(root),rhythmClock(rhythmScore),
         profiles(Json::parse(std::ifstream(root/"combat/player-weapons.json"))),soundIndex(Json::parse(std::ifstream(root/"audio/combat/index.json"))),attacks(Json::parse(std::ifstream(root/"combat/attacks.json"))),target(std::make_unique<Encounter>(player,"warden")),assetsRoot(root) {
         auto give=[&](std::string key,Place place,int slot) {
             if (!inv.move(inv.spawn(key,{}),{place,slot})) throw std::runtime_error("Cannot place starter "+key);
@@ -941,42 +1148,33 @@ struct ControlsScene::State {
         give("cinder_cartridges",Place::Pack,4);
 
     }
-    // The opt-in HD versions of these two guns use muzzle loading, so a
-    // standard-model cylinder left open in a save must close on entry to HD.
-    void normalizeMuzzleFeeds(const std::map<std::string,Json>& actions){
-        for(const auto& [id,item]:inv.items())
-            if((item.key=="condemned_visage" || item.key=="vesper_bellows") &&
-               actions.contains(inv.definition(item.key).asset) && item.breechOpen)
-                inv.closeFeed(id);
-    }
     void setHdModels(bool enabled,bool persist) {
         const auto selected=enabled?assetsRoot/"hd":assetsRoot;
         ControlsArt nextArt(selected);
         WeaponMotion nextWeapon(selected);
         DungeonMotion nextDungeon(selected);
-        std::map<std::string,Json> pistolActions;
-        std::set<std::string> flexible;
         if(enabled){
-            const auto doc=Json::parse(std::ifstream(assetsRoot/"hd/manifest.json"));
-            // The archived HD pack predates the playable long weapons. Keep
-            // their current rest meshes and moving joints together in both modes.
+            // The archived HD pack predates the current long weapons and
+            // pistols. Keep their rest meshes and moving joints together.
             ControlsArt standardArt(assetsRoot);
             WeaponMotion standardMotion(assetsRoot);
+            // Inventory, worn armour and the sack use their standard geometry in both modes.
+            std::set<std::string> legacyAssets{"player/trail-sack.glb"};
+            for(const auto& [key,def]:inv.itemDefinitions())
+                if(def.kind!=Kind::Weapon)legacyAssets.insert(def.asset);
+            for(const auto& load:loads)
+                legacyAssets.insert(load.roundAsset);
+            for(const auto& asset:legacyAssets)nextArt.useModel(standardArt,asset);
             for(const auto& weapon:profiles.at("weapons")){
-                if(!weapon.value("available",false) || weapon.at("contacts").at("supportGrip").is_null())continue;
+                if(!weapon.value("available",false))continue;
+                const bool pistol=weapon.at("family")=="pistol";
+                if(!pistol && weapon.at("contacts").at("supportGrip").is_null())continue;
                 const auto key=weapon.at("asset").get<std::string>();
                 nextArt.useModel(standardArt,key);
                 nextWeapon.useModel(standardMotion,key);
             }
-            if(doc.contains("pistolActions")) for(const auto& [key,value]:doc.at("pistolActions").items()){
-                if(!nextArt.hasModel(key) || !value.at("muzzle").is_array() || value.at("muzzle").size()!=3 || !nextWeapon.hasClip(key,"rearm") || !nextWeapon.hasClip(key,"fire"))throw std::runtime_error("Invalid HD pistol");
-                if(key.find("sigil_fingers")!=std::string::npos && (!nextWeapon.hasClip(key,"breech_open") || !value.contains("cylinderFace") || !value.contains("openSide")))throw std::runtime_error("Invalid HD cylinder");
-                if(key.find("vesper_bellows")!=std::string::npos && !nextWeapon.hasClip(key,"magazine_fill"))throw std::runtime_error("Invalid HD magazine");
-                pistolActions.emplace(key,value);flexible.insert(key);
-            }
         }
-        for(const auto& [key,_]:hdPistols)flexible.insert(key);
-        if(!nextArt.sameModels(art) || !nextWeapon.sameModels(weaponMotion,flexible))
+        if(!nextArt.sameModels(art) || !nextWeapon.sameModels(weaponMotion))
             throw std::runtime_error("Incompatible optional model pack");
         DungeonMotion original(assetsRoot);
         if(!nextDungeon.sameModels(original))throw std::runtime_error("Incompatible optional denizen pack");
@@ -1004,11 +1202,10 @@ struct ControlsScene::State {
             out<<(enabled?"hd\n":"standard\n");out.close();
             std::filesystem::rename(temporary,path);
         }
-        if(enabled)normalizeMuzzleFeeds(pistolActions);
         art=std::move(nextArt);weaponMotion=std::move(nextWeapon);
         if(dungeon)dungeon->motion=std::move(nextDungeon);
         canonicalArt=std::move(fallbackArt);canonicalMotion=std::move(fallbackMotion);
-        hdDenizens=std::move(changed);hdPistols=std::move(pistolActions);hdModels=enabled;
+        hdDenizens=std::move(changed);hdModels=enabled;
     }
     bool canonicalFor(const std::string& asset,int stage)const {
         return hdModels && stage>0 && hdDenizens.contains(asset);
@@ -1136,26 +1333,18 @@ struct ControlsScene::State {
     }
     int bookHand=-1;
     std::optional<Pose> folio;
-    Vec3 folioVelocity{};
     Pose folioGrip{};
-    Pose bookRest()const{return {doll({0,-.350f,.033f}),pack.q};}
+    // The closed folio sits beneath the sack's bottom edge, centred on it;
+    // its face has the same outward orientation as the sack's front.
+    Pose bookRest()const{return {hands::apply(pack,{0,-.330f,.040f}),pack.q};}
     Pose bookPose()const{return folio.value_or(bookRest());}
-    void moveBook(float dt){
-        if(!open){bookHand=-1;folio.reset();folioVelocity={};return;}
-        const auto rest=bookRest();
-        if(!folio || length(folio->p-rest.p)>.9f){folio=rest;folioVelocity={};}
+    void dockBook(){bookHand=-1;folio.reset();spellbook.close();}
+    void moveBook(float){
         if(bookHand>=0 && hands[bookHand]){
+            if(!folio)folio=bookRest();
             folio->p=hands::apply(*hands[bookHand],folioGrip.p);
             folio->q=iron::compose(hands[bookHand]->q,folioGrip.q);
-            folioVelocity={};
-        }else{
-            bookHand=-1;
-            const float step=std::clamp(dt,0.f,.04f);
-            folioVelocity=(folioVelocity+(rest.p-folio->p)*(68.f*step))*std::exp(-5.4f*step);
-            folio->p=folio->p+folioVelocity*step;
-            const auto swing=rotate(hands::inverse(pack.q),folio->p-rest.p);
-            folio->q=iron::compose(pack.q,hands::axisAngle({0,0,1},std::clamp(swing.x*3.f,-.7f,.7f)));
-        }
+        }else bookHand=-1;
     }
     Vec3 rack(int i) const {return doll({i?.097f:-.097f,-.077f,0});}
     bool overShoulder(Vec3 p) const {
@@ -1211,12 +1400,12 @@ struct ControlsScene::State {
     }
     void resetWeapon(int h) {
         auto& g=grip[h]; if(g.ticket) target->miss(g.ticket);
-        g.ticket=0; g.bracing=0;g.lostBrace=0;g.braceGrace=0; g.cylinderTouch.reset();g.flick={};g.pistolCock={};g.breechVisual=0;g.spinTime=0; g.disk.reset();g.previousDisk.reset();g.reload={}; g.cock={}; g.rifleLever={}; g.spin={}; g.blade.reset(); g.cutting=false; g.release=-1; g.cooldown=0; g.clip.clear();g.clipTime=0;g.spring.reset(); g.weapon=0;
+        g.ticket=0; g.bracing=0;g.lostBrace=0;g.braceGrace=0; g.cylinderTouch.reset();g.flick={};g.pistolCock={};g.breechVisual=0;g.spinTime=0;g.indexAnimation=-1; g.disk.reset();g.previousDisk.reset();g.reload={}; g.cock={}; g.rifleLever={}; g.spin={}; g.blade.reset(); g.cutting=false; g.release=-1; g.cooldown=0; g.clip.clear();g.clipTime=0;g.spring.reset(); g.weapon=0;
     }
     void interrupt() {
         runeCaster.reset();
-        spellbook.close();bookHand=-1;folio.reset();folioVelocity={};readingTime=0;
-        runeTrail.reset();flashes.clear();doses={};shoulderInside={};messageTime=0;obscuredPackHand=-1;reacquirePack=0;
+        bookHand=-1;readingTime=0;
+        runeTrail.reset();flashes.clear();roomEffects.clear();doses={};shoulderInside={};messageTime=0;obscuredPackHand=-1;reacquirePack=0;
         motion.interrupt(); motionContinuous=false;stride=0;enemyStride=0; packHand=-1;
         for(int h=0;h<2;++h){resetWeapon(h); grip[h].triggerArmed=false;grip[h].armed=false;grip[h].drag=false;grip[h].climb=false;}
     }
@@ -1241,11 +1430,12 @@ struct ControlsScene::State {
         return hit;
     }
     void emergeDouble(bool exorcised){
+        roomEffect("fx_doppelganger_shatter",dungeon->enemyCenter(),motion.head.p-dungeon->enemyCenter(),.62f,.60f);
         for(int h=0;h<2;++h)resetWeapon(h);
         target=std::make_unique<Encounter>(player,dungeon->actorId());
         if(exorcised){
             target->restoreHealth(std::max(1,target->maximumHealth()/3));
-            dungeon->spray.burst(dungeon->enemyCenter(),dungeon->denizen-motion.head.p,dungeon->denizen.y,2);
+            rupture(dungeon->enemyCenter(),dungeon->denizen-motion.head.p,dungeon->denizen.y,2);
         }
         rememberWound();
         enemySound(exorcised?"stagger":"alert");
@@ -1259,7 +1449,7 @@ struct ControlsScene::State {
         mask|=1u<<hit.pane;
         run.refreshArt();++meshSerial;
         flash(false,"intercept_spark",hit.point);
-        emit("audio/combat/enemy/glass-hit.wav",hit.point,.85f,SoundPriority::Normal);
+        emit(wakes?sfx::enemy("doppelganger_mirror_strike"):"audio/combat/enemy/glass-hit.wav",hit.point,.85f,SoundPriority::Normal);
         if(wakes)emergeDouble(witchlight);
     }
     void studyInscription(float dt){
@@ -1296,6 +1486,7 @@ struct ControlsScene::State {
             const auto result=player.champion.prepareRune(spell,power);
             if(result==CastResult::Cast){
                 runeCaster.approve(cast);
+                emit(sfx::combat("contact_cast_rune"),origin,.42f,SoundPriority::Normal);
                 if(timedStrokes>0){
                     player.champion.train(Champion::runeSchool(spell).skill,4*timedStrokes);showBeatBonus(4*timedStrokes);
                 }
@@ -1311,7 +1502,7 @@ struct ControlsScene::State {
         player.champion.applyRune(spell,power);
         auto direction=iron::unit(ray);
         flash(true,"player_cast",origin,direction,{8.f,6.f+5.f*power,.20f+.06f*power});
-        emit("audio/ward_bell.wav",origin,.42f,SoundPriority::Normal);
+        emit(sfx::combat("relic_cast"),origin,.42f,SoundPriority::Normal);
         static constexpr const char* names[]{"WITCHLIGHT","CINDER LANCE","VENOM NEEDLE","ARCANE HAMMER",
             "QUENCHED","VENOM PURGED","FLESH KNIT","SECOND WIND"};
         hint(names[index]);
@@ -1368,6 +1559,9 @@ struct ControlsScene::State {
         if(!found){if(pane)shatterGlass(*pane);return;}
         auto& foe=flankHit?*rhythmFlanks[*flankHit].foe:other?*partnerTarget:*target;
         const auto hit=foe.spellImpact(spell,power,weak);
+        if(hit.healthLoss || hit.guardLoss)
+            emit(sfx::combat(spell==RuneSpell::ArcaneHammer?"contact_blunt_stagger":"contact_point_weakpoint"),
+                 end,.8f,SoundPriority::Normal);
         if(rhythmEnabled && dungeon && rhythmClock.onBeat() && (hit.healthLoss || hit.guardLoss)){
             player.champion.train(Champion::runeSchool(spell).skill,1);showBeatBonus(1);
         }
@@ -1382,7 +1576,7 @@ struct ControlsScene::State {
             impact("",end,hit,weak,runeTrail->dynamics);
         }else{
             rememberWound(true);
-            dungeon->spray.burst(end,direction,dungeon->partner->y,injuryStage(foe.health(),foe.maximumHealth()),runeTrail->dynamics);
+            rupture(end,direction,dungeon->partner->y,injuryStage(foe.health(),foe.maximumHealth()),runeTrail->dynamics);
             combat("enemies",dungeon->actorId(true),foe.health()?"stagger":"death",end);
             if(!foe.health())dropResidentLoot(true);
         }
@@ -1416,7 +1610,7 @@ struct ControlsScene::State {
         hint(patch?"SEAM MENDED":"EDGE HONED");
     }
     void activate(int h){
-        if(open && bookHand==h){spellbook.turn(player.champion);return;}
+        if(bookHand==h){spellbook.turn(player.champion);return;}
         const auto held=inv.at(Place::Hand,h);
         if(!held)return;
         auto& g=grip[h];const auto p=hands[h]->p;
@@ -1500,6 +1694,7 @@ struct ControlsScene::State {
         if(((roll>>5)&3u)==0)loot(inv.chestEquipment(roll>>1,armour),p+mount.along*.21f);
         opened.insert(run.layout.index());
         run.refreshArt();++meshSerial;
+        districtBurst(mount.latch);
         foley("pack_open",mount.latch);hint("CHEST OPEN");
     }
     // Returns true for a mimic chest, including one already queued behind a
@@ -1520,7 +1715,11 @@ struct ControlsScene::State {
                 it->second=std::max(1,it->second-maximum*2/3);
             }else run.mimic.health[key]=-1;
         }
-        if(first)hint(witchlight?"THE CHEST BURNS":"THE CHEST STIRS");
+        if(first){
+            const auto mount=second?run.art.secondChest:run.art.chest;
+            if(mount)emit(sfx::enemy("mimic_creak_lure"),mount->latch,.8f,SoundPriority::Foreground);
+            hint(witchlight?"THE CHEST BURNS":"THE CHEST STIRS");
+        }
         return true;
     }
     void beginQueuedMimic(){
@@ -1533,6 +1732,7 @@ struct ControlsScene::State {
             if(!run.mimic.awakened.contains(key) || run.mimic.defeated.contains(key))continue;
             const auto mount=second?run.art.secondChest:run.art.chest;
             if(!mount)continue;
+            roomEffect("fx_mimic_snap",mount->latch,mount->inward,.45f,.40f);
             run.mimic.active=key;run.inhabited=true;run.awaitingSpawn=false;run.awaitingApproach=false;
             run.refreshArt();++meshSerial;
             run.partner.reset();partnerTarget.reset();
@@ -1597,15 +1797,16 @@ struct ControlsScene::State {
     void press(int h) {
         auto& g=grip[h]; auto p=hands[h]->p;
         auto held=inv.at(Place::Hand,h);
-        if(open && !held && h!=packHand){
+        if((open || folio) && !held && h!=packHand){
             const auto cover=bookPose();
-            if(spellbook.grip(rotate(hands::inverse(cover.q),p-cover.p),player.champion)){
+            if(spellbook.grip(rotate(hands::inverse(cover.q),p-cover.p),player.champion,bookHand<0)){
                 if(bookHand<0){
                     bookHand=h;
                     const auto invHand=hands::inverse(hands[h]->q);
                     folioGrip={rotate(invHand,cover.p-p),iron::compose(invHand,cover.q)};
+                    emit(sfx::foley("item_register_book_pickup"),p,.35f,SoundPriority::Normal);
                 }
-                foley("pack_open",p,.35f);return;
+                return;
             }
         }
         if(casketAtPouch(h) || incenseCup(h)){g.drag=true;return;}
@@ -1633,7 +1834,7 @@ struct ControlsScene::State {
             open=false;obscuredPackHand=-1;foley("pack_close",p);return;
         }
         if ((!open && overShoulder(p)) || (open && packHand<0 && length(p-handle())<.068f)) {
-            if (!open) {spellbook.close();foley("pack_open",p);open=true;pack.q=bodyRotation();}
+            if (!open) {if(!folio)spellbook.close();foley("pack_open",p);open=true;pack.q=bodyRotation();}
 
             packHand=h;return;
         }
@@ -1671,7 +1872,10 @@ struct ControlsScene::State {
     void release(int h) {
         auto& g=grip[h]; g.climb=false;g.bracing=0;
         Vec3 p=hands[h]->p;
-        if(bookHand==h){bookHand=-1;return;}
+        if(bookHand==h){
+            if(open && folio && length(folio->p-bookRest().p)<.10f){folio.reset();spellbook.close();foley("stash",p,.35f);}
+            bookHand=-1;return;
+        }
         if(packHand==h){if(overShoulder(p)){open=false;foley("pack_close",p);}packHand=-1;return;}
         bool dragged=g.drag;g.drag=false;
         if(dragged && (pourCasket(h) || offerIncense(h) || useLanternHook(h,p,false)))return;
@@ -1710,17 +1914,51 @@ struct ControlsScene::State {
         return pose;
     }
     bool supportReady(int h) const {return profile(h).at("contacts").at("supportGrip").is_null() || support(h).has_value();}
-    // Rear face of the authored cylinder in library/ranged.py, in grip space.
-    static constexpr Vec3 cylinderFace{0,.088f,.004f};
+    // Default rear face of the authored cylinder in library/ranged.py, in grip space.
+    static constexpr Vec3 defaultCylinderFace{0,.088f,.002f};
+    static Vec3 pistolCylinderFace(const Json& weapon){
+        const auto& contacts=weapon.at("contacts");
+        return contacts.contains("cylinderFace")?vec(contacts.at("cylinderFace")):defaultCylinderFace;
+    }
+    static Vec3 pistolCylinderPivot(const Json& weapon){
+        const auto& contacts=weapon.at("contacts");
+        return contacts.contains("cylinderPivot")?vec(contacts.at("cylinderPivot")):Vec3{0,.088f,-.015f};
+    }
+    static int pistolTravelHand(const Json& weapon,int hand){
+        // A model with an authored opening side must not mirror its mechanism
+        // when moved between hands. Legacy models retain their old mirroring.
+        return weapon.at("contacts").contains("cylinderOpenSide")?1:hand;
+    }
+    static float pistolChamberRadius(const Json& weapon,int capacity){
+        if(capacity<=1)return 0.f;
+        if(weapon.contains("feed") && weapon.at("feed").contains("chamberRadius"))
+            return weapon.at("feed").at("chamberRadius").get<float>();
+        return .017f;
+    }
+    float visibleCylinderIndex(const Item& item,const Grip& hand,const ItemDef& definition)const{
+        if(hand.indexAnimation<0 || definition.magazineCapacity<=1)return float(item.cylinderIndex);
+        const auto duration=weaponMotion.duration(definition.asset,"rearm");
+        const float phase=duration>0?std::clamp(hand.indexAnimation/duration,0.f,1.f):1.f;
+        return float((item.cylinderIndex+definition.magazineCapacity-1)%definition.magazineCapacity)+phase;
+    }
+    void applyPistolPose(WorldMesh& mesh,size_t start,const ItemDef& definition,const Json& profile,
+                         std::string_view clip,float time,Vec3 offset,float travel,float index)const{
+        const bool authored=profile.at("contacts").contains("cylinderOpenSide");
+        weaponMotion.apply(mesh,start,definition.asset,std::string(clip),time,authored?Vec3{}:offset,
+                           index,definition.magazineCapacity,pistolCylinderPivot(profile),
+                           authored?travel:-1.f,authored?-1.f:1.f);
+    }
     static Vec3 cartridgePinch(const hands::ArmPose& hand){
         return (hand.bones[hands::ThumbTip].pose.p+hand.bones[hands::IndexTip].pose.p)*.5f;
     }
-    static Vec3 chamberOffset(int index,int capacity){
+    static Vec3 legacyChamberOffset(float index,int capacity,float radius=.017f){
+        if(capacity<=1 || radius<=0.f)return {0,0,.002f};
         const float angle=2*iron::pi*index/capacity;
-        return {.017f*std::sin(angle),-.017f*std::cos(angle),.002f};
+        return {radius*std::sin(angle),-radius*std::cos(angle),.002f};
     }
     Vec3 breech(int h)const{
-        return profile(h).at("family")=="pistol"?cylinderFace:vec(profile(h).at("contacts").at("interceptDisk").at("center"));
+        const auto& w=profile(h);
+        return w.at("family")=="pistol"?pistolCylinderFace(w):vec(w.at("contacts").at("interceptDisk").at("center"));
     }
     void reloadWeapon(int h,bool held,bool pressed,float dt,const hands::Input& loadingHand){
         const int other=1-h;
@@ -1745,9 +1983,7 @@ struct ControlsScene::State {
         // interruptions, holstering and saving, including a partial top-off.
         const bool free=hands[other] && !inv.at(Place::Hand,other) && !grip[other].pressed;
         const auto asset=inv.definition(item.key).asset;
-        const auto hd=hdPistols.find(asset);
-        const bool muzzleFeed=hd!=hdPistols.end() && (item.key=="condemned_visage" || item.key=="vesper_bellows");
-        const bool cylinder=inv.definition(item.key).pistol && !muzzleFeed;
+        const bool cylinder=inv.definition(item.key).pistol;
         const bool rifle=Inventory::leverRifle(item.key);
         if(rifle && g.rifleLever.sample(*hands[h],motion.head.p,dt,g.triggerPressed,item.chambered,support(h),g.displayed.q)){
             // The trigger press that requests a physical lever cycle must not
@@ -1758,10 +1994,12 @@ struct ControlsScene::State {
             return;
         }
 
-        const float side=hd!=hdPistols.end() && cylinder?hd->second.at("openSide").get<float>():(h==1?-1.f:1.f);
-        const auto face=hd!=hdPistols.end() && cylinder ? vec(hd->second.at("cylinderFace")) : cylinderFace;
-        const auto loadingPoint=rifle?g.spring.point(vec(weapon.at("contacts").at("loadWindow"))):muzzleFeed?g.spring.point(hd!=hdPistols.end()?vec(hd->second.at("muzzle")):vec(weapon.at("contacts").at("returnSocket").at("center"))):
-            cylinder?g.spring.point(hd!=hdPistols.end()?weaponMotion.cylinderPoint(asset,item.breechOpen?1.f:0.f,face,item.cylinderIndex):face+weaponMotion.cylinderTravel(asset,h,item.breechOpen?1.f:0.f)):centre;
+        const auto& contacts=weapon.at("contacts");
+        const float side=contacts.contains("cylinderOpenSide")?contacts.at("cylinderOpenSide").get<float>():(h==1?-1.f:1.f);
+        const auto face=pistolCylinderFace(weapon);
+        const float chRadius=pistolChamberRadius(weapon,capacity);
+        const auto loadingPoint=rifle?g.spring.point(vec(weapon.at("contacts").at("loadWindow"))):
+            cylinder?g.spring.point(face+weaponMotion.cylinderTravel(asset,pistolTravelHand(weapon,h),item.breechOpen?1.f:0.f)):centre;
         // The short charged return window is for aiming. A fast turn from an
         // incoming lane to the enemy must not unlatch the cylinder mid-shot.
         const bool aimingReturn=rhythmEnabled && target->charged(h);
@@ -1770,13 +2008,15 @@ struct ControlsScene::State {
             const int opening=side<0?-1:1;
             if((!item.breechOpen && flick==opening) || (item.breechOpen && flick==-opening)){
                 if(item.breechOpen)inv.closeFeed(id);else inv.openFeed(id);
-                g.cock={};foley("holster_seat",centre,.8f);
+                g.cock={};emit(sfx::combat("pistol_cylinder_flick"),centre,.8f,SoundPriority::Normal);
                 return;
             }
         }else g.flick={};
         if(cylinder && !g.cylinderTouch && std::abs(g.breechVisual-float(item.breechOpen))>.01f)return;
-        if(!held || !free)g.cylinderTouch.reset();
-        if(cylinder && free && held && action.stage==ReloadGesture::Empty){
+        if(!free)g.cylinderTouch.reset();
+        // The release frame can also contain the final tracked movement.
+        // Measure it before dropping the existing contact.
+        if(cylinder && free && (held || g.cylinderTouch) && action.stage==ReloadGesture::Empty){
             // Either the tracked grip or the thumb/index pinch can reach the
             // mechanism. This lets a fingertip operate the breech without
             // forcing the controller body through the weapon mesh.
@@ -1788,13 +2028,17 @@ struct ControlsScene::State {
             if(pressed && length(offset)<.075f)g.cylinderTouch=offset;
             if(g.cylinderTouch){
                 const auto delta=offset-*g.cylinderTouch;
-                g.cylinderTravel=std::clamp((item.breechOpen?1.f:0.f)+delta.x*side/.065f,0.f,1.f);
+                const bool authored=contacts.contains("cylinderOpenSide");
+                const float actual=authored?std::abs(weaponMotion.cylinderTravel(asset,pistolTravelHand(weapon,h),1.f).x):.065f;
+                const float distance=actual>.001f?actual:.065f;
+                g.cylinderTravel=std::clamp((item.breechOpen?1.f:0.f)+delta.x*side/distance,0.f,1.f);
                 if(std::hypot(delta.y,delta.z)>.10f)g.cylinderTouch.reset();
-                else if(delta.x*side*(item.breechOpen?-1.f:1.f)>.065f){
+                else if(delta.x*side*(item.breechOpen?-1.f:1.f)>=(authored?.97f:1.f)*distance){
                     if(item.breechOpen)inv.closeFeed(id);else inv.openFeed(id);
                     g.cylinderTouch.reset();g.flick={};g.cock={};
-                    foley("holster_seat",centre,.8f);
+                    emit(sfx::combat("pistol_cylinder_flick"),centre,.8f,SoundPriority::Normal);
                 }
+                if(!held)g.cylinderTouch.reset();
                 return;
             }
         }
@@ -1812,9 +2056,11 @@ struct ControlsScene::State {
         if(action.stage!=ReloadGesture::Empty){
             const auto before=action.stage;
             const auto hand=hands::solve(avatar.skeleton(),static_cast<hands::Side>(other),loadingHand,motion.head.p,bodyRotation());
-            const auto mouth=cylinder?(hd!=hdPistols.end()?g.spring.point(weaponMotion.cylinderPoint(asset,1.f,face+chamberOffset(int(item.magazine.size()),capacity),item.cylinderIndex)):loadingPoint+rotate(g.displayed.q,chamberOffset(int(item.magazine.size()),capacity))):loadingPoint;
+            const int slot=pistol::loadSlot(item.cylinderIndex,item.headAhead,int(item.magazine.size()),capacity);
+            const bool topOrigin=contacts.contains("cylinderOpenSide");
+            const auto delta=topOrigin?pistol::rearOffset(visibleCylinderIndex(item,g,inv.definition(item.key)),slot,capacity,chRadius):legacyChamberOffset(float(slot),capacity,chRadius);
+            const auto mouth=cylinder?loadingPoint+rotate(g.displayed.q,delta):loadingPoint;
             if(action.insert(held,cartridgePinch(hand)-mouth) && inv.seatFromPouch(id,g.carriedRound,cylinder)){
-                if(muzzleFeed && hd!=hdPistols.end() && weaponMotion.hasClip(asset,"reload")){g.clip="reload";g.clipTime=0;}
                 foley("holster_seat",centre,.68f);
 
             }else if(action.stage!=before && action.stage==ReloadGesture::Seat)foley("holster_draw",centre,.25f);
@@ -1843,8 +2089,10 @@ struct ControlsScene::State {
                 ready=true;
             }
         }else g.cock.touching=false;
+        const int previousCylinderIndex=item.cylinderIndex;
         if(ready && inv.cock(id)){
             g.cock={};
+            if(pistol && item.cylinderIndex!=previousCylinderIndex && weapon.at("contacts").contains("cylinderOpenSide"))g.indexAnimation=0;
             if(wristCock && weapon.at("family")=="pistol")g.spinTime=.48f;
             g.clip="rearm";g.clipTime=0;
             combat("weapons",player.weapon(h),"rearm",centre);
@@ -1865,6 +2113,10 @@ struct ControlsScene::State {
             const float target=item.breechOpen?1.f:0.f;
             g.breechVisual+=std::clamp(target-g.breechVisual,-dt*4.f,dt*4.f);
             g.spinTime=std::max(0.f,g.spinTime-dt);
+            if(g.indexAnimation>=0){
+                g.indexAnimation+=dt;
+                if(g.indexAnimation>=weaponMotion.duration(inv.definition(item.key).asset,"rearm"))g.indexAnimation=-1;
+            }
         }
         if(!paused && !g.clip.empty()){
             g.clipTime+=dt;
@@ -1895,7 +2147,15 @@ struct ControlsScene::State {
                     if(!returning)inv.discharge(id);
                     g.cock={};
 
-                    combat("weapons",player.weapon(h),returning?"riposte":"fire",g.spring.point(vec(socket.at("center"))));
+                    const auto shotPoint=g.spring.point(vec(socket.at("center")));
+                    if(returning)combat("weapons",player.weapon(h),"riposte",shotPoint);
+                    else{
+                        constexpr const char* shots[]{"ammo_ball_shot","ammo_heavy_shot","ammo_cinder_shot","ammo_bile_shot","ammo_aether_shot"};
+                        const auto family=w.at("family").get<std::string>();
+                        const char* report=ammo==Ammo::Plain && family=="pistol"?"pistol_fire":
+                                           ammo==Ammo::Plain && family=="rifle"?"rifle_fire":shots[int(ammo)];
+                        emit(sfx::combat(report),shotPoint,1.f,SoundPriority::Normal);
+                    }
                     const auto& stats=profiles.at("projectiles").at(w.at("actions").at(returning?"riposte":"fire").at("projectile").get<std::string>());
                     const auto& shotAction=w.at("actions").at(returning?"riposte":"fire");
                     const float speed=stats.at("speedMps");
@@ -1909,6 +2169,7 @@ struct ControlsScene::State {
                         stats.at("maxRangeM").get<float>(),stats.at("radiusM").get<float>(),token,player.weapon(h),returning,
                         damageType(loadType(ammo).element?std::string(loadType(ammo).element):balance.weapon(player.weapon(h)).at("actions").at(returning?"riposte":"fire").at("damageType").get<std::string>()),flight});
                     bolts.back().rhythm=rhythmStamp();
+                    bolts.back().ammo=ammo;
                 }
             }
             return;
@@ -1990,7 +2251,9 @@ struct ControlsScene::State {
             g.clip=target->exposed()?"counter":"strike";g.clipTime=0;
             g.ticket=target->begin(h,target->exposed()?"counter":"strike",Ammo::Plain,liveRhythmFlank(0) || liveRhythmFlank(1));
             weaponFlash(w.at("actions").at(target->counterOpening()?"counter":"strike"),"stroke_qualified",swing.to,swing.to-swing.from,strokeFx);
-            combat("weapons",player.weapon(h),"swing",swing.to);
+            const auto travel=swing.to-swing.from;
+            combat("weapons",player.weapon(h),"swing",swing.to,1.f,
+                   travel.y<0 && -travel.y>std::hypot(travel.x,travel.z));
         }
         if(!g.ticket)return;
         const bool exposed=target->counterOpening() && !counterWeapon.empty();
@@ -2062,6 +2325,7 @@ struct ControlsScene::State {
     Pose trackedWorld(Pose stage)const{return combatMotion.map(dungeon->layout.world(stage));}
     void endCombatMotion(){
         if(!combatMotion.active())return;
+        const int heldBook=bookHand>=0 && hands[bookHand]?bookHand:-1;
         combatMotion.end();
         for(auto& bolt:bolts)target->miss(bolt.ticket);
         bolts.clear();
@@ -2069,6 +2333,7 @@ struct ControlsScene::State {
         // Reacquire the current stage station without sweeping across portals
         // or treating the return trip as a weapon stroke.
         interrupt();
+        if(heldBook>=0)bookHand=heldBook;
     }
     float explorationProgress(Vec3 trackedHead,bool changed)const{
         const auto walkedDelta=trackedHead-previousStageHead;
@@ -2163,7 +2428,7 @@ struct ControlsScene::State {
             const auto wasGripping=dungeon->layout.traversal().gripping;
             auto traversalHands=input;
             for(int h=0;h<2;++h)
-                if(open || packHand==h || grip[h].bracing || inv.at(Place::Hand,h))traversalHands[h]={};
+                if(open || packHand==h || bookHand==h || grip[h].bracing || inv.at(Place::Hand,h))traversalHands[h]={};
             const auto oldEye=dungeon->layout.world(previousStageHead);
             if(!combatMotion.active())
                 dungeon->layout.step(head.p,paused || !living || returned?0.f:dt,!paused && living && !returned,traversalHands);
@@ -2221,7 +2486,10 @@ struct ControlsScene::State {
                         if(!dungeon->levitatingLoot.contains(id))falling[id]=0;
                     }
                 }
+                const int heldBook=bookHand>=0 && hands[bookHand]?bookHand:-1;
                 ++meshSerial;interrupt();open=false;bolts.clear();counterWeapon.clear();mark=0;torsoYaw=0;
+                if(heldBook>=0)bookHand=heldBook;
+                else if(entered)dockBook();
                 if(entered){
                     rhythmApproachRoute.clear();rhythmApproachReplan=0;
                     if(oldRoom<0 || dungeon::DungeonLayout::district(oldRoom)!=dungeon->layout.room().level){
@@ -2347,8 +2615,19 @@ struct ControlsScene::State {
                 if(combatMotion.active() && count){
                     const auto beat=rhythmClock.beatIndex();
                     const float phase=std::clamp(float(1.-rhythmClock.untilBeat()*rhythmClock.rate()/rhythmClock.period()),0.f,1.f);
-                    combatMotion.step(room,feet[size_t(std::max<int64_t>(0,beat+1)/2)%count],beat,phase,
-                                      std::span<const Vec3>(feet.data(),count));
+                    const auto station=beat<0?0:beat+(beat%2);
+                    auto kit=rhythmKit();
+                    const auto note=rhythmClock.challenge(dungeon->seed,station,kit==rhythm::Kit::Empty?rhythm::Kit::Gun:kit);
+                    const auto eye=combatMotion.map(head).p;
+                    const int flank=performingFlank(note,eye-Vec3{0,.26f,0});
+                    const bool lead=dungeon->enemyPresent() && target->health()>0;
+                    const bool paired=note.action==rhythm::Action::Block || note.action==rhythm::Action::Counter ||
+                                      note.action==rhythm::Action::Intercept || note.action==rhythm::Action::Riposte;
+                    const bool nearLead=lead && std::hypot(eye.x-feet[0].x,eye.z-feet[0].z)<=1.35f &&
+                                        room.lineOfSight(eye,feet[0]);
+                    const bool travel=flank<0 && note.action!=rhythm::Action::Rest && (!paired || !nearLead);
+                    const auto focus=lead?feet[0]:feet[size_t(station/2)%count];
+                    combatMotion.step(room,focus,beat,phase,std::span<const Vec3>(feet.data(),count),travel,head.p);
                     combatFrameChange=combatMotion.frameChange();
                     reframeCombatHands(combatFrameChange);
                 }
@@ -2563,7 +2842,7 @@ struct ControlsScene::State {
             moveBook(dt);
             std::array<bool,2> writingHands{};
             for(int h=0;h<2;++h){
-                writingHands[h]=!open && hands[h] && !inv.at(Place::Hand,h) && !grip[h].bracing &&
+                writingHands[h]=!open && hands[h] && h!=bookHand && !inv.at(Place::Hand,h) && !grip[h].bracing &&
                     !grip[h].climb && !(dungeon && dungeon->layout.traversal().gripping[h]);
             }
             const bool wasAiming=runeCaster.aiming();
@@ -2811,7 +3090,7 @@ struct ControlsScene::State {
         if(!paused){
             if(player.champion.health.current<healthAtStart){
                 foley("hurt",motion.head.p,.85f,SoundPriority::Foreground);
-                if(dungeon)dungeon->spray.burst(body({0,-.28f,-.16f}),{0,0,0},dungeon->layout.room().height(motion.head.p.x,motion.head.p.z),2);
+                if(dungeon)rupture(body({0,-.28f,-.16f}),{0,0,0},dungeon->layout.room().height(motion.head.p.x,motion.head.p.z),2);
                 if(!player.champion.alive()){
                     for(int h=0;h<2;++h)if(auto id=inv.at(Place::Hand,h)){
                         auto drop=hands[h]?hands[h]->p:motion.head.p;
@@ -2822,7 +3101,7 @@ struct ControlsScene::State {
                         inv.move(id,{Place::Ground,0,drop});
                         foley(itemCue(inv.items().at(id).key,"drop"),drop,.65f);
                     }
-                    interrupt();open=false;bolts.clear();
+                    interrupt();dockBook();open=false;bolts.clear();
                 }
             }
             exertionDelay=std::max(0.f,exertionDelay-dt);
@@ -2979,7 +3258,7 @@ struct ControlsScene::State {
             if(!row.empty())line(row,.00185f);
         }
     }
-    static void drawChambers(WorldMesh& mesh,Pose receiver,const Item& item,int capacity,bool cylinder,bool exposed){
+    static void drawChambers(WorldMesh& mesh,Pose receiver,const Item& item,int capacity,bool cylinder,bool exposed,float chamberRadius=.017f,bool topOrigin=false,float indexPhase=0.f){
         const Vec3 blued{.112f,.135f,.146f},iron{.22f,.245f,.25f};
         if(cylinder){
             if(!exposed)return;
@@ -2989,30 +3268,40 @@ struct ControlsScene::State {
             box(mesh,receiver,{-.020f,.018f,.031f-half},{.015f,.015f,half+.003f},blued);
             box(mesh,receiver,{-.013f,0,.01f},{.025f,.015f,.025f},iron);
         }
+        const float r=(capacity<=1 || chamberRadius<=0.f)?0.f:chamberRadius;
+        const float rimScale=cylinder?(capacity<=1?.66f:std::min(.66f,(.42f*2.f*iron::pi*r/float(capacity))/.011f)):1.f;
         for(int i=0;i<capacity;++i){
-            const float angle=2*iron::pi*i/capacity;
-            Vec3 center=cylinder?Vec3{.017f*std::sin(angle),.00045f,.017f*std::cos(angle)}:
+            const float angle=topOrigin?pistol::slotAngle(item.cylinderIndex+indexPhase,i,capacity):
+                              capacity>1?2*iron::pi*(i+indexPhase)/capacity:0.f;
+            Vec3 center=cylinder?Vec3{r*std::sin(angle),.00045f,(topOrigin?-1.f:1.f)*r*std::cos(angle)}:
                 Vec3{-.020f,.0338f,.021f-.020f*i};
-            const bool loaded=i<int(item.magazine.size());
-            const bool spent=!loaded && i<int(item.magazine.size())+item.spent;
-            const Vec3 primer=loaded?loadType(item.magazine[i]).colour:spent?Vec3{.25f,.17f,.09f}:Vec3{.024f,.018f,.016f};
+            // The queue head is the presented chamber; after firing it moves
+            // to the next physical slot only when the pistol is cocked again.
+            const int first=cylinder?pistol::headSlot(item.cylinderIndex,item.headAhead,capacity):0;
+            const int ordinal=(i-first+capacity)%capacity;
+            const bool loaded=ordinal<int(item.magazine.size());
+            const int behind=(first-i-1+capacity)%capacity;
+            const bool spent=!loaded && (cylinder?behind<item.spent:i<int(item.magazine.size())+item.spent);
+            const Vec3 primer=loaded?loadType(item.magazine[ordinal]).colour:spent?Vec3{.25f,.17f,.09f}:Vec3{.024f,.018f,.016f};
             const auto raised=center+Vec3{0,.0015f,0};
             for(int side=0;side<8;++side){
                 auto rim=[&](int n){const float a=n*(iron::pi/4);return Vec3{std::cos(a),0,-std::sin(a)};};
-                const auto a=rim(side)*(cylinder?.66f:1.f),b=rim(side+1)*(cylinder?.66f:1.f);
+                const auto a=rim(side)*rimScale,b=rim(side+1)*rimScale;
                 for(auto p:{center+a*.011f,center+b*.011f,center+b*.0083f,center+a*.011f,center+b*.0083f,center+a*.0083f})
                     mesh.push_back({hands::apply(receiver,p),brass});
                 for(auto p:{raised,raised+a*.0082f,raised+b*.0082f})
                     mesh.push_back({hands::apply(receiver,p),primer,0,0,loaded?3.f:0.f});
             }
-            if(loaded)box(mesh,receiver,raised+Vec3{0,.0008f,0},{.0020f,.0008f,.0020f},brass);
+            if(loaded)box(mesh,receiver,raised+Vec3{0,.0008f,0},{.0020f*rimScale/.66f,.0008f,.0020f*rimScale/.66f},brass);
         }
     }
-    void drawRestingChambers(WorldMesh& mesh,Pose pose,const Item& item,const ItemDef& definition,Vec3 offset)const{
-        if(!definition.magazineCapacity || hdPistols.contains(definition.asset))return;
+    void drawRestingChambers(WorldMesh& mesh,Pose pose,const Item& item,const ItemDef& definition,Vec3 offset,float indexPhase=0.f)const{
+        if(!definition.magazineCapacity)return;
         const auto& gun=profiles.at("weapons").at(item.key);
-        pose.p=hands::apply(pose,definition.pistol?cylinderFace+offset:vec(gun.at("contacts").at("interceptDisk").at("center")));
-        drawChambers(mesh,pose,item,definition.magazineCapacity,definition.pistol,length(offset)>.03f);
+        pose.p=hands::apply(pose,definition.pistol?pistolCylinderFace(gun)+offset:vec(gun.at("contacts").at("interceptDisk").at("center")));
+        drawChambers(mesh,pose,item,definition.magazineCapacity,definition.pistol,length(offset)>.03f,
+                     definition.pistol?pistolChamberRadius(gun,definition.magazineCapacity):.017f,
+                     definition.pistol && gun.at("contacts").contains("cylinderOpenSide"),indexPhase);
     }
     void drawRangedAction(int h,bool chambered,WorldMesh& mesh){
         const auto id=inv.at(Place::Hand,h);
@@ -3024,27 +3313,25 @@ struct ControlsScene::State {
         const auto& g=grip[h];
         const auto& action=g.reload;
         const auto& family=profile(h).at("family");
-        const auto& heldItem=inv.items().at(inv.at(Place::Hand,h));
-        const bool hdPistol=hdPistols.contains(inv.definition(heldItem.key).asset);
         const auto receiver=g.spring.point(breech(h));
         const auto q=g.displayed.q;
         auto at=[&](Vec3 local){return receiver+rotate(q,local);};
         const float workingTravel=std::max(g.cock.progress,g.cock.wristTravel);
         const float tension=chambered?1.f:workingTravel;
         const auto steel=Vec3{.39f,.42f,.46f};
-        if(hdPistol) {
-            // The selected model contains its own hammer, cylinder and magazine.
-        }else if(family=="crossbow"){
+        if(family=="crossbow"){
             // String and nock follow the support hand through the draw.
             const auto ends=vec(profile(h).at("contacts").at("returnSocket").at("center"))-breech(h);
             const float span=std::clamp(length(ends)*.38f,.08f,.20f);
             const auto centre=at({0,.012f,ends.z*.48f+tension*.16f});
             for(float sign:{-1.f,1.f})rod(mesh,at({sign*span,0,ends.z*.48f}),centre,.003f,brass);
         }else if(family=="pistol"){
-            const auto pivot=at({.020f,.010f,.025f});
-            const auto thumb=at({.020f,.045f,.018f+tension*.032f});
-            rod(mesh,pivot,thumb,.006f,brass);
-            rod(mesh,thumb,thumb+rotate(q,{0,0,.012f}),.005f,steel);
+            if(!profile(h).at("contacts").contains("cylinderOpenSide")){
+                const auto pivot=at({.020f,.010f,.025f});
+                const auto thumb=at({.020f,.045f,.018f+tension*.032f});
+                rod(mesh,pivot,thumb,.006f,brass);
+                rod(mesh,thumb,thumb+rotate(q,{0,0,.012f}),.005f,steel);
+            }
         }else if(profile(h).at("feed").at("working")=="pump"){
             const auto support=g.spring.point(vec(profile(h).at("contacts").at("supportGrip")));
             const auto off=rotate(q,{0,-.023f,.10f*workingTravel});
@@ -3065,11 +3352,11 @@ struct ControlsScene::State {
         const int capacity=inv.definition(item.key).magazineCapacity;
         Pose feedPose{receiver,q};
         bool exposed=item.breechOpen;
-        if(!hdPistol && family=="pistol"){
+        if(family=="pistol"){
             const float travel=g.cylinderTouch?g.cylinderTravel:g.breechVisual;
-            feedPose.p=g.spring.point(cylinderFace+weaponMotion.cylinderTravel(inv.definition(item.key).asset,h,travel));
+            feedPose.p=g.spring.point(pistolCylinderFace(profile(h))+weaponMotion.cylinderTravel(inv.definition(item.key).asset,pistolTravelHand(profile(h),h),travel));
             exposed=length(feedPose.p-receiver)>.03f;
-            if(travel>0){
+            if(travel>0 && !profile(h).at("contacts").contains("cylinderOpenSide")){
                 const auto pivot=at({0,-.082f,-.032f});
                 rod(mesh,pivot,feedPose.p+rotate(q,{0,0,-.032f}),.004f,steel);
             }
@@ -3077,18 +3364,10 @@ struct ControlsScene::State {
             feedPose.p=at({0,.012f,.045f});
             rod(mesh,receiver,feedPose.p,.007f,steel);
         }
-        if(!hdPistol)
-            drawChambers(mesh,feedPose,item,capacity,family=="pistol",exposed);
-        else if(hdPistol && item.key=="sigil_fingers" && item.breechOpen){
-            const auto asset=inv.definition(item.key).asset;
-            const auto face=vec(hdPistols.at(asset).at("cylinderFace"));
-            for(size_t i=0;i<item.magazine.size();++i){
-                const auto p=weaponMotion.cylinderPoint(asset,1.f,face+chamberOffset(int(i),capacity),item.cylinderIndex);
-                const auto first=mesh.size();
-                box(mesh,{g.spring.point(p),q},{},{.003f,.003f,.002f},loadType(item.magazine[i]).colour);
-                for(size_t j=first;j<mesh.size();++j)mesh[j].textured=3;
-            }
-        }
+        drawChambers(mesh,feedPose,item,capacity,family=="pistol",exposed,
+                         family=="pistol"?pistolChamberRadius(profile(h),capacity):.017f,
+                         family=="pistol" && profile(h).at("contacts").contains("cylinderOpenSide"),
+                         family=="pistol"?visibleCylinderIndex(item,g,inv.definition(item.key))-item.cylinderIndex:0.f);
         if(action.stage!=ReloadGesture::Empty && hands[1-h]){
             const auto& carrying=avatar.poses()[1-h];
             Pose held{cartridgePinch(carrying),carrying.bones[hands::Wrist].pose.q};
@@ -3166,9 +3445,6 @@ struct ControlsScene::State {
         }
         if(std::any_of(player.champion.wounds.begin(),player.champion.wounds.end(),[](bool cut){return cut;}))
             gothicLine(wounds,{doll({0,-.217f,.04f}),pack.q},"SUTURE",0,0,.0016f,{1.f,.65f,.54f});
-        const auto book=bookPose();
-        const auto anchor=doll({.097f,-.077f,.013f});
-        spellbook.draw(flat,book,rotate(hands::inverse(book.q),anchor-book.p));
         drawPackReadout();
     }
     void draw() {
@@ -3183,7 +3459,23 @@ struct ControlsScene::State {
             }
         }
         auto& flat=meshes[2];
-        if(dungeon && !paused)service::drawDust(flat,dungeon->light,dungeon->layout.room(),motion.head);
+        if(dungeon && !paused){
+            service::drawDust(flat,dungeon->light,dungeon->layout.room(),motion.head);
+            drawRoomEffects(flat);
+            // Keep the solid lantern ornament at the source. The lighting engine
+            // still illuminates the full sightline and determines enemy detection.
+            for(int h=0;h<2;++h){
+                const auto id=inv.at(Place::Hand,h);
+                if(!id || !hands[h] || !dungeon->burning[h])continue;
+                const auto& item=inv.items().at(id);
+                if(item.key!="pilgrim_lantern" || item.incensed)continue;
+                const auto lamp=heldProp(h,item.key);
+                Vec3 f,r,u;combatfx::basis(rotate(hands[h]->q,{0,0,-1}),f,r,u);
+                const auto wick=hands::apply(lamp,{0,.115f,0});
+                const float flicker=.88f+.12f*std::sin(float(std::fmod(dungeon->time,2*iron::pi))*7.f);
+                retroEffects.draw(flat,"fx_lantern_cone",wick+f*.08f,r*-1.f,u,f,{.10f,.10f,.16f},flicker);
+            }
+        }
         if(dungeon)for(bool second:{false,true})if(dungeon->mimic.revealed[int(second)]){
             const auto mount=second?dungeon->art.secondChest:dungeon->art.chest;if(!mount)continue;
             const auto start=flat.size();const auto center=mount->latch+mount->inward*.025f+Vec3{0,.06f,0};
@@ -3245,20 +3537,32 @@ struct ControlsScene::State {
                         const auto origin=enemySocket(run,pose,stage,run.attack.seconds,run.attack.counter,"weapon");
                         auto& cue=meshes[meleeCueBatch];
                         melee::volley(cue,origin,melee::Plane(run.attack.aim,run.denizen),until);
+                        retroEffects.draw(cue,"emitter_tell_ring",origin,plane.right,plane.up,plane.forward*-1.f,{.20f,.20f,.05f},.7f);
                         const auto lane=iron::unit(run.attack.safeLane);
                         melee::arrow(cue,center,lane,iron::unit(iron::cross(plane.forward,lane),plane.up),.15f,melee::ice);
                         melee::word(cue,center-plane.up*.17f,plane,"EVADE OR PARRY",.0045f);
                     }else if(move.contains("guardAxisByInjuryStage")){
                         const auto axis=plane.direction(vec(move.at("guardAxisByInjuryStage").at(std::min(stage,3))));
+                        const auto along=iron::unit(axis,plane.up);
+                        const auto across=iron::unit(iron::cross(plane.forward,along),plane.right);
+                        retroEffects.draw(meshes[meleeCueBatch],"cue_block_rail",center,along,across,iron::unit(iron::cross(along,across),plane.forward),{.44f,.14f+.05f*std::clamp(until,0.f,1.f),.06f},.65f);
                         melee::guard(meshes[meleeCueBatch],center,axis,plane,until,run.attack.blocked,run.attack.guardAligned,length(center-meleeContact())>.01f);
-                    }else if(move.at("response")=="evade_sideways")melee::evade(meshes[meleeCueBatch],center,plane,until,run.attack.dodge.progress,dodged,rotate(iron::angles(run.layout.yaw()),run.attack.dodge.axis));
+                    }else if(move.at("response")=="evade_sideways"){
+                        const auto physicalSide=rotate(iron::angles(run.layout.yaw()),run.attack.dodge.axis);
+                        auto axis=plane.right*iron::dot(physicalSide,plane.right)+plane.up*iron::dot(physicalSide,plane.up);
+                        const bool depth=iron::length(axis)<.55f;
+                        axis=depth?plane.up*(iron::dot(physicalSide,plane.forward)>=0?1.f:-1.f):iron::unit(axis);
+                        const auto across=iron::unit(iron::cross(axis,plane.forward),plane.up);
+                        retroEffects.draw(meshes[meleeCueBatch],"cue_dodge_arrows",center,axis,across,iron::unit(iron::cross(axis,across),plane.forward),{.33f+.02f*(1.f-std::clamp(until,0.f,1.f)),.16f,.04f},.7f);
+                        melee::evade(meshes[meleeCueBatch],center,plane,until,run.attack.dodge.progress,dodged,physicalSide);
+                    }
                 }
             }
             for(const auto& b:run.attack.bolts)if(b.age>=b.delay){
                 const auto& sprite=sprites.combat.at(b.marked?"bolt_catch":"bolt_hazard");
                 const auto velocity=(b.to-b.from)*(1.f/b.duration);
                 const AttackDynamics fx{length(velocity),b.power,b.duration};
-                combatfx::projectile(flat,b.position,velocity,sprite.diameter*fx.width(),b.age-b.delay,b.marked,b.marked?"catch":"hazard",fx.power,motion.head.p-b.position);
+                retroProjectile(flat,b.position,velocity,sprite.diameter*fx.width(),b.age-b.delay,b.marked?"catch":"hazard",motion.head.p-b.position);
             }
         }
         drawRhythmFlanks();
@@ -3287,6 +3591,14 @@ struct ControlsScene::State {
             if(target->counterOpening() && !counterWeapon.empty()){
                 if(!rhythmEnabled && !paused && meshes[meleeCueBatch].empty()){
                     const melee::Plane plane(motion.head);
+                    const auto direction=counterDirection();
+                    const bool thrust=iron::dot(direction,plane.forward)>.95f;
+                    const auto across=iron::unit(iron::cross(plane.forward,direction),plane.right);
+                    const auto ribbonX=direction*.3746066f-across*.9271839f;
+                    const auto ribbonY=direction*.9271839f+across*.3746066f;
+                    retroEffects.draw(meshes[meleeCueBatch],thrust?"cue_thrust_arches":"cue_cut_ribbon",melee::guideCenter(motion.head),
+                                      thrust?plane.right:ribbonX,thrust?plane.up:ribbonY,
+                                      thrust?plane.forward*-1.f:iron::unit(iron::cross(ribbonX,ribbonY),plane.forward),{.20f,.20f,.08f},.65f);
                     melee::word(meshes[meleeCueBatch],melee::guideCenter(motion.head)+plane.up*.20f,plane,"STUNNED",.0058f);
                     melee::counter(meshes[meleeCueBatch],melee::guideCenter(motion.head),counterDirection(),melee::Plane(motion.head),
                         length(melee::guideCenter(motion.head)-counterCenter())>.01f);
@@ -3364,6 +3676,7 @@ struct ControlsScene::State {
         }
 
         if(open)drawPack();
+        if(open || folio)spellbook.draw(meshes[2],bookPose());
         else art.drawSack(meshes[sackBatch],sackPose(),false);
         for(size_t i=0;i<loads.size();++i){
             const auto type=Ammo(i);
@@ -3390,14 +3703,11 @@ struct ControlsScene::State {
             const bool inHand=item.location.place==Place::Hand;
             const int swingHand=(inHand || item.location.place==Place::Hip)?h:1;
             const float travel=inHand?(grip[h].cylinderTouch?grip[h].cylinderTravel:grip[h].breechVisual):float(item.breechOpen);
-            const Vec3 offset=d.pistol && !hdPistols.contains(d.asset)?weaponMotion.cylinderTravel(d.asset,swingHand,travel):Vec3{};
-            auto drawHdRest=[&](Pose pose,float scale,bool centered){
+            const Json* pistolProfile=d.pistol?&profiles.at("weapons").at(item.key):nullptr;
+            const Vec3 offset=d.pistol?weaponMotion.cylinderTravel(d.asset,pistolTravelHand(*pistolProfile,swingHand),travel):Vec3{};
+            auto drawPistolRest=[&](Pose pose,float scale,bool centered){
                 const auto start=out.size();art.draw(out,d.asset,{},1,false,100,{});
-                std::vector<std::pair<std::string,float>> layers{{"rearm",item.chambered?1.f:0.f}};
-                if(d.cylinder)layers.emplace_back("breech_open",float(item.breechOpen));
-                if(item.key=="vesper_bellows")layers.emplace_back("magazine_fill",float(item.magazine.size())/d.magazineCapacity);
-                if(item.key=="sigil_fingers")weaponMotion.applyCylinderIndex(out,start,d.asset,item.cylinderIndex);
-                weaponMotion.applyLayers(out,start,d.asset,layers,item.key=="sigil_fingers");
+                applyPistolPose(out,start,d,*pistolProfile,"",0,offset,travel,float(item.cylinderIndex));
                 for(size_t i=start;i<out.size();++i){
                     auto p=out[i].position;
                     if(centered)p=(p-art.centre(d.asset))*(scale/art.extent(d.asset));else p=p*scale;
@@ -3407,7 +3717,7 @@ struct ControlsScene::State {
             switch(item.location.place) {
             case Place::Pack:
                 if(open){const Pose pose{cell(h)+rotate(pack.q,{0,0,.025f}),pack.q};
-                    if(hdPistols.contains(d.asset))drawHdRest(pose,.054f,true);
+                    if(d.pistol)drawPistolRest(pose,.054f,true);
                     else art.draw(out,d.asset,pose,.054f,true,fabric,offset); }
                 break;
             case Place::Hand:
@@ -3419,41 +3729,27 @@ struct ControlsScene::State {
                         const auto axis=rotate(grip[h].displayed.q,{1,0,0});
                         const auto spin=hands::axisAngle(axis,angle);
                         const auto spun=[&](Vec3 p){return grip[h].spinTime>0?finger+rotate(spin,p-finger):p;};
-                        if(hdPistols.contains(d.asset)){
-                            const auto start=out.size();art.draw(out,d.asset,{},1,false,100,{});
-                            const auto& g=grip[h];
-                            std::vector<std::pair<std::string,float>> layers;
-                            if(d.cylinder)layers.emplace_back("breech_open",travel);
-                            if(item.key=="vesper_bellows")layers.emplace_back("magazine_fill",float(item.magazine.size())/d.magazineCapacity);
-                            if(!g.clip.empty()){
-                                const float duration=weaponMotion.duration(d.asset,g.clip);
-                                layers.emplace_back(g.clip,duration>0?g.clipTime/duration:0.f);
-                            }else layers.emplace_back("rearm",item.chambered?1.f:std::max(g.cock.progress,g.cock.wristTravel));
-                            const bool indexing=item.key=="sigil_fingers" && g.clip=="rearm";
-                            if(item.key=="sigil_fingers")weaponMotion.applyCylinderIndex(out,start,d.asset,(item.cylinderIndex+(indexing?5:0))%6);
-                            weaponMotion.applyLayers(out,start,d.asset,layers,item.key=="sigil_fingers",indexing);
-                            const bool mounted=paused || item.carriedOnly || g.drag || !g.spring.initialized();
-                            const auto pose=weaponPose(h);
-                            for(size_t i=start;i<out.size();++i){
-                                const auto point=mounted?hands::apply(pose,out[i].position):g.spring.point(out[i].position);
-                                out[i].position=spun(point);
-                            }
-                            if(!mounted && grip[h].spinTime<=0)drawRangedAction(h,item.chambered,flat);
-                        }else if(paused || item.carriedOnly || grip[h].drag || !grip[h].spring.initialized()){
+                        if(paused || item.carriedOnly || grip[h].drag || !grip[h].spring.initialized()){
                             const auto pose=weaponPose(h);
                             if(!grip[h].clip.empty()){
                                 const auto start=out.size();art.draw(out,d.asset,{},1,false,100,{});
-                                weaponMotion.apply(out,start,d.asset,grip[h].clip,grip[h].clipTime,offset);
+                                if(d.pistol)applyPistolPose(out,start,d,*pistolProfile,grip[h].clip,grip[h].clipTime,offset,travel,visibleCylinderIndex(item,grip[h],d));
+                                else weaponMotion.apply(out,start,d.asset,grip[h].clip,grip[h].clipTime,offset);
                                 for(size_t i=start;i<out.size();++i)out[i].position=spun(hands::apply(pose,out[i].position));
+                            }else if(d.pistol){
+                                const auto start=out.size();art.draw(out,d.asset,{},1,false,100,{});
+                                applyPistolPose(out,start,d,*pistolProfile,"",0,offset,travel,visibleCylinderIndex(item,grip[h],d));
+                                for(size_t i=start;i<out.size();++i)out[i].position=hands::apply(pose,out[i].position);
                             }else art.draw(out,d.asset,pose,1,false,100,offset);
-                            drawRestingChambers(flat,pose,item,d,offset);
+                            drawRestingChambers(flat,pose,item,d,offset,d.pistol?visibleCylinderIndex(item,grip[h],d)-item.cylinderIndex:0.f);
                         }
                         else{
                             const auto start=out.size();
                             const bool animated=!grip[h].clip.empty();
                             const bool rifleStroke=Inventory::leverRifle(item.key) && !animated && grip[h].rifleLever.progress()>0;
-                            art.draw(out,d.asset,{},1,false,100,(animated || rifleStroke)?Vec3{}:offset);
-                            if(animated)weaponMotion.apply(out,start,d.asset,grip[h].clip,grip[h].clipTime,offset);
+                            art.draw(out,d.asset,{},1,false,100,(animated || rifleStroke || d.pistol)?Vec3{}:offset);
+                            if(d.pistol)applyPistolPose(out,start,d,*pistolProfile,animated?grip[h].clip:"",animated?grip[h].clipTime:0,offset,travel,visibleCylinderIndex(item,grip[h],d));
+                            else if(animated)weaponMotion.apply(out,start,d.asset,grip[h].clip,grip[h].clipTime,offset);
                             else if(rifleStroke)weaponMotion.apply(out,start,d.asset,"rearm",weaponMotion.duration(d.asset,"rearm")*(13.f/24.f)*grip[h].rifleLever.progress(),offset);
                             for(size_t i=start;i<out.size();++i)
                                 out[i].position=spun(grip[h].spring.point(out[i].position));
@@ -3483,7 +3779,7 @@ struct ControlsScene::State {
             case Place::Ground:{
                 if(dungeon && !dungeon->inRoom(id))break;
                 auto pose=art.onGround(d.asset,item.location.position,d.kind!=Kind::Item);
-                if(hdPistols.contains(d.asset))drawHdRest(pose,art.extent(d.asset),true);
+                if(d.pistol)drawPistolRest(pose,art.extent(d.asset),true);
                 else art.drawAtSize(out,d.asset,pose,fabric,offset);
                 if(dungeon && dungeon->levitatingLoot.contains(id)){
                     // Small glints surround the exact same pose used by picking.
@@ -3504,14 +3800,12 @@ struct ControlsScene::State {
                 break;
             }
             case Place::Hip:
-                if(hdPistols.contains(d.asset)){
+                {
                     const Pose pose{hip(h),iron::compose(bodyRotation(),iron::angles(0,-iron::pi/2))};
-                    drawHdRest(pose,1,false);
-                }else{
-                    art.draw(out,d.asset,{hip(h),iron::compose(bodyRotation(),iron::angles(0,-iron::pi/2))},1,false,100,offset);
-                    drawRestingChambers(flat,{hip(h),iron::compose(bodyRotation(),iron::angles(0,-iron::pi/2))},item,d,offset);
+                    if(d.pistol)drawPistolRest(pose,1,false);else art.draw(out,d.asset,pose,1,false,100,offset);
+                    drawRestingChambers(flat,pose,item,d,offset);
                 }
-                if(open){const Pose pose{rack(h),pack.q};if(hdPistols.contains(d.asset))drawHdRest(pose,.066f,true);else art.draw(out,d.asset,pose,.066f,true,100,offset);}
+                if(open){const Pose pose{rack(h),pack.q};if(d.pistol)drawPistolRest(pose,.066f,true);else art.draw(out,d.asset,pose,.066f,true,100,offset);}
                 break;
             case Place::LanternHook:{
                 auto pose=mountedLamp();
@@ -3534,15 +3828,22 @@ struct ControlsScene::State {
             const auto& trail=*runeTrail;
             const Vec3 travel=trail.end-trail.start,at=trail.start+travel*(trail.age/trail.duration);
             const auto& sprite=sprites.player.at("player_shot");
-            combatfx::projectile(flat,at,travel,sprite.diameter*trail.dynamics.width(),trail.age,false,"rune",trail.dynamics.power);
+            retroProjectile(flat,at,travel,sprite.diameter*trail.dynamics.width(),trail.age,"rune");
         }
         for(const auto& bolt:bolts){
             const auto& sprite=bolt.returned?sprites.combat.at("bolt_return"):sprites.player.at("player_shot");
-            combatfx::projectile(flat,bolt.p,bolt.velocity,sprite.diameter*bolt.fx.width(),bolt.age,bolt.returned,bolt.returned?"return":"shot",bolt.fx.power);
+            retroProjectile(flat,bolt.p,bolt.velocity,sprite.diameter*bolt.fx.width(),bolt.age,bolt.returned?"return":"shot");
+            if(!bolt.returned){
+                constexpr const char* ammoFX[]{"ammo_ball","ammo_heavy","ammo_cinder","ammo_bile","ammo_aether"};
+                Vec3 f,r,u;combatfx::basis(bolt.velocity,f,r,u);r=r*-1.f;
+                // Cartridge artwork points along local +Y. Show the marked nose
+                // just ahead of the bolt so it remains visible downrange.
+                retroEffects.draw(flat,ammoFX[int(bolt.ammo)],bolt.p+f*.027f,r,f,u*-1.f,
+                                  {.045f,.055f,.045f},.85f);
+            }
         }
         for(const auto& effect:flashes)
-            combatfx::impact(flat,effect.at,effect.axis,effect.age,
-                             effect.sprite->duration*effect.dynamics.persistence(),effect.kind,effect.dynamics.power,effect.dynamics.speed);
+            retroImpact(flat,effect);
         for(int h=0;h<2;++h) if(hands[h] && errorSignal>0)
             box(flat,*hands[h],{0,.025f,-.04f},{.013f,.013f,.013f},{.95f,.16f,.06f});
         if(paused){
@@ -3590,7 +3891,7 @@ bool ControlsScene::menuOpen()const{return state->paused;}
 bool ControlsScene::soundPaused()const{return state->paused && !state->deathMenu;}
 std::string ControlsScene::soundBed()const{
     if(!inDungeon() || state->dungeon->builtRoom<0 || state->paused) return {};
-    return "audio/foley/district_"+std::to_string(state->dungeon->layout.room().level)+".wav";
+    return sfx::environment(sfx::studyForLevel(state->dungeon->layout.room().level).bed);
 }
 void ControlsScene::trackingLost(){
     state->endCombatMotion();
@@ -3604,7 +3905,8 @@ void ControlsScene::trackingLost(){
 Vec3 ControlsScene::offset()const{return state->motion.offset;}
 const SceneBatches& ControlsScene::batches() const{return state->meshes;}
 void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamber,std::optional<LampKind> startingLamp,bool expanded){
-    state->endCombatMotion();state->retreatedRoom=-1;state->retreatHeld=false;
+    state->endCombatMotion();state->guardedBeat=-1;state->retreatedRoom=-1;state->retreatHeld=false;
+    state->dockBook();state->open=false;
     state->flankHealth.clear();state->rhythmGroup.reset();state->rhythmFlanks={};state->rhythmClock.reset();state->rhythmConsumed=-1;
     state->resetCrossing();
     state->starterLamp=startingLamp;
@@ -3634,7 +3936,8 @@ void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamb
     state->interrupt();
 }
 void ControlsScene::startNavigation(uint32_t seed,float width,float depth,int chamber){
-    state->endCombatMotion();state->retreatedRoom=-1;state->retreatHeld=false;
+    state->endCombatMotion();state->guardedBeat=-1;state->retreatedRoom=-1;state->retreatHeld=false;
+    state->dockBook();state->open=false;
     state->dungeon=std::make_unique<DungeonRun>(state->assetsRoot,seed,width,depth,chamber,false);
     state->paused=false;
     state->interrupt();
@@ -3695,7 +3998,7 @@ void ControlsScene::resizeDungeon(float w,float d){
     for(const auto& [room,wound]:run.wounds)previousStations.emplace(DungeonRun::woundRoom(room),run.layout.processionalStation(DungeonRun::woundRoom(room)));
     for(const auto& [item,room]:run.groundRooms)previousStations.emplace(room,run.layout.processionalStation(room));
     state->resetCrossing();
-    state->endCombatMotion();state->retreatedRoom=-1;
+    state->endCombatMotion();state->guardedBeat=-1;state->retreatedRoom=-1;
     run.layout.setBounds({w,d});run.bounds={w,d};
     for(auto& [room,delta]:previousStations)delta-=run.layout.processionalStation(room);
     for(auto& [room,wound]:run.wounds){
@@ -3970,7 +4273,6 @@ void ControlsScene::restore(const Json& saved){
         shiftGroundStations(positioned,*resume,-1.f);
         state->inv.restore(positioned);
     }else state->inv.restore(saved);
-    if(state->hdModels)state->normalizeMuzzleFeeds(state->hdPistols);
     state->rhythmFlanks={};state->rhythmGroup.reset();state->flankHealth=std::move(restoredFlanks);
     state->mountedLampLit=mountedLampLit;
     if(state->deathMenu){
@@ -3979,13 +4281,13 @@ void ControlsScene::restore(const Json& saved){
         state->pauseMenu.resetInput();
     }
     if(resume){
-        state->endCombatMotion();state->retreatedRoom=retreatedRoom;state->retreatHeld=false;
+        state->endCombatMotion();state->guardedBeat=-1;state->retreatedRoom=retreatedRoom;state->retreatHeld=false;
         state->dungeon=std::move(resume);
         state->rhythmClock.restore(saved.at("dungeon").value("soundtrack",Json{}));
         state->rhythmConsumed=state->threatBeat=-1;state->threatArmed=false;
     }
     state->resetCrossing();
-    state->avatar.resetInjuryMotion();state->interrupt();state->open=false;state->falling.clear();
+    state->avatar.resetInjuryMotion();state->interrupt();state->dockBook();state->open=false;state->falling.clear();
     for(auto& b:state->bolts)state->target->miss(b.ticket);
     state->bolts.clear();state->target->restart();state->counterWeapon.clear();
     state->sounds.clear();state->exertionDelay=0;
@@ -3994,7 +4296,7 @@ void ControlsScene::restore(const Json& saved){
         if(item.location.place==Place::Ground && (!state->dungeon || !state->dungeon->levitatingLoot.contains(id)))state->falling[id]=0;
 }
 void ControlsScene::setRhythmEnabled(bool enabled){
-    state->endCombatMotion();state->retreatedRoom=-1;
+    state->endCombatMotion();state->guardedBeat=-1;state->retreatedRoom=-1;
     if(state->dungeon)state->dungeon->rhythmGroups=enabled;
     state->rhythmEnabled=enabled;state->rhythmFlanks={};state->rhythmGroup.reset();
     state->rhythmClock.reset();state->rhythmConsumed=-1;

@@ -1,4 +1,5 @@
 #include "dungeon_audio.hpp"
+#include "redesigned_sfx.hpp"
 #include <SDL.h>
 #include <iostream>
 
@@ -64,6 +65,33 @@ int main(int argc,char** argv) try {
             "A foreground cue must briefly lower the diffuse room bus");
     mixer.silence();
     require(ears(mixer,1024)[0]==0,"Pause must clear ambience and spatial tails");
+    for(const auto& study:vesper::sfx::studies){
+        mixer.silence();
+        mixer.update({}, {}, vesper::sfx::environment(study.bed), 1);
+        const auto energy=ears(mixer,48000);
+        require(energy[0]>0 && energy[1]>0,"Redesigned study bed inaudible");
+        mixer.silence();
+        const SoundEvent detail{vesper::sfx::environment(study.architecture),{0,0,-1},1,SoundPriority::Normal};
+        mixer.update({}, {&detail,1}, "", 1);
+        const auto played=ears(mixer,48000);
+        require(played[0]>0 && played[1]>0,"Redesigned architectural cue inaudible");
+    }
+    mixer.silence();
+    // Identical bed starts, but different chamber seeds schedule the
+    // architectural detail at different times on the diffuse room bus.
+    DungeonMixer other(argv[1]);
+    const auto studyBed=vesper::sfx::environment(vesper::sfx::studies[0].bed);
+    mixer.update({}, {}, studyBed, 0);other.update({}, {}, studyBed, 2);
+    std::vector<float> first(48000*2),second(48000*2);
+    bool different=false;
+    for(int secondIndex=0;secondIndex<10;++secondIndex){
+        mixer.mix(first);other.mix(second);
+        double delta=0;for(size_t i=0;i<first.size();++i)delta+=std::abs(first[i]-second[i]);
+        if(secondIndex<4)require(delta<.001,"Study detail started before its delay");
+        else if(delta>.01)different=true;
+    }
+    require(different,"Scheduled study architecture never reached the room bus");
+    mixer.silence();other.silence();
 
     std::vector<SoundEvent> burst(iron::SpatialAudio::sourceLimit,
         {"audio/ward_bell.wav",{0,0,-1},6,SoundPriority::Foreground});

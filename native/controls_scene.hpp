@@ -20,7 +20,7 @@ inline constexpr size_t modelBatch(std::string_view path){
     if(path=="player/trail-sack.glb")return sackBatch;
     return wardBatch;
 }
-inline constexpr size_t combatEffectBatch=5,playerEffectBatch=6,meleeCueBatch=7,menuBatch=8;
+inline constexpr size_t combatEffectBatch=5,playerEffectBatch=6,retroEffectBatch=7,meleeCueBatch=8,menuBatch=9;
 using SceneBatches=std::array<iron::WorldMesh,menuBatch+1>;
 struct PhysicalRoom;
 struct LookingGlass;

@@ -1,0 +1,139 @@
+{
+  "pack": "melee_cues",
+  "style": "Sega Saturn / Sega Dreamcast / PSX realistic gothic horror",
+  "bpm": 100,
+  "beatSeconds": 0.6,
+  "windupBeats": 2,
+  "module": "melee_cues.mjs",
+  "sheet": "renders/melee_cues_sheet.png",
+  "textures": {
+    "amber_rail": "textures/fx_amber_rail_128.png",
+    "ice_cut": "textures/fx_ice_cut_128.png",
+    "dodge_shear": "textures/fx_dodge_shear_128.png",
+    "edge_trail": "textures/fx_edge_trail_128.png",
+    "parry_fan": "textures/fx_parry_fan_128.png",
+    "leaded_iron": "textures/fx_leaded_iron_64.png"
+  },
+  "assets": [
+    {
+      "id": "cue_block_rail",
+      "glb": "glb/cue_block_rail.glb",
+      "label": "BLOCK RAIL (tell_guard)",
+      "reference": "melee_cue::guard | Closing amber/ice brackets + beat pips",
+      "tris": 160,
+      "verts": 110,
+      "size_kb": 36.2,
+      "magFilters": [
+        9728
+      ],
+      "attributes": [
+        "COLOR_0",
+        "COLOR_1",
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "images": 2
+    },
+    {
+      "id": "cue_dodge_arrows",
+      "glb": "glb/cue_dodge_arrows.glb",
+      "label": "DODGE ARROWS (tell_dodge)",
+      "reference": "melee_cue::evade | Paired lateral wind-shear chevrons",
+      "tris": 152,
+      "verts": 104,
+      "size_kb": 27.3,
+      "magFilters": [
+        9728
+      ],
+      "attributes": [
+        "COLOR_0",
+        "COLOR_1",
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "images": 2
+    },
+    {
+      "id": "cue_cut_ribbon",
+      "glb": "glb/cue_cut_ribbon.glb",
+      "label": "CUT RIBBON (melee_arc / CUT)",
+      "reference": "melee_cue::counter(CUT) | Signed directional ice arc",
+      "tris": 100,
+      "verts": 58,
+      "size_kb": 18.6,
+      "magFilters": [
+        9728
+      ],
+      "attributes": [
+        "COLOR_0",
+        "COLOR_1",
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "images": 2
+    },
+    {
+      "id": "cue_thrust_arches",
+      "glb": "glb/cue_thrust_arches.glb",
+      "label": "THRUST ARCHES (THRUST)",
+      "reference": "melee_cue::counter(THRUST) | 3 pointed-ogive depth rings",
+      "tris": 480,
+      "verts": 322,
+      "size_kb": 54.2,
+      "magFilters": [
+        9728
+      ],
+      "attributes": [
+        "COLOR_0",
+        "COLOR_1",
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "images": 2
+    },
+    {
+      "id": "trail_edge_slash",
+      "glb": "glb/trail_edge_slash.glb",
+      "label": "EDGE SLASH TRAIL (Edge)",
+      "reference": "combat_fx::Edge | Polygonal sawtooth swing strip",
+      "tris": 92,
+      "verts": 50,
+      "size_kb": 13.5,
+      "magFilters": [
+        9728
+      ],
+      "attributes": [
+        "COLOR_0",
+        "COLOR_1",
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "images": 1
+    },
+    {
+      "id": "trail_parry_arc",
+      "glb": "glb/trail_parry_arc.glb",
+      "label": "PARRY DEFLECTION FAN (Parry)",
+      "reference": "combat_fx::Parry | Ice-white faceted shard fan",
+      "tris": 140,
+      "verts": 98,
+      "size_kb": 33.6,
+      "magFilters": [
+        9728
+      ],
+      "attributes": [
+        "COLOR_0",
+        "COLOR_1",
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "images": 2
+    }
+  ]
+}

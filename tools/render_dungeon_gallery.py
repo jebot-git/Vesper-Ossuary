@@ -80,6 +80,29 @@ def capture_walks(executable, output):
     canvas.save(output,quality=93,subsampling=0)
 
 
+def capture_services(executable, output):
+    views = [(6402, .54, 94.57, -8.70, 'Smithy'), (6404, .50, 90, -11.31, 'Sewing room'),
+             (6403, .50, 90, -11.31, 'Refectory')]
+    width, height, gap = 454, 360, 8
+    sheet = Image.new('RGB', ((width+gap)*len(views)+gap, height+44), '#181616')
+    font = ImageFont.load_default_imagefont()
+    with tempfile.TemporaryDirectory() as temp:
+        for i, (room, fraction, yaw, pitch, title) in enumerate(views):
+            png = Path(temp)/f'{room}.png'
+            subprocess.run([str(executable), '--root', str(ROOT), '--seed', '137', '--playspace', '2', '1.5',
+                            '--chamber', str(room), '--view-fraction', str(fraction), '--look-yaw', str(yaw),
+                            '--look-pitch', str(pitch), '--lamp', 'beam', '--time', '3', '--preview', str(png)],
+                           env={**os.environ, 'SDL_VIDEODRIVER': 'offscreen'}, check=True)
+            x = gap+(width+gap)*i
+            with Image.open(png) as frame:
+                w,h = frame.size
+                sheet.paste(frame.crop(((w-width)//2,(h-height)//2,(w+width)//2,(h+height)//2)), (x,gap))
+            label = Image.new('RGB',(width//2,16),'#181616')
+            ImageDraw.Draw(label).text((3,2),title,font=font,fill='#dfd3b4')
+            sheet.paste(label.resize((width,32),Image.Resampling.NEAREST),(x,height+gap))
+    sheet.save(output,quality=93,subsampling=0)
+
+
 def capture(executable, output, traversal=False):
     font=ImageFont.load_default_imagefont()
     width,height=600,450
@@ -117,11 +140,14 @@ if __name__=='__main__':
     parser.add_argument('--output',type=Path)
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--traversal',action='store_true',help='Capture movement challenges in a 2 × 1.5 m tracked room')
+    mode.add_argument('--services',action='store_true',help='Capture the smithy, sewing room and refectory')
     mode.add_argument('--walks',action='store_true',help='Capture compact gallery routes and their tracked paths')
     args=parser.parse_args()
-    filename='gallery-walks.jpg' if args.walks else 'dungeon-traversal.jpg' if args.traversal else 'dungeon-districts.jpg'
+    filename='service-rooms.jpg' if args.services else 'gallery-walks.jpg' if args.walks else 'dungeon-traversal.jpg' if args.traversal else 'dungeon-districts.jpg'
     output=args.output or ROOT/'review'/filename
-    if args.walks:
+    if args.services:
+        capture_services(args.executable.resolve(),output)
+    elif args.walks:
         capture_walks(args.executable.resolve(),output)
     else:
         capture(args.executable.resolve(),output,args.traversal)

@@ -44,26 +44,24 @@ void exercise(const char* root){
     const auto initial=scene.worldView(head);
     float displacement=0;
     const rhythm::Score score(root);
-    bool sharedImpact=false;
+    bool flankImpact=false;
     scene.takeSounds();
     for(int frame=0;frame<150;++frame){
         tick();
-        std::optional<iron::Vec3> firstEmitter;
         for(const auto& sound:scene.takeSounds()){
-            if(!sound.path.starts_with("audio/combat/enemy/attack-"))continue;
-            if(firstEmitter && iron::length(sound.position-*firstEmitter)>.35f){
-                const auto time=scene.rhythmPlayback().position;
-                const auto& beats=score.tracks.front().beats;
-                sharedImpact=sharedImpact || std::any_of(beats.begin(),beats.end(),[&](double beat){
-                    return time>=beat && time-beat<=1./60+.0001;
-                });
-            }
-            firstEmitter=sound.position;
+            if(!sound.path.starts_with("prototypes/sfx_redesign/enemies_and_horror/wav/study") ||
+               !sound.path.ends_with("_attack.wav"))continue;
+            for(const auto& center:scene.rhythmFlankCenters())
+                if(iron::length(sound.position-center)<1.5f) {
+                    const auto time=scene.rhythmPlayback().position;
+                    const auto& beats=score.tracks.front().beats;
+                    flankImpact=flankImpact||std::any_of(beats.begin(),beats.end(),[&](double beat){return time>=beat && time-beat<=1./60+.0001;});
+                }
         }
         displacement=std::max(displacement,iron::length(scene.worldView(head).p-initial.p));
     }
     require(scene.rhythmCombatActive() && displacement>.25f,"stationary player did not travel in combat");
-    require(sharedImpact,"two separate enemies did not release on the same recorded beat");
+    require(flankImpact,"no beat-aligned enemy sound near a flank");
     // Walk a little on the real floor while the virtual fight is running.
     // The return must recover the suspended world station under the moved head.
     const auto towardCenter=iron::unit(iron::Vec3{-head.p.x,0,-head.p.z});

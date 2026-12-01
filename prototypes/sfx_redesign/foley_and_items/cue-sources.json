@@ -1,0 +1,412 @@
+{
+  "step_stone_1": {
+    "wav": "wav/step_stone_1.wav",
+    "sources": [
+      "boot",
+      "cage_ir",
+      "grit1"
+    ],
+    "legacy_path": "audio/foley/step_stone_1.wav",
+    "duration_s": 0.641,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -22.38
+  },
+  "step_stone_2": {
+    "wav": "wav/step_stone_2.wav",
+    "sources": [
+      "boot",
+      "cage_ir",
+      "grit2"
+    ],
+    "legacy_path": "audio/foley/step_stone_2.wav",
+    "duration_s": 0.669,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -22.72
+  },
+  "step_stone_3": {
+    "wav": "wav/step_stone_3.wav",
+    "sources": [
+      "cage_ir",
+      "cmb_boots_leather_jump_01",
+      "grit3"
+    ],
+    "legacy_path": "audio/foley/step_stone_3.wav",
+    "duration_s": 0.65,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -24.98
+  },
+  "step_iron_1": {
+    "wav": "wav/step_iron_1.wav",
+    "sources": [
+      "boot",
+      "cage_ir",
+      "clank",
+      "grit1"
+    ],
+    "legacy_path": "audio/foley/step_iron_1.wav",
+    "duration_s": 0.716,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -22.71
+  },
+  "step_iron_2": {
+    "wav": "wav/step_iron_2.wav",
+    "sources": [
+      "boot",
+      "bsb_iron_chain",
+      "cage_ir",
+      "cmb_clank1"
+    ],
+    "legacy_path": "audio/foley/step_iron_2.wav",
+    "duration_s": 0.724,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -22.63
+  },
+  "step_iron_3": {
+    "wav": "wav/step_iron_3.wav",
+    "sources": [
+      "cage_ir",
+      "clank",
+      "cmb_boots_leather_jump_01",
+      "grit2"
+    ],
+    "legacy_path": "audio/foley/step_iron_3.wav",
+    "duration_s": 0.697,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -23.91
+  },
+  "step_wood_1": {
+    "wav": "wav/step_wood_1.wav",
+    "sources": [
+      "boot",
+      "bsb_barn_creak",
+      "thud"
+    ],
+    "legacy_path": "audio/foley/step_wood_1.wav",
+    "duration_s": 0.193,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -16.91
+  },
+  "step_wood_2": {
+    "wav": "wav/step_wood_2.wav",
+    "sources": [
+      "boot",
+      "bsb_twig_snap",
+      "thud"
+    ],
+    "legacy_path": "audio/foley/step_wood_2.wav",
+    "duration_s": 0.22,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -17.92
+  },
+  "step_wood_3": {
+    "wav": "wav/step_wood_3.wav",
+    "sources": [
+      "bsb_barn_creak",
+      "cmb_boots_leather_jump_01",
+      "thud"
+    ],
+    "legacy_path": "audio/foley/step_wood_3.wav",
+    "duration_s": 0.18,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -21.41
+  },
+  "step_wet_gravel_1": {
+    "wav": "wav/step_wet_gravel_1.wav",
+    "sources": [
+      "boot",
+      "bsb_mud_squelch",
+      "grit1"
+    ],
+    "legacy_path": null,
+    "duration_s": 0.295,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -21.12
+  },
+  "step_wet_gravel_2": {
+    "wav": "wav/step_wet_gravel_2.wav",
+    "sources": [
+      "boot",
+      "cmb_mud_steps_01",
+      "grit2"
+    ],
+    "legacy_path": null,
+    "duration_s": 0.292,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -21.22
+  },
+  "step_wet_gravel_3": {
+    "wav": "wav/step_wet_gravel_3.wav",
+    "sources": [
+      "bsb_mud_squelch",
+      "cmb_boots_leather_jump_01",
+      "grit3"
+    ],
+    "legacy_path": null,
+    "duration_s": 0.318,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -21.71
+  },
+  "jump": {
+    "wav": "wav/jump.wav",
+    "sources": [
+      "brush",
+      "cmb_boots_leather_jump_01",
+      "effort"
+    ],
+    "legacy_path": "audio/foley/jump.wav",
+    "duration_s": 0.3,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -20.9
+  },
+  "land": {
+    "wav": "wav/land.wav",
+    "sources": [
+      "boot",
+      "grit2",
+      "hide",
+      "thud"
+    ],
+    "legacy_path": "audio/foley/land.wav",
+    "duration_s": 0.31,
+    "peak_dbfs": -1.5,
+    "rms_dbfs": -17.65
+  },
+  "climb_grip": {
+    "wav": "wav/climb_grip.wav",
+    "sources": [
+      "effort",
+      "grit3",
+      "hide"
+    ],
+    "legacy_path": "audio/foley/climb.wav",
+    "duration_s": 0.315,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -22.76
+  },
+  "player_hurt": {
+    "wav": "wav/player_hurt.wav",
+    "sources": [
+      "breath",
+      "cmb_jaw0",
+      "thud"
+    ],
+    "legacy_path": "audio/foley/hurt.wav",
+    "duration_s": 0.502,
+    "peak_dbfs": -1.2,
+    "rms_dbfs": -21.98
+  },
+  "player_exert": {
+    "wav": "wav/player_exert.wav",
+    "sources": [
+      "brush",
+      "effort"
+    ],
+    "legacy_path": "audio/foley/exert.wav",
+    "duration_s": 0.38,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -16.69
+  },
+  "pack_open": {
+    "wav": "wav/pack_open.wav",
+    "sources": [
+      "brush",
+      "bsb_barn_lock",
+      "cmb_quiver_leather_squeeze_02"
+    ],
+    "legacy_path": "audio/foley/pack_open.wav",
+    "duration_s": 0.445,
+    "peak_dbfs": -2.0,
+    "rms_dbfs": -21.07
+  },
+  "pack_close": {
+    "wav": "wav/pack_close.wav",
+    "sources": [
+      "brush",
+      "catch",
+      "cmb_closure_0",
+      "hide"
+    ],
+    "legacy_path": "audio/foley/pack_close.wav",
+    "duration_s": 0.34,
+    "peak_dbfs": -2.0,
+    "rms_dbfs": -26.96
+  },
+  "stash_pocket": {
+    "wav": "wav/stash_pocket.wav",
+    "sources": [
+      "brush",
+      "hide",
+      "thud"
+    ],
+    "legacy_path": "audio/foley/stash.wav",
+    "duration_s": 0.26,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -21.28
+  },
+  "holster_draw": {
+    "wav": "wav/holster_draw.wav",
+    "sources": [
+      "bsb_blade_scrape",
+      "cmb_closure_0",
+      "cmb_draw_1"
+    ],
+    "legacy_path": "audio/foley/holster_draw.wav",
+    "duration_s": 0.267,
+    "peak_dbfs": -1.8,
+    "rms_dbfs": -25.98
+  },
+  "holster_seat": {
+    "wav": "wav/holster_seat.wav",
+    "sources": [
+      "bsb_barn_lock",
+      "cmb_draw_2",
+      "thud"
+    ],
+    "legacy_path": "audio/foley/holster_seat.wav",
+    "duration_s": 0.263,
+    "peak_dbfs": -1.8,
+    "rms_dbfs": -18.3
+  },
+  "armour_equip": {
+    "wav": "wav/armour_equip.wav",
+    "sources": [
+      "bsb_iron_chain",
+      "catch",
+      "clank",
+      "hide"
+    ],
+    "legacy_path": "audio/foley/armour_equip.wav",
+    "duration_s": 0.38,
+    "peak_dbfs": -1.8,
+    "rms_dbfs": -22.06
+  },
+  "inventory_full": {
+    "wav": "wav/inventory_full.wav",
+    "sources": [
+      "pane",
+      "thud"
+    ],
+    "legacy_path": "audio/foley/inventory_full.wav",
+    "duration_s": 0.248,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -15.52
+  },
+  "lamp_watch_on": {
+    "wav": "wav/lamp_watch_on.wav",
+    "sources": [
+      "bsb_barn_lock",
+      "catch",
+      "fire"
+    ],
+    "legacy_path": "audio/foley/watch_on.wav",
+    "duration_s": 0.28,
+    "peak_dbfs": -2.0,
+    "rms_dbfs": -24.93
+  },
+  "lamp_watch_off": {
+    "wav": "wav/lamp_watch_off.wav",
+    "sources": [
+      "bsb_steam_hiss",
+      "clank",
+      "cmb_closure_0"
+    ],
+    "legacy_path": "audio/foley/watch_off.wav",
+    "duration_s": 0.2,
+    "peak_dbfs": -2.0,
+    "rms_dbfs": -23.99
+  },
+  "tallow_ignite": {
+    "wav": "wav/tallow_ignite.wav",
+    "sources": [
+      "bsb_knife_ping",
+      "bsb_steam_hiss",
+      "fire"
+    ],
+    "legacy_path": "audio/foley/tallow_on.wav",
+    "duration_s": 0.53,
+    "peak_dbfs": -2.0,
+    "rms_dbfs": -15.36
+  },
+  "item_glass_phial_pickup": {
+    "wav": "wav/item_glass_phial_pickup.wav",
+    "sources": [
+      "brush",
+      "bsb_bottle_clink"
+    ],
+    "legacy_path": "audio/foley/item_mercy_phial_pickup.wav",
+    "duration_s": 0.165,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -17.69
+  },
+  "item_glass_phial_drop": {
+    "wav": "wav/item_glass_phial_drop.wav",
+    "sources": [
+      "bsb_bottle_clink",
+      "cage_ir",
+      "pane"
+    ],
+    "legacy_path": "audio/foley/item_mercy_phial_drop.wav",
+    "duration_s": 0.596,
+    "peak_dbfs": -2.0,
+    "rms_dbfs": -20.83
+  },
+  "item_brass_key_pickup": {
+    "wav": "wav/item_brass_key_pickup.wav",
+    "sources": [
+      "bsb_iron_chain",
+      "bsb_knife_ping"
+    ],
+    "legacy_path": "audio/foley/item_lancet_key_pickup.wav",
+    "duration_s": 0.188,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -19.15
+  },
+  "item_brass_key_drop": {
+    "wav": "wav/item_brass_key_drop.wav",
+    "sources": [
+      "bsb_knife_ping",
+      "cage_ir",
+      "clank"
+    ],
+    "legacy_path": "audio/foley/item_lancet_key_drop.wav",
+    "duration_s": 0.593,
+    "peak_dbfs": -2.0,
+    "rms_dbfs": -24.42
+  },
+  "item_porcelain_relic_pickup": {
+    "wav": "wav/item_porcelain_relic_pickup.wav",
+    "sources": [
+      "brush",
+      "bsb_bottle_clink",
+      "pane"
+    ],
+    "legacy_path": "audio/foley/item_pickup.wav",
+    "duration_s": 0.21,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -19.46
+  },
+  "item_register_book_pickup": {
+    "wav": "wav/item_register_book_pickup.wav",
+    "sources": [
+      "bsb_paper_rustle",
+      "hide"
+    ],
+    "legacy_path": "audio/foley/item_wake_register_pickup.wav",
+    "duration_s": 0.291,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -21.69
+  },
+  "item_coin_purse_drop": {
+    "wav": "wav/item_coin_purse_drop.wav",
+    "sources": [
+      "bsb_iron_chain",
+      "bsb_knife_ping",
+      "hide",
+      "thud"
+    ],
+    "legacy_path": "audio/foley/item_mourning_coin_drop.wav",
+    "duration_s": 0.218,
+    "peak_dbfs": -2.0,
+    "rms_dbfs": -16.2
+  }
+}

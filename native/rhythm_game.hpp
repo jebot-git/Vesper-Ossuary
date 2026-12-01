@@ -12,46 +12,57 @@
 namespace vesper::vr::rhythm {
 enum class Action {Rest,Block,Slash,Stab,Shot,Intercept,Counter,Riposte};
 enum class Zone {Head,Torso,LeftArm,RightArm};
-enum class Kit {Empty,Blade,Gun,Mixed};
+enum class Kit {Empty,Blade,Gun,Mixed,HeavyBlade,HeavyGun};
+struct Performance {float energy=.5f,accent=.5f; int phrase=0; bool phraseStart=false,rest=false;};
 struct Note { Action action; Zone zone; int direction; int64_t beat; };
 struct Playback { std::string audio; double position=0,rate=1,gain=0; bool active=false; };
 
 inline Note note(uint32_t seed,int64_t beat,Kit kit,unsigned arrangement=0){
     Note n{Action::Rest,Zone::Torso,0,beat};
     if(beat<0 || beat%2 || kit==Kit::Empty)return n;
-    constexpr std::array blade{Action::Block,Action::Slash,Action::Stab,Action::Counter};
-    constexpr std::array gun{Action::Shot,Action::Intercept,Action::Riposte,Action::Shot};
-    constexpr std::array mixed{Action::Block,Action::Slash,Action::Shot,Action::Stab,
-                               Action::Intercept,Action::Riposte,Action::Block,Action::Counter};
-    constexpr std::array secondBlade{Action::Stab,Action::Block,Action::Counter,Action::Slash};
-    constexpr std::array secondGun{Action::Intercept,Action::Riposte,Action::Shot,Action::Shot};
-    constexpr std::array secondMixed{Action::Shot,Action::Block,Action::Counter,Action::Stab,
-                                     Action::Shot,Action::Intercept,Action::Riposte,Action::Slash};
+    // Eight action stations in a sixteen-beat phrase. Every intervening beat
+    // is recovery. Each guard/catch is immediately followed by its answer.
+    constexpr std::array bladeDrill{Action::Block,Action::Counter,Action::Slash,Action::Stab,Action::Block,Action::Counter,Action::Stab,Action::Slash};
+    constexpr std::array bladeBuild{Action::Slash,Action::Stab,Action::Block,Action::Counter,Action::Slash,Action::Stab,Action::Block,Action::Counter};
+    constexpr std::array bladeCrest{Action::Block,Action::Counter,Action::Slash,Action::Slash,Action::Block,Action::Counter,Action::Stab,Action::Stab};
+    constexpr std::array gunDrill{Action::Intercept,Action::Riposte,Action::Shot,Action::Shot,Action::Intercept,Action::Riposte,Action::Shot,Action::Shot};
+    constexpr std::array gunBuild{Action::Shot,Action::Intercept,Action::Riposte,Action::Shot,Action::Shot,Action::Intercept,Action::Riposte,Action::Shot};
+    constexpr std::array gunCrest{Action::Intercept,Action::Riposte,Action::Shot,Action::Intercept,Action::Riposte,Action::Shot,Action::Shot,Action::Shot};
+    constexpr std::array mixedDrill{Action::Block,Action::Counter,Action::Shot,Action::Stab,Action::Intercept,Action::Riposte,Action::Slash,Action::Shot};
+    constexpr std::array mixedBuild{Action::Shot,Action::Intercept,Action::Riposte,Action::Slash,Action::Block,Action::Counter,Action::Shot,Action::Stab};
+    constexpr std::array mixedCrest{Action::Intercept,Action::Riposte,Action::Block,Action::Counter,Action::Shot,Action::Slash,Action::Shot,Action::Stab};
+    // A two-hand relic has an extra full action station to regrip or cycle.
+    constexpr std::array heavyBladeDrill{Action::Block,Action::Counter,Action::Slash,Action::Rest,Action::Block,Action::Counter,Action::Stab,Action::Rest};
+    constexpr std::array heavyBladeBuild{Action::Stab,Action::Rest,Action::Block,Action::Counter,Action::Slash,Action::Rest,Action::Block,Action::Counter};
+    constexpr std::array heavyBladeCrest{Action::Block,Action::Counter,Action::Slash,Action::Rest,Action::Stab,Action::Rest,Action::Block,Action::Counter};
+    constexpr std::array heavyGunDrill{Action::Intercept,Action::Riposte,Action::Shot,Action::Rest,Action::Intercept,Action::Riposte,Action::Shot,Action::Rest};
+    constexpr std::array heavyGunBuild{Action::Shot,Action::Rest,Action::Intercept,Action::Riposte,Action::Shot,Action::Rest,Action::Intercept,Action::Riposte};
+    constexpr std::array heavyGunCrest{Action::Intercept,Action::Riposte,Action::Shot,Action::Rest,Action::Shot,Action::Rest,Action::Intercept,Action::Riposte};
     const uint64_t step=uint64_t(beat)/2;
-    n.action=kit==Kit::Mixed?mixed[step%mixed.size()]:
-             kit==Kit::Blade?blade[step%blade.size()]:gun[step%gun.size()];
-    if(arrangement%2){
-        n.action=kit==Kit::Mixed?secondMixed[step%secondMixed.size()]:
-                 kit==Kit::Blade?secondBlade[step%secondBlade.size()]:secondGun[step%secondGun.size()];
-    }
-    // Seed and phrase select an anatomical side and signed stroke, while
-    // keeping an interception immediately before its aimed return.
-    uint32_t variation=uint32_t(step)+seed*747796405u;
-    variation=(variation^(variation>>16))*2246822519u;
-    n.zone=static_cast<Zone>((variation>>12)%4);
-    n.direction=(variation>>19)%4;
+    const auto slot=step%8;
+    const auto tier=arrangement%3;
+    auto choose=[&](const auto& drill,const auto& build,const auto& crest){return (tier==0?drill:tier==1?build:crest)[slot];};
+    if(kit==Kit::Mixed)n.action=choose(mixedDrill,mixedBuild,mixedCrest);
+    else if(kit==Kit::HeavyBlade)n.action=choose(heavyBladeDrill,heavyBladeBuild,heavyBladeCrest);
+    else if(kit==Kit::HeavyGun)n.action=choose(heavyGunDrill,heavyGunBuild,heavyGunCrest);
+    else if(kit==Kit::Gun)n.action=choose(gunDrill,gunBuild,gunCrest);
+    else n.action=choose(bladeDrill,bladeBuild,bladeCrest);
+    // Paired gestures share the same side and target. Guard is an ascending
+    // diagonal; its counter follows through along the opposite downward line.
+    const uint64_t anchor=(n.action==Action::Counter || n.action==Action::Riposte) && step?step-1:step;
+    const bool left=((anchor+seed/3+(beat/16))&1)!=0;
+    const bool high=((anchor/2+seed/7)&1)!=0;
+    n.zone=(n.action==Action::Block || n.action==Action::Counter)?(left?Zone::LeftArm:Zone::RightArm):
+           (n.action==Action::Slash?(left?Zone::LeftArm:Zone::RightArm):(high?Zone::Head:Zone::Torso));
+    if(n.action==Action::Block)n.direction=left?3:2;
+    else if(n.action==Action::Counter)n.direction=left?7:6;
+    else if(n.action==Action::Slash)n.direction=left?4:0;
+    else n.direction=left?4:0;
     return n;
 }
 
-// Each four-beat bar opens with a unison strike. The left and right
-// flanks answer individually on the second and fourth beat.
-inline int64_t nextFlankStrike(int64_t first,unsigned lane){
-    first=std::max<int64_t>(0,first);
-    for(int64_t beat=first;;++beat)
-        if(beat%4==0 || beat%4==(lane==0?1:3))return beat;
-}
-
-struct Track { std::string audio,title; double duration; std::vector<double> beats; std::vector<double> sections{}; };
+struct Track { std::string audio,title; double duration; std::vector<double> beats; std::vector<double> sections{};
+    std::vector<Performance> performance{}; };
 struct Score {
     std::vector<Track> tracks;
     explicit Score(const std::filesystem::path& root){
@@ -75,6 +86,29 @@ struct Score {
                     const double start=part.at("start_s");
                     if(start>=0 && start<t.duration && (t.sections.empty() || start>t.sections.back()))
                         t.sections.push_back(start);
+                }
+                // Analysis is advisory. Missing entries and malformed fields
+                // leave neutral values rather than invalidating playback.
+                t.performance.resize(t.beats.size());
+                if(row.contains("performance") && row.at("performance").is_array()){
+                    const auto& values=row.at("performance");
+                    for(size_t i=0;i<std::min(values.size(),t.performance.size());++i){
+                        const auto& p=values[i];if(!p.is_object())continue;
+                        auto& dst=t.performance[i];
+                        auto unit=[&](const char* key,float& value){
+                            if(p.contains(key) && p.at(key).is_number()){
+                                const double x=p.at(key).get<double>();
+                                if(std::isfinite(x) && x>=0 && x<=1)value=float(x);
+                            }
+                        };
+                        unit("energy",dst.energy);unit("accent",dst.accent);
+                        if(p.contains("phrase") && p.at("phrase").is_number_integer()){
+                            const auto v=p.at("phrase").get<int64_t>();
+                            if(v>=0 && v<=1000000)dst.phrase=int(v);
+                        }
+                        if(p.contains("phrase_start") && p.at("phrase_start").is_boolean())dst.phraseStart=p.at("phrase_start").get<bool>();
+                        if(p.contains("rest") && p.at("rest").is_boolean())dst.rest=p.at("rest").get<bool>();
+                    }
                 }
                 if(!audio.has_parent_path())t.audio="audio/rhythm/"+t.audio;
                 tracks.push_back(std::move(t));
@@ -146,18 +180,36 @@ public:
         const auto i=std::clamp<size_t>(next(),1,b.size()-1);
         return b[i]-b[i-1];
     }
+    Performance performanceAt(int64_t due)const{
+        const auto count=int64_t(song().beats.size());
+        const auto i=due-offset;
+        const Track* source=&song();int64_t local=i;
+        if(i>=count){source=&score.tracks[(track+1)%score.tracks.size()];local-=count;}
+        else if(i<0){
+            if(offset<=0)return {};
+            source=&score.tracks[(track+score.tracks.size()-1)%score.tracks.size()];
+            local+=int64_t(source->beats.size());
+        }
+        if(local<0 || size_t(local)>=source->performance.size())return {};
+        return source->performance[size_t(local)];
+    }
     Note challenge(uint32_t seed,int64_t due,Kit kit)const{
-        const auto end=offset+int64_t(song().beats.size());
-        const bool upcoming=due>=end;
-        const auto selected=upcoming?(track+1)%score.tracks.size():track;
-        const auto& source=score.tracks[selected];
-        const auto first=upcoming?end:offset;
-        // A warning issued before a track change uses the same arrangement
-        // as the corresponding contact after the change.
-        const auto start=std::clamp<int64_t>(due-due%16-first,0,int64_t(source.beats.size())-1);
-        const auto section=std::upper_bound(source.sections.begin(),source.sections.end(),source.beats[size_t(start)])
-                          -source.sections.begin();
-        return note(seed+uint32_t(selected)*8191u,due,kit,unsigned(section+selected));
+        // The global block anchor may belong to the preceding song. Reading
+        // it through performanceAt keeps a pair stable across the seam.
+        const int64_t block=due-due%16;
+        const auto anchor=performanceAt(block);
+        // Quiet passages get a measured drill; rising energy builds into
+        // the crest. Accent chooses the middle tier only near its boundary.
+        const unsigned arrangement=anchor.energy>=.72f?2u:
+            (anchor.energy>=.40f || anchor.accent>=.72f?1u:0u);
+        auto result=note(seed,due,kit,arrangement);
+        const auto current=performanceAt(due);
+        if(result.action==Action::Counter || result.action==Action::Riposte){
+            // A rest at the defensive onset cancels its dependent answer;
+            // a rest on the answer itself must not strand a successful catch.
+            if(performanceAt(due-2).rest)result.action=Action::Rest;
+        }else if(current.rest)result.action=Action::Rest;
+        return result;
     }
     double untilBeat()const{
         const auto& b=song().beats;

@@ -1,0 +1,108 @@
+{
+  "module_id": "projectiles",
+  "title": "Ranged Danmaku Projectiles, Ammo Silhouettes & Emitter Tell",
+  "max_triangles": 1500,
+  "js_module": "projectiles.mjs",
+  "sheet": "renders/projectiles_sheet.png",
+  "assets": [
+    {
+      "id": "proj_catch_diamond",
+      "name": "Catch Diamond",
+      "kind": "catch",
+      "combat_id": "projectile_catch",
+      "glb": "glb/proj_catch_diamond.glb",
+      "triangles": 312,
+      "description": "Hollow spinning ice-white/cyan diamond cage with open central sightline and dithered wake."
+    },
+    {
+      "id": "proj_hazard_cross",
+      "name": "Hazard Cross",
+      "kind": "hazard",
+      "combat_id": "projectile_hazard",
+      "glb": "glb/proj_hazard_cross.glb",
+      "triangles": 152,
+      "description": "Angular amber crossed razor-fins, lower warning chevron, and ember wake leaving adjacent lanes clear."
+    },
+    {
+      "id": "proj_return_chevron",
+      "name": "Return Chevron",
+      "kind": "return",
+      "combat_id": "projectile_return",
+      "glb": "glb/proj_return_chevron.glb",
+      "triangles": 102,
+      "description": "Double forward ice-white riposte chevrons with high-velocity faceted wake aimed at exposed weak points."
+    },
+    {
+      "id": "proj_shot_bolt",
+      "name": "Shot Bolt",
+      "kind": "shot",
+      "combat_id": "player_shot",
+      "glb": "glb/proj_shot_bolt.glb",
+      "triangles": 126,
+      "description": "Player firearm dart with sharp diamond arrowhead, vertical stabilizer, and brass tracer shaft."
+    },
+    {
+      "id": "proj_rune_lance",
+      "name": "Rune Lance",
+      "kind": "rune",
+      "combat_id": "player_cast",
+      "glb": "glb/proj_rune_lance.glb",
+      "triangles": 218,
+      "description": "Extended 2.5x eldritch rune spearhead with twin sigil-barbs and hollow hexagonal wake rings."
+    },
+    {
+      "id": "emitter_tell_ring",
+      "name": "Emitter Tell Ring",
+      "kind": "tell",
+      "combat_id": "ranged_tell",
+      "glb": "glb/emitter_tell_ring.glb",
+      "triangles": 236,
+      "description": "Two-beat enemy emitter charge aperture with octagonal amber shutters, hollow diamond core, and lane arrow."
+    },
+    {
+      "id": "ammo_ball",
+      "name": "Ammo: Ball",
+      "kind": "ammo",
+      "combat_id": "ammo_ball",
+      "glb": "glb/ammo_ball.glb",
+      "triangles": 104,
+      "description": "Standard faceted octahedral lead-silver ball seated in a flanged brass cup-casing."
+    },
+    {
+      "id": "ammo_heavy",
+      "name": "Ammo: Heavy",
+      "kind": "ammo",
+      "combat_id": "ammo_heavy",
+      "glb": "glb/ammo_heavy.glb",
+      "triangles": 168,
+      "description": "Thick flat-nosed chiseled iron slug with deep driving-band grooves for stagger pressure."
+    },
+    {
+      "id": "ammo_cinder",
+      "name": "Ammo: Cinder",
+      "kind": "ammo",
+      "combat_id": "ammo_cinder",
+      "glb": "glb/ammo_cinder.glb",
+      "triangles": 146,
+      "description": "Vented incendiary brass cage housing a glowing ember core behind a finned arrowhead."
+    },
+    {
+      "id": "ammo_bile",
+      "name": "Ammo: Bile",
+      "kind": "ammo",
+      "combat_id": "ammo_bile",
+      "glb": "glb/ammo_bile.glb",
+      "triangles": 112,
+      "description": "Barbed copper-and-glass syringe ampoule filled with sickly-green corrosive bile."
+    },
+    {
+      "id": "ammo_aether",
+      "name": "Ammo: Aether",
+      "kind": "ammo",
+      "combat_id": "ammo_aether",
+      "glb": "glb/ammo_aether.glb",
+      "triangles": 212,
+      "description": "Elongated crystalline hexagonal aether spire bound in brass and tarnished-silver filigree rings."
+    }
+  ]
+}

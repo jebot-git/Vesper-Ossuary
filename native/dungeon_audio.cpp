@@ -1,4 +1,5 @@
 #include "dungeon_audio.hpp"
+#include "redesigned_sfx.hpp"
 #include <SDL.h>
 #include <algorithm>
 #include <cmath>
@@ -101,13 +102,32 @@ iron::SpatialAudio::Priority voicePriority(SoundPriority priority){
 
 DungeonMixer::DungeonMixer(const std::filesystem::path& root){
     auto load=[&](const std::filesystem::path& path){
-        const bool loop=path.filename().string().starts_with("district_");
+        const auto name=path.filename().string();
+        const bool loop=name.starts_with("district_") || name.starts_with("bed_");
         samples.emplace(path.lexically_relative(root).generic_string(),loadSample(path,loop));
     };
     load(root/"audio/ward_bell.wav");
     for(const auto* folder:{"combat","foley"})
         for(const auto& file:std::filesystem::recursive_directory_iterator(root/"audio"/folder))
             if(file.is_regular_file() && file.path().extension()==".wav") load(file.path());
+    for(const auto* bank:sfx::banks){
+        const auto directory=root/sfx::root/bank;
+        const auto manifest=Json::parse(std::ifstream(directory/"manifest.json"));
+        for(const auto& cue:manifest.at("cues")){
+            const std::filesystem::path wav=cue.at("wav").get<std::string>();
+            if(wav.parent_path()!="wav" || wav.extension()!=".wav")
+                throw std::runtime_error("Invalid sound effect path in "+directory.string());
+            load(directory/wav);
+        }
+    }
+    for(const auto& study:sfx::studies)
+        roomDetails.emplace(sfx::environment(study.bed), &samples.at(sfx::environment(study.architecture)));
+    constexpr std::string_view legacyBed="audio/foley/district_";
+    for(const auto& [path,pcm]:samples){
+        if(!path.starts_with(legacyBed))continue;
+        const auto detail=samples.find("audio/foley/architecture_"+path.substr(legacyBed.size()));
+        if(detail!=samples.end())roomDetails.emplace(path,&detail->second);
+    }
 }
 
 void DungeonMixer::update(const hands::Pose& listener,std::span<const SoundEvent> events,
@@ -126,15 +146,11 @@ void DungeonMixer::update(const hands::Pose& listener,std::span<const SoundEvent
         outgoingArchitecture=architecture;
         outgoingCursor=architectureCursor;
         architecture=nullptr;
-        constexpr std::string_view prefix="audio/foley/district_";
-        if(wanted && bedPath.starts_with(prefix)){
-            const auto detail=samples.find("audio/foley/architecture_"+bedPath.substr(prefix.size()));
-            if(detail!=samples.end()){
-                architecture=&detail->second;
-                architectureCursor=architecture->size();
-                roomSequence=uint32_t(chamber)*747796405u+2891336453u;
-                untilArchitecture=sampleRate*(4+roomSequence%5);
-            }
+        if(auto detail=roomDetails.find(bedPath);wanted && detail!=roomDetails.end()){
+            architecture=detail->second;
+            architectureCursor=architecture->size();
+            roomSequence=uint32_t(chamber)*747796405u+2891336453u;
+            untilArchitecture=sampleRate*(4+roomSequence%5);
         }
     }
     for(const auto& event:events){

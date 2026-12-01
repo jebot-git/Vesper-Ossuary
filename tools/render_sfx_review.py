@@ -31,6 +31,7 @@ def render():
         place(t, bank[group][actor][cue], gain)
 
     foley(0, 'district_0', .48, 6.8)
+    foley(.1, 'architecture_0', .42)
     for t, cue in [(0.6, 'step_stone_1'), (1.2, 'step_stone_2'), (1.8, 'pack_open'),
                    (2.6, 'item_mercy_phial_pickup'), (3.4, 'salt_on'), (4.3, 'pack_close'),
                    (5.2, 'holster_draw')]:
@@ -46,15 +47,33 @@ def render():
                    (20.4, 'fire'), (21.0, 'rearm')]:
         combat(t, 'weapons', 'baroness_glass', cue)
     foley(22.4, 'district_3', .64, 7.8)
+    foley(22.55, 'architecture_3', .52)
     foley(23.0, 'gate')
     foley(24.4, 'lift_start')
     foley(26.5, 'lift_dock')
     foley(27.6, 'thunder')
+    write_reel(mix, 'dungeon-sfx.flac')
+
+    # Six seconds per district. Accelerate the scheduling for the gallery but
+    # retain the mixer's real balance between local air and reflected detail.
+    mix = np.zeros(48 * RATE, dtype=np.float64)
+    for district in range(8):
+        start = district * 6
+        foley(start, f'district_{district}', .65, 6)
+        foley(start+1.3, f'architecture_{district}', .65*.68)
+        segment = mix[start*RATE:(start+6)*RATE]
+        fade = np.linspace(0, 1, int(.12*RATE))
+        segment[:len(fade)] *= fade
+        segment[-len(fade):] *= fade[::-1]
+    write_reel(mix, 'district-soundscapes.flac')
+
+
+def write_reel(mix, filename):
     mix *= .87 / max(1., np.abs(mix).max())
     pcm = (mix * 32767).round().astype('<i2')
     subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 's16le',
                     '-ar', str(RATE), '-ac', '1', '-i', 'pipe:0', '-c:a', 'flac',
-                    str(ROOT / 'review/dungeon-sfx.flac')], input=pcm.tobytes(), check=True)
+                    str(ROOT / 'review' / filename)], input=pcm.tobytes(), check=True)
 
 
 if __name__ == '__main__':

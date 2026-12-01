@@ -11,6 +11,7 @@ sys.path.insert(0,str(ROOT))
 from library.player_attacks import CASTS, COUNTER_MARKS, MARK_DIRECTIONS, MELEE, STROKES
 from library.melee import RECIPES as MELEE_RECIPES
 from library.equipment_selection import RIFLES, POLEARMS
+from library.final_pistols import FINAL_PISTOLS, PISTOL_DIR, fitted_contacts, pistol_manifest
 from library.roster import all_assets
 from library.weapon_profiles import profiles, playable
 from library.weapon_motion import BREECH_FRAMES, MELEE_KEYS, RANGED_KEYS
@@ -50,13 +51,15 @@ def melee_actions(style):
     }
 
 
-def feeding(slug, family):
+PISTOL_SPIN_COCK = {'pilgrims_compass', 'baroness_glass', 'borrowed_minute'}
+
+
+def feeding(slug, family, profile=None, final=None):
     if family == 'pistol':
-        if slug in {'condemned_visage', 'sigil_fingers', 'vesper_bellows'}:
-            capacity = {'condemned_visage': 1, 'sigil_fingers': 6, 'vesper_bellows': 12}[slug]
-            return {'capacity': capacity, 'working': 'hammer', 'spinCock': False}
-        rapid = slug in {'baroness_glass','borrowed_minute','pilgrims_compass','sigil_fingers'}
-        return {'capacity': 6 if rapid else 4, 'working': 'hammer', 'spinCock': rapid}
+        capacity = final['capacity'] if final else 6
+        spin = slug in PISTOL_SPIN_COCK
+        radius = final['r_chamber_m'] if final else (profile or {}).get('chamberRadius', 0.017)
+        return {'capacity': capacity, 'working': 'hammer', 'spinCock': spin, 'chamberRadius': round(float(radius), 4)}
     if slug in RIFLES:
         capacity={'dolmen_oracle':4,'abbey_positive':6,'chimes_of_ice':5,
                   'comet_brood':4,'triune_obelisk':5,'rook_of_frost':6}[slug]
@@ -156,6 +159,8 @@ def build():
             effect=mark_effects[mark]
             assert effect['preset'] in effect_packs[effect['pack']],(mark,effect)
     design=profiles()
+    pistols=pistol_manifest()
+    lineup_models=json.loads((PISTOL_DIR.parent/'roster.json').read_text())['models']
     weapons={}
     mounts={make.__name__:(pitch,hold) for _,make,pitch,hold in MELEE_RECIPES}
     for slug,asset in sorted(all_assets().items()):
@@ -194,7 +199,17 @@ def build():
                                     'loadWindow','glyphMount','leverGrip')},
                        'actions':actions}
         if role == 'ranged':
-            weapons[slug]['feed'] = feeding(slug, family)
+            final_slug = FINAL_PISTOLS.get(slug)
+            weapons[slug]['feed'] = feeding(slug, family, profile, pistols[final_slug] if final_slug else None)
+            if final_slug:
+                fitted = fitted_contacts(final_slug)
+                weapons[slug]['lineupModel'] = final_slug
+                weapons[slug]['displayName'] = lineup_models[final_slug]['name']
+                for key in ('returnSocket','interceptDisk','cylinderFace','cylinderPivot','cylinderOpenSide'):
+                    weapons[slug]['contacts'][key] = fitted[key]
+            elif family == 'pistol':
+                face = profile.get('cylinderFace', [0.0, 0.088, 0.002])
+                weapons[slug]['contacts']['cylinderFace'] = [round(float(v), 4) for v in face]
         if slug in mounts and slug not in POLEARMS:
             pitch,hold=mounts[slug]
             right=melee_mount(pitch,hold)

@@ -14,10 +14,11 @@ def render(executable, output):
     sets = json.loads((ROOT / 'armour/catalog.json').read_text())['sets']
     armour = json.loads((ROOT / 'combat/balance.json').read_text())['armour']
     rows = [('bare', 'Bare hands', 'Unequipped', 0, 0)]
-    for key in ('candle_novice', 'gilded_scarab'):
+    for key in ('candle_novice', 'gate_custodian'):
         piece = armour[key]['pieces']['arms']
         rows.append((key, sets[key]['name'], sets[key]['weightClass'].capitalize(),
                      piece['weightKg'], piece['defence']['physical']))
+    rows.append(('controller_fist', 'Controller fist', 'Bare hands', 0, 0))
     with TemporaryDirectory() as directory:
         subprocess.run([str(executable), '--root', str(ROOT), '--review', directory], check=True)
         width, height, top, bottom, gutter = 560, 520, 66, 72, 5
@@ -33,7 +34,7 @@ def render(executable, output):
             sheet.paste(ink, (x, y), ink)
 
         label(18, 7, 'FIRST-PERSON ARMOUR FIT', '#f3e8cc')
-        label(20, 38, 'Left hand points. Right hand opens. Same grips and camera in each view.', '#c1bab0')
+        label(20, 38, 'Controller poses: point / open, then fists. Same camera in each view.', '#c1bab0')
         for i, (key, title, kind, kg, defence) in enumerate(rows):
             x = i * (width + gutter)
             with Image.open(Path(directory) / (key + '.png')) as frame:

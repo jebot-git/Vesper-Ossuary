@@ -308,7 +308,7 @@ public:
     // contactId identifies a single attack collision or one individual bolt. A
     // marked catch awards one live charge, even if the two hands overlap it.
     int receive(uint64_t contactId,BodyPart location,const std::string& move,Defence defence,
-                size_t hand=0,bool markedBolt=false,int* absorbed=nullptr,bool charted=false) {
+                size_t hand=0,bool markedBolt=false,int* absorbed=nullptr,bool charted=false,double chartReturnWindow=0) {
         if(absorbed)*absorbed=0;
         if (hp<=0 || !player.champion.alive() || (move!="attack" && move!="counter")) return 0;
         const auto& source=enemy.at("actions").at(move);
@@ -330,7 +330,7 @@ public:
                 if (caught) {
                     ++opening;
                     marksLeft=0;
-                    openUntil=now+vr::cadence::answerWindow(enemy.at("riposteWindowSeconds").get<double>());
+                    openUntil=now+std::max(chartReturnWindow,vr::cadence::answerWindow(enemy.at("riposteWindowSeconds").get<double>()));
                     charges[hand]=Charge{player.equipmentRevision(hand),opening,openUntil};
                 }
                 return 0;

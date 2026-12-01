@@ -68,6 +68,30 @@ int main() try {
             length(motion.map(grip).p-grip.p)<.0001f,"ending combat did not restore exploration");
     motion.begin(entry);motion.step(room,enemies[1],44,.3f);motion.end();
     require(!motion.active() && length(motion.map(entry).p-entry.p)<.0001f,"second engagement accumulated combat offsets");
+    // Moving physically after the first landing must become the origin of
+    // the next virtual sweep, including the hand's rigid head-relative pose.
+    dungeon::DungeonRoom tight;
+    tight.floors={{-.8f,.8f,-3.f,3.f}};
+    const Pose tracked{{0,1.6f,2.4f},{}};
+    Pose moved=tracked; moved.p.x+=.30f;
+    Pose movedHand=moved; movedHand.p=movedHand.p+Vec3{.12f,-.25f,-.3f};
+    motion.begin(tracked);
+    motion.step(tight,{0,0,0},0,0.f,{},true,tracked.p);
+    const auto before=motion.map(moved);
+    motion.step(tight,{0,0,-.8f},1,0.f,{},false,moved.p);
+    require(length(motion.map(moved).p-before.p)<.0001f,"disabled travel recentered physical head");
+    motion.step(tight,{0,0,-.8f},3,0.f,{},true,moved.p);
+    require(length(motion.map(moved).p-before.p)<.0001f,"maneuver snapped away from actual tracked head");
+    const auto offset=movedHand.p-moved.p;
+    for(int frame=0;frame<50;++frame){
+        motion.step(tight,{0,0,-.8f},3,frame/50.f,{},true,moved.p);
+        const auto eye=motion.map(moved),hand=motion.map(movedHand);
+        require(tight.walkable(eye.p),"reanchored maneuver crossed wall");
+        require(length(iron::rotate(hands::inverse(eye.q),hand.p-eye.p)-offset)<.0001f,
+                "reanchored maneuver changed head-to-hand offset");
+    }
+    require(length(motion.map(moved).p-before.p)>.05f,"allowed reanchored maneuver did not move");
+    motion.end();
     dungeon::DungeonRoom split;
     split.floors={{-1,1,-1,3},{2,4,-1,3}};
     motion.begin(entry);

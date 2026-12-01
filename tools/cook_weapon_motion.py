@@ -9,10 +9,17 @@ from cook_dungeon_motion import bake
 ROOT=Path(__file__).resolve().parents[1]
 
 def main():
+    from cook_final_pistols import cook as cook_final_pistol
+    from library.final_pistols import FINAL_PISTOLS
     weapons=json.loads((ROOT/'combat/player-weapons.json').read_text())['weapons']
     paths=sorted({w['asset'] for w in weapons.values()})
     output=bytearray(b'VWM1'+struct.pack('<I',len(paths)))
     for path in paths:
+        slug = Path(path).stem
+        if path == f'assets/weapons/{slug}.glb' and slug in FINAL_PISTOLS:
+            _, body = cook_final_pistol(FINAL_PISTOLS[slug])
+            name=path.encode(); output.extend(struct.pack('<H',len(name))+name+body)
+            continue
         skin=Skin(ROOT/path)
         raw=(ROOT/path).read_bytes(); doc=json.loads(raw[20:20+struct.unpack_from('<I',raw,12)[0]])
         attrs=doc['meshes'][0]['primitives'][0]['attributes']

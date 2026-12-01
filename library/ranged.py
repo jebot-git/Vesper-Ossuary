@@ -22,8 +22,8 @@ def chain(b, path, radii, material):
         b.rod(a, end, first, material, last, 6)
 
 
-def sleeve(b, start, end, back, front, material):
-    b.rod((0,start,.088),(0,end,.088),back,material,front,8)
+def sleeve(b, start, end, back, front, material, z=.088):
+    b.rod((0,start,z),(0,end,z),back,material,front,8)
 
 
 def crystal(b, x,y,z, rx,ry,rz, material):
@@ -86,28 +86,109 @@ def death_mask_cameos(b):
               [.0008,.0007,.0008,.0004],'iron')
 
 
+# Per-pistol sculpted cylinder specs: (capacity, outer_radius, chamber_radius, drum_mat, trim_mat).
+# Non-playable legacy pistols fall back to a 6-chamber service drum.
+PISTOL_CYLINDERS = {
+    "condemned_visage": (4, .0255, .0145, "iron", "brass"),
+    "pilgrims_compass": (5, .0235, .0140, "iron", "brass"),
+    "baroness_glass": (6, .0255, .0160, "glass", "steel"),
+    "sigil_fingers": (8, .0280, .0185, "iron", "blood"),
+    "borrowed_minute": (10, .0305, .0210, "brass", "iron"),
+    "vesper_bellows": (12, .0320, .0225, "brass", "iron"),
+}
+
+
+def build_pistol_cylinder(b, key, base, accent):
+    """Sculpt a faceted, chamber-count-legible cylinder with rear ratchet and crane arm."""
+    cap, r_outer, r_ch, drum_mat, trim_mat = PISTOL_CYLINDERS.get(
+        key, (6, .0265, .0170, "iron", base)
+    )
+    y0, y1 = -.002, .034  # 36 mm cylinder length; rear face at Y = -0.002 m (glTF Z = +0.002 m)
+    b.kit.part("Cylinder", (0, .015, .088), "Grip")
+
+    # Under-frame crane/yoke hub & thin yoke arm (swings cleanly with the cylinder).
+    crane_z = .088 - r_outer - .0015
+    b.rod((0, .004, crane_z), (0, .028, crane_z), .0045, trim_mat, sides=6)
+    b.rod((0, .016, crane_z), (0, .016, .088), .004, trim_mat, sides=5)
+
+    if cap == 1:
+        # Condemned Visage: heavy octagonal single-breech cannon drum with central bore.
+        b.rod((0, y0, .088), (0, y1, .088), r_outer, drum_mat, sides=8)
+        for st in (y0 + .002, y1 - .005):
+            b.rod((0, st, .088), (0, st + .003, .088), r_outer + .001, trim_mat, sides=8)
+        # Central recessed dark bore collar on rear & front faces.
+        b.rod((0, y0 - .0008, .088), (0, y0 + .002, .088), .0105, "iron", sides=8)
+        b.rod((0, y0 - .0012, .088), (0, y0 + .0005, .088), .0075, trim_mat, sides=8)
+    else:
+        # Multi-chamber fluted drum: central core + N exterior chamber lobes forming crisp flutes.
+        r_core = max(.0085, r_ch - .0032)
+        b.rod((0, y0, .088), (0, y1, .088), r_core, drum_mat, sides=max(8, cap))
+        # Central rear ratchet star hub.
+        b.rod((0, y0 - .0012, .088), (0, y0 + .0015, .088), min(.008, r_core * .85), trim_mat, sides=max(6, cap))
+        # Exterior chamber lobes & recessed rear bore rings on exact r_ch pitch circle.
+        lobe_r = min(.0092, max(.0058, r_outer - r_ch))
+        bore_r = lobe_r * .62
+        lobe_sides = 5 if cap >= 8 else 6
+        for i in range(cap):
+            ang = 2 * pi * i / cap
+            cx = r_ch * sin(ang)
+            cz = .088 + r_ch * cos(ang)
+            b.rod((cx, y0, cz), (cx, y1, cz), lobe_r, drum_mat, sides=lobe_sides)
+            b.rod((cx, y0 - .0006, cz), (cx, y0 + .0016, cz), bore_r, trim_mat, sides=lobe_sides)
+        # Front & rear chamfered retention bands that preserve the fluted silhouette.
+        band_r = r_ch + lobe_r * .78
+        for st in (y0 + .002, y1 - .005):
+            b.rod((0, st, .088), (0, st + .003, .088), band_r, trim_mat, sides=max(8, cap))
+    b.fixed()
+
+
 def pistol(b, key, length):
     rake, heel, width, base, accent = PISTOLS[key]
+    cap, r_outer, r_ch, _, _ = PISTOL_CYLINDERS.get(key, (6, .0265, .0170, "iron", base))
+    bore_z = .088 + r_ch
+    top_z = max(.119, .088 + r_outer + .0038)
+    bot_z = min(.056, .088 - r_outer - .0035)
+    # Recessed viewing window width on wide frames; flared bolster on slim frames.
+    win_w = min(width, max(.038, r_outer * 1.50)) if key in ("condemned_visage", "vesper_bellows") else width
+    bolster_w = max(width, .038) if key in ("baroness_glass", "pilgrims_compass") else width
+
     b.wrap((0,-rake,-heel),(0,0,0),.021,"leather",base)
     b.rod((0,0,0),(0,-.016,.045),.019,base,.025)
     crystal(b,0,-rake,-heel,.032,.036,.018,accent)
     # Paired cameo rivets are visible on the butt from either hand.
     for hand in (-1,1):
         crystal(b,hand*.028,-rake,-heel,.005,.012,.010,base)
-    # Leave a side-to-side window for the runtime cylinder. The rear shield
-    # masks the cartridge heads until the crane swings beyond the frame.
-    side_panel(b,[(-.055,.073),(-.039,.106),(-.008,.114),
-                  (-.008,.058),(-.025,.036)],width,base)
-    side_panel(b,[(.039,.058),(.039,.116),(.085,.111),
-                  (length*.78,.096),(length*.79,.064)],width,base)
-    side_panel(b,[(-.008,.116),(.039,.116),(.039,.124),(-.008,.124)],width*.78,base)
-    side_panel(b,[(-.025,.037),(.055,.046),(.039,.058),(-.008,.058)],width,base)
-    b.rod((0,-.012,.088),(0,-.007,.088),.028,base,sides=12)
-    b.kit.part("Cylinder",(0,.015,.088),"Grip")
-    b.rod((0,-.004,.088),(0,.034,.088),.027,"iron",sides=16)
-    for station in (-.001,.030):
-        b.rod((0,station,.088),(0,station+.003,.088),.0278,base,sides=16)
-    b.fixed()
+    # Leave a generous side-to-side window (Y = -0.011..0.039) for the sculpted cylinder.
+    # Rear shield sits 8 mm behind cylinder rear face (Y = -0.002) so breech_open never clips.
+    side_panel(b,[(-.055,.073),(-.039,top_z-.004),(-.011,top_z),
+                  (-.011,bot_z),(-.025,.036)],bolster_w,base)
+    side_panel(b,[(.039,bot_z),(.039,top_z),(.085,max(.114,bore_z+.014)),
+                  (length*.78,bore_z+.008),(length*.79,max(.064,bot_z+.008))],bolster_w,base)
+    # Top strap clears cylinder outer radius by >= 3.8 mm.
+    side_panel(b,[(-.011,top_z),(.039,top_z),(.039,top_z+.008),(-.011,top_z+.008)],
+               min(win_w*.78, r_outer*1.35),base)
+    # Lower frame rail scalloped on the left (shifted +4 mm X, narrow) for clean swing-out clearance.
+    side_panel(b,[(-.025,bot_z-.019),(.055,bot_z-.010),(.039,bot_z),(-.011,bot_z)],
+               min(win_w*.66, .026),base,x=.004)
+    # Rear shield breech plate at Y = -0.015..-0.010 m (8 mm clearance to cylinder Y = -0.002).
+    b.rod((0,-.015,.088),(0,-.010,.088),r_outer+.001,base,sides=12)
+    # Stepped forcing cone aligning the top chamber (bore_z) directly into the barrel.
+    b.rod((0,.036,bore_z),(0,.043,bore_z),min(.0145, r_outer*.55),base,sides=8)
+
+    # Per-pistol receiver framing accents (bone knuckle cradle, Roman dial cheeks, recessed windows).
+    if key == "sigil_fingers":
+        for dy in (.002, .018, .032):
+            chain(b, [(.018, dy, bot_z), (r_outer + .005, dy, .076), (r_outer + .004, dy, .098)],
+                  [.004, .0035, .0025], "bone")
+    elif key == "borrowed_minute":
+        # Roman-dial cheek bezels flank the rear/front bridges (outside cylinder swing clearance).
+        for sign in (-1, 1):
+            side_panel(b, [(-.014, bot_z), (-.008, bot_z + .004), (-.008, top_z - .004), (-.014, top_z)],
+                       .006, accent, x=sign * (r_outer + .003))
+            side_panel(b, [(.038, bot_z + .004), (.046, bot_z), (.046, top_z), (.038, top_z - .004)],
+                       .006, accent, x=sign * (r_outer + .003))
+
+    build_pistol_cylinder(b, key, base, accent)
     name,pivot,turn,travel=PISTOL_WORKS[key]
     if key!="vesper_bellows":
         b.moving(name,pivot,turn,travel)
@@ -116,7 +197,7 @@ def pistol(b, key, length):
         b.ring(-.05,.099,.051,.008,"brass",.071)
         crystal(b,-.05,.066,.099,.033,.011,.033,"glass")
         b.fixed()
-        sleeve(b,.108,length,.028,.016,"steel")
+        sleeve(b,.108,length,.028,.016,"steel",z=bore_z)
     elif key == "trinity_flame":
         for x,reach in [(-.034,.72),(0,.99),(.034,.81)]:
             chain(b,[(x*.3,.062,.078),(x,.13,.094),(x,length*reach,.097)],
@@ -128,17 +209,17 @@ def pistol(b, key, length):
             b.moving("Pleat"+str(i),(0,station,.085),travel=(0,-.006*(i+1),0))
             side_panel(b,[(station,.055),(station+.006,.122),(station+.015,.118),
                           (station+.018,.06)],width*(1.7-.12*i),accent)
-        b.moving("BellowsLip",(0,length*.78,.088),travel=(0,-.036,0))
-        sleeve(b,length*.78,length,.038,.031,"brass")
+        b.moving("BellowsLip",(0,length*.78,bore_z),travel=(0,-.036,0))
+        sleeve(b,length*.78,length,.029,.024,"brass",z=bore_z)
     elif key == "tide_conch":
         for i in range(4):
             crystal(b,-.009*i,.098+i*.030,.088,.064-.009*i,
                     .061-.007*i,.069-.009*i,accent if i%2 else "bone")
-        sleeve(b,.141,length,.016,.049,"bone")
+        sleeve(b,.141,length,.016,.049,"bone",z=bore_z)
     elif key == "baroness_glass":
-        sleeve(b,.063,length,.019,.011,"glass")
+        sleeve(b,.063,length,.018,.011,"glass",z=bore_z)
         for x in (-.023,.023):
-            chain(b,[(x,.065,.075),(x*.7,.145,.076),(x*.3,length,.09)],
+            chain(b,[(x,.065,.075),(x*.7,.145,.082),(x*.3,length,bore_z+.002)],
                   [.011,.007,.003], "brass")
         b.fixed()
         chain(b,[(0,-.034,-.08),(0,.07,-.029),(0,.079,.053)],
@@ -146,32 +227,37 @@ def pistol(b, key, length):
     elif key == "sigil_fingers":
         for i in range(4):
             x=(i-1.5)*.023
-            chain(b,[(x*.5,.057,.083),(x,.135,.113),(x,length-.017*abs(i-1),.092)],
+            chain(b,[(x*.5,.057,.083),(x,.135,.113),(x,length-.017*abs(i-1),.098)],
                   [.021,.017,.005],"bone")
             crystal(b,x,.143,.112,.011,.016,.013,accent)
+        b.fixed()
+        sleeve(b,.044,length*.94,.014,.011,"iron",z=bore_z)
     elif key == "rite_chalice":
-        sleeve(b,.065,.128,.025,.024,"brass")
-        sleeve(b,.128,length,.023,.074,"brass")
+        sleeve(b,.065,.128,.025,.024,"brass",z=bore_z)
+        sleeve(b,.128,length,.023,.074,"brass",z=bore_z)
         crystal(b,0,.158,.044,.042,.033,.036,accent)
     elif key == "borrowed_minute":
         b.fixed()
-        b.rod((-.036,.104,.078),(.036,.104,.078),.060,"brass",sides=12)
+        # Shift clock drum forward +8 mm (Y = 0.112 m, R = 0.054 m) to clear the 8-chamber drum cleanly.
+        b.rod((-.036,.112,.078),(.036,.112,.078),.054,"brass",sides=12)
         for x in (-.039,.039):
-            crystal(b,x,.104,.078,.008,.052,.052,"ceramic")
+            crystal(b,x,.112,.078,.008,.047,.047,"ceramic")
             b.moving(name,pivot,turn,travel)
-            b.rod((x*1.12,.104,.078),(x*1.12,.128,.100),.005,"iron",sides=4)
+            b.rod((x*1.12,.112,.078),(x*1.12,.134,.098),.005,"iron",sides=4)
             b.fixed()
-        sleeve(b,.118,length,.033,.021,"iron")
+        sleeve(b,.122,length,.028,.019,"iron",z=bore_z)
     elif key == "pilgrims_compass":
         for side in (-1,1):
             x=side*.042
-            chain(b,[(0,.065,.082),(x,.147,.089),(x*.28,length,.094)],
+            chain(b,[(0,.065,.082),(x,.147,.094),(x*.28,length,bore_z)],
                   [.022,.014,.007], "brass")
-        crystal(b,0,.095,.101,.037,.044,.016,"glass")
+        crystal(b,0,.095,.103,.034,.042,.014,"glass")
+        b.fixed()
+        sleeve(b,.044,length*.96,.013,.010,"iron",z=bore_z)
     else:  # Condemned Visage, porcelain death mask seen in profile.
         death_mask_cameos(b)
         b.fixed()
-        sleeve(b,.13,length,.029,.026,"iron")
+        sleeve(b,.13,length,.028,.025,"iron",z=bore_z)
 
 
 # Shoulder-to-palm extent and cheek height define the butt profile.
@@ -392,8 +478,11 @@ def aim_furniture(b,profile,count,trim):
     aperture(b,front,z,.014,count,"bone",.004)
     if profile["family"] == "relic":
         return  # The orrery and censer suspend both rims on their own ribs.
+    z_stalk = .112 if profile["family"] == "pistol" else .093
     for y,r in ((back,radius),(front,.014)):
-        b.rod((0,y,.093),(0,y,z-r-.006),.009,trim,sides=5)
+        top_stalk = z-r-.006
+        if top_stalk > z_stalk + .003:
+            b.rod((0,y,z_stalk),(0,y,top_stalk),.009,trim,sides=5)
 
 
 def relic(b,key,profile):

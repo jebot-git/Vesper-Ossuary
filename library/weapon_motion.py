@@ -34,8 +34,8 @@ def bake_breech(rig):
         swing = max(0., (t - .12) / .88)
         angle = 1.22 * swing * swing * (3 - 2 * swing)
         latch = min(1., t / .12)
-        offset = Vector((-.082 * sin(angle), -.005 * latch,
-                         .082 * (cos(angle) - 1)))
+        offset = Vector((-.086 * sin(angle), -.004 * latch,
+                         .064 * (cos(angle) - 1)))
         bone.location = basis @ offset
         bone.keyframe_insert('location', frame=frame, group=bone.name)
     track = rig.animation_data.nla_tracks.new()

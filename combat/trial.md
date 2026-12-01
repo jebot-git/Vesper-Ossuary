@@ -1,6 +1,6 @@
 # Ward trial
 
-Train at the camp against the Warden's directional crush or the Widow's Oculus volley. The champion starts with a Sainted Sabre and a Baroness Glass pistol. Health, wounds, armour, resource costs and earned skill practice carry between fights in the same session.
+Train at the camp against the Warden's directional crush or the Widow's Oculus volley. The champion starts with a Sainted Sabre and a six-round Grafting Knuckle pistol. Health, wounds, armour, resource costs and earned skill practice carry between fights in the same session.
 
 Run the native `ward_trial` executable from the asset root, or start it with `--root PATH`. For a direct build:
 

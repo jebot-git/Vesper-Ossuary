@@ -1,0 +1,1857 @@
+{
+  "version": 1,
+  "title": "Night Study final lineup",
+  "purpose": "Art direction and static model selection for the eight existing dungeon districts",
+  "enemy_count": {
+    "district_residents": 32,
+    "universal_denizens": 2,
+    "residents": 34,
+    "mimic_family": 1,
+    "player_derived_doppelganger": 1,
+    "total": 36
+  },
+  "floors": [
+    {
+      "district": 0,
+      "name": "Quarantine Close",
+      "theme": "Isolation houses, leaded windows and patient effects left in the street.",
+      "signature": "the_counterpane",
+      "enemies": [
+        {
+          "id": "erratum",
+          "function": "scout",
+          "reason": "The little paper frog can pass for a discarded quarantine notice until its offset head snaps into register."
+        },
+        {
+          "id": "selvage_hare",
+          "function": "flanker",
+          "reason": "Spool ears catch the light below a sill; the hinged hind legs fold together before it crosses the lane."
+        },
+        {
+          "id": "duvet_host",
+          "function": "guard",
+          "reason": "A standing bundle of sickroom upholstery fills a doorway. The cheek pressed through one shoulder shows the side of its bash."
+        },
+        {
+          "id": "the_counterpane",
+          "function": "landmark",
+          "reason": "A whole isolation bed walks out under its own canopy. The row of closing eyes travels toward the leg about to lift."
+        }
+      ],
+      "chest": {
+        "name": "Traveling Effects Trunk",
+        "donor": "wardrobe_trunk_mimic",
+        "placement": "Brass corners and worn quarantine livery read as a patient's locked luggage.",
+        "incense": "Smoke wicks through the piping and pauses at one seam as the hidden lining inhales.",
+        "breach": "The lining peels out from under the lid and the case rises on its folded supports.",
+        "variant_index": "containers/index.json",
+        "key": 0
+      },
+      "cache_examples": [
+        "armour_patchwork",
+        "salt_purse"
+      ]
+    },
+    {
+      "district": 1,
+      "name": "Anatomical Theatre",
+      "theme": "Tile, marble, tiered benches and the geometry of a body laid open.",
+      "signature": "drip_aunt",
+      "enemies": [
+        {
+          "id": "furl",
+          "function": "skirmisher",
+          "reason": "A ribbon of muscle turns both ears toward the operating slab before it uncoils across the tile."
+        },
+        {
+          "id": "dip_angle",
+          "function": "bruiser",
+          "reason": "Its suspended face hangs between two knuckle-feet like a teaching specimen. Weight visibly transfers to the planted fist."
+        },
+        {
+          "id": "stilts_at_midnight",
+          "function": "flanker",
+          "reason": "The porcelain stand could be theatre furniture. Each lifted stilt exposes the suspended tissue beneath."
+        },
+        {
+          "id": "drip_aunt",
+          "function": "landmark",
+          "reason": "A rigid white sleeve and a yielding elbow demonstrate two kinds of anatomy in one sweep. Read the sleeve before the reach."
+        }
+      ],
+      "chest": {
+        "name": "Instrument Sterilizer",
+        "donor": "kiln_sagger_mimic",
+        "placement": "Glazed instrument case with surgical-metal fittings picks up the theatre's pale tile.",
+        "incense": "Smoke beads around the lid gasket and sinks into the seam in short pulses.",
+        "breach": "The lid lifts like a sterile instrument tray; the dark soft core gives the clean shell a second articulation.",
+        "variant_index": "containers/index.json",
+        "key": 1
+      },
+      "cache_examples": [
+        "suture_spool",
+        "mercy_phial"
+      ]
+    },
+    {
+      "district": 2,
+      "name": "Cinder Pumpworks",
+      "theme": "Grate floors, riveted pressure vessels and the working hoist.",
+      "signature": "bellied_draw",
+      "enemies": [
+        {
+          "id": "sagger_pup",
+          "function": "charger",
+          "reason": "The iron-strapped kiln hound's raised wheel slips before its short, heavy rush."
+        },
+        {
+          "id": "flange_walker",
+          "function": "guard",
+          "reason": "A walking pressure bell breaks the silhouette of the stationary boilers. The tripod settles on two feet to free the striking one."
+        },
+        {
+          "id": "engobe_skater",
+          "function": "flanker",
+          "reason": "Its triangular ridged body skates across the grate while the two narrow stilts briefly line up edge-on."
+        },
+        {
+          "id": "bellied_draw",
+          "function": "landmark",
+          "reason": "The colossus reads as a third boiler until the arms separate. Its great paddles frame the exposed kiln belly."
+        }
+      ],
+      "chest": {
+        "name": "Boiler Charge Sagger",
+        "donor": "kiln_sagger_mimic",
+        "placement": "A sooted furnace-charge coffer echoes boiler hoops and hotter clinker surfaces.",
+        "incense": "The smoke catches a rhythmic leak between the iron hoop and the ceramic lip.",
+        "breach": "The iron-bound shell tips apart and the exposed kiln core rocks forward over the grate.",
+        "variant_index": "containers/index.json",
+        "key": 2
+      },
+      "cache_examples": [
+        "incense_cone",
+        "sharpening_stone"
+      ]
+    },
+    {
+      "district": 3,
+      "name": "Winter Conservatory",
+      "theme": "Glasshouse rafters, espalier wires, frost and sickly citrus.",
+      "signature": "false_harvest",
+      "enemies": [
+        {
+          "id": "throat_grapnel",
+          "function": "overhead threat",
+          "reason": "Its three hooks belong among pruning wires. The fruit travels up the central vine before the lowest hook swings."
+        },
+        {
+          "id": "molar_doe",
+          "function": "charger",
+          "reason": "The gap beneath its ivory tooth arch remains legible against green glass; the row of buds closes before the thrust."
+        },
+        {
+          "id": "espalier_uncle",
+          "function": "guard",
+          "reason": "A wide trellis of limbs blocks one approach while leaving daylight between the ribs. Watch the row that unhooks."
+        },
+        {
+          "id": "false_harvest",
+          "function": "landmark",
+          "reason": "A rooted split gourd dominates a planting bed. Look between its two stalks as the seam opens for a slow projectile."
+        }
+      ],
+      "chest": {
+        "name": "Propagation Cradle",
+        "donor": "citrus_cradle_mimic",
+        "placement": "Willow slats and a verdigris frame make the coffer look like a glasshouse planting crate.",
+        "incense": "Smoke slides between the slats and a root draws it back toward the latch.",
+        "breach": "The rind lid splits along the basket rim; root legs unfurl under the same slats.",
+        "variant_index": "containers/index.json",
+        "key": 3
+      },
+      "cache_examples": [
+        "salt_purse",
+        "bile_cartridges"
+      ]
+    },
+    {
+      "district": 4,
+      "name": "Flooded Chancel",
+      "theme": "Blue-green water, corroded rails and partially submerged liturgical fittings.",
+      "signature": "the_long_equalizer",
+      "enemies": [
+        {
+          "id": "puckerling",
+          "function": "scout",
+          "reason": "Low salt ridges and two suction mouths read even at the waterline. The nearest lip flattens before a roll."
+        },
+        {
+          "id": "bilge_fan",
+          "function": "ranged flanker",
+          "reason": "Light passes through the ray's central opening. The spars close around that opening before a broadside."
+        },
+        {
+          "id": "bucket_calf",
+          "function": "guard",
+          "reason": "A low amphibian cradles a bronze pressure bell like a drowned altar vessel. Its inhale raises the bell before a lunge."
+        },
+        {
+          "id": "the_long_equalizer",
+          "function": "landmark",
+          "reason": "The two sides of the U rise above the flooded rail. Watch which pressure bladder empties before the body unfolds."
+        }
+      ],
+      "chest": {
+        "name": "Drowned Offering Locker",
+        "donor": "decompression_mimic",
+        "placement": "A pressure-sealed offering locker belongs among the chancel's corroded railings.",
+        "incense": "At close range a strand of smoke pulls down around the wet gasket; the tell must read in the chancel's reduced incense range.",
+        "breach": "The rear seal hinges up and the bladder and teeth expand from the dry cavity.",
+        "variant_index": "containers/index.json",
+        "key": 4
+      },
+      "cache_examples": [
+        "mercy_phial",
+        "plain_cartridges"
+      ]
+    },
+    {
+      "district": 5,
+      "name": "Astral Scriptorium",
+      "theme": "An armillary, ink, ruled paper and instruments for observing the night sky.",
+      "signature": "aurora_yoke",
+      "enemies": [
+        {
+          "id": "smudge_kite",
+          "function": "ranged flanker",
+          "reason": "The membranes read as sheets above a writing desk; its trailing ribbons rise before the ink sac drops."
+        },
+        {
+          "id": "polar_comb",
+          "function": "charger",
+          "reason": "The dorsal comb echoes the graduations on a star chart. Its wave travels toward the leg about to kick."
+        },
+        {
+          "id": "compass_bloom",
+          "function": "ward",
+          "reason": "Eight limbs divide the floor like a compass rose. One opposed pair lifts away from the core to mark an axis."
+        },
+        {
+          "id": "aurora_yoke",
+          "function": "landmark",
+          "reason": "A body hangs in the clear gap between two armillary-like crescents. Their separation leads the lateral attack."
+        }
+      ],
+      "chest": {
+        "name": "Transit Instrument Case",
+        "donor": "bussola_mimic",
+        "placement": "An octagonal instrument case sits naturally under the armillary.",
+        "incense": "A thin curl of smoke hangs on the compass rim as if caught on an unseen needle.",
+        "breach": "Caliper feet separate and the compass case pitches its open calculating surface toward the player.",
+        "variant_index": "containers/index.json",
+        "key": 5
+      },
+      "cache_examples": [
+        "incense_cone",
+        "aether_cartridges"
+      ]
+    },
+    {
+      "district": 6,
+      "name": "Mourning Viaduct",
+      "theme": "Long exposed arcades, iron parapets, wind and funeral processions.",
+      "signature": "declination_ox",
+      "enemies": [
+        {
+          "id": "untasted",
+          "function": "aerial skirmisher",
+          "reason": "The seed glider catches the bridge wind. Both fan wings cup before the diagonal dive."
+        },
+        {
+          "id": "register_horse",
+          "function": "charger",
+          "reason": "A procession horse made from a press frame preserves a window through its flank, visible against the sky before it turns."
+        },
+        {
+          "id": "hemisomnist",
+          "function": "duelist",
+          "reason": "A mourning curtain winds around the single standing leg before the dancer pivots in the arcade."
+        },
+        {
+          "id": "declination_ox",
+          "function": "landmark",
+          "reason": "Its three-footed stance spans the bridge visually. The vane levels into the wind before the charge."
+        }
+      ],
+      "chest": {
+        "name": "Pallbearer's Transit Trunk",
+        "donor": "wardrobe_trunk_mimic",
+        "placement": "A reinforced funeral trunk shares the parapet's ironwork and the procession's mourning colours.",
+        "incense": "Smoke threads the straps lengthwise and all the threads draw taut together.",
+        "breach": "The reinforced trunk stands on its concealed supports and drags the mourning lining free of its bands.",
+        "variant_index": "containers/index.json",
+        "key": 6
+      },
+      "cache_examples": [
+        "armour_patchwork",
+        "heavy_cartridges"
+      ]
+    },
+    {
+      "district": 7,
+      "name": "Inverted Reliquary",
+      "theme": "Inverted capitals and an octagonal shrine hanging from chains around a red crystal.",
+      "signature": "the_last_impression",
+      "enemies": [
+        {
+          "id": "crazing_cockle",
+          "function": "guard",
+          "reason": "A faceted clam resembles a dropped reliquary. Toes protrude at the hinge before it turns its shell into a rolling shield."
+        },
+        {
+          "id": "mother_of_plumbs",
+          "function": "aerial ward",
+          "reason": "The suspended chambers echo hanging votives. Their sequence of dimming lights identifies the next pulse."
+        },
+        {
+          "id": "platen_deacon",
+          "function": "duelist",
+          "reason": "The toothed registration halo and rigid press silhouette make a recognizable officiant beneath the chained shrine."
+        },
+        {
+          "id": "the_last_impression",
+          "function": "landmark",
+          "reason": "A tall, flat votive figure is framed by the descent ring. Its staggered folds collapse from the wax face toward the feet."
+        }
+      ],
+      "chest": {
+        "name": "Chained Impression Shrine",
+        "donor": "proof_box_mimic",
+        "placement": "An iron-bound impression coffer takes chain and votive details from the suspended shrine.",
+        "incense": "Smoke catches in the hanging fittings and pulls toward the lid's recessed centre.",
+        "breach": "The chained impression lid opens along its press hinge and the shrine shell reveals the waiting type-coffer creature.",
+        "variant_index": "containers/index.json",
+        "key": 7
+      },
+      "cache_examples": [
+        "sharpening_stone",
+        "cinder_cartridges"
+      ]
+    }
+  ],
+  "equipment": [
+    {
+      "id": "tideglass_hanger",
+      "role": "sword",
+      "reason": "The translucent crescent catches side light through a broad draw cut."
+    },
+    {
+      "id": "dipfoil",
+      "role": "sword",
+      "reason": "The narrow diamond point and eccentric ring give the thrust specialist a precise tip and a clear wrist line."
+    },
+    {
+      "id": "pith_sabre",
+      "role": "sword",
+      "reason": "A broad leaf belly and curled rind guard make a close diagonal cut legible even in greenhouse clutter."
+    },
+    {
+      "id": "craquelure_edge",
+      "role": "sword",
+      "reason": "The short slab of cracked ceramic gives a heavy, deliberate cleaving stroke a compact silhouette."
+    },
+    {
+      "id": "seamstress_moon",
+      "role": "sword",
+      "reason": "A crescent tip and open shuttle guard mark a hooked return cut after a guard."
+    },
+    {
+      "id": "chase_blade",
+      "role": "sword",
+      "reason": "The long rectangular opening leaves daylight in the edge-on view and frames a measured horizontal sweep."
+    },
+    {
+      "id": "breathmark_pistol",
+      "role": "sidearm",
+      "reason": "4-round heavy magnum revolver (90\u00b0 index) with a slim riveted side pressure gauge, ergonomic 16\u00b0 raked grip, enclosed trigger guard, and unobstructed iron sightline.",
+      "capacity": 4,
+      "chamber_radius_m": 0.0145,
+      "index_step_deg": 90.0,
+      "tris": 2182,
+      "builder_module": "gun_01_breathmark"
+    },
+    {
+      "id": "azimuth_palm",
+      "role": "sidearm",
+      "reason": "5-round polar compass revolver (72\u00b0 index) with a flush side bezel, clean top-strap sight corridor, enclosed trigger guard, and 12 o'clock barrel alignment.",
+      "capacity": 5,
+      "chamber_radius_m": 0.014,
+      "index_step_deg": 72.0,
+      "tris": 2216,
+      "builder_module": "gun_02_azimuth"
+    },
+    {
+      "id": "grafting_knuckle",
+      "role": "sidearm",
+      "reason": "6-round orchard sidearm (60\u00b0 index) with slim side thorn-guard rails, clean open receiver window, ergonomic raked grip, and clear rear-to-front sights.",
+      "capacity": 6,
+      "chamber_radius_m": 0.016,
+      "index_step_deg": 60.0,
+      "tris": 1840,
+      "builder_module": "gun_03_grafting"
+    },
+    {
+      "id": "soot_cup",
+      "role": "sidearm",
+      "reason": "8-round kiln revolver (45\u00b0 index) with a modest tapered furnace collar, slim glazed frame, enclosed trigger guard, and unobstructed top-strap sightline.",
+      "capacity": 8,
+      "chamber_radius_m": 0.0185,
+      "index_step_deg": 45.0,
+      "tris": 2812,
+      "builder_module": "gun_04_soot_cup"
+    },
+    {
+      "id": "napbreaker",
+      "role": "sidearm",
+      "reason": "10-round silver-and-velvet revolver (36\u00b0 index) with sleek fluted side ribs, ergonomic raked grip, clean swing-out cradle, and unobstructed iron sights.",
+      "capacity": 10,
+      "chamber_radius_m": 0.021,
+      "index_step_deg": 36.0,
+      "tris": 2072,
+      "builder_module": "gun_05_napbreaker"
+    },
+    {
+      "id": "offset_palm",
+      "role": "sidearm",
+      "reason": "12-round reserve carbon-iron press revolver (30\u00b0 index) with slim side registration bars, high-capacity cylinder, enclosed trigger guard, and clear top sightline.",
+      "capacity": 12,
+      "chamber_radius_m": 0.0225,
+      "index_step_deg": 30.0,
+      "tris": 2408,
+      "builder_module": "gun_06_offset_palm"
+    },
+    {
+      "id": "caisson_gaff_halberd",
+      "role": "polearm",
+      "reason": "The long salvage hook and opposite axe edge give the two-hand arc a clear leading side."
+    },
+    {
+      "id": "meridian_halberd",
+      "role": "polearm",
+      "reason": "Its transit ring and straight surveying shaft draw a precise line through the guard rotation."
+    },
+    {
+      "id": "pruning_crown_halberd",
+      "role": "polearm",
+      "reason": "Branching pruning iron puts visual weight at the crown while the wrapped grips remain distinct."
+    },
+    {
+      "id": "kiln_peel_glaive",
+      "role": "polearm",
+      "reason": "The broad kiln-peel blade makes the slowest overhead sweep easy to follow against dark brick."
+    },
+    {
+      "id": "proscenium_halberd",
+      "role": "polearm",
+      "reason": "The tailor's shears make an open V that remains visible through a two-hand spin."
+    },
+    {
+      "id": "imposition_glaive",
+      "role": "polearm",
+      "reason": "An open chase and sweeping paper guide make a broad hooked attack read through its negative space."
+    },
+    {
+      "id": "barometric_lever_rifle",
+      "role": "rifle",
+      "reason": "Twin pressure vessels and a brass cocking loop establish the lane for a two-hand return shot."
+    },
+    {
+      "id": "lodestone_carbine",
+      "role": "rifle",
+      "reason": "The angular magnetite receiver and felt stock contrast with the thin red sighting accents."
+    },
+    {
+      "id": "orangery_pip_rifle",
+      "role": "rifle",
+      "reason": "The root-wood stock and bone cylinder keep the botanical long arm recognisable beside the pod pistol."
+    },
+    {
+      "id": "pyrometer_carbine",
+      "role": "rifle",
+      "reason": "A bright under-lever and furnace surfaces give the cycling motion a readable hot accent."
+    },
+    {
+      "id": "footlight_carbine",
+      "role": "rifle",
+      "reason": "A charred stock and theatrical brasswork concentrate attention on the sight and moving loop."
+    },
+    {
+      "id": "linotype_carbine",
+      "role": "rifle",
+      "reason": "The offset twin barrels and heavy press body give the last long arm a broad mechanical profile."
+    },
+    {
+      "id": "plummet_belt",
+      "role": "waist rig",
+      "reason": "The two differently shaped openings can be found by touch. Use the belt as the basis for the waist ammunition pouches and leave both hip weapon draws clear."
+    },
+    {
+      "id": "legacy_candle_novice__head",
+      "role": "armour",
+      "suit": "candle_novice",
+      "slot": "head",
+      "native_id": "candle_novice/head",
+      "reason": "Original Candle Novice head layer; equip independently."
+    },
+    {
+      "id": "legacy_candle_novice__body",
+      "role": "armour",
+      "suit": "candle_novice",
+      "slot": "body",
+      "native_id": "candle_novice/body",
+      "reason": "Original Candle Novice body layer; equip independently."
+    },
+    {
+      "id": "legacy_candle_novice__arms",
+      "role": "armour",
+      "suit": "candle_novice",
+      "slot": "arms",
+      "native_id": "candle_novice/arms",
+      "reason": "Original Candle Novice arms layer; equip independently."
+    },
+    {
+      "id": "legacy_candle_novice__legs",
+      "role": "armour",
+      "suit": "candle_novice",
+      "slot": "legs",
+      "native_id": "candle_novice/legs",
+      "reason": "Original Candle Novice legs layer; equip independently."
+    },
+    {
+      "id": "legacy_gutter_lamplighter__head",
+      "role": "armour",
+      "suit": "gutter_lamplighter",
+      "slot": "head",
+      "native_id": "gutter_lamplighter/head",
+      "reason": "Original Gutter Lamplighter head layer; equip independently."
+    },
+    {
+      "id": "legacy_gutter_lamplighter__body",
+      "role": "armour",
+      "suit": "gutter_lamplighter",
+      "slot": "body",
+      "native_id": "gutter_lamplighter/body",
+      "reason": "Original Gutter Lamplighter body layer; equip independently."
+    },
+    {
+      "id": "legacy_gutter_lamplighter__arms",
+      "role": "armour",
+      "suit": "gutter_lamplighter",
+      "slot": "arms",
+      "native_id": "gutter_lamplighter/arms",
+      "reason": "Original Gutter Lamplighter arms layer; equip independently."
+    },
+    {
+      "id": "legacy_gutter_lamplighter__legs",
+      "role": "armour",
+      "suit": "gutter_lamplighter",
+      "slot": "legs",
+      "native_id": "gutter_lamplighter/legs",
+      "reason": "Original Gutter Lamplighter legs layer; equip independently."
+    },
+    {
+      "id": "legacy_blind_suturer__head",
+      "role": "armour",
+      "suit": "blind_suturer",
+      "slot": "head",
+      "native_id": "blind_suturer/head",
+      "reason": "Original Blind Suturer head layer; equip independently."
+    },
+    {
+      "id": "legacy_blind_suturer__body",
+      "role": "armour",
+      "suit": "blind_suturer",
+      "slot": "body",
+      "native_id": "blind_suturer/body",
+      "reason": "Original Blind Suturer body layer; equip independently."
+    },
+    {
+      "id": "legacy_blind_suturer__arms",
+      "role": "armour",
+      "suit": "blind_suturer",
+      "slot": "arms",
+      "native_id": "blind_suturer/arms",
+      "reason": "Original Blind Suturer arms layer; equip independently."
+    },
+    {
+      "id": "legacy_blind_suturer__legs",
+      "role": "armour",
+      "suit": "blind_suturer",
+      "slot": "legs",
+      "native_id": "blind_suturer/legs",
+      "reason": "Original Blind Suturer legs layer; equip independently."
+    },
+    {
+      "id": "legacy_reliquary_escort__head",
+      "role": "armour",
+      "suit": "reliquary_escort",
+      "slot": "head",
+      "native_id": "reliquary_escort/head",
+      "reason": "Original Reliquary Escort head layer; equip independently."
+    },
+    {
+      "id": "legacy_reliquary_escort__body",
+      "role": "armour",
+      "suit": "reliquary_escort",
+      "slot": "body",
+      "native_id": "reliquary_escort/body",
+      "reason": "Original Reliquary Escort body layer; equip independently."
+    },
+    {
+      "id": "legacy_reliquary_escort__arms",
+      "role": "armour",
+      "suit": "reliquary_escort",
+      "slot": "arms",
+      "native_id": "reliquary_escort/arms",
+      "reason": "Original Reliquary Escort arms layer; equip independently."
+    },
+    {
+      "id": "legacy_reliquary_escort__legs",
+      "role": "armour",
+      "suit": "reliquary_escort",
+      "slot": "legs",
+      "native_id": "reliquary_escort/legs",
+      "reason": "Original Reliquary Escort legs layer; equip independently."
+    },
+    {
+      "id": "legacy_gate_custodian__head",
+      "role": "armour",
+      "suit": "gate_custodian",
+      "slot": "head",
+      "native_id": "gate_custodian/head",
+      "reason": "Original Gate Custodian head layer; equip independently."
+    },
+    {
+      "id": "legacy_gate_custodian__body",
+      "role": "armour",
+      "suit": "gate_custodian",
+      "slot": "body",
+      "native_id": "gate_custodian/body",
+      "reason": "Original Gate Custodian body layer; equip independently."
+    },
+    {
+      "id": "legacy_gate_custodian__arms",
+      "role": "armour",
+      "suit": "gate_custodian",
+      "slot": "arms",
+      "native_id": "gate_custodian/arms",
+      "reason": "Original Gate Custodian arms layer; equip independently."
+    },
+    {
+      "id": "legacy_gate_custodian__legs",
+      "role": "armour",
+      "suit": "gate_custodian",
+      "slot": "legs",
+      "native_id": "gate_custodian/legs",
+      "reason": "Original Gate Custodian legs layer; equip independently."
+    },
+    {
+      "id": "legacy_moon_paladin__head",
+      "role": "armour",
+      "suit": "moon_paladin",
+      "slot": "head",
+      "native_id": "moon_paladin/head",
+      "reason": "Original Moon Paladin head layer; equip independently."
+    },
+    {
+      "id": "legacy_moon_paladin__body",
+      "role": "armour",
+      "suit": "moon_paladin",
+      "slot": "body",
+      "native_id": "moon_paladin/body",
+      "reason": "Original Moon Paladin body layer; equip independently."
+    },
+    {
+      "id": "legacy_moon_paladin__arms",
+      "role": "armour",
+      "suit": "moon_paladin",
+      "slot": "arms",
+      "native_id": "moon_paladin/arms",
+      "reason": "Original Moon Paladin arms layer; equip independently."
+    },
+    {
+      "id": "legacy_moon_paladin__legs",
+      "role": "armour",
+      "suit": "moon_paladin",
+      "slot": "legs",
+      "native_id": "moon_paladin/legs",
+      "reason": "Original Moon Paladin legs layer; equip independently."
+    },
+    {
+      "id": "legacy_trail_sack",
+      "role": "backpack",
+      "native_id": "player/trail-sack.glb",
+      "reason": "Original trail sack with accessible pockets and lantern hook."
+    }
+  ],
+  "items": [
+    {
+      "id": "mercy_phial",
+      "role": "light and medicine",
+      "reason": "Switch on the blue salt light. Trigger and drink to heal and hydrate, or tip the opened phial over your chest while burning to extinguish the flames. Either use consumes the dose."
+    },
+    {
+      "id": "salt_purse",
+      "role": "food and antidote",
+      "reason": "Trigger and bring the purse to your mouth to eat the salt. One dose restores food and clears venom."
+    },
+    {
+      "id": "suture_spool",
+      "role": "wound care",
+      "reason": "Trigger the held spool to bind one marked wound. The spool stays in your hand for further use."
+    },
+    {
+      "id": "armour_patchwork",
+      "role": "armour repair",
+      "reason": "Touch damaged armour and trigger the patch to restore up to 40 condition. A successful repair consumes the patch."
+    },
+    {
+      "id": "sharpening_stone",
+      "role": "melee repair",
+      "reason": "Touch a worn melee weapon and trigger the stone to restore up to 40 condition. A successful repair consumes the stone."
+    },
+    {
+      "id": "pilgrim_lantern",
+      "role": "lantern",
+      "reason": "Carry the focused watch beam in hand or on its pack hook. Hold the lit, incensed lantern in hand to follow the smoke toward the exit."
+    },
+    {
+      "id": "incense_cone",
+      "role": "lantern charge",
+      "reason": "Seat the cone in the pilgrim lantern to consume it and switch the light to incense for the rest of the floor."
+    },
+    {
+      "id": "plain_cartridges",
+      "role": "ammunition",
+      "reason": "Preserves the weapon\u2019s own damage type and power. Empty the casket into the matching waist pocket."
+    },
+    {
+      "id": "heavy_cartridges",
+      "role": "ammunition",
+      "reason": "Increases the shot\u2019s power. Empty the casket into the matching waist pocket."
+    },
+    {
+      "id": "cinder_cartridges",
+      "role": "ammunition",
+      "reason": "Applies fire damage. Empty the casket into the matching waist pocket."
+    },
+    {
+      "id": "bile_cartridges",
+      "role": "ammunition",
+      "reason": "Applies poison damage. Empty the casket into the matching waist pocket."
+    },
+    {
+      "id": "aether_cartridges",
+      "role": "ammunition",
+      "reason": "Applies magic damage. Empty the casket into the matching waist pocket."
+    }
+  ],
+  "doppelganger": {
+    "name": "Doppelganger",
+    "appearance": "Build the reflection from the current player body, complexion, armour layers, bags, weapons and handedness at the mirror. Preserve the reflected proportions and equipment silhouette through emergence. Let only the surface finish and timing betray it.",
+    "behaviour": "The mirror appearance follows the player it reflects. Preserve the existing light tell and mirror-breach response. The six donor figures are optional material and injury references for artists.",
+    "references": [
+      "equalized_doppelganger",
+      "true_north_doppelganger",
+      "grafted_orchard_doppelganger",
+      "slip_cast_doppelganger",
+      "understudy_doppelganger",
+      "galley_twin"
+    ]
+  },
+  "models": {
+    "erratum": {
+      "name": "Erratum",
+      "glb": "../06_the_carbon_parish/glb/erratum.glb",
+      "study": "The Carbon Parish",
+      "triangles": 1132,
+      "description": "Tiny origami-folded paper frog biped with a displaced Prussian-blue shadow head, angular fingerprint-whorl carapace, and taut sinew joints.",
+      "role": "enemy"
+    },
+    "selvage_hare": {
+      "name": "Selvage Hare",
+      "glb": "../05_the_velvet_sleep/glb/selvage_hare.glb",
+      "study": "The Velvet Sleep",
+      "triangles": 1532,
+      "description": "Gaunt stitched linen runner with cracked porcelain skull, swept plum-velvet ears ending in octagonal brass thread spools, and iron-hinged hindquarters.",
+      "role": "enemy"
+    },
+    "duvet_host": {
+      "name": "Duvet Host",
+      "glb": "../05_the_velvet_sleep/glb/duvet_host.glb",
+      "study": "The Velvet Sleep",
+      "triangles": 1360,
+      "description": "Broad angular bolster-trunk biped wrapped in dark dried-oxblood upholstery with a cracked porcelain sleeping profile pressing through its chest and iron-banded legs.",
+      "role": "enemy"
+    },
+    "the_counterpane": {
+      "name": "The Counterpane",
+      "glb": "../05_the_velvet_sleep/glb/the_counterpane.glb",
+      "study": "The Velvet Sleep",
+      "triangles": 3386,
+      "description": "Massive six-legged timber-ribbed bed canopy studded with rows of cracked porcelain closed eyelids above a sickly glowing sulphur-pearl hammock belly.",
+      "role": "enemy"
+    },
+    "wardrobe_trunk_mimic": {
+      "name": "Costume-Trunk Mimic",
+      "glb": "../05_the_velvet_sleep/glb/wardrobe_trunk_mimic.glb",
+      "study": "The Velvet Sleep",
+      "triangles": 1680,
+      "description": "Charred-wood and rotten-velvet steamer trunk bound in riveted brass that splits along bruised gums to bare ivory corset-stay teeth, a tasseled curtain-tongue, mannequin-arm legs, and a caged prompter's lantern-heart.",
+      "role": "mimic"
+    },
+    "furl": {
+      "name": "Furl",
+      "glb": "../02_meridian_of_needles/glb/furl.glb",
+      "study": "Meridian of Needles",
+      "triangles": 1200,
+      "description": "Wingless S-folded flat slate ribbon creature with ribbed crimson inner muscle struts and a chiseled pale human ear at each end.",
+      "role": "enemy"
+    },
+    "dip_angle": {
+      "name": "Dip Angle",
+      "glb": "../02_meridian_of_needles/glb/dip_angle.glb",
+      "study": "Meridian of Needles",
+      "triangles": 1752,
+      "description": "Squat faceted horseshoe biped with two giant clenched knuckle-feet wrapped in angular bone tendons and a gaunt chiseled face hanging inside the arch.",
+      "role": "enemy"
+    },
+    "stilts_at_midnight": {
+      "name": "Stilts at Midnight",
+      "glb": "../04_the_glaze_debt/glb/stilts_at_midnight.glb",
+      "study": "The Glaze Debt",
+      "triangles": 1540,
+      "description": "Spidery ceramic-and-iron stand on five uneven bell-footed stilts suspending an angular chiseled sleeping cheek cradled in torn flesh-tendon slings.",
+      "role": "enemy"
+    },
+    "drip_aunt": {
+      "name": "Drip Aunt",
+      "glb": "../04_the_glaze_debt/glb/drip_aunt.glb",
+      "study": "The Glaze Debt",
+      "triangles": 1370,
+      "description": "Tall gaunt haloed saint figure in tattered porcelain-shard drapery, slumping sideways from one rigid hexagonal cobalt bell-sleeve and an elongated elbow hung with sharp persimmon glaze stalactites.",
+      "role": "enemy"
+    },
+    "kiln_sagger_mimic": {
+      "name": "Kiln-Sagger Mimic",
+      "glb": "../04_the_glaze_debt/glb/kiln_sagger_mimic.glb",
+      "study": "The Glaze Debt",
+      "triangles": 1526,
+      "description": "Ambush mimic disguised as an iron-hooped octagonal sagger coffer; its lid hinges open on torn flesh tendons to expose twenty pyrometric-cone fangs, a glowing furnace throat, and a lashing molten-slip tongue.",
+      "role": "mimic"
+    },
+    "sagger_pup": {
+      "name": "Sagger Pup",
+      "glb": "../04_the_glaze_debt/glb/sagger_pup.glb",
+      "study": "The Glaze Debt",
+      "triangles": 2028,
+      "description": "Low four-legged ceramic box hound clad in iron-strapped cracked porcelain plates over torn clay sinews, carrying a heavy 8-sided spoked kiln wheel on its back.",
+      "role": "enemy"
+    },
+    "flange_walker": {
+      "name": "Flange Walker",
+      "glb": "../01_the_ninth_caisson/glb/flange_walker.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 1686,
+      "description": "Inverted riveted brass pressure-bell tripod with three upturned petrol-rubber boots and jagged flesh webbing.",
+      "role": "enemy"
+    },
+    "engobe_skater": {
+      "name": "Engobe Skater",
+      "glb": "../04_the_glaze_debt/glb/engobe_skater.glb",
+      "study": "The Glaze Debt",
+      "triangles": 948,
+      "description": "Razor-edged flat triangular ceramic dart creature with twelve potter's-rib comb fins raking across its underside, perched on two reverse-jointed stilt blades.",
+      "role": "enemy"
+    },
+    "bellied_draw": {
+      "name": "Bellied Draw",
+      "glb": "../04_the_glaze_debt/glb/bellied_draw.glb",
+      "study": "The Glaze Debt",
+      "triangles": 1514,
+      "description": "Towering 2.95 m 7-sided kiln-urn colossus restrained by bolted iron hoops over bursting clay-flesh seams, balanced on one iron keel spike with two massive soot-tipped peel paddles.",
+      "role": "enemy"
+    },
+    "pip_widow": {
+      "name": "Pip Widow",
+      "glb": "../03_orchard_of_the_second_mouth/glb/pip_widow.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 1008,
+      "description": "Shriveled 6-sided citrus-seed carapace on two gaunt bone stilts with a hinged plum lid, jagged enamel seed-teeth, and glowing pulp core.",
+      "role": "enemy"
+    },
+    "throat_grapnel": {
+      "name": "Throat Grapnel",
+      "glb": "../03_orchard_of_the_second_mouth/glb/throat_grapnel.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 1210,
+      "description": "Hanging gnarled bark vine coiled in verdigris tendrils with three barbed bone grappling hooks around a split peristaltic orange husk.",
+      "role": "enemy"
+    },
+    "molar_doe": {
+      "name": "Molar Doe",
+      "glb": "../03_orchard_of_the_second_mouth/glb/molar_doe.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 2554,
+      "description": "Gaunt four-legged ungulate with exposed plum ribs, an arched neck of chiseled ivory molar buds, and a hollow hexagonal skull-muzzle.",
+      "role": "enemy"
+    },
+    "espalier_uncle": {
+      "name": "Espalier Uncle",
+      "glb": "../03_orchard_of_the_second_mouth/glb/espalier_uncle.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 3544,
+      "description": "Planar 2.3 m horizontal bone-and-iron trellis fence around a gaunt crucified torso, withered bitter-orange husks, and walking root-feet.",
+      "role": "enemy"
+    },
+    "false_harvest": {
+      "name": "False Harvest",
+      "glb": "../03_orchard_of_the_second_mouth/glb/false_harvest.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 2032,
+      "description": "Colossal split-open 7-sided rotten chartreuse gourd anchored on gnarled roots with a vertebral bone ladder up its torn plum cleft and two periscope stalks.",
+      "role": "enemy"
+    },
+    "citrus_cradle_mimic": {
+      "name": "Citrus-Cradle Mimic",
+      "glb": "../03_orchard_of_the_second_mouth/glb/citrus_cradle_mimic.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 2372,
+      "description": "Verdigris-iron and splintered willow harvest crate on crooked root-legs whose rind lid unhinges to reveal double-rowed human molars and a wet marmalade gullet.",
+      "role": "mimic"
+    },
+    "puckerling": {
+      "name": "Puckerling",
+      "glb": "../01_the_ninth_caisson/glb/puckerling.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 1118,
+      "description": "Limbless 7-sided pleated flesh ovoid with cyan salt ridges and twin bone-toothed suction maws.",
+      "role": "enemy"
+    },
+    "bilge_fan": {
+      "name": "Bilge Fan",
+      "glb": "../01_the_ninth_caisson/glb/bilge_fan.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 726,
+      "description": "Hovering angular ray spanning 1.55 m with five diverging brass wing spars, tattered veined membranes, and an octagonal sail hole.",
+      "role": "enemy"
+    },
+    "bucket_calf": {
+      "name": "Bucket Calf",
+      "glb": "../01_the_ninth_caisson/glb/bucket_calf.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 2400,
+      "description": "Blunt four-legged amphibian with hollow bone rib-arches cradling a riveted octagonal brass pressure bell.",
+      "role": "enemy"
+    },
+    "the_long_equalizer": {
+      "name": "The Long Equalizer",
+      "glb": "../01_the_ninth_caisson/glb/the_long_equalizer.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 1806,
+      "description": "2.15 m upright U-folded pressure eel with an armored brass lamprey maw, hanging flesh barbels, and nine faceted bladders.",
+      "role": "enemy"
+    },
+    "decompression_mimic": {
+      "name": "Decompression Lock-Chest Mimic",
+      "glb": "../01_the_ninth_caisson/glb/decompression_mimic.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 1550,
+      "description": "Riveted petrol-rubber and iron caisson tool-locker propped open on twin hydraulic pistons with jagged fangs, flesh tongue, and glowing gauge gullet.",
+      "role": "mimic"
+    },
+    "smudge_kite": {
+      "name": "Smudge Kite",
+      "glb": "../06_the_carbon_parish/glb/smudge_kite.glb",
+      "study": "The Carbon Parish",
+      "triangles": 836,
+      "description": "Limbless diamond-shaped flying paper membrane centred on a faceted lampblack ink-sac heart with arterial veins and two twisted trailing ribbons.",
+      "role": "enemy"
+    },
+    "polar_comb": {
+      "name": "Polar Comb",
+      "glb": "../02_meridian_of_needles/glb/polar_comb.glb",
+      "study": "Meridian of Needles",
+      "triangles": 1968,
+      "description": "Low six-legged angular bone grazer with one continuous swept dorsal comb of 22 razor-sharp ivory and needle-red enamel spines.",
+      "role": "enemy"
+    },
+    "compass_bloom": {
+      "name": "Compass Bloom",
+      "glb": "../02_meridian_of_needles/glb/compass_bloom.glb",
+      "study": "Meridian of Needles",
+      "triangles": 1928,
+      "description": "Stalkless pinwheel star of eight bent angular bone-and-sinew spider arms radiating around an octagonal dark magnetite pearl.",
+      "role": "enemy"
+    },
+    "aurora_yoke": {
+      "name": "Aurora Yoke",
+      "glb": "../02_meridian_of_needles/glb/aurora_yoke.glb",
+      "study": "Meridian of Needles",
+      "triangles": 1184,
+      "description": "Gaunt shoulderless humanoid suspended in clear air between two broad faceted magnetite lodestone crescents lined with red enamel and ten taut sinew cords.",
+      "role": "enemy"
+    },
+    "bussola_mimic": {
+      "name": "Bussola Coffer Mimic",
+      "glb": "../02_meridian_of_needles/glb/bussola_mimic.glb",
+      "study": "Meridian of Needles",
+      "triangles": 2304,
+      "description": "Riveted octagonal magnetite-and-brass observatory transit chest on four compass-caliper legs splitting open into needle-sharp jaws and a levitating red compass-blade lure.",
+      "role": "mimic"
+    },
+    "untasted": {
+      "name": "Untasted",
+      "glb": "../03_orchard_of_the_second_mouth/glb/untasted.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 1184,
+      "description": "Fan-winged tattered parchment seed glider stretched on angular bone spars around one chiseled human thumb-bone and a toothed seed-pod.",
+      "role": "enemy"
+    },
+    "register_horse": {
+      "name": "Register Horse",
+      "glb": "../06_the_carbon_parish/glb/register_horse.glb",
+      "study": "The Carbon Parish",
+      "triangles": 1850,
+      "description": "Long-backed four-legged charred press-frame animal with an open rectangular chase window through its flank and tattered laminated shoulder cloth.",
+      "role": "enemy"
+    },
+    "hemisomnist": {
+      "name": "Hemisomnist",
+      "glb": "../05_the_velvet_sleep/glb/hemisomnist.glb",
+      "study": "The Velvet Sleep",
+      "triangles": 1068,
+      "description": "Emaciated one-legged en-pointe dancer with cracked sleeping mask whose right flank unfurls into a brass-rigged tattered velvet theatre curtain canopy.",
+      "role": "enemy"
+    },
+    "declination_ox": {
+      "name": "Declination Ox",
+      "glb": "../02_meridian_of_needles/glb/declination_ox.glb",
+      "study": "Meridian of Needles",
+      "triangles": 1388,
+      "description": "Massive three-legged frost-woolly bull (two front legs, one midline hind leg) with a sweeping asymmetrical iron-and-red magnetic wind-vane in place of its head.",
+      "role": "enemy"
+    },
+    "crazing_cockle": {
+      "name": "Crazing Cockle",
+      "glb": "../04_the_glaze_debt/glb/crazing_cockle.glb",
+      "study": "The Glaze Debt",
+      "triangles": 1302,
+      "description": "Chiseled 7-sided clamlike porcelain shield bolted at the rear hinge, gaping open to thrust eleven gnarled bone-nailed clay toes through the front seam.",
+      "role": "enemy"
+    },
+    "mother_of_plumbs": {
+      "name": "Mother of Plumbs",
+      "glb": "../01_the_ninth_caisson/glb/mother_of_plumbs.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 2316,
+      "description": "Hovering cluster of seven faceted pressure chambers piped to a riveted brass crown, each dangling a gaunt clawed palm.",
+      "role": "enemy"
+    },
+    "warp_choir": {
+      "name": "Warp Choir",
+      "glb": "../05_the_velvet_sleep/glb/warp_choir.glb",
+      "study": "The Velvet Sleep",
+      "triangles": 1204,
+      "description": "Four branching angular velvet throat-sleeves draped with tattered oxblood swags atop two massive wide-stance legs with charred-wood knee drums and ivory claws.",
+      "role": "enemy"
+    },
+    "platen_deacon": {
+      "name": "Platen Deacon",
+      "glb": "../06_the_carbon_parish/glb/platen_deacon.glb",
+      "study": "The Carbon Parish",
+      "triangles": 1928,
+      "description": "Gaunt parish press-warden crowned with a thirteen-spoke toothed registration-wheel halo, a cast-iron hand-press platen bolted across its chest, and a brass ink-brayer crozier.",
+      "role": "enemy"
+    },
+    "the_last_impression": {
+      "name": "The Last Impression",
+      "glb": "../06_the_carbon_parish/glb/the_last_impression.glb",
+      "study": "The Carbon Parish",
+      "triangles": 1844,
+      "description": "Three-metre upright folded-sheet colossus with a recessed chiseled waxy face dripping tallow and twin pleated accordion legs on doubled-back paper feet.",
+      "role": "enemy"
+    },
+    "proof_box_mimic": {
+      "name": "Proof-Box Mimic",
+      "glb": "../06_the_carbon_parish/glb/proof_box_mimic.glb",
+      "study": "The Carbon Parish",
+      "triangles": 2604,
+      "description": "Iron-bound parish type-coffer on brass roller casters splitting along a guillotine hinge to expose accordion jaws, tarnished-silver lead-type fangs, and an ink-roller tongue.",
+      "role": "mimic"
+    },
+    "tideglass_hanger": {
+      "name": "Tideglass Hanger",
+      "glb": "../01_the_ninth_caisson/glb/tideglass_hanger.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 1072,
+      "description": "Curved faceted tideglass blade with embedded wet-flesh core, serrated dorsal teeth, and an open octagonal brass-and-rubber grip loop.",
+      "role": "sword"
+    },
+    "dipfoil": {
+      "name": "Dipfoil",
+      "glb": "../02_meridian_of_needles/glb/dipfoil.glb",
+      "study": "Meridian of Needles",
+      "triangles": 646,
+      "description": "Tapering diamond-section bone thrusting blade with crimson sinew spine, eccentric angular split-crescent guard, and ink-blue wrapped grip with red tassel.",
+      "role": "sword"
+    },
+    "pith_sabre": {
+      "name": "Pith Sabre",
+      "glb": "../03_orchard_of_the_second_mouth/glb/pith_sabre.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 400,
+      "description": "Diamond-section leaf-profile one-hand blade with plum midrib, asymmetric curled orange-peel guard, and pitted cork handle.",
+      "role": "sword"
+    },
+    "craquelure_edge": {
+      "name": "Craquelure Edge",
+      "glb": "../04_the_glaze_debt/glb/craquelure_edge.glb",
+      "study": "The Glaze Debt",
+      "triangles": 914,
+      "description": "Stout one-hand faceted ceramic sword with a diamond porcelain blade, cobalt inlay, nine persimmon-glaze sawtooth dorsal spines, octagonal ring guard, and cord-wrapped grip.",
+      "role": "sword"
+    },
+    "seamstress_moon": {
+      "name": "Seamstress Moon",
+      "glb": "../05_the_velvet_sleep/glb/seamstress_moon.glb",
+      "study": "The Velvet Sleep",
+      "triangles": 658,
+      "description": "Diamond-section crescent-tipped backsword with angular brass shuttle knuckle-guard housing a wound bobbin spool, cracked mask blade reliefs, and tattered ribbons.",
+      "role": "sword"
+    },
+    "chase_blade": {
+      "name": "Chase Blade",
+      "glb": "../06_the_carbon_parish/glb/chase_blade.glb",
+      "study": "The Carbon Parish",
+      "triangles": 1212,
+      "description": "Single-edged one-hand sword whose broad rectangular fuller frames an open chase cutout bridged by taut oxblood sinew webbing.",
+      "role": "sword"
+    },
+    "breathmark_pistol": {
+      "name": "Breathmark Pistol",
+      "glb": "./pistols/breathmark_pistol.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 2182,
+      "description": "Slimmed 4-round heavy magnum revolver (r_chamber=0.0145 m, 90\u00b0 index) with open receiver window, 12 o'clock aligned barrel & forcing cone, slim riveted side pressure gauge, 16\u00b0 raked grip, enclosed trigger guard, and 100% unobstructed open-notch-to-blade sightline.",
+      "role": "sidearm",
+      "original_study_glb": "../01_the_ninth_caisson/glb/breathmark_pistol.glb",
+      "animation": "breech_open",
+      "fitting_note": "Slimmed animated final_lineup revolver (4 rds, r=0.0145 m, 90\u00b0 breech_open index, 0-clip receiver window, ergonomic grip/trigger, unobstructed top-strap sightline).",
+      "capacity": 4,
+      "chamberRadius": 0.0145,
+      "rotationStepDeg": 90
+    },
+    "azimuth_palm": {
+      "name": "Azimuth Palm",
+      "glb": "./pistols/azimuth_palm.glb",
+      "study": "Meridian of Needles",
+      "triangles": 2216,
+      "description": "Slimmed 5-round polar compass revolver (r_chamber=0.0140 m, 72\u00b0 index) with open receiver window, 12 o'clock aligned barrel, low flush side compass bezel, 16\u00b0 raked grip, enclosed trigger guard, and 100% unobstructed sightline.",
+      "role": "sidearm",
+      "original_study_glb": "../02_meridian_of_needles/glb/azimuth_palm.glb",
+      "animation": "breech_open",
+      "fitting_note": "Slimmed animated final_lineup revolver (5 rds, r=0.0140 m, 72\u00b0 breech_open index, 0-clip receiver window, ergonomic grip/trigger, unobstructed top-strap sightline).",
+      "capacity": 5,
+      "chamberRadius": 0.014,
+      "rotationStepDeg": 72
+    },
+    "grafting_knuckle": {
+      "name": "Grafting Knuckle",
+      "glb": "./pistols/grafting_knuckle.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 1840,
+      "description": "Slimmed 6-round orchard revolver (r_chamber=0.0160 m, 60\u00b0 index) with open receiver window, 12 o'clock aligned barrel, slim side thorn-guard rails, 16\u00b0 raked grip, enclosed trigger guard, and 100% unobstructed sightline.",
+      "role": "sidearm",
+      "original_study_glb": "../03_orchard_of_the_second_mouth/glb/grafting_knuckle.glb",
+      "animation": "breech_open",
+      "fitting_note": "Slimmed animated final_lineup revolver (6 rds, r=0.0160 m, 60\u00b0 breech_open index, 0-clip receiver window, ergonomic grip/trigger, unobstructed top-strap sightline).",
+      "capacity": 6,
+      "chamberRadius": 0.016,
+      "rotationStepDeg": 60
+    },
+    "soot_cup": {
+      "name": "Soot Cup",
+      "glb": "./pistols/soot_cup.glb",
+      "study": "The Glaze Debt",
+      "triangles": 2812,
+      "description": "Slimmed 8-round kiln revolver (r_chamber=0.0185 m, 45\u00b0 index) with open receiver window, 12 o'clock aligned barrel, modest tapered kiln muzzle collar, 16\u00b0 raked grip, enclosed trigger guard, and 100% unobstructed sightline.",
+      "role": "sidearm",
+      "original_study_glb": "../04_the_glaze_debt/glb/soot_cup.glb",
+      "animation": "breech_open",
+      "fitting_note": "Slimmed animated final_lineup revolver (8 rds, r=0.0185 m, 45\u00b0 breech_open index, 0-clip receiver window, ergonomic grip/trigger, unobstructed top-strap sightline).",
+      "capacity": 8,
+      "chamberRadius": 0.0185,
+      "rotationStepDeg": 45
+    },
+    "napbreaker": {
+      "name": "Napbreaker",
+      "glb": "./pistols/napbreaker.glb",
+      "study": "The Velvet Sleep",
+      "triangles": 2072,
+      "description": "Slimmed 10-round silver-and-velvet revolver (r_chamber=0.0210 m, 36\u00b0 index) with open receiver window, 12 o'clock aligned barrel, sleek fluted side ribs, 16\u00b0 raked grip, enclosed trigger guard, and 100% unobstructed sightline.",
+      "role": "sidearm",
+      "original_study_glb": "../05_the_velvet_sleep/glb/napbreaker.glb",
+      "animation": "breech_open",
+      "fitting_note": "Slimmed animated final_lineup revolver (10 rds, r=0.0210 m, 36\u00b0 breech_open index, 0-clip receiver window, ergonomic grip/trigger, unobstructed top-strap sightline).",
+      "capacity": 10,
+      "chamberRadius": 0.021,
+      "rotationStepDeg": 36
+    },
+    "offset_palm": {
+      "name": "Offset Palm",
+      "glb": "./pistols/offset_palm.glb",
+      "study": "The Carbon Parish",
+      "triangles": 2408,
+      "description": "Slimmed 12-round carbon-iron press revolver (r_chamber=0.0225 m, 30\u00b0 index) with open receiver window, 12 o'clock aligned barrel, subtle side registration bars, 16\u00b0 raked grip, enclosed trigger guard, and 100% unobstructed sightline.",
+      "role": "sidearm",
+      "original_study_glb": "../06_the_carbon_parish/glb/offset_palm.glb",
+      "animation": "breech_open",
+      "fitting_note": "Slimmed animated final_lineup revolver (12 rds, r=0.0225 m, 30\u00b0 breech_open index, 0-clip receiver window, ergonomic grip/trigger, unobstructed top-strap sightline).",
+      "capacity": 12,
+      "chamberRadius": 0.0225,
+      "rotationStepDeg": 30
+    },
+    "caisson_gaff_halberd": {
+      "name": "Caisson Gaff-Halberd",
+      "glb": "../01_the_ninth_caisson/glb/caisson_gaff_halberd.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 1292,
+      "description": "1.88 m two-handed salvage polearm with dual bandaged grips, curved steel gaff opposing a pneumatic brass ram, and glowing collar gauges.",
+      "role": "polearm"
+    },
+    "meridian_halberd": {
+      "name": "Meridian Transit Halberd",
+      "glb": "../02_meridian_of_needles/glb/meridian_halberd.glb",
+      "study": "Meridian of Needles",
+      "triangles": 466,
+      "description": "Two-handed polar surveying polearm with twin ink-blue wrapped grips, an octagonal magnetite gimbal-ring neck cradling a red core, and an angular bone crescent axe with sighting spike.",
+      "role": "polearm"
+    },
+    "pruning_crown_halberd": {
+      "name": "Pruning-Crown Halberd",
+      "glb": "../03_orchard_of_the_second_mouth/glb/pruning_crown_halberd.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 726,
+      "description": "Two-handed hexagonal orchard-wood polearm with spaced graft-ribbon grips, verdigris pruning-hook crescent blade, molar counter-beak, and caged glowing pod.",
+      "role": "polearm"
+    },
+    "kiln_peel_glaive": {
+      "name": "Kiln-Peel Glaive",
+      "glb": "../04_the_glaze_debt/glb/kiln_peel_glaive.glb",
+      "study": "The Glaze Debt",
+      "triangles": 708,
+      "description": "Two-handed charred-ash kiln-peel glaive with twin cord-wrapped grips, a bolted glowing ember-vent collar, wide crescent porcelain cleaver blade, and rear kiln-stilt fluke.",
+      "role": "polearm"
+    },
+    "proscenium_halberd": {
+      "name": "Proscenium Shear-Halberd",
+      "glb": "../05_the_velvet_sleep/glb/proscenium_halberd.glb",
+      "study": "The Velvet Sleep",
+      "triangles": 686,
+      "description": "Two-handed theatrical polearm joining an articulated tailor's shears axe-blade, brass curtain-hook counterweight, and pearl-eyed needle lance on a charred rigging shaft.",
+      "role": "polearm"
+    },
+    "imposition_glaive": {
+      "name": "Imposition Glaive",
+      "glb": "../06_the_carbon_parish/glb/imposition_glaive.glb",
+      "study": "The Carbon Parish",
+      "triangles": 1492,
+      "description": "Two-handed press-frame polearm uniting an open cast-iron chase head, sweeping paper-guillotine crescent blade, sinew tensioners, and a toothed wheel counterweight.",
+      "role": "polearm"
+    },
+    "barometric_lever_rifle": {
+      "name": "Barometric Lever-Rifle",
+      "glb": "../01_the_ninth_caisson/glb/barometric_lever_rifle.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 1208,
+      "description": "1.12 m lever-action pressure carbine with a brass cocking loop, side loading port, twin octagonal cyan gauges, and lower glass expansion tube.",
+      "role": "rifle"
+    },
+    "lodestone_carbine": {
+      "name": "Lodestone Lever-Carbine",
+      "glb": "../02_meridian_of_needles/glb/lodestone_carbine.glb",
+      "study": "Meridian of Needles",
+      "triangles": 746,
+      "description": "Two-handed lever-action polar observatory rifle with ink-blue felt stock, wide magnetite under-lever, side loading port with red-tipped rounds, and twin accelerator rails.",
+      "role": "rifle"
+    },
+    "orangery_pip_rifle": {
+      "name": "Orangery Pip-Rifle",
+      "glb": "../03_orchard_of_the_second_mouth/glb/orangery_pip_rifle.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 1048,
+      "description": "Two-handed lever-action botanical relic rifle with angular root-wood stock, bone cycling lever, side-loading pip port, iron barrel, and upper chartreuse condenser pod.",
+      "role": "rifle"
+    },
+    "pyrometer_carbine": {
+      "name": "Pyrometer Carbine",
+      "glb": "../04_the_glaze_debt/glb/pyrometer_carbine.glb",
+      "study": "The Glaze Debt",
+      "triangles": 856,
+      "description": "Two-handed lever-action furnace relic rifle with a hinged persimmon under-lever loop, twin glowing breech ember slits, 3-cone pyrometric sight rail, and octagonal porcelain-jacketed barrel.",
+      "role": "rifle"
+    },
+    "footlight_carbine": {
+      "name": "Footlight Lever-Carbine",
+      "glb": "../05_the_velvet_sleep/glb/footlight_carbine.glb",
+      "study": "The Velvet Sleep",
+      "triangles": 1036,
+      "description": "Two-handed Edwardian lever-action dream-projector carbine with charred-wood stock, brass finger-loop lever, glowing pearl prism magazine, and scalloped footlight-shell muzzle shroud.",
+      "role": "rifle"
+    },
+    "linotype_carbine": {
+      "name": "Linotype Carbine",
+      "glb": "../06_the_carbon_parish/glb/linotype_carbine.glb",
+      "study": "The Carbon Parish",
+      "triangles": 1352,
+      "description": "Heavy lever-action press carbine with laterally offset twin barrels, a brass under-lever cocking loop, rotary lead-type drum magazine, and vermilion crosshair sight.",
+      "role": "rifle"
+    },
+    "plummet_belt": {
+      "name": "Plummet Belt",
+      "glb": "../02_meridian_of_needles/glb/plummet_belt.glb",
+      "study": "Meridian of Needles",
+      "triangles": 670,
+      "description": "Wide faceted ink-blue felt waist harness with bone clasps and two differently cut dangling load pockets: an octagonal bone-caged plummet pouch and an angular folded pouch.",
+      "role": "carrying"
+    },
+    "equalized_doppelganger": {
+      "name": "Equalized Diver Doppelganger",
+      "glb": "../01_the_ninth_caisson/glb/equalized_doppelganger.glb",
+      "study": "The Ninth Caisson",
+      "triangles": 1458,
+      "description": "Gaunt 1.78 m drowned diver mirror with ruptured flesh-drapery seams, split octagonal lamprey helmet, glowing sternum porthole, and iron flange-cleaver.",
+      "role": "doppelganger"
+    },
+    "true_north_doppelganger": {
+      "name": "True-North Doppelganger",
+      "glb": "../02_meridian_of_needles/glb/true_north_doppelganger.glb",
+      "study": "Meridian of Needles",
+      "triangles": 1136,
+      "description": "Gaunt frost-stiffened mirror of the champion in a jagged ink-blue Northcoat whose swung-open ceramic chest plates expose a compass-rose heart and vertical red meridian needle.",
+      "role": "doppelganger"
+    },
+    "grafted_orchard_doppelganger": {
+      "name": "Grafted-Orchard Doppelganger",
+      "glb": "../03_orchard_of_the_second_mouth/glb/grafted_orchard_doppelganger.glb",
+      "study": "Orchard of the Second Mouth",
+      "triangles": 1238,
+      "description": "Gaunt champion-scale botanical-dental mirror in split chartreuse rind over flayed plum ribs, glowing citrus heart, molar-jaw visor, and grafted leaf-sabre arm.",
+      "role": "doppelganger"
+    },
+    "slip_cast_doppelganger": {
+      "name": "Slip-Cast Doppelganger",
+      "glb": "../04_the_glaze_debt/glb/slip_cast_doppelganger.glb",
+      "study": "The Glaze Debt",
+      "triangles": 1418,
+      "description": "Gaunt re-fired mirror of the champion in cracked Sagger Cuirass shards with a fused ceramic blade-arm and a split two-part plaster slip-cast mold head pried ajar beneath a broken half-halo.",
+      "role": "doppelganger"
+    },
+    "understudy_doppelganger": {
+      "name": "The Velvet Understudy",
+      "glb": "../05_the_velvet_sleep/glb/understudy_doppelganger.glb",
+      "study": "The Velvet Sleep",
+      "triangles": 1622,
+      "description": "Champion-scale living dress-form in tattered oxblood coat and split corset exposing a glowing pearl-spool heart, crowned by a cracked porcelain mask, hovering wooden marionette crossbar, and mirrored crescent blade.",
+      "role": "doppelganger"
+    },
+    "galley_twin": {
+      "name": "Galley Twin",
+      "glb": "../06_the_carbon_parish/glb/galley_twin.glb",
+      "study": "The Carbon Parish",
+      "triangles": 1768,
+      "description": "Gaunt laminated doppelganger peeling sideways from its offset Prussian-blue carbon double along taut oxblood sinew strands.",
+      "role": "doppelganger"
+    },
+    "mercy_phial": {
+      "name": "Mercy Phial",
+      "glb": "../../../assets/mercy_phial.glb",
+      "study": "Legacy inventory",
+      "triangles": 308,
+      "role": "item"
+    },
+    "salt_purse": {
+      "name": "Purse of grey salt",
+      "glb": "../../../assets/items/salt_purse.glb",
+      "study": "Legacy inventory",
+      "triangles": 356,
+      "role": "item"
+    },
+    "suture_spool": {
+      "name": "Suture spool",
+      "glb": "../../../assets/items/suture_spool.glb",
+      "study": "Legacy inventory",
+      "triangles": 756,
+      "role": "item"
+    },
+    "armour_patchwork": {
+      "name": "Armour patchwork",
+      "glb": "../../../assets/items/armour_patchwork.glb",
+      "study": "Legacy inventory",
+      "triangles": 228,
+      "role": "item"
+    },
+    "sharpening_stone": {
+      "name": "Sharpening stone",
+      "glb": "../../../assets/items/sharpening_stone.glb",
+      "study": "Legacy inventory",
+      "triangles": 236,
+      "role": "item"
+    },
+    "pilgrim_lantern": {
+      "name": "Pilgrim lantern",
+      "glb": "../../../assets/items/pilgrim_lantern.glb",
+      "study": "Legacy inventory",
+      "triangles": 833,
+      "role": "item"
+    },
+    "incense_cone": {
+      "name": "Vigil incense",
+      "glb": "../../../assets/items/incense_cone.glb",
+      "study": "Legacy inventory",
+      "triangles": 220,
+      "role": "item"
+    },
+    "plain_cartridges": {
+      "name": "Ball cartridge casket",
+      "glb": "../../../player/munition-casket.glb",
+      "round_glb": "../../../player/round-plain.glb",
+      "load_colour": [
+        0.83,
+        0.7,
+        0.41
+      ],
+      "study": "Legacy ammunition",
+      "triangles": 392,
+      "role": "item"
+    },
+    "heavy_cartridges": {
+      "name": "Heavy cartridge casket",
+      "glb": "../../../player/munition-casket.glb",
+      "round_glb": "../../../player/round-heavy.glb",
+      "load_colour": [
+        0.64,
+        0.73,
+        0.9
+      ],
+      "study": "Legacy ammunition",
+      "triangles": 392,
+      "role": "item"
+    },
+    "cinder_cartridges": {
+      "name": "Cinder cartridge casket",
+      "glb": "../../../player/munition-casket.glb",
+      "round_glb": "../../../player/round-cinder.glb",
+      "load_colour": [
+        1.0,
+        0.34,
+        0.085
+      ],
+      "study": "Legacy ammunition",
+      "triangles": 392,
+      "role": "item"
+    },
+    "bile_cartridges": {
+      "name": "Bile cartridge casket",
+      "glb": "../../../player/munition-casket.glb",
+      "round_glb": "../../../player/round-bile.glb",
+      "load_colour": [
+        0.53,
+        0.9,
+        0.18
+      ],
+      "study": "Legacy ammunition",
+      "triangles": 392,
+      "role": "item"
+    },
+    "aether_cartridges": {
+      "name": "Aether cartridge casket",
+      "glb": "../../../player/munition-casket.glb",
+      "round_glb": "../../../player/round-aether.glb",
+      "load_colour": [
+        0.74,
+        0.4,
+        1.0
+      ],
+      "study": "Legacy ammunition",
+      "triangles": 392,
+      "role": "item"
+    },
+    "legacy_candle_novice__head": {
+      "name": "Candle Novice Head",
+      "glb": "../../../armour/assets/candle_novice/head.glb",
+      "study": "Original game armour",
+      "triangles": 340,
+      "sha256": "119c116bf8f3acfee8653c8a1587724a92253d6de03762d910d2f2c27082fe2c",
+      "description": "Canonical cloth head layer of the Candle Novice set.",
+      "role": "armour",
+      "suit": "candle_novice",
+      "slot": "head"
+    },
+    "legacy_candle_novice__body": {
+      "name": "Candle Novice Body",
+      "glb": "../../../armour/assets/candle_novice/body.glb",
+      "study": "Original game armour",
+      "triangles": 560,
+      "sha256": "828114958fc2c4af80e9d2003a9819b6d7ff6cc9ee3dc673d9dd132917f5e09c",
+      "description": "Canonical cloth body layer of the Candle Novice set.",
+      "role": "armour",
+      "suit": "candle_novice",
+      "slot": "body"
+    },
+    "legacy_candle_novice__arms": {
+      "name": "Candle Novice Arms",
+      "glb": "../../../armour/assets/candle_novice/arms.glb",
+      "study": "Original game armour",
+      "triangles": 656,
+      "sha256": "a20b6c0966f428b5524c28e81989a747ef0fade80318e19a78da1d05f4f518b0",
+      "description": "Canonical cloth arms layer of the Candle Novice set.",
+      "role": "armour",
+      "suit": "candle_novice",
+      "slot": "arms"
+    },
+    "legacy_candle_novice__legs": {
+      "name": "Candle Novice Legs",
+      "glb": "../../../armour/assets/candle_novice/legs.glb",
+      "study": "Original game armour",
+      "triangles": 532,
+      "sha256": "87e7a7c5f5e8ea52436c6382dec78f9e64975965e6e8179c3f4ab0d556c11629",
+      "description": "Canonical cloth legs layer of the Candle Novice set.",
+      "role": "armour",
+      "suit": "candle_novice",
+      "slot": "legs"
+    },
+    "legacy_gutter_lamplighter__head": {
+      "name": "Gutter Lamplighter Head",
+      "glb": "../../../armour/assets/gutter_lamplighter/head.glb",
+      "study": "Original game armour",
+      "triangles": 326,
+      "sha256": "1fbd302f2a91d09b7def187d2ee7456519a000a2cb03be80b256a06cbc215f88",
+      "description": "Canonical leather head layer of the Gutter Lamplighter set.",
+      "role": "armour",
+      "suit": "gutter_lamplighter",
+      "slot": "head"
+    },
+    "legacy_gutter_lamplighter__body": {
+      "name": "Gutter Lamplighter Body",
+      "glb": "../../../armour/assets/gutter_lamplighter/body.glb",
+      "study": "Original game armour",
+      "triangles": 288,
+      "sha256": "0f94d06845c5846072b1ada0d1789651ed6126a22afbb5756537cf34037d803b",
+      "description": "Canonical leather body layer of the Gutter Lamplighter set.",
+      "role": "armour",
+      "suit": "gutter_lamplighter",
+      "slot": "body"
+    },
+    "legacy_gutter_lamplighter__arms": {
+      "name": "Gutter Lamplighter Arms",
+      "glb": "../../../armour/assets/gutter_lamplighter/arms.glb",
+      "study": "Original game armour",
+      "triangles": 680,
+      "sha256": "29ffab4bfa498adb414cb80b417b1e991c24ccfb9377cca532efbc247d47d13a",
+      "description": "Canonical leather arms layer of the Gutter Lamplighter set.",
+      "role": "armour",
+      "suit": "gutter_lamplighter",
+      "slot": "arms"
+    },
+    "legacy_gutter_lamplighter__legs": {
+      "name": "Gutter Lamplighter Legs",
+      "glb": "../../../armour/assets/gutter_lamplighter/legs.glb",
+      "study": "Original game armour",
+      "triangles": 524,
+      "sha256": "1d4229ebed58a5e91e85aa010de69a5d8c0d0cd8a6d1a187be6e96d225764bb7",
+      "description": "Canonical leather legs layer of the Gutter Lamplighter set.",
+      "role": "armour",
+      "suit": "gutter_lamplighter",
+      "slot": "legs"
+    },
+    "legacy_blind_suturer__head": {
+      "name": "Blind Suturer Head",
+      "glb": "../../../armour/assets/blind_suturer/head.glb",
+      "study": "Original game armour",
+      "triangles": 244,
+      "sha256": "6ab2e71dd0af3b6abc72792bea02b760e3e78d0aa0c8114a7e5715c805bd3e4a",
+      "description": "Canonical leather head layer of the Blind Suturer set.",
+      "role": "armour",
+      "suit": "blind_suturer",
+      "slot": "head"
+    },
+    "legacy_blind_suturer__body": {
+      "name": "Blind Suturer Body",
+      "glb": "../../../armour/assets/blind_suturer/body.glb",
+      "study": "Original game armour",
+      "triangles": 344,
+      "sha256": "54366429dff31052fdc3f65aad711516ba68eeabfe0cac95853d97991b9bfa63",
+      "description": "Canonical leather body layer of the Blind Suturer set.",
+      "role": "armour",
+      "suit": "blind_suturer",
+      "slot": "body"
+    },
+    "legacy_blind_suturer__arms": {
+      "name": "Blind Suturer Arms",
+      "glb": "../../../armour/assets/blind_suturer/arms.glb",
+      "study": "Original game armour",
+      "triangles": 604,
+      "sha256": "38797a483c91f42a213a08cc97595c86ce446e5bf1209ff810637a3c673b32bb",
+      "description": "Canonical leather arms layer of the Blind Suturer set.",
+      "role": "armour",
+      "suit": "blind_suturer",
+      "slot": "arms"
+    },
+    "legacy_blind_suturer__legs": {
+      "name": "Blind Suturer Legs",
+      "glb": "../../../armour/assets/blind_suturer/legs.glb",
+      "study": "Original game armour",
+      "triangles": 520,
+      "sha256": "70d5268368871f02e970660dd45a67c7078cbee3f8c1f2f44aac00471daee807",
+      "description": "Canonical leather legs layer of the Blind Suturer set.",
+      "role": "armour",
+      "suit": "blind_suturer",
+      "slot": "legs"
+    },
+    "legacy_reliquary_escort__head": {
+      "name": "Reliquary Escort Head",
+      "glb": "../../../armour/assets/reliquary_escort/head.glb",
+      "study": "Original game armour",
+      "triangles": 326,
+      "sha256": "88de88c8c97f86208286be80e9c9abeaea1dad91d97b2de51cc8359a68698291",
+      "description": "Canonical mail head layer of the Reliquary Escort set.",
+      "role": "armour",
+      "suit": "reliquary_escort",
+      "slot": "head"
+    },
+    "legacy_reliquary_escort__body": {
+      "name": "Reliquary Escort Body",
+      "glb": "../../../armour/assets/reliquary_escort/body.glb",
+      "study": "Original game armour",
+      "triangles": 452,
+      "sha256": "eb5b5d16f0c5f0e2bc123c95a820c2d161baf205667ae38cc60dd8f7d99f0190",
+      "description": "Canonical mail body layer of the Reliquary Escort set.",
+      "role": "armour",
+      "suit": "reliquary_escort",
+      "slot": "body"
+    },
+    "legacy_reliquary_escort__arms": {
+      "name": "Reliquary Escort Arms",
+      "glb": "../../../armour/assets/reliquary_escort/arms.glb",
+      "study": "Original game armour",
+      "triangles": 800,
+      "sha256": "28642f1f7bb17ca927c3ab774300aa40c68b3174a103093c090c5200a2a54340",
+      "description": "Canonical mail arms layer of the Reliquary Escort set.",
+      "role": "armour",
+      "suit": "reliquary_escort",
+      "slot": "arms"
+    },
+    "legacy_reliquary_escort__legs": {
+      "name": "Reliquary Escort Legs",
+      "glb": "../../../armour/assets/reliquary_escort/legs.glb",
+      "study": "Original game armour",
+      "triangles": 560,
+      "sha256": "97363345ebdc1a44baba25776c466a9abbdea41e1d8d9b92f53b82ca41a6cf2f",
+      "description": "Canonical mail legs layer of the Reliquary Escort set.",
+      "role": "armour",
+      "suit": "reliquary_escort",
+      "slot": "legs"
+    },
+    "legacy_gate_custodian__head": {
+      "name": "Gate Custodian Head",
+      "glb": "../../../armour/assets/gate_custodian/head.glb",
+      "study": "Original game armour",
+      "triangles": 306,
+      "sha256": "23b7cd3bf624dee80280a980c17347ffdc37602484c6fc6575d916366655cae8",
+      "description": "Canonical plate head layer of the Gate Custodian set.",
+      "role": "armour",
+      "suit": "gate_custodian",
+      "slot": "head"
+    },
+    "legacy_gate_custodian__body": {
+      "name": "Gate Custodian Body",
+      "glb": "../../../armour/assets/gate_custodian/body.glb",
+      "study": "Original game armour",
+      "triangles": 504,
+      "sha256": "08d2a2bd032a4cdbefb43ccc05718f67053de0a6ca161aef1ad020b0d368ab6e",
+      "description": "Canonical plate body layer of the Gate Custodian set.",
+      "role": "armour",
+      "suit": "gate_custodian",
+      "slot": "body"
+    },
+    "legacy_gate_custodian__arms": {
+      "name": "Gate Custodian Arms",
+      "glb": "../../../armour/assets/gate_custodian/arms.glb",
+      "study": "Original game armour",
+      "triangles": 676,
+      "sha256": "58d5e7b54aeee7b6b5a343c8df5c7c36c817e9f87dcc58f7acd694ccf043813e",
+      "description": "Canonical plate arms layer of the Gate Custodian set.",
+      "role": "armour",
+      "suit": "gate_custodian",
+      "slot": "arms"
+    },
+    "legacy_gate_custodian__legs": {
+      "name": "Gate Custodian Legs",
+      "glb": "../../../armour/assets/gate_custodian/legs.glb",
+      "study": "Original game armour",
+      "triangles": 668,
+      "sha256": "a790b7cb8204c4e1c09873f8ad07f2d2545281878b72d5fed6b553e25a73456f",
+      "description": "Canonical plate legs layer of the Gate Custodian set.",
+      "role": "armour",
+      "suit": "gate_custodian",
+      "slot": "legs"
+    },
+    "legacy_moon_paladin__head": {
+      "name": "Moon Paladin Head",
+      "glb": "../../../armour/assets/moon_paladin/head.glb",
+      "study": "Original game armour",
+      "triangles": 320,
+      "sha256": "c6b0d8661121e457bc31c5eeb79967349e1f7720ec4a8dbf64212c1dec565715",
+      "description": "Canonical plate head layer of the Moon Paladin set.",
+      "role": "armour",
+      "suit": "moon_paladin",
+      "slot": "head"
+    },
+    "legacy_moon_paladin__body": {
+      "name": "Moon Paladin Body",
+      "glb": "../../../armour/assets/moon_paladin/body.glb",
+      "study": "Original game armour",
+      "triangles": 468,
+      "sha256": "a27619ff5f3ac203bcd103530fe5ef0bc793971306b4d4b1b9ef9a9d1faefc7d",
+      "description": "Canonical plate body layer of the Moon Paladin set.",
+      "role": "armour",
+      "suit": "moon_paladin",
+      "slot": "body"
+    },
+    "legacy_moon_paladin__arms": {
+      "name": "Moon Paladin Arms",
+      "glb": "../../../armour/assets/moon_paladin/arms.glb",
+      "study": "Original game armour",
+      "triangles": 924,
+      "sha256": "647b18cdc9c374d24f2845c2713e10646af10ffdc27dcfc3256fcc3045759b14",
+      "description": "Canonical plate arms layer of the Moon Paladin set.",
+      "role": "armour",
+      "suit": "moon_paladin",
+      "slot": "arms"
+    },
+    "legacy_moon_paladin__legs": {
+      "name": "Moon Paladin Legs",
+      "glb": "../../../armour/assets/moon_paladin/legs.glb",
+      "study": "Original game armour",
+      "triangles": 616,
+      "sha256": "fabba3f79e83829b0355cdee19da66c42a997d84161ce8f3584478f45f224efb",
+      "description": "Canonical plate legs layer of the Moon Paladin set.",
+      "role": "armour",
+      "suit": "moon_paladin",
+      "slot": "legs"
+    },
+    "legacy_trail_sack": {
+      "name": "Trail Sack",
+      "glb": "../../../player/trail-sack.glb",
+      "study": "Original game equipment",
+      "triangles": 1013,
+      "description": "Canonical trail sack and pocket assembly.",
+      "role": "backpack",
+      "sha256": "a2ee5745fcee10caeb09bb6102f9bc0df7b1dcc3216f05b9a1a37cb18844a3fa"
+    }
+  },
+  "selection_notes": {
+    "reserve_residents": [
+      "hem_shark",
+      "decker"
+    ],
+    "reserve_reason": "The Hem Shark overlaps the airborne ribbon and ray shapes. Decker overlaps the low armoured guard. Both remain in the source showcase.",
+    "player_equipment": "Six swords, six sidearms, six polearms and six rifles from the studies; six original four-layer armour sets, original trail sack and one study waist rig. Armour and backpack study replacements are retired.",
+    "supplies": "Use the seven canonical native inventory pickups and the five existing cartridge loads. Mercy Phials supply water and grey salt supplies food, each limited to three carried. Table servings are consumed at the table. The spellbook and map remain system props.",
+    "container_contract": "One hidden mimic family, eight local shells. Ordinary and dormant variants reference the same closed geometry. Preserve independent chest rolls, lantern-incense tell, breach spell interaction and one-time loot resolution. Public player manual omits the mimic and doppelganger.",
+    "omitted": "All Night Study pickup reworks are retired from the final lineup. Preserve the study GLBs as archival references. The retired lancet key, wax pass, mourning coin and wake register stay excluded."
+  },
+  "example_loadouts": [
+    {
+      "name": "Ward runner",
+      "armour": "legacy_candle_novice__body",
+      "sword": "seamstress_moon",
+      "sidearm": "offset_palm",
+      "reason": "Original Candle Novice four-layer suit paired with the selected study weapons.",
+      "armour_set": "candle_novice"
+    },
+    {
+      "name": "Theatre surveyor",
+      "armour": "legacy_blind_suturer__body",
+      "sword": "dipfoil",
+      "sidearm": "napbreaker",
+      "reason": "Original Blind Suturer four-layer suit paired with the selected study weapons.",
+      "armour_set": "blind_suturer"
+    },
+    {
+      "name": "Boiler tender",
+      "armour": "legacy_gate_custodian__body",
+      "sword": "craquelure_edge",
+      "sidearm": "breathmark_pistol",
+      "reason": "Original Gate Custodian four-layer suit paired with the selected study weapons.",
+      "armour_set": "gate_custodian"
+    },
+    {
+      "name": "Glasshouse scout",
+      "armour": "legacy_reliquary_escort__body",
+      "sword": "pith_sabre",
+      "sidearm": "grafting_knuckle",
+      "reason": "Original Reliquary Escort four-layer suit paired with the selected study weapons.",
+      "armour_set": "reliquary_escort"
+    },
+    {
+      "name": "Chancel salvage hand",
+      "armour": "legacy_gutter_lamplighter__body",
+      "sword": "tideglass_hanger",
+      "sidearm": "soot_cup",
+      "reason": "Original Gutter Lamplighter four-layer suit paired with the selected study weapons.",
+      "armour_set": "gutter_lamplighter"
+    },
+    {
+      "name": "Transit officer",
+      "armour": "legacy_moon_paladin__body",
+      "sword": "chase_blade",
+      "sidearm": "azimuth_palm",
+      "reason": "Original Moon Paladin four-layer suit paired with the selected study weapons.",
+      "armour_set": "moon_paladin"
+    }
+  ],
+  "universal_denizens": [
+    {
+      "id": "pip_widow",
+      "function": "roaming scout",
+      "reason": "A small two-legged seed parasite travels in ration crates and baggage. Place it on a dry patch of navigable floor in any district. Its shell closes over its core as the hind stilts fold for a hop."
+    },
+    {
+      "id": "warp_choir",
+      "function": "roaming caller",
+      "reason": "A two-legged chorus follows the funeral processions through the entire dungeon. Give its four sleeves a clear sightline for a staggered call; their pointing order telegraphs the attack."
+    }
+  ],
+  "encounter_rules": {
+    "district_order": "district 0\u20137 in descent order",
+    "typical_pool": "Each floor uses its own four enemies; the signature is one of those four.",
+    "universal_pool": "Both universal_denizens are eligible for ordinary encounters in every district, even when neither is the signature.",
+    "specials": {
+      "mimic": "All districts; at a chest, use the local disguise in containers/index.json.",
+      "doppelganger": "All districts; at a mirror, use the current player appearance."
+    },
+    "ordinary_draw": {
+      "visitor_one_in": 32,
+      "roamer_one_in_after_visitor": 6,
+      "entrance": "first eligible encounter room next to the preceding district",
+      "exit": "last eligible encounter room next to the following district",
+      "interior": "all other rooms",
+      "visiting_pool": "Non-signature typical residents of the directly adjoining district only. No wrapping at either end of the dungeon.",
+      "scope": "Roll once per seeded ordinary encounter slot. The two special encounters and authored landmark appearances use their own triggers."
+    }
+  }
+}

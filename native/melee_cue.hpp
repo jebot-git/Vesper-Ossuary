@@ -83,10 +83,11 @@ inline void beatAccent(WorldMesh& mesh,Vec3 center,const Plane& plane,float rema
 inline void guard(WorldMesh& mesh,Vec3 center,Vec3 axis,const Plane& plane,float until,bool blocked,bool aligned=false,bool raised=false){
     const Vec3 across=iron::unit(iron::cross(plane.forward,axis));
     const Vec3 color=blocked?ice:amber;
-    stroke(mesh,center-axis*.22f,center+axis*.22f,.017f,color);
     for(float sign:{-1.f,1.f}){
         const auto end=center+axis*(sign*.22f);
-        stroke(mesh,end-across*.046f,end+across*.046f,.012f,color);
+        // The faceted guard rail already spans the accepted axis. Leave its
+        // centre clear and mark only the ends and the converging timing pips.
+        stroke(mesh,end-across*.034f,end+across*.034f,.005f,color);
         lancet(mesh,end,axis*(sign*.052f),across*.031f,color);
         const auto beat=center+across*(sign*(.037f+.12f*until));
         lancet(mesh,beat+across*(sign*.038f),across*(-sign*.053f),axis*.031f,aligned?ice:white);
@@ -99,13 +100,14 @@ inline void arrow(WorldMesh& mesh,Vec3 center,Vec3 direction,Vec3 across,float s
     // signed direction while leaving the middle clear for the tracked blade.
     const auto tip=center+direction*size;
     const auto neck=center+direction*(size*.22f);
-    stroke(mesh,center-direction*size,neck,.012f,color);
+    const float width=std::clamp(size*.025f,.0028f,.006f);
+    stroke(mesh,center-direction*size,neck,width,color);
     for(float side:{-1.f,1.f}){
         const auto shoulder=center-direction*(size*.10f)+across*(side*size*.45f);
         const auto crown=center+direction*(size*.56f)+across*(side*size*.28f);
-        stroke(mesh,neck,shoulder,.010f,color);
-        stroke(mesh,shoulder,crown,.010f,color);
-        stroke(mesh,crown,tip,.010f,color);
+        stroke(mesh,neck,shoulder,width,color);
+        stroke(mesh,shoulder,crown,width,color);
+        stroke(mesh,crown,tip,width,color);
         lancet(mesh,shoulder,across*(side*size*.13f),direction*(size*.065f),white);
     }
 }

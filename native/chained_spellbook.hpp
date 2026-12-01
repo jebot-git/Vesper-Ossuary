@@ -1,5 +1,5 @@
-// A vellum folio under the equipment doll. It records what the champion knows;
-// the gesture recognizer always accepts the complete language independently.
+// The trail sack's detachable vellum folio shows the champion's learned runes.
+// The gesture recognizer accepts the complete language independently.
 #pragma once
 #include "ward_inscription.hpp"
 
@@ -18,42 +18,19 @@ class ChainedSpellbook {
 public:
     void close(){opened=false;leaf=-1;}
     void turn(const Champion& champion){opened=true;leaf=adjacent(champion,1);}
-    bool grip(Vec3 local,const Champion& champion){
+    bool grip(Vec3 local,const Champion& champion,bool reposition=false){
         if(std::abs(local.z)>.064f || std::abs(local.y)>.082f ||
            std::abs(local.x)>(opened?.137f:.083f))return false;
         if(!opened){opened=true;leaf=adjacent(champion,1);}
-        else if(std::abs(local.x)<.034f)close();
-        else leaf=adjacent(champion,local.x<0?-1:1);
+        else if(!reposition && std::abs(local.x)>=.034f)leaf=adjacent(champion,local.x<0?-1:1);
         return true;
     }
-    void draw(WorldMesh& mesh,Pose frame,Vec3 belt={.097f,.273f,-.02f})const{
+    void draw(WorldMesh& mesh,Pose frame)const{
         constexpr Vec3 leather{.245f,.047f,.064f},paper{.86f,.71f,.49f},gold{.71f,.45f,.17f};
         constexpr Vec3 ink{.19f,.065f,.037f};
         auto emit=[&](Vec3 a,Vec3 b,Vec3 c,Vec3 colour){
             for(auto p:{a,b,c})mesh.push_back({hands::apply(frame,p),colour});
         };
-        // Alternately turned links run from the doll's belt to the eyelet.
-        const Vec3 eyelet{opened?.113f:.061f,.066f,.009f};
-        const auto gravity=rotate(hands::inverse(frame.q),{0,-1,0});
-        const float distance=length(belt-eyelet);
-        const float slack=std::max(.006f,.075f-.14f*distance);
-        auto chain=[&](float t){return belt+(eyelet-belt)*t+gravity*(slack*std::sin(iron::pi*t));};
-        const int links=std::clamp(int(std::ceil(distance/.016f)),6,48);
-        for(int i=0;i<links;++i){
-            const auto a=chain(float(i)/links),b=chain(float(i+1)/links);
-            const auto mid=(a+b)*.5f,along=(b-a)*.61f;
-            const auto side=iron::unit(iron::cross(b-a,{0,0,1}),{1,0,0});
-            const auto across=(i%2?iron::unit(side+iron::unit(iron::cross(side,b-a))):side)*.005f;
-            auto edge=[&](int j,float radius){
-                const float angle=2*iron::pi*j/8;
-                return mid+(across*std::cos(angle)+along*std::sin(angle))*radius;
-            };
-            for(int j=0;j<8;++j){
-                const auto colour=j<4?gold:gold*.64f;
-                emit(edge(j,1),edge(j+1,1),edge(j+1,.61f),colour);
-                emit(edge(j,1),edge(j+1,.61f),edge(j,.61f),colour);
-            }
-        }
         if(!opened){
             box(mesh,frame,{0,0,-.005f},{.076f,.072f,.006f},leather);
             box(mesh,frame,{0,0,.002f},{.072f,.067f,.004f},paper);

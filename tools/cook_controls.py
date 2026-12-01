@@ -82,6 +82,9 @@ def model(path, role, *, stopper_joint=None):
 
 
 def main():
+    from cook_final_pistols import cook as cook_final_pistol
+    from library.final_pistols import FINAL_PISTOLS
+    from pistol_materials import write_atlases
     catalogue = json.loads((ROOT/'review/catalog.json').read_text())
     armour = json.loads((ROOT/'armour/catalog.json').read_text())['sets']
     retired = {'lancet_key', 'wax_pass', 'mourning_coin', 'wake_register'}
@@ -103,12 +106,19 @@ def main():
             out.write(b'VCR2'+struct.pack('<I', len(roles)))
             for path, role in sorted(roles.items()):
                 encoded = path.encode()
-                data, counts = model(ROOT/path, role)
+                slug = Path(path).stem
+                if path == f'assets/weapons/{slug}.glb' and slug in FINAL_PISTOLS:
+                    data, _ = cook_final_pistol(FINAL_PISTOLS[slug])
+                    counts = np.zeros(10, dtype=int)
+                    counts[2] = struct.unpack_from('<I', data, 4)[0] // 3
+                else:
+                    data, counts = model(ROOT/path, role)
                 out.write(struct.pack('<H', len(encoded))+encoded+data)
                 coverage[path] = dict(role=role, opaque=int(counts[2]+counts[7:].sum()), tissue=int(counts[4]), membrane=int(counts[5]), wet_eye=int(counts[6]))
         except BaseException:
             temporary.unlink(missing_ok=True)
             raise
+    write_atlases()
     temporary.replace(target)
     (ROOT/'review/gouraud-coverage.json').write_text(json.dumps(coverage, indent=2)+'\n')
     print(f'{len(roles)} rest meshes, {target.stat().st_size:,} bytes')

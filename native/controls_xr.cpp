@@ -22,6 +22,7 @@
 #include "physical_room.hpp"
 #ifndef __ANDROID__
 #include "melee_cue.hpp"
+#include "rhythm_group.hpp"
 #endif
 #include <iostream>
 #include <thread>
@@ -882,14 +883,19 @@ int main(int argc,char** argv) try {
             Json chart={{"title",track.title},{"audio",track.audio},{"seed",seed},{"notes",Json::array()}};
             for(size_t i=0;i<track.beats.size();++i){
                 const auto beat=first+int64_t(i);
-                if(beat%2)continue;
-                Json row={{"time_s",track.beats[i]},{"beat",i}};
-                for(auto [name,kit]:{std::pair{"blade",rhythm::Kit::Blade},{"gun",rhythm::Kit::Gun},{"mixed",rhythm::Kit::Mixed}}){
+                const auto music=clock.performanceAt(beat);
+                Json row={{"time_s",track.beats[i]},{"beat",i},{"phrase",music.phrase},
+                          {"phrase_start",music.phraseStart},{"energy",music.energy},{"accent",music.accent}};
+                for(auto [name,kit]:{std::pair{"blade",rhythm::Kit::Blade},{"gun",rhythm::Kit::Gun},{"mixed",rhythm::Kit::Mixed},
+                                     {"polearm",rhythm::Kit::HeavyBlade},{"rifle",rhythm::Kit::HeavyGun}}){
                     const auto n=clock.challenge(seed,beat,kit);
                     auto& part=row[name];part["action"]=actions[int(n.action)];
+                    if(n.action==rhythm::Action::Rest)continue;
+                    const int lane=rhythm::flankLane(music,n);
+                    if(lane>=0)part["flank"]=lane?"right":"left";
                     if(n.action!=rhythm::Action::Block && n.action!=rhythm::Action::Intercept)part["target"]=zones[int(n.zone)];
                     if(n.action==rhythm::Action::Block || n.action==rhythm::Action::Slash || n.action==rhythm::Action::Counter)
-                        part["direction"]=std::array{"right","up","up_right","up_left"}[n.direction];
+                        part["direction"]=std::array{"right","up","up_right","up_left","left","down","down_left","down_right"}[n.direction];
                 }
                 chart["notes"].push_back(std::move(row));
             }

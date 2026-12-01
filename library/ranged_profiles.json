@@ -81,6 +81,12 @@
       0
     ],
     "supportGrip": null,
+    "cylinderFace": [
+      0,
+      0.088,
+      0.002
+    ],
+    "chamberRadius": 0.0225,
     "interceptDisk": {
       "center": [
         0,
@@ -153,11 +159,17 @@
       0
     ],
     "supportGrip": null,
+    "cylinderFace": [
+      0,
+      0.088,
+      0.002
+    ],
+    "chamberRadius": 0.016,
     "interceptDisk": {
       "center": [
         0,
         0.139,
-        -0.035
+        -0.048
       ],
       "normal": [
         0,
@@ -189,6 +201,12 @@
       0
     ],
     "supportGrip": null,
+    "cylinderFace": [
+      0,
+      0.088,
+      0.002
+    ],
+    "chamberRadius": 0.0185,
     "interceptDisk": {
       "center": [
         0,
@@ -261,6 +279,12 @@
       0
     ],
     "supportGrip": null,
+    "cylinderFace": [
+      0,
+      0.088,
+      0.002
+    ],
+    "chamberRadius": 0.021,
     "interceptDisk": {
       "center": [
         0,
@@ -297,11 +321,17 @@
       0
     ],
     "supportGrip": null,
+    "cylinderFace": [
+      0,
+      0.088,
+      0.002
+    ],
+    "chamberRadius": 0.014,
     "interceptDisk": {
       "center": [
         0,
         0.133,
-        -0.041
+        -0.048
       ],
       "normal": [
         0,
@@ -333,6 +363,12 @@
       0
     ],
     "supportGrip": null,
+    "cylinderFace": [
+      0,
+      0.088,
+      0.002
+    ],
+    "chamberRadius": 0.0145,
     "interceptDisk": {
       "center": [
         0,

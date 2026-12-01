@@ -105,7 +105,7 @@ public:
     }
 
     void step(const dungeon::DungeonRoom& room,Vec3 enemyFeet,int64_t beat,float phase,
-              std::span<const Vec3> residents={}) {
+              std::span<const Vec3> residents={},bool allowTravel=true,std::optional<Vec3> trackedEye={}) {
         jumped=false;
         delta={};
         if(!running || beat<0 || !std::isfinite(phase))return;
@@ -115,8 +115,19 @@ public:
         // The first contact is an immediate blink into reach. After that each
         // odd beat carries a move and each even beat holds its landing.
         const int64_t travelBeat=(beat%2)?beat:beat-1;
+        if(count && travelBeat>lastTravelBeat && !allowTravel && !travelling){
+            lastTravelBeat=travelBeat;
+            return;
+        }
         if(!count || travelBeat>lastTravelBeat){
             start=landing;
+            if(trackedEye){
+                // A physical dodge can leave the eye offset from the last
+                // planned landing. Sweep and rotate about the actual eye.
+                start=hands::apply(previous,*trackedEye);
+                anchor.p=*trackedEye;
+                eyeHeight=start.y-room.height(start.x,start.z);
+            }
             fromYaw=toYaw;
             maneuver=static_cast<Maneuver>(count%4);
             side=(count/2)%2?-1.f:1.f;

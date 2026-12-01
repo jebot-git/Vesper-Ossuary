@@ -1,0 +1,82 @@
+{
+  "pack_id": "study_themes",
+  "title": "Six Night Studies Elemental FX",
+  "max_triangles": 1500,
+  "module": "study_themes.mjs",
+  "exports": [
+    "STUDY_FX_IDS",
+    "STUDY_FX_CATALOG",
+    "createStudyFX",
+    "updateStudyFX",
+    "triggerStudyBurst"
+  ],
+  "preview_sheet": "renders/study_themes_sheet.png",
+  "effects": [
+    {
+      "id": "fx_01_caisson_brine_vent",
+      "study_id": "01_the_ninth_caisson",
+      "name": "Caisson Brine Vent",
+      "category": "study_theme_fx",
+      "glb": "glb/fx_01_caisson_brine_vent.glb",
+      "texture": "textures/fx_01_caisson_brine.png",
+      "triangles": 642,
+      "max_triangles": 1500,
+      "description": "Pressurized 5-sided cyan-salt brine-steam jet, brass valve spark needles, and diamond bubble-shard burst."
+    },
+    {
+      "id": "fx_02_meridian_aurora_arc",
+      "study_id": "02_meridian_of_needles",
+      "name": "Meridian Aurora Arc",
+      "category": "study_theme_fx",
+      "glb": "glb/fx_02_meridian_aurora_arc.glb",
+      "texture": "textures/fx_02_meridian_aurora.png",
+      "triangles": 332,
+      "max_triangles": 1500,
+      "description": "Jagged 3-sided cyanotype magnetic-needle lightning arcs, crimson compass needle, and iron-filing vortex."
+    },
+    {
+      "id": "fx_03_orchard_dental_spore",
+      "study_id": "03_orchard_of_the_second_mouth",
+      "name": "Orchard Dental Spore",
+      "category": "study_theme_fx",
+      "glb": "glb/fx_03_orchard_dental_spore.glb",
+      "texture": "textures/fx_03_orchard_spore.png",
+      "triangles": 504,
+      "max_triangles": 1500,
+      "description": "Split citrus spore-husk crater emitting crossed chartreuse pollen cloud cards, tumbling enamel molar shards, and plum sap spikes."
+    },
+    {
+      "id": "fx_04_glaze_kiln_shatter",
+      "study_id": "04_the_glaze_debt",
+      "name": "Glaze Kiln Shatter",
+      "category": "study_theme_fx",
+      "glb": "glb/fx_04_glaze_kiln_shatter.glb",
+      "texture": "textures/fx_04_glaze_kiln.png",
+      "triangles": 224,
+      "max_triangles": 1500,
+      "description": "White-hot kiln ember star-core erupting through ten curved angular cracked-porcelain shard plates."
+    },
+    {
+      "id": "fx_05_velvet_stage_moth",
+      "study_id": "05_the_velvet_sleep",
+      "name": "Velvet Stage Moth",
+      "category": "study_theme_fx",
+      "glb": "glb/fx_05_velvet_stage_moth.glb",
+      "texture": "textures/fx_05_velvet_moth.png",
+      "triangles": 492,
+      "max_triangles": 1500,
+      "description": "Dithered 6-sided dusty theatre-spotlight cone, tattered oxblood velvet ash-ribbons, and angular moth-wing burst."
+    },
+    {
+      "id": "fx_06_carbon_ink_duplication",
+      "study_id": "06_the_carbon_parish",
+      "name": "Carbon Ink Duplication",
+      "category": "study_theme_fx",
+      "glb": "glb/fx_06_carbon_ink_duplication.glb",
+      "texture": "textures/fx_06_carbon_ink.png",
+      "triangles": 692,
+      "max_triangles": 1500,
+      "description": "Sweeping jagged soot-ink crescent slash smear, fluttering charred carbon-paper slips, and fractured vermilion wax-seal shards."
+    }
+  ]
+}

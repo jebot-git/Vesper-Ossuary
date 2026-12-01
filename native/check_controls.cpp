@@ -1,3 +1,4 @@
+#include "weapon_motion.hpp"
 #include "controls_scene.hpp"
 #include "combat_fx.hpp"
 #include "combat_cadence.hpp"
@@ -404,8 +405,25 @@ int main(int argc,char** argv) try {
         fittings.hand(1-h,raised,false);
         require(length(scene.grimoirePosition()-idle)>.1f,"released grimoire snapped to its mount");
         fittings.tick(210);
-        require(length(scene.grimoirePosition()-idle)<.007f,"grimoire failed to settle on its chain");
+        require(length(scene.grimoirePosition()-raised)<.007f,"released grimoire did not remain floating");
+        fittings.hand(1-h,raised,true);
+        const Vec3 far=idle+Vec3{1.1f,.2f,0};
+        fittings.hand(1-h,far,true);
+        require(length(scene.grimoirePosition()-far)<.005f,"grimoire could not be moved beyond old tether");
+        fittings.hand(1-h,far,false);fittings.tick(60);
+        require(length(scene.grimoirePosition()-far)<.005f,"distant grimoire did not remain floating");
+        fittings.hand(h,handle,true);fittings.hand(h,scene.shoulderPosition(h),false);
+        require(!scene.backpackOpen(),"sack failed to close while grimoire was floating");
+        fittings.tick(30);
+        require(length(scene.grimoirePosition()-far)<.005f,"closing sack moved floating grimoire");
+        fittings.hand(h,scene.shoulderPosition(h),true);fittings.hand(h,handle,true);fittings.hand(h,handle,false);
+        require(scene.backpackOpen(),"sack failed to reopen for docking");
+        fittings.hand(1-h,far,true);fittings.hand(1-h,idle,true);fittings.hand(1-h,idle,false);
+        require(length(scene.grimoirePosition()-idle)<.007f,"grimoire did not return near open pack");
         fittings.hand(h,handle,true);
+        const auto docked=scene.grimoirePosition();
+        fittings.hand(h,handle+Vec3{.14f,0,0},true);
+        require(length(scene.grimoirePosition()-docked)>.10f,"docked grimoire did not follow moving sack");
         require(mapTop()<folded+.005f,"survey stayed open in hand");
     }
     {
@@ -564,7 +582,7 @@ int main(int argc,char** argv) try {
     auto nearbyEffect=[&]{
         const auto gun=s.worldView(*t.input[1].grip).p;const auto& flat=s.batches()[flatBatch];
         return std::count_if(flat.begin(),flat.end(),[&](const auto& v){
-            return v.textured==3 && v.color.x==combatfx::amber.x && v.color.y==combatfx::amber.y && iron::length(v.position-gun)<.65f;
+            return v.textured==3 && iron::length(v.position-gun)<.65f;
         });
     };
     const auto baselineEffect=nearbyEffect();t.input[1].trigger=1;
@@ -645,7 +663,7 @@ int main(int argc,char** argv) try {
                 item["chambered"]=false;item["breechOpen"]=true;
             }
             belt.scene.restore(saved);const Vec3 gun{.15f,1.15f,-.35f};
-            const Vec3 extended=gun+Vec3{-.077f,.034f,.004f};
+            const Vec3 extended=gun+Vec3{.063175f,.074f,-.0605f};
             belt.hand(1,gun,false);belt.tick(30);
             belt.hand(0,belt.scene.ammoPocketPosition(Ammo(kind)),false);
             belt.input[0].trigger=1;belt.tick();
@@ -658,6 +676,43 @@ int main(int argc,char** argv) try {
                     "release failed to seat selected cartridge");
             if(kind>0)require(loaded.at("loads").at(0)==loads[kind].name,"wrong selected cartridge seated");
         }
+        // Each fitted pistol accepts a held cartridge at its actual authored
+        // open chamber, with either gun hand and either graphics mode.
+        for(const auto* key:{"condemned_visage","pilgrims_compass","baroness_glass","sigil_fingers","borrowed_minute","vesper_bellows"})
+            for(int gunHand=0;gunHand<2;++gunHand)for(bool hd:{false,true}){
+                Trace probe(argv[1]);auto save=probe.scene.checkpoint();
+                for(auto& item:save["items"])if(item["key"]=="baroness_glass"){
+                    item["key"]=key;item["place"]="hand";item["slot"]=gunHand;
+                    item["rounds"]=0;item["chambered"]=false;item["breechOpen"]=true;item.erase("loads");
+                }
+                save["shotPouch"]["stock"]={0,0,2,0,0};probe.scene.restore(save);
+                if(hd)require(probe.scene.overrideModelMode(true),"HD mode unavailable for pistol load");
+                const auto profiles=Json::parse(std::ifstream(std::filesystem::path(argv[1])/"combat/player-weapons.json"));
+                const auto& w=profiles.at("weapons").at(key);const auto& face=w.at("contacts").at("cylinderFace");
+                WeaponMotion motions(argv[1]);const auto travel=motions.cylinderTravel(w.at("asset"),1,1.f);
+                const Vec3 local{face[0],face[1],face[2]};const float radius=w.at("feed").at("chamberRadius");
+                const Vec3 gun{gunHand?.15f:-.15f,1.15f,-.35f};const int off=1-gunHand;
+                probe.hand(gunHand,gun,false);probe.tick(30);
+                const Vec3 closed=gun+local,opened=closed+travel;
+                auto drag=[&](Vec3 start,Vec3 finish){
+                    probe.hand(off,start,false);probe.input[off].trigger=1;probe.tick();
+                    probe.input[off].grip->p=finish;probe.input[off].trigger=0;probe.tick(30);
+                };
+                drag(opened,opened-travel*.95f);
+                require(probe.item(key).value("breechOpen",false),"95 percent close unexpectedly latched");
+                drag(opened,closed);
+                require(!probe.item(key).value("breechOpen",false),"physical endpoint failed to close cylinder");
+                drag(closed,closed+travel*.95f);
+                require(!probe.item(key).value("breechOpen",false),"95 percent open unexpectedly latched");
+                drag(closed,opened);
+                require(probe.item(key).value("breechOpen",false),"physical endpoint failed to open cylinder");
+                probe.hand(off,probe.scene.ammoPocketPosition(Ammo::Cinder),false);probe.input[off].trigger=1;probe.tick();
+                probe.hand(off,gun+local+travel+Vec3{0,radius,.002f},false);probe.tick();
+                require(probe.scene.checkpoint()["shotPouch"]["stock"][2]==2,"cartridge consumed before release");
+                probe.input[off].trigger=0;probe.tick();
+                require(probe.item(key).value("rounds",0)==1 && probe.scene.checkpoint()["shotPouch"]["stock"][2]==1,
+                        "fitted pistol failed to load from physical chamber");
+            }
         {
             Trace pinch(argv[1]);
             auto save=pinch.scene.checkpoint();
@@ -665,7 +720,7 @@ int main(int argc,char** argv) try {
                 item["place"]="hand";item["slot"]=1;item["breechOpen"]=false;
             }
             pinch.scene.restore(save);
-            const Vec3 gun{.15f,1.15f,-.35f},breech=gun+Vec3{0,.088f,.004f};
+            const Vec3 gun{.15f,1.15f,-.35f},breech=gun+Vec3{0,.058f,-.0625f};
             pinch.hand(1,gun,false);pinch.tick(30);
             // The optical palm is outside the old 7.5cm controller-centre
             // radius while the actual fingertip pinch reaches the breech.
@@ -682,32 +737,10 @@ int main(int argc,char** argv) try {
             pinch.input[0].optical[hands::IndexTip].pose.p.x+=.06f;
             pinch.tick(); // establish an open optical pinch before the edge
             pinch.input[0].optical[hands::IndexTip].pose.p=breech;pinch.tick();
-            optical(breech+Vec3{-.077f,-.054f,0});pinch.tick();
+            optical(breech+Vec3{.085f,0,0});pinch.tick();
             pinch.input[0].optical[hands::IndexTip].pose.p.x+=.06f;pinch.tick();
             require(pinch.item("baroness_glass").value("breechOpen",false),
                     "fingertip pinch failed to open breech without controller overlap");
-        }
-        // Muzzle-fed pistols accept rounds at the muzzle without an opened cylinder.
-        for(const auto& spec:std::vector<std::pair<std::string,Vec3>>{
-                {"condemned_visage",{0,.171f,-.276f}},{"vesper_bellows",{0,.145f,-.225f}}}){
-            for(int gunHand=0;gunHand<2;++gunHand){
-                const int off=1-gunHand;Trace muzzle(argv[1]);auto save=muzzle.scene.checkpoint();
-                for(auto& item:save["items"])if(item["key"]=="baroness_glass"){
-                    item["key"]=spec.first;item["place"]="hand";item["slot"]=gunHand;
-                    item["rounds"]=0;item["chambered"]=false;item.erase("loads");item.erase("breechOpen");
-                }
-                save["shotPouch"]["stock"]={3,3,3,3,3};muzzle.scene.restore(save);
-                require(muzzle.scene.overrideModelMode(true),"HD muzzle mode unavailable");
-                const Vec3 gun{gunHand? .15f:-.15f,1.15f,-.35f};muzzle.hand(gunHand,gun,false);muzzle.tick(30);
-                muzzle.hand(off,muzzle.scene.ammoPocketPosition(Ammo::Cinder),false);muzzle.input[off].trigger=1;muzzle.tick();
-                muzzle.hand(off,gun+Vec3{0,.088f,.004f},false);muzzle.input[off].trigger=0;muzzle.tick();
-                require(muzzle.item(spec.first).value("rounds",0)==0 && muzzle.scene.checkpoint()["shotPouch"]["stock"][2]==3,"muzzle-fed gun accepted a round at breech");
-                muzzle.hand(off,muzzle.scene.ammoPocketPosition(Ammo::Cinder),false);muzzle.input[off].trigger=1;muzzle.tick();
-                muzzle.hand(off,gun+spec.second,false);muzzle.tick();
-                require(muzzle.scene.checkpoint()["shotPouch"]["stock"][2]==3,"muzzle round consumed before release");
-                muzzle.input[off].trigger=0;muzzle.tick();
-                require(muzzle.item(spec.first).value("rounds",0)==1 && muzzle.scene.checkpoint()["shotPouch"]["stock"][2]==2,"muzzle release failed to seat selected round");
-            }
         }
         {
             Trace mode(argv[1]);
@@ -715,7 +748,7 @@ int main(int argc,char** argv) try {
             require(mode.scene.overrideModelMode(false) && !mode.scene.hdModelMode(),"standard mode switch failed");
             require(mode.scene.overrideModelMode(true) && mode.scene.hdModelMode(),"HD pack second enable failed");
         }
-        for(const auto* key:{"condemned_visage","vesper_bellows"}){
+        for(const auto* key:{"condemned_visage","pilgrims_compass","baroness_glass","sigil_fingers","borrowed_minute","vesper_bellows"}){
             Trace restoreHD(argv[1]);auto save=restoreHD.scene.checkpoint();
             for(auto& item:save["items"])if(item["key"]=="baroness_glass"){
                 item["key"]=key;item["place"]="hand";item["slot"]=1;item["rounds"]=1;
@@ -723,7 +756,9 @@ int main(int argc,char** argv) try {
             }
             require(restoreHD.scene.overrideModelMode(true),"HD mode unavailable for restore");
             restoreHD.scene.restore(save);restoreHD.tick();
-            require(!restoreHD.item(key).value("breechOpen",false),"HD muzzle pistol restored with inaccessible open breech");
+            require(restoreHD.item(key).value("breechOpen",false),"HD cylinder pistol lost open breech on restore");
+            require(restoreHD.scene.overrideModelMode(false),"standard mode unavailable after restore");
+            require(restoreHD.item(key).value("breechOpen",false),"mode switch closed open cylinder");
         }
         {
             Trace rifle(argv[1]);auto save=rifle.scene.checkpoint();
@@ -745,7 +780,7 @@ int main(int argc,char** argv) try {
         }
         Trace pistol(argv[1]);
         pistol.hand(1,pistol.scene.hipPosition(1),true);
-        const Vec3 gun{.15f,1.15f,-.35f},breech=gun+Vec3{0,.088f,.004f};
+        const Vec3 gun{.15f,1.15f,-.35f},breech=gun+Vec3{0,.058f,-.0625f};
         pistol.hand(1,gun,false);pistol.tick(30);
         const auto loaded=[&]{return pistol.item("baroness_glass").value("chambered",true);};
         auto trigger=[&](int hand,bool pressed){pistol.input[hand].trigger=pressed;pistol.tick();};
@@ -756,21 +791,22 @@ int main(int argc,char** argv) try {
         const auto spent=pistol.scene.checkpoint();
         pistol.scene.restore(spent);pistol.tick(5);
         require(!loaded(),"restoring slot refilled the pistol");
-        const Vec3 extended=breech+Vec3{-.077f,-.054f,0};
+        const Vec3 extended=breech+Vec3{.063175f,0,0};
+        const Vec3 loadMouth=extended+Vec3{0,.016f,.002f};
         auto slide=[&](Vec3 from,Vec3 to){
             pistol.hand(0,from,false);trigger(0,true);
             pistol.hand(0,to,false);trigger(0,false);pistol.tick(30);
         };
-        slide(breech,breech+Vec3{-.031f,-.010f,0});
+        slide(breech,breech+Vec3{.025f,0,0});
         require(!pistol.item("baroness_glass").value("breechOpen",false) && rounds()==5,"released partial stroke opened the cylinder");
-        slide(breech,extended);
+        slide(breech,breech+Vec3{.085f,0,0});
         require(pistol.item("baroness_glass").value("breechOpen",false),"cylinder failed to open");
         pistol.hand(0,pistol.scene.shoulderPosition(0),false);trigger(0,true);
         trigger(0,false);pistol.hand(0,breech,false);
         require(!loaded(),"dropping the round away from the breech reloaded");
         pistol.hand(0,pistol.scene.shoulderPosition(0),false);trigger(0,true);
-        pistol.hand(0,extended,false);trigger(0,false);
-        slide(extended,breech);
+        pistol.hand(0,loadMouth,false);trigger(0,false);
+        slide(extended,extended-Vec3{.085f,0,0});
         require(!loaded() && rounds()==6,"unprimed round can fire or a partial top-off lost ammunition");
         pistol.hand(0,breech+Vec3{0,0,.10f},false);
         require(loaded(),"shoulder round, breech and hammer sequence failed");
@@ -802,13 +838,13 @@ int main(int argc,char** argv) try {
         for(auto& i:one["items"])if(i["key"]=="sainted_sabre"){i["place"]="hip";i["slot"]=0;}
         one["shotPouch"]["stock"][2]=6;one["shotPouch"]["selected"]="cinder";
         pistol.scene.restore(one);pistol.hand(1,gun,false);pistol.tick(30);
-        slide(breech,extended);
+        slide(breech,breech+Vec3{.085f,0,0});
         const auto reserve=pistol.scene.checkpoint()["shotPouch"];
         pistol.hand(1,gun+Vec3{.14f,0,0},false);
         require(rounds()==5,"one-way motion emptied cylinder");
         pistol.hand(1,gun,false);pistol.tick(30);
         require(rounds()==5 && pistol.scene.checkpoint()["shotPouch"]==reserve,"shake changed ammunition");
-        slide(extended,breech);
+        slide(extended,extended-Vec3{.085f,0,0});
         auto empty=pistol.scene.checkpoint();
         for(auto& item:empty["items"])if(item["key"]=="baroness_glass"){
             item["rounds"]=0;item["chambered"]=false;item.erase("loads");
@@ -816,10 +852,10 @@ int main(int argc,char** argv) try {
         pistol.scene.restore(empty);pistol.tick(4);
         auto loadRound=[&]{
             pistol.hand(0,pistol.scene.shoulderPosition(0),false);trigger(0,true);
-            pistol.hand(0,extended,false);trigger(0,false);
+            pistol.hand(0,loadMouth,false);trigger(0,false);
         };
         loadRound();require(rounds()==0,"closed empty gun accepted round");
-        slide(breech,extended);loadRound();
+        slide(breech,breech+Vec3{.085f,0,0});loadRound();
         require(rounds()==1 && !pistol.item("baroness_glass").contains("loads"),"shoulder draw skipped plain ammunition");
         auto invalid=pistol.scene.checkpoint();
         for(auto& i:invalid["items"])if(i["key"]=="baroness_glass")i["rounds"]=9;

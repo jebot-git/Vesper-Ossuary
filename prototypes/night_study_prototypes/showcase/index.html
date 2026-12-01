@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesper Ossuary · Six Night Studies (Saturn / PSX / Dreamcast Showcase)</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090b0c;
+  --panel: #111416;
+  --panel-alt: #171b1d;
+  --border: #2a3133;
+  --border-hi: #596058;
+  --text: #e9e0cf;
+  --muted: #989e97;
+  --brass: #cfa96e;
+  --oxblood: #9e3236;
+  --teal: #54928c;
+  --ok: #5ea073;
+  --warn: #d4964e;
+  --bad: #c95252;
+  font: 14px/1.45 "Source Sans 3", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+a { color: var(--brass); text-underline-offset: .18em; }
+a:hover { color: #f0d7a7; }
+button, select {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-alt);
+  border: 1px solid var(--border-hi);
+  border-radius: 2px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+button:hover:enabled, select:hover:enabled { border-color: var(--brass); }
+button:disabled, select:disabled { opacity: .45; cursor: default; }
+button[aria-pressed="true"] {
+  background: #272e28;
+  border-color: var(--brass);
+  color: #f6e7c8;
+}
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--border);
+  background: #0d1011;
+}
+.head-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.brand strong {
+  font: 500 clamp(1.25rem, 2.2vw, 1.75rem)/1.1 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: .03em;
+}
+.brand span { color: var(--muted); font-size: .86rem; }
+.head-links { display: flex; gap: 14px; font-size: .84rem; flex-wrap: wrap; }
+
+.study-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.study-tabs button {
+  padding: 6px 10px;
+  background: transparent;
+  border-color: var(--border);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .85rem;
+}
+.study-tabs button .num-pill {
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: #1e2426;
+  color: var(--brass);
+}
+.study-tabs button[aria-pressed="true"] {
+  background: #242a26;
+  border-color: var(--brass);
+}
+.study-tabs button.missing { opacity: .45; border-style: dashed; }
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 325px 1fr 320px;
+  min-height: 0;
+}
+
+.sidebar {
+  border-right: 1px solid var(--border);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100vh - 102px);
+}
+.sidebar-head {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.study-meta h2 {
+  margin: 0 0 2px;
+  font: 500 1.2rem/1.2 "Cormorant Garamond", Georgia, serif;
+}
+.study-meta p { margin: 0; color: var(--muted); font-size: .82rem; }
+.filter-row { display: flex; gap: 4px; flex-wrap: wrap; }
+.filter-row button { flex: 1; min-width: 58px; font-size: .8rem; padding: 4px 6px; }
+.asset-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.asset-card {
+  text-align: left;
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.asset-card:hover { border-color: var(--border-hi); }
+.asset-card[aria-current="true"] { border-color: var(--brass); background: #232926; }
+.asset-card .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.asset-card .name { font-weight: 600; font-size: .89rem; }
+.asset-card .tris { font-variant-numeric: tabular-nums; font-size: .78rem; color: var(--brass); white-space: nowrap; }
+.badges { display: flex; gap: 4px; flex-wrap: wrap; }
+.badge {
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: #101415;
+  color: var(--muted);
+  border: 1px solid #283032;
+}
+.badge.expanded { background: #251d30; color: #d7c0f2; border-color: #634987; }
+.badge.baseline { background: #162225; color: #9fd1ce; border-color: #35595e; }
+.badge.special { background: #301618; color: #f0b2b4; border-color: #702c2f; }
+.badge.ok { color: #9ad4ac; border-color: #365941; }
+.badge.over { color: #f0a8a8; border-color: #7c3535; }
+
+.stage-col { display: flex; flex-direction: column; min-width: 0; background: #0b0e10; }
+.stage-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.stage-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.console-modes {
+  display: flex;
+  gap: 3px;
+  padding: 2px;
+  background: #0b0e0f;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+.console-modes button {
+  font-size: .79rem;
+  padding: 4px 9px;
+  border-color: transparent;
+  background: transparent;
+}
+.console-modes button[aria-pressed="true"] {
+  background: #2b231b;
+  border-color: var(--brass);
+  color: #f7e4bc;
+}
+
+#stage-3d { flex: 1; display: flex; min-height: 440px; position: relative; }
+#concept-split {
+  width: 39%;
+  min-width: 240px;
+  border-right: 1px solid var(--border);
+  background: #0b0e10;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+#concept-split img {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+  cursor: zoom-in;
+  display: block;
+}
+#concept-split figcaption {
+  padding: 6px 10px;
+  font-size: .78rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+#viewport-wrap { position: relative; flex: 1; min-width: 0; background: #0a0d0f; }
+#model-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#model-canvas.pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
+#stage-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  pointer-events: none;
+  background: #0a0d0ed8;
+  border: 1px solid #353e40;
+  padding: 5px 9px;
+  border-radius: 2px;
+  font-size: .77rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+#console-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  pointer-events: none;
+  background: #1a1510dc;
+  border: 1px solid var(--brass);
+  color: #f3dca8;
+  padding: 4px 8px;
+  border-radius: 2px;
+  font-size: .73rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+#status {
+  position: absolute;
+  inset: auto 0 0 0;
+  margin: 0;
+  padding: 8px 14px;
+  background: #0c1011eb;
+  color: #f0d7a7;
+  font-size: .85rem;
+}
+#status:empty { display: none; }
+
+.gallery-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  align-content: start;
+}
+.sheet-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 0;
+}
+.sheet-card img { display: block; width: 100%; height: auto; background: #080a0b; cursor: zoom-in; }
+.sheet-card figcaption {
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: .82rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+.inspector {
+  border-left: 1px solid var(--border);
+  background: var(--panel);
+  padding: 14px;
+  overflow-y: auto;
+  max-height: calc(100vh - 102px);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.inspector h1 { margin: 4px 0 0; font: 500 1.38rem/1.15 "Cormorant Garamond", Georgia, serif; }
+.inspector .desc { margin: 6px 0 0; color: #d3ccbe; font-size: .85rem; }
+.card {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 11px;
+}
+.card h3 {
+  margin: 0 0 8px;
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--brass);
+}
+.kv {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 10px;
+  font-size: .83rem;
+  font-variant-numeric: tabular-nums;
+}
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; text-align: right; font-weight: 600; }
+
+.meter { margin-top: 9px; }
+.meter-bar {
+  position: relative;
+  height: 9px;
+  background: #0c1011;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.meter-fill { height: 100%; background: var(--teal); transition: width .2s ease; }
+.meter-fill.ok { background: var(--ok); }
+.meter-fill.bad { background: var(--bad); }
+.meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: .73rem;
+  color: var(--muted);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.links-list { display: flex; flex-direction: column; gap: 6px; font-size: .83rem; }
+
+#lightbox {
+  position: fixed;
+  inset: 0;
+  background: #060809ef;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 100;
+}
+#lightbox img { max-width: 96vw; max-height: 86vh; border: 1px solid var(--border-hi); background: #0a0d0e; }
+#lightbox .lb-bar { margin-top: 12px; display: flex; gap: 14px; align-items: center; }
+
+@media (max-width: 1120px) {
+  .layout { grid-template-columns: 270px 1fr; }
+  .inspector { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border); max-height: none; }
+}
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { max-height: 280px; border-right: 0; border-bottom: 1px solid var(--border); }
+  #stage-3d { flex-direction: column; }
+  #concept-split { width: 100%; height: 220px; border-right: 0; border-bottom: 1px solid var(--border); }
+  #viewport-wrap { min-height: 320px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-top">
+    <div class="brand">
+      <strong>Vesper Ossuary</strong>
+      <span>Six Night Studies · Realistic Saturn / PSX / Dreamcast Showcase (120 GLBs)</span>
+    </div>
+    <div class="head-links">
+      <a href="../README.md" target="_blank" rel="noopener">6-Study README</a>
+      <a href="../../six-night-studies/README.md" target="_blank" rel="noopener">Original Concept Studies</a>
+      <a href="../_style_benchmark/benchmark_render.png" target="_blank" rel="noopener">Style Benchmark</a>
+    </div>
+  </div>
+  <nav class="study-tabs" id="study-tabs" aria-label="Six Night Studies"></nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="study-meta">
+        <h2 id="study-title">Loading studies…</h2>
+        <p id="study-premise">Fetching study manifests…</p>
+      </div>
+      <div class="filter-row" id="category-filters" role="group" aria-label="Category filter">
+        <button type="button" data-cat="all" aria-pressed="true">All</button>
+        <button type="button" data-cat="enemy" aria-pressed="false">Enemy</button>
+        <button type="button" data-cat="equipment" aria-pressed="false">Equip</button>
+        <button type="button" data-cat="item" aria-pressed="false">Item</button>
+      </div>
+      <div class="filter-row" id="origin-filters" role="group" aria-label="Origin filter">
+        <button type="button" data-origin="all" aria-pressed="true">All Origins</button>
+        <button type="button" data-origin="baseline" aria-pressed="false">Baseline (14)</button>
+        <button type="button" data-origin="expanded" aria-pressed="false">Expanded (6)</button>
+      </div>
+    </div>
+    <div class="asset-list" id="asset-list" role="list"></div>
+  </aside>
+
+  <section class="stage-col">
+    <div class="stage-toolbar">
+      <div class="stage-controls">
+        <button type="button" id="mode-3d" aria-pressed="true">3D Viewer</button>
+        <button type="button" id="mode-concepts" aria-pressed="false">Concept Plates</button>
+        <button type="button" id="mode-renders" aria-pressed="false">3D Renders</button>
+      </div>
+      <div class="stage-controls" id="viewer-controls">
+        <div class="console-modes" id="console-modes" role="group" aria-label="Retro console shader mode">
+          <button type="button" data-console="psx" aria-pressed="false" title="Low-res internal buffer + vertex-grid snap + 5-bit Bayer dither + NEAREST texels + horror fog">PSX</button>
+          <button type="button" data-console="saturn" aria-pressed="true" title="Hard flat-faceted Gouraud vertex shading + NEAREST crisp texels + high-contrast moody dungeon light">Saturn</button>
+          <button type="button" data-console="dreamcast" aria-pressed="false" title="Crisp high-contrast weathered textures + warm lantern / cold rim dual lighting + atmospheric depth fog">Dreamcast</button>
+        </div>
+        <button type="button" id="toggle-split" aria-pressed="true">Concept Split</button>
+        <button type="button" id="toggle-wireframe" aria-pressed="false">Wireframe</button>
+        <button type="button" id="toggle-grid" aria-pressed="true">2m Grid</button>
+        <button type="button" id="toggle-spin" aria-pressed="false">Spin</button>
+        <button type="button" id="btn-frame">Frame</button>
+      </div>
+    </div>
+
+    <div id="stage-3d">
+      <figure id="concept-split">
+        <img id="concept-split-img" alt="Concept reference plate">
+        <figcaption>
+          <span id="concept-split-label">Concept plate</span>
+          <a id="concept-split-link" href="#" target="_blank" rel="noopener">Full size</a>
+        </figcaption>
+      </figure>
+      <div id="viewport-wrap">
+        <canvas id="model-canvas" aria-label="Interactive 3D retro prototype viewer"></canvas>
+        <div id="stage-hud" hidden></div>
+        <div id="console-badge">SEGA SATURN · FLAT GOURAUD</div>
+        <p id="status" role="status">Loading Six Night Studies manifests…</p>
+      </div>
+    </div>
+
+    <div id="concepts-view" class="gallery-grid" hidden></div>
+    <div id="renders-view" class="gallery-grid" hidden></div>
+  </section>
+
+  <aside class="inspector">
+    <div>
+      <div class="badges" id="inspector-badges"></div>
+      <h1 id="asset-name">Select an asset</h1>
+      <p class="desc" id="asset-desc">Choose an asset from any of the six studies to inspect its angular, textured retro GLB under PSX, Sega Saturn, or Sega Dreamcast rendering.</p>
+    </div>
+
+    <div class="card">
+      <h3>Mesh, Textures &amp; Retro Audit</h3>
+      <dl class="kv" id="mesh-metrics">
+        <dt>Manifest triangles</dt><dd>—</dd>
+        <dt>Live GLB triangles</dt><dd>—</dd>
+        <dt>Hard ceiling</dt><dd>20,000</dd>
+        <dt>Embedded textures</dt><dd>—</dd>
+        <dt>Sampler filter</dt><dd>—</dd>
+        <dt>Gouraud AO (COLOR_0)</dt><dd>—</dd>
+        <dt>Dimensions (W×H×D)</dt><dd>—</dd>
+      </dl>
+      <div class="meter">
+        <div class="meter-bar"><div class="meter-fill" id="budget-fill" style="width:0%"></div></div>
+        <div class="meter-labels">
+          <span>0</span>
+          <span id="budget-status">—</span>
+          <span>20,000 cap</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>vs. Vesper Ossuary Baseline</h3>
+      <dl class="kv" id="baseline-metrics">
+        <dt>Shipping catalog median</dt><dd>—</dd>
+        <dt>Three.js remodel median</dt><dd>—</dd>
+        <dt>Fidelity vs. shipping</dt><dd>—</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h3>Files &amp; References</h3>
+      <div class="links-list" id="asset-links">
+        <a href="../README.md">Six Night Studies Comparison README</a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div id="lightbox" hidden>
+  <img id="lightbox-img" alt="">
+  <div class="lb-bar">
+    <span id="lightbox-caption"></span>
+    <button type="button" id="lightbox-close">Close</button>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../../tools/three_rhythm/node_modules/three/build/three.module.js",
+    "three/addons/": "../../../tools/three_rhythm/node_modules/three/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="./viewer.mjs"></script>
+</body>
+</html>

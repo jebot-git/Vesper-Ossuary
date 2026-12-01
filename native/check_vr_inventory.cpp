@@ -1,4 +1,5 @@
 #include "vr_inventory.hpp"
+#include "pistol_chambers.hpp"
 #include "controls_art.hpp"
 #include "vr_motion.hpp"
 #include <iostream>
@@ -313,12 +314,28 @@ void rifleContracts(const std::filesystem::path& root){
 }
 void pistolContracts(const std::filesystem::path& root){
     Balance balance(root);
-    for(const auto& spec:std::vector<std::tuple<std::string,int,bool>>{
-            {"condemned_visage",1,false},{"sigil_fingers",6,true},{"vesper_bellows",12,false},
-            {"baroness_glass",6,true},{"borrowed_minute",6,true},{"pilgrims_compass",6,true}}){
-        const auto& [key,cap,cylinder]=spec; Adventurer actor(balance);actor.wield(1,key); Inventory bag(root,actor);
+    for(const auto& spec:std::vector<std::tuple<std::string,int,std::string>>{
+            {"condemned_visage",4,"Breathmark Pistol"},{"pilgrims_compass",5,"Azimuth Palm"},{"baroness_glass",6,"Grafting Knuckle"},
+            {"sigil_fingers",8,"Soot Cup"},{"borrowed_minute",10,"Napbreaker"},{"vesper_bellows",12,"Offset Palm"}}){
+        const auto& [key,cap,name]=spec; Adventurer actor(balance);actor.wield(1,key); Inventory bag(root,actor);
+        for(int index=0;index<cap;++index)for(bool ahead:{false,true})for(float phase:{-1.f,-.5f,0.f}){
+            const int head=pistol::headSlot(index,ahead,cap);
+            const auto actual=pistol::rearOffset(index+phase,head,cap,.02f);
+            const float angle=2*iron::pi*(phase-(ahead?1.f:0.f))/cap;
+            const Vec3 expected{.02f*std::sin(angle),.02f*std::cos(angle),.002f};
+            require(iron::length(actual-expected)<.00001f,"head cartridge does not follow physical bore/index phase");
+            for(int count=0;count<cap;++count){
+                const int slot=pistol::loadSlot(index,ahead,count,cap);
+                require(slot==(head+count)%cap,"mixed queue/load slot mismatch");
+                const auto mouth=pistol::rearOffset(index+phase,slot,cap,.02f);
+                const float a=2*iron::pi*(phase-(ahead?1.f:0.f)-count)/cap;
+                require(iron::length(mouth-Vec3{.02f*std::sin(a),.02f*std::cos(a),.002f})<.00001f,"load target and physical chamber disagree");
+            }
+        }
         const auto id=bag.at(Place::Hand,1);require(id!=0,"pistol starter missing");
-        require(bag.definition(key).magazineCapacity==cap && bag.definition(key).cylinder==cylinder,"pistol feed profile mismatch");
+        require(bag.definition(key).magazineCapacity==cap && bag.definition(key).cylinder && bag.definition(key).pistol,"pistol feed profile mismatch");
+        require(bag.definition(key).name==name && bag.definition(key).asset=="assets/weapons/"+key+".glb", "lineup pistol name or runtime asset key mismatch");
+        require(bag.definition(key).description.find("Capacity "+std::to_string(cap)+".")!=std::string::npos,"pistol UI capacity mismatch");
         auto save=bag.save();for(auto& row:save["items"])if(row["id"]==id){row["rounds"]=0;row["chambered"]=false;row.erase("loads");row.erase("breechOpen");}
         save["shotPouch"]["stock"]={20,20,20,20,20};bag.restore(save);
         require(!bag.cock(id),"empty pistol cocked");
@@ -329,18 +346,33 @@ void pistolContracts(const std::filesystem::path& root){
         auto mixed=bag.save();bag.restore(mixed);require(bag.save()==mixed,"mixed pistol save roundtrip");
         for(int i=0;i<cap;++i){
             require(!bag.items().at(id).chambered && bag.cock(id),"manual cock failed");
-            if(key=="sigil_fingers"){
-                require(bag.items().at(id).cylinderIndex==(i+1)%6,"Sigil cylinder index did not advance/wrap");
-                auto indexed=bag.save();bag.restore(indexed);
-                require(bag.items().at(id).cylinderIndex==(i+1)%6,"Sigil index lost on save");
-            }
+            require(bag.items().at(id).cylinderIndex==i%cap && !bag.items().at(id).headAhead,"pistol cylinder index did not advance correctly");
+            require(bag.items().at(id).magazine.front()==(i%2?Ammo::Cinder:Ammo::Plain),"mixed ammunition order changed");
+            auto indexed=bag.save();bag.restore(indexed);
+            require(bag.items().at(id).cylinderIndex==i%cap,"pistol index lost on save");
             bag.discharge(id);require(!bag.items().at(id).chambered,"shot stayed cocked");
         }
         require(!bag.cock(id),"spent pistol cocked");
+        // A fired chamber stays ahead of the queue even after its spent case
+        // is replaced; closing an already cocked cylinder must not advance.
+        auto fresh=bag.save();for(auto& row:fresh["items"])if(row["id"]==id){row["rounds"]=0;row["chambered"]=false;row["headAhead"]=false;row.erase("loads");row.erase("spent");row.erase("cylinderIndex");}
+        fresh["shotPouch"]["stock"]={20,20,20,20,20};bag.restore(fresh);bag.openFeed(id);
+        for(int i=0;i<cap;++i)require(bag.seatFromPouch(id,Ammo::Plain,true),"pistol reload setup");
+        bag.closeFeed(id);require(bag.cock(id),"pistol initial cock");
+        const auto initial=bag.items().at(id).cylinderIndex;
+        bag.openFeed(id);require(!bag.items().at(id).headAhead,"opening a cocked pistol moved queue");
+        bag.closeFeed(id);require(bag.cock(id) && bag.items().at(id).cylinderIndex==initial,"closing a cocked pistol advanced its cylinder");
+        bag.discharge(id);require(bag.items().at(id).headAhead && bag.items().at(id).spent==1,"fired queue state missing");
+        auto legacy=bag.save();for(auto& row:legacy["items"])if(row["id"]==id)row.erase("headAhead");
+        bag.restore(legacy);require(bag.items().at(id).headAhead,"legacy fired queue migration");
+        bag.openFeed(id);require(bag.seatFromPouch(id,Ammo::Cinder,true),"top-off failed");
+        require(bag.items().at(id).spent==0 && bag.items().at(id).headAhead,"top-off lost pending queue advance");
+        auto topped=bag.save();bag.restore(topped);require(bag.items().at(id).headAhead,"top-off queue position lost on save");
+        bag.closeFeed(id);require(bag.cock(id) && bag.items().at(id).cylinderIndex==(initial+1)%cap && !bag.items().at(id).headAhead,"top-off cock did not advance once");
     }
-    Adventurer actor(balance);actor.wield(1,"condemned_visage");Inventory bag(root,actor);auto id=bag.at(Place::Hand,1);auto old=bag.save();
-    old["shotPouch"]["stock"]={0,0,0,0,0};for(auto& row:old["items"])if(row["id"]==id){row["rounds"]=4;row["loads"]={"plain","heavy","cinder","bile"};row["chambered"]=false;row["breechOpen"]=true;}
-    bag.restore(old);require(bag.items().at(id).magazine==std::vector<Ammo>{Ammo::Plain} && bag.items().at(id).breechOpen && bag.stock(Ammo::Heavy)==1 && bag.stock(Ammo::Cinder)==1 && bag.stock(Ammo::Bile)==1,"legacy single shot migration lost ammunition");
+    Adventurer actor(balance);actor.wield(1,"pilgrims_compass");Inventory bag(root,actor);auto id=bag.at(Place::Hand,1);auto old=bag.save();
+    old["shotPouch"]["stock"]={0,0,0,0,0};for(auto& row:old["items"])if(row["id"]==id){row["rounds"]=6;row["loads"]={"plain","plain","plain","plain","plain","cinder"};row["chambered"]=false;row["breechOpen"]=true;}
+    bag.restore(old);require(bag.items().at(id).magazine.size()==5 && bag.items().at(id).breechOpen && bag.stock(Ammo::Cinder)==1,"legacy 6-round migration lost ammunition");
 }
 
 }
