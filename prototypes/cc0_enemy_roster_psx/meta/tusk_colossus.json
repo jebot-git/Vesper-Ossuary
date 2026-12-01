@@ -1,0 +1,92 @@
+{
+  "id": "tusk_colossus",
+  "name": "Viaduct Tusk-Brute",
+  "floor": "Floor 7",
+  "batch": 3,
+  "style": "saturn_psx_angular",
+  "build_path": "psx_angular",
+  "archetype": "biped_brute",
+  "floating": false,
+  "target_height_m": 2.45,
+  "model": "models/tusk_colossus.md3",
+  "skin": "skins/tusk_colossus_a9a2fb2b7910.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 318,
+  "vertices": 954,
+  "bounds_rest_m": {
+    "min": [
+      -0.5356,
+      -0.8236,
+      0.0
+    ],
+    "max": [
+      0.5356,
+      0.8236,
+      2.45
+    ],
+    "size": [
+      1.0712,
+      1.6471,
+      2.45
+    ]
+  },
+  "byte_size": 304628,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 318,
+    "vertices": 954,
+    "height_m": 2.4502,
+    "z_min_m": 0.0,
+    "z_max_m": 2.4502,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Scarred brow-plate between its twin colossal ivory tusks",
+  "tell_pose": "Beats both massive fists downward and lowers its giant sweeping tusks to charge",
+  "strike_pose": "Gore-charge tusk sweep followed by an overhead two-fisted bridge slam",
+  "combat_behavior": "Mourning Viaduct boss; demands a clean lateral dodge on the tusk gore before countering its exposed brow.",
+  "silhouette_notes": "Floor 7 Landmark: colossal 2.45 m gorilla-proportioned juggernaut with barrel chest and two massive outward-curving ivory tusks.",
+  "source": {
+    "source_id": "big-tusked-brut",
+    "title": "Big Tusked Brut",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/big-tusked-brut",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "d23ff8017376e56ac7a6b86d49235b475165e1d7b1498b3bc34c25ba6c64a0f1"
+}

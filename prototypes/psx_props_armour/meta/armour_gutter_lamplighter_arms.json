@@ -1,0 +1,39 @@
+{
+  "id": "armour_gutter_lamplighter_arms",
+  "set_id": "gutter_lamplighter",
+  "set_name": "Gutter Lamplighter",
+  "slot": "arms",
+  "weight_class": "leather",
+  "style": "saturn_psx_angular",
+  "model": "models/armour/gutter_lamplighter/arms.md3",
+  "skin": "skins/armour_gutter_lamplighter_5c69f72c94dd.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "tags": [
+    "tag_attach",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 144,
+  "vertices": 432,
+  "wear_z_offset_m": 0.754,
+  "bounds_rest_m": {
+    "min": [
+      -0.06,
+      -0.3087,
+      0.0
+    ],
+    "max": [
+      0.086,
+      0.3087,
+      0.7285
+    ],
+    "size": [
+      0.146,
+      0.6174,
+      0.7285
+    ]
+  },
+  "byte_size": 9204,
+  "md3_sha256": "09ce940b9ed98dd79ce33dd99f156fb1bf8e249df42375a8454178e2395fa6fb"
+}

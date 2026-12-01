@@ -1,0 +1,527 @@
+{
+  "id": "kennel_hindring",
+  "enemy_id": "kennel_hindring",
+  "name": "Kennel Hindring",
+  "floor": "Floor 1",
+  "district": "Quarantine Close",
+  "role": "local",
+  "batch": 1,
+  "source_slug": "monster-mutant-for-fps-game",
+  "source_page": "https://opengameart.org/content/monster-mutant-for-fps-game",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "archetype": "quadruped_stalker",
+  "target_height_m": 1.15,
+  "floating": false,
+  "materials": {
+    "primary": "blood_maw",
+    "secondary": "necrotic_skin",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#9e302b",
+    "secondary": "#5c1f1d",
+    "bone": "#dcd2ba",
+    "accent": "#e0b84c"
+  },
+  "silhouette_notes": "Stocky crimson-flayed bull-hound quadruped with heavy forward shoulders, hunched spine, and snapping tusked jaws.",
+  "weak_point": "Swollen crimson neck nape exposed when its head dips to bite",
+  "tell_pose": "Plants hind legs and lowers horned brow with jaws snapping twice",
+  "strike_pose": "Explosive knuckle-walking charge lunge with wide jaw clamp",
+  "combat_behavior": "Alternates a dodgeable bull-tackle and a blockable jaw snap; guard break exposes its shoulder nape.",
+  "source": {
+    "source_id": "monster-mutant-for-fps-game",
+    "title": "Monster mutant for FPS game",
+    "author": "Calyad",
+    "url": "https://opengameart.org/content/monster-mutant-for-fps-game",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "parts": [
+    {
+      "id": "shoulders",
+      "type": "coffin_hunch",
+      "zone": "primary",
+      "pos": [
+        0.12,
+        0.0,
+        0.68
+      ],
+      "rot": [
+        0,
+        62,
+        0
+      ],
+      "size": [
+        0.46,
+        0.56,
+        0.62
+      ],
+      "hunch": 0.08,
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_pos": [
+          -0.12,
+          0,
+          -0.06
+        ],
+        "tell_rot": [
+          0,
+          -14,
+          0
+        ],
+        "strike_pos": [
+          0.3,
+          0,
+          0.02
+        ],
+        "strike_rot": [
+          0,
+          14,
+          0
+        ],
+        "stagger_pos": [
+          -0.18,
+          0,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -18,
+          10
+        ]
+      }
+    },
+    {
+      "id": "haunch",
+      "parent": "shoulders",
+      "type": "wedge_torso",
+      "zone": "secondary",
+      "pos": [
+        0.04,
+        0.0,
+        -0.42
+      ],
+      "size": [
+        0.34,
+        0.4,
+        0.48
+      ]
+    },
+    {
+      "id": "nape_sac",
+      "parent": "shoulders",
+      "role": "weakpoint",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        -0.18,
+        0.0,
+        0.24
+      ],
+      "size": [
+        0.18,
+        0.24,
+        0.24
+      ]
+    },
+    {
+      "id": "spine",
+      "parent": "shoulders",
+      "type": "angular_spine",
+      "zone": "bone_horn",
+      "pos": [
+        -0.2,
+        0.0,
+        -0.1
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          -0.34
+        ],
+        [
+          -0.06,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.28
+        ]
+      ],
+      "radii": [
+        0.055,
+        0.065,
+        0.055
+      ],
+      "fin_height": 0.1
+    },
+    {
+      "id": "head",
+      "parent": "shoulders",
+      "role": "head",
+      "type": "angular_head",
+      "zone": "primary",
+      "pos": [
+        0.02,
+        0.0,
+        0.4
+      ],
+      "rot": [
+        0,
+        -56,
+        0
+      ],
+      "size": [
+        0.34,
+        0.34,
+        0.28
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          6,
+          0
+        ],
+        "tell_rot": [
+          0,
+          18,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -14,
+          0
+        ]
+      }
+    },
+    {
+      "id": "horn_l",
+      "parent": "head",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.02,
+        0.14,
+        0.1
+      ],
+      "rot": [
+        -25,
+        -18,
+        28
+      ],
+      "length": 0.28,
+      "base_w": 0.048,
+      "curve": 0.1,
+      "sides": 4
+    },
+    {
+      "id": "horn_r",
+      "parent": "head",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.02,
+        -0.14,
+        0.1
+      ],
+      "rot": [
+        25,
+        -18,
+        -28
+      ],
+      "length": 0.28,
+      "base_w": 0.048,
+      "curve": 0.1,
+      "sides": 4
+    },
+    {
+      "id": "jaw_upper",
+      "parent": "head",
+      "type": "wedge_jaw_upper",
+      "zone": "primary",
+      "pos": [
+        0.12,
+        0.0,
+        0.02
+      ],
+      "length": 0.28,
+      "width": 0.26,
+      "thick": 0.09,
+      "teeth": 3,
+      "anim": {
+        "tell_rot": [
+          0,
+          -16,
+          0
+        ],
+        "strike_rot": [
+          0,
+          6,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jaw_lower",
+      "parent": "head",
+      "role": "weapon",
+      "type": "wedge_jaw_lower",
+      "zone": "bone_horn",
+      "pos": [
+        0.1,
+        0.0,
+        -0.09
+      ],
+      "length": 0.28,
+      "width": 0.24,
+      "thick": 0.08,
+      "teeth": 3,
+      "anim": {
+        "tell_rot": [
+          0,
+          42,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -14,
+          0
+        ]
+      }
+    },
+    {
+      "id": "foreleg_l",
+      "parent": "shoulders",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.08,
+        0.28,
+        0.12
+      ],
+      "rot": [
+        0,
+        -62,
+        0
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.12,
+          0.06,
+          -0.34
+        ],
+        [
+          0.04,
+          0.04,
+          -0.68
+        ]
+      ],
+      "radii": [
+        0.105,
+        0.082,
+        0.068
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -18,
+          0
+        ],
+        "strike_rot": [
+          0,
+          26,
+          0
+        ]
+      }
+    },
+    {
+      "id": "foreleg_r",
+      "parent": "shoulders",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.08,
+        -0.28,
+        0.12
+      ],
+      "rot": [
+        0,
+        -62,
+        0
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.12,
+          -0.06,
+          -0.34
+        ],
+        [
+          0.04,
+          -0.04,
+          -0.68
+        ]
+      ],
+      "radii": [
+        0.105,
+        0.082,
+        0.068
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -18,
+          0
+        ],
+        "strike_rot": [
+          0,
+          26,
+          0
+        ]
+      }
+    },
+    {
+      "id": "hindleg_l",
+      "parent": "haunch",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.06,
+        0.2,
+        -0.14
+      ],
+      "rot": [
+        0,
+        -62,
+        0
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.14,
+          0.04,
+          -0.26
+        ],
+        [
+          -0.04,
+          0.04,
+          -0.56
+        ]
+      ],
+      "radii": [
+        0.095,
+        0.068,
+        0.052
+      ]
+    },
+    {
+      "id": "hindleg_r",
+      "parent": "haunch",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.06,
+        -0.2,
+        -0.14
+      ],
+      "rot": [
+        0,
+        -62,
+        0
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.14,
+          -0.04,
+          -0.26
+        ],
+        [
+          -0.04,
+          -0.04,
+          -0.56
+        ]
+      ],
+      "radii": [
+        0.095,
+        0.068,
+        0.052
+      ]
+    },
+    {
+      "id": "tail",
+      "parent": "haunch",
+      "type": "diamond_tail",
+      "zone": "secondary",
+      "pos": [
+        -0.08,
+        0.0,
+        -0.24
+      ],
+      "rot": [
+        0,
+        -62,
+        0
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.22,
+          0.0,
+          0.06
+        ],
+        [
+          -0.36,
+          0.0,
+          -0.04
+        ]
+      ],
+      "radii": [
+        0.06,
+        0.04,
+        0.016
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          14
+        ]
+      }
+    }
+  ]
+}

@@ -15,7 +15,7 @@ set_target_properties(SDL2::SDL2 PROPERTIES IMPORTED_LOCATION "${MECHA_QUEST_BUI
 add_library(quest_openxr SHARED IMPORTED)
 set_target_properties(quest_openxr PROPERTIES IMPORTED_LOCATION "${IRON_DEPS}/openxr-android/jni/arm64-v8a/libopenxr_loader.so"
     INTERFACE_INCLUDE_DIRECTORIES "${IRON_DEPS}/openxr-android/prefab/modules/headers/include")
-add_library(vesper_player STATIC "${ROOT}/native/controls_scene.cpp" "${ROOT}/native/xr_hand_input.cpp")
+add_library(vesper_player STATIC "${ROOT}/native/md3.cpp" "${ROOT}/native/controls_scene.cpp" "${ROOT}/native/xr_hand_input.cpp")
 target_include_directories(vesper_player PUBLIC "${ROOT}/native" "${MECHA_HACK_XR_DIR}/include" "${IRON_DEPS}/json/include")
 target_link_libraries(vesper_player PUBLIC quest_openxr)
 include("${ROOT}/native/audio/android.cmake")

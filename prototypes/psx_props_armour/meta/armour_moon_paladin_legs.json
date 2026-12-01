@@ -1,0 +1,39 @@
+{
+  "id": "armour_moon_paladin_legs",
+  "set_id": "moon_paladin",
+  "set_name": "Moon Paladin",
+  "slot": "legs",
+  "weight_class": "plate",
+  "style": "saturn_psx_angular",
+  "model": "models/armour/moon_paladin/legs.md3",
+  "skin": "skins/armour_moon_paladin_6fb50a700357.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "tags": [
+    "tag_attach",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 124,
+  "vertices": 372,
+  "wear_z_offset_m": 0.0,
+  "bounds_rest_m": {
+    "min": [
+      -0.13,
+      -0.1672,
+      0.0
+    ],
+    "max": [
+      0.1855,
+      0.1672,
+      0.93
+    ],
+    "size": [
+      0.3155,
+      0.3345,
+      0.93
+    ]
+  },
+  "byte_size": 8004,
+  "md3_sha256": "fe871a6a1fdc17429ab2b1ff34bda42bf30b3ffa3e8b8728dc7cb0dc8da75aee"
+}

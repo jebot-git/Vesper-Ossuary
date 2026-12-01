@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesper Ossuary · Nocte 04 · Counter-Chain Conductor</title>
+<style>
+  :root { --oxblood:#7a1b22; --brass:#b58b3c; --bone:#e3dccb; --teal:#4f8a86; --ink:#0b0a0c; }
+  html, body { margin:0; height:100%; background:var(--ink); color:var(--bone); font:13px/1.35 "DejaVu Sans Mono", monospace; overflow:hidden; }
+  canvas { display:block; }
+  #hud { position:fixed; inset:0; pointer-events:none; }
+  #pulse { position:absolute; left:50%; top:50%; width:64px; height:64px; margin:-32px 0 0 -32px; border:2px solid var(--brass); border-radius:50%; box-shadow:0 0 12px var(--brass); opacity:.85; }
+  #pulse.dilate { border-color:var(--teal); box-shadow:0 0 22px var(--teal); }
+  #dot { position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px 0 0 -2px; background:var(--bone); border-radius:50%; }
+  #links { position:absolute; left:50%; bottom:38px; transform:translateX(-50%); display:flex; gap:10px; }
+  .link { width:22px; height:22px; border:2px solid var(--brass); transform:rotate(45deg); opacity:.35; }
+  .link.on { background:var(--oxblood); box-shadow:0 0 14px #ff3b3b; opacity:1; }
+  .link.ready { background:var(--teal); box-shadow:0 0 14px var(--teal); }
+  #beatbar { position:absolute; left:50%; bottom:12px; width:360px; height:10px; margin-left:-180px; border:1px solid var(--brass); }
+  #beatfill { height:100%; width:0; background:linear-gradient(90deg, var(--oxblood), var(--brass)); }
+  #judge { position:absolute; left:50%; top:calc(50% + 46px); transform:translateX(-50%); font-size:18px; letter-spacing:2px; text-shadow:0 0 8px #000; }
+  #tele { position:fixed; top:10px; right:10px; width:300px; background:rgba(11,10,12,.78); border:1px solid #3a2a20; padding:8px 10px; white-space:pre; }
+  #panel { position:fixed; top:10px; left:10px; width:330px; background:rgba(11,10,12,.82); border:1px solid #3a2a20; padding:10px; pointer-events:auto; }
+  #panel h1 { font-size:14px; margin:0 0 6px; color:var(--brass); }
+  #panel p { margin:4px 0; color:#bdb5a2; }
+  #panel button, #panel select { font:inherit; background:#1b1416; color:var(--bone); border:1px solid var(--brass); margin:3px 2px; padding:3px 7px; cursor:pointer; }
+  #vignette { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, transparent 45%, rgba(40,90,90,.55) 100%); opacity:0; transition:opacity .08s; }
+</style>
+</head>
+<body>
+<div id="vignette"></div>
+<div id="hud">
+  <div id="pulse"></div><div id="dot"></div>
+  <div id="judge"></div>
+  <div id="links"></div>
+  <div id="beatbar"><div id="beatfill"></div></div>
+</div>
+<div id="tele">loading…</div>
+<div id="panel">
+  <h1>04 · Counter-Chain Conductor</h1>
+  <p>Nocte Tacita in three phases: <b>Intro</b> → <b>Advancing</b> → <b>Combat</b>.</p>
+  <p><b>J</b> / LMB: blade parry (red slash) · <b>K</b> / RMB: pistol catch (teal bolt).
+     On-beat counters bank Chain Links (max 6); off-beat or missed ones cost a link.</p>
+  <p><b>Space</b> (XR: squeeze): spend links when the diamonds turn teal → one beat of 0.25× bullet time.
+     Sweep the mouse (or aim the right controller) across foes to tag them, then the chain plays on the next N beats.</p>
+  <p><b>WASD</b>/mouse-drag: look · <b>N</b>: next phase · <b>P</b>: autoplay</p>
+  <div>
+    <button id="start">▶ Start Intro</button>
+    <button id="skip">Next phase</button>
+    <button id="auto">Autoplay: off</button>
+  </div>
+  <div>
+    <select id="set"></select>
+    <button id="cycle">Cycle weapons</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from '../../../tools/three_rhythm/node_modules/three/build/three.module.js';
+import { VRButton } from '../../../tools/three_rhythm/node_modules/three/examples/jsm/webxr/VRButton.js';
+import { RhythmWeaponRig, populateSetSelect, getInitialSetId } from '../../rhythm_choreography/shared/md3_weapons.mjs';
+
+// ---------------------------------------------------------------- constants
+const PHASES = [
+  { name: 'Intro', uuid: 'ee9c358d-c5e9-44ad-9661-6c518ee03b57', bpm: 136.0, threshold: 3, wallrun: false,
+    enemies: [[0, 0.2, 'boss']] },
+  { name: 'Advancing', uuid: '694b8e5c-3515-49f2-a540-ea9ee5344647', bpm: 137.7, threshold: 4, wallrun: true,
+    enemies: [[0, -1.2, 'boss'], [-0.55, 0.1, 'flank'], [0.55, -0.4, 'flank']] },
+  { name: 'Combat', uuid: 'a92ed4c9-2d86-4679-a5c9-7db4556a3a1e', bpm: 136.5, threshold: 6, wallrun: false,
+    enemies: [[0, 0, 'boss'], [-0.58, 0.55, 'flank'], [0.58, 0.5, 'flank']] },
+];
+const MAX_LINKS = 6;
+const VAULT_Y = 2.32, HEAD_CEIL = 2.22, HALF_W = 1.0, WALL_MARGIN = 0.14, BANK_MAX = 0.42;
+const ENTRY = new THREE.Vector3(0.08, 0, 2.2); // STAGE origin in world (floor level)
+const BT_FLOOR = 0.25, BT_SNAP = 0.06;
+
+// ---------------------------------------------------------------- renderer / scene
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+document.body.appendChild(renderer.domElement);
+document.body.appendChild(VRButton.createButton(renderer));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x09080a);
+scene.fog = new THREE.Fog(0x09080a, 3.5, 11);
+
+const dolly = new THREE.Group(); // STAGE-to-world transform; identity == 0.0 m return
+dolly.position.copy(ENTRY);
+scene.add(dolly);
+const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.03, 40);
+camera.position.set(0, 1.62, 0);
+dolly.add(camera);
+
+scene.add(new THREE.HemisphereLight(0x4f8a86, 0x1a0c0c, 0.55));
+const candles = [];
+for (const z of [-4, -1.5, 1, 3.5]) {
+  for (const x of [-0.92, 0.92]) {
+    const l = new THREE.PointLight(0xffa860, 1.4, 4.2, 1.6);
+    l.position.set(x, 1.7, z);
+    scene.add(l);
+    candles.push(l);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.06, 5), new THREE.MeshBasicMaterial({ color: 0xffc070 }));
+    flame.position.copy(l.position);
+    scene.add(flame);
+  }
+}
+
+// Corridor: 2.0 m aisle, 10 m long, 2.32 m vault.
+const stone = new THREE.MeshLambertMaterial({ color: 0x4a423c, flatShading: true });
+const darkStone = new THREE.MeshLambertMaterial({ color: 0x2c2522, flatShading: true });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(2, 10, 4, 20), darkStone);
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+for (const s of [-1, 1]) {
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(10, VAULT_Y, 20, 4), stone);
+  wall.position.set(s * HALF_W, VAULT_Y / 2, 0);
+  wall.rotation.y = -s * Math.PI / 2;
+  scene.add(wall);
+}
+const vault = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 10, 8, 1, true, -Math.PI / 2, Math.PI), stone);
+vault.material = stone.clone();
+vault.material.side = THREE.BackSide;
+vault.rotation.x = Math.PI / 2;
+vault.scale.set(1, 1, 0.12);
+vault.position.y = VAULT_Y - 0.12;
+scene.add(vault);
+for (let z = -5; z <= 5; z += 1.25) {
+  const rib = new THREE.Mesh(new THREE.BoxGeometry(2, 0.08, 0.1), new THREE.MeshLambertMaterial({ color: 0x6b5634 }));
+  rib.position.set(0, VAULT_Y - 0.04, z);
+  scene.add(rib);
+}
+
+// ---------------------------------------------------------------- enemies
+const enemyGroup = new THREE.Group();
+scene.add(enemyGroup);
+function makeDenizen(kind) {
+  const g = new THREE.Group();
+  const boss = kind === 'boss';
+  const robe = new THREE.MeshLambertMaterial({ color: boss ? 0x5a1218 : 0x3c2f2a, flatShading: true, emissive: 0x000000 });
+  const bone = new THREE.MeshLambertMaterial({ color: 0xd8cfb8, flatShading: true });
+  const body = new THREE.Mesh(new THREE.ConeGeometry(boss ? 0.34 : 0.26, boss ? 1.55 : 1.35, 6), robe);
+  body.position.y = boss ? 0.78 : 0.68;
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(boss ? 0.15 : 0.12, 0), bone);
+  head.position.y = boss ? 1.66 : 1.45;
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.9, 0.05), new THREE.MeshLambertMaterial({ color: 0x9a8f80, emissive: 0x000000 }));
+  blade.position.set(0.3, 1.1, -0.1);
+  blade.rotation.z = -0.6;
+  const tagRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.015, 6, 24), new THREE.MeshBasicMaterial({ color: 0x4fd8cf, transparent: true, opacity: 0 }));
+  tagRing.rotation.x = Math.PI / 2;
+  tagRing.position.y = 0.05;
+  g.add(body, head, blade, tagRing);
+  g.userData = { robe, blade, tagRing, head, flash: 0, stagger: 0, kind };
+  return g;
+}
+let enemies = [];
+function spawnEnemies(phase) {
+  enemyGroup.clear();
+  enemies = phase.enemies.map(([x, z, kind]) => {
+    const e = makeDenizen(kind);
+    e.position.set(x, 0, z);
+    enemyGroup.add(e);
+    return e;
+  });
+}
+
+// ---------------------------------------------------------------- hands + MD3 weapons
+const rightHand = new THREE.Group(), leftHand = new THREE.Group();
+const rightMount = new THREE.Group(), leftMount = new THREE.Group();
+rightHand.add(rightMount); leftHand.add(leftMount);
+const fallbackBlade = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.7), new THREE.MeshLambertMaterial({ color: 0xb58b3c }));
+fallbackBlade.position.z = -0.35;
+rightMount.add(fallbackBlade);
+const fallbackPistol = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.22), new THREE.MeshLambertMaterial({ color: 0x4f8a86 }));
+leftMount.add(fallbackPistol);
+const bladeRig = new RhythmWeaponRig(rightMount, { fallbackObject: fallbackBlade, initialClass: 'sword', initialSetId: getInitialSetId() });
+const pistolRig = new RhythmWeaponRig(leftMount, { fallbackObject: fallbackPistol, initialClass: 'pistol', initialSetId: getInitialSetId() });
+bladeRig.refresh();
+pistolRig.refresh();
+const setSel = document.getElementById('set');
+populateSetSelect(setSel);
+setSel.addEventListener('change', (e) => { bladeRig.setWeaponSet(e.target.value); pistolRig.setWeaponSet(e.target.value); });
+document.getElementById('cycle').addEventListener('click', () => { bladeRig.cycleVariant(1); pistolRig.cycleVariant(1); });
+
+// Desktop: hands parented to the camera. XR: hands parented to controller grip spaces.
+const deskRight = new THREE.Vector3(0.24, -0.25, -0.42), deskLeft = new THREE.Vector3(-0.24, -0.27, -0.38);
+camera.add(rightHand, leftHand);
+rightHand.position.copy(deskRight); leftHand.position.copy(deskLeft);
+const grips = [renderer.xr.getControllerGrip(0), renderer.xr.getControllerGrip(1)];
+const rays = [renderer.xr.getController(0), renderer.xr.getController(1)];
+grips.forEach((g) => dolly.add(g));
+rays.forEach((r) => dolly.add(r));
+const xrHanded = { right: null, left: null };
+rays.forEach((ray, i) => {
+  ray.addEventListener('connected', (ev) => {
+    const hand = ev.data.handedness === 'left' ? 'left' : 'right';
+    xrHanded[hand] = i;
+    const holder = hand === 'left' ? leftHand : rightHand;
+    holder.position.set(0, 0, 0);
+    grips[i].add(holder);
+  });
+  ray.addEventListener('selectstart', () => counterInput(xrHanded.left === i ? 'catch' : 'parry'));
+  ray.addEventListener('squeezestart', () => spendChain());
+});
+
+// ---------------------------------------------------------------- VFX: tethers, bolts, slashes
+const tetherMat = new THREE.MeshBasicMaterial({ color: 0x4fd8cf, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+const tetherGroup = new THREE.Group();
+scene.add(tetherGroup);
+function rebuildTethers(tagList, pulse) {
+  for (const c of tetherGroup.children) c.geometry.dispose();
+  tetherGroup.clear();
+  if (tagList.length === 0) return;
+  const hand = new THREE.Vector3();
+  rightHand.getWorldPosition(hand);
+  let prev = hand;
+  for (const idx of tagList) {
+    const e = enemies[idx];
+    if (!e) continue;
+    const p = e.position.clone().setY(e.userData.kind === 'boss' ? 1.3 : 1.15);
+    const mid = prev.clone().lerp(p, 0.5);
+    mid.y += 0.35 + 0.08 * Math.sin(performance.now() * 0.01);
+    const curve = new THREE.QuadraticBezierCurve3(prev.clone(), mid, p);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.008 + 0.01 * pulse, 4, false), tetherMat);
+    tetherGroup.add(tube);
+    prev = p;
+  }
+}
+const fx = [];
+function spawnBurst(pos, color, size = 0.25) {
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 0), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, wireframe: true }));
+  m.position.copy(pos);
+  scene.add(m);
+  fx.push({ m, life: 0.35, max: 0.35 });
+}
+const threats = []; // { note, kind, mesh, from, resolved }
+const boltGeo = new THREE.OctahedronGeometry(0.06, 0);
+const slashGeo = new THREE.TorusGeometry(0.35, 0.015, 4, 20, Math.PI * 0.8);
+
+// ---------------------------------------------------------------- reticle (bullet-time targeting)
+const reticle = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.065, 24), new THREE.MeshBasicMaterial({ color: 0x4fd8cf, transparent: true, opacity: 0, depthTest: false }));
+reticle.renderOrder = 10;
+scene.add(reticle);
+const raycaster = new THREE.Raycaster();
+const mouseNDC = new THREE.Vector2(0, 0);
+
+// ---------------------------------------------------------------- in-world HUD (XR)
+const hudCanvas = document.createElement('canvas');
+hudCanvas.width = 512; hudCanvas.height = 128;
+const hudCtx = hudCanvas.getContext('2d');
+const hudTex = new THREE.CanvasTexture(hudCanvas);
+const hudPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.125), new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthTest: false }));
+hudPlane.position.set(0, -0.32, -0.9);
+hudPlane.renderOrder = 11;
+camera.add(hudPlane);
+
+// ---------------------------------------------------------------- audio
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+const lowpass = ctx.createBiquadFilter();
+lowpass.type = 'lowpass';
+lowpass.frequency.value = 18000;
+const master = ctx.createGain();
+master.gain.value = 0.8;
+lowpass.connect(master).connect(ctx.destination);
+const buffers = new Map();
+async function loadPhaseData(phase) {
+  const bm = await (await fetch(`../../../audio/rhythm/beatmaps/${phase.uuid}.json`)).json();
+  if (!buffers.has(phase.uuid)) {
+    const ab = await (await fetch(`../../../audio/rhythm/${phase.uuid}.wav`)).arrayBuffer();
+    buffers.set(phase.uuid, await ctx.decodeAudioData(ab));
+  }
+  return bm;
+}
+function click(freq, dur = 0.05, gain = 0.15) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = freq; o.type = 'square';
+  g.gain.setValueAtTime(gain, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  o.connect(g).connect(master);
+  o.start(); o.stop(ctx.currentTime + dur);
+}
+
+// ---------------------------------------------------------------- motion (port of ChainMotion in check_sim.cpp)
+const motion = {
+  active: null, t: 0, dur: 0.3, start: new THREE.Vector3(), ctrl: new THREE.Vector3(), land: new THREE.Vector3(),
+  fromYaw: 0, toYaw: 0, side: 1, returning: false, retFrom: new THREE.Vector3(), retFromQ: new THREE.Quaternion(), retDur: 1,
+};
+const clampCorr = (p) => { p.x = THREE.MathUtils.clamp(p.x, -(HALF_W - WALL_MARGIN), HALF_W - WALL_MARGIN); p.z = THREE.MathUtils.clamp(p.z, -5 + WALL_MARGIN, 5 - WALL_MARGIN); return p; };
+const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+const bearing = (d, fb) => Math.hypot(d.x, d.z) > 1e-3 ? Math.atan2(-d.x, -d.z) : fb;
+function dollyYaw() { return new THREE.Euler().setFromQuaternion(dolly.quaternion, 'YXZ').y; }
+function clearOf(p, minD) { return enemies.every((e) => Math.hypot(p.x - e.position.x, p.z - e.position.z) >= minD); }
+function bez(a, b, c, s) { const u = 1 - s; return a.clone().multiplyScalar(u * u).add(b.clone().multiplyScalar(2 * u * s)).add(c.clone().multiplyScalar(s * s)); }
+function launchMove(kind, target, period, side) {
+  if (motion.returning) return;
+  const start = dolly.position.clone();
+  const radial = new THREE.Vector3(start.x - target.x, 0, start.z - target.z);
+  if (radial.lengthSq() < 1e-6) radial.set(0, 0, 1);
+  radial.normalize();
+  const around = (r, turns) => turns.map((t) => target.clone().add(radial.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), t).multiplyScalar(r)));
+  let cands = [];
+  if (kind === 'dash') cands = around(0.86, [1.5 * side, 1.0 * side, 2.1 * side, -1.0 * side, -1.5 * side, 0]);
+  else if (kind === 'blade') cands = around(0.7, [0, 0.5 * side, -0.5 * side, 1.0 * side, -1.0 * side, 1.5 * side]);
+  else if (kind === 'pistol') cands = around(1.05, [0, 0.6 * side, -0.6 * side, 1.1 * side, -1.1 * side]);
+  else if (kind === 'finisher') cands = [start.clone().addScaledVector(radial, 0.35), start.clone().addScaledVector(radial, 0.2), start.clone()];
+  else if (kind === 'wallrun') cands = [-0.95, 0.95, -0.55, 0.55].map((dz) => start.clone().add(new THREE.Vector3(0, 0, dz)));
+  motion.start.copy(start); motion.land.copy(start); motion.ctrl.copy(start);
+  motion.side = side;
+  for (let c of cands) {
+    c = clampCorr(c.setY(0));
+    if (!clearOf(c, 0.4)) continue;
+    let ctrl = start.clone().lerp(c, 0.5);
+    if (kind === 'dash' || kind === 'wallrun') ctrl.x = side * (HALF_W - WALL_MARGIN);
+    else if (kind === 'blade' || kind === 'pistol') {
+      const ch = c.clone().sub(start);
+      ctrl.add(new THREE.Vector3(-ch.z * side, 0, ch.x * side).normalize().multiplyScalar(0.22));
+    }
+    ctrl = clampCorr(ctrl);
+    let ok = true;
+    for (let i = 1; i <= 24 && ok; i++) ok = clearOf(clampCorr(bez(start, ctrl, c, i / 24)), 0.34);
+    if (!ok) continue;
+    motion.land.copy(c); motion.ctrl.copy(ctrl);
+    break;
+  }
+  motion.fromYaw = dollyYaw();
+  motion.toYaw = bearing(target.clone().sub(motion.land), motion.fromYaw);
+  motion.active = kind;
+  motion.t = 0;
+  motion.dur = THREE.MathUtils.clamp((kind === 'wallrun' ? 1.6 : 0.72) * period, 0.24, 0.8);
+}
+function ceaseCombat() {
+  motion.returning = true; motion.active = 'return'; motion.t = 0;
+  motion.retFrom.copy(dolly.position); motion.retFromQ.copy(dolly.quaternion);
+  motion.retDur = THREE.MathUtils.clamp(0.8 + 0.3 * Math.hypot(dolly.position.x - ENTRY.x, dolly.position.z - ENTRY.z), 0.8, 1.4);
+}
+function stepMotion(dt) {
+  if (!motion.active) return;
+  motion.t += dt;
+  if (motion.returning) {
+    const u = Math.min(1, motion.t / motion.retDur), s = smooth(u);
+    dolly.position.lerpVectors(motion.retFrom, ENTRY, s);
+    dolly.quaternion.slerpQuaternions(motion.retFromQ, new THREE.Quaternion(), s);
+    if (u >= 1) { dolly.position.copy(ENTRY); dolly.quaternion.identity(); motion.returning = false; motion.active = null; }
+    return;
+  }
+  const t = Math.min(1, motion.t / motion.dur), s = smooth(t), arc = Math.sin(Math.PI * t);
+  const p = clampCorr(bez(motion.start, motion.ctrl, motion.land, s));
+  const maxLift = HEAD_CEIL - 1.62;
+  const lifts = { dash: 0.26, wallrun: 0.30, blade: 0.10, pistol: 0.14, finisher: 0.22 };
+  p.y = Math.min(maxLift, lifts[motion.active] || 0) * arc;
+  dolly.position.copy(p);
+  const yaw = motion.fromYaw + Math.atan2(Math.sin(motion.toYaw - motion.fromYaw), Math.cos(motion.toYaw - motion.fromYaw)) * s;
+  const roll = (motion.active === 'dash' || motion.active === 'wallrun') ? BANK_MAX * arc * motion.side : (motion.active === 'pistol' ? -0.16 * arc * motion.side : 0);
+  const pitch = motion.active === 'blade' ? -0.12 * arc : (motion.active === 'finisher' ? 0.1 * arc : 0);
+  dolly.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ'));
+  if (t >= 1) { dolly.position.y = 0; dolly.quaternion.setFromEuler(new THREE.Euler(0, motion.toYaw, 0, 'YXZ')); motion.active = null; }
+}
+
+// ---------------------------------------------------------------- game state
+const S = {
+  phaseIdx: -1, phase: null, notes: [], src: null, startAt: 0, playing: false, period: 0.44,
+  links: 0, peak: 0, state: 'Banking', aimBeat: -1, chainBeats: [], tags: [], chainStep: 0, chainLen: 0,
+  rate: 1, worldClock: 0, catchup: 1, chains: 0, symphonies: 0, onBeat: 0, offBeat: 0, missed: 0, harvested: 0,
+  wallrunUntil: -1, wallruns: 0, lastBeat: -1, auto: false, judge: '', judgeT: 0, nextThreat: 0, finished: false,
+};
+const songTime = () => S.playing ? ctx.currentTime - S.startAt : 0;
+function beatIndexAt(t) {
+  const n = S.notes; let lo = 0, hi = n.length - 1;
+  if (!n.length || t < n[0].time_s) return -1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (n[m].time_s <= t) lo = m; else hi = m - 1; }
+  return lo;
+}
+const counterKind = (n) => (n.blade.action === 'block' || n.blade.action === 'counter') ? 'parry' : (n.gun.action === 'intercept' ? 'catch' : null);
+const linkDiv = document.getElementById('links');
+for (let i = 0; i < MAX_LINKS; i++) linkDiv.appendChild(Object.assign(document.createElement('div'), { className: 'link' }));
+function judge(text) { S.judge = text; S.judgeT = 0.6; }
+
+async function startPhase(idx) {
+  if (S.src) { try { S.src.stop(); } catch (_) { /* already stopped */ } }
+  S.playing = false;
+  if (idx >= PHASES.length) { judge('NOCTE TACITA · COMPLETE'); S.finished = true; return; }
+  await ctx.resume();
+  const phase = PHASES[idx];
+  document.getElementById('tele').textContent = `loading ${phase.name}…`;
+  const bm = await loadPhaseData(phase);
+  S.phaseIdx = idx; S.phase = phase; S.notes = bm.notes;
+  const d = []; for (let i = 1; i < bm.notes.length; i++) d.push(bm.notes[i].time_s - bm.notes[i - 1].time_s);
+  d.sort((a, b) => a - b); S.period = d[d.length >> 1];
+  Object.assign(S, { aimStart: -1, links: 0, state: 'Banking', tags: [], chainBeats: [], lastBeat: -1, nextThreat: 0, wallrunUntil: -1, rate: 1, catchup: 1 });
+  threats.forEach((t) => scene.remove(t.mesh)); threats.length = 0;
+  spawnEnemies(phase);
+  const src = ctx.createBufferSource();
+  src.buffer = buffers.get(phase.uuid);
+  src.connect(lowpass);
+  src.onended = () => { if (S.src === src && S.playing) endPhase(); };
+  S.src = src;
+  S.startAt = ctx.currentTime + 0.25;
+  S.worldClock = 0;
+  src.start(S.startAt);
+  S.playing = true;
+  judge(`PHASE ${idx + 1} · ${phase.name.toUpperCase()}`);
+  document.getElementById('start').textContent = `↻ Restart ${phase.name}`;
+}
+function endPhase() {
+  S.playing = false;
+  ceaseCombat();
+  judge('STAGE RETURN · 0.0 m');
+  setTimeout(() => startPhase(S.phaseIdx + 1), 1800);
+}
+
+function bankLink(onBeat) {
+  const harvest = onBeat && S.phase.wallrun && S.lastBeat < S.wallrunUntil ? 1 : 0;
+  if (onBeat) { S.links = Math.min(MAX_LINKS, S.links + 1 + harvest); S.onBeat++; S.harvested += harvest; }
+  else S.links = Math.max(0, S.links - 1);
+  S.peak = Math.max(S.peak, S.links);
+}
+
+function counterInput(kind) {
+  if (!S.playing) return;
+  (kind === 'parry' ? bladeRig : pistolRig).triggerFire();
+  if (S.state !== 'Banking') return;
+  const t = songTime();
+  let best = null, bestD = 1e9;
+  for (const th of threats) {
+    if (th.resolved || th.kind !== kind) continue;
+    const d = Math.abs(th.time - t);
+    if (d < bestD) { bestD = d; best = th; }
+  }
+  const hitWindow = Math.min(0.125, 0.24 * S.period);
+  if (best && bestD <= hitWindow) {
+    best.resolved = true;
+    scene.remove(best.mesh);
+    bankLink(true);
+    const pos = new THREE.Vector3(); (kind === 'parry' ? rightHand : leftHand).getWorldPosition(pos);
+    spawnBurst(pos, kind === 'parry' ? 0xff4040 : 0x4fd8cf, 0.12);
+    click(kind === 'parry' ? 660 : 990);
+    judge(S.lastBeat < S.wallrunUntil && S.phase.wallrun ? 'HARVEST +2' : (kind === 'parry' ? 'PARRY +1' : 'CATCH +1'));
+  } else if (best && bestD <= 0.35) {
+    best.resolved = true; scene.remove(best.mesh);
+    bankLink(false); S.offBeat++; click(140, 0.12); judge('OFF-BEAT −1');
+  }
+}
+
+function spendChain() {
+  if (!S.playing || S.state !== 'Banking' || S.links < S.phase.threshold) return;
+  const t = songTime(), i = beatIndexAt(t);
+  if (i < 0 || i + S.links + 2 >= S.notes.length) return;
+  // Phase lock: the aim window is exactly the next beat; strikes land on the N beats after it.
+  S.chainLen = S.links; S.links = 0; S.chainStep = 0; S.tags = [];
+  S.aimBeat = i + 1;
+  S.chainBeats = []; for (let k = 0; k < S.chainLen; k++) S.chainBeats.push(i + 2 + k);
+  S.state = 'Armed';
+  S.chains++;
+  judge(`CHAIN ×${S.chainLen}`);
+  click(330, 0.2, 0.2);
+}
+
+function elasticRate(u) {
+  u = Math.min(1, Math.max(0, u));
+  let e;
+  if (u < 0.2) e = smooth(u / 0.2);
+  else if (u <= 0.7) e = 1;
+  else { const w = (u - 0.7) / 0.3; e = (1 - smooth(w)) - BT_SNAP * Math.sin(Math.PI * w) * w; }
+  return 1 - (1 - BT_FLOOR) * e;
+}
+
+function tagUnderReticle() {
+  if (S.state !== 'Aim') return;
+  const xrRight = xrHanded.right != null ? rays[xrHanded.right] : null;
+  if (xrRight && renderer.xr.isPresenting) {
+    const o = new THREE.Vector3(), q = new THREE.Quaternion();
+    xrRight.getWorldPosition(o); xrRight.getWorldQuaternion(q);
+    raycaster.set(o, new THREE.Vector3(0, 0, -1).applyQuaternion(q));
+  } else raycaster.setFromCamera(mouseNDC, camera);
+  const hits = raycaster.intersectObjects(enemies, true);
+  if (hits.length) {
+    let obj = hits[0].object; while (obj.parent && !enemies.includes(obj)) obj = obj.parent;
+    const idx = enemies.indexOf(obj);
+    reticle.position.copy(hits[0].point);
+    reticle.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion()));
+    if (idx >= 0 && S.tags[S.tags.length - 1] !== idx && S.tags.length < S.chainLen) { S.tags.push(idx); click(1320, 0.04); }
+  } else {
+    const p = new THREE.Vector3(); raycaster.ray.at(2.5, p); reticle.position.copy(p);
+    reticle.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion()));
+  }
+}
+
+function onBeat(i) {
+  const n = S.notes[i];
+  const hsPulse = document.getElementById('pulse');
+  hsPulse.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 160 });
+  candles.forEach((c) => { c.intensity = 1.4 + 0.9 * n.accent; });
+  if (S.state === 'Armed' && i === S.aimBeat) { S.state = 'Aim'; }
+  else if (S.state === 'Aim' && i === S.chainBeats[0]) {
+    // Fill untagged slots round-robin so every link fires.
+    for (let k = 0; S.tags.length < S.chainLen; k++) S.tags.push(k % enemies.length);
+    const lag = (n.time_s - S.notes[S.aimBeat].time_s) - S.btWorld;
+    const chainDur = S.notes[S.chainBeats[S.chainBeats.length - 1] + 1].time_s - n.time_s;
+    S.catchup = 1 + lag / chainDur;
+    S.state = 'Chain';
+  }
+  if (S.state === 'Chain' && S.chainBeats.includes(i)) {
+    const k = S.chainStep++, idx = S.tags[k % S.tags.length], e = enemies[idx];
+    const kind = k === S.chainLen - 1 ? 'finisher' : (k % 3 === 0 ? 'dash' : (k % 2 ? 'blade' : 'pistol'));
+    launchMove(kind, e.position, S.period, k % 2 ? -1 : 1);
+    if (kind !== 'pistol') bladeRig.triggerFire();
+    if (kind !== 'blade' && kind !== 'dash') pistolRig.triggerFire();
+    e.userData.flash = 1; e.userData.stagger = 1;
+    spawnBurst(e.position.clone().setY(1.2), kind === 'finisher' ? 0xffd27a : 0xff4040, kind === 'finisher' ? 0.5 : 0.28);
+    click(kind === 'finisher' ? 220 : 520, kind === 'finisher' ? 0.25 : 0.06, 0.2);
+    judge(kind === 'finisher' ? 'FINISHER ✦' : kind.toUpperCase());
+    if (kind === 'finisher') {
+      const distinct = new Set(S.tags).size;
+      if (S.chainLen === MAX_LINKS && distinct === enemies.length && enemies.length >= 3) { S.symphonies++; judge('SYMPHONY ✦✦✦'); }
+      S.tags = []; S.state = 'Banking'; S.catchup = 1;
+    }
+  } else if (S.state === 'Banking' && S.phase.wallrun && !motion.active && i % 8 === 4 && n.energy >= 0.55) {
+    launchMove('wallrun', enemies[S.wallruns % enemies.length].position, S.period, S.wallruns % 2 ? -1 : 1);
+    S.wallruns++; S.wallrunUntil = i + 3; judge('WALLRUN · HARVEST');
+  }
+  if (S.state === 'Banking' && S.auto && S.links >= S.phase.threshold) spendChain();
+}
+
+function spawnThreats(t) {
+  const lead = 1.2;
+  while (S.nextThreat < S.notes.length && S.notes[S.nextThreat].time_s < t + lead) {
+    const n = S.notes[S.nextThreat];
+    const kind = counterKind(n);
+    if (kind && S.state === 'Banking' && enemies.length) {
+      const src = enemies[(S.nextThreat >> 1) % enemies.length];
+      const mesh = new THREE.Mesh(kind === 'catch' ? boltGeo : slashGeo, new THREE.MeshBasicMaterial({ color: kind === 'catch' ? 0x4fd8cf : 0xff3030, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+      scene.add(mesh);
+      threats.push({ time: n.time_s, kind, mesh, from: src.position.clone().setY(1.3), resolved: false, spawn: t });
+      src.userData.flash = 0.6;
+    }
+    S.nextThreat++;
+  }
+}
+
+function updateThreats(t) {
+  const target = new THREE.Vector3();
+  for (const th of threats) {
+    if (th.resolved) continue;
+    (th.kind === 'catch' ? leftHand : rightHand).getWorldPosition(target);
+    const u = (t - th.spawn) / Math.max(0.05, th.time - th.spawn);
+    th.mesh.position.lerpVectors(th.from, target, Math.min(1.1, u));
+    th.mesh.rotation.z += 0.2; th.mesh.rotation.y += 0.1;
+    if (S.auto && Math.abs(t - th.time) < 0.02) counterInput(th.kind);
+    if (t - th.time > Math.min(0.125, 0.24 * S.period)) {
+      th.resolved = true; scene.remove(th.mesh);
+      if (S.state === 'Banking') { bankLink(false); S.missed++; judge('MISS −1'); }
+    }
+  }
+  for (let k = threats.length - 1; k >= 0; k--) if (threats[k].resolved) threats.splice(k, 1);
+}
+
+// ---------------------------------------------------------------- input (desktop)
+const keys = new Set();
+let yaw = 0, pitch = 0, dragging = false;
+addEventListener('keydown', (e) => {
+  keys.add(e.code);
+  if (e.code === 'KeyJ') counterInput('parry');
+  if (e.code === 'KeyK') counterInput('catch');
+  if (e.code === 'Space') { e.preventDefault(); spendChain(); }
+  if (e.code === 'KeyN') startPhase(S.phaseIdx + 1);
+  if (e.code === 'KeyP') toggleAuto();
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+renderer.domElement.addEventListener('mousedown', (e) => {
+  if (e.button === 0 && e.shiftKey) { dragging = true; return; }
+  if (e.button === 0) counterInput('parry');
+  if (e.button === 2) counterInput('catch');
+  if (e.button === 1) dragging = true;
+});
+addEventListener('mouseup', () => { dragging = false; });
+addEventListener('mousemove', (e) => {
+  mouseNDC.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  if (dragging) { yaw -= e.movementX * 0.004; pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.004, -1.2, 1.2); }
+});
+function toggleAuto() { S.auto = !S.auto; document.getElementById('auto').textContent = `Autoplay: ${S.auto ? 'on' : 'off'}`; }
+document.getElementById('start').addEventListener('click', () => startPhase(Math.max(0, S.phaseIdx)));
+document.getElementById('skip').addEventListener('click', () => startPhase(S.phaseIdx + 1));
+document.getElementById('auto').addEventListener('click', toggleAuto);
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+// ---------------------------------------------------------------- frame loop
+const clock = new THREE.Clock();
+const tele = document.getElementById('tele');
+S.btWorld = 0;
+renderer.setAnimationLoop(() => {
+  const dtReal = Math.min(0.05, clock.getDelta());
+  const t = songTime();
+
+  // Desktop look (XR uses headset pose).
+  if (!renderer.xr.isPresenting) {
+    if (keys.has('KeyA')) yaw += dtReal * 1.6;
+    if (keys.has('KeyD')) yaw -= dtReal * 1.6;
+    if (keys.has('KeyW')) pitch = Math.min(1.2, pitch + dtReal * 1.2);
+    if (keys.has('KeyS')) pitch = Math.max(-1.2, pitch - dtReal * 1.2);
+    camera.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
+  }
+
+  let pulse = 0;
+  if (S.playing && S.notes.length) {
+    const i = beatIndexAt(t);
+    while (S.lastBeat < i) { S.lastBeat++; onBeat(S.lastBeat); }
+    spawnThreats(t);
+    updateThreats(t);
+    if (i >= 0 && i + 1 < S.notes.length) {
+      const a = S.notes[i].time_s, b = S.notes[i + 1].time_s, u = (t - a) / (b - a);
+      pulse = Math.max(0, 1 - u * 3);
+      document.getElementById('beatfill').style.width = `${(u * 100).toFixed(1)}%`;
+      if (S.state === 'Aim') {
+        if (S.aimStart !== S.aimBeat) { S.aimStart = S.aimBeat; S.btWorld = 0; }
+        S.rate = elasticRate(u);
+      } else S.rate = S.state === 'Chain' ? S.catchup : 1;
+    }
+  }
+  if (S.state === 'Aim') S.btWorld += dtReal * S.rate;
+  const dtWorld = dtReal * S.rate;
+  S.worldClock += dtWorld;
+  const dilating = S.state === 'Aim';
+  lowpass.frequency.setTargetAtTime(dilating ? 900 : 18000, ctx.currentTime, 0.03);
+  document.getElementById('vignette').style.opacity = dilating ? (1 - S.rate) / (1 - BT_FLOOR) : 0;
+  document.getElementById('pulse').classList.toggle('dilate', dilating);
+  reticle.material.opacity = dilating ? 0.95 : 0;
+  if (dilating) {
+    if (S.auto && S.tags.length < S.chainLen) S.tags.push(S.tags.length % enemies.length);
+    tagUnderReticle();
+  }
+
+  // Enemies live in world time (dilated during bullet time).
+  for (const e of enemies) {
+    const ud = e.userData;
+    ud.flash = Math.max(0, ud.flash - dtWorld * 3);
+    ud.stagger = Math.max(0, ud.stagger - dtWorld * 2.5);
+    ud.robe.emissive.setRGB(0.5 * ud.flash, 0.05 * ud.flash, 0.05 * ud.flash);
+    ud.blade.rotation.z = -0.6 + 0.5 * Math.sin(S.worldClock * 4 + e.position.x * 3);
+    e.rotation.x = -0.25 * ud.stagger;
+    e.lookAt(dolly.position.x, 0, dolly.position.z);
+    ud.tagRing.material.opacity = S.tags.includes(enemies.indexOf(e)) ? 0.9 : 0;
+    ud.tagRing.scale.setScalar(1 + 0.15 * pulse);
+  }
+  for (let k = threats.length - 1; k >= 0; k--) threats[k].mesh.scale.setScalar(dilating ? 1.4 : 1);
+
+  stepMotion(dtReal);
+  bladeRig.update(dtReal, { bulletTime: dilating });
+  pistolRig.update(dtReal, { bulletTime: dilating });
+  rebuildTethers(S.state === 'Aim' || S.state === 'Chain' ? S.tags.slice(S.state === 'Chain' ? S.chainStep - 1 : 0) : [], pulse);
+
+  for (let k = fx.length - 1; k >= 0; k--) {
+    const f = fx[k]; f.life -= dtReal;
+    f.m.scale.setScalar(1 + 2 * (1 - f.life / f.max)); f.m.material.opacity = Math.max(0, f.life / f.max);
+    if (f.life <= 0) { scene.remove(f.m); fx.splice(k, 1); }
+  }
+
+  // HUD
+  const ready = S.phase && S.links >= S.phase.threshold;
+  [...linkDiv.children].forEach((d, k) => { d.className = 'link' + (k < S.links ? (ready ? ' on ready' : ' on') : ''); });
+  const pulseEl = document.getElementById('pulse');
+  pulseEl.style.transform = `scale(${1 + 0.25 * pulse})`;
+  S.judgeT = Math.max(0, S.judgeT - dtReal);
+  const judgeEl = document.getElementById('judge');
+  judgeEl.textContent = S.judgeT > 0 ? S.judge : '';
+  const stageOff = dolly.position.distanceTo(ENTRY);
+  tele.textContent =
+    `phase   ${S.phase ? `${S.phaseIdx + 1}/3 ${S.phase.name}` : '—'}\n` +
+    `bpm     ${S.phase ? (60 / S.period).toFixed(1) : '—'}  beat ${Math.max(0, S.lastBeat)}/${S.notes.length}\n` +
+    `state   ${S.state}${motion.active ? ' · ' + motion.active : ''}\n` +
+    `links   ${S.links}/${MAX_LINKS} (spend ≥ ${S.phase ? S.phase.threshold : '-'}) peak ${S.peak}\n` +
+    `rate    ${S.rate.toFixed(3)}×  lag ${(t - S.worldClock).toFixed(3)} s\n` +
+    `chains  ${S.chains}  symphonies ${S.symphonies}\n` +
+    `counter on ${S.onBeat} off ${S.offBeat} miss ${S.missed}\n` +
+    `wallrun ${S.wallruns}  harvested ${S.harvested}\n` +
+    `tags    ${S.tags.join(',') || '—'}\n` +
+    `stage   ${stageOff.toFixed(3)} m  head ≤ ${HEAD_CEIL} m / vault ${VAULT_Y} m`;
+  hudCtx.clearRect(0, 0, 512, 128);
+  hudCtx.fillStyle = 'rgba(11,10,12,0.6)'; hudCtx.fillRect(0, 0, 512, 128);
+  for (let k = 0; k < MAX_LINKS; k++) {
+    hudCtx.fillStyle = k < S.links ? (ready ? '#4fd8cf' : '#b0242c') : '#3a2a20';
+    hudCtx.beginPath(); hudCtx.moveTo(40 + k * 50, 20); hudCtx.lineTo(58 + k * 50, 40); hudCtx.lineTo(40 + k * 50, 60); hudCtx.lineTo(22 + k * 50, 40); hudCtx.fill();
+  }
+  hudCtx.fillStyle = '#e3dccb'; hudCtx.font = '20px monospace';
+  hudCtx.fillText(`${S.phase ? S.phase.name : ''} ${S.state} ${S.rate.toFixed(2)}x`, 330, 48);
+  hudCtx.fillStyle = '#b58b3c'; hudCtx.fillRect(20, 90, 470 * pulse, 14);
+  hudCtx.fillStyle = '#e3dccb'; hudCtx.fillText(S.judgeT > 0 ? S.judge : '', 20, 82);
+  hudTex.needsUpdate = true;
+  hudPlane.visible = renderer.xr.isPresenting;
+
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

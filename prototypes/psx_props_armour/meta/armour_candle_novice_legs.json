@@ -1,0 +1,39 @@
+{
+  "id": "armour_candle_novice_legs",
+  "set_id": "candle_novice",
+  "set_name": "Candle Novice",
+  "slot": "legs",
+  "weight_class": "cloth",
+  "style": "saturn_psx_angular",
+  "model": "models/armour/candle_novice/legs.md3",
+  "skin": "skins/armour_candle_novice_f1633ba8d6c3.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "tags": [
+    "tag_attach",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 140,
+  "vertices": 420,
+  "wear_z_offset_m": 0.0,
+  "bounds_rest_m": {
+    "min": [
+      -0.13,
+      -0.163,
+      0.0
+    ],
+    "max": [
+      0.1325,
+      0.163,
+      0.93
+    ],
+    "size": [
+      0.2625,
+      0.326,
+      0.93
+    ]
+  },
+  "byte_size": 8964,
+  "md3_sha256": "1ad50cc5154aecaad3e3c929d9f42b4aec8a71efc94ea46aaae6d94a1eaf2a4d"
+}

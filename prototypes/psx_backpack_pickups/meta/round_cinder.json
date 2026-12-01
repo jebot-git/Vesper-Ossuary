@@ -1,0 +1,52 @@
+{
+  "id": "round_cinder",
+  "title": "Cinder Ember Cartridge",
+  "category": "round",
+  "style": "saturn_psx_angular",
+  "model": "models/rounds/round_cinder.md3",
+  "skin": "skins/round_cinder_3bb700e649ae.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "fps": 15,
+  "action": null,
+  "motion_f0_f12_m": 0.0,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 116,
+  "vertices": 348,
+  "bounds_rest_m": {
+    "min": [
+      -0.0094,
+      -0.0085,
+      0.0
+    ],
+    "max": [
+      0.0094,
+      0.0085,
+      0.045
+    ],
+    "size": [
+      0.0188,
+      0.0171,
+      0.045
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.0094,
+      -0.0085,
+      0.0
+    ],
+    "max": [
+      0.0094,
+      0.0085,
+      0.045
+    ]
+  },
+  "byte_size": 7524,
+  "md3_sha256": "e5f28c25608090427f2102d238dfec2efac124e907caa0a838b8a69ac1f168e3",
+  "ammo_type": "cinder"
+}

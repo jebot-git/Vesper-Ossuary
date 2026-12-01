@@ -1,0 +1,89 @@
+{
+  "id": "cinder_wisp",
+  "name": "Ember-Hook Wraith",
+  "floor": "Floor 3",
+  "batch": 1,
+  "build_path": "sculpt_from_2d",
+  "archetype": "floating_horror",
+  "floating": true,
+  "target_height_m": 1.55,
+  "model": "models/cinder_wisp.md3",
+  "skin": "skins/cinder_wisp_7569ab8affdf.tga",
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 1722,
+  "vertices": 1237,
+  "bounds_rest_m": {
+    "min": [
+      -0.6655,
+      -0.459,
+      0.36
+    ],
+    "max": [
+      0.6655,
+      0.459,
+      1.91
+    ],
+    "size": [
+      1.331,
+      0.9181,
+      1.55
+    ]
+  },
+  "byte_size": 405420,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 1722,
+    "vertices": 1237,
+    "height_m": 1.5503,
+    "z_min_m": 0.3599,
+    "z_max_m": 1.9102,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Cluster of glowing ember spider-eyes above the roaring maw",
+  "tell_pose": "Coils upward in midair, swinging its morphing anchor-blade wide behind its back",
+  "strike_pose": "Diving diagonal hook-slash sweeping low-to-high",
+  "combat_behavior": "Hovering skirmisher that weaves across pumpwork catwalks and fires twin ember sparks before diving.",
+  "silhouette_notes": "Floating charred flame-wraith with a spider-eye cluster over a roaring fanged orb-mouth and an arm morphing into a forged anchor-hook blade.",
+  "source": {
+    "source_id": "flaming-creature-design-with-morphing-hand",
+    "title": "Flaming Creature Design with Morphing Hand",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/flaming-creature-design-with-morphing-hand",
+    "license": "CC0 1.0",
+    "source_path": ""
+  }
+}

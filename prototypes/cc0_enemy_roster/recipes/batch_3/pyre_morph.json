@@ -1,0 +1,403 @@
+{
+  "id": "pyre_morph",
+  "enemy_id": "pyre_morph",
+  "name": "Reliquary Pyre-Hand",
+  "floor": "Floor 8",
+  "district": "Inverted Reliquary",
+  "role": "local",
+  "batch": 3,
+  "source_slug": "flaming-creature-design-with-morphing-hand",
+  "source_page": "https://opengameart.org/content/flaming-creature-design-with-morphing-hand",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "target_height_m": 1.72,
+  "floating": true,
+  "materials": {
+    "primary": "charred_ember",
+    "secondary": "tarnished_brass",
+    "bone": "bone_ivory",
+    "accent": "charred_ember"
+  },
+  "palette": {
+    "primary": "#331c1a",
+    "secondary": "#8c6d32",
+    "bone": "#e0cca4",
+    "accent": "#ff4d1a"
+  },
+  "silhouette_notes": "Hovering ember-cored shrine fiend with spider-eyes, roaring fanged orb-mouth, and a morphing molten gold-iron anchor-hook arm.",
+  "weak_point": "Cluster of glowing crimson spider-eyes above the roaring orb-maw",
+  "tell_pose": "Surges aloft, lengthening its molten anchor-hook into a blazing crescent",
+  "strike_pose": "Whirling horizontal hook-cleave + cinder spark trail",
+  "combat_behavior": "Aggressive floating duelist that punishes passive blocking with wide hook arcs.",
+  "source": {
+    "source_id": "flaming-creature-design-with-morphing-hand",
+    "title": "Flaming Creature Design with Morphing Hand",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/flaming-creature-design-with-morphing-hand",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "floating_z_m": 0.38,
+  "archetype": "floating_horror",
+  "parts": [
+    {
+      "id": "orb_body",
+      "kind": "hunch",
+      "role": "torso",
+      "pos": [
+        0,
+        0,
+        1.08
+      ],
+      "size": [
+        0.34,
+        0.32,
+        0.34
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "maw_u",
+      "parent": "orb_body",
+      "kind": "jaw_upper",
+      "role": "head",
+      "pos": [
+        0.22,
+        0,
+        0.03
+      ],
+      "size": [
+        0.22,
+        0.22,
+        0.08
+      ],
+      "num_teeth": 9,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "maw_l",
+      "parent": "orb_body",
+      "kind": "jaw_lower",
+      "role": "jaw",
+      "pos": [
+        0.22,
+        0,
+        -0.1
+      ],
+      "size": [
+        0.22,
+        0.22,
+        0.08
+      ],
+      "num_teeth": 9,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "maw_core",
+      "parent": "orb_body",
+      "kind": "core",
+      "pos": [
+        0.24,
+        0,
+        -0.04
+      ],
+      "size": [
+        0.14,
+        0.16,
+        0.14
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "plume_top",
+      "parent": "orb_body",
+      "kind": "horn",
+      "role": "tail",
+      "pos": [
+        -0.12,
+        0,
+        0.26
+      ],
+      "rot_deg": [
+        0,
+        -25,
+        180
+      ],
+      "length": 0.42,
+      "r_start": 0.08,
+      "curve": 0.35,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "plume_side",
+      "parent": "orb_body",
+      "kind": "horn",
+      "role": "tail",
+      "pos": [
+        -0.18,
+        0.18,
+        0.12
+      ],
+      "rot_deg": [
+        0,
+        -10,
+        165
+      ],
+      "length": 0.38,
+      "r_start": 0.07,
+      "curve": 0.25,
+      "mirror_y": true,
+      "zone": "primary"
+    },
+    {
+      "id": "arm_l",
+      "parent": "orb_body",
+      "kind": "limb",
+      "role": "arm_l",
+      "pos": [
+        0.06,
+        0.32,
+        0.04
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.16,
+          0.22,
+          -0.06
+        ],
+        [
+          0.36,
+          0.28,
+          -0.18
+        ]
+      ],
+      "radii": [
+        0.09,
+        0.068,
+        0.05
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "hand_l",
+      "parent": "arm_l",
+      "kind": "hand",
+      "pos": [
+        0.36,
+        0.28,
+        -0.18
+      ],
+      "size": [
+        0.18,
+        0.075,
+        0.05
+      ],
+      "num_digits": 4,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "hook_arm",
+      "parent": "orb_body",
+      "kind": "limb",
+      "role": "arm_r",
+      "pos": [
+        0.04,
+        -0.22,
+        -0.2
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.14,
+          -0.14,
+          -0.32
+        ],
+        [
+          0.34,
+          -0.06,
+          -0.62
+        ]
+      ],
+      "radii": [
+        0.12,
+        0.095,
+        0.07
+      ],
+      "zone": "secondary",
+      "anim": {
+        "idle_rot": [
+          0,
+          8,
+          6
+        ],
+        "tell_rot": [
+          -25,
+          -55,
+          -28
+        ],
+        "strike_rot": [
+          22,
+          36,
+          32
+        ],
+        "stagger_rot": [
+          -15,
+          -24,
+          14
+        ]
+      }
+    },
+    {
+      "id": "anchor_fluke_f",
+      "parent": "hook_arm",
+      "kind": "scythe",
+      "role": "weapon",
+      "pos": [
+        0.34,
+        -0.06,
+        -0.62
+      ],
+      "rot_deg": [
+        0,
+        -28,
+        12
+      ],
+      "length": 0.62,
+      "width": 0.16,
+      "thickness": 0.036,
+      "curve": 0.28,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "anchor_fluke_b",
+      "parent": "hook_arm",
+      "kind": "scythe",
+      "pos": [
+        0.34,
+        -0.06,
+        -0.62
+      ],
+      "rot_deg": [
+        0,
+        35,
+        168
+      ],
+      "length": 0.5,
+      "width": 0.14,
+      "thickness": 0.032,
+      "curve": 0.24,
+      "zone": "secondary"
+    },
+    {
+      "id": "spider_eye_0",
+      "parent": "orb_body",
+      "kind": "eye",
+      "role": "weakpoint",
+      "pos": [
+        0.27,
+        0.0,
+        0.17
+      ],
+      "size": [
+        0.046,
+        0.046,
+        0.046
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "spider_eye_1",
+      "parent": "orb_body",
+      "kind": "eye",
+      "role": "head",
+      "pos": [
+        0.25,
+        -0.09,
+        0.15
+      ],
+      "size": [
+        0.038,
+        0.038,
+        0.038
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "spider_eye_2",
+      "parent": "orb_body",
+      "kind": "eye",
+      "role": "head",
+      "pos": [
+        0.25,
+        0.09,
+        0.15
+      ],
+      "size": [
+        0.038,
+        0.038,
+        0.038
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "spider_eye_3",
+      "parent": "orb_body",
+      "kind": "eye",
+      "role": "head",
+      "pos": [
+        0.21,
+        -0.16,
+        0.11
+      ],
+      "size": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "spider_eye_4",
+      "parent": "orb_body",
+      "kind": "eye",
+      "role": "head",
+      "pos": [
+        0.21,
+        0.16,
+        0.11
+      ],
+      "size": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "spider_eye_5",
+      "parent": "orb_body",
+      "kind": "eye",
+      "role": "head",
+      "pos": [
+        0.23,
+        0.0,
+        0.24
+      ],
+      "size": [
+        0.032,
+        0.032,
+        0.032
+      ],
+      "zone": "weak_accent"
+    }
+  ]
+}

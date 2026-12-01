@@ -1,0 +1,85 @@
+{
+  "id": "doppelganger_moon_paladin",
+  "variant": "moon_paladin",
+  "name": "Doppelganger (Moon Paladin)",
+  "style": "saturn_psx_angular",
+  "target_height_m": 1.78,
+  "model": "models/doppelgangers/doppelganger_moon_paladin.md3",
+  "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+  "armour_loadout": {
+    "head": "moon_paladin",
+    "body": "moon_paladin",
+    "arms": "moon_paladin",
+    "legs": "moon_paladin"
+  },
+  "skins": [
+    "skins/armour_moon_paladin_6fb50a700357.tga",
+    "skins/doppel_core_a353ba4f92c0.tga"
+  ],
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 760,
+  "vertices": 2280,
+  "bounds_rest_m": {
+    "min": [
+      -0.22,
+      -0.385,
+      0.0
+    ],
+    "max": [
+      0.8681,
+      0.385,
+      1.955
+    ],
+    "size": [
+      1.0881,
+      0.77,
+      1.955
+    ]
+  },
+  "byte_size": 702604,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 760,
+    "vertices": 2280,
+    "height_m": 1.9551,
+    "z_min_m": 0.0,
+    "z_max_m": 1.9551,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "md3_sha256": "51c3144d1d585b15a0b827fd5b6cb971f0ce36866fc39f050cc9652f9150dc4e"
+}

@@ -1,0 +1,92 @@
+{
+  "id": "chest_floor_03",
+  "name": "Boiler-Iron Coal Strongbox",
+  "category": "chest",
+  "floor": "Floor 3",
+  "floor_num": 3,
+  "district": "Cinder Pumpworks",
+  "theme": "Riveted boiler-iron coal strongbox (angled furnace hood, heavy hasp)",
+  "paired_id": "mimic_floor_03",
+  "style": "saturn_psx_angular",
+  "floating": false,
+  "model": "models/chests/chest_floor_03.md3",
+  "skin": "skins/chest_floor_03_11e54c0dbd0c.tga",
+  "tex_size": 256,
+  "frames": 24,
+  "fps": 15,
+  "open_peak_frame": 12,
+  "clips": {
+    "closed": {
+      "start": 0,
+      "count": 1
+    },
+    "open": {
+      "start": 1,
+      "count": 12
+    },
+    "opened_idle": {
+      "start": 13,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_lid",
+    "tag_loot",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 360,
+  "vertices": 1080,
+  "bounds_rest_m": {
+    "min": [
+      -0.291,
+      -0.415,
+      0.0
+    ],
+    "max": [
+      0.298,
+      0.415,
+      0.679
+    ],
+    "size": [
+      0.589,
+      0.83,
+      0.679
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.5335,
+      -0.415,
+      0.0
+    ],
+    "max": [
+      0.3337,
+      0.415,
+      1.0024
+    ]
+  },
+  "byte_size": 238076,
+  "md3_sha256": "efbc6297cf6a84964ddb6b96c40f4fb5a9bda9814d426189300de33ac8dc8b63",
+  "validation": {
+    "valid": true,
+    "frames": 24,
+    "surfaces": 1,
+    "triangles": 360,
+    "vertices": 1080,
+    "height_m": 0.6792,
+    "z_min_m": 0.0,
+    "z_max_m": 0.6792,
+    "tags": [
+      "tag_head",
+      "tag_lid",
+      "tag_loot",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "id": "chorus_graft",
+  "name": "Suture Chorus",
+  "floor": "Floor 2",
+  "batch": 1,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "many_headed",
+  "floating": false,
+  "target_height_m": 1.92,
+  "model": "models/chorus_graft.md3",
+  "skin": "skins/chorus_graft_6e1dafb83db5.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 336,
+  "vertices": 1008,
+  "bounds_rest_m": {
+    "min": [
+      -0.7726,
+      -0.5817,
+      0.0
+    ],
+    "max": [
+      0.7726,
+      0.5817,
+      1.92
+    ],
+    "size": [
+      1.5451,
+      1.1633,
+      1.92
+    ]
+  },
+  "byte_size": 320828,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 336,
+    "vertices": 1008,
+    "height_m": 1.9199,
+    "z_min_m": 0.0,
+    "z_max_m": 1.9199,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Central screaming skull nested in the jaundiced shoulder graft",
+  "tell_pose": "All four fused heads rear back and howl in discordant chorus as arms spread",
+  "strike_pose": "Sweeping left scythe-arm arc paired with a forward multi-jaw snap",
+  "combat_behavior": "Fires a 3-bolt harmonic scream volley before closing for a wide scythe sweep.",
+  "silhouette_notes": "Hunched plum-violet fiend with 4 fused screaming skulls bulging out of a jaundiced ochre shoulder hump and asymmetric claw/scythe arms.",
+  "source": {
+    "source_id": "creature-with-many-heads",
+    "title": "Creature with Many Heads",
+    "author": "Paul Wortmann",
+    "url": "https://opengameart.org/content/creature-with-many-heads",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "89945db530689153c77372b1fadc358b255ed9ece3c1be2b13979cdf3a40cc66"
+}

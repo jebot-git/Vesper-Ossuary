@@ -1,0 +1,92 @@
+{
+  "id": "theatre_butcher",
+  "name": "Ossuary Carver",
+  "floor": "Floor 2",
+  "batch": 1,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "biped_brute",
+  "floating": false,
+  "target_height_m": 1.95,
+  "model": "models/theatre_butcher.md3",
+  "skin": "skins/theatre_butcher_a8e4372f2773.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 276,
+  "vertices": 828,
+  "bounds_rest_m": {
+    "min": [
+      -0.6297,
+      -0.5262,
+      0.0
+    ],
+    "max": [
+      0.6297,
+      0.5262,
+      1.95
+    ],
+    "size": [
+      1.2593,
+      1.0524,
+      1.95
+    ]
+  },
+  "byte_size": 266828,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 276,
+    "vertices": 828,
+    "height_m": 1.9502,
+    "z_min_m": 0.0,
+    "z_max_m": 1.9502,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Weeping agonized head grafted onto the left tumour-shoulder",
+  "tell_pose": "Heaves its swollen tumour-torso sideways, curling its cleaver-tendrils aloft",
+  "strike_pose": "Heavy overhead downward cleave followed by a whipping tendril lash",
+  "combat_behavior": "Theatre dissector; mixes slow heavy cleaver slams with secondary tendril feints.",
+  "silhouette_notes": "Tall butcher in a dark blood-stained apron whose upper torso mutated into a glistening red tumour-hump with a weeping shoulder-head and three fleshy tendrils.",
+  "source": {
+    "source_id": "mutant-cook",
+    "title": "Mutant Cook",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/mutant-cook",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "f71061489d0c6529c4aac9ce4861b7702fb8401bc9afb292f7979ff58dfc7c55"
+}

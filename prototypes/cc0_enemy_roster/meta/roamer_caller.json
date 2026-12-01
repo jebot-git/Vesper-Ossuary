@@ -1,0 +1,89 @@
+{
+  "id": "roamer_caller",
+  "name": "Fourfold Chorus-Caller",
+  "floor": "Roamer",
+  "batch": 3,
+  "build_path": "sculpt_from_2d",
+  "archetype": "many_headed",
+  "floating": false,
+  "target_height_m": 2.08,
+  "model": "models/roamer_caller.md3",
+  "skin": "skins/roamer_caller_22a337ced051.tga",
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 2707,
+  "vertices": 1909,
+  "bounds_rest_m": {
+    "min": [
+      -0.4962,
+      -0.5618,
+      0.0
+    ],
+    "max": [
+      0.4962,
+      0.5618,
+      2.08
+    ],
+    "size": [
+      0.9923,
+      1.1236,
+      2.08
+    ]
+  },
+  "byte_size": 616152,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 2707,
+    "vertices": 1909,
+    "height_m": 2.0801,
+    "z_min_m": 0.0,
+    "z_max_m": 2.0801,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Uppermost chorus skull glowing teal during its summoning wail",
+  "tell_pose": "Tilts all four fused heads skyward and opens its arms in a summoning chorus",
+  "strike_pose": "Releases a pulsing ring of catchable chime-bolts + sweeping claw rake",
+  "combat_behavior": "Cross-floor roamer; interrupts exploration with echoing choral calls that buff or summon nearby denizens if not staggered.",
+  "silhouette_notes": "Roamer (Caller): tall hunched multi-headed herald with four fused screaming skulls ringing a jaundiced shoulder hump and long beckoning claw-arms.",
+  "source": {
+    "source_id": "creature-with-many-heads",
+    "title": "Creature with Many Heads",
+    "author": "Paul Wortmann",
+    "url": "https://opengameart.org/content/creature-with-many-heads",
+    "license": "CC0 1.0",
+    "source_path": ""
+  }
+}

@@ -1,0 +1,606 @@
+{
+  "id": "flytrap_mantis",
+  "name": "Glasshouse Mantis",
+  "floor": "Floor 4",
+  "district": "Winter Conservatory",
+  "role": "local",
+  "batch": 2,
+  "source_slug": "creature-design-1",
+  "source_page": "https://opengameart.org/content/creature-design-1",
+  "build_path": "sculpt_from_2d",
+  "archetype": "biped_brute",
+  "target_height_m": 1.9,
+  "floating": false,
+  "materials": {
+    "primary": "chitin_carapace",
+    "secondary": "fungal_mycelia",
+    "bone": "bone_ivory",
+    "accent": "blood_maw"
+  },
+  "palette": {
+    "primary": "#2f4f35",
+    "secondary": "#1d3024",
+    "bone": "#d2ccb4",
+    "accent": "#c92a2a"
+  },
+  "silhouette_notes": "Botanical/insectoid biped with a split horizontal toothed flytrap-maw head, curling red tongue, single glowing chest-eye, and twin serrated mantis blade-arms.",
+  "weak_point": "Single staring slit-pupil eye centered in its chitin chest",
+  "tell_pose": "Spreads both serrated mantis-blades wide, parting its chest guard to expose the central eye",
+  "strike_pose": "Scissoring X-cross double blade snap inward",
+  "combat_behavior": "Conservatory ambusher; keeps its chest eye shielded until it winds up its twin-blade scissor strike.",
+  "source": {
+    "source_id": "creature-design-1",
+    "title": "Creature Design 1",
+    "author": "Danimal",
+    "url": "https://opengameart.org/content/creature-design-1",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "style": "saturn_psx_angular",
+  "parts": [
+    {
+      "id": "pelvis",
+      "type": "wedge_torso",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        0.78
+      ],
+      "size": [
+        0.26,
+        0.3,
+        0.24
+      ],
+      "hunch": 0.02,
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_pos": [
+          -0.05,
+          0,
+          -0.03
+        ],
+        "tell_rot": [
+          0,
+          -8,
+          0
+        ],
+        "strike_pos": [
+          0.14,
+          0,
+          -0.04
+        ],
+        "strike_rot": [
+          0,
+          10,
+          0
+        ],
+        "stagger_pos": [
+          -0.12,
+          0,
+          -0.02
+        ],
+        "stagger_rot": [
+          0,
+          -14,
+          6
+        ]
+      }
+    },
+    {
+      "id": "torso",
+      "parent": "pelvis",
+      "type": "trapezoid_chest",
+      "zone": "primary",
+      "pos": [
+        0.04,
+        0.0,
+        0.34
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.5
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          3,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -10,
+          0
+        ],
+        "strike_rot": [
+          0,
+          14,
+          0
+        ]
+      }
+    },
+    {
+      "id": "chest_eye_socket",
+      "parent": "torso",
+      "type": "diamond_eye",
+      "zone": "secondary",
+      "pos": [
+        0.16,
+        0.0,
+        0.04
+      ],
+      "size": [
+        0.12,
+        0.22,
+        0.22
+      ]
+    },
+    {
+      "id": "chest_eye",
+      "parent": "torso",
+      "role": "weakpoint",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.2,
+        0.0,
+        0.04
+      ],
+      "size": [
+        0.1,
+        0.16,
+        0.16
+      ],
+      "anim": {
+        "idle_pos": [
+          0.01,
+          0,
+          0
+        ],
+        "tell_pos": [
+          0.03,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "neck_frill",
+      "parent": "torso",
+      "type": "blade_frill",
+      "zone": "secondary",
+      "pos": [
+        0.02,
+        0.0,
+        0.24
+      ],
+      "rot": [
+        0,
+        -16,
+        0
+      ],
+      "count": 5,
+      "span_deg": 135,
+      "length": 0.3,
+      "width": 0.055
+    },
+    {
+      "id": "head_hub",
+      "parent": "torso",
+      "role": "head",
+      "type": "angular_head",
+      "zone": "primary",
+      "pos": [
+        0.08,
+        0.0,
+        0.34
+      ],
+      "size": [
+        0.26,
+        0.3,
+        0.22
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -14,
+          0
+        ],
+        "strike_rot": [
+          0,
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "maw_upper",
+      "parent": "head_hub",
+      "type": "wedge_jaw_upper",
+      "zone": "primary",
+      "pos": [
+        0.06,
+        0.0,
+        0.07
+      ],
+      "rot": [
+        0,
+        -22,
+        0
+      ],
+      "length": 0.4,
+      "width": 0.34,
+      "thick": 0.1,
+      "teeth": 4,
+      "anim": {
+        "tell_rot": [
+          0,
+          -24,
+          0
+        ],
+        "strike_rot": [
+          0,
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "maw_lower",
+      "parent": "head_hub",
+      "type": "wedge_jaw_lower",
+      "zone": "primary",
+      "pos": [
+        0.06,
+        0.0,
+        -0.06
+      ],
+      "rot": [
+        0,
+        24,
+        0
+      ],
+      "length": 0.38,
+      "width": 0.32,
+      "thick": 0.09,
+      "teeth": 4,
+      "anim": {
+        "tell_rot": [
+          0,
+          28,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "tongue",
+      "parent": "head_hub",
+      "type": "diamond_tail",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        0.0,
+        -0.01
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.14,
+          0.03,
+          -0.03
+        ],
+        [
+          0.28,
+          -0.02,
+          -0.1
+        ]
+      ],
+      "radii": [
+        0.038,
+        0.028,
+        0.014
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          8,
+          12
+        ],
+        "tell_rot": [
+          0,
+          12,
+          -10
+        ],
+        "strike_rot": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sh_frill_l",
+      "parent": "torso",
+      "type": "blade_frill",
+      "zone": "secondary",
+      "pos": [
+        -0.02,
+        0.24,
+        0.2
+      ],
+      "rot": [
+        25,
+        -10,
+        15
+      ],
+      "count": 3,
+      "span_deg": 60,
+      "length": 0.28,
+      "width": 0.048
+    },
+    {
+      "id": "sh_frill_r",
+      "parent": "torso",
+      "type": "blade_frill",
+      "zone": "secondary",
+      "pos": [
+        -0.02,
+        -0.24,
+        0.2
+      ],
+      "rot": [
+        -25,
+        -10,
+        -15
+      ],
+      "count": 3,
+      "span_deg": 60,
+      "length": 0.28,
+      "width": 0.048
+    },
+    {
+      "id": "arm_r",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 3,
+      "pos": [
+        0.04,
+        -0.24,
+        0.16
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          -0.16,
+          -0.22
+        ],
+        [
+          0.28,
+          -0.18,
+          -0.04
+        ]
+      ],
+      "radii": [
+        0.068,
+        0.052,
+        0.046
+      ],
+      "anim": {
+        "idle_rot": [
+          4,
+          0,
+          -4
+        ],
+        "tell_rot": [
+          -20,
+          -28,
+          -32
+        ],
+        "strike_rot": [
+          12,
+          32,
+          38
+        ],
+        "stagger_rot": [
+          -10,
+          -18,
+          -20
+        ]
+      }
+    },
+    {
+      "id": "blade_r",
+      "parent": "arm_r",
+      "role": "weapon",
+      "type": "angular_scythe",
+      "zone": "bone_horn",
+      "pos": [
+        0.28,
+        -0.18,
+        -0.04
+      ],
+      "rot": [
+        8,
+        12,
+        10
+      ],
+      "length": 0.72
+    },
+    {
+      "id": "arm_l",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 3,
+      "pos": [
+        0.04,
+        0.24,
+        0.16
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          0.16,
+          -0.22
+        ],
+        [
+          0.28,
+          0.18,
+          -0.04
+        ]
+      ],
+      "radii": [
+        0.068,
+        0.052,
+        0.046
+      ],
+      "anim": {
+        "idle_rot": [
+          -4,
+          0,
+          4
+        ],
+        "tell_rot": [
+          20,
+          -28,
+          32
+        ],
+        "strike_rot": [
+          -12,
+          32,
+          -38
+        ],
+        "stagger_rot": [
+          10,
+          -18,
+          20
+        ]
+      }
+    },
+    {
+      "id": "blade_l",
+      "parent": "arm_l",
+      "type": "angular_scythe",
+      "zone": "bone_horn",
+      "pos": [
+        0.28,
+        0.18,
+        -0.04
+      ],
+      "rot": [
+        -8,
+        12,
+        -10
+      ],
+      "length": 0.72
+    },
+    {
+      "id": "leg_r",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        -0.02,
+        -0.16,
+        0.74
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          -0.04,
+          -0.26
+        ],
+        [
+          -0.04,
+          -0.04,
+          -0.52
+        ],
+        [
+          0.06,
+          -0.04,
+          -0.74
+        ]
+      ],
+      "radii": [
+        0.078,
+        0.058,
+        0.046,
+        0.036
+      ]
+    },
+    {
+      "id": "leg_l",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        -0.02,
+        0.16,
+        0.74
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          0.04,
+          -0.26
+        ],
+        [
+          -0.04,
+          0.04,
+          -0.52
+        ],
+        [
+          0.06,
+          0.04,
+          -0.74
+        ]
+      ],
+      "radii": [
+        0.078,
+        0.058,
+        0.046,
+        0.036
+      ]
+    }
+  ]
+}

@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesper Ossuary · Nocte 02 · Fury Cadence &amp; Counter-Chain</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #07060a; color: #e8dcc8; font: 13px/1.35 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
+  #viewport { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; padding: 8px 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+           background: linear-gradient(#0b090ee0, #0b090e00); z-index: 3; pointer-events: none; }
+  header > * { pointer-events: auto; }
+  h1 { font-size: 14px; margin: 0 10px 0 0; color: #d9b36a; letter-spacing: .04em; }
+  button, select { background: #1b1418; color: #e8dcc8; border: 1px solid #6b2b2e; border-radius: 3px; padding: 4px 8px; font: inherit; cursor: pointer; }
+  button:hover { border-color: #d9b36a; }
+  #status { margin-left: auto; color: #8fb7b0; }
+  #help { position: fixed; bottom: 8px; left: 12px; right: 12px; z-index: 3; color: #a99e8e; font-size: 12px; pointer-events: none; }
+  kbd { border: 1px solid #574a3c; border-radius: 2px; padding: 0 4px; color: #e8dcc8; }
+  #flash { position: fixed; inset: 0; pointer-events: none; z-index: 2; opacity: 0; background: radial-gradient(circle, #ffffff00 40%, #8a1c22 100%); transition: opacity .12s; }
+  #splash { position: fixed; inset: 0; display: grid; place-items: center; z-index: 4; background: #07060ae6; }
+  #splash div { max-width: 640px; padding: 24px; border: 1px solid #6b2b2e; background: #120d11; }
+  #splash h2 { color: #d9b36a; margin-top: 0; }
+</style>
+</head>
+<body>
+<canvas id="viewport"></canvas>
+<div id="flash"></div>
+<header>
+  <h1>NOCTE TACITA · FURY CADENCE &amp; COUNTER-CHAIN</h1>
+  <select id="setSelect" title="CC0 MD3 weapon set"></select>
+  <button id="phase1">I · Intro</button>
+  <button id="phase2">II · Advancing</button>
+  <button id="phase3">III · Combat</button>
+  <button id="ceaseBtn">Cease → STAGE <kbd>C</kbd></button>
+  <span id="status">loading…</span>
+</header>
+<div id="help">
+  Desktop: click to lock mouse · <kbd>LMB</kbd> shoot · <kbd>RMB</kbd>/<kbd>F</kbd> slash · <kbd>Space</kbd> counter (teal wind-up) ·
+  <kbd>R</kbd> reload snap (0.22× bullet time) · <kbd>Q</kbd> wallrun (Advancing, 4×+) · chains auto-start at 16× in Combat — keep striking on every even beat.
+  VR: R-trigger shoot · R-grip reload snap · L-trigger slash · L-grip counter · L-stick click wallrun.
+</div>
+<div id="splash"><div>
+  <h2>Fury Cadence &amp; Counter-Chain</h2>
+  <p>Three <b>Nocte Tacita</b> tracks are three phases of one fight. Every on-beat shot, slash, reload snap and counter climbs the Fury ladder
+  <b>1× → 2× → 4× → 8× → 16×</b>; off-beat actions bleed Fury but never break the flow.</p>
+  <p>I · Intro caps at 2× (stalk, precision shots) · II · Advancing caps at 8× (wallruns, aerial reloads) · III · Combat opens 16× Fury Slaughter chains.</p>
+  <p><button id="startBtn">Begin (desktop)</button> &nbsp; or use the VR button.</p>
+  <p style="color:#8a7f70">Serve from the repository root (<code>python3 -m http.server</code>) so the WAVs, beatmaps, Three.js and MD3 sets resolve.</p>
+</div></div>
+
+<script type="importmap">
+{ "imports": { "three": "../../../tools/three_rhythm/node_modules/three/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { VRButton } from '../../../tools/three_rhythm/node_modules/three/examples/jsm/webxr/VRButton.js';
+import { RhythmWeaponRig, populateSetSelect, getInitialSetId } from '../../rhythm_choreography/shared/md3_weapons.mjs';
+
+// ---------------------------------------------------------------------------
+// Constants — mirror check_sim.cpp
+// ---------------------------------------------------------------------------
+const AISLE_HALF = 1.0, HEAD_MARGIN = 0.12, CEILING = 2.32, EYE_CAP = 2.22;
+const ANCHOR = new THREE.Vector3(0, 1.66, 0.25);
+const FURY_THRESH = [0, 40, 100, 180, 280], FURY_MULT = [1, 2, 4, 8, 16], FURY_MAX = 400;
+const GAIN = { shot: 7, slash: 7, counter: 15, snap: 12, link: 10, finisher: 18 };
+const OFF_PENALTY = 8, IDLE_DECAY = 0.75;
+const BT_RATE = 0.22, BT_ENTER = 0.10, BT_EXIT = 0.15, BT_MAX_BEATS = 2.0;
+const WALL = { beats: 4, lateral: 0.60, lift: 0.14, bank: THREE.MathUtils.degToRad(10) };
+const PHASES = [
+  { name: 'I · Intro', uuid: 'ee9c358d-c5e9-44ad-9661-6c518ee03b57', floor: 0, cap: 1, gate: 1, wallruns: false, chains: false, ammo: 6, weapon: 'pistol', col: 'gun' },
+  { name: 'II · Advancing', uuid: '694b8e5c-3515-49f2-a540-ea9ee5344647', floor: 2, cap: 3, gate: 3, wallruns: true, chains: false, ammo: 5, weapon: 'rifle', col: 'rifle' },
+  { name: 'III · Combat', uuid: 'a92ed4c9-2d86-4679-a5c9-7db4556a3a1e', floor: 3, cap: 4, gate: 4, wallruns: false, chains: true, ammo: 6, weapon: 'pistol', col: 'gun' },
+];
+const COL = { oxblood: 0x6b1e22, brass: 0xb08a4a, bone: 0xd8cfb8, teal: 0x4f8f8a, iron: 0x3a3634 };
+const smooth = (x) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
+
+const el = (id) => document.getElementById(id);
+const statusEl = el('status'), flashEl = el('flash');
+
+// ---------------------------------------------------------------------------
+// Renderer, scene, corridor (2.0 m aisle, 2.32 m vault spring)
+// ---------------------------------------------------------------------------
+const renderer = new THREE.WebGLRenderer({ canvas: el('viewport'), antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+document.body.appendChild(VRButton.createButton(renderer));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07060a);
+scene.fog = new THREE.FogExp2(0x0a0809, 0.085);
+scene.add(new THREE.HemisphereLight(0x46606a, 0x1a0e0c, 0.55));
+
+const stage = new THREE.Group();          // STAGE: everything the player carries (head + hands)
+scene.add(stage);
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.03, 80);
+camera.position.copy(ANCHOR);
+stage.add(camera);
+
+(function buildCorridor() {
+  const len = 90;
+  const stone = new THREE.MeshStandardMaterial({ color: 0x3b3431, roughness: 0.95, flatShading: true });
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x2a2422, roughness: 1, flatShading: true });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * AISLE_HALF, len, 2, 45), floorMat);
+  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  const springY = CEILING - AISLE_HALF; // vault arc centred so its crown is 2.32 m
+  for (const s of [-1, 1]) {
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(len, springY, 45, 1), stone);
+    wall.position.set(s * AISLE_HALF, springY / 2, 0); wall.rotation.y = -s * Math.PI / 2; scene.add(wall);
+  }
+  const vault = new THREE.Mesh(new THREE.CylinderGeometry(AISLE_HALF, AISLE_HALF, len, 10, 1, true, -Math.PI / 2, Math.PI), stone);
+  vault.material = stone.clone(); vault.material.side = THREE.BackSide;
+  vault.rotation.x = -Math.PI / 2; // theta [-90,90] -> upper half-arc vault.position.y = springY; scene.add(vault);
+  const ribMat = new THREE.MeshStandardMaterial({ color: COL.brass, roughness: 0.55, metalness: 0.6, flatShading: true });
+  for (let z = -len / 2; z <= len / 2; z += 2) {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(AISLE_HALF - 0.02, 0.035, 4, 12, Math.PI), ribMat);
+    rib.position.set(0, springY, z); scene.add(rib);
+    for (const s of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, springY, 0.08), stone);
+      post.position.set(s * (AISLE_HALF - 0.04), springY / 2, z); scene.add(post);
+    }
+  }
+})();
+const lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffb066, 3.2, 7, 1.6); scene.add(l); return l; });
+
+// ---------------------------------------------------------------------------
+// Hands + live CC0 MD3 weapons (shared loader)
+// ---------------------------------------------------------------------------
+const rightHand = new THREE.Group(), leftHand = new THREE.Group();
+rightHand.position.set(0.22, -0.22, -0.42); leftHand.position.set(-0.22, -0.24, -0.40);
+camera.add(rightHand); camera.add(leftHand);
+const rightMount = new THREE.Group(), leftMount = new THREE.Group();
+rightHand.add(rightMount); leftHand.add(leftMount);
+const fallbackGun = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 0.22), new THREE.MeshStandardMaterial({ color: COL.brass }));
+fallbackGun.position.z = -0.08; rightMount.add(fallbackGun);
+const fallbackBlade = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.05, 0.7), new THREE.MeshStandardMaterial({ color: COL.bone }));
+fallbackBlade.position.z = -0.35; leftMount.add(fallbackBlade);
+
+populateSetSelect(el('setSelect'), getInitialSetId());
+const gunRig = new RhythmWeaponRig(rightMount, { fallbackObject: fallbackGun, initialSetId: el('setSelect').value, initialClass: 'pistol', scale: 0.95 });
+const bladeRig = new RhythmWeaponRig(leftMount, { fallbackObject: fallbackBlade, initialSetId: el('setSelect').value, initialClass: 'sword', scale: 0.95 });
+gunRig.refresh(); bladeRig.refresh();
+el('setSelect').addEventListener('change', (e) => { gunRig.setWeaponSet(e.target.value); bladeRig.setWeaponSet(e.target.value); });
+
+// VR controllers re-parent the mounts once tracked (handedness from inputSource).
+const controllers = [0, 1].map((i) => {
+  const c = renderer.xr.getController(i);
+  stage.add(c);
+  c.addEventListener('connected', (ev) => {
+    c.userData.hand = ev.data.handedness;
+    (ev.data.handedness === 'left' ? leftHand : rightHand).position.set(0, 0, 0);
+    c.add(ev.data.handedness === 'left' ? leftHand : rightHand);
+  });
+  c.addEventListener('selectstart', () => onAction(c.userData.hand === 'left' ? 'slash' : 'shot'));
+  c.addEventListener('squeezestart', () => onAction(c.userData.hand === 'left' ? 'counter' : 'snap'));
+  return c;
+});
+renderer.xr.addEventListener('sessionend', () => {
+  rightHand.position.set(0.22, -0.22, -0.42); leftHand.position.set(-0.22, -0.24, -0.40);
+  camera.add(rightHand); camera.add(leftHand);
+});
+
+// ---------------------------------------------------------------------------
+// Head-locked HUD: Hellsinger converging chevrons + Fury meter (works in VR)
+// ---------------------------------------------------------------------------
+const hudCanvas = document.createElement('canvas'); hudCanvas.width = 1024; hudCanvas.height = 512;
+const hudCtx = hudCanvas.getContext('2d');
+const hudTex = new THREE.CanvasTexture(hudCanvas); hudTex.colorSpace = THREE.SRGBColorSpace;
+const hud = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.3),
+  new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthTest: false, depthWrite: false }));
+hud.position.set(0, -0.05, -0.9); hud.renderOrder = 10; camera.add(hud);
+const vignette = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.6, 40),
+  new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
+vignette.position.z = -0.3; vignette.renderOrder = 11; camera.add(vignette);
+
+// ---------------------------------------------------------------------------
+// Audio: three real Nocte Tacita WAVs, lowpass during bullet time
+// ---------------------------------------------------------------------------
+const audio = { ctx: null, buffers: [], src: null, filter: null, gain: null, startAt: 0 };
+async function initAudio() {
+  if (audio.ctx) return;
+  audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  audio.filter = audio.ctx.createBiquadFilter(); audio.filter.type = 'lowpass'; audio.filter.frequency.value = 20000;
+  audio.gain = audio.ctx.createGain(); audio.gain.gain.value = 0.9;
+  audio.filter.connect(audio.gain).connect(audio.ctx.destination);
+}
+function songTime() { return audio.ctx && audio.src ? audio.ctx.currentTime - audio.startAt : -1; }
+function playPhase(i) {
+  if (audio.src) { audio.src.onended = null; try { audio.src.stop(); } catch (_) {} }
+  const s = audio.ctx.createBufferSource();
+  s.buffer = audio.buffers[i]; s.connect(audio.filter);
+  audio.startAt = audio.ctx.currentTime + 0.05; s.start(audio.startAt);
+  s.onended = () => onTrackEnd();
+  audio.src = s;
+}
+function sfx(freq, dur = 0.08, type = 'square', vol = 0.12) {
+  if (!audio.ctx) return;
+  const o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
+  o.type = type; o.frequency.value = freq; g.gain.value = vol;
+  g.gain.exponentialRampToValueAtTime(0.0001, audio.ctx.currentTime + dur);
+  o.connect(g).connect(audio.ctx.destination); o.start(); o.stop(audio.ctx.currentTime + dur);
+}
+
+// ---------------------------------------------------------------------------
+// Game state
+// ---------------------------------------------------------------------------
+const maps = [];
+const G = {
+  running: false, phase: 0, fury: 0, cap: 1, score: 0, peakTier: 0, gatePassed: [false, false, false],
+  ammo: 6, bt: { phase: 'idle', rate: 1, held: 0 }, reloadAerial: false,
+  lastBeat: -1, usedBeat: -1, telegraph: null, counterDue: -1,
+  wall: { active: false, side: 1, startBeat: 0, u: 0 }, lastWallEnd: -100,
+  chain: { on: false, links: 0, offs: 0, target: null, path: [], lastStrikeBeat: -1 },
+  combat: { from: new THREE.Vector3(), to: new THREE.Vector3(), yawFrom: 0, yawTo: 0, t0: 0, dur: 0, pos: new THREE.Vector3(), yaw: 0 },
+  returning: null, popups: [], stats: { perfect: 0, good: 0, off: 0, chains: 0, finishers: 0, wallruns: 0, snaps: 0, aerial: 0 },
+};
+const tier = () => { let t = 0; for (let i = 0; i < 5; i++) if (G.fury >= FURY_THRESH[i]) t = i; return Math.min(t, G.cap); };
+const mult = () => FURY_MULT[tier()];
+function clampFury() { const ceil = G.cap >= 4 ? FURY_MAX : FURY_THRESH[G.cap + 1] - 0.01; G.fury = Math.min(ceil, Math.max(0, G.fury)); }
+function furyAct(kind, grade) {
+  if (grade === 'off') { G.fury -= OFF_PENALTY; clampFury(); G.stats.off++; return; }
+  const k = grade === 'perfect' ? 1 : 0.5;
+  G.score += (grade === 'perfect' ? 100 : 50) * (kind === 'finisher' ? 4 : 1) * mult();
+  G.fury += GAIN[kind] * k; clampFury();
+  G.peakTier = Math.max(G.peakTier, tier());
+  G.stats[grade]++;
+}
+
+// ---------------------------------------------------------------------------
+// Enemies (low-poly infirmary wardens) + VFX
+// ---------------------------------------------------------------------------
+const enemies = [];
+const bodyGeo = new THREE.CylinderGeometry(0.16, 0.24, 1.2, 6), headGeo = new THREE.IcosahedronGeometry(0.14, 0);
+const maskGeo = new THREE.ConeGeometry(0.07, 0.16, 4);
+function makeEnemy(x, z) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: COL.oxblood, roughness: 0.9, flatShading: true, emissive: 0x000000 }));
+  body.position.y = 0.6;
+  const head = new THREE.Mesh(headGeo, new THREE.MeshStandardMaterial({ color: COL.bone, roughness: 0.8, flatShading: true, emissive: 0x000000 }));
+  head.position.y = 1.36;
+  const mask = new THREE.Mesh(maskGeo, new THREE.MeshStandardMaterial({ color: COL.brass, metalness: 0.6, roughness: 0.5, flatShading: true }));
+  mask.rotation.x = Math.PI / 2; mask.position.set(0, 1.34, 0.14);
+  g.add(body, head, mask); g.position.set(x, 0, z); scene.add(g);
+  const e = { g, body, head, alive: true, hp: 2, wind: 0, hit: 0 };
+  enemies.push(e); return e;
+}
+function headPos(out = new THREE.Vector3()) { return camera.getWorldPosition(out); }
+function spawnWave() {
+  const hz = headPos().z;
+  for (const e of enemies) scene.remove(e.g);
+  enemies.length = 0;
+  for (const [x, dz] of [[0, -1.9], [0.45, -3.1], [-0.45, -3.1], [0.3, -4.4], [-0.3, -4.4], [0, 2.6]]) makeEnemy(x, hz + dz);
+}
+const alive = () => enemies.filter((e) => e.alive);
+
+const parts = [];
+const partGeo = new THREE.TetrahedronGeometry(0.03, 0);
+function burst(pos, color, n = 24, speed = 3) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(partGeo, new THREE.MeshBasicMaterial({ color, transparent: true }));
+    m.position.copy(pos);
+    const v = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5).normalize().multiplyScalar(speed * (0.4 + Math.random()));
+    scene.add(m); parts.push({ m, v, life: 0.7 + Math.random() * 0.4 });
+  }
+}
+const chainLines = [];
+function chainLine(a, b) {
+  const geo = new THREE.BufferGeometry().setFromPoints([a.clone(), b.clone()]);
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xff4038, transparent: true }));
+  scene.add(line); chainLines.push({ line, life: 1.2 });
+}
+function killEnemy(e, color = COL.oxblood) {
+  if (!e || !e.alive) return;
+  e.alive = false;
+  const p = e.g.position.clone(); p.y = 1.1;
+  burst(p, color, 30, 3.2); burst(p, COL.brass, 10, 2);
+  e.g.visible = false;
+}
+function popup(text, color = '#d9b36a') { G.popups.push({ text, color, life: 1.0 }); }
+function flash(color = '#8a1c22') { flashEl.style.background = `radial-gradient(circle, #ffffff00 40%, ${color} 100%)`; flashEl.style.opacity = 0.8; setTimeout(() => (flashEl.style.opacity = 0), 120); }
+
+// ---------------------------------------------------------------------------
+// Beat helpers & judgement (same windows as the C++ harness)
+// ---------------------------------------------------------------------------
+function beats() { return maps[G.phase]?.notes || []; }
+function nearestBeat(t) {
+  const b = beats(); let lo = 0, hi = b.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (b[mid].time_s < t) lo = mid + 1; else hi = mid; }
+  if (lo > 0 && Math.abs(b[lo - 1].time_s - t) < Math.abs(b[lo].time_s - t)) lo--;
+  return lo;
+}
+function periodAt(i) { const b = beats(); const k = Math.min(b.length - 1, Math.max(1, i)); return Math.max(0.2, b[k].time_s - b[k - 1].time_s); }
+function judge(kind) {
+  const t = songTime(); const i = nearestBeat(t); const err = Math.abs(t - beats()[i].time_s);
+  const p = periodAt(i);
+  let grade = err <= 0.045 ? 'perfect' : (err <= (kind === 'snap' ? 0.30 * p : Math.min(0.110, 0.25 * p)) ? 'good' : 'off');
+  if (grade !== 'off' && kind !== 'snap' && G.usedBeat === i) grade = 'off'; // one deed per beat
+  if (grade !== 'off') G.usedBeat = i;
+  return { grade, beat: i };
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+const aimRay = new THREE.Raycaster();
+function aimTarget(maxDeg = 14) {
+  const src = new THREE.Vector3(), dir = new THREE.Vector3(0, 0, -1);
+  const vr = renderer.xr.isPresenting && rightHand.parent !== camera;
+  (vr ? rightHand : camera).getWorldPosition(src);
+  dir.applyQuaternion((vr ? rightHand : camera).getWorldQuaternion(new THREE.Quaternion()));
+  aimRay.set(src, dir);
+  let best = null, bestA = THREE.MathUtils.degToRad(maxDeg);
+  for (const e of alive()) {
+    const to = e.g.position.clone().setY(1.2).sub(src); const a = to.angleTo(dir);
+    if (a < bestA) { bestA = a; best = e; }
+  }
+  return best;
+}
+function nearestEnemy(from, reach = 99) {
+  let best = null, bd = reach;
+  for (const e of alive()) { const d = Math.hypot(e.g.position.x - from.x, e.g.position.z - from.z); if (d < bd) { bd = d; best = e; } }
+  return best;
+}
+
+function onAction(kind) {
+  if (!G.running || G.returning) return;
+  const ph = PHASES[G.phase];
+  if (kind === 'snap') {
+    if (!btOpen()) return;
+    const { grade } = judge('snap');
+    furyAct('snap', grade);
+    if (grade !== 'off') { G.stats.snaps++; btRelease(); popup(grade === 'perfect' ? 'PERFECT SNAP' : 'SNAP', '#8fd0c6'); sfx(1320, 0.06, 'triangle'); }
+    else { popup('FUMBLE', '#a05050'); }
+    G.ammo = ph.ammo; gunRig.triggerRearm();
+    if (G.reloadAerial) { G.stats.aerial++; popup('AERIAL RELOAD', '#8fd0c6'); }
+    G.reloadAerial = false;
+    return;
+  }
+  if (btOpen()) return; // cylinder/lever open: only the snap is live
+
+  // Chain strike: any deed on the chain's even beat.
+  if (G.chain.on) {
+    const { grade, beat } = judge('link');
+    if (beat % 2 === 1) return; // leap beat — movement is the action
+    furyAct('link', grade);
+    G.chain.lastStrikeBeat = beat;
+    if (grade !== 'off') {
+      G.chain.links++; G.chain.offs = 0;
+      const tgt = G.chain.target;
+      if (tgt) { G.chain.path.push(tgt.g.position.clone().setY(1.1)); killEnemy(tgt, 0xff3030); }
+      popup(`CHAIN ×${G.chain.links}`, '#ff6050'); sfx(220 + 60 * G.chain.links, 0.09, 'sawtooth', 0.15);
+      if (kind === 'shot') gunRig.triggerFire();
+    } else G.chain.offs++;
+    advanceChain();
+    return;
+  }
+
+  if (kind === 'counter') {
+    const { grade, beat } = judge('counter');
+    const ok = G.telegraph && Math.abs(beat - G.counterDue) <= 0;
+    furyAct('counter', ok ? grade : 'off');
+    if (ok && grade !== 'off') { killEnemy(G.telegraph, COL.teal); popup('COUNTER', '#8fd0c6'); sfx(880, 0.1, 'triangle'); G.telegraph = null; }
+    return;
+  }
+  if (kind === 'shot') {
+    if (G.ammo <= 0) return;
+    const { grade } = judge('shot');
+    furyAct('shot', grade);
+    gunRig.triggerFire(); sfx(grade === 'off' ? 160 : 520, 0.05);
+    const tgt = aimTarget();
+    if (tgt) { tgt.hp -= grade === 'perfect' ? 2 : 1; tgt.hit = 0.15; if (tgt.hp <= 0) killEnemy(tgt); }
+    if (--G.ammo <= 0) { btBegin(); G.reloadAerial = G.wall.active; popup('RELOAD — SNAP ON THE BEAT', '#8fd0c6'); }
+    maybeStartChain(grade);
+    return;
+  }
+  if (kind === 'slash') {
+    const { grade } = judge('slash');
+    furyAct('slash', grade);
+    const tgt = nearestEnemy(headPos(), 1.9);
+    if (tgt && grade !== 'off') killEnemy(tgt);
+    sfx(grade === 'off' ? 140 : 330, 0.07, 'sawtooth');
+    maybeStartChain(grade);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Bullet time (0.22x world time while reloading)
+// ---------------------------------------------------------------------------
+const btOpen = () => G.bt.phase === 'enter' || G.bt.phase === 'hold';
+function btBegin() { G.bt.phase = 'enter'; G.bt.held = 0; }
+function btRelease() { if (G.bt.phase !== 'idle') G.bt.phase = 'exit'; }
+function btTick(dt, beatsDt) {
+  const b = G.bt;
+  // held counts music beats since begin(); the music clock itself is never dilated.
+  if (b.phase === 'enter') { b.held += beatsDt; b.rate = Math.max(BT_RATE, b.rate - (1 - BT_RATE) * dt / BT_ENTER); if (b.rate <= BT_RATE) b.phase = 'hold'; }
+  else if (b.phase === 'hold') { b.rate = BT_RATE; b.held += beatsDt; if (b.held >= BT_MAX_BEATS) { b.phase = 'exit'; G.ammo = PHASES[G.phase].ammo; } }
+  else if (b.phase === 'exit') { b.rate = Math.min(1, b.rate + (1 - BT_RATE) * dt / BT_EXIT); if (b.rate >= 1) b.phase = 'idle'; }
+  else b.rate = 1;
+  if (audio.filter) audio.filter.frequency.value = 900 + (20000 - 900) * Math.pow((b.rate - BT_RATE) / (1 - BT_RATE), 2);
+}
+
+// ---------------------------------------------------------------------------
+// Chain attacks (Combat phase, 16x): leap on odd beats, strike on even beats
+// ---------------------------------------------------------------------------
+function maybeStartChain(grade) {
+  const ph = PHASES[G.phase];
+  if (!ph.chains || G.chain.on || mult() < 16 || grade === 'off') return;
+  const i = nearestBeat(songTime()); if (i % 2 === 1) return;
+  if (alive().length < 2) spawnWave();
+  G.chain = { on: true, links: 0, offs: 0, target: null, path: [headPos()], lastStrikeBeat: i };
+  G.stats.chains++; popup('FURY SLAUGHTER', '#ff3030');
+  advanceChain();
+}
+function advanceChain() {
+  const c = G.chain;
+  const next = nearestEnemy(c.target ? c.target.g.position : headPos());
+  if (c.links >= 6 || c.offs >= 2 || !next) {
+    if (c.links >= 4) {
+      furyAct('finisher', 'perfect'); G.stats.finishers++;
+      for (const e of alive()) if (e.g.position.distanceTo(headPos().setY(0)) < 3.0) killEnemy(e, 0xff2020);
+      popup('SLAUGHTER FINISHER', '#ff2020'); flash('#b01010'); sfx(110, 0.4, 'sawtooth', 0.2);
+    }
+    for (let k = 1; k < c.path.length; k++) chainLine(c.path[k - 1], c.path[k]);
+    c.on = false; c.target = null;
+    return;
+  }
+  c.target = next;
+}
+// Rigid combat transform: blink-leap the STAGE so the head lands 0.86 m short of the target.
+function leapTo(enemy, beatIdx) {
+  const head = headPos();
+  const toE = enemy.g.position.clone().sub(head).setY(0);
+  const dist = toE.length(); if (dist < 0.05) return;
+  const land = head.clone().add(toE.multiplyScalar((dist - 0.86) / dist));
+  land.x = THREE.MathUtils.clamp(land.x, -(AISLE_HALF - HEAD_MARGIN), AISLE_HALF - HEAD_MARGIN);
+  const c = G.combat;
+  c.from.copy(c.pos); c.yawFrom = c.yaw;
+  c.to.copy(c.pos).add(land.sub(head).setY(0));
+  const bearing = Math.atan2(-(enemy.g.position.x - land.x), -(enemy.g.position.z - land.z));
+  const camYaw = new THREE.Euler().setFromQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y;
+  c.yawTo = c.yaw + THREE.MathUtils.euclideanModulo(bearing - camYaw + Math.PI, 2 * Math.PI) - Math.PI;
+  c.yawTo = c.yaw + 0.5 * (c.yawTo - c.yaw); // half-turn assist; the player turns the rest
+  c.t0 = beats()[beatIdx].time_s; c.dur = 0.72 * periodAt(beatIdx + 1);
+}
+
+// ---------------------------------------------------------------------------
+// Stage transform: T = W (wallrun bank/lift/shift about the head) o C (combat leap)
+// ---------------------------------------------------------------------------
+const tmpQ = new THREE.Quaternion(), tmpV = new THREE.Vector3();
+function applyStage(t) {
+  const c = G.combat;
+  if (c.dur > 0) {
+    const u = smooth((t - c.t0) / c.dur);
+    c.pos.lerpVectors(c.from, c.to, u); c.yaw = c.yawFrom + (c.yawTo - c.yawFrom) * u;
+    vignette.material.opacity = Math.max(vignette.material.opacity, 0.55 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - c.t0) / c.dur))));
+    if (t - c.t0 >= c.dur) c.dur = 0;
+  }
+  const qC = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), c.yaw);
+  // pivot yaw about the anchor column so the head stays put when turning
+  const anchorLocal = new THREE.Vector3(camera.position.x, 0, camera.position.z);
+  const pC = c.pos.clone().add(anchorLocal).sub(anchorLocal.clone().applyQuaternion(qC));
+  const headC = camera.position.clone().applyQuaternion(qC).add(pC);
+
+  let e = 0;
+  if (G.wall.active) e = smooth(G.wall.u / 0.2) * smooth((1 - G.wall.u) / 0.2);
+  const lim = AISLE_HALF - HEAD_MARGIN;
+  const dx = THREE.MathUtils.clamp(headC.x + G.wall.side * WALL.lateral * e, -lim, lim) - headC.x;
+  const lift = THREE.MathUtils.clamp(EYE_CAP - headC.y, 0, WALL.lift) * e;
+  const bank = -G.wall.side * WALL.bank * e;
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).applyQuaternion(qC).setY(0).normalize();
+  const R = new THREE.Quaternion().setFromAxisAngle(fwd.lengthSq() > 0 ? fwd : new THREE.Vector3(0, 0, -1), bank);
+  // stage = W o C  ->  q = R qC ; p = h + R (pC - h) + (dx, lift, 0)
+  stage.quaternion.copy(R).multiply(qC);
+  stage.position.copy(pC).sub(headC).applyQuaternion(R).add(headC).add(tmpV.set(dx, lift, 0));
+  if (e > 0) vignette.material.opacity = Math.max(vignette.material.opacity, 0.45 * e);
+}
+function resetStage() {
+  const c = G.combat; c.pos.set(0, 0, 0); c.yaw = 0; c.dur = 0;
+  G.wall.active = false; stage.position.set(0, 0, 0); stage.quaternion.identity();
+}
+
+// ---------------------------------------------------------------------------
+// Beat events
+// ---------------------------------------------------------------------------
+function onBeat(i) {
+  const ph = PHASES[G.phase]; const b = beats()[i];
+  // Idle decay if the previous beat had no deed.
+  if (i > 0 && G.usedBeat !== i - 1 && !btOpen()) { G.fury -= IDLE_DECAY * tier(); clampFury(); }
+
+  // Counter telegraph resolves: unanswered wind-up lands a hit (Fury bleeds, flow continues).
+  if (G.telegraph && i > G.counterDue) {
+    if (G.telegraph.alive) { G.fury -= OFF_PENALTY; clampFury(); flash(); popup('STRUCK', '#a05050'); }
+    G.telegraph.wind = 0; G.telegraph = null;
+  }
+  // Next beat a counter? Wind up the nearest warden one beat ahead.
+  const nb = beats()[i + 1];
+  if (nb && !G.chain.on && (nb.blade?.action === 'counter' || nb[ph.col]?.action === 'riposte')) {
+    const e = nearestEnemy(headPos());
+    if (e) { G.telegraph = e; G.counterDue = i + 1; e.wind = 1; }
+  }
+  // Wallrun trigger (Advancing, 4x+).
+  if (ph.wallruns && !G.wall.active && mult() >= 4 && (b.phrase_start || (i % 16 === 8 && b.energy >= 0.55)) && i - G.lastWallEnd >= 8) startWallrun(i);
+  if (G.wall.active && i - G.wall.startBeat >= WALL.beats) { G.wall.active = false; G.lastWallEnd = i; }
+
+  // Chain: leap on odd beats; a missed even beat counts as off.
+  if (G.chain.on) {
+    if (i % 2 === 1 && G.chain.target) leapTo(G.chain.target, i);
+    if (i % 2 === 1 && G.chain.lastStrikeBeat < i - 1) { G.chain.offs++; advanceChain(); }
+  }
+  if (alive().length < 2 && !G.chain.on) spawnWave();
+  lamps.forEach((l, k) => { const hz = headPos().z; l.position.set((k - 1) * 0.7, 1.9, Math.round(hz / 2) * 2 - 2 + k * 2.5); l.intensity = 2.4 + 2.4 * b.energy; });
+  if (G.returning && i >= G.returning.blinkBeat) blinkHome();
+}
+function startWallrun(i) {
+  const hx = headPos().x;
+  G.wall = { active: true, side: hx > 0.05 ? 1 : hx < -0.05 ? -1 : (G.stats.wallruns % 2 ? -1 : 1), startBeat: i, u: 0 };
+  G.stats.wallruns++; popup('WALLRUN', '#8fd0c6');
+}
+
+function onTrackEnd() {
+  if (!G.running) return;
+  G.gatePassed[G.phase] = G.peakTier >= PHASES[G.phase].gate;
+  if (G.phase < 2) startPhase(G.phase + 1);
+  else ceaseCombat();
+}
+function startPhase(i) {
+  const prevGate = i === 0 || G.gatePassed[i - 1];
+  G.phase = i; const ph = PHASES[i];
+  G.cap = ph.cap; if (prevGate) G.fury = Math.max(G.fury, FURY_THRESH[ph.floor]); clampFury();
+  G.ammo = ph.ammo; G.lastBeat = -1; G.usedBeat = -1; G.telegraph = null; G.chain.on = false; G.wall.active = false;
+  G.bt.phase = 'idle'; G.bt.rate = 1; G.returning = null;
+  gunRig.setWeaponClass(ph.weapon);
+  spawnWave(); playPhase(i); G.running = true;
+  popup(ph.name.toUpperCase(), '#d9b36a');
+}
+function ceaseCombat() {
+  if (G.returning) return;
+  const i = Math.max(0, G.lastBeat);
+  G.chain.on = false;
+  G.returning = { blinkBeat: i + 2, frozen: true };  // heroic hold for one beat, blink on the next downbeat
+  popup('HOLD — RETURNING TO STAGE', '#8fb7b0');
+  if (!audio.src || songTime() > (beats().at(-1)?.time_s ?? 0)) setTimeout(blinkHome, 500);
+}
+function blinkHome() {
+  resetStage(); G.returning = null; G.running = false;
+  flash('#2a5a56'); vignette.material.opacity = 0.9;
+  stage.updateMatrixWorld(true);
+  // Residual STAGE offset: the head now maps back onto its tracked play-space pose.
+  const err = stage.position.length() + 2 * Math.acos(Math.min(1, Math.abs(stage.quaternion.w)));
+  popup(`STAGE RETURN ${err.toFixed(2)} m`, '#8fd0c6');
+  if (audio.src) { audio.src.onended = null; try { audio.src.stop(); } catch (_) {} audio.src = null; }
+  if (audio.filter) audio.filter.frequency.value = 20000;
+}
+
+// ---------------------------------------------------------------------------
+// HUD drawing
+// ---------------------------------------------------------------------------
+function drawHud(t) {
+  const c = hudCtx, W = hudCanvas.width, H = hudCanvas.height;
+  c.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = 171; // view centre on the plane
+  // Converging chevrons (Hellsinger): meet at the reticle on each beat.
+  const b = beats(); const i = Math.max(0, nearestBeat(t));
+  let nextI = b[i] && b[i].time_s >= t ? i : i + 1;
+  if (b[nextI]) {
+    const p = periodAt(nextI); const left = (b[nextI].time_s - t) / p; // 1 -> 0
+    const tierCol = ['#a99e8e', '#d9b36a', '#e08a3a', '#e04a3a', '#ff2050'][tier()];
+    for (const k of [0, 1]) {
+      const l = left + k; if (l > 1.6) continue;
+      const off = 26 + 300 * l, a = Math.max(0, 1 - l / 1.6);
+      c.strokeStyle = tierCol; c.globalAlpha = a; c.lineWidth = k ? 4 : 7;
+      for (const s of [-1, 1]) {
+        c.beginPath(); c.moveTo(cx + s * off + s * 22, cy - 26); c.lineTo(cx + s * off, cy); c.lineTo(cx + s * off + s * 22, cy + 26); c.stroke();
+      }
+    }
+    c.globalAlpha = 1;
+    const near = Math.abs(t - b[nearestBeat(t)].time_s) <= 0.045;
+    c.fillStyle = near ? '#ffffff' : tierCol; c.beginPath(); c.arc(cx, cy, near ? 9 : 5, 0, Math.PI * 2); c.fill();
+  }
+  // Fury ladder
+  const x0 = 212, y0 = 400, segW = 120;
+  for (let k = 0; k < 5; k++) {
+    const lo = FURY_THRESH[k], hi = k < 4 ? FURY_THRESH[k + 1] : FURY_MAX;
+    const fill = Math.min(1, Math.max(0, (G.fury - lo) / (hi - lo)));
+    const locked = k > G.cap;
+    c.fillStyle = '#1a1214cc'; c.fillRect(x0 + k * segW, y0, segW - 8, 22);
+    c.fillStyle = locked ? '#3a3034' : ['#a99e8e', '#d9b36a', '#e08a3a', '#e04a3a', '#ff2050'][k];
+    c.fillRect(x0 + k * segW, y0, (segW - 8) * (locked ? 1 : fill), 22);
+    c.fillStyle = locked ? '#6a5a5e' : '#e8dcc8'; c.font = 'bold 18px monospace'; c.fillText(locked ? `${FURY_MULT[k]}× ⊘` : `${FURY_MULT[k]}×`, x0 + k * segW + 4, y0 + 44);
+  }
+  c.font = 'bold 64px monospace'; c.fillStyle = ['#a99e8e', '#d9b36a', '#e08a3a', '#e04a3a', '#ff2050'][tier()];
+  c.fillText(`${mult()}×`, 60, 430);
+  c.font = '20px monospace'; c.fillStyle = '#d9b36a'; c.fillText(PHASES[G.phase].name, 60, 470);
+  c.fillStyle = '#e8dcc8'; c.fillText(`SCORE ${G.score}`, 760, 470);
+  // Ammo pips / bullet-time cylinder dial
+  const ph = PHASES[G.phase];
+  for (let k = 0; k < ph.ammo; k++) { c.fillStyle = k < G.ammo ? '#b08a4a' : '#3a3034'; c.fillRect(cx - ph.ammo * 9 + k * 18, cy + 60, 12, 20); }
+  if (btOpen() || G.bt.phase === 'exit') {
+    c.strokeStyle = '#8fd0c6'; c.lineWidth = 3; c.globalAlpha = 1 - (G.bt.rate - BT_RATE) / (1 - BT_RATE);
+    c.beginPath(); c.arc(cx, cy, 70, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * (1 - G.bt.held / BT_MAX_BEATS)); c.stroke();
+    c.font = 'bold 22px monospace'; c.fillStyle = '#8fd0c6'; c.fillText(`${G.bt.rate.toFixed(2)}× ${ph.weapon === 'rifle' ? 'LEVER' : 'CYLINDER'}`, cx - 100, cy - 90);
+    c.globalAlpha = 1;
+  }
+  if (G.chain.on) { c.font = 'bold 30px monospace'; c.fillStyle = '#ff4038'; c.fillText(`CHAIN ${G.chain.links}/6`, cx - 90, cy + 130); }
+  if (G.telegraph) { c.font = 'bold 22px monospace'; c.fillStyle = '#8fd0c6'; c.fillText('COUNTER ▶', cx + 90, cy + 8); }
+  // Popups
+  let py = 260;
+  for (const p of G.popups) { c.globalAlpha = Math.min(1, p.life * 2); c.font = 'bold 28px monospace'; c.fillStyle = p.color; c.fillText(p.text, cx - c.measureText(p.text).width / 2, py); py -= 34; }
+  c.globalAlpha = 1;
+  hudTex.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------------------
+// Desktop controls
+// ---------------------------------------------------------------------------
+let yaw = 0, pitch = 0;
+renderer.domElement.addEventListener('click', () => { if (!renderer.xr.isPresenting) renderer.domElement.requestPointerLock?.(); });
+document.addEventListener('mousemove', (e) => {
+  if (document.pointerLockElement !== renderer.domElement) return;
+  yaw -= e.movementX * 0.0022; pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0022, -1.3, 1.3);
+});
+document.addEventListener('mousedown', (e) => { if (document.pointerLockElement !== renderer.domElement) return; onAction(e.button === 2 ? 'slash' : 'shot'); });
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { onAction('counter'); e.preventDefault(); }
+  else if (k === 'f') onAction('slash');
+  else if (k === 'r') onAction('snap');
+  else if (k === 'c') ceaseCombat();
+  else if (k === 'q' && PHASES[G.phase].wallruns && mult() >= 4 && !G.wall.active) startWallrun(Math.max(0, G.lastBeat));
+});
+async function begin(phase = 0) {
+  el('splash').style.display = 'none';
+  await initAudio(); await audio.ctx.resume();
+  if (!audio.buffers.length) { statusEl.textContent = 'loading WAVs…'; await loadAll; }
+  resetStage();
+  if (phase === 0) { G.fury = 0; G.score = 0; G.peakTier = 0; }
+  else { G.gatePassed[phase - 1] = true; G.fury = Math.max(G.fury, FURY_THRESH[PHASES[phase].floor]); }
+  startPhase(phase);
+}
+el('startBtn').addEventListener('click', () => begin(0));
+['phase1', 'phase2', 'phase3'].forEach((id, k) => el(id).addEventListener('click', () => begin(k)));
+el('ceaseBtn').addEventListener('click', () => ceaseCombat());
+renderer.xr.addEventListener('sessionstart', () => { if (!G.running) begin(0); });
+let wallStick = false;
+
+// ---------------------------------------------------------------------------
+// Loading: three real beatmaps + WAVs
+// ---------------------------------------------------------------------------
+const loadAll = (async () => {
+  for (const ph of PHASES) {
+    const r = await fetch(`../../../audio/rhythm/beatmaps/${ph.uuid}.json`);
+    if (!r.ok) throw new Error(`beatmap ${ph.uuid}: HTTP ${r.status}`);
+    maps.push(await r.json());
+  }
+  statusEl.textContent = maps.map((m) => `${m.title.replace('Nocte Tacita ', '')} ${m.notes.length}b`).join(' · ') + ' · WAVs…';
+  const raw = await Promise.all(PHASES.map((ph) => fetch(`../../../audio/rhythm/${ph.uuid}.wav`).then((r) => { if (!r.ok) throw new Error(`wav ${ph.uuid}`); return r.arrayBuffer(); })));
+  await initAudio();
+  audio.buffers = await Promise.all(raw.map((a) => audio.ctx.decodeAudioData(a)));
+  statusEl.textContent = maps.map((m) => m.title).join(' → ') + ' · ready';
+})().catch((err) => { statusEl.textContent = `load failed: ${err.message}`; console.error(err); });
+
+// ---------------------------------------------------------------------------
+// Frame loop
+// ---------------------------------------------------------------------------
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.1, clock.getDelta());
+  const t = songTime();
+  if (!renderer.xr.isPresenting) camera.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
+
+  // VR left-stick click → wallrun
+  const session = renderer.xr.getSession?.();
+  if (session) for (const src of session.inputSources) {
+    if (src.handedness !== 'left' || !src.gamepad) continue;
+    const pressed = src.gamepad.buttons[3]?.pressed;
+    if (pressed && !wallStick && PHASES[G.phase].wallruns && mult() >= 4 && !G.wall.active) startWallrun(Math.max(0, G.lastBeat));
+    wallStick = !!pressed;
+  }
+
+  if (G.running && t >= 0 && beats().length) {
+    const b = beats();
+    while (G.running && G.lastBeat + 1 < b.length && b[G.lastBeat + 1].time_s <= t) onBeat(++G.lastBeat);
+    const period = periodAt(G.lastBeat + 1);
+    btTick(dt, dt / period);
+    if (G.wall.active) G.wall.u = Math.min(1, (t - b[G.wall.startBeat].time_s) / (WALL.beats * period));
+    if (!G.returning) applyStage(t);
+    else vignette.material.opacity = Math.max(vignette.material.opacity, 0.6);
+  }
+  const wdt = dt * G.bt.rate; // world time (bullet time)
+
+  // Enemies stalk toward the player and wind up counters.
+  const hp = headPos();
+  for (const e of enemies) {
+    if (!e.alive) continue;
+    const to = new THREE.Vector3(hp.x - e.g.position.x, 0, hp.z - e.g.position.z);
+    const d = to.length();
+    if (d > 1.4) e.g.position.addScaledVector(to.normalize(), Math.min(d - 1.4, 0.35 * wdt));
+    e.g.position.x = THREE.MathUtils.clamp(e.g.position.x, -0.7, 0.7);
+    e.g.rotation.y = Math.atan2(hp.x - e.g.position.x, hp.z - e.g.position.z);
+    e.hit = Math.max(0, e.hit - wdt);
+    const glow = e.wind > 0 ? 0x2f7f78 : e.hit > 0 ? 0x803020 : (G.chain.on && e === G.chain.target ? 0x701010 : 0x000000);
+    e.body.material.emissive.setHex(glow); e.head.material.emissive.setHex(glow);
+    if (e.wind > 0) e.g.rotation.x = -0.25 * Math.sin(performance.now() * 0.02);
+    else e.g.rotation.x = 0;
+  }
+  for (let k = parts.length - 1; k >= 0; k--) {
+    const p = parts[k]; p.life -= wdt; p.v.y -= 6 * wdt; p.m.position.addScaledVector(p.v, wdt);
+    p.m.material.opacity = Math.max(0, p.life);
+    if (p.life <= 0 || p.m.position.y < 0) { scene.remove(p.m); p.m.material.dispose(); parts.splice(k, 1); }
+  }
+  for (let k = chainLines.length - 1; k >= 0; k--) {
+    const c = chainLines[k]; c.life -= wdt; c.line.material.opacity = Math.max(0, c.life);
+    if (c.life <= 0) { scene.remove(c.line); c.line.geometry.dispose(); chainLines.splice(k, 1); }
+  }
+  for (let k = G.popups.length - 1; k >= 0; k--) { G.popups[k].life -= dt; if (G.popups[k].life <= 0) G.popups.splice(k, 1); }
+  vignette.material.opacity = Math.max(0, vignette.material.opacity - dt * 1.5);
+
+  gunRig.update(dt, { reloading: btOpen(), bulletTime: G.bt.rate < 0.99 });
+  bladeRig.update(dt, {});
+  if (t >= 0 && beats().length) drawHud(t); else drawHud(0);
+  renderer.render(scene, camera);
+});
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+void controllers;
+</script>
+</body>
+</html>

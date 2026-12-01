@@ -1,0 +1,455 @@
+{
+  "id": "scythe_warden",
+  "name": "Scriptorium Reaper",
+  "floor": "Floor 6",
+  "district": "Astral Scriptorium",
+  "role": "landmark",
+  "batch": 2,
+  "source_slug": "creature-with-blade-arms",
+  "source_page": "https://opengameart.org/content/creature-with-blade-arms",
+  "build_path": "sculpt_from_2d",
+  "archetype": "biped_brute",
+  "target_height_m": 2.25,
+  "floating": false,
+  "materials": {
+    "primary": "void_shadow",
+    "secondary": "abyssal_flesh",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#3c3f4a",
+    "secondary": "#585d6b",
+    "bone": "#d9d2c0",
+    "accent": "#6ec8ff"
+  },
+  "silhouette_notes": "Floor 6 Landmark: horned shark-fin crested executioner with massive twin sweeping crescent scythe-blade forearms.",
+  "weak_point": "Glowing sapphire-lit cleft beneath its tall conical cranial horn",
+  "tell_pose": "Crosses both giant crescent scythe-arms over its chest, then flings them wide",
+  "strike_pose": "Twin sweeping crescent-arc cleaves closing like shears",
+  "combat_behavior": "Astral Scriptorium boss; forces directional high/low blocks across a three-beat scythe phrase.",
+  "source": {
+    "source_id": "creature-with-blade-arms",
+    "title": "Creature with Blade Arms",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/creature-with-blade-arms",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "style": "saturn_psx_angular",
+  "parts": [
+    {
+      "id": "pelvis",
+      "type": "wedge_torso",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        0.88
+      ],
+      "size": [
+        0.32,
+        0.38,
+        0.26
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_pos": [
+          -0.08,
+          0,
+          -0.04
+        ],
+        "tell_rot": [
+          0,
+          -14,
+          0
+        ],
+        "strike_pos": [
+          0.26,
+          0,
+          -0.05
+        ],
+        "strike_rot": [
+          0,
+          18,
+          0
+        ],
+        "stagger_pos": [
+          -0.18,
+          0,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -20,
+          8
+        ]
+      }
+    },
+    {
+      "id": "shroud",
+      "parent": "pelvis",
+      "type": "folded_apron",
+      "zone": "secondary",
+      "pos": [
+        -0.02,
+        0.0,
+        -0.06
+      ],
+      "size": [
+        0.3,
+        0.4,
+        0.54
+      ],
+      "flare_x": -0.08
+    },
+    {
+      "id": "torso",
+      "parent": "pelvis",
+      "type": "trapezoid_chest",
+      "zone": "primary",
+      "pos": [
+        0.04,
+        0.0,
+        0.42
+      ],
+      "size": [
+        0.42,
+        0.58,
+        0.62
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "torso",
+      "role": "head",
+      "type": "chisel_skull",
+      "zone": "primary",
+      "pos": [
+        0.08,
+        0.0,
+        0.46
+      ],
+      "size": [
+        0.32,
+        0.28,
+        0.34
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -12,
+          0
+        ],
+        "strike_rot": [
+          0,
+          14,
+          0
+        ]
+      }
+    },
+    {
+      "id": "shark_horn",
+      "parent": "head",
+      "type": "diamond_blade",
+      "zone": "bone_horn",
+      "pos": [
+        -0.02,
+        0.0,
+        0.14
+      ],
+      "rot": [
+        0,
+        -118,
+        0
+      ],
+      "length": 0.48,
+      "width": 0.14,
+      "thick": 0.06
+    },
+    {
+      "id": "eye_top",
+      "parent": "head",
+      "role": "weakpoint",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.16,
+        0.0,
+        0.08
+      ],
+      "size": [
+        0.1,
+        0.12,
+        0.1
+      ]
+    },
+    {
+      "id": "eye_lo",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.17,
+        0.0,
+        -0.03
+      ],
+      "size": [
+        0.08,
+        0.09,
+        0.08
+      ]
+    },
+    {
+      "id": "arm_r",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.02,
+        -0.34,
+        0.2
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          -0.18,
+          -0.24
+        ],
+        [
+          0.24,
+          -0.2,
+          -0.4
+        ]
+      ],
+      "radii": [
+        0.092,
+        0.072,
+        0.06
+      ],
+      "anim": {
+        "idle_rot": [
+          4,
+          0,
+          -4
+        ],
+        "tell_rot": [
+          -22,
+          -52,
+          -28
+        ],
+        "strike_rot": [
+          14,
+          58,
+          34
+        ],
+        "stagger_rot": [
+          -12,
+          -24,
+          -18
+        ]
+      }
+    },
+    {
+      "id": "scythe_r_fwd",
+      "parent": "arm_r",
+      "role": "weapon",
+      "type": "angular_scythe",
+      "zone": "bone_horn",
+      "pos": [
+        0.24,
+        -0.2,
+        -0.4
+      ],
+      "rot": [
+        10,
+        4,
+        8
+      ],
+      "length": 1.05
+    },
+    {
+      "id": "scythe_r_back",
+      "parent": "arm_r",
+      "type": "angular_scythe",
+      "zone": "bone_horn",
+      "pos": [
+        0.24,
+        -0.2,
+        -0.4
+      ],
+      "rot": [
+        -10,
+        -162,
+        8
+      ],
+      "length": 0.7
+    },
+    {
+      "id": "arm_l",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.02,
+        0.34,
+        0.2
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          0.18,
+          -0.24
+        ],
+        [
+          0.24,
+          0.2,
+          -0.4
+        ]
+      ],
+      "radii": [
+        0.092,
+        0.072,
+        0.06
+      ],
+      "anim": {
+        "idle_rot": [
+          -4,
+          0,
+          4
+        ],
+        "tell_rot": [
+          22,
+          -52,
+          28
+        ],
+        "strike_rot": [
+          -14,
+          58,
+          -34
+        ],
+        "stagger_rot": [
+          12,
+          -24,
+          18
+        ]
+      }
+    },
+    {
+      "id": "scythe_l_fwd",
+      "parent": "arm_l",
+      "type": "angular_scythe",
+      "zone": "bone_horn",
+      "pos": [
+        0.24,
+        0.2,
+        -0.4
+      ],
+      "rot": [
+        -10,
+        4,
+        -8
+      ],
+      "length": 1.05
+    },
+    {
+      "id": "scythe_l_back",
+      "parent": "arm_l",
+      "type": "angular_scythe",
+      "zone": "bone_horn",
+      "pos": [
+        0.24,
+        0.2,
+        -0.4
+      ],
+      "rot": [
+        10,
+        -162,
+        -8
+      ],
+      "length": 0.7
+    },
+    {
+      "id": "leg_r",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        -0.02,
+        -0.18,
+        0.86
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          -0.02,
+          -0.42
+        ],
+        [
+          0.02,
+          -0.02,
+          -0.86
+        ]
+      ],
+      "radii": [
+        0.105,
+        0.078,
+        0.062
+      ]
+    },
+    {
+      "id": "leg_l",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        -0.02,
+        0.18,
+        0.86
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          0.02,
+          -0.42
+        ],
+        [
+          0.02,
+          0.02,
+          -0.86
+        ]
+      ],
+      "radii": [
+        0.105,
+        0.078,
+        0.062
+      ]
+    }
+  ]
+}

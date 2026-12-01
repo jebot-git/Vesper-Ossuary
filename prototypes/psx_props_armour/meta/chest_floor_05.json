@@ -1,0 +1,92 @@
+{
+  "id": "chest_floor_05",
+  "name": "Barnacle Reliquary Sea-Chest",
+  "category": "chest",
+  "floor": "Floor 5",
+  "floor_num": 5,
+  "district": "Flooded Chancel",
+  "theme": "Barnacle-encrusted oak & rusted-band reliquary sea-chest (chamfered lid)",
+  "paired_id": "mimic_floor_05",
+  "style": "saturn_psx_angular",
+  "floating": false,
+  "model": "models/chests/chest_floor_05.md3",
+  "skin": "skins/chest_floor_05_95aa53b6632e.tga",
+  "tex_size": 256,
+  "frames": 24,
+  "fps": 15,
+  "open_peak_frame": 12,
+  "clips": {
+    "closed": {
+      "start": 0,
+      "count": 1
+    },
+    "open": {
+      "start": 1,
+      "count": 12
+    },
+    "opened_idle": {
+      "start": 13,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_lid",
+    "tag_loot",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 378,
+  "vertices": 1134,
+  "bounds_rest_m": {
+    "min": [
+      -0.291,
+      -0.495,
+      0.0
+    ],
+    "max": [
+      0.318,
+      0.492,
+      0.668
+    ],
+    "size": [
+      0.609,
+      0.987,
+      0.668
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.5013,
+      -0.495,
+      0.0
+    ],
+    "max": [
+      0.3337,
+      0.492,
+      0.9824
+    ]
+  },
+  "byte_size": 249092,
+  "md3_sha256": "c169a7b83c338376bf4a086fd37ee57c3ee427d3bcc1572a8fccc4913b258054",
+  "validation": {
+    "valid": true,
+    "frames": 24,
+    "surfaces": 1,
+    "triangles": 378,
+    "vertices": 1134,
+    "height_m": 0.668,
+    "z_min_m": 0.0,
+    "z_max_m": 0.668,
+    "tags": [
+      "tag_head",
+      "tag_lid",
+      "tag_loot",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  }
+}

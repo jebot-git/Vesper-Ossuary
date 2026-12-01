@@ -1,0 +1,3064 @@
+{
+  "schema_version": 1,
+  "style": "saturn_psx_angular",
+  "counts": {
+    "total": 47,
+    "armour": 24,
+    "chests": 8,
+    "mimics": 8,
+    "doppelgangers": 7,
+    "unique_skins": 23
+  },
+  "sheets": {
+    "armour": "armour_sheet.jpg",
+    "chests_mimics": "chests_mimics_sheet.jpg",
+    "doppelgangers": "doppelgangers_sheet.jpg"
+  },
+  "entries": [
+    {
+      "id": "armour_candle_novice_head",
+      "set_id": "candle_novice",
+      "set_name": "Candle Novice",
+      "slot": "head",
+      "weight_class": "cloth",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/candle_novice/head.md3",
+      "skin": "skins/armour_candle_novice_f1633ba8d6c3.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 148,
+      "vertices": 444,
+      "wear_z_offset_m": 1.46,
+      "bounds_rest_m": {
+        "min": [
+          -0.142,
+          -0.2139,
+          0.0
+        ],
+        "max": [
+          0.13,
+          0.2139,
+          0.47
+        ],
+        "size": [
+          0.272,
+          0.4278,
+          0.47
+        ]
+      },
+      "byte_size": 9444,
+      "md3_sha256": "dc37e9bc74d1a60a199654e246fdd4c49483a08dcd250c3e877b0366893ae2bc",
+      "category": "armour"
+    },
+    {
+      "id": "armour_candle_novice_body",
+      "set_id": "candle_novice",
+      "set_name": "Candle Novice",
+      "slot": "body",
+      "weight_class": "cloth",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/candle_novice/body.md3",
+      "skin": "skins/armour_candle_novice_f1633ba8d6c3.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 114,
+      "vertices": 342,
+      "wear_z_offset_m": 0.8,
+      "bounds_rest_m": {
+        "min": [
+          -0.148,
+          -0.275,
+          0.0
+        ],
+        "max": [
+          0.1747,
+          0.275,
+          0.684
+        ],
+        "size": [
+          0.3227,
+          0.55,
+          0.684
+        ]
+      },
+      "byte_size": 7404,
+      "md3_sha256": "376116110fec80e725c82ce37904967de4795e8788d4e57f08247d6ac50a10b8",
+      "category": "armour"
+    },
+    {
+      "id": "armour_candle_novice_arms",
+      "set_id": "candle_novice",
+      "set_name": "Candle Novice",
+      "slot": "arms",
+      "weight_class": "cloth",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/candle_novice/arms.md3",
+      "skin": "skins/armour_candle_novice_f1633ba8d6c3.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 138,
+      "vertices": 414,
+      "wear_z_offset_m": 0.756,
+      "bounds_rest_m": {
+        "min": [
+          -0.0545,
+          -0.3037,
+          0.0
+        ],
+        "max": [
+          0.083,
+          0.3037,
+          0.829
+        ],
+        "size": [
+          0.1375,
+          0.6074,
+          0.829
+        ]
+      },
+      "byte_size": 8844,
+      "md3_sha256": "3f19665a871497452e72dbe2e2a7a0b794acd5b2ba0b77a7a3e4fd4119438e47",
+      "category": "armour"
+    },
+    {
+      "id": "armour_candle_novice_legs",
+      "set_id": "candle_novice",
+      "set_name": "Candle Novice",
+      "slot": "legs",
+      "weight_class": "cloth",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/candle_novice/legs.md3",
+      "skin": "skins/armour_candle_novice_f1633ba8d6c3.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 140,
+      "vertices": 420,
+      "wear_z_offset_m": 0.0,
+      "bounds_rest_m": {
+        "min": [
+          -0.13,
+          -0.163,
+          0.0
+        ],
+        "max": [
+          0.1325,
+          0.163,
+          0.93
+        ],
+        "size": [
+          0.2625,
+          0.326,
+          0.93
+        ]
+      },
+      "byte_size": 8964,
+      "md3_sha256": "1ad50cc5154aecaad3e3c929d9f42b4aec8a71efc94ea46aaae6d94a1eaf2a4d",
+      "category": "armour"
+    },
+    {
+      "id": "armour_gutter_lamplighter_head",
+      "set_id": "gutter_lamplighter",
+      "set_name": "Gutter Lamplighter",
+      "slot": "head",
+      "weight_class": "leather",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/gutter_lamplighter/head.md3",
+      "skin": "skins/armour_gutter_lamplighter_5c69f72c94dd.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 104,
+      "vertices": 312,
+      "wear_z_offset_m": 1.48,
+      "bounds_rest_m": {
+        "min": [
+          -0.225,
+          -0.2165,
+          0.0
+        ],
+        "max": [
+          0.255,
+          0.2165,
+          0.375
+        ],
+        "size": [
+          0.48,
+          0.433,
+          0.375
+        ]
+      },
+      "byte_size": 6804,
+      "md3_sha256": "fce942a04e92c86558cf93896da94467a575659fccd72bc43af4e4498a8dc1b0",
+      "category": "armour"
+    },
+    {
+      "id": "armour_gutter_lamplighter_body",
+      "set_id": "gutter_lamplighter",
+      "set_name": "Gutter Lamplighter",
+      "slot": "body",
+      "weight_class": "leather",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/gutter_lamplighter/body.md3",
+      "skin": "skins/armour_gutter_lamplighter_5c69f72c94dd.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 146,
+      "vertices": 438,
+      "wear_z_offset_m": 0.83,
+      "bounds_rest_m": {
+        "min": [
+          -0.152,
+          -0.1862,
+          0.0
+        ],
+        "max": [
+          0.179,
+          0.3711,
+          0.7563
+        ],
+        "size": [
+          0.331,
+          0.5573,
+          0.7563
+        ]
+      },
+      "byte_size": 9324,
+      "md3_sha256": "81b8b7e9aca1ad3175a97b63f4f7408eea055357c041464da714f57aa5eb834d",
+      "category": "armour"
+    },
+    {
+      "id": "armour_gutter_lamplighter_arms",
+      "set_id": "gutter_lamplighter",
+      "set_name": "Gutter Lamplighter",
+      "slot": "arms",
+      "weight_class": "leather",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/gutter_lamplighter/arms.md3",
+      "skin": "skins/armour_gutter_lamplighter_5c69f72c94dd.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 144,
+      "vertices": 432,
+      "wear_z_offset_m": 0.754,
+      "bounds_rest_m": {
+        "min": [
+          -0.06,
+          -0.3087,
+          0.0
+        ],
+        "max": [
+          0.086,
+          0.3087,
+          0.7285
+        ],
+        "size": [
+          0.146,
+          0.6174,
+          0.7285
+        ]
+      },
+      "byte_size": 9204,
+      "md3_sha256": "09ce940b9ed98dd79ce33dd99f156fb1bf8e249df42375a8454178e2395fa6fb",
+      "category": "armour"
+    },
+    {
+      "id": "armour_gutter_lamplighter_legs",
+      "set_id": "gutter_lamplighter",
+      "set_name": "Gutter Lamplighter",
+      "slot": "legs",
+      "weight_class": "leather",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/gutter_lamplighter/legs.md3",
+      "skin": "skins/armour_gutter_lamplighter_5c69f72c94dd.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 140,
+      "vertices": 420,
+      "wear_z_offset_m": 0.0,
+      "bounds_rest_m": {
+        "min": [
+          -0.13,
+          -0.1725,
+          0.0
+        ],
+        "max": [
+          0.145,
+          0.1725,
+          0.93
+        ],
+        "size": [
+          0.275,
+          0.345,
+          0.93
+        ]
+      },
+      "byte_size": 8964,
+      "md3_sha256": "7678ae5f7956cce1971993cfc1d390bb6f4f9cd36a1987215c192a0fb6751c73",
+      "category": "armour"
+    },
+    {
+      "id": "armour_blind_suturer_head",
+      "set_id": "blind_suturer",
+      "set_name": "Blind Suturer",
+      "slot": "head",
+      "weight_class": "leather",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/blind_suturer/head.md3",
+      "skin": "skins/armour_blind_suturer_ae24be8c46f5.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 128,
+      "vertices": 384,
+      "wear_z_offset_m": 1.47,
+      "bounds_rest_m": {
+        "min": [
+          -0.13,
+          -0.1083,
+          0.0
+        ],
+        "max": [
+          0.14,
+          0.1083,
+          0.43
+        ],
+        "size": [
+          0.27,
+          0.2165,
+          0.43
+        ]
+      },
+      "byte_size": 8244,
+      "md3_sha256": "03ec6039f3bc53e07506cd8eeb4b2a73014a3aac390e76a080a7184cba51d16d",
+      "category": "armour"
+    },
+    {
+      "id": "armour_blind_suturer_body",
+      "set_id": "blind_suturer",
+      "set_name": "Blind Suturer",
+      "slot": "body",
+      "weight_class": "leather",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/blind_suturer/body.md3",
+      "skin": "skins/armour_blind_suturer_ae24be8c46f5.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 140,
+      "vertices": 420,
+      "wear_z_offset_m": 0.79,
+      "bounds_rest_m": {
+        "min": [
+          -0.152,
+          -0.1836,
+          0.0
+        ],
+        "max": [
+          0.169,
+          0.1836,
+          0.7
+        ],
+        "size": [
+          0.321,
+          0.3672,
+          0.7
+        ]
+      },
+      "byte_size": 8964,
+      "md3_sha256": "43aa07ac07ea53dd79ede943de96f82f61cfa6871adc29346a7eb1d6a5b02f49",
+      "category": "armour"
+    },
+    {
+      "id": "armour_blind_suturer_arms",
+      "set_id": "blind_suturer",
+      "set_name": "Blind Suturer",
+      "slot": "arms",
+      "weight_class": "leather",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/blind_suturer/arms.md3",
+      "skin": "skins/armour_blind_suturer_ae24be8c46f5.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 112,
+      "vertices": 336,
+      "wear_z_offset_m": 0.756,
+      "bounds_rest_m": {
+        "min": [
+          -0.0531,
+          -0.3747,
+          0.0
+        ],
+        "max": [
+          0.083,
+          0.3747,
+          0.673
+        ],
+        "size": [
+          0.1361,
+          0.7495,
+          0.673
+        ]
+      },
+      "byte_size": 7284,
+      "md3_sha256": "d58d23ddc03d951c655bb7d8d4053ac5794fd303a25b1bb446084904dfb3af01",
+      "category": "armour"
+    },
+    {
+      "id": "armour_blind_suturer_legs",
+      "set_id": "blind_suturer",
+      "set_name": "Blind Suturer",
+      "slot": "legs",
+      "weight_class": "leather",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/blind_suturer/legs.md3",
+      "skin": "skins/armour_blind_suturer_ae24be8c46f5.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 132,
+      "vertices": 396,
+      "wear_z_offset_m": 0.0,
+      "bounds_rest_m": {
+        "min": [
+          -0.13,
+          -0.1644,
+          0.0
+        ],
+        "max": [
+          0.1725,
+          0.1644,
+          0.93
+        ],
+        "size": [
+          0.3025,
+          0.3288,
+          0.93
+        ]
+      },
+      "byte_size": 8484,
+      "md3_sha256": "8637e521887db2288cb317050e0f7e944573d60e43dea729dc2b2086f8c0c435",
+      "category": "armour"
+    },
+    {
+      "id": "armour_gate_custodian_head",
+      "set_id": "gate_custodian",
+      "set_name": "Gate Custodian",
+      "slot": "head",
+      "weight_class": "plate",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/gate_custodian/head.md3",
+      "skin": "skins/armour_gate_custodian_6ba2b95c6e1f.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 134,
+      "vertices": 402,
+      "wear_z_offset_m": 1.53,
+      "bounds_rest_m": {
+        "min": [
+          -0.188,
+          -0.1628,
+          0.0
+        ],
+        "max": [
+          0.188,
+          0.1628,
+          0.395
+        ],
+        "size": [
+          0.376,
+          0.3256,
+          0.395
+        ]
+      },
+      "byte_size": 8604,
+      "md3_sha256": "66b0b26305b3f39ffb5e9713c0c5611880bd8f02ac9bfc7c7fcbd903097711de",
+      "category": "armour"
+    },
+    {
+      "id": "armour_gate_custodian_body",
+      "set_id": "gate_custodian",
+      "set_name": "Gate Custodian",
+      "slot": "body",
+      "weight_class": "plate",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/gate_custodian/body.md3",
+      "skin": "skins/armour_gate_custodian_6ba2b95c6e1f.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 164,
+      "vertices": 492,
+      "wear_z_offset_m": 0.67,
+      "bounds_rest_m": {
+        "min": [
+          -0.174,
+          -0.2061,
+          0.0
+        ],
+        "max": [
+          0.187,
+          0.2061,
+          0.83
+        ],
+        "size": [
+          0.361,
+          0.4122,
+          0.83
+        ]
+      },
+      "byte_size": 10404,
+      "md3_sha256": "1407f4d5d5d8cd0e9fa918fddb5a019ec818bbfd7d130b704dc36520de50621d",
+      "category": "armour"
+    },
+    {
+      "id": "armour_gate_custodian_arms",
+      "set_id": "gate_custodian",
+      "set_name": "Gate Custodian",
+      "slot": "arms",
+      "weight_class": "plate",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/gate_custodian/arms.md3",
+      "skin": "skins/armour_gate_custodian_6ba2b95c6e1f.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 144,
+      "vertices": 432,
+      "wear_z_offset_m": 0.744,
+      "bounds_rest_m": {
+        "min": [
+          -0.0725,
+          -0.3175,
+          0.0
+        ],
+        "max": [
+          0.105,
+          0.3175,
+          0.807
+        ],
+        "size": [
+          0.1775,
+          0.635,
+          0.807
+        ]
+      },
+      "byte_size": 9204,
+      "md3_sha256": "87a78e35eef65644fdd75f257072ef7d1c8527a950c6f50f45df303f41f3c5c1",
+      "category": "armour"
+    },
+    {
+      "id": "armour_gate_custodian_legs",
+      "set_id": "gate_custodian",
+      "set_name": "Gate Custodian",
+      "slot": "legs",
+      "weight_class": "plate",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/gate_custodian/legs.md3",
+      "skin": "skins/armour_gate_custodian_6ba2b95c6e1f.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 140,
+      "vertices": 420,
+      "wear_z_offset_m": 0.0,
+      "bounds_rest_m": {
+        "min": [
+          -0.13,
+          -0.174,
+          0.0
+        ],
+        "max": [
+          0.169,
+          0.174,
+          0.93
+        ],
+        "size": [
+          0.299,
+          0.348,
+          0.93
+        ]
+      },
+      "byte_size": 8964,
+      "md3_sha256": "9e000c5fba7513d3d52cf8905a7d5c8dc4aefe7d0d87a3c3212e2a60d8c5dd86",
+      "category": "armour"
+    },
+    {
+      "id": "armour_reliquary_escort_head",
+      "set_id": "reliquary_escort",
+      "set_name": "Reliquary Escort",
+      "slot": "head",
+      "weight_class": "mail",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/reliquary_escort/head.md3",
+      "skin": "skins/armour_reliquary_escort_6759e8e63238.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 146,
+      "vertices": 438,
+      "wear_z_offset_m": 1.51,
+      "bounds_rest_m": {
+        "min": [
+          -0.1782,
+          -0.1022,
+          0.0
+        ],
+        "max": [
+          0.1715,
+          0.1022,
+          0.435
+        ],
+        "size": [
+          0.3496,
+          0.2044,
+          0.435
+        ]
+      },
+      "byte_size": 9324,
+      "md3_sha256": "86ef7c37db623d6bf6aef0f6b041331d67a5121f5333802c298a6b3bc39b568c",
+      "category": "armour"
+    },
+    {
+      "id": "armour_reliquary_escort_body",
+      "set_id": "reliquary_escort",
+      "set_name": "Reliquary Escort",
+      "slot": "body",
+      "weight_class": "mail",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/reliquary_escort/body.md3",
+      "skin": "skins/armour_reliquary_escort_6759e8e63238.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 140,
+      "vertices": 420,
+      "wear_z_offset_m": 0.77,
+      "bounds_rest_m": {
+        "min": [
+          -0.16,
+          -0.2125,
+          0.0
+        ],
+        "max": [
+          0.18,
+          0.2125,
+          0.845
+        ],
+        "size": [
+          0.34,
+          0.425,
+          0.845
+        ]
+      },
+      "byte_size": 8964,
+      "md3_sha256": "2ad68b69d3593ba068779653e2218f3fff3bca2f37c895e077a0685f7f6b0313",
+      "category": "armour"
+    },
+    {
+      "id": "armour_reliquary_escort_arms",
+      "set_id": "reliquary_escort",
+      "set_name": "Reliquary Escort",
+      "slot": "arms",
+      "weight_class": "mail",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/reliquary_escort/arms.md3",
+      "skin": "skins/armour_reliquary_escort_6759e8e63238.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 112,
+      "vertices": 336,
+      "wear_z_offset_m": 0.753,
+      "bounds_rest_m": {
+        "min": [
+          -0.0818,
+          -0.32,
+          0.0
+        ],
+        "max": [
+          0.087,
+          0.32,
+          0.7637
+        ],
+        "size": [
+          0.1688,
+          0.64,
+          0.7637
+        ]
+      },
+      "byte_size": 7284,
+      "md3_sha256": "239471312b1ae1667e9c4aba90d13bfccc43881dbd02d7ba7053dabca6284e14",
+      "category": "armour"
+    },
+    {
+      "id": "armour_reliquary_escort_legs",
+      "set_id": "reliquary_escort",
+      "set_name": "Reliquary Escort",
+      "slot": "legs",
+      "weight_class": "mail",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/reliquary_escort/legs.md3",
+      "skin": "skins/armour_reliquary_escort_6759e8e63238.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 132,
+      "vertices": 396,
+      "wear_z_offset_m": 0.0,
+      "bounds_rest_m": {
+        "min": [
+          -0.13,
+          -0.175,
+          0.0
+        ],
+        "max": [
+          0.145,
+          0.175,
+          0.93
+        ],
+        "size": [
+          0.275,
+          0.35,
+          0.93
+        ]
+      },
+      "byte_size": 8484,
+      "md3_sha256": "8d21b9dd42e9dac71bee7d017927b00761bfffa4ab7c3a5e210bad3700669230",
+      "category": "armour"
+    },
+    {
+      "id": "armour_moon_paladin_head",
+      "set_id": "moon_paladin",
+      "set_name": "Moon Paladin",
+      "slot": "head",
+      "weight_class": "plate",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/moon_paladin/head.md3",
+      "skin": "skins/armour_moon_paladin_6fb50a700357.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 132,
+      "vertices": 396,
+      "wear_z_offset_m": 1.52,
+      "bounds_rest_m": {
+        "min": [
+          -0.121,
+          -0.14,
+          0.0
+        ],
+        "max": [
+          0.139,
+          0.14,
+          0.435
+        ],
+        "size": [
+          0.26,
+          0.28,
+          0.435
+        ]
+      },
+      "byte_size": 8484,
+      "md3_sha256": "baa785666578c546e6c563a39a8e679afb76842ceab1e1d69e9aca4d4820c3bf",
+      "category": "armour"
+    },
+    {
+      "id": "armour_moon_paladin_body",
+      "set_id": "moon_paladin",
+      "set_name": "Moon Paladin",
+      "slot": "body",
+      "weight_class": "plate",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/moon_paladin/body.md3",
+      "skin": "skins/armour_moon_paladin_6fb50a700357.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 130,
+      "vertices": 390,
+      "wear_z_offset_m": 0.74,
+      "bounds_rest_m": {
+        "min": [
+          -0.22,
+          -0.2511,
+          0.0
+        ],
+        "max": [
+          0.199,
+          0.2511,
+          0.7515
+        ],
+        "size": [
+          0.419,
+          0.5022,
+          0.7515
+        ]
+      },
+      "byte_size": 8364,
+      "md3_sha256": "bf9be041ce424862cd9ae892b788e024ea0c783ac8737b7b55c7eb902703321e",
+      "category": "armour"
+    },
+    {
+      "id": "armour_moon_paladin_arms",
+      "set_id": "moon_paladin",
+      "set_name": "Moon Paladin",
+      "slot": "arms",
+      "weight_class": "plate",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/moon_paladin/arms.md3",
+      "skin": "skins/armour_moon_paladin_6fb50a700357.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 124,
+      "vertices": 372,
+      "wear_z_offset_m": 0.751,
+      "bounds_rest_m": {
+        "min": [
+          -0.092,
+          -0.385,
+          0.0
+        ],
+        "max": [
+          0.092,
+          0.385,
+          0.809
+        ],
+        "size": [
+          0.1841,
+          0.77,
+          0.809
+        ]
+      },
+      "byte_size": 8004,
+      "md3_sha256": "7e1988e6b96c9742cee16aa8401f9ca7fdeb55afa1973b34beac065810e12aec",
+      "category": "armour"
+    },
+    {
+      "id": "armour_moon_paladin_legs",
+      "set_id": "moon_paladin",
+      "set_name": "Moon Paladin",
+      "slot": "legs",
+      "weight_class": "plate",
+      "style": "saturn_psx_angular",
+      "model": "models/armour/moon_paladin/legs.md3",
+      "skin": "skins/armour_moon_paladin_6fb50a700357.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "tags": [
+        "tag_attach",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 124,
+      "vertices": 372,
+      "wear_z_offset_m": 0.0,
+      "bounds_rest_m": {
+        "min": [
+          -0.13,
+          -0.1672,
+          0.0
+        ],
+        "max": [
+          0.1855,
+          0.1672,
+          0.93
+        ],
+        "size": [
+          0.3155,
+          0.3345,
+          0.93
+        ]
+      },
+      "byte_size": 8004,
+      "md3_sha256": "fe871a6a1fdc17429ab2b1ff34bda42bf30b3ffa3e8b8728dc7cb0dc8da75aee",
+      "category": "armour"
+    },
+    {
+      "id": "chest_floor_01",
+      "name": "Plague Supply Trunk",
+      "category": "chest",
+      "floor": "Floor 1",
+      "floor_num": 1,
+      "district": "Quarantine Close",
+      "theme": "Iron-bound plague supply trunk (peaked lid, quarantine cross plate)",
+      "paired_id": "mimic_floor_01",
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/chests/chest_floor_01.md3",
+      "skin": "skins/chest_floor_01_040c49f85d31.tga",
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "open_peak_frame": 12,
+      "clips": {
+        "closed": {
+          "start": 0,
+          "count": 1
+        },
+        "open": {
+          "start": 1,
+          "count": 12
+        },
+        "opened_idle": {
+          "start": 13,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_lid",
+        "tag_loot",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 336,
+      "vertices": 1008,
+      "bounds_rest_m": {
+        "min": [
+          -0.281,
+          -0.435,
+          0.0
+        ],
+        "max": [
+          0.288,
+          0.435,
+          0.641
+        ],
+        "size": [
+          0.569,
+          0.87,
+          0.641
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.4815,
+          -0.435,
+          0.0
+        ],
+        "max": [
+          0.3242,
+          0.435,
+          0.9626
+        ]
+      },
+      "byte_size": 223388,
+      "md3_sha256": "50da7ad3ca983c9e91f096b36a841bb3d8bb1402d880a8721507501bec776dcc",
+      "validation": {
+        "valid": true,
+        "frames": 24,
+        "surfaces": 1,
+        "triangles": 336,
+        "vertices": 1008,
+        "height_m": 0.6411,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6411,
+        "tags": [
+          "tag_head",
+          "tag_lid",
+          "tag_loot",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "chest_floor_02",
+      "name": "Surgical Instrument Coffer",
+      "category": "chest",
+      "floor": "Floor 2",
+      "floor_num": 2,
+      "district": "Anatomical Theatre",
+      "theme": "Brass-cornered surgical instrument coffer (beveled flat lid, clasp bars)",
+      "paired_id": "mimic_floor_02",
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/chests/chest_floor_02.md3",
+      "skin": "skins/chest_floor_02_2201b4d36497.tga",
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "open_peak_frame": 12,
+      "clips": {
+        "closed": {
+          "start": 0,
+          "count": 1
+        },
+        "open": {
+          "start": 1,
+          "count": 12
+        },
+        "opened_idle": {
+          "start": 13,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_lid",
+        "tag_loot",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 344,
+      "vertices": 1032,
+      "bounds_rest_m": {
+        "min": [
+          -0.271,
+          -0.425,
+          0.0
+        ],
+        "max": [
+          0.28,
+          0.425,
+          0.587
+        ],
+        "size": [
+          0.551,
+          0.85,
+          0.587
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.4356,
+          -0.425,
+          0.0
+        ],
+        "max": [
+          0.3147,
+          0.425,
+          0.9427
+        ]
+      },
+      "byte_size": 228284,
+      "md3_sha256": "6c1c359dedc91119acd1754a56443d7798b913177782088b6d6f354b69731a45",
+      "validation": {
+        "valid": true,
+        "frames": 24,
+        "surfaces": 1,
+        "triangles": 344,
+        "vertices": 1032,
+        "height_m": 0.5869,
+        "z_min_m": 0.0,
+        "z_max_m": 0.5869,
+        "tags": [
+          "tag_head",
+          "tag_lid",
+          "tag_loot",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "chest_floor_03",
+      "name": "Boiler-Iron Coal Strongbox",
+      "category": "chest",
+      "floor": "Floor 3",
+      "floor_num": 3,
+      "district": "Cinder Pumpworks",
+      "theme": "Riveted boiler-iron coal strongbox (angled furnace hood, heavy hasp)",
+      "paired_id": "mimic_floor_03",
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/chests/chest_floor_03.md3",
+      "skin": "skins/chest_floor_03_11e54c0dbd0c.tga",
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "open_peak_frame": 12,
+      "clips": {
+        "closed": {
+          "start": 0,
+          "count": 1
+        },
+        "open": {
+          "start": 1,
+          "count": 12
+        },
+        "opened_idle": {
+          "start": 13,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_lid",
+        "tag_loot",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 360,
+      "vertices": 1080,
+      "bounds_rest_m": {
+        "min": [
+          -0.291,
+          -0.415,
+          0.0
+        ],
+        "max": [
+          0.298,
+          0.415,
+          0.679
+        ],
+        "size": [
+          0.589,
+          0.83,
+          0.679
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.5335,
+          -0.415,
+          0.0
+        ],
+        "max": [
+          0.3337,
+          0.415,
+          1.0024
+        ]
+      },
+      "byte_size": 238076,
+      "md3_sha256": "efbc6297cf6a84964ddb6b96c40f4fb5a9bda9814d426189300de33ac8dc8b63",
+      "validation": {
+        "valid": true,
+        "frames": 24,
+        "surfaces": 1,
+        "triangles": 360,
+        "vertices": 1080,
+        "height_m": 0.6792,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6792,
+        "tags": [
+          "tag_head",
+          "tag_lid",
+          "tag_loot",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "chest_floor_04",
+      "name": "Glasshouse Seed-Chest",
+      "category": "chest",
+      "floor": "Floor 4",
+      "floor_num": 4,
+      "district": "Winter Conservatory",
+      "theme": "Verdigris copper & slatted glasshouse seed-chest (gabled frame lid)",
+      "paired_id": "mimic_floor_04",
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/chests/chest_floor_04.md3",
+      "skin": "skins/chest_floor_04_0bd461c45265.tga",
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "open_peak_frame": 12,
+      "clips": {
+        "closed": {
+          "start": 0,
+          "count": 1
+        },
+        "open": {
+          "start": 1,
+          "count": 12
+        },
+        "opened_idle": {
+          "start": 13,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_lid",
+        "tag_loot",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 424,
+      "vertices": 1272,
+      "bounds_rest_m": {
+        "min": [
+          -0.281,
+          -0.448,
+          0.0
+        ],
+        "max": [
+          0.294,
+          0.448,
+          0.677
+        ],
+        "size": [
+          0.575,
+          0.896,
+          0.677
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.5168,
+          -0.448,
+          0.0
+        ],
+        "max": [
+          0.3242,
+          0.448,
+          0.9626
+        ]
+      },
+      "byte_size": 277244,
+      "md3_sha256": "a929d3bb4f053a1c697e4149d1ec763ed757f8b944ae802b861f9c98f97f43b0",
+      "validation": {
+        "valid": true,
+        "frames": 24,
+        "surfaces": 1,
+        "triangles": 424,
+        "vertices": 1272,
+        "height_m": 0.6768,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6768,
+        "tags": [
+          "tag_head",
+          "tag_lid",
+          "tag_loot",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "chest_floor_05",
+      "name": "Barnacle Reliquary Sea-Chest",
+      "category": "chest",
+      "floor": "Floor 5",
+      "floor_num": 5,
+      "district": "Flooded Chancel",
+      "theme": "Barnacle-encrusted oak & rusted-band reliquary sea-chest (chamfered lid)",
+      "paired_id": "mimic_floor_05",
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/chests/chest_floor_05.md3",
+      "skin": "skins/chest_floor_05_95aa53b6632e.tga",
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "open_peak_frame": 12,
+      "clips": {
+        "closed": {
+          "start": 0,
+          "count": 1
+        },
+        "open": {
+          "start": 1,
+          "count": 12
+        },
+        "opened_idle": {
+          "start": 13,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_lid",
+        "tag_loot",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 378,
+      "vertices": 1134,
+      "bounds_rest_m": {
+        "min": [
+          -0.291,
+          -0.495,
+          0.0
+        ],
+        "max": [
+          0.318,
+          0.492,
+          0.668
+        ],
+        "size": [
+          0.609,
+          0.987,
+          0.668
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.5013,
+          -0.495,
+          0.0
+        ],
+        "max": [
+          0.3337,
+          0.492,
+          0.9824
+        ]
+      },
+      "byte_size": 249092,
+      "md3_sha256": "c169a7b83c338376bf4a086fd37ee57c3ee427d3bcc1572a8fccc4913b258054",
+      "validation": {
+        "valid": true,
+        "frames": 24,
+        "surfaces": 1,
+        "triangles": 378,
+        "vertices": 1134,
+        "height_m": 0.668,
+        "z_min_m": 0.0,
+        "z_max_m": 0.668,
+        "tags": [
+          "tag_head",
+          "tag_lid",
+          "tag_loot",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "chest_floor_06",
+      "name": "Gilded Ledger-Vault Chest",
+      "category": "chest",
+      "floor": "Floor 6",
+      "floor_num": 6,
+      "district": "Astral Scriptorium",
+      "theme": "Gilded ledger-vault & astrolabe-clasp archive chest (stepped pyramid lid)",
+      "paired_id": "mimic_floor_06",
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/chests/chest_floor_06.md3",
+      "skin": "skins/chest_floor_06_402b58083fb6.tga",
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "open_peak_frame": 12,
+      "clips": {
+        "closed": {
+          "start": 0,
+          "count": 1
+        },
+        "open": {
+          "start": 1,
+          "count": 12
+        },
+        "opened_idle": {
+          "start": 13,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_lid",
+        "tag_loot",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 324,
+      "vertices": 972,
+      "bounds_rest_m": {
+        "min": [
+          -0.291,
+          -0.405,
+          0.0
+        ],
+        "max": [
+          0.306,
+          0.405,
+          0.69
+        ],
+        "size": [
+          0.597,
+          0.81,
+          0.69
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.5165,
+          -0.405,
+          0.0
+        ],
+        "max": [
+          0.3337,
+          0.405,
+          1.0024
+        ]
+      },
+      "byte_size": 216044,
+      "md3_sha256": "90e073b032f71a3537cfda1af9cc9d823e60fcb012dd8a18f4b0902be0d4c879",
+      "validation": {
+        "valid": true,
+        "frames": 24,
+        "surfaces": 1,
+        "triangles": 324,
+        "vertices": 972,
+        "height_m": 0.6899,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6899,
+        "tags": [
+          "tag_head",
+          "tag_lid",
+          "tag_loot",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "chest_floor_07",
+      "name": "Basalt Ossuary Coffin-Chest",
+      "category": "chest",
+      "floor": "Floor 7",
+      "floor_num": 7,
+      "district": "Mourning Viaduct",
+      "theme": "Charcoal basalt & pewter ossuary coffin-chest (hex-prism sarcophagus lid)",
+      "paired_id": "mimic_floor_07",
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/chests/chest_floor_07.md3",
+      "skin": "skins/chest_floor_07_7239fd01d9ac.tga",
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "open_peak_frame": 12,
+      "clips": {
+        "closed": {
+          "start": 0,
+          "count": 1
+        },
+        "open": {
+          "start": 1,
+          "count": 12
+        },
+        "opened_idle": {
+          "start": 13,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_lid",
+        "tag_loot",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 368,
+      "vertices": 1104,
+      "bounds_rest_m": {
+        "min": [
+          -0.271,
+          -0.465,
+          0.0
+        ],
+        "max": [
+          0.284,
+          0.465,
+          0.64
+        ],
+        "size": [
+          0.555,
+          0.93,
+          0.64
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.4745,
+          -0.465,
+          0.0
+        ],
+        "max": [
+          0.3147,
+          0.465,
+          0.9427
+        ]
+      },
+      "byte_size": 242972,
+      "md3_sha256": "63d04e97bd078a917bbaea07e9c85f4498ba94a24ae6cce38ef50ad974f64a3b",
+      "validation": {
+        "valid": true,
+        "frames": 24,
+        "surfaces": 1,
+        "triangles": 368,
+        "vertices": 1104,
+        "height_m": 0.6401,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6401,
+        "tags": [
+          "tag_head",
+          "tag_lid",
+          "tag_loot",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "chest_floor_08",
+      "name": "Cathedral Reliquary Shrine-Chest",
+      "category": "chest",
+      "floor": "Floor 8",
+      "floor_num": 8,
+      "district": "Inverted Reliquary",
+      "theme": "Crimson-velvet & gold cathedral reliquary shrine-chest (spire-gabled lid)",
+      "paired_id": "mimic_floor_08",
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/chests/chest_floor_08.md3",
+      "skin": "skins/chest_floor_08_1c69d44dd480.tga",
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "open_peak_frame": 12,
+      "clips": {
+        "closed": {
+          "start": 0,
+          "count": 1
+        },
+        "open": {
+          "start": 1,
+          "count": 12
+        },
+        "opened_idle": {
+          "start": 13,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_lid",
+        "tag_loot",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 410,
+      "vertices": 1230,
+      "bounds_rest_m": {
+        "min": [
+          -0.281,
+          -0.435,
+          0.0
+        ],
+        "max": [
+          0.298,
+          0.435,
+          0.682
+        ],
+        "size": [
+          0.579,
+          0.87,
+          0.682
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.5295,
+          -0.435,
+          0.0
+        ],
+        "max": [
+          0.3242,
+          0.435,
+          0.9526
+        ]
+      },
+      "byte_size": 268676,
+      "md3_sha256": "f1a93a178ed8d0771ec6c4962164c164f67723416adbd966da99af049464cde2",
+      "validation": {
+        "valid": true,
+        "frames": 24,
+        "surfaces": 1,
+        "triangles": 410,
+        "vertices": 1230,
+        "height_m": 0.6821,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6821,
+        "tags": [
+          "tag_head",
+          "tag_lid",
+          "tag_loot",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "mimic_floor_01",
+      "name": "Quarantine Trunk Mimic",
+      "category": "mimic",
+      "floor": "Floor 1",
+      "floor_num": 1,
+      "district": "Quarantine Close",
+      "theme": "Iron-bound plague supply trunk (peaked lid, quarantine cross plate)",
+      "paired_id": "chest_floor_01",
+      "leg_count": 4,
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/mimics/mimic_floor_01.md3",
+      "skin": "skins/mimic_floor_01_dbb2a0431d14.tga",
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "disguised": {
+          "start": 0,
+          "count": 1
+        },
+        "awaken": {
+          "start": 1,
+          "count": 12
+        },
+        "bite_lunge": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 586,
+      "vertices": 1758,
+      "bounds_rest_m": {
+        "min": [
+          -0.281,
+          -0.435,
+          0.0
+        ],
+        "max": [
+          0.288,
+          0.435,
+          0.641
+        ],
+        "size": [
+          0.569,
+          0.87,
+          0.641
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.7415,
+          -0.7007,
+          0.0
+        ],
+        "max": [
+          0.9245,
+          0.7008,
+          1.2376
+        ]
+      },
+      "byte_size": 545828,
+      "md3_sha256": "971970c49191913c49d7ab43bf330649e625807e34fd08ecedc79a1d3acfd2fa",
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 1,
+        "triangles": 586,
+        "vertices": 1758,
+        "height_m": 0.6411,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6411,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "mimic_floor_02",
+      "name": "Surgical Coffer Mimic",
+      "category": "mimic",
+      "floor": "Floor 2",
+      "floor_num": 2,
+      "district": "Anatomical Theatre",
+      "theme": "Brass-cornered surgical instrument coffer (beveled flat lid, clasp bars)",
+      "paired_id": "chest_floor_02",
+      "leg_count": 4,
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/mimics/mimic_floor_02.md3",
+      "skin": "skins/mimic_floor_02_71c9732f139a.tga",
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "disguised": {
+          "start": 0,
+          "count": 1
+        },
+        "awaken": {
+          "start": 1,
+          "count": 12
+        },
+        "bite_lunge": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 602,
+      "vertices": 1806,
+      "bounds_rest_m": {
+        "min": [
+          -0.271,
+          -0.425,
+          0.0
+        ],
+        "max": [
+          0.28,
+          0.425,
+          0.587
+        ],
+        "size": [
+          0.551,
+          0.85,
+          0.587
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.7024,
+          -0.6907,
+          0.0
+        ],
+        "max": [
+          0.919,
+          0.6908,
+          1.2185
+        ]
+      },
+      "byte_size": 560228,
+      "md3_sha256": "cba3fd14680de9f55571fdb30cf0066c30de33ab62d6738181fb2872a5e2c156",
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 1,
+        "triangles": 602,
+        "vertices": 1806,
+        "height_m": 0.5869,
+        "z_min_m": 0.0,
+        "z_max_m": 0.5869,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "mimic_floor_03",
+      "name": "Furnace Strongbox Mimic",
+      "category": "mimic",
+      "floor": "Floor 3",
+      "floor_num": 3,
+      "district": "Cinder Pumpworks",
+      "theme": "Riveted boiler-iron coal strongbox (angled furnace hood, heavy hasp)",
+      "paired_id": "chest_floor_03",
+      "leg_count": 6,
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/mimics/mimic_floor_03.md3",
+      "skin": "skins/mimic_floor_03_b4146209e2f5.tga",
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "disguised": {
+          "start": 0,
+          "count": 1
+        },
+        "awaken": {
+          "start": 1,
+          "count": 12
+        },
+        "bite_lunge": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 658,
+      "vertices": 1974,
+      "bounds_rest_m": {
+        "min": [
+          -0.291,
+          -0.415,
+          0.0
+        ],
+        "max": [
+          0.298,
+          0.415,
+          0.679
+        ],
+        "size": [
+          0.589,
+          0.83,
+          0.679
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.7341,
+          -0.7106,
+          0.0
+        ],
+        "max": [
+          0.9322,
+          0.7106,
+          1.2761
+        ]
+      },
+      "byte_size": 610628,
+      "md3_sha256": "c839148a7e8dc3a4ca65dfb2248934b0c43de2b686325cf8ef2f548f1d805ab5",
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 1,
+        "triangles": 658,
+        "vertices": 1974,
+        "height_m": 0.6792,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6792,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "mimic_floor_04",
+      "name": "Conservatory Seed-Chest Mimic",
+      "category": "mimic",
+      "floor": "Floor 4",
+      "floor_num": 4,
+      "district": "Winter Conservatory",
+      "theme": "Verdigris copper & slatted glasshouse seed-chest (gabled frame lid)",
+      "paired_id": "chest_floor_04",
+      "leg_count": 6,
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/mimics/mimic_floor_04.md3",
+      "skin": "skins/mimic_floor_04_5b5b7dff22b5.tga",
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "disguised": {
+          "start": 0,
+          "count": 1
+        },
+        "awaken": {
+          "start": 1,
+          "count": 12
+        },
+        "bite_lunge": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 730,
+      "vertices": 2190,
+      "bounds_rest_m": {
+        "min": [
+          -0.281,
+          -0.448,
+          0.0
+        ],
+        "max": [
+          0.294,
+          0.448,
+          0.677
+        ],
+        "size": [
+          0.575,
+          0.896,
+          0.677
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.7761,
+          -0.7406,
+          0.0
+        ],
+        "max": [
+          0.9245,
+          0.7406,
+          1.2372
+        ]
+      },
+      "byte_size": 675428,
+      "md3_sha256": "06f4c49518a4a4bd4b0fb318c9a8ad1269e143d5a7fb91769963be30d41f3f6a",
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 1,
+        "triangles": 730,
+        "vertices": 2190,
+        "height_m": 0.6768,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6768,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "mimic_floor_05",
+      "name": "Chancel Sea-Chest Mimic",
+      "category": "mimic",
+      "floor": "Floor 5",
+      "floor_num": 5,
+      "district": "Flooded Chancel",
+      "theme": "Barnacle-encrusted oak & rusted-band reliquary sea-chest (chamfered lid)",
+      "paired_id": "chest_floor_05",
+      "leg_count": 4,
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/mimics/mimic_floor_05.md3",
+      "skin": "skins/mimic_floor_05_d562f51ab19c.tga",
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "disguised": {
+          "start": 0,
+          "count": 1
+        },
+        "awaken": {
+          "start": 1,
+          "count": 12
+        },
+        "bite_lunge": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 628,
+      "vertices": 1884,
+      "bounds_rest_m": {
+        "min": [
+          -0.291,
+          -0.495,
+          0.0
+        ],
+        "max": [
+          0.318,
+          0.492,
+          0.668
+        ],
+        "size": [
+          0.609,
+          0.987,
+          0.668
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.7681,
+          -0.7207,
+          0.0
+        ],
+        "max": [
+          0.9301,
+          0.7208,
+          1.2567
+        ]
+      },
+      "byte_size": 583628,
+      "md3_sha256": "32869bc657876ee51002f6fb08b14f696a714af157df380c79753dd81502a5b6",
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 1,
+        "triangles": 628,
+        "vertices": 1884,
+        "height_m": 0.668,
+        "z_min_m": 0.0,
+        "z_max_m": 0.668,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "mimic_floor_06",
+      "name": "Astral Vault Mimic",
+      "category": "mimic",
+      "floor": "Floor 6",
+      "floor_num": 6,
+      "district": "Astral Scriptorium",
+      "theme": "Gilded ledger-vault & astrolabe-clasp archive chest (stepped pyramid lid)",
+      "paired_id": "chest_floor_06",
+      "leg_count": 4,
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/mimics/mimic_floor_06.md3",
+      "skin": "skins/mimic_floor_06_bc67e00b6071.tga",
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "disguised": {
+          "start": 0,
+          "count": 1
+        },
+        "awaken": {
+          "start": 1,
+          "count": 12
+        },
+        "bite_lunge": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 582,
+      "vertices": 1746,
+      "bounds_rest_m": {
+        "min": [
+          -0.291,
+          -0.405,
+          0.0
+        ],
+        "max": [
+          0.306,
+          0.405,
+          0.69
+        ],
+        "size": [
+          0.597,
+          0.81,
+          0.69
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.7634,
+          -0.6707,
+          0.0
+        ],
+        "max": [
+          0.9322,
+          0.6708,
+          1.2765
+        ]
+      },
+      "byte_size": 542228,
+      "md3_sha256": "530cb2480a51508392c088051db3b6587ece2b2c2e988cfd9300aaf7a53df038",
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 1,
+        "triangles": 582,
+        "vertices": 1746,
+        "height_m": 0.6899,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6899,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "mimic_floor_07",
+      "name": "Ossuary Coffin Mimic",
+      "category": "mimic",
+      "floor": "Floor 7",
+      "floor_num": 7,
+      "district": "Mourning Viaduct",
+      "theme": "Charcoal basalt & pewter ossuary coffin-chest (hex-prism sarcophagus lid)",
+      "paired_id": "chest_floor_07",
+      "leg_count": 6,
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/mimics/mimic_floor_07.md3",
+      "skin": "skins/mimic_floor_07_7cf3f0f27101.tga",
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "disguised": {
+          "start": 0,
+          "count": 1
+        },
+        "awaken": {
+          "start": 1,
+          "count": 12
+        },
+        "bite_lunge": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 666,
+      "vertices": 1998,
+      "bounds_rest_m": {
+        "min": [
+          -0.271,
+          -0.465,
+          0.0
+        ],
+        "max": [
+          0.284,
+          0.465,
+          0.64
+        ],
+        "size": [
+          0.555,
+          0.93,
+          0.64
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.7327,
+          -0.7606,
+          0.0
+        ],
+        "max": [
+          0.919,
+          0.7606,
+          1.218
+        ]
+      },
+      "byte_size": 617828,
+      "md3_sha256": "7e2cbd8d31788371582dd27d1f14150448f906fce8ca7d5ef479a8eca25ed6af",
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 1,
+        "triangles": 666,
+        "vertices": 1998,
+        "height_m": 0.6401,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6401,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "mimic_floor_08",
+      "name": "Cathedral Shrine Mimic",
+      "category": "mimic",
+      "floor": "Floor 8",
+      "floor_num": 8,
+      "district": "Inverted Reliquary",
+      "theme": "Crimson-velvet & gold cathedral reliquary shrine-chest (spire-gabled lid)",
+      "paired_id": "chest_floor_08",
+      "leg_count": 6,
+      "style": "saturn_psx_angular",
+      "floating": false,
+      "model": "models/mimics/mimic_floor_08.md3",
+      "skin": "skins/mimic_floor_08_59f6ce73a1dc.tga",
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "disguised": {
+          "start": 0,
+          "count": 1
+        },
+        "awaken": {
+          "start": 1,
+          "count": 12
+        },
+        "bite_lunge": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 1,
+      "triangles": 716,
+      "vertices": 2148,
+      "bounds_rest_m": {
+        "min": [
+          -0.281,
+          -0.435,
+          0.0
+        ],
+        "max": [
+          0.298,
+          0.435,
+          0.682
+        ],
+        "size": [
+          0.579,
+          0.87,
+          0.682
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.783,
+          -0.7306,
+          0.0
+        ],
+        "max": [
+          0.9235,
+          0.7306,
+          1.2274
+        ]
+      },
+      "byte_size": 662828,
+      "md3_sha256": "ad3fa3b2953e17ee5915917b2705b8a28e111d8fdd089f2fc2e55c1b5b2cf62c",
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 1,
+        "triangles": 716,
+        "vertices": 2148,
+        "height_m": 0.6821,
+        "z_min_m": 0.0,
+        "z_max_m": 0.6821,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "doppelganger_candle_novice",
+      "variant": "candle_novice",
+      "name": "Doppelganger (Candle Novice)",
+      "style": "saturn_psx_angular",
+      "target_height_m": 1.78,
+      "model": "models/doppelgangers/doppelganger_candle_novice.md3",
+      "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+      "armour_loadout": {
+        "head": "candle_novice",
+        "body": "candle_novice",
+        "arms": "candle_novice",
+        "legs": "candle_novice"
+      },
+      "skins": [
+        "skins/armour_candle_novice_f1633ba8d6c3.tga",
+        "skins/doppel_core_a353ba4f92c0.tga"
+      ],
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "idle": {
+          "start": 1,
+          "count": 12
+        },
+        "tell_strike": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 2,
+      "triangles": 790,
+      "vertices": 2370,
+      "bounds_rest_m": {
+        "min": [
+          -0.148,
+          -0.3037,
+          0.0
+        ],
+        "max": [
+          0.8681,
+          0.3037,
+          1.93
+        ],
+        "size": [
+          1.0161,
+          0.6074,
+          1.93
+        ]
+      },
+      "byte_size": 729604,
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 2,
+        "triangles": 790,
+        "vertices": 2370,
+        "height_m": 1.9302,
+        "z_min_m": 0.0,
+        "z_max_m": 1.9302,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      },
+      "md3_sha256": "6988a97f62c6446b4aadc9f9a824f40c536c31f0a88ea92f5c388036aaf203e6",
+      "category": "doppelganger"
+    },
+    {
+      "id": "doppelganger_gutter_lamplighter",
+      "variant": "gutter_lamplighter",
+      "name": "Doppelganger (Gutter Lamplighter)",
+      "style": "saturn_psx_angular",
+      "target_height_m": 1.78,
+      "model": "models/doppelgangers/doppelganger_gutter_lamplighter.md3",
+      "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+      "armour_loadout": {
+        "head": "gutter_lamplighter",
+        "body": "gutter_lamplighter",
+        "arms": "gutter_lamplighter",
+        "legs": "gutter_lamplighter"
+      },
+      "skins": [
+        "skins/armour_gutter_lamplighter_5c69f72c94dd.tga",
+        "skins/doppel_core_a353ba4f92c0.tga"
+      ],
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "idle": {
+          "start": 1,
+          "count": 12
+        },
+        "tell_strike": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 2,
+      "triangles": 784,
+      "vertices": 2352,
+      "bounds_rest_m": {
+        "min": [
+          -0.225,
+          -0.3087,
+          0.0
+        ],
+        "max": [
+          0.8681,
+          0.3711,
+          1.855
+        ],
+        "size": [
+          1.0931,
+          0.6798,
+          1.855
+        ]
+      },
+      "byte_size": 724204,
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 2,
+        "triangles": 784,
+        "vertices": 2352,
+        "height_m": 1.855,
+        "z_min_m": 0.0,
+        "z_max_m": 1.855,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      },
+      "md3_sha256": "a2e7af28a39b656c6f9e31cddbc2522247ff93c47474145ba783e9bbce448fca",
+      "category": "doppelganger"
+    },
+    {
+      "id": "doppelganger_blind_suturer",
+      "variant": "blind_suturer",
+      "name": "Doppelganger (Blind Suturer)",
+      "style": "saturn_psx_angular",
+      "target_height_m": 1.78,
+      "model": "models/doppelgangers/doppelganger_blind_suturer.md3",
+      "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+      "armour_loadout": {
+        "head": "blind_suturer",
+        "body": "blind_suturer",
+        "arms": "blind_suturer",
+        "legs": "blind_suturer"
+      },
+      "skins": [
+        "skins/armour_blind_suturer_ae24be8c46f5.tga",
+        "skins/doppel_core_a353ba4f92c0.tga"
+      ],
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "idle": {
+          "start": 1,
+          "count": 12
+        },
+        "tell_strike": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 2,
+      "triangles": 762,
+      "vertices": 2286,
+      "bounds_rest_m": {
+        "min": [
+          -0.152,
+          -0.3747,
+          0.0
+        ],
+        "max": [
+          0.8681,
+          0.3747,
+          1.9
+        ],
+        "size": [
+          1.0201,
+          0.7495,
+          1.9
+        ]
+      },
+      "byte_size": 704404,
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 2,
+        "triangles": 762,
+        "vertices": 2286,
+        "height_m": 1.8999,
+        "z_min_m": 0.0,
+        "z_max_m": 1.8999,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      },
+      "md3_sha256": "b6265cd36a1cd2993c1ae3e33d01537e88821a5ec910088f8184302d1cefa925",
+      "category": "doppelganger"
+    },
+    {
+      "id": "doppelganger_gate_custodian",
+      "variant": "gate_custodian",
+      "name": "Doppelganger (Gate Custodian)",
+      "style": "saturn_psx_angular",
+      "target_height_m": 1.78,
+      "model": "models/doppelgangers/doppelganger_gate_custodian.md3",
+      "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+      "armour_loadout": {
+        "head": "gate_custodian",
+        "body": "gate_custodian",
+        "arms": "gate_custodian",
+        "legs": "gate_custodian"
+      },
+      "skins": [
+        "skins/armour_gate_custodian_6ba2b95c6e1f.tga",
+        "skins/doppel_core_a353ba4f92c0.tga"
+      ],
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "idle": {
+          "start": 1,
+          "count": 12
+        },
+        "tell_strike": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 2,
+      "triangles": 832,
+      "vertices": 2496,
+      "bounds_rest_m": {
+        "min": [
+          -0.188,
+          -0.3175,
+          0.0
+        ],
+        "max": [
+          0.8681,
+          0.3175,
+          1.925
+        ],
+        "size": [
+          1.0561,
+          0.635,
+          1.925
+        ]
+      },
+      "byte_size": 767404,
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 2,
+        "triangles": 832,
+        "vertices": 2496,
+        "height_m": 1.9248,
+        "z_min_m": 0.0,
+        "z_max_m": 1.9248,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      },
+      "md3_sha256": "fae2a2ed49d955d85bbd1abc126f92d610acbd5518ed19edc06ea3ad260e7750",
+      "category": "doppelganger"
+    },
+    {
+      "id": "doppelganger_reliquary_escort",
+      "variant": "reliquary_escort",
+      "name": "Doppelganger (Reliquary Escort)",
+      "style": "saturn_psx_angular",
+      "target_height_m": 1.78,
+      "model": "models/doppelgangers/doppelganger_reliquary_escort.md3",
+      "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+      "armour_loadout": {
+        "head": "reliquary_escort",
+        "body": "reliquary_escort",
+        "arms": "reliquary_escort",
+        "legs": "reliquary_escort"
+      },
+      "skins": [
+        "skins/armour_reliquary_escort_6759e8e63238.tga",
+        "skins/doppel_core_a353ba4f92c0.tga"
+      ],
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "idle": {
+          "start": 1,
+          "count": 12
+        },
+        "tell_strike": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 2,
+      "triangles": 780,
+      "vertices": 2340,
+      "bounds_rest_m": {
+        "min": [
+          -0.1782,
+          -0.32,
+          0.0
+        ],
+        "max": [
+          0.8681,
+          0.32,
+          1.945
+        ],
+        "size": [
+          1.0463,
+          0.64,
+          1.945
+        ]
+      },
+      "byte_size": 720604,
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 2,
+        "triangles": 780,
+        "vertices": 2340,
+        "height_m": 1.9448,
+        "z_min_m": 0.0,
+        "z_max_m": 1.9448,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      },
+      "md3_sha256": "8569e95c1d5ab27d8d6f38c5d8638f5a52219dd82a0636bdd28cdc958fcd21d5",
+      "category": "doppelganger"
+    },
+    {
+      "id": "doppelganger_moon_paladin",
+      "variant": "moon_paladin",
+      "name": "Doppelganger (Moon Paladin)",
+      "style": "saturn_psx_angular",
+      "target_height_m": 1.78,
+      "model": "models/doppelgangers/doppelganger_moon_paladin.md3",
+      "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+      "armour_loadout": {
+        "head": "moon_paladin",
+        "body": "moon_paladin",
+        "arms": "moon_paladin",
+        "legs": "moon_paladin"
+      },
+      "skins": [
+        "skins/armour_moon_paladin_6fb50a700357.tga",
+        "skins/doppel_core_a353ba4f92c0.tga"
+      ],
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "idle": {
+          "start": 1,
+          "count": 12
+        },
+        "tell_strike": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 2,
+      "triangles": 760,
+      "vertices": 2280,
+      "bounds_rest_m": {
+        "min": [
+          -0.22,
+          -0.385,
+          0.0
+        ],
+        "max": [
+          0.8681,
+          0.385,
+          1.955
+        ],
+        "size": [
+          1.0881,
+          0.77,
+          1.955
+        ]
+      },
+      "byte_size": 702604,
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 2,
+        "triangles": 760,
+        "vertices": 2280,
+        "height_m": 1.9551,
+        "z_min_m": 0.0,
+        "z_max_m": 1.9551,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      },
+      "md3_sha256": "51c3144d1d585b15a0b827fd5b6cb971f0ce36866fc39f050cc9652f9150dc4e",
+      "category": "doppelganger"
+    },
+    {
+      "id": "doppelganger_patchwork",
+      "variant": "patchwork",
+      "name": "Doppelganger (Patchwork)",
+      "style": "saturn_psx_angular",
+      "target_height_m": 1.78,
+      "model": "models/doppelgangers/doppelganger_patchwork.md3",
+      "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+      "armour_loadout": {
+        "head": "moon_paladin",
+        "body": "reliquary_escort",
+        "arms": "gate_custodian",
+        "legs": "blind_suturer"
+      },
+      "skins": [
+        "skins/armour_blind_suturer_ae24be8c46f5.tga",
+        "skins/armour_gate_custodian_6ba2b95c6e1f.tga",
+        "skins/armour_moon_paladin_6fb50a700357.tga",
+        "skins/armour_reliquary_escort_6759e8e63238.tga",
+        "skins/doppel_core_a353ba4f92c0.tga"
+      ],
+      "tex_size": 256,
+      "frames": 36,
+      "fps": 15,
+      "attack_peak_frame": 20,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "idle": {
+          "start": 1,
+          "count": 12
+        },
+        "tell_strike": {
+          "start": 13,
+          "count": 12
+        },
+        "stagger": {
+          "start": 25,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "surfaces": 5,
+      "triangles": 798,
+      "vertices": 2394,
+      "bounds_rest_m": {
+        "min": [
+          -0.16,
+          -0.3175,
+          0.0
+        ],
+        "max": [
+          0.8681,
+          0.3175,
+          1.955
+        ],
+        "size": [
+          1.0281,
+          0.635,
+          1.955
+        ]
+      },
+      "byte_size": 737332,
+      "validation": {
+        "valid": true,
+        "frames": 36,
+        "surfaces": 5,
+        "triangles": 798,
+        "vertices": 2394,
+        "height_m": 1.9551,
+        "z_min_m": 0.0,
+        "z_max_m": 1.9551,
+        "tags": [
+          "tag_head",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      },
+      "md3_sha256": "7800ea5e2f69bd9de9b03cecaf6265d4e33f2c566ca9aa238258aaa559b87272",
+      "category": "doppelganger"
+    }
+  ]
+}

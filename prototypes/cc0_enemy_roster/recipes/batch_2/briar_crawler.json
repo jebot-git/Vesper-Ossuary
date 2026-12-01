@@ -1,0 +1,350 @@
+{
+  "id": "briar_crawler",
+  "enemy_id": "briar_crawler",
+  "name": "Tendril Arachnid",
+  "floor": "Floor 4",
+  "district": "Winter Conservatory",
+  "role": "local",
+  "batch": 2,
+  "source_slug": "creature-silhouettes",
+  "source_page": "https://opengameart.org/content/creature-silhouettes",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "target_height_m": 0.95,
+  "floating": false,
+  "materials": {
+    "primary": "fungal_mycelia",
+    "secondary": "chitin_carapace",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#4a2a28",
+    "secondary": "#2b382e",
+    "bone": "#cfc5ab",
+    "accent": "#85cf5b"
+  },
+  "silhouette_notes": "Six-legged bulbous crab-spider crawler with whipping dorsal sensory tendrils (bottom-center figure of the creature silhouettes sheet).",
+  "weak_point": "Luminous spore-node nested between its dorsal tendrils",
+  "tell_pose": "Whips both dorsal tendrils back over its carapace while raising front legs",
+  "strike_pose": "Snapping twin tendril lash + leaping pincer bite",
+  "combat_behavior": "Flanks rapidly around conservatory planters and forces quick lateral parries.",
+  "source": {
+    "source_id": "creature-silhouettes",
+    "title": "Creature Silhouettes",
+    "author": "Emcee Flesher",
+    "url": "https://opengameart.org/content/creature-silhouettes",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "arachnid_carapace",
+  "parts": [
+    {
+      "id": "body",
+      "kind": "hunch",
+      "role": "torso",
+      "pos": [
+        0.0,
+        0.0,
+        0.44
+      ],
+      "size": [
+        0.28,
+        0.25,
+        0.3
+      ],
+      "taper_z": -0.38,
+      "flatten_bottom": 0.25,
+      "zone": "primary",
+      "anim": {
+        "idle_rot": [
+          0,
+          3,
+          2
+        ],
+        "tell_rot": [
+          0,
+          -16,
+          0
+        ],
+        "strike_rot": [
+          0,
+          22,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -18,
+          10
+        ],
+        "idle_pos": [
+          0,
+          0,
+          0.015
+        ],
+        "tell_pos": [
+          -0.06,
+          0,
+          0.04
+        ],
+        "strike_pos": [
+          0.16,
+          0,
+          -0.03
+        ],
+        "stagger_pos": [
+          -0.1,
+          0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "head",
+      "parent": "body",
+      "kind": "skull",
+      "role": "head",
+      "pos": [
+        0.18,
+        0.0,
+        -0.08
+      ],
+      "size": [
+        0.14,
+        0.14,
+        0.1
+      ],
+      "zone": "secondary"
+    },
+    {
+      "id": "spore_node",
+      "parent": "body",
+      "kind": "orb",
+      "role": "weakpoint",
+      "pos": [
+        0.14,
+        0.0,
+        0.14
+      ],
+      "size": [
+        0.09,
+        0.09,
+        0.08
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "pincer",
+      "parent": "head",
+      "kind": "claw",
+      "role": "weapon",
+      "pos": [
+        0.09,
+        -0.09,
+        -0.04
+      ],
+      "rot_deg": [
+        0,
+        15,
+        18
+      ],
+      "length": 0.24,
+      "r_start": 0.034,
+      "curve": 0.35,
+      "mirror_y": true,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "tendril_hi",
+      "parent": "body",
+      "kind": "tentacle",
+      "role": "tentacle",
+      "pos": [
+        -0.02,
+        -0.14,
+        0.16
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          -0.06,
+          -0.14,
+          0.24
+        ],
+        [
+          0.04,
+          -0.08,
+          0.46
+        ],
+        [
+          -0.06,
+          -0.18,
+          0.62
+        ]
+      ],
+      "radii": [
+        0.046,
+        0.034,
+        0.024,
+        0.011
+      ],
+      "sides": 6,
+      "mirror_y": true,
+      "zone": "primary"
+    },
+    {
+      "id": "tendril_lo",
+      "parent": "body",
+      "kind": "tentacle",
+      "role": "tentacle",
+      "pos": [
+        -0.08,
+        -0.18,
+        0.06
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          -0.12,
+          -0.18,
+          0.14
+        ],
+        [
+          -0.08,
+          -0.28,
+          0.34
+        ],
+        [
+          0.02,
+          -0.24,
+          0.46
+        ]
+      ],
+      "radii": [
+        0.04,
+        0.028,
+        0.019,
+        0.009
+      ],
+      "sides": 6,
+      "mirror_y": true,
+      "zone": "primary"
+    },
+    {
+      "id": "leg_f",
+      "parent": "body",
+      "kind": "limb",
+      "role": "arm_r",
+      "pos": [
+        0.14,
+        -0.16,
+        -0.1
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.22,
+          -0.2,
+          0.02
+        ],
+        [
+          0.28,
+          -0.26,
+          -0.34
+        ]
+      ],
+      "radii": [
+        0.056,
+        0.042,
+        0.012
+      ],
+      "sides": 6,
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "leg_m",
+      "parent": "body",
+      "kind": "limb",
+      "role": "leg_r",
+      "pos": [
+        0.0,
+        -0.21,
+        -0.1
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.04,
+          -0.28,
+          0.04
+        ],
+        [
+          0.06,
+          -0.36,
+          -0.34
+        ]
+      ],
+      "radii": [
+        0.058,
+        0.042,
+        0.012
+      ],
+      "sides": 6,
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "leg_r",
+      "parent": "body",
+      "kind": "limb",
+      "role": "leg_l",
+      "pos": [
+        -0.16,
+        -0.18,
+        -0.1
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          -0.2,
+          -0.24,
+          0.02
+        ],
+        [
+          -0.26,
+          -0.32,
+          -0.34
+        ]
+      ],
+      "radii": [
+        0.058,
+        0.042,
+        0.012
+      ],
+      "sides": 6,
+      "mirror_y": true,
+      "zone": "secondary"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "armour_reliquary_escort_arms",
+  "set_id": "reliquary_escort",
+  "set_name": "Reliquary Escort",
+  "slot": "arms",
+  "weight_class": "mail",
+  "style": "saturn_psx_angular",
+  "model": "models/armour/reliquary_escort/arms.md3",
+  "skin": "skins/armour_reliquary_escort_6759e8e63238.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "tags": [
+    "tag_attach",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 112,
+  "vertices": 336,
+  "wear_z_offset_m": 0.753,
+  "bounds_rest_m": {
+    "min": [
+      -0.0818,
+      -0.32,
+      0.0
+    ],
+    "max": [
+      0.087,
+      0.32,
+      0.7637
+    ],
+    "size": [
+      0.1688,
+      0.64,
+      0.7637
+    ]
+  },
+  "byte_size": 7284,
+  "md3_sha256": "239471312b1ae1667e9c4aba90d13bfccc43881dbd02d7ba7053dabca6284e14"
+}

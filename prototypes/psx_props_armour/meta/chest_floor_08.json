@@ -1,0 +1,92 @@
+{
+  "id": "chest_floor_08",
+  "name": "Cathedral Reliquary Shrine-Chest",
+  "category": "chest",
+  "floor": "Floor 8",
+  "floor_num": 8,
+  "district": "Inverted Reliquary",
+  "theme": "Crimson-velvet & gold cathedral reliquary shrine-chest (spire-gabled lid)",
+  "paired_id": "mimic_floor_08",
+  "style": "saturn_psx_angular",
+  "floating": false,
+  "model": "models/chests/chest_floor_08.md3",
+  "skin": "skins/chest_floor_08_1c69d44dd480.tga",
+  "tex_size": 256,
+  "frames": 24,
+  "fps": 15,
+  "open_peak_frame": 12,
+  "clips": {
+    "closed": {
+      "start": 0,
+      "count": 1
+    },
+    "open": {
+      "start": 1,
+      "count": 12
+    },
+    "opened_idle": {
+      "start": 13,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_lid",
+    "tag_loot",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 410,
+  "vertices": 1230,
+  "bounds_rest_m": {
+    "min": [
+      -0.281,
+      -0.435,
+      0.0
+    ],
+    "max": [
+      0.298,
+      0.435,
+      0.682
+    ],
+    "size": [
+      0.579,
+      0.87,
+      0.682
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.5295,
+      -0.435,
+      0.0
+    ],
+    "max": [
+      0.3242,
+      0.435,
+      0.9526
+    ]
+  },
+  "byte_size": 268676,
+  "md3_sha256": "f1a93a178ed8d0771ec6c4962164c164f67723416adbd966da99af049464cde2",
+  "validation": {
+    "valid": true,
+    "frames": 24,
+    "surfaces": 1,
+    "triangles": 410,
+    "vertices": 1230,
+    "height_m": 0.6821,
+    "z_min_m": 0.0,
+    "z_max_m": 0.6821,
+    "tags": [
+      "tag_head",
+      "tag_lid",
+      "tag_loot",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  }
+}

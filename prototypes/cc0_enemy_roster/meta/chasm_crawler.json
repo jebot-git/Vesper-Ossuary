@@ -1,0 +1,89 @@
+{
+  "id": "chasm_crawler",
+  "name": "Reliquary Multi-Limb",
+  "floor": "Floor 8",
+  "batch": 3,
+  "build_path": "sculpt_from_2d",
+  "archetype": "biped_brute",
+  "floating": false,
+  "target_height_m": 2.05,
+  "model": "models/chasm_crawler.md3",
+  "skin": "skins/chasm_crawler_b11911823dec.tga",
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 1985,
+  "vertices": 1354,
+  "bounds_rest_m": {
+    "min": [
+      -0.9657,
+      -0.4473,
+      0.0
+    ],
+    "max": [
+      0.9657,
+      0.4473,
+      2.05
+    ],
+    "size": [
+      1.9313,
+      0.8946,
+      2.05
+    ]
+  },
+  "byte_size": 443208,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 1985,
+    "vertices": 1354,
+    "height_m": 2.0498,
+    "z_min_m": 0.0,
+    "z_max_m": 2.0498,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Pulsing crimson suture along its bloated cranium",
+  "tell_pose": "Rears on digitigrade legs, fanning its multiple clawed arms outward",
+  "strike_pose": "Flurry of three alternating overhead and side claw strikes",
+  "combat_behavior": "Relentless close-quarters combo fighter; parrying the second hit breaks its multi-limb rhythm.",
+  "silhouette_notes": "Bloated-cranium multi-armed digitigrade horror (top-right silhouette) with hunched spine and grasping auxiliary limbs guarding the chained well.",
+  "source": {
+    "source_id": "creature-silhouettes",
+    "title": "Creature Silhouettes",
+    "author": "Emcee Flesher",
+    "url": "https://opengameart.org/content/creature-silhouettes",
+    "license": "CC0 1.0",
+    "source_path": ""
+  }
+}

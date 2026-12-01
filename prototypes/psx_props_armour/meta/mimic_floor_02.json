@@ -1,0 +1,93 @@
+{
+  "id": "mimic_floor_02",
+  "name": "Surgical Coffer Mimic",
+  "category": "mimic",
+  "floor": "Floor 2",
+  "floor_num": 2,
+  "district": "Anatomical Theatre",
+  "theme": "Brass-cornered surgical instrument coffer (beveled flat lid, clasp bars)",
+  "paired_id": "chest_floor_02",
+  "leg_count": 4,
+  "style": "saturn_psx_angular",
+  "floating": false,
+  "model": "models/mimics/mimic_floor_02.md3",
+  "skin": "skins/mimic_floor_02_71c9732f139a.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "disguised": {
+      "start": 0,
+      "count": 1
+    },
+    "awaken": {
+      "start": 1,
+      "count": 12
+    },
+    "bite_lunge": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 602,
+  "vertices": 1806,
+  "bounds_rest_m": {
+    "min": [
+      -0.271,
+      -0.425,
+      0.0
+    ],
+    "max": [
+      0.28,
+      0.425,
+      0.587
+    ],
+    "size": [
+      0.551,
+      0.85,
+      0.587
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.7024,
+      -0.6907,
+      0.0
+    ],
+    "max": [
+      0.919,
+      0.6908,
+      1.2185
+    ]
+  },
+  "byte_size": 560228,
+  "md3_sha256": "cba3fd14680de9f55571fdb30cf0066c30de33ab62d6738181fb2872a5e2c156",
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 602,
+    "vertices": 1806,
+    "height_m": 0.5869,
+    "z_min_m": 0.0,
+    "z_max_m": 0.5869,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  }
+}

@@ -1,0 +1,1383 @@
+{
+  "schema_version": 1,
+  "style": "saturn_psx_angular",
+  "counts": {
+    "total": 24,
+    "backpack": 2,
+    "pickup": 11,
+    "casket": 6,
+    "round": 5,
+    "unique_skins": 24,
+    "unique_md3_sha256": 24
+  },
+  "sheets": {
+    "backpack": "backpack_sheet.jpg",
+    "pickups": "pickups_sheet.jpg"
+  },
+  "into_the_radius_contract": {
+    "design_doc": "DESIGN.md",
+    "handle_height_m": 0.177,
+    "pocket_grid": "4x6 open bay (24 spatial slots)",
+    "trail_sack_tags": [
+      "tag_origin",
+      "tag_handle",
+      "tag_pocket_center",
+      "tag_lantern_hook",
+      "tag_grimoire_dock",
+      "tag_map_panel",
+      "tag_doll_zone"
+    ],
+    "bullet_pouch_slots_lr": [
+      "plain",
+      "heavy",
+      "cinder",
+      "bile",
+      "aether"
+    ]
+  },
+  "entries": [
+    {
+      "id": "trail_sack",
+      "name": "Deep-Ward Trail Sack",
+      "category": "backpack",
+      "style": "saturn_psx_angular",
+      "model": "models/trail_sack.md3",
+      "skin": "skins/trail_sack_c6c25f9879e1.tga",
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "held_folded": {
+          "start": 0,
+          "count": 1
+        },
+        "unfold": {
+          "start": 1,
+          "count": 12
+        },
+        "open_idle": {
+          "start": 13,
+          "count": 11
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_handle",
+        "tag_pocket_center",
+        "tag_lantern_hook",
+        "tag_grimoire_dock",
+        "tag_map_panel",
+        "tag_doll_zone"
+      ],
+      "sockets_m": {
+        "tag_origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tag_handle": [
+          0.0,
+          0.0,
+          0.177
+        ],
+        "tag_pocket_center": [
+          0.027,
+          0.0,
+          -0.0475
+        ],
+        "tag_lantern_hook": [
+          -0.064,
+          0.237,
+          0.095
+        ],
+        "tag_grimoire_dock": [
+          0.04,
+          0.0,
+          -0.33
+        ],
+        "tag_map_panel_f0": [
+          -0.072,
+          0.0,
+          0.1887
+        ],
+        "tag_map_panel_f12": [
+          0.012,
+          0.0,
+          0.262
+        ],
+        "tag_doll_zone": [
+          0.04,
+          -0.32,
+          0.003
+        ]
+      },
+      "map_unfold_max_travel_m": 0.2193,
+      "surfaces": 1,
+      "triangles": 588,
+      "vertices": 1764,
+      "bounds_rest_m": {
+        "min": [
+          -0.2269,
+          -0.205,
+          -0.292
+        ],
+        "max": [
+          0.034,
+          0.2501,
+          0.2091
+        ],
+        "size": [
+          0.2609,
+          0.4551,
+          0.5011
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.2327,
+          -0.2092,
+          -0.2972
+        ],
+        "max": [
+          0.034,
+          0.2514,
+          0.3343
+        ]
+      },
+      "byte_size": 380300,
+      "md3_sha256": "3f436c4fd8632499a3b7c2efeb430885cf10888cb1b166f996f50e43d1c48880",
+      "title": "Deep-Ward Trail Sack"
+    },
+    {
+      "id": "bullet_pouch",
+      "name": "Five-Pocket Cartridge Belt Purse",
+      "category": "backpack",
+      "style": "saturn_psx_angular",
+      "model": "models/bullet_pouch.md3",
+      "skin": "skins/bullet_pouch_18a46a32e585.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "slot_order": [
+        "plain",
+        "heavy",
+        "cinder",
+        "bile",
+        "aether"
+      ],
+      "tags": [
+        "tag_origin",
+        "tag_slot_plain",
+        "tag_slot_heavy",
+        "tag_slot_cinder",
+        "tag_slot_bile",
+        "tag_slot_aether"
+      ],
+      "sockets_m": {
+        "tag_slot_plain": [
+          -0.0163,
+          -0.1416,
+          0.088
+        ],
+        "tag_slot_heavy": [
+          0.0019,
+          -0.0708,
+          0.088
+        ],
+        "tag_slot_cinder": [
+          0.008,
+          0.0,
+          0.088
+        ],
+        "tag_slot_bile": [
+          0.0019,
+          0.0708,
+          0.088
+        ],
+        "tag_slot_aether": [
+          -0.0163,
+          0.1416,
+          0.088
+        ]
+      },
+      "surfaces": 1,
+      "triangles": 308,
+      "vertices": 924,
+      "bounds_rest_m": {
+        "min": [
+          -0.0695,
+          -0.1996,
+          0.0
+        ],
+        "max": [
+          0.03,
+          0.1996,
+          0.0886
+        ],
+        "size": [
+          0.0995,
+          0.3992,
+          0.0886
+        ]
+      },
+      "byte_size": 19492,
+      "md3_sha256": "92c180250b5d82a85eeb67488b3e0b5e34e51ccc169d4384df213a20674296d7",
+      "title": "Five-Pocket Cartridge Belt Purse"
+    },
+    {
+      "id": "mercy_phial",
+      "title": "Mercy Phial",
+      "category": "pickup",
+      "style": "saturn_psx_angular",
+      "model": "models/pickups/mercy_phial.md3",
+      "skin": "skins/mercy_phial_4444e022b523.tga",
+      "tex_size": 256,
+      "frames": 16,
+      "fps": 15,
+      "action": "uncork_stopper",
+      "motion_f0_f12_m": 0.0525,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 232,
+      "vertices": 696,
+      "bounds_rest_m": {
+        "min": [
+          -0.0415,
+          -0.0472,
+          0.0
+        ],
+        "max": [
+          0.047,
+          0.0472,
+          0.189
+        ],
+        "size": [
+          0.0885,
+          0.0944,
+          0.189
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0415,
+          -0.0472,
+          0.0
+        ],
+        "max": [
+          0.047,
+          0.0472,
+          0.2347
+        ]
+      },
+      "byte_size": 102204,
+      "md3_sha256": "109a08c57e84806e94fba68e4cef129ae66f96de7e107a1a24f976cedd1f99e6",
+      "name": "Mercy Phial"
+    },
+    {
+      "id": "pilgrim_lantern",
+      "title": "Pilgrim Lantern",
+      "category": "pickup",
+      "style": "saturn_psx_angular",
+      "model": "models/pickups/pilgrim_lantern.md3",
+      "skin": "skins/pilgrim_lantern_c070af57c92d.tga",
+      "tex_size": 256,
+      "frames": 16,
+      "fps": 15,
+      "action": "lift_shutter",
+      "motion_f0_f12_m": 0.0762,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 288,
+      "vertices": 864,
+      "bounds_rest_m": {
+        "min": [
+          -0.054,
+          -0.0569,
+          0.0
+        ],
+        "max": [
+          0.054,
+          0.0569,
+          0.2408
+        ],
+        "size": [
+          0.108,
+          0.1139,
+          0.2408
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.054,
+          -0.0569,
+          0.0
+        ],
+        "max": [
+          0.054,
+          0.0569,
+          0.2408
+        ]
+      },
+      "byte_size": 125724,
+      "md3_sha256": "62fb59a6ca96d996b69ca94c24c140b8b00bbedff6ad8cf1e7145690ca8a9b1e",
+      "name": "Pilgrim Lantern"
+    },
+    {
+      "id": "wake_register",
+      "title": "Wake Register",
+      "category": "pickup",
+      "style": "saturn_psx_angular",
+      "model": "models/pickups/wake_register.md3",
+      "skin": "skins/wake_register_c56edf7c5467.tga",
+      "tex_size": 256,
+      "frames": 16,
+      "fps": 15,
+      "action": "open_register",
+      "motion_f0_f12_m": 0.1089,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 176,
+      "vertices": 528,
+      "bounds_rest_m": {
+        "min": [
+          -0.025,
+          -0.068,
+          0.0
+        ],
+        "max": [
+          0.03,
+          0.064,
+          0.168
+        ],
+        "size": [
+          0.055,
+          0.132,
+          0.168
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0727,
+          -0.068,
+          0.0
+        ],
+        "max": [
+          0.1191,
+          0.064,
+          0.168
+        ]
+      },
+      "byte_size": 78684,
+      "md3_sha256": "192b06a2062b4859460c04f4dc5015f327e1380d27d5b8292374a9048e515ee1",
+      "name": "Wake Register"
+    },
+    {
+      "id": "incense_cone",
+      "title": "Vigil Incense",
+      "category": "pickup",
+      "style": "saturn_psx_angular",
+      "model": "models/pickups/incense_cone.md3",
+      "skin": "skins/incense_cone_785c00cf6905.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 114,
+      "vertices": 342,
+      "bounds_rest_m": {
+        "min": [
+          -0.048,
+          -0.0416,
+          0.0
+        ],
+        "max": [
+          0.048,
+          0.0416,
+          0.128
+        ],
+        "size": [
+          0.096,
+          0.0831,
+          0.128
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.048,
+          -0.0416,
+          0.0
+        ],
+        "max": [
+          0.048,
+          0.0416,
+          0.128
+        ]
+      },
+      "byte_size": 7404,
+      "md3_sha256": "6eb3cf40b6cbb2c3c80c9ad6b6afe7902ba4cd90444f6c4a769075c17b498583",
+      "name": "Vigil Incense"
+    },
+    {
+      "id": "suture_spool",
+      "title": "Suture Spool",
+      "category": "pickup",
+      "style": "saturn_psx_angular",
+      "model": "models/pickups/suture_spool.md3",
+      "skin": "skins/suture_spool_ae92b2dac1d2.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 284,
+      "vertices": 852,
+      "bounds_rest_m": {
+        "min": [
+          -0.041,
+          -0.041,
+          0.0
+        ],
+        "max": [
+          0.041,
+          0.041,
+          0.09
+        ],
+        "size": [
+          0.082,
+          0.082,
+          0.09
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.041,
+          -0.041,
+          0.0
+        ],
+        "max": [
+          0.041,
+          0.041,
+          0.09
+        ]
+      },
+      "byte_size": 17604,
+      "md3_sha256": "ec487e19b99b9012818f2bb444ce55c9ebcf046399c441156a0121f813a1dd0b",
+      "name": "Suture Spool"
+    },
+    {
+      "id": "salt_purse",
+      "title": "Purse of Grey Salt",
+      "category": "pickup",
+      "style": "saturn_psx_angular",
+      "model": "models/pickups/salt_purse.md3",
+      "skin": "skins/salt_purse_b1dc1a6f6aed.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 146,
+      "vertices": 438,
+      "bounds_rest_m": {
+        "min": [
+          -0.046,
+          -0.052,
+          0.0
+        ],
+        "max": [
+          0.053,
+          0.052,
+          0.134
+        ],
+        "size": [
+          0.099,
+          0.1039,
+          0.134
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.046,
+          -0.052,
+          0.0
+        ],
+        "max": [
+          0.053,
+          0.052,
+          0.134
+        ]
+      },
+      "byte_size": 9324,
+      "md3_sha256": "9e9f5a9a4a6e5675e9c2214ce9255d72735ca5915cca73b079345a20caa94986",
+      "name": "Purse of Grey Salt"
+    },
+    {
+      "id": "armour_patchwork",
+      "title": "Armour Patchwork",
+      "category": "pickup",
+      "style": "saturn_psx_angular",
+      "model": "models/pickups/armour_patchwork.md3",
+      "skin": "skins/armour_patchwork_199179a5dc23.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 80,
+      "vertices": 240,
+      "bounds_rest_m": {
+        "min": [
+          -0.043,
+          -0.0533,
+          0.0
+        ],
+        "max": [
+          0.043,
+          0.0533,
+          0.044
+        ],
+        "size": [
+          0.086,
+          0.1066,
+          0.044
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.043,
+          -0.0533,
+          0.0
+        ],
+        "max": [
+          0.043,
+          0.0533,
+          0.044
+        ]
+      },
+      "byte_size": 5364,
+      "md3_sha256": "19cc1ffdf3b1d53245da4a24e92b9e788a9295319ff792658bed6e3150ae0c10",
+      "name": "Armour Patchwork"
+    },
+    {
+      "id": "sharpening_stone",
+      "title": "Sharpening Stone",
+      "category": "pickup",
+      "style": "saturn_psx_angular",
+      "model": "models/pickups/sharpening_stone.md3",
+      "skin": "skins/sharpening_stone_97b047db7393.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 104,
+      "vertices": 312,
+      "bounds_rest_m": {
+        "min": [
+          -0.025,
+          -0.0971,
+          0.0
+        ],
+        "max": [
+          0.029,
+          0.08,
+          0.0573
+        ],
+        "size": [
+          0.054,
+          0.1771,
+          0.0573
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.025,
+          -0.0971,
+          0.0
+        ],
+        "max": [
+          0.029,
+          0.08,
+          0.0573
+        ]
+      },
+      "byte_size": 6804,
+      "md3_sha256": "48448e468dd08f58774f6c0b07febd231c1f175f6d4af68bd034d4e4f0af0173",
+      "name": "Sharpening Stone"
+    },
+    {
+      "id": "mourning_coin",
+      "title": "Mourning Coin",
+      "category": "pickup",
+      "style": "saturn_psx_angular",
+      "model": "models/pickups/mourning_coin.md3",
+      "skin": "skins/mourning_coin_9190d9ba2b14.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 144,
+      "vertices": 432,
+      "bounds_rest_m": {
+        "min": [
+          -0.013,
+          -0.0443,
+          0.0
+        ],
+        "max": [
+          0.013,
+          0.0443,
+          0.0887
+        ],
+        "size": [
+          0.026,
+          0.0887,
+          0.0887
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.013,
+          -0.0443,
+          0.0
+        ],
+        "max": [
+          0.013,
+          0.0443,
+          0.0887
+        ]
+      },
+      "byte_size": 9204,
+      "md3_sha256": "a2f472554bcc5c3343d0bd1664a08f6790faea817db941fc527f79e28d006910",
+      "name": "Mourning Coin"
+    },
+    {
+      "id": "wax_pass",
+      "title": "Sealed Ward Pass",
+      "category": "pickup",
+      "style": "saturn_psx_angular",
+      "model": "models/pickups/wax_pass.md3",
+      "skin": "skins/wax_pass_eea1085e3759.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 96,
+      "vertices": 288,
+      "bounds_rest_m": {
+        "min": [
+          -0.0035,
+          -0.052,
+          0.0
+        ],
+        "max": [
+          0.0145,
+          0.05,
+          0.164
+        ],
+        "size": [
+          0.018,
+          0.102,
+          0.164
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0035,
+          -0.052,
+          0.0
+        ],
+        "max": [
+          0.0145,
+          0.05,
+          0.164
+        ]
+      },
+      "byte_size": 6324,
+      "md3_sha256": "bec9ec634ca745c4aab634c6383ca6ad89cbd9b607e517b6ee9d30b5b024b22e",
+      "name": "Sealed Ward Pass"
+    },
+    {
+      "id": "lancet_key",
+      "title": "Lancet Key",
+      "category": "pickup",
+      "style": "saturn_psx_angular",
+      "model": "models/pickups/lancet_key.md3",
+      "skin": "skins/lancet_key_a4912c6db1d3.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 204,
+      "vertices": 612,
+      "bounds_rest_m": {
+        "min": [
+          -0.013,
+          -0.0401,
+          0.0
+        ],
+        "max": [
+          0.013,
+          0.0401,
+          0.1856
+        ],
+        "size": [
+          0.026,
+          0.0802,
+          0.1856
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.013,
+          -0.0401,
+          0.0
+        ],
+        "max": [
+          0.013,
+          0.0401,
+          0.1856
+        ]
+      },
+      "byte_size": 12804,
+      "md3_sha256": "e8c626af4bceb57621db441995348c69dd9c47fc1cdb2ee934abfb9f9e016441",
+      "name": "Lancet Key"
+    },
+    {
+      "id": "munition_casket_empty",
+      "title": "Munition Casket (Empty)",
+      "category": "casket",
+      "style": "saturn_psx_angular",
+      "model": "models/caskets/munition_casket_empty.md3",
+      "skin": "skins/munition_casket_empty_e725dda7f78a.tga",
+      "tex_size": 256,
+      "frames": 16,
+      "fps": 15,
+      "action": "open_casket",
+      "motion_f0_f12_m": 0.1114,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 212,
+      "vertices": 636,
+      "bounds_rest_m": {
+        "min": [
+          -0.0385,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.061
+        ],
+        "size": [
+          0.076,
+          0.12,
+          0.061
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0605,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.1185
+        ]
+      },
+      "byte_size": 93804,
+      "md3_sha256": "264881b9a7244f76c8ed2ec7c1cbdc3b2ef45f97ab56a9a7d28b6c9c5f03e6cf",
+      "ammo_type": "empty",
+      "name": "Munition Casket (Empty)"
+    },
+    {
+      "id": "casket_plain",
+      "title": "Munition Casket (Plain)",
+      "category": "casket",
+      "style": "saturn_psx_angular",
+      "model": "models/caskets/casket_plain.md3",
+      "skin": "skins/casket_plain_9edd8609366e.tga",
+      "tex_size": 256,
+      "frames": 16,
+      "fps": 15,
+      "action": "open_casket",
+      "motion_f0_f12_m": 0.1114,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 452,
+      "vertices": 1356,
+      "bounds_rest_m": {
+        "min": [
+          -0.0385,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.061
+        ],
+        "size": [
+          0.076,
+          0.12,
+          0.061
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0605,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.1185
+        ]
+      },
+      "byte_size": 194604,
+      "md3_sha256": "c761b5204decbf980e45d55ca7cb2fe75aa1157f67ef0a41e37673e6c30fce1f",
+      "ammo_type": "plain",
+      "name": "Munition Casket (Plain)"
+    },
+    {
+      "id": "casket_heavy",
+      "title": "Munition Casket (Heavy)",
+      "category": "casket",
+      "style": "saturn_psx_angular",
+      "model": "models/caskets/casket_heavy.md3",
+      "skin": "skins/casket_heavy_2af69455dc68.tga",
+      "tex_size": 256,
+      "frames": 16,
+      "fps": 15,
+      "action": "open_casket",
+      "motion_f0_f12_m": 0.1114,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 452,
+      "vertices": 1356,
+      "bounds_rest_m": {
+        "min": [
+          -0.0385,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.061
+        ],
+        "size": [
+          0.076,
+          0.12,
+          0.061
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0605,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.1185
+        ]
+      },
+      "byte_size": 194604,
+      "md3_sha256": "81f27436c8cc3f423f0c129daa9c4da3e8f5f049057c629d41c098fe974cb05c",
+      "ammo_type": "heavy",
+      "name": "Munition Casket (Heavy)"
+    },
+    {
+      "id": "casket_cinder",
+      "title": "Munition Casket (Cinder)",
+      "category": "casket",
+      "style": "saturn_psx_angular",
+      "model": "models/caskets/casket_cinder.md3",
+      "skin": "skins/casket_cinder_990216076eb6.tga",
+      "tex_size": 256,
+      "frames": 16,
+      "fps": 15,
+      "action": "open_casket",
+      "motion_f0_f12_m": 0.1114,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 452,
+      "vertices": 1356,
+      "bounds_rest_m": {
+        "min": [
+          -0.0385,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.061
+        ],
+        "size": [
+          0.076,
+          0.12,
+          0.061
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0605,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.1185
+        ]
+      },
+      "byte_size": 194604,
+      "md3_sha256": "a60686f2abe7d88126b0f8eff1b0de7965de50c52a5f179cd42abbadab54742c",
+      "ammo_type": "cinder",
+      "name": "Munition Casket (Cinder)"
+    },
+    {
+      "id": "casket_bile",
+      "title": "Munition Casket (Bile)",
+      "category": "casket",
+      "style": "saturn_psx_angular",
+      "model": "models/caskets/casket_bile.md3",
+      "skin": "skins/casket_bile_0b11a66c90ec.tga",
+      "tex_size": 256,
+      "frames": 16,
+      "fps": 15,
+      "action": "open_casket",
+      "motion_f0_f12_m": 0.1114,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 524,
+      "vertices": 1572,
+      "bounds_rest_m": {
+        "min": [
+          -0.0385,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.061
+        ],
+        "size": [
+          0.076,
+          0.12,
+          0.061
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0605,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.1185
+        ]
+      },
+      "byte_size": 224844,
+      "md3_sha256": "9cab8f7ebb05a96316d857bc4900391d3072b1e10ed7917c418e0b4d40634735",
+      "ammo_type": "bile",
+      "name": "Munition Casket (Bile)"
+    },
+    {
+      "id": "casket_aether",
+      "title": "Munition Casket (Aether)",
+      "category": "casket",
+      "style": "saturn_psx_angular",
+      "model": "models/caskets/casket_aether.md3",
+      "skin": "skins/casket_aether_73f9de3195db.tga",
+      "tex_size": 256,
+      "frames": 16,
+      "fps": 15,
+      "action": "open_casket",
+      "motion_f0_f12_m": 0.1114,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 452,
+      "vertices": 1356,
+      "bounds_rest_m": {
+        "min": [
+          -0.0385,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.061
+        ],
+        "size": [
+          0.076,
+          0.12,
+          0.061
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0605,
+          -0.06,
+          0.0
+        ],
+        "max": [
+          0.0375,
+          0.06,
+          0.1185
+        ]
+      },
+      "byte_size": 194604,
+      "md3_sha256": "9d4d9c03336a5aee0380d12b3f755694bfb2b8fc884289477bd3fe73b13d3e8a",
+      "ammo_type": "aether",
+      "name": "Munition Casket (Aether)"
+    },
+    {
+      "id": "round_plain",
+      "title": "Plain Lead Cartridge",
+      "category": "round",
+      "style": "saturn_psx_angular",
+      "model": "models/rounds/round_plain.md3",
+      "skin": "skins/round_plain_282044e2cd96.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 92,
+      "vertices": 276,
+      "bounds_rest_m": {
+        "min": [
+          -0.0094,
+          -0.0081,
+          0.0
+        ],
+        "max": [
+          0.0094,
+          0.0081,
+          0.042
+        ],
+        "size": [
+          0.0188,
+          0.0163,
+          0.042
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0094,
+          -0.0081,
+          0.0
+        ],
+        "max": [
+          0.0094,
+          0.0081,
+          0.042
+        ]
+      },
+      "byte_size": 6084,
+      "md3_sha256": "a4802c650449177ce1d17972eb2791bab2bae2dcb8e94bc37e3f9a01f69ea940",
+      "ammo_type": "plain",
+      "name": "Plain Lead Cartridge"
+    },
+    {
+      "id": "round_heavy",
+      "title": "Heavy Iron-Jacket Cartridge",
+      "category": "round",
+      "style": "saturn_psx_angular",
+      "model": "models/rounds/round_heavy.md3",
+      "skin": "skins/round_heavy_6041d040f16e.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 132,
+      "vertices": 396,
+      "bounds_rest_m": {
+        "min": [
+          -0.0094,
+          -0.0081,
+          0.0
+        ],
+        "max": [
+          0.0094,
+          0.0081,
+          0.04
+        ],
+        "size": [
+          0.0188,
+          0.0163,
+          0.04
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0094,
+          -0.0081,
+          0.0
+        ],
+        "max": [
+          0.0094,
+          0.0081,
+          0.04
+        ]
+      },
+      "byte_size": 8484,
+      "md3_sha256": "18991af36da75a46073ade55faf3518d5949205e75aec144308f399ce429de25",
+      "ammo_type": "heavy",
+      "name": "Heavy Iron-Jacket Cartridge"
+    },
+    {
+      "id": "round_cinder",
+      "title": "Cinder Ember Cartridge",
+      "category": "round",
+      "style": "saturn_psx_angular",
+      "model": "models/rounds/round_cinder.md3",
+      "skin": "skins/round_cinder_3bb700e649ae.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 116,
+      "vertices": 348,
+      "bounds_rest_m": {
+        "min": [
+          -0.0094,
+          -0.0085,
+          0.0
+        ],
+        "max": [
+          0.0094,
+          0.0085,
+          0.045
+        ],
+        "size": [
+          0.0188,
+          0.0171,
+          0.045
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0094,
+          -0.0085,
+          0.0
+        ],
+        "max": [
+          0.0094,
+          0.0085,
+          0.045
+        ]
+      },
+      "byte_size": 7524,
+      "md3_sha256": "e5f28c25608090427f2102d238dfec2efac124e907caa0a838b8a69ac1f168e3",
+      "ammo_type": "cinder",
+      "name": "Cinder Ember Cartridge"
+    },
+    {
+      "id": "round_bile",
+      "title": "Bile Vitriol Cartridge",
+      "category": "round",
+      "style": "saturn_psx_angular",
+      "model": "models/rounds/round_bile.md3",
+      "skin": "skins/round_bile_c25d044a63b5.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 104,
+      "vertices": 312,
+      "bounds_rest_m": {
+        "min": [
+          -0.0094,
+          -0.0081,
+          0.0
+        ],
+        "max": [
+          0.0094,
+          0.0081,
+          0.046
+        ],
+        "size": [
+          0.0188,
+          0.0163,
+          0.046
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0094,
+          -0.0081,
+          0.0
+        ],
+        "max": [
+          0.0094,
+          0.0081,
+          0.046
+        ]
+      },
+      "byte_size": 6804,
+      "md3_sha256": "f1f47a98546325d55ce42b668e7a15d4bc4feb1c38055132a7eaa5bf2c59940d",
+      "ammo_type": "bile",
+      "name": "Bile Vitriol Cartridge"
+    },
+    {
+      "id": "round_aether",
+      "title": "Aether Crystal Cartridge",
+      "category": "round",
+      "style": "saturn_psx_angular",
+      "model": "models/rounds/round_aether.md3",
+      "skin": "skins/round_aether_903c48c7d5ed.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "action": null,
+      "motion_f0_f12_m": 0.0,
+      "tags": [
+        "tag_grip",
+        "tag_origin"
+      ],
+      "surfaces": 1,
+      "triangles": 92,
+      "vertices": 276,
+      "bounds_rest_m": {
+        "min": [
+          -0.0094,
+          -0.0081,
+          0.0
+        ],
+        "max": [
+          0.0094,
+          0.0081,
+          0.048
+        ],
+        "size": [
+          0.0188,
+          0.0163,
+          0.048
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0094,
+          -0.0081,
+          0.0
+        ],
+        "max": [
+          0.0094,
+          0.0081,
+          0.048
+        ]
+      },
+      "byte_size": 6084,
+      "md3_sha256": "34b3a409b46b28ab629811fa4dfa10cc02fd6456d143d55a215a6081456184bb",
+      "ammo_type": "aether",
+      "name": "Aether Crystal Cartridge"
+    }
+  ]
+}

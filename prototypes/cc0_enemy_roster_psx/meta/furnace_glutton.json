@@ -1,0 +1,92 @@
+{
+  "id": "furnace_glutton",
+  "name": "Furnace Glutton",
+  "floor": "Floor 3",
+  "batch": 1,
+  "style": "saturn_psx_angular",
+  "build_path": "cc0_3d",
+  "archetype": null,
+  "floating": false,
+  "target_height_m": 2.15,
+  "model": "models/furnace_glutton.md3",
+  "skin": "skins/furnace_glutton_e8772b997471.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 666,
+  "vertices": 1998,
+  "bounds_rest_m": {
+    "min": [
+      -1.065,
+      -0.945,
+      0.0
+    ],
+    "max": [
+      1.065,
+      0.945,
+      2.145
+    ],
+    "size": [
+      2.13,
+      1.89,
+      2.145
+    ]
+  },
+  "byte_size": 617828,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 666,
+    "vertices": 1998,
+    "height_m": 2.145,
+    "z_min_m": 0.0,
+    "z_max_m": 2.145,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Incandescent furnace heart deep inside its belly-jaw",
+  "tell_pose": "Throws stubby arms back and inhales deeply, stoking its belly-maw white-hot",
+  "strike_pose": "Forward belly-slam lunge + fan of glowing slag bolts",
+  "combat_behavior": "Cinder Pumpworks boss guardian; alternates heavy ground-slam shockwaves with interceptable furnace volleys.",
+  "silhouette_notes": "Floor 3 Landmark: squat bloated 3D furnace-demon with a cavernous gaping belly-maw, horned crest, and stout stomping legs.",
+  "source": {
+    "source_id": "glutton-demon",
+    "title": "Glutton Demon",
+    "author": "kooow",
+    "url": "https://opengameart.org/content/glutton-demon",
+    "license": "CC0 1.0",
+    "source_path": "/tmp/vesper_cc0_enemies_cache/glutton-demon/glutton_final_0.blend"
+  },
+  "md3_sha256": "63cd571034a7f759bc3fbc7b2dc7852bdb57bbb625b45b216d3cb41908dc745b"
+}

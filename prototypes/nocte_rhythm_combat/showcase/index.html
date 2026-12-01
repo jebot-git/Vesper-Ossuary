@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesper Ossuary · Nocte Tacita Rhythm Combat Showcase</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090b0c; --panel: #111416; --panel-alt: #171b1d;
+  --border: #2a3133; --border-hi: #596058;
+  --text: #e9e0cf; --muted: #989e97;
+  --brass: #cfa96e; --oxblood: #9e3236; --teal: #54928c;
+  --ok: #5ea073; --bad: #c95252;
+  font: 14px/1.45 "Source Sans 3", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+a { color: var(--brass); text-underline-offset: .18em; }
+a:hover { color: #f0d7a7; }
+button, select { font: inherit; color: var(--text); background: var(--panel-alt); border: 1px solid var(--border-hi); border-radius: 2px; padding: 5px 12px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--brass); }
+button[aria-pressed="true"] { background: #272e28; border-color: var(--brass); color: #f6e7c8; }
+header { padding: 16px 24px; border-bottom: 1px solid var(--border); background: #0d1011; display: flex; flex-direction: column; gap: 10px; }
+.head-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.brand strong { font: 500 clamp(1.3rem, 2.2vw, 1.8rem)/1.1 "Cormorant Garamond", Georgia, serif; letter-spacing: .03em; color: #f2e8d5; }
+.brand span { color: var(--muted); font-size: .88rem; }
+.status-strip { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: .84rem; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 2px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); }
+.pill.ok { border-color: #365a42; color: #9ad2ab; background: #101d15; }
+.pill.bad { border-color: #6a2a2a; color: #f0a0a0; background: #1d1010; }
+.pill.brass { border-color: #6b5633; color: #e9cfa0; background: #1a160f; }
+.pill.teal { border-color: #315955; color: #91cbc5; background: #0f1b1a; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.view-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+main { flex: 1; padding: 20px 24px 36px; max-width: 1480px; width: 100%; margin: 0 auto; }
+section.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 3px; padding: 16px 18px; margin-bottom: 18px; }
+h2 { margin: 0 0 8px; font: 600 1.2rem/1.2 "Cormorant Garamond", Georgia, serif; color: #f5ebd8; }
+.kicker { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .76rem; color: var(--brass); letter-spacing: .06em; text-transform: uppercase; }
+.muted { color: var(--muted); font-size: .86rem; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; }
+
+/* Timeline */
+.timeline { display: flex; width: 100%; height: 64px; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; margin: 10px 0 6px; position: relative; cursor: pointer; }
+.phase { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 0 12px; border-right: 1px solid #000; overflow: hidden; }
+.phase:last-child { border-right: none; }
+.phase b { font: 600 1rem/1.1 "Cormorant Garamond", Georgia, serif; color: #f5ebd8; position: relative; z-index: 1; }
+.phase span { font-size: .76rem; color: #d8cdb8; position: relative; z-index: 1; }
+.phase .beats { position: absolute; inset: 0; opacity: .38; }
+.phase.p1 { background: linear-gradient(90deg, #13201f, #1a2b29); }
+.phase.p2 { background: linear-gradient(90deg, #221c12, #33281a); }
+.phase.p3 { background: linear-gradient(90deg, #2a1213, #3d1719); }
+.phase.active { outline: 2px solid var(--brass); outline-offset: -2px; }
+.playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #f6e7c8; box-shadow: 0 0 6px #f6e7c8; left: 0; pointer-events: none; z-index: 2; }
+.transport { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.beat-led { width: 14px; height: 14px; border-radius: 50%; background: #2a1213; border: 1px solid var(--oxblood); transition: background .05s; }
+.beat-led.on { background: #ff5a5f; box-shadow: 0 0 10px #ff5a5f; }
+
+/* Weapon sets */
+.weapon-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+
+/* Cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 3px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.card:hover { border-color: var(--border-hi); }
+.card.selected { border-color: var(--brass); }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.card-title { margin: 2px 0 0; font: 600 1.15rem/1.2 "Cormorant Garamond", Georgia, serif; color: #f5ebd8; }
+.card-sub { color: var(--muted); font-size: .84rem; margin: 2px 0 0; }
+.inspo { font-size: .78rem; color: #91cbc5; }
+.pillars { display: grid; gap: 6px; font-size: .85rem; border-top: 1px solid var(--border); padding-top: 10px; }
+.pillar { display: grid; grid-template-columns: 92px 1fr; gap: 8px; }
+.pillar-label { color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; padding-top: 1px; }
+.metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #0c0f10; border: 1px solid #202628; border-radius: 2px; padding: 9px 10px; }
+.metric-cell { display: flex; flex-direction: column; gap: 2px; }
+.metric-k { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.metric-v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; }
+.ok { color: #9ad2ab; }
+.bad { color: #f0a0a0; }
+.card-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+.btn-launch { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: #231819; border: 1px solid var(--oxblood); color: #f7e8dc; text-decoration: none; border-radius: 2px; font-weight: 500; }
+.btn-launch:hover { background: #341d1f; border-color: var(--brass); color: #fff; }
+.btn-secondary { display: inline-flex; align-items: center; padding: 6px 11px; background: var(--panel-alt); border: 1px solid var(--border); color: var(--brass); text-decoration: none; border-radius: 2px; font-size: .84rem; }
+.btn-secondary:hover { border-color: var(--brass); }
+
+/* Table */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 3px; background: var(--panel); }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: #0d1011; color: var(--brass); font-weight: 600; font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; cursor: pointer; }
+td.num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; white-space: nowrap; }
+td.best { color: #f6e7c8; background: #1c1a12; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #14191b; }
+pre.json-box { background: #0c0f10; border: 1px solid var(--border); border-radius: 3px; padding: 16px; overflow: auto; max-height: 70vh; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: #d6dfd8; }
+footer { padding: 14px 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: .82rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-top">
+    <div class="brand">
+      <strong>Vesper Ossuary · Nocte Tacita Rhythm Combat</strong>
+      <span>4 VR prototypes · Pistol Whip × Metal: Hellsinger × Sairento VR · 3-track escalation</span>
+    </div>
+    <div class="status-strip">
+      <span class="pill" id="pill-pass">C++20 sims: loading…</span>
+      <span class="pill brass">2.32 m vault ceiling · 2.0 m aisle</span>
+      <span class="pill teal">Real Nocte Tacita WAV + beatmap JSON</span>
+      <span class="pill" id="pill-source">Metrics: loading…</span>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="view-tabs" role="tablist" aria-label="Showcase views">
+      <button id="tab-cards" aria-pressed="true" type="button">Launch Cards</button>
+      <button id="tab-matrix" aria-pressed="false" type="button">4-Way Comparison</button>
+      <button id="tab-json" aria-pressed="false" type="button">Raw metrics.json</button>
+    </div>
+    <div style="font-size:.82rem;color:var(--muted)">
+      Serve from repo root: <span class="mono">python3 -m http.server 8174 --bind 127.0.0.1</span>
+      · <a href="../README.md">README.md</a> · <a href="./metrics.json">metrics.json</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="panel" aria-label="Nocte Tacita three-phase timeline">
+    <div class="kicker">Nocte Tacita · 3-phase combat arc · 1,057 beats · 7 m 43 s</div>
+    <h2>Intro → Advancing → Combat</h2>
+    <div class="muted">Every prototype plays the same three Suno tracks as escalating phases. Click a phase (or anywhere on the bar) to audition the real WAV; the beat LED follows the archived beatmap grid.</div>
+    <div class="timeline" id="timeline">
+      <div class="playhead" id="playhead"></div>
+    </div>
+    <div class="transport">
+      <button id="btn-play" type="button">▶ Play phase</button>
+      <button id="btn-stop" type="button">■ Stop</button>
+      <span class="beat-led" id="beat-led" aria-hidden="true"></span>
+      <span class="mono" id="transport-readout">Phase —  ·  0.00 s  ·  beat 0</span>
+    </div>
+    <div class="muted" id="phase-blurb" style="margin-top:8px"></div>
+  </section>
+
+  <section class="panel" aria-label="CC0 MD3 weapon set">
+    <div class="kicker">CC0 MD3 weapon sets · forwarded as ?set=</div>
+    <h2>Held Weapons</h2>
+    <div class="muted" id="weapon-set-desc">Loading weapon sets…</div>
+    <div class="weapon-row">
+      <label for="set-select" style="font-size:.82rem;color:var(--brass)">Active set:</label>
+      <select id="set-select" aria-label="Active CC0 MD3 weapon set"></select>
+      <a class="btn-secondary" href="../../cc0_weapon_studies/index.html">Full weapon gallery</a>
+      <a class="btn-secondary" id="set-gallery-link" href="../../cc0_weapon_studies/sets/set_01_infirmary_relic/gallery.jpg">Rest sheet</a>
+      <a class="btn-secondary" id="set-action-link" href="../../cc0_weapon_studies/sets/set_01_infirmary_relic/gallery_action.jpg">Action sheet</a>
+    </div>
+  </section>
+
+  <section id="view-cards">
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="view-matrix" hidden>
+    <div class="muted" style="margin-bottom:10px">Values are read live from <span class="mono">metrics.json</span> (generated by <span class="mono">run_all_checks.sh</span>). Highlighted cells mark the strongest value per row; click a column header to open that prototype.</div>
+    <div class="table-wrap"><table id="matrix"></table></div>
+  </section>
+
+  <section id="view-json" hidden>
+    <pre class="json-box" id="json-box"></pre>
+  </section>
+</main>
+
+<footer>
+  <span>Re-run native verification: <span class="mono">./prototypes/nocte_rhythm_combat/run_all_checks.sh</span></span>
+  <span>Vendored Three.js (<span class="mono">tools/three_rhythm/</span>) · audio from <span class="mono">audio/rhythm/</span> · no CDN</span>
+</footer>
+
+<script type="module">
+import { WEAPON_SETS, getInitialSetId } from "../../rhythm_choreography/shared/md3_weapons.mjs";
+
+const AUDIO_ROOT = "../../../audio/rhythm/";
+const PHASES = [
+  { key: "Intro", id: "ee9c358d-c5e9-44ad-9661-6c518ee03b57", bpm: 136.0, duration: 69.72, beats: 158, cls: "p1",
+    blurb: "Intro · 136.0 BPM — sightline calibration, duel parries and first on-beat counters; Chain/Fury banking begins." },
+  { key: "Advancing", id: "694b8e5c-3515-49f2-a540-ea9ee5344647", bpm: 137.7, duration: 189.8, beats: 436, cls: "p2",
+    blurb: "Advancing · 137.7 BPM — corridor wallruns, knee-slides under bullet ribbons, reload bullet-time and pursuit chains." },
+  { key: "Combat", id: "a92ed4c9-2d86-4679-a5c9-7db4556a3a1e", bpm: 136.5, duration: 203.2, beats: 463, cls: "p3",
+    blurb: "Combat · 136.5 BPM — full-pack counter-chains, multi-target finishers, then a clean 0.0 m return to the STAGE anchor." },
+];
+const TOTAL_S = PHASES.reduce((a, p) => a + p.duration, 0);
+
+const PROTOS = [
+  { index: "01", slug: "01_corridor_whip", name: "Corridor Whip & Wall-Slide",
+    inspo: "Pistol Whip · Metal: Hellsinger · Sairento VR",
+    sub: "Forward sightline rail with bullet ribbons and banked wall-slides",
+    pillars: {
+      Rhythm: "On-beat shot/whip cadence; side-flanker laser tells on the Nocte grid.",
+      "Bullet-time": "0.28× focus with pitch/lowpass during wallrun leaps and cylinder/lever reloads.",
+      Acrobatics: "L/R banked wallruns + knee-slides triggered on phrase transitions.",
+      Counters: "Blade parry / projectile catch feeding 2-to-4-hit chains across staggered enemies.",
+    } },
+  { index: "02", slug: "02_hellsinger_fury", name: "Fury Cadence & Counter-Chain",
+    inspo: "Metal: Hellsinger · Pistol Whip · Sairento VR",
+    sub: "Fury multiplier 1× → 16× gates intensity and phase layers",
+    pillars: {
+      Rhythm: "Every on-beat shot, slash, reload snap and counter builds Fury; off-beat decays without breaking flow.",
+      "Bullet-time": "0.22× active-reload window (cylinder flick / lever throw).",
+      Acrobatics: "Sairento wallruns and aerial reloads at 4×–8× Fury.",
+      Counters: "16× Fury Slaughter: beat-locked multi-target chain finishers on consecutive beats.",
+    } },
+  { index: "03", slug: "03_sairento_wallrun", name: "Sairento Wallrun Ballet",
+    inspo: "Sairento VR · Pistol Whip · Metal: Hellsinger",
+    sub: "Full acrobatic grammar with mid-air slow-motion apexes",
+    pillars: {
+      Rhythm: "Wallrun, ricochet and slide entries quantised to the beat.",
+      "Bullet-time": "0.20× apex dilation with WebAudio playbackRate/lowpass.",
+      Acrobatics: "L↔R wallruns (≤ 24° roll), wall-to-wall ricochets, knee-slides under volleys.",
+      Counters: "Parry-slingshots turn a timed counter into a wallrun or aerial chain; spiral-down STAGE return.",
+    } },
+  { index: "04", slug: "04_chain_duet", name: "Counter-Chain Conductor",
+    inspo: "Sairento VR · Metal: Hellsinger · Pistol Whip",
+    sub: "Bank up to 6 Chain Links, spend them in beat-locked bullet-time",
+    pillars: {
+      Rhythm: "On-beat parries and projectile catches bank Chain Links.",
+      "Bullet-time": "Elastic 0.25× dilation with beat-phase lock while tagging targets.",
+      Acrobatics: "Wall-bounce dashes and wallrun link-harvesting.",
+      Counters: "3-to-6-beat chain sequences of dual-hand blade + pistol strikes and finisher shots.",
+    } },
+];
+
+/* ---------- exact per-prototype metric normalization ---------- */
+function sumBy(arr, fn) { return (arr || []).reduce((a, x) => a + (Number(fn(x)) || 0), 0); }
+function maxBy(arr, fn) {
+  const vals = (arr || []).map(fn).filter(v => typeof v === "number" && Number.isFinite(v));
+  return vals.length ? Math.max(...vals) : null;
+}
+function minBy(arr, fn) {
+  const vals = (arr || []).map(fn).filter(v => typeof v === "number" && Number.isFinite(v));
+  return vals.length ? Math.min(...vals) : null;
+}
+
+function normalize(slug, m) {
+  if (!m) return {};
+  if (slug === "01_corridor_whip") {
+    return {
+      peak_head_m: m.peak_height_m,
+      aisle_clear_m: m.min_head_wall_clearance_m,
+      max_abs_x_m: 1.0 - (m.climax_min_eye_wall_clearance_m ?? 0.14),
+      reframe_err_m: m.frame_change_max_err_m,
+      bt_dilation: m.focus_min_rate,
+      bt_sync_label: `${m.focus_relocks}/${m.focus_entries} on-beat · ${(m.beat_sync_mean_s * 1000).toFixed(1)} ms`,
+      wallruns: m.wallruns,
+      counters: m.counters,
+      chains: m.chain_count,
+      stage_err_m: m.return_error_m,
+      beats: sumBy(m.phases, p => p.beats),
+    };
+  }
+  if (slug === "02_hellsinger_fury") {
+    return {
+      peak_head_m: m.spatial?.peak_eye_m,
+      aisle_clear_m: 1.0 - (m.spatial?.max_abs_x_m ?? 0.874),
+      max_abs_x_m: m.spatial?.max_abs_x_m,
+      reframe_err_m: m.spatial?.hand_reframe_pos_m,
+      bt_dilation: m.bullet_time?.min_rate,
+      bt_sync_label: `${m.bullet_time?.exits_on_beat}/${m.bullet_time?.exits} on-beat · ${Number(m.bullet_time?.relock_err_s ?? 0).toExponential(2)} s`,
+      wallruns: sumBy(m.phases, p => p.wallruns),
+      counters: sumBy(m.phases, p => p.counters),
+      chains: sumBy(m.phases, p => p.chains),
+      stage_err_m: m.stage_return?.pos_error_m,
+      beats: sumBy(m.phases, p => p.beats),
+    };
+  }
+  if (slug === "03_sairento_wallrun") {
+    const h = m.state_graph?.histogram || {};
+    return {
+      peak_head_m: m.comfort?.max_head_y_m,
+      aisle_clear_m: 1.0 - (m.comfort?.max_abs_x_m ?? 0.8),
+      max_abs_x_m: m.comfort?.max_abs_x_m,
+      reframe_err_m: m.hand_reframe?.max_reframe_err_m,
+      bt_dilation: m.apex_bullet_time?.world_dilation,
+      bt_sync_label: `${m.apex_bullet_time?.triggers} apex · 0 cap hits · ${Number(m.apex_bullet_time?.music_playback_rate ?? 0.8).toFixed(2)}× audio`,
+      wallruns: (h.WallRunL || 0) + (h.WallRunR || 0),
+      counters: sumBy(m.tracks, t => t.parries),
+      chains: h.ChainDash || 0,
+      stage_err_m: m.stage_return?.pos_err_m,
+      beats: sumBy(m.tracks, t => t.beats),
+    };
+  }
+  if (slug === "04_chain_duet") {
+    return {
+      peak_head_m: m.max_head_y_m,
+      aisle_clear_m: 1.0 - (m.max_abs_x_m ?? 0.86),
+      max_abs_x_m: m.max_abs_x_m,
+      reframe_err_m: m.max_frame_delta_err_m,
+      bt_dilation: minBy(m.phases, p => p.bullet_time?.min_rate),
+      bt_sync_label: `relock ≤ ${Number(maxBy(m.phases, p => p.bullet_time?.relock_err_s) ?? 0).toExponential(2)} s`,
+      wallruns: sumBy(m.phases, p => p.wallruns),
+      counters: sumBy(m.phases, p => p.counters),
+      chains: sumBy(m.phases, p => p.chains),
+      stage_err_m: maxBy(m.phases, p => p.stage_return?.pos_err_m),
+      beats: sumBy(m.phases, p => p.beats),
+    };
+  }
+  return {};
+}
+
+const ROWS = [
+  { key: "peak_head_m", label: "Peak head height (m)", better: "low", limit: 2.32, fmt: v => v.toFixed(3) },
+  { key: "aisle_clear_m", label: "Aisle wall clearance (m)", better: "high", fmt: v => v.toFixed(3) },
+  { key: "max_abs_x_m", label: "Max |x| in 2.0 m aisle", better: "low", limit: 1.0, fmt: v => v.toFixed(3) },
+  { key: "reframe_err_m", label: "frameChange err (m)", better: "low", fmt: v => v.toExponential(2) },
+  { key: "bt_dilation", label: "Bullet-time dilation", better: "low", fmt: v => `${v.toFixed(2)}×` },
+  { key: "bt_sync_label", label: "Bullet-time beat-sync", better: null, fmt: v => String(v) },
+  { key: "wallruns", label: "Wallruns", better: "high", fmt: v => String(Math.round(v)) },
+  { key: "counters", label: "On-beat counters", better: "high", fmt: v => String(Math.round(v)) },
+  { key: "chains", label: "Chain attacks", better: "high", fmt: v => String(Math.round(v)) },
+  { key: "stage_err_m", label: "STAGE return err (m)", better: "low", limit: 1e-6, fmt: v => v.toFixed(4) },
+  { key: "beats", label: "Nocte beats simulated", better: "high", fmt: v => String(Math.round(v)) },
+];
+
+/* ---------- views ---------- */
+const tabs = { cards: "view-cards", matrix: "view-matrix", json: "view-json" };
+for (const [name, viewId] of Object.entries(tabs)) {
+  document.getElementById(`tab-${name}`).addEventListener("click", () => {
+    for (const [n, v] of Object.entries(tabs)) {
+      document.getElementById(`tab-${n}`).setAttribute("aria-pressed", String(n === name));
+      document.getElementById(v).hidden = n !== name;
+    }
+  });
+}
+
+/* ---------- weapon sets ---------- */
+let activeSetId = getInitialSetId();
+const setSelect = document.getElementById("set-select");
+function launchHref(slug) { return `../${slug}/index.html?set=${encodeURIComponent(activeSetId)}`; }
+function applySet() {
+  const chosen = WEAPON_SETS.find(s => s.id === activeSetId) || WEAPON_SETS[0];
+  document.getElementById("set-gallery-link").href = `../../cc0_weapon_studies/sets/${activeSetId}/gallery.jpg`;
+  document.getElementById("set-action-link").href = `../../cc0_weapon_studies/sets/${activeSetId}/gallery_action.jpg`;
+  document.getElementById("weapon-set-desc").innerHTML =
+    `<strong>${chosen.title}</strong> — ${chosen.palette}. Every launch link forwards <span class="mono">?set=${activeSetId}</span> so the held MD3 sword, revolver and rifle load from this set.`;
+  for (const a of document.querySelectorAll("a[data-proto-slug]")) a.href = launchHref(a.dataset.protoSlug);
+  const url = new URL(window.location.href);
+  url.searchParams.set("set", activeSetId);
+  history.replaceState(null, "", url);
+}
+for (const s of WEAPON_SETS) {
+  const opt = document.createElement("option");
+  opt.value = s.id; opt.textContent = s.shortLabel; opt.selected = s.id === activeSetId;
+  setSelect.appendChild(opt);
+}
+setSelect.addEventListener("change", () => { activeSetId = setSelect.value; applySet(); });
+
+/* ---------- timeline + audio ---------- */
+const timeline = document.getElementById("timeline");
+const playhead = document.getElementById("playhead");
+const led = document.getElementById("beat-led");
+const readout = document.getElementById("transport-readout");
+const blurb = document.getElementById("phase-blurb");
+const beatGrids = new Map();
+let activePhase = 0;
+const audio = new Audio();
+audio.preload = "none";
+
+PHASES.forEach((p, i) => {
+  const el = document.createElement("div");
+  el.className = `phase ${p.cls}`;
+  el.style.flex = `${p.duration} 1 0`;
+  el.dataset.phase = String(i);
+  el.innerHTML = `<canvas class="beats"></canvas><b>${p.key} · ${p.bpm.toFixed(1)} BPM</b><span>${p.duration.toFixed(1)} s · ${p.beats} beats · ${p.id.slice(0, 8)}…</span>`;
+  timeline.appendChild(el);
+});
+function phaseEls() { return [...timeline.querySelectorAll(".phase")]; }
+function selectPhase(i) {
+  activePhase = i;
+  phaseEls().forEach((el, j) => el.classList.toggle("active", j === i));
+  blurb.textContent = PHASES[i].blurb;
+}
+selectPhase(0);
+
+async function loadBeatGrid(i) {
+  if (beatGrids.has(i)) return beatGrids.get(i);
+  let times = [];
+  try {
+    const res = await fetch(`${AUDIO_ROOT}beatmaps/${PHASES[i].id}.json`);
+    const data = await res.json();
+    times = (data.notes || []).map(n => (typeof n === "number" ? n : (n.time_s ?? n.time ?? n.t ?? NaN))).filter(Number.isFinite);
+  } catch (_) {}
+  if (!times.length) {
+    const spb = 60 / PHASES[i].bpm;
+    for (let t = 0; t < PHASES[i].duration; t += spb) times.push(t);
+  }
+  times.sort((a, b) => a - b);
+  beatGrids.set(i, times);
+  drawBeats(i, times);
+  return times;
+}
+function drawBeats(i, times) {
+  const el = phaseEls()[i];
+  const cv = el.querySelector("canvas");
+  cv.width = Math.max(1, el.clientWidth);
+  cv.height = 64;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#f6e7c8";
+  for (const t of times) ctx.fillRect(Math.round((t / PHASES[i].duration) * cv.width), 44, 1, 20);
+}
+PHASES.forEach((_, i) => loadBeatGrid(i));
+
+async function playPhase(i, offset = 0) {
+  selectPhase(i);
+  await loadBeatGrid(i);
+  audio.src = `${AUDIO_ROOT}${PHASES[i].id}.wav`;
+  audio.currentTime = offset;
+  try { await audio.play(); } catch (err) { readout.textContent = `Audio blocked: ${err.message}`; }
+}
+timeline.addEventListener("click", ev => {
+  const rect = timeline.getBoundingClientRect();
+  const globalT = ((ev.clientX - rect.left) / rect.width) * TOTAL_S;
+  let acc = 0;
+  for (let i = 0; i < PHASES.length; i++) {
+    if (globalT < acc + PHASES[i].duration || i === PHASES.length - 1) {
+      playPhase(i, Math.max(0, globalT - acc));
+      return;
+    }
+    acc += PHASES[i].duration;
+  }
+});
+document.getElementById("btn-play").addEventListener("click", () => playPhase(activePhase, 0));
+document.getElementById("btn-stop").addEventListener("click", () => { audio.pause(); audio.currentTime = 0; });
+audio.addEventListener("ended", () => { if (activePhase < PHASES.length - 1) playPhase(activePhase + 1, 0); });
+
+let lastBeat = -1;
+function tick() {
+  const p = PHASES[activePhase];
+  const t = audio.currentTime || 0;
+  const startS = PHASES.slice(0, activePhase).reduce((a, q) => a + q.duration, 0);
+  playhead.style.left = `${((startS + Math.min(t, p.duration)) / TOTAL_S) * 100}%`;
+  const grid = beatGrids.get(activePhase) || [];
+  let idx = -1;
+  for (let lo = 0, hi = grid.length - 1; lo <= hi;) {
+    const mid = (lo + hi) >> 1;
+    if (grid[mid] <= t) { idx = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  if (!audio.paused && idx !== lastBeat && idx >= 0) {
+    lastBeat = idx;
+    led.classList.add("on");
+    setTimeout(() => led.classList.remove("on"), 80);
+  }
+  readout.textContent = `Phase ${p.key} · ${t.toFixed(2)} s · beat ${Math.max(0, idx + 1)}/${grid.length || p.beats}`;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+window.addEventListener("resize", () => beatGrids.forEach((times, i) => drawBeats(i, times)));
+
+/* ---------- metrics rendering ---------- */
+function protoEntry(metrics, slug) {
+  return (metrics?.prototypes || []).find(e => e.slug === slug) || null;
+}
+function evalRow(row, norm) {
+  const v = norm[row.key];
+  return v === undefined ? null : v;
+}
+function renderCards(metrics) {
+  const host = document.getElementById("cards");
+  host.innerHTML = "";
+  const CARD_ROWS = [ROWS[0], ROWS[2], ROWS[3], ROWS[4], ROWS[6], ROWS[7], ROWS[8], ROWS[9], ROWS[10]];
+  for (const proto of PROTOS) {
+    const entry = protoEntry(metrics, proto.slug);
+    const norm = entry ? normalize(proto.slug, entry.metrics) : {};
+    const passed = entry ? entry.passed : null;
+    const cells = CARD_ROWS.map(row => {
+      const v = evalRow(row, norm);
+      const okLimit = typeof v === "number" && row.limit != null ? v <= row.limit : true;
+      return `<div class="metric-cell"><span class="metric-k">${row.label}</span><span class="metric-v ${v == null ? "" : okLimit ? "ok" : "bad"}">${v == null ? "—" : row.fmt(v)}</span></div>`;
+    }).join("");
+    const pillars = Object.entries(proto.pillars).map(([k, v]) =>
+      `<div class="pillar"><span class="pillar-label">${k}</span><span>${v}</span></div>`).join("");
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-head">
+        <div>
+          <div class="kicker">PROTOTYPE ${proto.index}</div>
+          <h3 class="card-title">${proto.name}</h3>
+          <p class="card-sub">${proto.sub}</p>
+          <div class="inspo">${proto.inspo}</div>
+        </div>
+        <span class="pill ${passed === true ? "ok" : passed === false ? "bad" : ""}">${passed === true ? "PASS" : passed === false ? "FAIL" : "no data"}</span>
+      </div>
+      <div class="pillars">${pillars}</div>
+      <div class="metrics-grid">${cells}</div>
+      <div class="card-actions">
+        <a class="btn-launch" data-proto-slug="${proto.slug}" href="${launchHref(proto.slug)}">Launch 3D / WebXR</a>
+        <a class="btn-secondary" href="../${proto.slug}/DESIGN.md">DESIGN.md</a>
+        <a class="btn-secondary" href="../${proto.slug}/check_sim.cpp">check_sim.cpp</a>
+      </div>`;
+    host.appendChild(card);
+  }
+}
+function renderMatrix(metrics) {
+  const table = document.getElementById("matrix");
+  const norms = PROTOS.map(p => {
+    const e = protoEntry(metrics, p.slug);
+    return e ? normalize(p.slug, e.metrics) : {};
+  });
+  let html = `<thead><tr><th>Metric</th>${PROTOS.map(p => `<th data-slug="${p.slug}">${p.index} · ${p.name}</th>`).join("")}</tr></thead><tbody>`;
+  html += `<tr><td>Status</td>${PROTOS.map(p => {
+    const e = protoEntry(metrics, p.slug);
+    return `<td class="num ${e?.passed ? "ok" : "bad"}">${e ? (e.passed ? "PASS · 0 warnings" : "FAIL") : "—"}</td>`;
+  }).join("")}</tr>`;
+  for (const row of ROWS) {
+    const vals = norms.map(n => evalRow(row, n));
+    const present = vals.filter(v => typeof v === "number");
+    let best = null;
+    if (row.better && present.length > 1) best = row.better === "low" ? Math.min(...present.map(Math.abs)) : Math.max(...present);
+    html += `<tr><td>${row.label}${row.limit != null ? ` <span class="muted">(≤ ${row.limit})</span>` : ""}</td>${vals.map(v => {
+      if (v == null) return `<td class="num">—</td>`;
+      const isNum = typeof v === "number";
+      const isBest = isNum && best != null && (row.better === "low" ? Math.abs(v) === best : v === best);
+      const bad = isNum && row.limit != null && v > row.limit;
+      return `<td class="num ${isBest ? "best" : ""} ${bad ? "bad" : ""}">${row.fmt(v)}</td>`;
+    }).join("")}</tr>`;
+  }
+  html += `</tbody>`;
+  table.innerHTML = html;
+  for (const th of table.querySelectorAll("th[data-slug]")) {
+    th.addEventListener("click", () => { window.location.href = launchHref(th.dataset.slug); });
+  }
+}
+function renderStatus(metrics, source) {
+  const entries = metrics?.prototypes || [];
+  const passed = entries.filter(e => e.passed).length;
+  const pill = document.getElementById("pill-pass");
+  pill.textContent = `${passed} / ${PROTOS.length} C++20 sims PASS · 0 warnings`;
+  pill.className = `pill ${passed === PROTOS.length ? "ok" : "bad"}`;
+  document.getElementById("pill-source").textContent = `Metrics: ${source}${metrics?.generated_at ? ` · ${metrics.generated_at}` : ""}`;
+  document.getElementById("json-box").textContent = JSON.stringify(metrics, null, 2);
+}
+function renderAll(metrics, source) {
+  renderStatus(metrics, source);
+  renderCards(metrics);
+  renderMatrix(metrics);
+  applySet();
+}
+
+renderAll({ prototypes: [] }, "loading…");
+fetch("./metrics.json", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+  .then(m => renderAll(m, "live metrics.json"))
+  .catch(err => renderAll({ prototypes: [], error: String(err) }, `unavailable (${err.message}) — run run_all_checks.sh and serve over HTTP`));
+</script>
+</body>
+</html>

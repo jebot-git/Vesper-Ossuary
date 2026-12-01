@@ -1,0 +1,334 @@
+{
+  "id": "gutter_crawler",
+  "enemy_id": "gutter_crawler",
+  "name": "Gutter Malform",
+  "floor": "Floor 1",
+  "district": "Quarantine Close",
+  "role": "local",
+  "batch": 1,
+  "source_slug": "pixelated-malformed-zombie-0",
+  "source_page": "https://opengameart.org/content/pixelated-malformed-zombie-0",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "target_height_m": 0.85,
+  "floating": false,
+  "materials": {
+    "primary": "necrotic_skin",
+    "secondary": "blood_maw",
+    "bone": "bone_ivory",
+    "accent": "blood_maw"
+  },
+  "palette": {
+    "primary": "#9c8d7a",
+    "secondary": "#6b1b1b",
+    "bone": "#ded5c0",
+    "accent": "#cc2e2e"
+  },
+  "silhouette_notes": "Low-slung floor crawler with split torso, dripping exposed ribcage, mismatched bulging bloodshot eyes, and dragging hands.",
+  "weak_point": "Exposed dorsal spine & bulging asymmetric skull-eyes",
+  "tell_pose": "Hunches flat against the stones, jaw unhinging wide with eyes flaring",
+  "strike_pose": "Low ankle-height lunge bite forward along the flagstones",
+  "combat_behavior": "Low-profile ankle threat forcing downward guard angles or sidestep dodges in narrow quarantine lanes.",
+  "source": {
+    "source_id": "pixelated-malformed-zombie-0",
+    "title": "Pixelated Malformed Zombie",
+    "author": "MedicineStorm",
+    "url": "https://opengameart.org/content/pixelated-malformed-zombie-0",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "quadruped_stalker",
+  "parts": [
+    {
+      "id": "pelvis",
+      "kind": "gut",
+      "role": "pelvis",
+      "pos": [
+        -0.3,
+        0.0,
+        0.18
+      ],
+      "size": [
+        0.24,
+        0.22,
+        0.14
+      ],
+      "zone": "secondary"
+    },
+    {
+      "id": "entrails",
+      "parent": "pelvis",
+      "kind": "tentacle",
+      "role": "tail",
+      "pos": [
+        -0.18,
+        -0.08,
+        -0.02
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          -0.2,
+          -0.06,
+          -0.04
+        ],
+        [
+          -0.42,
+          -0.02,
+          -0.06
+        ]
+      ],
+      "radii": [
+        0.05,
+        0.036,
+        0.018
+      ],
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "torso",
+      "parent": "pelvis",
+      "kind": "torso",
+      "role": "torso",
+      "pos": [
+        0.28,
+        0.0,
+        0.1
+      ],
+      "rot_deg": [
+        0,
+        58,
+        0
+      ],
+      "size": [
+        0.18,
+        0.24,
+        0.26
+      ],
+      "zone": "secondary"
+    },
+    {
+      "id": "ribcage",
+      "parent": "torso",
+      "kind": "ribcage",
+      "pos": [
+        0.04,
+        0.0,
+        0.02
+      ],
+      "size": [
+        0.18,
+        0.25,
+        0.24
+      ],
+      "zone": "bone_horn"
+    },
+    {
+      "id": "blood_core",
+      "parent": "torso",
+      "kind": "core",
+      "pos": [
+        0.06,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.12,
+        0.15,
+        0.18
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "head",
+      "parent": "torso",
+      "kind": "skull",
+      "role": "head",
+      "pos": [
+        0.06,
+        0.02,
+        0.3
+      ],
+      "rot_deg": [
+        12,
+        -48,
+        -8
+      ],
+      "size": [
+        0.22,
+        0.2,
+        0.22
+      ],
+      "zone": "bone_horn"
+    },
+    {
+      "id": "jaw",
+      "parent": "head",
+      "kind": "jaw_lower",
+      "role": "jaw",
+      "pos": [
+        0.06,
+        0.0,
+        -0.1
+      ],
+      "size": [
+        0.18,
+        0.16,
+        0.07
+      ],
+      "num_teeth": 9,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "eye_big",
+      "parent": "head",
+      "kind": "eye",
+      "role": "weakpoint",
+      "pos": [
+        0.17,
+        -0.07,
+        0.04
+      ],
+      "size": [
+        0.068,
+        0.068,
+        0.068
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "eye_small",
+      "parent": "head",
+      "kind": "eye",
+      "pos": [
+        0.18,
+        0.08,
+        0.01
+      ],
+      "size": [
+        0.038,
+        0.038,
+        0.038
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "arm_r",
+      "parent": "torso",
+      "kind": "limb",
+      "role": "arm_r",
+      "pos": [
+        0.02,
+        -0.25,
+        0.16
+      ],
+      "rot_deg": [
+        0,
+        -58,
+        0
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.18,
+          -0.1,
+          -0.12
+        ],
+        [
+          0.42,
+          -0.06,
+          -0.32
+        ]
+      ],
+      "radii": [
+        0.078,
+        0.062,
+        0.05
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "hand_r",
+      "parent": "arm_r",
+      "kind": "hand",
+      "role": "weapon",
+      "pos": [
+        0.42,
+        -0.06,
+        -0.32
+      ],
+      "size": [
+        0.22,
+        0.09,
+        0.05
+      ],
+      "num_digits": 4,
+      "zone": "primary"
+    },
+    {
+      "id": "arm_l",
+      "parent": "torso",
+      "kind": "limb",
+      "role": "arm_l",
+      "pos": [
+        0.02,
+        0.25,
+        0.16
+      ],
+      "rot_deg": [
+        0,
+        -58,
+        0
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.2,
+          0.1,
+          -0.1
+        ],
+        [
+          0.4,
+          0.08,
+          -0.32
+        ]
+      ],
+      "radii": [
+        0.078,
+        0.062,
+        0.05
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "hand_l",
+      "parent": "arm_l",
+      "kind": "hand",
+      "pos": [
+        0.4,
+        0.08,
+        -0.32
+      ],
+      "size": [
+        0.22,
+        0.09,
+        0.05
+      ],
+      "num_digits": 4,
+      "zone": "primary"
+    }
+  ]
+}

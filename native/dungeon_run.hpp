@@ -297,7 +297,7 @@ struct DungeonRun {
         if(cell.branch)prepare(*cell.branch,cell.branch->forward);
         if(cell.crossroad)prepare(*cell.crossroad,cell.crossroad->forward);
         art=buildDungeonArt(cell,openedChests.contains(cell.index),openedSecondChests.contains(cell.index),false,-1,brokenIn(cell.index),floorBands,
-            mimic.active==MimicState::key(cell.index,false),mimic.active==MimicState::key(cell.index,true));
+            rhythmGroups || mimic.active==MimicState::key(cell.index,false),rhythmGroups || mimic.active==MimicState::key(cell.index,true));
         auto inscribe=[&](DungeonArt& shell,int level){
             if(!shell.inscription)return;
             const auto& m=*shell.inscription;
@@ -417,7 +417,7 @@ struct DungeonRun {
             auto moulding=frame.take();art.mesh.insert(art.mesh.end(),moulding.mesh.begin(),moulding.mesh.end());
             const bool solidReturn=aperture.solidReturn;
             const std::vector<masonry::FloorGateBand> receivingBand{{cell.index,solidReturn?landing->center:aperture.receiverCenter,solidReturn?landing->halfWidth:aperture.halfWidth}};
-            auto next=buildDungeonArt(room,openedChests.contains(room.index),openedSecondChests.contains(room.index),true,cell.index,brokenIn(room.index),receivingBand);
+            auto next=buildDungeonArt(room,openedChests.contains(room.index),openedSecondChests.contains(room.index),true,cell.index,brokenIn(room.index),receivingBand,rhythmGroups,rhythmGroups);
             inscribe(next,room.level);
             furnish(next,room.index);
             const auto architecture=next.mesh.size();

@@ -1,0 +1,588 @@
+{
+  "id": "viaduct_harvester",
+  "enemy_id": "viaduct_harvester",
+  "name": "Viaduct Harvester",
+  "floor": "Floor 7",
+  "district": "Mourning Viaduct",
+  "role": "local",
+  "batch": 3,
+  "source_slug": "orc-that-hunts-humans",
+  "source_page": "https://opengameart.org/content/orc-that-hunts-humans",
+  "build_mode": "psx_angular",
+  "build_path": "psx_angular",
+  "target_height_m": 2.28,
+  "floating": false,
+  "materials": {
+    "primary": "necrotic_skin",
+    "secondary": "rusted_iron",
+    "bone": "bone_ivory",
+    "accent": "blood_maw"
+  },
+  "palette": {
+    "primary": "#4a4b4f",
+    "secondary": "#2c2b2e",
+    "bone": "#cfc7b2",
+    "accent": "#b02a2a"
+  },
+  "silhouette_notes": "Towering ash-skinned muscular hunter with twin shoulder trophy-cysts wielding a huge two-handed curved iron harvesting scythe.",
+  "weak_point": "Swollen twin trophy-cysts pulsing on either side of its neck",
+  "tell_pose": "Draws the huge iron scythe far behind its right hip, leaning into the viaduct gale",
+  "strike_pose": "Wide sweeping polearm harvest-arc spanning the bridge width",
+  "combat_behavior": "Heavy reach polearm enemy; telegraph gives two full beats to brace a vertical guard or duck/sidestep.",
+  "source": {
+    "source_id": "orc-that-hunts-humans",
+    "title": "Orc That Hunts Humans",
+    "author": "Commander",
+    "url": "https://opengameart.org/content/orc-that-hunts-humans",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "biped_brute",
+  "parts": [
+    {
+      "id": "pelvis",
+      "type": "wedge_torso",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        0.92
+      ],
+      "size": [
+        0.3,
+        0.36,
+        0.24
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_rot": [
+          0,
+          -10,
+          -18
+        ],
+        "strike_rot": [
+          0,
+          14,
+          24
+        ],
+        "strike_pos": [
+          0.16,
+          0,
+          -0.04
+        ],
+        "stagger_rot": [
+          0,
+          -18,
+          12
+        ]
+      }
+    },
+    {
+      "id": "loincloth",
+      "parent": "pelvis",
+      "type": "folded_apron",
+      "zone": "secondary",
+      "pos": [
+        0.04,
+        0.0,
+        -0.06
+      ],
+      "size": [
+        0.24,
+        0.34,
+        0.44
+      ],
+      "flare_x": 0.06
+    },
+    {
+      "id": "torso",
+      "parent": "pelvis",
+      "type": "trapezoid_chest",
+      "zone": "primary",
+      "pos": [
+        0.04,
+        0.0,
+        0.38
+      ],
+      "size": [
+        0.36,
+        0.52,
+        0.52
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -12,
+          -20
+        ],
+        "strike_rot": [
+          0,
+          18,
+          28
+        ],
+        "stagger_rot": [
+          0,
+          -16,
+          8
+        ]
+      }
+    },
+    {
+      "id": "pauldron_r",
+      "parent": "torso",
+      "type": "box_chassis",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        -0.32,
+        0.22
+      ],
+      "size": [
+        0.24,
+        0.2,
+        0.18
+      ],
+      "rot": [
+        12,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "pauldron_l",
+      "parent": "torso",
+      "type": "box_chassis",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.32,
+        0.22
+      ],
+      "size": [
+        0.24,
+        0.2,
+        0.18
+      ],
+      "rot": [
+        -12,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cyst_r",
+      "parent": "torso",
+      "role": "weakpoint",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.08,
+        -0.22,
+        0.34
+      ],
+      "size": [
+        0.16,
+        0.16,
+        0.18
+      ],
+      "rot": [
+        18,
+        10,
+        0
+      ]
+    },
+    {
+      "id": "cyst_l",
+      "parent": "torso",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.08,
+        0.22,
+        0.34
+      ],
+      "size": [
+        0.16,
+        0.16,
+        0.18
+      ],
+      "rot": [
+        -18,
+        10,
+        0
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "torso",
+      "role": "head",
+      "type": "chisel_skull",
+      "zone": "primary",
+      "pos": [
+        0.14,
+        0.0,
+        0.38
+      ],
+      "size": [
+        0.24,
+        0.22,
+        0.26
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          5,
+          4
+        ],
+        "tell_rot": [
+          0,
+          -10,
+          12
+        ],
+        "strike_rot": [
+          0,
+          10,
+          -12
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "parent": "head",
+      "type": "wedge_jaw_lower",
+      "zone": "bone_horn",
+      "pos": [
+        0.06,
+        0.0,
+        -0.09
+      ],
+      "length": 0.18,
+      "width": 0.16,
+      "thick": 0.06,
+      "teeth": 3,
+      "anim": {
+        "tell_rot": [
+          0,
+          22,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -6,
+          0
+        ]
+      }
+    },
+    {
+      "id": "eye_r",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        -0.06,
+        0.04
+      ],
+      "size": [
+        0.05,
+        0.05,
+        0.05
+      ]
+    },
+    {
+      "id": "eye_l",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        0.06,
+        0.04
+      ],
+      "size": [
+        0.05,
+        0.05,
+        0.05
+      ]
+    },
+    {
+      "id": "arm_r",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "pos": [
+        0.02,
+        -0.34,
+        0.18
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          -0.14,
+          -0.3
+        ],
+        [
+          0.24,
+          -0.1,
+          -0.56
+        ]
+      ],
+      "radii": [
+        0.11,
+        0.09,
+        0.075
+      ],
+      "sides": 4,
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          4
+        ],
+        "tell_rot": [
+          -25,
+          -48,
+          -42
+        ],
+        "strike_rot": [
+          18,
+          32,
+          48
+        ],
+        "stagger_rot": [
+          -12,
+          -20,
+          18
+        ]
+      }
+    },
+    {
+      "id": "scythe_shaft",
+      "parent": "arm_r",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.24,
+        -0.1,
+        -0.56
+      ],
+      "points": [
+        [
+          -0.08,
+          0.08,
+          -0.56
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.16,
+          -0.34,
+          0.94
+        ]
+      ],
+      "radii": [
+        0.036,
+        0.042,
+        0.04
+      ],
+      "sides": 4
+    },
+    {
+      "id": "scythe_blade",
+      "parent": "scythe_shaft",
+      "role": "weapon",
+      "type": "angular_scythe",
+      "zone": "bone_horn",
+      "pos": [
+        0.16,
+        -0.34,
+        0.92
+      ],
+      "rot": [
+        10,
+        -14,
+        -22
+      ],
+      "length": 1.18
+    },
+    {
+      "id": "scythe_spike",
+      "parent": "scythe_shaft",
+      "type": "pyramid_horn",
+      "zone": "bone_horn",
+      "pos": [
+        -0.08,
+        0.08,
+        -0.56
+      ],
+      "rot": [
+        180,
+        0,
+        0
+      ],
+      "base_w": 0.04,
+      "length": 0.24
+    },
+    {
+      "id": "arm_l",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "pos": [
+        0.02,
+        0.34,
+        0.18
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.12,
+          0.12,
+          -0.28
+        ],
+        [
+          0.26,
+          0.02,
+          -0.5
+        ]
+      ],
+      "radii": [
+        0.11,
+        0.09,
+        0.075
+      ],
+      "sides": 4,
+      "anim": {
+        "idle_rot": [
+          0,
+          -4,
+          -4
+        ],
+        "tell_rot": [
+          18,
+          -32,
+          -26
+        ],
+        "strike_rot": [
+          -12,
+          24,
+          34
+        ],
+        "stagger_rot": [
+          12,
+          -18,
+          -14
+        ]
+      }
+    },
+    {
+      "id": "claw_l",
+      "parent": "arm_l",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.26,
+        0.02,
+        -0.5
+      ],
+      "rot": [
+        0,
+        35,
+        0
+      ],
+      "length": 0.2,
+      "base_w": 0.045,
+      "curve": -0.05,
+      "sides": 3
+    },
+    {
+      "id": "leg_r",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        -0.16,
+        -0.08
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          -0.04,
+          -0.44
+        ],
+        [
+          0.02,
+          -0.06,
+          -0.86
+        ]
+      ],
+      "radii": [
+        0.12,
+        0.095,
+        0.08
+      ],
+      "sides": 4
+    },
+    {
+      "id": "leg_l",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.16,
+        -0.08
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          0.04,
+          -0.44
+        ],
+        [
+          0.02,
+          0.06,
+          -0.86
+        ]
+      ],
+      "radii": [
+        0.12,
+        0.095,
+        0.08
+      ],
+      "sides": 4
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "suture_spool",
+  "title": "Suture Spool",
+  "category": "pickup",
+  "style": "saturn_psx_angular",
+  "model": "models/pickups/suture_spool.md3",
+  "skin": "skins/suture_spool_ae92b2dac1d2.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "fps": 15,
+  "action": null,
+  "motion_f0_f12_m": 0.0,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 284,
+  "vertices": 852,
+  "bounds_rest_m": {
+    "min": [
+      -0.041,
+      -0.041,
+      0.0
+    ],
+    "max": [
+      0.041,
+      0.041,
+      0.09
+    ],
+    "size": [
+      0.082,
+      0.082,
+      0.09
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.041,
+      -0.041,
+      0.0
+    ],
+    "max": [
+      0.041,
+      0.041,
+      0.09
+    ]
+  },
+  "byte_size": 17604,
+  "md3_sha256": "ec487e19b99b9012818f2bb444ce55c9ebcf046399c441156a0121f813a1dd0b"
+}

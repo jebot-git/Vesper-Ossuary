@@ -1,0 +1,486 @@
+{
+  "id": "roamer_scout",
+  "enemy_id": "roamer_scout",
+  "name": "Oculus Skitter-Scout",
+  "floor": "Roamer",
+  "district": "All Districts",
+  "role": "scout",
+  "batch": 3,
+  "source_slug": "ssag-beetle-eye",
+  "source_page": "https://opengameart.org/content/ssag-beetle-eye",
+  "build_mode": "psx_angular",
+  "build_path": "psx_angular",
+  "target_height_m": 0.92,
+  "floating": false,
+  "materials": {
+    "primary": "chitin_carapace",
+    "secondary": "tarnished_brass",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#1a3836",
+    "secondary": "#7d6938",
+    "bone": "#e2dac8",
+    "accent": "#40f0d0"
+  },
+  "silhouette_notes": "Roamer (Scout): fast six-legged iridescent beetle-eye scout with brass-rimmed ocular shell that patrols junctions across all 8 floors.",
+  "weak_point": "Unblinking bioluminescent cyan-teal dorsal eye",
+  "tell_pose": "Raises front pincers and dilates its giant dorsal eye with a sharp warning chime",
+  "strike_pose": "Quick darting pincer nip before skittering backward down the corridor",
+  "combat_behavior": "Cross-floor roamer; spots the player from long range and retreats to alert nearby residents unless intercepted.",
+  "source": {
+    "source_id": "ssag-beetle-eye",
+    "title": "SSAG Beetle Eye",
+    "author": "bart",
+    "url": "https://opengameart.org/content/ssag-beetle-eye",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "arachnid_carapace",
+  "parts": [
+    {
+      "id": "carapace",
+      "type": "faceted_carapace",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        0.0,
+        0.42
+      ],
+      "size": [
+        0.78,
+        0.68,
+        0.34
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_pos": [
+          -0.08,
+          0,
+          0.05
+        ],
+        "tell_rot": [
+          0,
+          -16,
+          0
+        ],
+        "strike_pos": [
+          0.24,
+          0,
+          -0.04
+        ],
+        "strike_rot": [
+          0,
+          14,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -22,
+          12
+        ]
+      }
+    },
+    {
+      "id": "eyelid_rim",
+      "parent": "carapace",
+      "type": "faceted_carapace",
+      "zone": "secondary",
+      "pos": [
+        0.02,
+        0.0,
+        0.14
+      ],
+      "size": [
+        0.56,
+        0.52,
+        0.18
+      ]
+    },
+    {
+      "id": "dorsal_eye",
+      "parent": "carapace",
+      "role": "weakpoint",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.04,
+        0.0,
+        0.24
+      ],
+      "size": [
+        0.38,
+        0.38,
+        0.26
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          12
+        ],
+        "tell_pos": [
+          0,
+          0,
+          0.04
+        ],
+        "strike_pos": [
+          0.04,
+          0,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "head",
+      "parent": "carapace",
+      "role": "head",
+      "type": "angular_head",
+      "zone": "secondary",
+      "pos": [
+        0.4,
+        0.0,
+        -0.02
+      ],
+      "size": [
+        0.22,
+        0.26,
+        0.18
+      ]
+    },
+    {
+      "id": "pincer_r",
+      "parent": "head",
+      "role": "weapon",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.1,
+        -0.1,
+        -0.02
+      ],
+      "rot": [
+        0,
+        6,
+        22
+      ],
+      "length": 0.34,
+      "base_w": 0.042,
+      "curve": 0.06,
+      "sides": 3,
+      "anim": {
+        "tell_rot": [
+          0,
+          -16,
+          -24
+        ],
+        "strike_rot": [
+          0,
+          10,
+          28
+        ]
+      }
+    },
+    {
+      "id": "pincer_l",
+      "parent": "head",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.1,
+        0.1,
+        -0.02
+      ],
+      "rot": [
+        0,
+        6,
+        -22
+      ],
+      "length": 0.34,
+      "base_w": 0.042,
+      "curve": 0.06,
+      "sides": 3,
+      "anim": {
+        "tell_rot": [
+          0,
+          -16,
+          24
+        ],
+        "strike_rot": [
+          0,
+          10,
+          -28
+        ]
+      }
+    },
+    {
+      "id": "antenna_r",
+      "parent": "head",
+      "type": "pyramid_horn",
+      "zone": "secondary",
+      "pos": [
+        0.06,
+        -0.09,
+        0.08
+      ],
+      "rot": [
+        32,
+        34,
+        0
+      ],
+      "base_w": 0.024,
+      "length": 0.28
+    },
+    {
+      "id": "antenna_l",
+      "parent": "head",
+      "type": "pyramid_horn",
+      "zone": "secondary",
+      "pos": [
+        0.06,
+        0.09,
+        0.08
+      ],
+      "rot": [
+        -32,
+        34,
+        0
+      ],
+      "base_w": 0.024,
+      "length": 0.28
+    },
+    {
+      "id": "leg_fr",
+      "parent": "carapace",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.22,
+        -0.3,
+        -0.04
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.16,
+          -0.24,
+          0.08
+        ],
+        [
+          0.28,
+          -0.34,
+          -0.36
+        ]
+      ],
+      "radii": [
+        0.05,
+        0.036,
+        0.022
+      ],
+      "sides": 3,
+      "anim": {
+        "tell_rot": [
+          -18,
+          -22,
+          0
+        ],
+        "strike_rot": [
+          12,
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leg_fl",
+      "parent": "carapace",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.22,
+        0.3,
+        -0.04
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.16,
+          0.24,
+          0.08
+        ],
+        [
+          0.28,
+          0.34,
+          -0.36
+        ]
+      ],
+      "radii": [
+        0.05,
+        0.036,
+        0.022
+      ],
+      "sides": 3,
+      "anim": {
+        "tell_rot": [
+          18,
+          -22,
+          0
+        ],
+        "strike_rot": [
+          -12,
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leg_mr",
+      "parent": "carapace",
+      "type": "prism_limb",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        -0.34,
+        -0.04
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.28,
+          0.1
+        ],
+        [
+          0.02,
+          -0.4,
+          -0.36
+        ]
+      ],
+      "radii": [
+        0.052,
+        0.038,
+        0.022
+      ],
+      "sides": 3
+    },
+    {
+      "id": "leg_ml",
+      "parent": "carapace",
+      "type": "prism_limb",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        0.34,
+        -0.04
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.28,
+          0.1
+        ],
+        [
+          0.02,
+          0.4,
+          -0.36
+        ]
+      ],
+      "radii": [
+        0.052,
+        0.038,
+        0.022
+      ],
+      "sides": 3
+    },
+    {
+      "id": "leg_rr",
+      "parent": "carapace",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        -0.24,
+        -0.28,
+        -0.04
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.16,
+          -0.24,
+          0.08
+        ],
+        [
+          -0.28,
+          -0.34,
+          -0.36
+        ]
+      ],
+      "radii": [
+        0.05,
+        0.036,
+        0.022
+      ],
+      "sides": 3
+    },
+    {
+      "id": "leg_rl",
+      "parent": "carapace",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        -0.24,
+        0.28,
+        -0.04
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.16,
+          0.24,
+          0.08
+        ],
+        [
+          -0.28,
+          0.34,
+          -0.36
+        ]
+      ],
+      "radii": [
+        0.05,
+        0.036,
+        0.022
+      ],
+      "sides": 3
+    }
+  ]
+}

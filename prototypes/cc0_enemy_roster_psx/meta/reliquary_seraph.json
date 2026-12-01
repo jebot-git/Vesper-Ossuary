@@ -1,0 +1,92 @@
+{
+  "id": "reliquary_seraph",
+  "name": "Inverted Frill-Wraith",
+  "floor": "Floor 8",
+  "batch": 3,
+  "style": "saturn_psx_angular",
+  "build_path": "psx_angular",
+  "archetype": "floating_horror",
+  "floating": true,
+  "target_height_m": 2.1,
+  "model": "models/reliquary_seraph.md3",
+  "skin": "skins/reliquary_seraph_a49b24deb78e.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 508,
+  "vertices": 1524,
+  "bounds_rest_m": {
+    "min": [
+      -0.4268,
+      -0.6982,
+      0.35
+    ],
+    "max": [
+      0.4268,
+      0.6982,
+      2.45
+    ],
+    "size": [
+      0.8536,
+      1.3965,
+      2.1
+    ]
+  },
+  "byte_size": 475628,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 508,
+    "vertices": 1524,
+    "height_m": 2.1001,
+    "z_min_m": 0.3501,
+    "z_max_m": 2.4502,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Ruby-lit reliquary core inside its flared crimson coral crown",
+  "tell_pose": "Spreads its jagged bone-frills into a glowing halo and opens both weeping hands",
+  "strike_pose": "Cross-pattern ruby bolt volley + sweeping twin claw lunge",
+  "combat_behavior": "High-tier ranged/melee hybrid guarding the inverted shrine bridges.",
+  "silhouette_notes": "Crimson-and-gold flayed reliquary guardian radiating jagged bone-frills and drooping multi-pronged hands beneath the inverted vault.",
+  "source": {
+    "source_id": "textured-red-creature-views",
+    "title": "Textured Red Creature Views",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/textured-red-creature-views",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "34ed2344a10360c2e596d9a190cb3bdbb3211ad607990974dc08a9e7ba2a67e1"
+}

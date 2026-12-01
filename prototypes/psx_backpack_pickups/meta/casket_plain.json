@@ -1,0 +1,52 @@
+{
+  "id": "casket_plain",
+  "title": "Munition Casket (Plain)",
+  "category": "casket",
+  "style": "saturn_psx_angular",
+  "model": "models/caskets/casket_plain.md3",
+  "skin": "skins/casket_plain_9edd8609366e.tga",
+  "tex_size": 256,
+  "frames": 16,
+  "fps": 15,
+  "action": "open_casket",
+  "motion_f0_f12_m": 0.1114,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 452,
+  "vertices": 1356,
+  "bounds_rest_m": {
+    "min": [
+      -0.0385,
+      -0.06,
+      0.0
+    ],
+    "max": [
+      0.0375,
+      0.06,
+      0.061
+    ],
+    "size": [
+      0.076,
+      0.12,
+      0.061
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.0605,
+      -0.06,
+      0.0
+    ],
+    "max": [
+      0.0375,
+      0.06,
+      0.1185
+    ]
+  },
+  "byte_size": 194604,
+  "md3_sha256": "c761b5204decbf980e45d55ca7cb2fe75aa1157f67ef0a41e37673e6c30fce1f",
+  "ammo_type": "plain"
+}

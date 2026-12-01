@@ -1,0 +1,52 @@
+{
+  "id": "round_plain",
+  "title": "Plain Lead Cartridge",
+  "category": "round",
+  "style": "saturn_psx_angular",
+  "model": "models/rounds/round_plain.md3",
+  "skin": "skins/round_plain_282044e2cd96.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "fps": 15,
+  "action": null,
+  "motion_f0_f12_m": 0.0,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 92,
+  "vertices": 276,
+  "bounds_rest_m": {
+    "min": [
+      -0.0094,
+      -0.0081,
+      0.0
+    ],
+    "max": [
+      0.0094,
+      0.0081,
+      0.042
+    ],
+    "size": [
+      0.0188,
+      0.0163,
+      0.042
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.0094,
+      -0.0081,
+      0.0
+    ],
+    "max": [
+      0.0094,
+      0.0081,
+      0.042
+    ]
+  },
+  "byte_size": 6084,
+  "md3_sha256": "a4802c650449177ce1d17972eb2791bab2bae2dcb8e94bc37e3f9a01f69ea940",
+  "ammo_type": "plain"
+}

@@ -1,0 +1,92 @@
+{
+  "id": "chest_floor_04",
+  "name": "Glasshouse Seed-Chest",
+  "category": "chest",
+  "floor": "Floor 4",
+  "floor_num": 4,
+  "district": "Winter Conservatory",
+  "theme": "Verdigris copper & slatted glasshouse seed-chest (gabled frame lid)",
+  "paired_id": "mimic_floor_04",
+  "style": "saturn_psx_angular",
+  "floating": false,
+  "model": "models/chests/chest_floor_04.md3",
+  "skin": "skins/chest_floor_04_0bd461c45265.tga",
+  "tex_size": 256,
+  "frames": 24,
+  "fps": 15,
+  "open_peak_frame": 12,
+  "clips": {
+    "closed": {
+      "start": 0,
+      "count": 1
+    },
+    "open": {
+      "start": 1,
+      "count": 12
+    },
+    "opened_idle": {
+      "start": 13,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_lid",
+    "tag_loot",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 424,
+  "vertices": 1272,
+  "bounds_rest_m": {
+    "min": [
+      -0.281,
+      -0.448,
+      0.0
+    ],
+    "max": [
+      0.294,
+      0.448,
+      0.677
+    ],
+    "size": [
+      0.575,
+      0.896,
+      0.677
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.5168,
+      -0.448,
+      0.0
+    ],
+    "max": [
+      0.3242,
+      0.448,
+      0.9626
+    ]
+  },
+  "byte_size": 277244,
+  "md3_sha256": "a929d3bb4f053a1c697e4149d1ec763ed757f8b944ae802b861f9c98f97f43b0",
+  "validation": {
+    "valid": true,
+    "frames": 24,
+    "surfaces": 1,
+    "triangles": 424,
+    "vertices": 1272,
+    "height_m": 0.6768,
+    "z_min_m": 0.0,
+    "z_max_m": 0.6768,
+    "tags": [
+      "tag_head",
+      "tag_lid",
+      "tag_loot",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  }
+}

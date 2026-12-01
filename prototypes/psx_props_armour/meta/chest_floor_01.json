@@ -1,0 +1,92 @@
+{
+  "id": "chest_floor_01",
+  "name": "Plague Supply Trunk",
+  "category": "chest",
+  "floor": "Floor 1",
+  "floor_num": 1,
+  "district": "Quarantine Close",
+  "theme": "Iron-bound plague supply trunk (peaked lid, quarantine cross plate)",
+  "paired_id": "mimic_floor_01",
+  "style": "saturn_psx_angular",
+  "floating": false,
+  "model": "models/chests/chest_floor_01.md3",
+  "skin": "skins/chest_floor_01_040c49f85d31.tga",
+  "tex_size": 256,
+  "frames": 24,
+  "fps": 15,
+  "open_peak_frame": 12,
+  "clips": {
+    "closed": {
+      "start": 0,
+      "count": 1
+    },
+    "open": {
+      "start": 1,
+      "count": 12
+    },
+    "opened_idle": {
+      "start": 13,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_lid",
+    "tag_loot",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 336,
+  "vertices": 1008,
+  "bounds_rest_m": {
+    "min": [
+      -0.281,
+      -0.435,
+      0.0
+    ],
+    "max": [
+      0.288,
+      0.435,
+      0.641
+    ],
+    "size": [
+      0.569,
+      0.87,
+      0.641
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.4815,
+      -0.435,
+      0.0
+    ],
+    "max": [
+      0.3242,
+      0.435,
+      0.9626
+    ]
+  },
+  "byte_size": 223388,
+  "md3_sha256": "50da7ad3ca983c9e91f096b36a841bb3d8bb1402d880a8721507501bec776dcc",
+  "validation": {
+    "valid": true,
+    "frames": 24,
+    "surfaces": 1,
+    "triangles": 336,
+    "vertices": 1008,
+    "height_m": 0.6411,
+    "z_min_m": 0.0,
+    "z_max_m": 0.6411,
+    "tags": [
+      "tag_head",
+      "tag_lid",
+      "tag_loot",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  }
+}

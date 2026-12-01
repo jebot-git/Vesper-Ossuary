@@ -1,0 +1,359 @@
+{
+  "id": "slag_toad",
+  "enemy_id": "slag_toad",
+  "name": "Slag-Pipe Bloater",
+  "floor": "Floor 3",
+  "district": "Cinder Pumpworks",
+  "role": "local",
+  "batch": 1,
+  "source_slug": "toad-monster",
+  "source_page": "https://opengameart.org/content/toad-monster",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "target_height_m": 1.65,
+  "floating": false,
+  "materials": {
+    "primary": "toad_slime",
+    "secondary": "rusted_iron",
+    "bone": "bone_ivory",
+    "accent": "charred_ember"
+  },
+  "palette": {
+    "primary": "#6e5438",
+    "secondary": "#423a35",
+    "bone": "#cfc2a5",
+    "accent": "#ff7a1f"
+  },
+  "silhouette_notes": "Hulking warty ochre-brown toad-mutant lugging a riveted iron cinder-pipe cannon on its right arm.",
+  "weak_point": "Inflated glowing orange-amber throat sac",
+  "tell_pose": "Inflates its throat sac huge and braces the iron pipe cannon forward",
+  "strike_pose": "Fires a catchable cinder-bolt volley with violent pipe recoil",
+  "combat_behavior": "Ranged boiler-room gunner; returning its marked cinder bolt into its inflated throat sac causes an instant stagger.",
+  "source": {
+    "source_id": "toad-monster",
+    "title": "Toad Monster",
+    "author": "Ragnar Random",
+    "url": "https://opengameart.org/content/toad-monster",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "toad_bloater",
+  "parts": [
+    {
+      "id": "pelvis",
+      "kind": "gut",
+      "role": "pelvis",
+      "pos": [
+        0.0,
+        0.0,
+        0.56
+      ],
+      "size": [
+        0.28,
+        0.3,
+        0.2
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "torso",
+      "parent": "pelvis",
+      "kind": "hunch",
+      "role": "torso",
+      "pos": [
+        0.04,
+        0.0,
+        0.34
+      ],
+      "size": [
+        0.34,
+        0.38,
+        0.32
+      ],
+      "noise_amp": 0.022,
+      "zone": "primary"
+    },
+    {
+      "id": "throat_sac",
+      "parent": "torso",
+      "kind": "orb",
+      "role": "weakpoint",
+      "pos": [
+        0.27,
+        0.0,
+        0.08
+      ],
+      "size": [
+        0.15,
+        0.19,
+        0.12
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "head",
+      "parent": "torso",
+      "kind": "head",
+      "role": "head",
+      "pos": [
+        0.16,
+        0.0,
+        0.28
+      ],
+      "size": [
+        0.26,
+        0.28,
+        0.16
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "jaw",
+      "parent": "head",
+      "kind": "jaw_lower",
+      "role": "jaw",
+      "pos": [
+        0.08,
+        0.0,
+        -0.07
+      ],
+      "size": [
+        0.22,
+        0.22,
+        0.06
+      ],
+      "num_teeth": 7,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "eye",
+      "parent": "head",
+      "kind": "eye",
+      "pos": [
+        0.16,
+        -0.14,
+        0.08
+      ],
+      "size": [
+        0.052,
+        0.052,
+        0.052
+      ],
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "sh_spike",
+      "parent": "torso",
+      "kind": "spike",
+      "pos": [
+        0.0,
+        -0.34,
+        0.24
+      ],
+      "rot_deg": [
+        40,
+        -40,
+        0
+      ],
+      "length": 0.18,
+      "r_start": 0.04,
+      "curve": 0.15,
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "back_wart",
+      "parent": "torso",
+      "kind": "pustule",
+      "pos": [
+        -0.24,
+        -0.16,
+        0.14
+      ],
+      "size": [
+        0.08,
+        0.08,
+        0.07
+      ],
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "arm_r",
+      "parent": "torso",
+      "kind": "limb",
+      "role": "arm_r",
+      "pos": [
+        0.04,
+        -0.38,
+        0.1
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.08,
+          -0.06,
+          -0.18
+        ],
+        [
+          0.24,
+          -0.04,
+          -0.22
+        ]
+      ],
+      "radii": [
+        0.11,
+        0.095,
+        0.085
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "pipe_cannon",
+      "parent": "arm_r",
+      "kind": "boiler",
+      "role": "weapon",
+      "pos": [
+        0.46,
+        -0.04,
+        -0.22
+      ],
+      "rot_deg": [
+        0,
+        90,
+        0
+      ],
+      "size": [
+        0.15,
+        0.15,
+        0.36
+      ],
+      "zone": "secondary"
+    },
+    {
+      "id": "pipe_muzzle",
+      "parent": "pipe_cannon",
+      "kind": "core",
+      "pos": [
+        0.0,
+        0.0,
+        0.35
+      ],
+      "size": [
+        0.11,
+        0.11,
+        0.04
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "arm_l",
+      "parent": "torso",
+      "kind": "limb",
+      "role": "arm_l",
+      "pos": [
+        0.04,
+        0.38,
+        0.1
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.08,
+          0.06,
+          -0.2
+        ],
+        [
+          0.22,
+          0.04,
+          -0.3
+        ]
+      ],
+      "radii": [
+        0.11,
+        0.09,
+        0.075
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "claw_l",
+      "parent": "arm_l",
+      "kind": "hand",
+      "pos": [
+        0.22,
+        0.04,
+        -0.3
+      ],
+      "size": [
+        0.18,
+        0.09,
+        0.06
+      ],
+      "num_digits": 3,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "leg",
+      "parent": "pelvis",
+      "kind": "limb",
+      "role": "leg_r",
+      "pos": [
+        0.0,
+        -0.2,
+        -0.06
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.04,
+          -0.04,
+          -0.24
+        ],
+        [
+          0.02,
+          -0.04,
+          -0.48
+        ]
+      ],
+      "radii": [
+        0.13,
+        0.105,
+        0.092
+      ],
+      "mirror_y": true,
+      "zone": "primary"
+    },
+    {
+      "id": "foot",
+      "parent": "leg",
+      "kind": "foot",
+      "pos": [
+        0.02,
+        -0.04,
+        -0.48
+      ],
+      "size": [
+        0.16,
+        0.09,
+        0.05
+      ],
+      "num_digits": 3,
+      "mirror_y": true,
+      "zone": "bone_horn"
+    }
+  ]
+}

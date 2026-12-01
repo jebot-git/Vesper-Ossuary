@@ -20,7 +20,10 @@
 #include <png.h>
 #endif
 #include "mipmap_gl.hpp"
+#include "relic_tga.hpp"
+#include "relic_weapons.hpp"
 #include <filesystem>
+#include <map>
 #include <stdexcept>
 #include <vector>
 
@@ -32,6 +35,9 @@ class ControlsGL {
     // Slots match ControlsScene::batches. A zero texture selects flat vertex colour.
     std::array<GLuint,std::tuple_size_v<SceneBatches>> textures{};
     std::array<GLsizei,std::tuple_size_v<SceneBatches>> count{};
+    struct RelicDraw { GLuint texture; GLint first; GLsizei count; };
+    std::map<std::string,GLuint> relicTextures;
+    std::vector<RelicDraw> relicDraws;
     GLuint stoneVao{},stoneBuffer{},stoneTexture{},stoneEmission{};
     std::array<GLuint,3> finishMaps{}; // Ward and armour share the first map. Skin and sack have their own.
     GLuint pistolDetail{},pistolFinish{};
@@ -103,6 +109,26 @@ class ControlsGL {
 #ifndef __ANDROID__
         png_image_free(&image);
 #endif
+    }
+    GLuint relicTexture(const std::string& name) {
+        if(const auto found=relicTextures.find(name);found!=relicTextures.end())return found->second;
+        const auto relative=std::filesystem::path(name).lexically_normal();
+        const auto allowed=[&](const std::filesystem::path& prefix){
+            const auto within=relative.lexically_relative(prefix);
+            return !within.empty() && *within.begin()!="..";
+        };
+        const bool package=allowed("prototypes/cc0_weapon_studies") ||
+            allowed("prototypes/cc0_enemy_roster_psx") || allowed("prototypes/psx_props_armour") ||
+            allowed("prototypes/psx_backpack_pickups");
+        if(relative.is_absolute() || !package || relative.parent_path().filename()!="skins" || relative.extension()!=".tga")
+            throw std::runtime_error("Invalid relic skin path: "+name);
+        const auto image=decodeRelicTga(root/relative);
+        GLuint id=0;glGenTextures(1,&id);glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,id);
+        glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,image.width,image.height,0,GL_RGBA,GL_UNSIGNED_BYTE,image.pixels.data());
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_REPEAT);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_REPEAT);
+        filterMipmaps(GL_TEXTURE_2D,3,GL_NEAREST,name);
+        relicTextures.emplace(name,id);return id;
     }
 public:
     explicit ControlsGL(const std::filesystem::path& root,OrganicShading mode=OrganicShading::Gouraud):root(root) {
@@ -181,7 +207,7 @@ public:
                     return;
                 }
                 bool pistol=material>=64.;
-                bool hasFinish=pistol || (painted>=3 && material<16.);
+                bool hasFinish=pistol || (painted>=3 && painted<=5 && material<16.);
                 float gloss=pistol?1.-textureLod(pistolORM,pistolUV(texcoord,material),0.).g:
                             hasFinish?1.-textureLod(surfaceORM,texcoord,0.).g:0.;
                 float exponent=mix(5.,80.,gloss*gloss);
@@ -362,7 +388,7 @@ public:
                     texel=textureGrad(atlas,wrapped,dFdx(uv)*(116./512.),dFdy(uv)*(116./512.));
                 }else if(painted!=0)texel=texture(atlas,uv);
                 bool sprite=painted==2;
-                if(sprite && texel.a<.025)discard;
+                if((sprite && texel.a<.025) || (painted==7 && texel.a<.5))discard;
                 float emission=sprite?glow*texture(emissionAtlas,uv).r:
                     glow==3.0?(architecture!=0?texture(emissionAtlas,uv).r:1.):0.;
                 #if (TISSUE_GOURAUD & 4)
@@ -410,7 +436,7 @@ public:
                     }
                 }
                 vec3 lit=surface*(energy+emission);
-                if((pistol || (painted>=3 && glow<16.)) && dungeon!=0){
+                if((pistol || (painted>=3 && painted<=5 && glow<16.)) && dungeon!=0){
                     vec2 finish=pistol?textureGrad(pistolORM,pistolUV(uv,glow),
                                       dFdx(uv)*pistolUvScale(),dFdy(uv)*pistolUvScale()).gb:texture(surfaceORM,uv).gb;
                     lit+=specular*mix(vec3(.075),surface,finish.y);
@@ -532,6 +558,7 @@ public:
         for(size_t i=0;i<finishes.size();++i)atlas(finishMaps[i],root/"textures"/finishes[i]);
     }
     ~ControlsGL() {
+        for(const auto& [name,id]:relicTextures)glDeleteTextures(1,&id);
         glDeleteBuffers(1,&normalsBuffer);glDeleteBuffers(1,&stoneNormals);glDeleteBuffers(1,&stoneUvs);
         glDeleteTextures(1,&glyphAtlas);
         glDeleteTextures(1,&pistolDetail);glDeleteTextures(1,&pistolFinish);
@@ -544,6 +571,7 @@ public:
         uploadSingleMesh(mesh,modelLights,modelLights?wardBatch:flatBatch);
     }
     void uploadSingleMesh(const iron::WorldMesh& mesh,const DungeonLighting* modelLights,size_t batch){
+        relicDraws.clear();
         mirror.reset();vistas.clear();skinCondition={};menuOpen=false;
         const auto& list=normals.build(mesh,modelLights!=nullptr);
         glBindBuffer(GL_ARRAY_BUFFER,normalsBuffer);
@@ -554,8 +582,27 @@ public:
         glBufferData(GL_ARRAY_BUFFER,mesh.size()*sizeof(iron::WorldVertex),mesh.data(),GL_STREAM_DRAW);
     }
 #ifndef __ANDROID__
+    void uploadRelicPreview(const RelicBatches& batches,const DungeonLighting* modelLights){
+        relicDraws.clear();mirror.reset();vistas.clear();skinCondition={};menuOpen=false;
+        lighting=modelLights;stoneCount=0;bakedCount=0;revision=0;count.fill(0);
+        std::vector<iron::WorldVertex> vertices;
+        std::vector<iron::Vec3> normalData;
+        for(const auto& [skin,mesh]:batches.meshes){
+            if(mesh.empty())continue;
+            const auto& directions=batches.normals.at(skin);
+            if(directions.size()!=mesh.size())throw std::runtime_error("Relic normal count mismatch: "+skin);
+            relicDraws.push_back({relicTexture(skin),GLint(vertices.size()),GLsizei(mesh.size())});
+            vertices.insert(vertices.end(),mesh.begin(),mesh.end());
+            normalData.insert(normalData.end(),directions.begin(),directions.end());
+        }
+        glBindBuffer(GL_ARRAY_BUFFER,normalsBuffer);
+        glBufferData(GL_ARRAY_BUFFER,normalData.size()*sizeof(iron::Vec3),normalData.data(),GL_STREAM_DRAW);
+        glBindBuffer(GL_ARRAY_BUFFER,buffer);
+        glBufferData(GL_ARRAY_BUFFER,vertices.size()*sizeof(iron::WorldVertex),vertices.data(),GL_STREAM_DRAW);
+    }
     // Studio portraits retain the same per-material batches as gameplay.
     void uploadPreviewBatches(const SceneBatches& batches,const DungeonLighting* modelLights){
+        relicDraws.clear();
         mirror.reset();vistas.clear();skinCondition={};menuOpen=false;
         lighting=modelLights;stoneCount=0;bakedCount=0;revision=0;
         std::vector<iron::WorldVertex> vertices;
@@ -573,6 +620,7 @@ public:
     }
 #endif
     void upload(const ControlsScene& scene) {
+        relicDraws.clear();
         if(const auto* m=scene.lookingGlass())mirror=*m;else mirror.reset();
         menuOpen=scene.menuOpen();
         skinCondition=scene.skinCondition();
@@ -624,6 +672,7 @@ public:
             count[i]=static_cast<GLsizei>(batches[i].size());
             bytes+=count[i]*sizeof(iron::WorldVertex);
         }
+        for(const auto& [skin,mesh]:scene.relicBatches())bytes+=mesh.size()*sizeof(iron::WorldVertex);
         glBindBuffer(GL_ARRAY_BUFFER,buffer);
         glBufferData(GL_ARRAY_BUFFER,bytes,nullptr,GL_STREAM_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER,normalsBuffer);
@@ -637,11 +686,26 @@ public:
             glBufferSubData(GL_ARRAY_BUFFER,normalsOffset,size,list.data());
             normalsOffset+=size;
         }
+        for(const auto& [skin,mesh]:scene.relicBatches()){
+            if(mesh.empty())continue;
+            const auto& list=scene.relicNormals().at(skin);
+            if(list.size()!=mesh.size())throw std::runtime_error("Relic normal count mismatch: "+skin);
+            const auto size=list.size()*sizeof(iron::Vec3);
+            glBufferSubData(GL_ARRAY_BUFFER,normalsOffset,size,list.data());
+            normalsOffset+=size;
+        }
         glBindBuffer(GL_ARRAY_BUFFER,buffer);
         GLintptr offset=0;
         for (const auto& batch:batches) {
             auto size=batch.size()*sizeof(iron::WorldVertex);
             if (size) glBufferSubData(GL_ARRAY_BUFFER,offset,size,batch.data());
+            offset+=size;
+        }
+        for(const auto& [skin,mesh]:scene.relicBatches()){
+            if(mesh.empty())continue;
+            const auto size=mesh.size()*sizeof(iron::WorldVertex);
+            glBufferSubData(GL_ARRAY_BUFFER,offset,size,mesh.data());
+            relicDraws.push_back({relicTexture(skin),GLint(offset/sizeof(iron::WorldVertex)),GLsizei(mesh.size())});
             offset+=size;
         }
     }
@@ -784,7 +848,20 @@ public:
                     if(i!=flatBatch && count[i])glDrawArrays(GL_TRIANGLES,start,count[i]);
                     start+=count[i];
                 }
+                for(const auto& item:relicDraws)
+                    glDrawArrays(GL_TRIANGLES,item.first,item.count);
                 glUseProgram(program);
+            }
+        }
+        // Draw world-space relics before overlay batches so menus and combat
+        // guides remain visible even when the held weapon is close to the eye.
+        if(!relicDraws.empty()){
+            glUniform1i(dungeonLocation,lighting!=nullptr);
+            glUniform1i(textureLocation,7);
+            glActiveTexture(GL_TEXTURE0);
+            for(const auto& item:relicDraws){
+                glBindTexture(GL_TEXTURE_2D,item.texture);
+                glDrawArrays(GL_TRIANGLES,item.first,item.count);
             }
         }
         GLint first=0;

@@ -1,0 +1,518 @@
+{
+  "id": "chorus_graft",
+  "enemy_id": "chorus_graft",
+  "name": "Suture Chorus",
+  "floor": "Floor 2",
+  "district": "Anatomical Theatre",
+  "role": "local",
+  "batch": 1,
+  "source_slug": "creature-with-many-heads",
+  "source_page": "https://opengameart.org/content/creature-with-many-heads",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "archetype": "many_headed",
+  "target_height_m": 1.92,
+  "floating": false,
+  "materials": {
+    "primary": "abyssal_flesh",
+    "secondary": "necrotic_skin",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#4a2c44",
+    "secondary": "#b59b5c",
+    "bone": "#d9d0b8",
+    "accent": "#e0d058"
+  },
+  "silhouette_notes": "Hunched plum-violet fiend with 4 fused screaming skulls bulging out of a jaundiced ochre shoulder hump and asymmetric claw/scythe arms.",
+  "weak_point": "Central screaming skull nested in the jaundiced shoulder graft",
+  "tell_pose": "All four fused heads rear back and howl in discordant chorus as arms spread",
+  "strike_pose": "Sweeping left scythe-arm arc paired with a forward multi-jaw snap",
+  "combat_behavior": "Fires a 3-bolt harmonic scream volley before closing for a wide scythe sweep.",
+  "source": {
+    "source_id": "creature-with-many-heads",
+    "title": "Creature with Many Heads",
+    "author": "Paul Wortmann",
+    "url": "https://opengameart.org/content/creature-with-many-heads",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "parts": [
+    {
+      "id": "pelvis",
+      "type": "wedge_torso",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        0.0,
+        0.86
+      ],
+      "size": [
+        0.28,
+        0.36,
+        0.24
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.018
+        ],
+        "tell_pos": [
+          -0.08,
+          0,
+          0.02
+        ],
+        "tell_rot": [
+          0,
+          -16,
+          0
+        ],
+        "strike_pos": [
+          0.22,
+          0,
+          -0.04
+        ],
+        "strike_rot": [
+          0,
+          18,
+          -14
+        ],
+        "stagger_pos": [
+          -0.16,
+          0,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -22,
+          12
+        ]
+      }
+    },
+    {
+      "id": "ochre_hump",
+      "parent": "pelvis",
+      "type": "coffin_hunch",
+      "zone": "secondary",
+      "pos": [
+        0.04,
+        0.0,
+        0.38
+      ],
+      "size": [
+        0.46,
+        0.58,
+        0.54
+      ],
+      "hunch": 0.12,
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          4
+        ],
+        "tell_rot": [
+          0,
+          -14,
+          0
+        ],
+        "strike_rot": [
+          0,
+          16,
+          -12
+        ]
+      }
+    },
+    {
+      "id": "head_center",
+      "parent": "ochre_hump",
+      "role": "weakpoint",
+      "type": "chisel_skull",
+      "zone": "weak_accent",
+      "pos": [
+        0.24,
+        0.0,
+        0.24
+      ],
+      "rot": [
+        0,
+        8,
+        0
+      ],
+      "size": [
+        0.28,
+        0.26,
+        0.32
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          8,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -28,
+          0
+        ],
+        "strike_rot": [
+          0,
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jaw_center",
+      "parent": "head_center",
+      "type": "wedge_jaw_lower",
+      "zone": "bone_horn",
+      "pos": [
+        0.08,
+        0.0,
+        -0.12
+      ],
+      "length": 0.18,
+      "width": 0.16,
+      "thick": 0.05,
+      "teeth": 3,
+      "anim": {
+        "tell_rot": [
+          0,
+          44,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "id": "head_top",
+      "parent": "ochre_hump",
+      "role": "head",
+      "type": "chisel_skull",
+      "zone": "bone_horn",
+      "pos": [
+        0.06,
+        0.02,
+        0.46
+      ],
+      "rot": [
+        0,
+        -12,
+        0
+      ],
+      "size": [
+        0.26,
+        0.24,
+        0.28
+      ],
+      "anim": {
+        "idle_rot": [
+          8,
+          -6,
+          6
+        ],
+        "tell_rot": [
+          0,
+          -32,
+          0
+        ],
+        "strike_rot": [
+          0,
+          20,
+          0
+        ]
+      }
+    },
+    {
+      "id": "head_left",
+      "parent": "ochre_hump",
+      "type": "chisel_skull",
+      "zone": "bone_horn",
+      "pos": [
+        0.12,
+        0.3,
+        0.26
+      ],
+      "rot": [
+        18,
+        4,
+        38
+      ],
+      "size": [
+        0.24,
+        0.22,
+        0.26
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          8
+        ],
+        "tell_rot": [
+          0,
+          -24,
+          16
+        ],
+        "strike_rot": [
+          0,
+          16,
+          -12
+        ]
+      }
+    },
+    {
+      "id": "head_right",
+      "parent": "ochre_hump",
+      "type": "chisel_skull",
+      "zone": "bone_horn",
+      "pos": [
+        0.12,
+        -0.3,
+        0.24
+      ],
+      "rot": [
+        -18,
+        6,
+        -38
+      ],
+      "size": [
+        0.24,
+        0.22,
+        0.26
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          -8
+        ],
+        "tell_rot": [
+          0,
+          -24,
+          -16
+        ],
+        "strike_rot": [
+          0,
+          16,
+          12
+        ]
+      }
+    },
+    {
+      "id": "arm_l",
+      "parent": "ochre_hump",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.06,
+        0.32,
+        0.08
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          0.18,
+          -0.22
+        ],
+        [
+          0.32,
+          0.18,
+          -0.32
+        ]
+      ],
+      "radii": [
+        0.08,
+        0.062,
+        0.048
+      ],
+      "anim": {
+        "tell_rot": [
+          22,
+          -48,
+          52
+        ],
+        "strike_rot": [
+          -8,
+          -14,
+          -42
+        ],
+        "strike_pos": [
+          0.12,
+          0,
+          0.06
+        ],
+        "stagger_rot": [
+          18,
+          -20,
+          24
+        ]
+      }
+    },
+    {
+      "id": "scythe_l",
+      "parent": "arm_l",
+      "role": "weapon",
+      "type": "angular_scythe",
+      "zone": "bone_horn",
+      "pos": [
+        0.32,
+        0.18,
+        -0.32
+      ],
+      "rot": [
+        68,
+        6,
+        -14
+      ],
+      "length": 0.88
+    },
+    {
+      "id": "arm_r",
+      "parent": "ochre_hump",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.06,
+        -0.32,
+        0.08
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          -0.14,
+          -0.26
+        ],
+        [
+          0.34,
+          -0.1,
+          -0.38
+        ]
+      ],
+      "radii": [
+        0.075,
+        0.056,
+        0.042
+      ],
+      "anim": {
+        "tell_rot": [
+          -18,
+          -36,
+          -24
+        ],
+        "strike_rot": [
+          10,
+          28,
+          22
+        ]
+      }
+    },
+    {
+      "id": "claw_r",
+      "parent": "arm_r",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.34,
+        -0.1,
+        -0.38
+      ],
+      "rot": [
+        0,
+        14,
+        0
+      ],
+      "length": 0.26,
+      "base_w": 0.036,
+      "curve": -0.07,
+      "sides": 3
+    },
+    {
+      "id": "leg_l",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        0.14,
+        -0.08
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          0.04,
+          -0.4
+        ],
+        [
+          -0.02,
+          0.04,
+          -0.8
+        ]
+      ],
+      "radii": [
+        0.092,
+        0.068,
+        0.054
+      ]
+    },
+    {
+      "id": "leg_r",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        -0.14,
+        -0.08
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          -0.04,
+          -0.4
+        ],
+        [
+          -0.02,
+          -0.04,
+          -0.8
+        ]
+      ],
+      "radii": [
+        0.092,
+        0.068,
+        0.054
+      ]
+    }
+  ]
+}

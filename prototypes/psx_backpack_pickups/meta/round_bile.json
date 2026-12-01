@@ -1,0 +1,52 @@
+{
+  "id": "round_bile",
+  "title": "Bile Vitriol Cartridge",
+  "category": "round",
+  "style": "saturn_psx_angular",
+  "model": "models/rounds/round_bile.md3",
+  "skin": "skins/round_bile_c25d044a63b5.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "fps": 15,
+  "action": null,
+  "motion_f0_f12_m": 0.0,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 104,
+  "vertices": 312,
+  "bounds_rest_m": {
+    "min": [
+      -0.0094,
+      -0.0081,
+      0.0
+    ],
+    "max": [
+      0.0094,
+      0.0081,
+      0.046
+    ],
+    "size": [
+      0.0188,
+      0.0163,
+      0.046
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.0094,
+      -0.0081,
+      0.0
+    ],
+    "max": [
+      0.0094,
+      0.0081,
+      0.046
+    ]
+  },
+  "byte_size": 6804,
+  "md3_sha256": "f1f47a98546325d55ce42b668e7a15d4bc4feb1c38055132a7eaa5bf2c59940d",
+  "ammo_type": "bile"
+}

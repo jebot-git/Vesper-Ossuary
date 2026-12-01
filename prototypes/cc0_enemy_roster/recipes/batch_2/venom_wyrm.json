@@ -1,0 +1,535 @@
+{
+  "id": "venom_wyrm",
+  "enemy_id": "venom_wyrm",
+  "name": "Conservatory Wyrm",
+  "floor": "Floor 4",
+  "district": "Winter Conservatory",
+  "role": "landmark",
+  "batch": 2,
+  "source_slug": "venomous-giant-worm-enemy",
+  "source_page": "https://opengameart.org/content/venomous-giant-worm-enemy",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "target_height_m": 1.75,
+  "floating": false,
+  "materials": {
+    "primary": "chitin_carapace",
+    "secondary": "fungal_mycelia",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#733b24",
+    "secondary": "#4a2442",
+    "bone": "#d4c8b0",
+    "accent": "#9b4de0"
+  },
+  "silhouette_notes": "Floor 4 Landmark: massive rust-scaled venomous serpent-worm with radial fang-maw, flared dorsal warning spines, and violet venom flank glands.",
+  "weak_point": "Pulsing violet venom sac beneath its flared dorsal hood",
+  "tell_pose": "Coils high, rattling its raised dorsal warning spines as the radial maw splits open",
+  "strike_pose": "Explosive serpentine strike lunge + curving arc of venom globules",
+  "combat_behavior": "Winter Conservatory boss; alternates sweeping coil lunges with high-arcing interceptable venom volleys.",
+  "source": {
+    "source_id": "venomous-giant-worm-enemy",
+    "title": "Venomous Giant Worm Enemy",
+    "author": "kooow",
+    "url": "https://opengameart.org/content/venomous-giant-worm-enemy",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "serpent_worm",
+  "parts": [
+    {
+      "id": "tail",
+      "kind": "worm",
+      "role": "tail",
+      "pos": [
+        -0.22,
+        0.0,
+        0.16
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.04
+        ],
+        [
+          -0.36,
+          -0.1,
+          -0.02
+        ],
+        [
+          -0.78,
+          0.06,
+          -0.06
+        ],
+        [
+          -1.22,
+          0.14,
+          -0.1
+        ]
+      ],
+      "radii": [
+        0.24,
+        0.19,
+        0.12,
+        0.03
+      ],
+      "sides": 9,
+      "segmented": 0.14,
+      "zone": "primary"
+    },
+    {
+      "id": "body",
+      "kind": "worm",
+      "role": "torso",
+      "pos": [
+        -0.22,
+        0.0,
+        0.18
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.24,
+          0.0,
+          0.18
+        ],
+        [
+          0.36,
+          0.0,
+          0.56
+        ],
+        [
+          0.28,
+          0.0,
+          0.94
+        ],
+        [
+          0.46,
+          0.0,
+          1.18
+        ]
+      ],
+      "radii": [
+        0.24,
+        0.26,
+        0.25,
+        0.23,
+        0.2
+      ],
+      "sides": 10,
+      "segmented": 0.18,
+      "zone": "primary",
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          3
+        ],
+        "tell_rot": [
+          0,
+          -14,
+          0
+        ],
+        "strike_rot": [
+          0,
+          14,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -18,
+          10
+        ],
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_pos": [
+          -0.1,
+          0,
+          0.05
+        ],
+        "strike_pos": [
+          0.26,
+          0,
+          0.02
+        ],
+        "stagger_pos": [
+          -0.14,
+          0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "belly",
+      "parent": "body",
+      "kind": "tube",
+      "pos": [
+        0.16,
+        0.0,
+        0.1
+      ],
+      "points": [
+        [
+          0.1,
+          0.0,
+          0.06
+        ],
+        [
+          0.22,
+          0.0,
+          0.36
+        ],
+        [
+          0.22,
+          0.0,
+          0.72
+        ],
+        [
+          0.26,
+          0.0,
+          0.96
+        ]
+      ],
+      "radii": [
+        0.13,
+        0.14,
+        0.12,
+        0.09
+      ],
+      "sides": 7,
+      "segmented": 0.22,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "gland1",
+      "parent": "body",
+      "kind": "pustule",
+      "role": "weakpoint",
+      "pos": [
+        0.3,
+        -0.22,
+        0.62
+      ],
+      "size": [
+        0.08,
+        0.055,
+        0.09
+      ],
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "gland2",
+      "parent": "body",
+      "kind": "pustule",
+      "pos": [
+        0.24,
+        -0.23,
+        0.4
+      ],
+      "size": [
+        0.07,
+        0.05,
+        0.08
+      ],
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "gland3",
+      "parent": "body",
+      "kind": "pustule",
+      "pos": [
+        0.3,
+        -0.2,
+        0.84
+      ],
+      "size": [
+        0.065,
+        0.048,
+        0.075
+      ],
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "venom_sac",
+      "parent": "body",
+      "kind": "orb",
+      "role": "weakpoint",
+      "pos": [
+        0.46,
+        0.0,
+        0.96
+      ],
+      "size": [
+        0.11,
+        0.12,
+        0.13
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "dspike1",
+      "parent": "body",
+      "kind": "horn",
+      "pos": [
+        0.14,
+        0.0,
+        1.08
+      ],
+      "rot_deg": [
+        0,
+        -118,
+        0
+      ],
+      "length": 0.34,
+      "r_start": 0.055,
+      "curve": 0.18,
+      "zone": "secondary"
+    },
+    {
+      "id": "dspike2",
+      "parent": "body",
+      "kind": "horn",
+      "pos": [
+        0.08,
+        0.0,
+        0.84
+      ],
+      "rot_deg": [
+        0,
+        -132,
+        0
+      ],
+      "length": 0.36,
+      "r_start": 0.058,
+      "curve": 0.18,
+      "zone": "secondary"
+    },
+    {
+      "id": "dspike3",
+      "parent": "body",
+      "kind": "horn",
+      "pos": [
+        0.12,
+        0.0,
+        0.58
+      ],
+      "rot_deg": [
+        0,
+        -142,
+        0
+      ],
+      "length": 0.32,
+      "r_start": 0.052,
+      "curve": 0.15,
+      "zone": "secondary"
+    },
+    {
+      "id": "dspike4",
+      "parent": "body",
+      "kind": "horn",
+      "pos": [
+        0.06,
+        0.0,
+        0.34
+      ],
+      "rot_deg": [
+        0,
+        -150,
+        0
+      ],
+      "length": 0.26,
+      "r_start": 0.046,
+      "curve": 0.12,
+      "zone": "secondary"
+    },
+    {
+      "id": "crawl_arm1",
+      "parent": "body",
+      "kind": "claw",
+      "pos": [
+        0.4,
+        -0.18,
+        0.78
+      ],
+      "rot_deg": [
+        0,
+        42,
+        -35
+      ],
+      "length": 0.18,
+      "r_start": 0.034,
+      "curve": -0.25,
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "crawl_arm2",
+      "parent": "body",
+      "kind": "claw",
+      "pos": [
+        0.42,
+        -0.2,
+        0.56
+      ],
+      "rot_deg": [
+        0,
+        48,
+        -35
+      ],
+      "length": 0.16,
+      "r_start": 0.03,
+      "curve": -0.25,
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "crawl_arm3",
+      "parent": "body",
+      "kind": "claw",
+      "pos": [
+        0.34,
+        -0.22,
+        0.34
+      ],
+      "rot_deg": [
+        0,
+        52,
+        -35
+      ],
+      "length": 0.15,
+      "r_start": 0.028,
+      "curve": -0.25,
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "head",
+      "parent": "body",
+      "kind": "head",
+      "role": "head",
+      "pos": [
+        0.52,
+        0.0,
+        1.18
+      ],
+      "size": [
+        0.22,
+        0.2,
+        0.19
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "inner_maw",
+      "parent": "head",
+      "kind": "orb",
+      "pos": [
+        0.16,
+        0.0,
+        -0.01
+      ],
+      "size": [
+        0.08,
+        0.12,
+        0.12
+      ],
+      "zone": "secondary"
+    },
+    {
+      "id": "fang_top",
+      "parent": "head",
+      "kind": "horn",
+      "role": "weapon",
+      "pos": [
+        0.14,
+        0.0,
+        0.11
+      ],
+      "rot_deg": [
+        0,
+        -14,
+        0
+      ],
+      "length": 0.32,
+      "r_start": 0.044,
+      "curve": 0.28,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "fang_hi",
+      "parent": "head",
+      "kind": "claw",
+      "role": "weapon",
+      "pos": [
+        0.14,
+        -0.11,
+        0.06
+      ],
+      "rot_deg": [
+        0,
+        -4,
+        -18
+      ],
+      "length": 0.28,
+      "r_start": 0.038,
+      "curve": 0.22,
+      "mirror_y": true,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "fang_mid",
+      "parent": "head",
+      "kind": "claw",
+      "role": "weapon",
+      "pos": [
+        0.14,
+        -0.14,
+        -0.03
+      ],
+      "rot_deg": [
+        0,
+        10,
+        -22
+      ],
+      "length": 0.26,
+      "r_start": 0.034,
+      "curve": -0.15,
+      "mirror_y": true,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "fang_lo",
+      "parent": "head",
+      "kind": "claw",
+      "role": "jaw",
+      "pos": [
+        0.12,
+        -0.07,
+        -0.11
+      ],
+      "rot_deg": [
+        0,
+        26,
+        -12
+      ],
+      "length": 0.24,
+      "r_start": 0.032,
+      "curve": -0.22,
+      "mirror_y": true,
+      "zone": "bone_horn"
+    }
+  ]
+}

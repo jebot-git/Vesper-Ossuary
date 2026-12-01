@@ -1,0 +1,85 @@
+{
+  "id": "doppelganger_reliquary_escort",
+  "variant": "reliquary_escort",
+  "name": "Doppelganger (Reliquary Escort)",
+  "style": "saturn_psx_angular",
+  "target_height_m": 1.78,
+  "model": "models/doppelgangers/doppelganger_reliquary_escort.md3",
+  "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+  "armour_loadout": {
+    "head": "reliquary_escort",
+    "body": "reliquary_escort",
+    "arms": "reliquary_escort",
+    "legs": "reliquary_escort"
+  },
+  "skins": [
+    "skins/armour_reliquary_escort_6759e8e63238.tga",
+    "skins/doppel_core_a353ba4f92c0.tga"
+  ],
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 780,
+  "vertices": 2340,
+  "bounds_rest_m": {
+    "min": [
+      -0.1782,
+      -0.32,
+      0.0
+    ],
+    "max": [
+      0.8681,
+      0.32,
+      1.945
+    ],
+    "size": [
+      1.0463,
+      0.64,
+      1.945
+    ]
+  },
+  "byte_size": 720604,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 780,
+    "vertices": 2340,
+    "height_m": 1.9448,
+    "z_min_m": 0.0,
+    "z_max_m": 1.9448,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "md3_sha256": "8569e95c1d5ab27d8d6f38c5d8638f5a52219dd82a0636bdd28cdc958fcd21d5"
+}

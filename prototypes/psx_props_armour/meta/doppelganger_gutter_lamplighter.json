@@ -1,0 +1,85 @@
+{
+  "id": "doppelganger_gutter_lamplighter",
+  "variant": "gutter_lamplighter",
+  "name": "Doppelganger (Gutter Lamplighter)",
+  "style": "saturn_psx_angular",
+  "target_height_m": 1.78,
+  "model": "models/doppelgangers/doppelganger_gutter_lamplighter.md3",
+  "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+  "armour_loadout": {
+    "head": "gutter_lamplighter",
+    "body": "gutter_lamplighter",
+    "arms": "gutter_lamplighter",
+    "legs": "gutter_lamplighter"
+  },
+  "skins": [
+    "skins/armour_gutter_lamplighter_5c69f72c94dd.tga",
+    "skins/doppel_core_a353ba4f92c0.tga"
+  ],
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 784,
+  "vertices": 2352,
+  "bounds_rest_m": {
+    "min": [
+      -0.225,
+      -0.3087,
+      0.0
+    ],
+    "max": [
+      0.8681,
+      0.3711,
+      1.855
+    ],
+    "size": [
+      1.0931,
+      0.6798,
+      1.855
+    ]
+  },
+  "byte_size": 724204,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 784,
+    "vertices": 2352,
+    "height_m": 1.855,
+    "z_min_m": 0.0,
+    "z_max_m": 1.855,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "md3_sha256": "a2e7af28a39b656c6f9e31cddbc2522247ff93c47474145ba783e9bbce448fca"
+}

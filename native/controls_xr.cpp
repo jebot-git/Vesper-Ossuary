@@ -790,14 +790,25 @@ int main(int argc,char** argv) try {
     OrganicShading shading=OrganicShading::Gouraud;
 #ifndef __ANDROID__
     std::string previewModel,previewSpecial,previewCombat;
+    float previewModelFrame=0;
     fs::path roomMapFile,beatmapExport;
     bool rearKey=false;
 #endif
     bool rhythmMode=true;
+    int nocteMode=0;
     for (int i=1;i<argc;++i) {
         std::string arg=argv[i];
         if(arg=="--classic-combat")rhythmMode=false;
         else if(arg=="--rhythm-combat")rhythmMode=true;
+        else if(arg=="--nocte-mode" && i+1<argc){
+            const std::string mode=argv[++i];
+            if(mode=="standard")nocteMode=0;
+            else if(mode=="corridor")nocteMode=1;
+            else if(mode=="fury")nocteMode=2;
+            else if(mode=="wallrun")nocteMode=3;
+            else if(mode=="chain")nocteMode=4;
+            else throw std::invalid_argument("Use --nocte-mode standard, corridor, fury, wallrun or chain");
+        }
         else if(arg=="--dungeon")dungeonMode=true;
         else if(arg=="--navigation-record" && i+1<argc){navigationRecord=argv[++i];dungeonMode=true;}
         else if(arg=="--asset-mode" && i+1<argc){
@@ -832,6 +843,10 @@ int main(int argc,char** argv) try {
         else if(arg=="--export-beatmaps" && i+1<argc)beatmapExport=argv[++i];
         else if(arg=="--preview-combat" && i+1<argc)previewCombat=argv[++i];
         else if(arg=="--preview-model" && i+1<argc)previewModel=argv[++i];
+        else if(arg=="--model-frame" && i+1<argc){
+            previewModelFrame=std::stof(argv[++i]);
+            if(!std::isfinite(previewModelFrame) || previewModelFrame<0)throw std::invalid_argument("Invalid model frame");
+        }
         else if(arg=="--preview-special" && i+1<argc)previewSpecial=argv[++i];
 #endif
         else if(arg=="--seed" && i+1<argc)seed=integer(argv[++i],UINT32_MAX);
@@ -863,7 +878,7 @@ int main(int argc,char** argv) try {
             if (!std::isfinite(height)||height<.4f||height>2.5f) throw std::runtime_error("Expected LOCAL eye height in metres");
         } else {
 #ifndef __ANDROID__
-            if(arg=="--help")std::cout<<"Mapped dungeon preview: --room-map ROOM.json --preview OUTPUT.png\nModel study: --preview-model ASSET.glb --preview OUTPUT.png [--preview-backlight] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen]\nCombat sequence: --preview-combat guard|volley|rhythm|rhythm-recovery --preview DIRECTORY\nSpecial actor: --preview-special mimic|doppelganger --preview OUTPUT.png\n";
+            if(arg=="--help")std::cout<<"Mapped dungeon preview: --room-map ROOM.json --preview OUTPUT.png\nModel study: --preview-model ASSET.glb|ASSET.md3 --preview OUTPUT.png [--model-frame N] [--preview-backlight] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen]\nCombat sequence: --preview-combat guard|volley|rhythm|rhythm-recovery --preview DIRECTORY\nSpecial actor: --preview-special mimic|doppelganger --preview OUTPUT.png\n";
 #endif
             std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--rhythm-combat|--classic-combat] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH | --define-room] [--expand-playspace] [--chamber ID] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
             return arg=="--help"?0:2;
@@ -920,6 +935,8 @@ int main(int argc,char** argv) try {
     if(assetMode && !scene.overrideModelMode(*assetMode))
         std::cerr<<"Requested model pack unavailable; keeping current model mode\n";
     ControlsGL renderer(root,shading);
+    scene.setRhythmEnabled(rhythmMode && dungeonMode && navigationRecord.empty());
+    if(nocteMode)scene.setNocteMode(nocteMode);
 #ifdef __ANDROID__
     // Mode 2 exercises the two lazy room uploads on the headset GPU even
     // when the unworn headset cannot supply a tracked room or focused frame.
@@ -968,13 +985,42 @@ int main(int argc,char** argv) try {
             // Use the actual cooked mesh, runtime atlases and shader. Fixed lighting
             // and framing keep material comparisons reproducible across runs.
             WorldMesh subject;
-            scene.modelArt().draw(subject,previewModel,{{0,0,-1.55f},iron::angles(.57f,-.12f)},1.45f,true);
+            RelicBatches relic;
+            const fs::path modelPath=fs::path(previewModel).lexically_normal();
+            const bool md3=modelPath.extension()==".md3";
+            if(md3){
+                const fs::path prefix="prototypes/cc0_weapon_studies";
+                const auto within=modelPath.lexically_relative(prefix);
+                if(modelPath.is_absolute() || within.empty() || *within.begin()=="..")
+                    throw std::invalid_argument("MD3 preview must be inside prototypes/cc0_weapon_studies");
+                const auto setPath=modelPath.parent_path().parent_path().parent_path();
+                const auto modelInSet=modelPath.lexically_relative(setPath);
+                std::ifstream file(root/setPath/"manifest.json");
+                if(!file)throw std::runtime_error("Missing MD3 set manifest");
+                const auto manifest=Json::parse(file);
+                const Json* row=nullptr;
+                for(const auto& item:manifest.at("weapons"))
+                    if(fs::path(item.at("model").get<std::string>())==modelInSet){row=&item;break;}
+                if(!row)throw std::invalid_argument("MD3 model is not listed in its set manifest");
+                auto previewRow=*row;
+                if(setPath==prefix && !previewRow.contains("frames") && !previewRow.contains("clips")){
+                    // The original static study predates the animated-set schema.
+                    previewRow["frames"]=1;
+                    previewRow["clips"]={{"rest",{{"start",0},{"count",1}}}};
+                }
+                if(previewModelFrame>=previewRow.at("frames").get<float>())
+                    throw std::invalid_argument("Model frame exceeds MD3 frame count");
+                RelicWeapon weapon(root/modelPath,previewRow,setPath);
+                weapon.place(relic,{{0,0,-1.55f},iron::angles(.57f,-.12f)},previewModelFrame,1.45f,true);
+                for(const auto& [skin,mesh]:relic.meshes)subject.insert(subject.end(),mesh.begin(),mesh.end());
+            }else scene.modelArt().draw(subject,previewModel,{{0,0,-1.55f},iron::angles(.57f,-.12f)},1.45f,true);
             auto lights=dungeonLighting(1,137,3.);
             lights.fogDensity=0;lights.fogColor={.012f,.012f,.015f};
             const iron::Vec3 keyPosition=rearKey?iron::Vec3{.35f,.22f,-3.f}:iron::Vec3{1.35f,.85f,-1.72f};
             lights.add({keyPosition,{},{1.7f,1.18f,.88f},4,-1,1});
             lights.add({{-.9f,.35f,-.3f},{},{.26f,.39f,.55f},3,-1,1});
-            renderer.uploadSingleMesh(subject,&lights,modelBatch(previewModel));
+            if(md3)renderer.uploadRelicPreview(relic,&lights);
+            else renderer.uploadSingleMesh(subject,&lights,modelBatch(previewModel));
             XrView view{XR_TYPE_VIEW};
             view.pose.orientation.w=1;view.fov={-.59f,.59f,.46f,-.46f};
             float cameraZ=-2.f;
@@ -1015,7 +1061,6 @@ int main(int argc,char** argv) try {
         return 0;
     }
 #endif
-    scene.setRhythmEnabled(rhythmMode && dungeonMode && navigationRecord.empty());
     auto restore=[&]{
         if(!inventoryFile.empty())readSlot(inventoryFile,scene);
     };

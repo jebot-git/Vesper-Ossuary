@@ -1,0 +1,92 @@
+{
+  "id": "kennel_hindring",
+  "name": "Kennel Hindring",
+  "floor": "Floor 1",
+  "batch": 1,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "quadruped_stalker",
+  "floating": false,
+  "target_height_m": 1.15,
+  "model": "models/kennel_hindring.md3",
+  "skin": "skins/kennel_hindring_abede212a0aa.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 334,
+  "vertices": 1002,
+  "bounds_rest_m": {
+    "min": [
+      -0.7219,
+      -0.3504,
+      0.0
+    ],
+    "max": [
+      0.7219,
+      0.3504,
+      1.15
+    ],
+    "size": [
+      1.4439,
+      0.7008,
+      1.15
+    ]
+  },
+  "byte_size": 319028,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 334,
+    "vertices": 1002,
+    "height_m": 1.1499,
+    "z_min_m": 0.0,
+    "z_max_m": 1.1499,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Swollen crimson neck nape exposed when its head dips to bite",
+  "tell_pose": "Plants hind legs and lowers horned brow with jaws snapping twice",
+  "strike_pose": "Explosive knuckle-walking charge lunge with wide jaw clamp",
+  "combat_behavior": "Alternates a dodgeable bull-tackle and a blockable jaw snap; guard break exposes its shoulder nape.",
+  "silhouette_notes": "Stocky crimson-flayed bull-hound quadruped with heavy forward shoulders, hunched spine, and snapping tusked jaws.",
+  "source": {
+    "source_id": "monster-mutant-for-fps-game",
+    "title": "Monster mutant for FPS game",
+    "author": "Calyad",
+    "url": "https://opengameart.org/content/monster-mutant-for-fps-game",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "558f38c16dd33633e1e9d3dff96cb5d09e55bdb94235f1a0f607d65d8077f766"
+}

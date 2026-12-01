@@ -1,0 +1,536 @@
+{
+  "cache_dir": "/tmp/vesper_cc0_enemies_cache",
+  "source_count": 22,
+  "sources": [
+    {
+      "slug": "the-angler-man",
+      "title": "The Angler Man",
+      "author": "bart",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/the-angler-man",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "SSAD_0001_by_shiroikuro_0.jpg",
+          "url": "https://opengameart.org/sites/default/files/SSAD_0001_by_shiroikuro_0.jpg",
+          "sha256": "c19dc198eba31b69abcc03cbc89b08c38d116940f325f0fd097ac14ec0905f20",
+          "bytes": 80117
+        }
+      ]
+    },
+    {
+      "slug": "creature-design-1",
+      "title": "Creature Design 1",
+      "author": "Danimal",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/creature-design-1",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "creaturedesign1.jpg",
+          "url": "https://opengameart.org/sites/default/files/creaturedesign1.jpg",
+          "sha256": "8e704726908c00a09501ee38e9ab00b6b9cd4bd40a52ef8531da0f5b0a896dd2",
+          "bytes": 185668
+        }
+      ]
+    },
+    {
+      "slug": "m455-kiru-bot",
+      "title": "M455-Kiru Bot",
+      "author": "VinnNo.0",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/m455-kiru-bot",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "m455-kiru-bot-bust.psd",
+          "url": "https://opengameart.org/sites/default/files/m455-kiru-bot-bust.psd",
+          "sha256": "3f1050668ed41f53ca93444421a061c288e08ede22c5901f12ff1d490385250a",
+          "bytes": 24307446
+        },
+        {
+          "name": "m455-kiru-bot.png",
+          "url": "https://opengameart.org/sites/default/files/m455-kiru-bot.png",
+          "sha256": "7341bcd1653a2aa9579644033a4735584d5d290b58ebf7562f59e8ea7ae14233",
+          "bytes": 24302409
+        },
+        {
+          "name": "m455-kiru-bot-bust_2.png",
+          "url": "https://opengameart.org/sites/default/files/m455-kiru-bot-bust_2.png",
+          "sha256": "7dfcf84e169f4e23770313fda435310f1e3d6402f7656a1174a6a8c2a01ed9d2",
+          "bytes": 3877293
+        }
+      ]
+    },
+    {
+      "slug": "creature-with-blade-arms",
+      "title": "Creature with Blade Arms",
+      "author": "unknown",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/creature-with-blade-arms",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "doom_gameart_conceptart_digital_painting.png",
+          "url": "https://opengameart.org/sites/default/files/doom_gameart_conceptart_digital_painting.png",
+          "sha256": "bf6a1dcb0756f8dab70f707b43de2d404f11c9fc727b397048a74c9422286659",
+          "bytes": 989084
+        }
+      ]
+    },
+    {
+      "slug": "ssag-beetle-eye",
+      "title": "SSAG Beetle Eye",
+      "author": "bart",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/ssag-beetle-eye",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "SSAG_beetle_logo_by_shiroikuro.jpg",
+          "url": "https://opengameart.org/sites/default/files/SSAG_beetle_logo_by_shiroikuro.jpg",
+          "sha256": "6a373ee55040de4a8a64c896d615037488cc904dd1126ecc89f0f7474b04f5fb",
+          "bytes": 69932
+        }
+      ]
+    },
+    {
+      "slug": "jaws-sketch",
+      "title": "Jaws Sketch",
+      "author": "Commander",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/jaws-sketch",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "the_jaw_creature_conceptart_sketch_b.png",
+          "url": "https://opengameart.org/sites/default/files/the_jaw_creature_conceptart_sketch_b.png",
+          "sha256": "4e8fc94bff6c3e6a4ab54c7799da7ed473cb308dbc464d60ca0115fdd609e3bc",
+          "bytes": 4240660
+        }
+      ]
+    },
+    {
+      "slug": "orc-that-hunts-humans",
+      "title": "Orc That Hunts Humans",
+      "author": "Commander",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/orc-that-hunts-humans",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "orc_concept_collage.png",
+          "url": "https://opengameart.org/sites/default/files/orc_concept_collage.png",
+          "sha256": "a018bce09f86440900c274fa64a7ea9e07e285d41299026c7c50cce795e812a7",
+          "bytes": 1637023
+        },
+        {
+          "name": "orc_concept_full_body.png",
+          "url": "https://opengameart.org/sites/default/files/orc_concept_full_body.png",
+          "sha256": "9997879e1c15cda901992689fdf1351b7a3c080be93c6f2b2b7c78ed90dbddc0",
+          "bytes": 1012016
+        },
+        {
+          "name": "orc_concept_bust.png",
+          "url": "https://opengameart.org/sites/default/files/orc_concept_bust.png",
+          "sha256": "a40df7ceb7efd165498f02cea4ef304f376604e4c05b07847a8a535b72f193c1",
+          "bytes": 1134605
+        }
+      ]
+    },
+    {
+      "slug": "creature-painting-spine",
+      "title": "Creature Painting Spine",
+      "author": "unknown",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/creature-painting-spine",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "creature_design_paintoverfinal.png",
+          "url": "https://opengameart.org/sites/default/files/creature_design_paintoverfinal.png",
+          "sha256": "23c13720dbed825f6984b166dd89686f1cc2483a23b7ebe1f6146ff1e84fbff4",
+          "bytes": 2011921
+        }
+      ]
+    },
+    {
+      "slug": "creature-with-many-heads",
+      "title": "Creature with Many Heads",
+      "author": "Paul Wortmann",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/creature-with-many-heads",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "creature_with_many_heads_open_game_art_jfvnjfkvjnvjkgf.png",
+          "url": "https://opengameart.org/sites/default/files/creature_with_many_heads_open_game_art_jfvnjfkvjnvjkgf.png",
+          "sha256": "664fce1189543d9ede9088c95a3f73bbbdfb8cbd2a71ad6127e876d8b8d3ddf4",
+          "bytes": 4091314
+        }
+      ]
+    },
+    {
+      "slug": "big-tusked-brut",
+      "title": "Big Tusked Brut",
+      "author": "unknown",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/big-tusked-brut",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "big_tusk_monster_concept_art.png",
+          "url": "https://opengameart.org/sites/default/files/big_tusk_monster_concept_art.png",
+          "sha256": "b994f5614f1b20c62267ac822f8ef846ff632074d9da100d3f4cc5cdfa86ff27",
+          "bytes": 1075981
+        }
+      ]
+    },
+    {
+      "slug": "creature-silhouettes",
+      "title": "Creature Silhouettes",
+      "author": "Emcee Flesher",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/creature-silhouettes",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "creature_silohuettes.png",
+          "url": "https://opengameart.org/sites/default/files/creature_silohuettes.png",
+          "sha256": "166143bde6341dac01bfb602bef83fb581d125942d24470825f4493282998240",
+          "bytes": 1710651
+        }
+      ]
+    },
+    {
+      "slug": "mutant-cook",
+      "title": "Mutant Cook",
+      "author": "unknown",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/mutant-cook",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "mutant_creature_cook_concept_art.png",
+          "url": "https://opengameart.org/sites/default/files/mutant_creature_cook_concept_art.png",
+          "sha256": "2b1f9a01475217bf6925065703fb682822049b8d92f78ac0cd51fa48cdbd0176",
+          "bytes": 3153605
+        }
+      ]
+    },
+    {
+      "slug": "venomous-giant-worm-enemy",
+      "title": "Venomous Giant Worm Enemy",
+      "author": "kooow",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/venomous-giant-worm-enemy",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "giant_worm_creature_full_render_with_notes_and_title.png",
+          "url": "https://opengameart.org/sites/default/files/giant_worm_creature_full_render_with_notes_and_title.png",
+          "sha256": "c4d583ea701b1c25eb242d2d6199f97e3bfd6a8ed4e91e039dea47fdee55195b",
+          "bytes": 2824343
+        },
+        {
+          "name": "giant_worm_creature_psd_process.psd",
+          "url": "https://opengameart.org/sites/default/files/giant_worm_creature_psd_process.psd",
+          "sha256": "399f230c801b71b043da385b4a58d4b82730346a7fb7309b7880d42cefe35cba",
+          "bytes": 34639051
+        }
+      ]
+    },
+    {
+      "slug": "textured-red-creature-views",
+      "title": "Textured Red Creature Views",
+      "author": "unknown",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/textured-red-creature-views",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "monster_concept_art_for_open_game_art_final_0.png",
+          "url": "https://opengameart.org/sites/default/files/monster_concept_art_for_open_game_art_final_0.png",
+          "sha256": "8a11cb4f6f70d68f96ad444ffe08a0900c56cc1b21703f3ff0d17decbcc28223",
+          "bytes": 3616091
+        }
+      ]
+    },
+    {
+      "slug": "flaming-creature-design-with-morphing-hand",
+      "title": "Flaming Creature Design with Morphing Hand",
+      "author": "unknown",
+      "art_type": "Concept Art",
+      "page": "https://opengameart.org/content/flaming-creature-design-with-morphing-hand",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "creature_flame_with_morphing_hand_concept_a.png",
+          "url": "https://opengameart.org/sites/default/files/creature_flame_with_morphing_hand_concept_a.png",
+          "sha256": "4f6c30f42ca25998babf96e39422641ad7c5a0d8369f6551ed5af60930543b7e",
+          "bytes": 1175610
+        }
+      ]
+    },
+    {
+      "slug": "pixelated-malformed-zombie-0",
+      "title": "Pixelated Malformed Zombie",
+      "author": "MedicineStorm",
+      "art_type": "2D Art",
+      "page": "https://opengameart.org/content/pixelated-malformed-zombie-0",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "1778119806015_0.png",
+          "url": "https://opengameart.org/sites/default/files/1778119806015_0.png",
+          "sha256": "ea68861449adb2a2c8db7494154c35d9192f36294ef711cd5fc28efa40359f7d",
+          "bytes": 238485
+        }
+      ]
+    },
+    {
+      "slug": "toad-monster",
+      "title": "Toad Monster",
+      "author": "Ragnar Random",
+      "art_type": "2D Art",
+      "page": "https://opengameart.org/content/toad-monster",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "toad_monster.zip",
+          "url": "https://opengameart.org/sites/default/files/toad_monster.zip",
+          "sha256": "5264ea9b6c8f027a49a642949c64db756c8b75360a9fc2e9683cc733ec278e11",
+          "bytes": 1225340,
+          "extracted_files": [
+            "toad_monster/Toad_paletted.pk3",
+            "toad_monster/Toad_unpaletted_sheet.png"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "husk-mutant",
+      "title": "Husk Mutant",
+      "author": "unknown",
+      "art_type": "2D Art",
+      "page": "https://opengameart.org/content/husk-mutant",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "husk_mutant.zip",
+          "url": "https://opengameart.org/sites/default/files/husk_mutant.zip",
+          "sha256": "ebb2b2a427ec7bae1630f06393de4ce0ca3444425ae7998d414a6f893f4b2e00",
+          "bytes": 80054,
+          "extracted_files": [
+            "husk_mutant/ZOMBA1.png",
+            "husk_mutant/ZOMBA2A8.png",
+            "husk_mutant/ZOMBA3A7.png",
+            "husk_mutant/ZOMBA4A6.png",
+            "husk_mutant/ZOMBA5.png",
+            "husk_mutant/ZOMBB1.png",
+            "husk_mutant/ZOMBB2B8.png",
+            "husk_mutant/ZOMBB3B7.png",
+            "husk_mutant/ZOMBB4B6.png",
+            "husk_mutant/ZOMBB5.png",
+            "husk_mutant/ZOMBC1.png",
+            "husk_mutant/ZOMBC2C8.png",
+            "husk_mutant/ZOMBC3C7.png",
+            "husk_mutant/ZOMBC4C6.png",
+            "husk_mutant/ZOMBC5.png",
+            "husk_mutant/ZOMBD1.png",
+            "husk_mutant/ZOMBD2D8.png",
+            "husk_mutant/ZOMBD3D7.png",
+            "husk_mutant/ZOMBD4D6.png",
+            "husk_mutant/ZOMBD5.png",
+            "husk_mutant/ZOMBE1.png",
+            "husk_mutant/ZOMBE2E8.png",
+            "husk_mutant/ZOMBE3E7.png",
+            "husk_mutant/ZOMBE4E6.png",
+            "husk_mutant/ZOMBE5.png",
+            "husk_mutant/ZOMBF1.png",
+            "husk_mutant/ZOMBF2F8.png",
+            "husk_mutant/ZOMBF3F7.png",
+            "husk_mutant/ZOMBF4F6.png",
+            "husk_mutant/ZOMBF5.png",
+            "husk_mutant/ZOMBG1.png",
+            "husk_mutant/ZOMBG2G8.png",
+            "husk_mutant/ZOMBG3G7.png",
+            "husk_mutant/ZOMBG4G6.png",
+            "husk_mutant/ZOMBG5.png",
+            "husk_mutant/ZOMBH1.png",
+            "husk_mutant/ZOMBH2H8.png",
+            "husk_mutant/ZOMBH3H7.png",
+            "husk_mutant/ZOMBH4H6.png",
+            "husk_mutant/ZOMBH5.png",
+            "husk_mutant/ZOMBI0.png",
+            "husk_mutant/ZOMBJ0.png",
+            "husk_mutant/ZOMBK0.png",
+            "husk_mutant/ZOMBL0.png",
+            "husk_mutant/ZOMBM0.png"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "monster-mutant-for-fps-game",
+      "title": "Monster mutant for FPS game",
+      "author": "Calyad",
+      "art_type": "2D Art",
+      "page": "https://opengameart.org/content/monster-mutant-for-fps-game",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "hindring_paletted.png",
+          "url": "https://opengameart.org/sites/default/files/hindring_paletted.png",
+          "sha256": "108c87be9e170af78f4536e1df291f7b6e3cd44e2bbc63cc7efd7140b699c388",
+          "bytes": 75141
+        }
+      ]
+    },
+    {
+      "slug": "3d-horror-game-monster",
+      "title": "3D Horror Game Monster",
+      "author": "City Building G...",
+      "art_type": "3D Art",
+      "page": "https://opengameart.org/content/3d-horror-game-monster",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "Colors.zip",
+          "url": "https://opengameart.org/sites/default/files/Colors.zip",
+          "sha256": "f147414a816ec91b08a41cb7fd9dedc9da9e35edde36ffdabefed5d9725da4ef",
+          "bytes": 146580929,
+          "extracted_files": [
+            "Colors/Colors/.DS_Store",
+            "Colors/Colors/Black/test_StingrayPBS1SG_AlbedoTransparency.png",
+            "Colors/Colors/Black/test_StingrayPBS1SG_MetallicSmoothness.png",
+            "Colors/Colors/Black/test_StingrayPBS1SG_Normal.png",
+            "Colors/Colors/Blue/.DS_Store",
+            "Colors/Colors/Blue/test_StingrayPBS1SG_AlbedoTransparency.png",
+            "Colors/Colors/Blue/test_StingrayPBS1SG_MetallicSmoothness.png",
+            "Colors/Colors/Blue/test_StingrayPBS1SG_Normal.png",
+            "Colors/Colors/Green/.DS_Store",
+            "Colors/Colors/Green/test_StingrayPBS1SG_AlbedoTransparency.png",
+            "Colors/Colors/Green/test_StingrayPBS1SG_MetallicSmoothness.png",
+            "Colors/Colors/Green/test_StingrayPBS1SG_Normal.png",
+            "Colors/Colors/New-Character-Textures.rar",
+            "Colors/Colors/README.txt",
+            "Colors/__MACOSX/Colors/._.DS_Store",
+            "Colors/__MACOSX/Colors/._New-Character-Textures.rar",
+            "Colors/__MACOSX/Colors/._README.txt",
+            "Colors/__MACOSX/Colors/Blue/._.DS_Store",
+            "Colors/__MACOSX/Colors/Green/._.DS_Store"
+          ]
+        },
+        {
+          "name": "Poses.zip",
+          "url": "https://opengameart.org/sites/default/files/Poses.zip",
+          "sha256": "10b7f947b64a6e1cf4f845800f8417d91e830f6df56c24a03922065df2cf0af3",
+          "bytes": 86723187,
+          "extracted_files": [
+            "Poses/Poses/.DS_Store",
+            "Poses/Poses/Idle.fbx",
+            "Poses/Poses/Idle.mp4",
+            "Poses/Poses/Jump.fbx",
+            "Poses/Poses/Jump.mp4",
+            "Poses/Poses/Poses.fbx",
+            "Poses/Poses/Poses_Single.fbx",
+            "Poses/Poses/README.txt",
+            "Poses/Poses/Run.fbx",
+            "Poses/Poses/Run.mp4",
+            "Poses/Poses/UnityTexture/.DS_Store",
+            "Poses/Poses/UnityTexture/test_StingrayPBS1SG_AlbedoTransparency.png",
+            "Poses/Poses/UnityTexture/test_StingrayPBS1SG_MetallicSmoothness.png",
+            "Poses/Poses/UnityTexture/test_StingrayPBS1SG_Normal.png",
+            "Poses/Poses/Walk.fbx",
+            "Poses/Poses/Walk.mp4",
+            "Poses/__MACOSX/Poses/._.DS_Store",
+            "Poses/__MACOSX/Poses/._Idle.mp4",
+            "Poses/__MACOSX/Poses/._Jump.mp4",
+            "Poses/__MACOSX/Poses/._Poses_Single.fbx",
+            "Poses/__MACOSX/Poses/._README.txt",
+            "Poses/__MACOSX/Poses/._Run.mp4",
+            "Poses/__MACOSX/Poses/._Walk.mp4",
+            "Poses/__MACOSX/Poses/UnityTexture/._.DS_Store"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "glutton-demon",
+      "title": "Glutton Demon",
+      "author": "kooow",
+      "art_type": "3D Art",
+      "page": "https://opengameart.org/content/glutton-demon",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "glutton_final_0.blend",
+          "url": "https://opengameart.org/sites/default/files/glutton_final_0.blend",
+          "sha256": "c39c05059dfba8032dc8a8fbb6a6ec83d632ce88ee75a3578420467adb6c4979",
+          "bytes": 3528692
+        }
+      ]
+    },
+    {
+      "slug": "3d-angler-man",
+      "title": "3D Angler man",
+      "author": "unknown",
+      "art_type": "3D Art",
+      "page": "https://opengameart.org/content/3d-angler-man",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "cc0_confirmed": true,
+      "downloads": [
+        {
+          "name": "wranglerman.blend",
+          "url": "https://opengameart.org/sites/default/files/wranglerman.blend",
+          "sha256": "0dd67068ffc17716c768fd0785c1d916789e4240de0664c1dfca4848e7585dd0",
+          "bytes": 4944692
+        }
+      ]
+    }
+  ]
+}

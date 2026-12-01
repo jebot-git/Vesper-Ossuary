@@ -1,0 +1,3722 @@
+{
+  "schema_version": 1,
+  "canonical_slots_count": 24,
+  "canonical_slots": [
+    {
+      "slot_id": "hourhand_rapier",
+      "label": "Hourhand Rapier",
+      "roster_name": "Hourhand Rapier",
+      "class": "sword",
+      "role": "melee",
+      "family": "clock rapier",
+      "asset": "assets/weapons/hourhand_rapier.glb",
+      "target_length_m": 0.718,
+      "glb_dimensions_m": [
+        0.2144,
+        0.6714,
+        0.7184
+      ],
+      "glb_bbox_min_m": [
+        -0.1106,
+        -0.1081,
+        -0.604
+      ],
+      "glb_bbox_max_m": [
+        0.1038,
+        0.5634,
+        0.1144
+      ],
+      "grip_style": "single fencing grip",
+      "two_handed": false,
+      "notes": "family=clock rapier; grip=single fencing grip; technique=Last Minute (point); ref=Bloodborne \u2014 Reiterpallasch"
+    },
+    {
+      "slot_id": "last_processional",
+      "label": "Last Processional",
+      "roster_name": "Last Processional",
+      "class": "sword",
+      "role": "melee",
+      "family": "processional sword",
+      "asset": "assets/weapons/last_processional.glb",
+      "target_length_m": 0.663,
+      "glb_dimensions_m": [
+        0.2499,
+        0.6626,
+        0.6412
+      ],
+      "glb_bbox_min_m": [
+        -0.1249,
+        -0.1133,
+        -0.531
+      ],
+      "glb_bbox_max_m": [
+        0.1249,
+        0.5493,
+        0.1102
+      ],
+      "grip_style": "guarded single grip",
+      "two_handed": false,
+      "notes": "family=processional sword; grip=guarded single grip; technique=Three Tapers (edge); ref=Original Vesper one-handed sword redesign"
+    },
+    {
+      "slot_id": "pallid_moon",
+      "label": "Pallid Moon",
+      "roster_name": "Pallid Moon",
+      "class": "sword",
+      "role": "melee",
+      "family": "moon sabre",
+      "asset": "assets/weapons/pallid_moon.glb",
+      "target_length_m": 0.577,
+      "glb_dimensions_m": [
+        0.321,
+        0.5774,
+        0.5584
+      ],
+      "glb_bbox_min_m": [
+        -0.218,
+        -0.1113,
+        -0.4502
+      ],
+      "glb_bbox_max_m": [
+        0.103,
+        0.4661,
+        0.1083
+      ],
+      "grip_style": "guarded single grip",
+      "two_handed": false,
+      "notes": "family=moon sabre; grip=guarded single grip; technique=Harvest Crescent (edge); ref=Original Vesper one-handed sword redesign"
+    },
+    {
+      "slot_id": "sainted_sabre",
+      "label": "Sainted Sabre",
+      "roster_name": "Sainted Sabre",
+      "class": "sword",
+      "role": "melee",
+      "family": "bow-hilt sabre",
+      "asset": "assets/weapons/sainted_sabre.glb",
+      "target_length_m": 0.624,
+      "glb_dimensions_m": [
+        0.2253,
+        0.624,
+        0.6035
+      ],
+      "glb_bbox_min_m": [
+        -0.149,
+        -0.1097,
+        -0.4967
+      ],
+      "glb_bbox_max_m": [
+        0.0763,
+        0.5143,
+        0.1068
+      ],
+      "grip_style": "guarded single grip",
+      "two_handed": false,
+      "notes": "family=bow-hilt sabre; grip=guarded single grip; technique=Procession Cut (edge); ref=Legend of Grimrock \u2014 Cutlass"
+    },
+    {
+      "slot_id": "twilight_shear",
+      "label": "Twilight Shear",
+      "roster_name": "Twilight Shear",
+      "class": "sword",
+      "role": "melee",
+      "family": "twilight sword",
+      "asset": "assets/weapons/twilight_shear.glb",
+      "target_length_m": 0.608,
+      "glb_dimensions_m": [
+        0.201,
+        0.6076,
+        0.5875
+      ],
+      "glb_bbox_min_m": [
+        -0.098,
+        -0.1027,
+        -0.4877
+      ],
+      "glb_bbox_max_m": [
+        0.103,
+        0.505,
+        0.0998
+      ],
+      "grip_style": "guarded single grip",
+      "two_handed": false,
+      "notes": "family=twilight sword; grip=guarded single grip; technique=Closing Shear (edge); ref=Original Vesper one-handed sword redesign"
+    },
+    {
+      "slot_id": "vestry_shard",
+      "label": "Vestry Shard",
+      "roster_name": "Vestry Shard",
+      "class": "sword",
+      "role": "melee",
+      "family": "glass sword",
+      "asset": "assets/weapons/vestry_shard.glb",
+      "target_length_m": 0.502,
+      "glb_dimensions_m": [
+        0.1778,
+        0.5019,
+        0.4854
+      ],
+      "glb_bbox_min_m": [
+        -0.0889,
+        -0.1027,
+        -0.3856
+      ],
+      "glb_bbox_max_m": [
+        0.0889,
+        0.3992,
+        0.0998
+      ],
+      "grip_style": "guarded single grip",
+      "two_handed": false,
+      "notes": "family=glass sword; grip=guarded single grip; technique=Shard Cut (edge); ref=Original Vesper one-handed sword redesign"
+    },
+    {
+      "slot_id": "bone_ladder",
+      "label": "Bone Ladder",
+      "roster_name": "Bone Ladder",
+      "class": "polearm",
+      "role": "melee",
+      "family": "halberd",
+      "asset": "assets/weapons/bone_ladder.glb",
+      "target_length_m": 1.383,
+      "glb_dimensions_m": [
+        0.344,
+        1.126,
+        1.3835
+      ],
+      "glb_bbox_min_m": [
+        -0.104,
+        -0.3413,
+        -0.9667
+      ],
+      "glb_bbox_max_m": [
+        0.24,
+        0.7848,
+        0.4168
+      ],
+      "grip_style": "spaced two-hand haft",
+      "two_handed": true,
+      "notes": "family=halberd; grip=spaced two-hand haft; technique=Harvest the Rungs (long_edge); ref=Legend of Grimrock \u2014 Legionary Spear"
+    },
+    {
+      "slot_id": "merchant_scales",
+      "label": "Merchant's Scales",
+      "roster_name": "Merchant's Scales",
+      "class": "polearm",
+      "role": "melee",
+      "family": "scythe",
+      "asset": "assets/weapons/merchant_scales.glb",
+      "target_length_m": 1.071,
+      "glb_dimensions_m": [
+        0.5548,
+        0.8449,
+        1.0712
+      ],
+      "glb_bbox_min_m": [
+        -0.37,
+        -0.2727,
+        -0.7276
+      ],
+      "glb_bbox_max_m": [
+        0.1848,
+        0.5722,
+        0.3435
+      ],
+      "grip_style": "spaced two-hand haft",
+      "two_handed": true,
+      "notes": "family=scythe; grip=spaced two-hand haft; technique=Reap the Balance (long_edge); ref=Legend of Grimrock \u2014 Warhammer"
+    },
+    {
+      "slot_id": "mourning_oar",
+      "label": "Mourning Oar",
+      "roster_name": "Mourning Oar",
+      "class": "polearm",
+      "role": "melee",
+      "family": "scythe",
+      "asset": "assets/weapons/mourning_oar.glb",
+      "target_length_m": 1.228,
+      "glb_dimensions_m": [
+        0.519,
+        1.0726,
+        1.2284
+      ],
+      "glb_bbox_min_m": [
+        -0.104,
+        -0.3681,
+        -0.8079
+      ],
+      "glb_bbox_max_m": [
+        0.415,
+        0.7045,
+        0.4205
+      ],
+      "grip_style": "spaced two-hand haft",
+      "two_handed": true,
+      "notes": "family=scythe; grip=spaced two-hand haft; technique=Mourning Sweep (long_edge); ref=Chaos Strikes Back \u2014 Executioner"
+    },
+    {
+      "slot_id": "requiem_crook",
+      "label": "Requiem Crook",
+      "roster_name": "Requiem Crook",
+      "class": "polearm",
+      "role": "melee",
+      "family": "scythe",
+      "asset": "assets/weapons/requiem_crook.glb",
+      "target_length_m": 1.321,
+      "glb_dimensions_m": [
+        0.574,
+        0.9362,
+        1.3215
+      ],
+      "glb_bbox_min_m": [
+        -0.47,
+        -0.2839,
+        -0.9243
+      ],
+      "glb_bbox_max_m": [
+        0.104,
+        0.6522,
+        0.3971
+      ],
+      "grip_style": "spaced two-hand haft",
+      "two_handed": true,
+      "notes": "family=scythe; grip=spaced two-hand haft; technique=Crook of Reprieve (long_edge); ref=Dungeon Master \u2014 Staff of Claws"
+    },
+    {
+      "slot_id": "sunken_abbot",
+      "label": "Sunken Abbot",
+      "roster_name": "Sunken Abbot",
+      "class": "polearm",
+      "role": "melee",
+      "family": "halberd",
+      "asset": "assets/weapons/sunken_abbot.glb",
+      "target_length_m": 1.37,
+      "glb_dimensions_m": [
+        0.484,
+        1.2793,
+        1.3697
+      ],
+      "glb_bbox_min_m": [
+        -0.29,
+        -0.3956,
+        -0.9469
+      ],
+      "glb_bbox_max_m": [
+        0.194,
+        0.8837,
+        0.4228
+      ],
+      "grip_style": "spaced two-hand haft",
+      "two_handed": true,
+      "notes": "family=halberd; grip=spaced two-hand haft; technique=Anchor Sweep (long_edge); ref=Dungeon Master \u2014 Staff of Claws"
+    },
+    {
+      "slot_id": "tithe_chisel",
+      "label": "Tithe Chisel",
+      "roster_name": "Tithe Chisel",
+      "class": "polearm",
+      "role": "melee",
+      "family": "halberd",
+      "asset": "assets/weapons/tithe_chisel.glb",
+      "target_length_m": 1.311,
+      "glb_dimensions_m": [
+        0.3564,
+        0.8304,
+        1.3113
+      ],
+      "glb_bbox_min_m": [
+        -0.22,
+        -0.2477,
+        -0.9265
+      ],
+      "glb_bbox_max_m": [
+        0.1364,
+        0.5827,
+        0.3848
+      ],
+      "grip_style": "spaced two-hand haft",
+      "two_handed": true,
+      "notes": "family=halberd; grip=spaced two-hand haft; technique=Divide the Tithe (long_edge); ref=Legend of Grimrock \u2014 Dismantler"
+    },
+    {
+      "slot_id": "baroness_glass",
+      "label": "Grafting Knuckle",
+      "roster_name": "Baroness Glass",
+      "class": "pistol",
+      "role": "ranged",
+      "family": "pistol",
+      "asset": "assets/weapons/baroness_glass.glb",
+      "target_length_m": 0.497,
+      "glb_dimensions_m": [
+        0.1019,
+        0.34,
+        0.497
+      ],
+      "glb_bbox_min_m": [
+        -0.051,
+        -0.15,
+        -0.3986
+      ],
+      "glb_bbox_max_m": [
+        0.051,
+        0.19,
+        0.0984
+      ],
+      "grip_style": "raked one-hand grip",
+      "two_handed": false,
+      "notes": "family=pistol; grip=raked one-hand grip; roster_name=Baroness Glass; cast=sigil_round; feed=hammer, cap=6, spinCock=True; ref=Bloodborne \u2014 hunter sidearms and long arms"
+    },
+    {
+      "slot_id": "borrowed_minute",
+      "label": "Napbreaker",
+      "roster_name": "Borrowed Minute",
+      "class": "pistol",
+      "role": "ranged",
+      "family": "pistol",
+      "asset": "assets/weapons/borrowed_minute.glb",
+      "target_length_m": 0.4,
+      "glb_dimensions_m": [
+        0.1322,
+        0.3491,
+        0.4
+      ],
+      "glb_bbox_min_m": [
+        -0.0661,
+        -0.123,
+        -0.3106
+      ],
+      "glb_bbox_max_m": [
+        0.0661,
+        0.2261,
+        0.0894
+      ],
+      "grip_style": "raked one-hand grip",
+      "two_handed": false,
+      "notes": "family=pistol; grip=raked one-hand grip; roster_name=Borrowed Minute; cast=sigil_round; feed=hammer, cap=10, spinCock=True; ref=Chaos Strikes Back \u2014 enchanted inventory silhouettes"
+    },
+    {
+      "slot_id": "condemned_visage",
+      "label": "Breathmark Pistol",
+      "roster_name": "Condemned Visage",
+      "class": "pistol",
+      "role": "ranged",
+      "family": "pistol",
+      "asset": "assets/weapons/condemned_visage.glb",
+      "target_length_m": 0.388,
+      "glb_dimensions_m": [
+        0.1431,
+        0.3875,
+        0.344
+      ],
+      "glb_bbox_min_m": [
+        -0.0715,
+        -0.145,
+        -0.2846
+      ],
+      "glb_bbox_max_m": [
+        0.0715,
+        0.2425,
+        0.0594
+      ],
+      "grip_style": "raked one-hand grip",
+      "two_handed": false,
+      "notes": "family=pistol; grip=raked one-hand grip; roster_name=Condemned Visage; cast=sigil_round; feed=hammer, cap=4, spinCock=False; ref=Bloodborne \u2014 hunter sidearms and long arms"
+    },
+    {
+      "slot_id": "pilgrims_compass",
+      "label": "Azimuth Palm",
+      "roster_name": "Pilgrim's Compass",
+      "class": "pistol",
+      "role": "ranged",
+      "family": "pistol",
+      "asset": "assets/weapons/pilgrims_compass.glb",
+      "target_length_m": 0.332,
+      "glb_dimensions_m": [
+        0.1108,
+        0.2982,
+        0.3324
+      ],
+      "glb_bbox_min_m": [
+        -0.0554,
+        -0.111,
+        -0.249
+      ],
+      "glb_bbox_max_m": [
+        0.0554,
+        0.1872,
+        0.0834
+      ],
+      "grip_style": "raked one-hand grip",
+      "two_handed": false,
+      "notes": "family=pistol; grip=raked one-hand grip; roster_name=Pilgrim's Compass; cast=sigil_round; feed=hammer, cap=5, spinCock=True; ref=Legend of Grimrock \u2014 crossbow and dungeon equipment"
+    },
+    {
+      "slot_id": "sigil_fingers",
+      "label": "Soot Cup",
+      "roster_name": "Sigil Fingers",
+      "class": "pistol",
+      "role": "ranged",
+      "family": "pistol",
+      "asset": "assets/weapons/sigil_fingers.glb",
+      "target_length_m": 0.339,
+      "glb_dimensions_m": [
+        0.1171,
+        0.3135,
+        0.3386
+      ],
+      "glb_bbox_min_m": [
+        -0.0585,
+        -0.115,
+        -0.2836
+      ],
+      "glb_bbox_max_m": [
+        0.0585,
+        0.1985,
+        0.055
+      ],
+      "grip_style": "raked one-hand grip",
+      "two_handed": false,
+      "notes": "family=pistol; grip=raked one-hand grip; roster_name=Sigil Fingers; cast=sigil_round; feed=hammer, cap=8, spinCock=False; ref=Dungeon Master \u2014 missile weapons and staves"
+    },
+    {
+      "slot_id": "vesper_bellows",
+      "label": "Offset Palm",
+      "roster_name": "Vesper Bellows",
+      "class": "pistol",
+      "role": "ranged",
+      "family": "pistol",
+      "asset": "assets/weapons/vesper_bellows.glb",
+      "target_length_m": 0.334,
+      "glb_dimensions_m": [
+        0.1366,
+        0.3343,
+        0.318
+      ],
+      "glb_bbox_min_m": [
+        -0.0683,
+        -0.121,
+        -0.2336
+      ],
+      "glb_bbox_max_m": [
+        0.0683,
+        0.2133,
+        0.0844
+      ],
+      "grip_style": "raked one-hand grip",
+      "two_handed": false,
+      "notes": "family=pistol; grip=raked one-hand grip; roster_name=Vesper Bellows; cast=sigil_round; feed=hammer, cap=12, spinCock=False; ref=Legend of Grimrock \u2014 crossbow and dungeon equipment"
+    },
+    {
+      "slot_id": "abbey_positive",
+      "label": "Abbey Positive",
+      "roster_name": "Abbey Positive",
+      "class": "rifle",
+      "role": "ranged",
+      "family": "rifle",
+      "asset": "assets/weapons/abbey_positive.glb",
+      "target_length_m": 1.185,
+      "glb_dimensions_m": [
+        0.1325,
+        0.342,
+        1.1846
+      ],
+      "glb_bbox_min_m": [
+        -0.0663,
+        -0.1266,
+        -0.8286
+      ],
+      "glb_bbox_max_m": [
+        0.0663,
+        0.2154,
+        0.356
+      ],
+      "grip_style": "shoulder stock and forward cradle",
+      "two_handed": true,
+      "notes": "family=rifle; grip=shoulder stock and forward cradle; cast=choir_lance; feed=lever, cap=6, spinCock=False; ref=Bloodborne \u2014 hunter sidearms and long arms"
+    },
+    {
+      "slot_id": "chimes_of_ice",
+      "label": "Chimes of Ice",
+      "roster_name": "Chimes of Ice",
+      "class": "rifle",
+      "role": "ranged",
+      "family": "rifle",
+      "asset": "assets/weapons/chimes_of_ice.glb",
+      "target_length_m": 0.945,
+      "glb_dimensions_m": [
+        0.1556,
+        0.369,
+        0.9449
+      ],
+      "glb_bbox_min_m": [
+        -0.0778,
+        -0.1266,
+        -0.6486
+      ],
+      "glb_bbox_max_m": [
+        0.0778,
+        0.2424,
+        0.2963
+      ],
+      "grip_style": "shoulder stock and forward cradle",
+      "two_handed": true,
+      "notes": "family=rifle; grip=shoulder stock and forward cradle; cast=choir_lance; feed=lever, cap=5, spinCock=False; ref=Legend of Grimrock \u2014 crossbow and dungeon equipment"
+    },
+    {
+      "slot_id": "comet_brood",
+      "label": "Comet Brood",
+      "roster_name": "Comet Brood",
+      "class": "rifle",
+      "role": "ranged",
+      "family": "rifle",
+      "asset": "assets/weapons/comet_brood.glb",
+      "target_length_m": 0.905,
+      "glb_dimensions_m": [
+        0.1556,
+        0.379,
+        0.9046
+      ],
+      "glb_bbox_min_m": [
+        -0.0778,
+        -0.1266,
+        -0.5986
+      ],
+      "glb_bbox_max_m": [
+        0.0778,
+        0.2524,
+        0.306
+      ],
+      "grip_style": "shoulder stock and forward cradle",
+      "two_handed": true,
+      "notes": "family=rifle; grip=shoulder stock and forward cradle; cast=choir_lance; feed=lever, cap=4, spinCock=False; ref=Legend of Grimrock \u2014 crossbow and dungeon equipment"
+    },
+    {
+      "slot_id": "dolmen_oracle",
+      "label": "Dolmen Oracle",
+      "roster_name": "Dolmen Oracle",
+      "class": "rifle",
+      "role": "ranged",
+      "family": "rifle",
+      "asset": "assets/weapons/dolmen_oracle.glb",
+      "target_length_m": 1.065,
+      "glb_dimensions_m": [
+        0.1741,
+        0.382,
+        1.0646
+      ],
+      "glb_bbox_min_m": [
+        -0.0871,
+        -0.1266,
+        -0.7286
+      ],
+      "glb_bbox_max_m": [
+        0.0871,
+        0.2554,
+        0.336
+      ],
+      "grip_style": "shoulder stock and forward cradle",
+      "two_handed": true,
+      "notes": "family=rifle; grip=shoulder stock and forward cradle; cast=choir_lance; feed=lever, cap=4, spinCock=False; ref=Dungeon Master \u2014 missile weapons and staves"
+    },
+    {
+      "slot_id": "rook_of_frost",
+      "label": "Rook of Frost",
+      "roster_name": "Rook of Frost",
+      "class": "rifle",
+      "role": "ranged",
+      "family": "rifle",
+      "asset": "assets/weapons/rook_of_frost.glb",
+      "target_length_m": 0.795,
+      "glb_dimensions_m": [
+        0.1556,
+        0.361,
+        0.7946
+      ],
+      "glb_bbox_min_m": [
+        -0.0778,
+        -0.1266,
+        -0.5586
+      ],
+      "glb_bbox_max_m": [
+        0.0778,
+        0.2344,
+        0.236
+      ],
+      "grip_style": "shoulder stock and forward cradle",
+      "two_handed": true,
+      "notes": "family=rifle; grip=shoulder stock and forward cradle; cast=choir_lance; feed=lever, cap=6, spinCock=False; ref=Legend of Grimrock \u2014 crossbow and dungeon equipment"
+    },
+    {
+      "slot_id": "triune_obelisk",
+      "label": "Triune Projector",
+      "roster_name": "Triune Projector",
+      "class": "rifle",
+      "role": "ranged",
+      "family": "rifle",
+      "asset": "assets/weapons/triune_obelisk.glb",
+      "target_length_m": 1.13,
+      "glb_dimensions_m": [
+        0.1626,
+        0.379,
+        1.1296
+      ],
+      "glb_bbox_min_m": [
+        -0.0813,
+        -0.1266,
+        -0.7686
+      ],
+      "glb_bbox_max_m": [
+        0.0813,
+        0.2524,
+        0.361
+      ],
+      "grip_style": "shoulder stock and forward cradle",
+      "two_handed": true,
+      "notes": "family=rifle; grip=shoulder stock and forward cradle; cast=choir_lance; feed=lever, cap=5, spinCock=False; ref=Chaos Strikes Back \u2014 enchanted inventory silhouettes"
+    }
+  ],
+  "sources": {
+    "antique-guns": {
+      "title": "Antique Guns",
+      "author": "RayB2",
+      "page": "https://opengameart.org/content/antique-guns",
+      "license": "CC0",
+      "model_files": [
+        "antique-guns/antique guns.blend"
+      ],
+      "texture_files": []
+    },
+    "double-blade": {
+      "title": "Double blade",
+      "author": "tbbk",
+      "page": "https://opengameart.org/content/double-blade",
+      "license": "CC0",
+      "model_files": [
+        "double-blade/extracted/double_blade.zip/double blade.blend",
+        "double-blade/extracted/double_blade.zip/double blade.fbx",
+        "double-blade/extracted/double_blade.zip/double blade.obj"
+      ],
+      "texture_files": [
+        "double-blade/extracted/double_blade.zip/textures/Metal_001_normal.png",
+        "double-blade/extracted/double_blade.zip/textures/Wood_011_normal.jpg"
+      ]
+    },
+    "handpainted-stylized-sword": {
+      "title": "handpainted stylized sword",
+      "author": "rubberduck",
+      "page": "https://opengameart.org/content/handpainted-stylized-sword",
+      "license": "CC0",
+      "model_files": [
+        "handpainted-stylized-sword/extracted/stylized_sword.zip/stylized_sword.blend",
+        "handpainted-stylized-sword/extracted/stylized_sword.zip/stylized_sword.obj"
+      ],
+      "texture_files": [
+        "handpainted-stylized-sword/extracted/stylized_sword.zip/textures/Sword_color.png",
+        "handpainted-stylized-sword/extracted/stylized_sword.zip/textures/Sword_height.png",
+        "handpainted-stylized-sword/extracted/stylized_sword.zip/textures/Sword_metalness.png",
+        "handpainted-stylized-sword/extracted/stylized_sword.zip/textures/Sword_normal.png",
+        "handpainted-stylized-sword/extracted/stylized_sword.zip/textures/Sword_normal_base.png",
+        "handpainted-stylized-sword/extracted/stylized_sword.zip/textures/Sword_roughness.png"
+      ]
+    },
+    "kutejnikovs-weapons-3d": {
+      "title": "Kutejnikov's Weapons 3D",
+      "author": "Drummyfish",
+      "page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+      "license": "CC0",
+      "model_files": [
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/dagger.obj",
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/dagger2.obj",
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/scythe.obj",
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/sword.obj",
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/weapons.blend"
+      ],
+      "texture_files": [
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_dagger2_a.png",
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_dagger2_b.png",
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_dagger2_c.png",
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_dagger_a.png",
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_dagger_b.png",
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_dagger_c.png",
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_scythe.png",
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_sword.png"
+      ]
+    },
+    "long-sword-\u2013-knights-trust": {
+      "title": "Long Sword \u2013 Knights Trust",
+      "author": "Quandtum",
+      "page": "https://opengameart.org/content/long-sword-%E2%80%93-knights-trust",
+      "license": "CC0",
+      "model_files": [
+        "long-sword-\u2013-knights-trust/extracted/Quandtum_LongSword_KnightsTrust.zip/LongSword_KnightsTrust_Quandtum.blend"
+      ],
+      "texture_files": [
+        "long-sword-\u2013-knights-trust/extracted/Quandtum_LongSword_KnightsTrust.zip/Preview.jpg"
+      ]
+    },
+    "low-poly-crank-gun": {
+      "title": "Low Poly Crank Gun",
+      "author": "Jerd",
+      "page": "https://opengameart.org/content/low-poly-crank-gun",
+      "license": "CC0",
+      "model_files": [
+        "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle.fbx",
+        "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle_Ammo.fbx"
+      ],
+      "texture_files": []
+    },
+    "n64-style-fantasy-guns-weapons-and-items": {
+      "title": "N64 Style Fantasy Guns, Weapons, and Items",
+      "author": "CptDrunkBear",
+      "page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "license": "CC0",
+      "model_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "texture_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/cannon_bullet.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_hands.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/skull_bullet.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/weapon_arrow.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_barbar.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_barbar_emit.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_gorgon.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_gorgon_reflection.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_hydra.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_ionia.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_logneus.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_osseum.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_anopek.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_anopek_crystal.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_caduceus.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_harpoon.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_legionnaire.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_noctua.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_vaporia.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_axe.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_crystallis.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_cudgel.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_gladius.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_heracles.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_katana.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_khopesh.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_ballistae.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_pagan.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_pagan_emit.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_pistol.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_pystal.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_pystal_emit.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_teppo.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_verdant.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_vulcan.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_vulcan_emit.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Throw/weapon_throw_flask.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Throw/weapon_throw_glaive.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Throw/weapon_throw_kunai.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Throw/weapon_throw_pilum.png",
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Throw/weapon_throw_shears.png"
+      ]
+    },
+    "serrated-sword": {
+      "title": "Serrated Sword",
+      "author": "Sykodev",
+      "page": "https://opengameart.org/content/serrated-sword",
+      "license": "CC0",
+      "model_files": [
+        "serrated-sword/Sword_001_OBJ.OBJ",
+        "serrated-sword/extracted/Sword_001_zip.zip/Sword_001_zip/Model/Sword_001_OBJ.OBJ"
+      ],
+      "texture_files": [
+        "serrated-sword/Diffuse_1024.png",
+        "serrated-sword/extracted/Sword_001_zip.zip/Sword_001_zip/Diffuse/JPEG/Diffuse_1024.jpg",
+        "serrated-sword/extracted/Sword_001_zip.zip/Sword_001_zip/Diffuse/JPEG/Diffuse_2048.jpg",
+        "serrated-sword/extracted/Sword_001_zip.zip/Sword_001_zip/Diffuse/JPEG/Diffuse_512.jpg",
+        "serrated-sword/extracted/Sword_001_zip.zip/Sword_001_zip/Diffuse/PNG/Diffuse_1024.png",
+        "serrated-sword/extracted/Sword_001_zip.zip/Sword_001_zip/Diffuse/PNG/Diffuse_2048.png",
+        "serrated-sword/extracted/Sword_001_zip.zip/Sword_001_zip/Diffuse/PNG/Diffuse_512.png",
+        "serrated-sword/extracted/Sword_001_zip.zip/Sword_001_zip/Model/Sword_001_MA_TXTR.tif",
+        "serrated-sword/extracted/Sword_001_zip.zip/Sword_001_zip/Model/Sword_001_OBJ.BMP"
+      ]
+    },
+    "single-blade": {
+      "title": "Single Blade",
+      "author": "Umplix",
+      "page": "https://opengameart.org/content/single-blade",
+      "license": "CC0",
+      "model_files": [
+        "single-blade/slashing_spear.obj"
+      ],
+      "texture_files": []
+    },
+    "w001-hand-painted-composite-sword": {
+      "title": "[W001] Hand Painted - Composite Sword",
+      "author": "Price",
+      "page": "https://opengameart.org/content/w001-hand-painted-composite-sword",
+      "license": "CC0",
+      "model_files": [
+        "w001-hand-painted-composite-sword/extracted/Sword_3.zip/U5/sword.blend"
+      ],
+      "texture_files": [
+        "w001-hand-painted-composite-sword/extracted/Sword_3.zip/U5/sword_texture.png"
+      ]
+    }
+  },
+  "cc0_assets": {
+    "sword": [
+      {
+        "source_slug": "handpainted-stylized-sword",
+        "source_page": "https://opengameart.org/content/handpainted-stylized-sword",
+        "source_file": "handpainted-stylized-sword/extracted/stylized_sword.zip/stylized_sword.blend",
+        "format": "blend",
+        "object_name": "stylized_sword",
+        "triangles": 2050,
+        "vertices": 1047,
+        "has_uv": true,
+        "bbox_min": [
+          -1.3101,
+          -0.1961,
+          -6.9767
+        ],
+        "bbox_max": [
+          1.2594,
+          0.1961,
+          7.058
+        ],
+        "dimensions": [
+          2.5695,
+          0.3922,
+          14.0347
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "sword_material"
+        ],
+        "linked_textures": [
+          {
+            "material": "sword_material",
+            "image_name": "Sword_color.png",
+            "filepath": "//textures/Sword_color.png",
+            "packed": false,
+            "size": [
+              2048,
+              2048
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "linked",
+          "recommended": "handpainted-stylized-sword/extracted/stylized_sword.zip/textures/Sword_color.png",
+          "note": "Directly linked in .blend and .obj"
+        }
+      },
+      {
+        "source_slug": "handpainted-stylized-sword",
+        "source_page": "https://opengameart.org/content/handpainted-stylized-sword",
+        "source_file": "handpainted-stylized-sword/extracted/stylized_sword.zip/stylized_sword.obj",
+        "format": "obj",
+        "object_name": "stylized_sword_Plane.000",
+        "triangles": 2050,
+        "vertices": 1047,
+        "has_uv": true,
+        "bbox_min": [
+          -1.3101,
+          -0.1961,
+          -6.9767
+        ],
+        "bbox_max": [
+          1.2594,
+          0.1961,
+          7.058
+        ],
+        "dimensions": [
+          2.5695,
+          0.3922,
+          14.0347
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "sword_material"
+        ],
+        "linked_textures": [
+          {
+            "material": "sword_material",
+            "image_name": "Sword_color.png",
+            "filepath": "/tmp/vesper_cc0_cache/handpainted-stylized-sword/extracted/stylized_sword.zip/textures/Sword_color.png",
+            "packed": false,
+            "size": [
+              2048,
+              2048
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "linked",
+          "recommended": "handpainted-stylized-sword/extracted/stylized_sword.zip/textures/Sword_color.png",
+          "note": "Directly linked in .blend and .obj"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/dagger.obj",
+        "format": "obj",
+        "object_name": "dagger",
+        "triangles": 116,
+        "vertices": 60,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0273,
+          -0.1547,
+          -0.1999
+        ],
+        "bbox_max": [
+          0.0273,
+          0.1554,
+          0.904
+        ],
+        "dimensions": [
+          0.0546,
+          0.3101,
+          1.1039
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "dagger_b"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_dagger_b.png",
+          "note": "OBJ has no .mtl; pair with texture_map or load from weapons.blend"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/dagger2.obj",
+        "format": "obj",
+        "object_name": "dagger2",
+        "triangles": 90,
+        "vertices": 47,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0318,
+          -0.1592,
+          -0.1999
+        ],
+        "bbox_max": [
+          0.0318,
+          0.1539,
+          0.8609
+        ],
+        "dimensions": [
+          0.0636,
+          0.3131,
+          1.0608
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "dagger2_c"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_dagger2_c.png",
+          "note": "OBJ has no .mtl; pair with texture_map or load from weapons.blend"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/sword.obj",
+        "format": "obj",
+        "object_name": "sword",
+        "triangles": 130,
+        "vertices": 65,
+        "has_uv": true,
+        "bbox_min": [
+          -0.022,
+          -0.081,
+          -0.2771
+        ],
+        "bbox_max": [
+          0.022,
+          0.1776,
+          1.4112
+        ],
+        "dimensions": [
+          0.044,
+          0.2586,
+          1.6883
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "sword"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_sword.png",
+          "note": "OBJ has no .mtl; pair with texture_map or load from weapons.blend"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/weapons.blend",
+        "format": "blend",
+        "object_name": "dagger",
+        "triangles": 116,
+        "vertices": 60,
+        "has_uv": true,
+        "bbox_min": [
+          1.1216,
+          -0.387,
+          0.9817
+        ],
+        "bbox_max": [
+          1.4482,
+          0.0752,
+          1.9555
+        ],
+        "dimensions": [
+          0.3266,
+          0.4622,
+          0.9738
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "dagger_b"
+        ],
+        "linked_textures": [
+          {
+            "material": "dagger_b",
+            "image_name": "texture_dagger_b.png.001",
+            "filepath": "//texture_dagger_b.png",
+            "packed": false,
+            "size": [
+              170,
+              500
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "linked",
+          "recommended": "texture_dagger_b.png.001",
+          "note": "Directly linked in weapons.blend; .obj files lack .mtl"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/weapons.blend",
+        "format": "blend",
+        "object_name": "dagger.001",
+        "triangles": 116,
+        "vertices": 60,
+        "has_uv": true,
+        "bbox_min": [
+          1.138,
+          0.3802,
+          1.1455
+        ],
+        "bbox_max": [
+          1.4673,
+          0.6843,
+          2.2109
+        ],
+        "dimensions": [
+          0.3293,
+          0.3041,
+          1.0654
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "dagger_c"
+        ],
+        "linked_textures": [
+          {
+            "material": "dagger_c",
+            "image_name": "texture_dagger_c.png",
+            "filepath": "//texture_dagger_c.png",
+            "packed": false,
+            "size": [
+              170,
+              500
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "linked",
+          "recommended": "texture_dagger_c.png",
+          "note": "Directly linked in weapons.blend; .obj files lack .mtl"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/weapons.blend",
+        "format": "blend",
+        "object_name": "dagger.002",
+        "triangles": 116,
+        "vertices": 60,
+        "has_uv": true,
+        "bbox_min": [
+          1.1286,
+          0.0082,
+          1.0911
+        ],
+        "bbox_max": [
+          1.4585,
+          0.3219,
+          2.1285
+        ],
+        "dimensions": [
+          0.3299,
+          0.3137,
+          1.0374
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "dagger.002"
+        ],
+        "linked_textures": [
+          {
+            "material": "dagger.002",
+            "image_name": "texture_dagger_a.png.002",
+            "filepath": "//texture_dagger_a.png",
+            "packed": false,
+            "size": [
+              170,
+              500
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "linked",
+          "recommended": "texture_dagger_a.png.002",
+          "note": "Directly linked in weapons.blend; .obj files lack .mtl"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/weapons.blend",
+        "format": "blend",
+        "object_name": "dagger2",
+        "triangles": 90,
+        "vertices": 47,
+        "has_uv": true,
+        "bbox_min": [
+          1.1978,
+          1.2388,
+          1.1642
+        ],
+        "bbox_max": [
+          1.5002,
+          1.5501,
+          2.1783
+        ],
+        "dimensions": [
+          0.3024,
+          0.3113,
+          1.0141
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "dagger2_c"
+        ],
+        "linked_textures": [
+          {
+            "material": "dagger2_c",
+            "image_name": "texture_dagger2_c.png",
+            "filepath": "//texture_dagger2_c.png",
+            "packed": false,
+            "size": [
+              173,
+              475
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "linked",
+          "recommended": "texture_dagger2_c.png",
+          "note": "Directly linked in weapons.blend; .obj files lack .mtl"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/weapons.blend",
+        "format": "blend",
+        "object_name": "dagger2.001",
+        "triangles": 90,
+        "vertices": 47,
+        "has_uv": true,
+        "bbox_min": [
+          1.1967,
+          0.8493,
+          1.1126
+        ],
+        "bbox_max": [
+          1.4913,
+          1.2719,
+          2.0777
+        ],
+        "dimensions": [
+          0.2946,
+          0.4226,
+          0.9651
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "dagger2_b"
+        ],
+        "linked_textures": [
+          {
+            "material": "dagger2_b",
+            "image_name": "texture_dagger2_b.png",
+            "filepath": "//texture_dagger2_b.png",
+            "packed": false,
+            "size": [
+              173,
+              475
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "linked",
+          "recommended": "texture_dagger2_b.png",
+          "note": "Directly linked in weapons.blend; .obj files lack .mtl"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/weapons.blend",
+        "format": "blend",
+        "object_name": "dagger2.002",
+        "triangles": 90,
+        "vertices": 47,
+        "has_uv": true,
+        "bbox_min": [
+          1.1535,
+          1.5726,
+          1.1793
+        ],
+        "bbox_max": [
+          1.4493,
+          1.8793,
+          2.2092
+        ],
+        "dimensions": [
+          0.2958,
+          0.3067,
+          1.0299
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "dagger2_a.001"
+        ],
+        "linked_textures": [
+          {
+            "material": "dagger2_a.001",
+            "image_name": "texture_dagger2_a.png.003",
+            "filepath": "//texture_dagger2_a.png",
+            "packed": false,
+            "size": [
+              173,
+              475
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "linked",
+          "recommended": "texture_dagger2_a.png.003",
+          "note": "Directly linked in weapons.blend; .obj files lack .mtl"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/weapons.blend",
+        "format": "blend",
+        "object_name": "sword",
+        "triangles": 130,
+        "vertices": 65,
+        "has_uv": true,
+        "bbox_min": [
+          1.8946,
+          0.6354,
+          0.2611
+        ],
+        "bbox_max": [
+          1.9716,
+          2.0368,
+          1.3616
+        ],
+        "dimensions": [
+          0.077,
+          1.4014,
+          1.1005
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "sword"
+        ],
+        "linked_textures": [
+          {
+            "material": "sword",
+            "image_name": "texture_sword.png",
+            "filepath": "//texture_sword.png",
+            "packed": false,
+            "size": [
+              587,
+              112
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "linked",
+          "recommended": "texture_sword.png",
+          "note": "Directly linked in weapons.blend; .obj files lack .mtl"
+        }
+      },
+      {
+        "source_slug": "long-sword-\u2013-knights-trust",
+        "source_page": "https://opengameart.org/content/long-sword-%E2%80%93-knights-trust",
+        "source_file": "long-sword-\u2013-knights-trust/extracted/Quandtum_LongSword_KnightsTrust.zip/LongSword_KnightsTrust_Quandtum.blend",
+        "format": "blend",
+        "object_name": "Sword.HiPoly",
+        "triangles": 15360,
+        "vertices": 9731,
+        "has_uv": true,
+        "bbox_min": [
+          -3.6589,
+          -0.7445,
+          -3.7547
+        ],
+        "bbox_max": [
+          3.6589,
+          0.7445,
+          26.8835
+        ],
+        "dimensions": [
+          7.3178,
+          1.489,
+          30.6382
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "Sword"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "packed",
+          "recommended": "packed:Sword_DIFF",
+          "note": "Octane material; use texture_map {'*': 'packed:Sword_DIFF'}"
+        }
+      },
+      {
+        "source_slug": "long-sword-\u2013-knights-trust",
+        "source_page": "https://opengameart.org/content/long-sword-%E2%80%93-knights-trust",
+        "source_file": "long-sword-\u2013-knights-trust/extracted/Quandtum_LongSword_KnightsTrust.zip/LongSword_KnightsTrust_Quandtum.blend",
+        "format": "blend",
+        "object_name": "Sword.LoPoly",
+        "triangles": 936,
+        "vertices": 1085,
+        "has_uv": true,
+        "bbox_min": [
+          -12.7916,
+          -0.7491,
+          -3.7682
+        ],
+        "bbox_max": [
+          -5.2084,
+          0.7491,
+          26.8835
+        ],
+        "dimensions": [
+          7.5832,
+          1.4982,
+          30.6517
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "Sword"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "packed",
+          "recommended": "packed:Sword_DIFF",
+          "note": "Octane material; use texture_map {'*': 'packed:Sword_DIFF'}"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_slash_crystallis",
+        "triangles": 116,
+        "vertices": 78,
+        "has_uv": true,
+        "bbox_min": [
+          -15.7069,
+          16.8263,
+          -0.3081
+        ],
+        "bbox_max": [
+          -14.5253,
+          26.2182,
+          0.3081
+        ],
+        "dimensions": [
+          1.1816,
+          9.3919,
+          0.6162
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_slash_crystallis"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_crystallis.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_slash_gladius",
+        "triangles": 115,
+        "vertices": 68,
+        "has_uv": true,
+        "bbox_min": [
+          -28.9793,
+          16.2607,
+          -0.3081
+        ],
+        "bbox_max": [
+          -27.8261,
+          25.8252,
+          0.3081
+        ],
+        "dimensions": [
+          1.1532,
+          9.5645,
+          0.6162
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_slash_gladius"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_gladius.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_slash_katana",
+        "triangles": 55,
+        "vertices": 35,
+        "has_uv": true,
+        "bbox_min": [
+          -26.8223,
+          16.1962,
+          -0.4217
+        ],
+        "bbox_max": [
+          -25.2972,
+          26.6819,
+          0.4217
+        ],
+        "dimensions": [
+          1.5251,
+          10.4857,
+          0.8434
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_slash_katana"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_katana.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_slash_khopesh",
+        "triangles": 540,
+        "vertices": 284,
+        "has_uv": true,
+        "bbox_min": [
+          -18.3749,
+          16.8068,
+          -0.2089
+        ],
+        "bbox_max": [
+          -16.4215,
+          26.156,
+          0.2089
+        ],
+        "dimensions": [
+          1.9534,
+          9.3492,
+          0.4178
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_slash_khopesh"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_khopesh.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_throw_kunai",
+        "triangles": 12,
+        "vertices": 14,
+        "has_uv": true,
+        "bbox_min": [
+          -28.4841,
+          27.9161,
+          -0.1294
+        ],
+        "bbox_max": [
+          -27.5159,
+          31.6269,
+          0.1294
+        ],
+        "dimensions": [
+          0.9682,
+          3.7108,
+          0.2588
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_throw_kunai"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Throw/weapon_throw_kunai.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "serrated-sword",
+        "source_page": "https://opengameart.org/content/serrated-sword",
+        "source_file": "serrated-sword/Sword_001_OBJ.OBJ",
+        "format": "obj",
+        "object_name": "Sword_001_OBJ",
+        "triangles": 944,
+        "vertices": 474,
+        "has_uv": true,
+        "bbox_min": [
+          -2.5116,
+          -10.8802,
+          -0.5716
+        ],
+        "bbox_max": [
+          2.5116,
+          10.7675,
+          0.5716
+        ],
+        "dimensions": [
+          5.0232,
+          21.6477,
+          1.1432
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "defaultMat"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "serrated-sword/Diffuse_1024.png",
+          "note": "OBJ/MTL references .bmp (case mismatch); use Diffuse_1024.png or Diffuse_2048.png"
+        }
+      },
+      {
+        "source_slug": "serrated-sword",
+        "source_page": "https://opengameart.org/content/serrated-sword",
+        "source_file": "serrated-sword/extracted/Sword_001_zip.zip/Sword_001_zip/Model/Sword_001_OBJ.OBJ",
+        "format": "obj",
+        "object_name": "Sword_001_OBJ",
+        "triangles": 944,
+        "vertices": 474,
+        "has_uv": true,
+        "bbox_min": [
+          -2.5116,
+          -10.8802,
+          -0.5716
+        ],
+        "bbox_max": [
+          2.5116,
+          10.7675,
+          0.5716
+        ],
+        "dimensions": [
+          5.0232,
+          21.6477,
+          1.1432
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "defaultMat"
+        ],
+        "linked_textures": [
+          {
+            "material": "defaultMat",
+            "image_name": "Sword_001_OBJ.bmp",
+            "filepath": "/tmp/vesper_cc0_cache/serrated-sword/extracted/Sword_001_zip.zip/Sword_001_zip/Model/Sword_001_OBJ.bmp",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "serrated-sword/Diffuse_1024.png",
+          "note": "OBJ/MTL references .bmp (case mismatch); use Diffuse_1024.png or Diffuse_2048.png"
+        }
+      },
+      {
+        "source_slug": "w001-hand-painted-composite-sword",
+        "source_page": "https://opengameart.org/content/w001-hand-painted-composite-sword",
+        "source_file": "w001-hand-painted-composite-sword/extracted/Sword_3.zip/U5/sword.blend",
+        "format": "blend",
+        "object_name": "Model",
+        "triangles": 466,
+        "vertices": 238,
+        "has_uv": true,
+        "bbox_min": [
+          -1.7101,
+          -0.2803,
+          -3.426
+        ],
+        "bbox_max": [
+          0.8899,
+          0.2803,
+          7.5717
+        ],
+        "dimensions": [
+          2.6,
+          0.5606,
+          10.9977
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "Material.000"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "w001-hand-painted-composite-sword/extracted/Sword_3.zip/U5/sword_texture.png",
+          "note": "Legacy Blender material; use texture_map override"
+        }
+      }
+    ],
+    "polearm": [
+      {
+        "source_slug": "double-blade",
+        "source_page": "https://opengameart.org/content/double-blade",
+        "source_file": "double-blade/extracted/double_blade.zip/double blade.blend",
+        "format": "blend",
+        "object_name": "blade1",
+        "triangles": 336,
+        "vertices": 170,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0146,
+          -0.2477,
+          -6.1411
+        ],
+        "bbox_max": [
+          0.0146,
+          0.2477,
+          -2.5645
+        ],
+        "dimensions": [
+          0.0292,
+          0.4954,
+          3.5766
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "metal",
+          "darkmetal"
+        ],
+        "linked_textures": [
+          {
+            "material": "metal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "//../3D materials/metal/Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          },
+          {
+            "material": "darkmetal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "//../3D materials/metal/Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Textures are normal maps only (Metal_001_normal.png, Wood_011_normal.jpg); use material_finishes (wood/iron)"
+        }
+      },
+      {
+        "source_slug": "double-blade",
+        "source_page": "https://opengameart.org/content/double-blade",
+        "source_file": "double-blade/extracted/double_blade.zip/double blade.blend",
+        "format": "blend",
+        "object_name": "blade2",
+        "triangles": 336,
+        "vertices": 170,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0146,
+          -0.2477,
+          3.5248
+        ],
+        "bbox_max": [
+          0.0146,
+          0.2477,
+          7.1014
+        ],
+        "dimensions": [
+          0.0292,
+          0.4954,
+          3.5766
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "metal",
+          "darkmetal"
+        ],
+        "linked_textures": [
+          {
+            "material": "metal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "//../3D materials/metal/Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          },
+          {
+            "material": "darkmetal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "//../3D materials/metal/Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Textures are normal maps only (Metal_001_normal.png, Wood_011_normal.jpg); use material_finishes (wood/iron)"
+        }
+      },
+      {
+        "source_slug": "double-blade",
+        "source_page": "https://opengameart.org/content/double-blade",
+        "source_file": "double-blade/extracted/double_blade.zip/double blade.blend",
+        "format": "blend",
+        "object_name": "shaft",
+        "triangles": 828,
+        "vertices": 416,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0912,
+          -0.0912,
+          -2.9766
+        ],
+        "bbox_max": [
+          0.0912,
+          0.0912,
+          3.9334
+        ],
+        "dimensions": [
+          0.1824,
+          0.1824,
+          6.91
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "wood",
+          "darkmetal"
+        ],
+        "linked_textures": [
+          {
+            "material": "wood",
+            "image_name": "Wood_011_normal.jpg",
+            "filepath": "//../3D materials/wood/wood/Wood_011_normal.jpg",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          },
+          {
+            "material": "darkmetal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "//../3D materials/metal/Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Textures are normal maps only (Metal_001_normal.png, Wood_011_normal.jpg); use material_finishes (wood/iron)"
+        }
+      },
+      {
+        "source_slug": "double-blade",
+        "source_page": "https://opengameart.org/content/double-blade",
+        "source_file": "double-blade/extracted/double_blade.zip/double blade.fbx",
+        "format": "fbx",
+        "object_name": "blade1",
+        "triangles": 336,
+        "vertices": 170,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0146,
+          -0.2477,
+          -6.1411
+        ],
+        "bbox_max": [
+          0.0146,
+          0.2477,
+          -2.5645
+        ],
+        "dimensions": [
+          0.0292,
+          0.4954,
+          3.5766
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "darkmetal",
+          "metal"
+        ],
+        "linked_textures": [
+          {
+            "material": "darkmetal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/textures/Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "material": "metal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/textures/Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Textures are normal maps only (Metal_001_normal.png, Wood_011_normal.jpg); use material_finishes (wood/iron)"
+        }
+      },
+      {
+        "source_slug": "double-blade",
+        "source_page": "https://opengameart.org/content/double-blade",
+        "source_file": "double-blade/extracted/double_blade.zip/double blade.fbx",
+        "format": "fbx",
+        "object_name": "blade2",
+        "triangles": 336,
+        "vertices": 170,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0146,
+          -0.2477,
+          3.5248
+        ],
+        "bbox_max": [
+          0.0146,
+          0.2477,
+          7.1014
+        ],
+        "dimensions": [
+          0.0292,
+          0.4954,
+          3.5766
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "darkmetal",
+          "metal"
+        ],
+        "linked_textures": [
+          {
+            "material": "darkmetal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/textures/Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "material": "metal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/textures/Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Textures are normal maps only (Metal_001_normal.png, Wood_011_normal.jpg); use material_finishes (wood/iron)"
+        }
+      },
+      {
+        "source_slug": "double-blade",
+        "source_page": "https://opengameart.org/content/double-blade",
+        "source_file": "double-blade/extracted/double_blade.zip/double blade.fbx",
+        "format": "fbx",
+        "object_name": "shaft",
+        "triangles": 828,
+        "vertices": 416,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0912,
+          -0.0912,
+          -2.9766
+        ],
+        "bbox_max": [
+          0.0912,
+          0.0912,
+          3.9334
+        ],
+        "dimensions": [
+          0.1824,
+          0.1824,
+          6.91
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "wood",
+          "darkmetal"
+        ],
+        "linked_textures": [
+          {
+            "material": "wood",
+            "image_name": "Wood_011_normal.jpg",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/textures/Wood_011_normal.jpg",
+            "packed": false,
+            "size": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "material": "darkmetal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/textures/Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Textures are normal maps only (Metal_001_normal.png, Wood_011_normal.jpg); use material_finishes (wood/iron)"
+        }
+      },
+      {
+        "source_slug": "double-blade",
+        "source_page": "https://opengameart.org/content/double-blade",
+        "source_file": "double-blade/extracted/double_blade.zip/double blade.obj",
+        "format": "obj",
+        "object_name": "blade1",
+        "triangles": 336,
+        "vertices": 170,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0146,
+          -0.2477,
+          -6.1411
+        ],
+        "bbox_max": [
+          0.0146,
+          0.2477,
+          -2.5645
+        ],
+        "dimensions": [
+          0.0292,
+          0.4954,
+          3.5766
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "darkmetal",
+          "metal"
+        ],
+        "linked_textures": [
+          {
+            "material": "darkmetal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/..\\3D materials\\metal\\Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          },
+          {
+            "material": "metal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/..\\3D materials\\metal\\Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Textures are normal maps only (Metal_001_normal.png, Wood_011_normal.jpg); use material_finishes (wood/iron)"
+        }
+      },
+      {
+        "source_slug": "double-blade",
+        "source_page": "https://opengameart.org/content/double-blade",
+        "source_file": "double-blade/extracted/double_blade.zip/double blade.obj",
+        "format": "obj",
+        "object_name": "blade2",
+        "triangles": 336,
+        "vertices": 170,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0146,
+          -0.2477,
+          3.5248
+        ],
+        "bbox_max": [
+          0.0146,
+          0.2477,
+          7.1014
+        ],
+        "dimensions": [
+          0.0292,
+          0.4954,
+          3.5766
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "darkmetal",
+          "metal"
+        ],
+        "linked_textures": [
+          {
+            "material": "darkmetal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/..\\3D materials\\metal\\Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          },
+          {
+            "material": "metal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/..\\3D materials\\metal\\Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Textures are normal maps only (Metal_001_normal.png, Wood_011_normal.jpg); use material_finishes (wood/iron)"
+        }
+      },
+      {
+        "source_slug": "double-blade",
+        "source_page": "https://opengameart.org/content/double-blade",
+        "source_file": "double-blade/extracted/double_blade.zip/double blade.obj",
+        "format": "obj",
+        "object_name": "shaft",
+        "triangles": 828,
+        "vertices": 416,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0912,
+          -0.0912,
+          -2.9766
+        ],
+        "bbox_max": [
+          0.0912,
+          0.0912,
+          3.9334
+        ],
+        "dimensions": [
+          0.1824,
+          0.1824,
+          6.91
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "wood",
+          "darkmetal"
+        ],
+        "linked_textures": [
+          {
+            "material": "wood",
+            "image_name": "Wood_011_normal.jpg",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/..\\3D materials\\wood\\wood\\Wood_011_normal.jpg",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          },
+          {
+            "material": "darkmetal",
+            "image_name": "Metal_001_normal.png",
+            "filepath": "/tmp/vesper_cc0_cache/double-blade/extracted/double_blade.zip/..\\3D materials\\metal\\Metal_001_normal.png",
+            "packed": false,
+            "size": [
+              0,
+              0
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Textures are normal maps only (Metal_001_normal.png, Wood_011_normal.jpg); use material_finishes (wood/iron)"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/scythe.obj",
+        "format": "obj",
+        "object_name": "scythe",
+        "triangles": 188,
+        "vertices": 96,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0678,
+          -0.2054,
+          -0.9977
+        ],
+        "bbox_max": [
+          0.0715,
+          0.3889,
+          0.8665
+        ],
+        "dimensions": [
+          0.1393,
+          0.5943,
+          1.8642
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "scythe"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_scythe.png",
+          "note": "OBJ has no .mtl; pair with texture_map or load from weapons.blend"
+        }
+      },
+      {
+        "source_slug": "kutejnikovs-weapons-3d",
+        "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+        "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/weapons.blend",
+        "format": "blend",
+        "object_name": "scythe",
+        "triangles": 188,
+        "vertices": 96,
+        "has_uv": true,
+        "bbox_min": [
+          1.5564,
+          -0.4252,
+          0.3268
+        ],
+        "bbox_max": [
+          1.9386,
+          1.2043,
+          1.448
+        ],
+        "dimensions": [
+          0.3822,
+          1.6295,
+          1.1212
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "scythe"
+        ],
+        "linked_textures": [
+          {
+            "material": "scythe",
+            "image_name": "texture_scythe.png.001",
+            "filepath": "//texture_scythe.png",
+            "packed": false,
+            "size": [
+              614,
+              233
+            ]
+          }
+        ],
+        "texture_guidance": {
+          "mode": "linked",
+          "recommended": "texture_scythe.png.001",
+          "note": "Directly linked in weapons.blend; .obj files lack .mtl"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_slash_axe",
+        "triangles": 92,
+        "vertices": 50,
+        "has_uv": true,
+        "bbox_min": [
+          -21.7985,
+          16.7365,
+          -0.2507
+        ],
+        "bbox_max": [
+          -18.7086,
+          24.7672,
+          0.2507
+        ],
+        "dimensions": [
+          3.0899,
+          8.0307,
+          0.5014
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_slash_axe"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_axe.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_slash_cudgel",
+        "triangles": 124,
+        "vertices": 109,
+        "has_uv": true,
+        "bbox_min": [
+          -25.2041,
+          16.4359,
+          -1.2461
+        ],
+        "bbox_max": [
+          -22.011,
+          26.5654,
+          1.3569
+        ],
+        "dimensions": [
+          3.1931,
+          10.1295,
+          2.603
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_slash_cudgel"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_cudgel.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_slash_heracles",
+        "triangles": 184,
+        "vertices": 106,
+        "has_uv": true,
+        "bbox_min": [
+          -14.0348,
+          17.1973,
+          -1.5307
+        ],
+        "bbox_max": [
+          -9.7924,
+          25.6391,
+          1.5307
+        ],
+        "dimensions": [
+          4.2424,
+          8.4418,
+          3.0614
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_slash_heracles"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_heracles.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_throw_hatchet",
+        "triangles": 92,
+        "vertices": 50,
+        "has_uv": true,
+        "bbox_min": [
+          -17.8049,
+          29.366,
+          -0.1935
+        ],
+        "bbox_max": [
+          -13.1684,
+          31.2981,
+          0.1935
+        ],
+        "dimensions": [
+          4.6365,
+          1.9321,
+          0.387
+        ],
+        "longest_axis": "X",
+        "materials": [
+          "weapon_slash_axe"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_axe.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_throw_pilum",
+        "triangles": 22,
+        "vertices": 13,
+        "has_uv": true,
+        "bbox_min": [
+          -26.8148,
+          27.881,
+          -0.1294
+        ],
+        "bbox_max": [
+          -26.1852,
+          31.6269,
+          0.1294
+        ],
+        "dimensions": [
+          0.6296,
+          3.7459,
+          0.2588
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_throw_pilum"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Throw/weapon_throw_pilum.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_throw_shears",
+        "triangles": 16,
+        "vertices": 18,
+        "has_uv": true,
+        "bbox_min": [
+          -25.2232,
+          27.7768,
+          -0.3398
+        ],
+        "bbox_max": [
+          -20.7768,
+          32.2232,
+          0.3398
+        ],
+        "dimensions": [
+          4.4464,
+          4.4464,
+          0.6796
+        ],
+        "longest_axis": "X",
+        "materials": [
+          "weapon_throw_shears"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Throw/weapon_throw_shears.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "single-blade",
+        "source_page": "https://opengameart.org/content/single-blade",
+        "source_file": "single-blade/slashing_spear.obj",
+        "format": "obj",
+        "object_name": "blade1",
+        "triangles": 336,
+        "vertices": 170,
+        "has_uv": true,
+        "bbox_min": [
+          -0.0146,
+          -0.2477,
+          -6.1411
+        ],
+        "bbox_max": [
+          0.0146,
+          0.2477,
+          -2.5645
+        ],
+        "dimensions": [
+          0.0292,
+          0.4954,
+          3.5766
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "darkmetal",
+          "metal"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Untextured OBJ (no .mtl); use material_finishes (wood/iron)"
+        }
+      },
+      {
+        "source_slug": "single-blade",
+        "source_page": "https://opengameart.org/content/single-blade",
+        "source_file": "single-blade/slashing_spear.obj",
+        "format": "obj",
+        "object_name": "shaft",
+        "triangles": 828,
+        "vertices": 416,
+        "has_uv": true,
+        "bbox_min": [
+          -0.2315,
+          -0.2315,
+          -2.9766
+        ],
+        "bbox_max": [
+          0.2315,
+          0.2315,
+          3.9334
+        ],
+        "dimensions": [
+          0.463,
+          0.463,
+          6.91
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "wood",
+          "darkmetal"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Untextured OBJ (no .mtl); use material_finishes (wood/iron)"
+        }
+      }
+    ],
+    "pistol": [
+      {
+        "source_slug": "antique-guns",
+        "source_page": "https://opengameart.org/content/antique-guns",
+        "source_file": "antique-guns/antique guns.blend",
+        "format": "blend",
+        "object_name": "revolver",
+        "triangles": 2008,
+        "vertices": 1272,
+        "has_uv": false,
+        "bbox_min": [
+          -1.0939,
+          -0.5626,
+          -2.8844
+        ],
+        "bbox_max": [
+          2.8909,
+          0.5626,
+          -0.9614
+        ],
+        "dimensions": [
+          3.9848,
+          1.1252,
+          1.923
+        ],
+        "longest_axis": "X",
+        "materials": [
+          "Material.004",
+          "Material",
+          "Material.001"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Untextured, uv=False; build.py planar-projects UVs and applies material_finishes (wood/iron/brass)"
+        }
+      },
+      {
+        "source_slug": "antique-guns",
+        "source_page": "https://opengameart.org/content/antique-guns",
+        "source_file": "antique-guns/antique guns.blend",
+        "format": "blend",
+        "object_name": "revolver2",
+        "triangles": 2874,
+        "vertices": 1697,
+        "has_uv": false,
+        "bbox_min": [
+          -2.5354,
+          -0.5984,
+          0.9793
+        ],
+        "bbox_max": [
+          2.1228,
+          0.5979,
+          3.1783
+        ],
+        "dimensions": [
+          4.6582,
+          1.1963,
+          2.199
+        ],
+        "longest_axis": "X",
+        "materials": [
+          "Material.003",
+          "Material.008",
+          "Material.007"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Untextured, uv=False; build.py planar-projects UVs and applies material_finishes (wood/iron/brass)"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_small_ballistae",
+        "triangles": 276,
+        "vertices": 184,
+        "has_uv": true,
+        "bbox_min": [
+          -25.5119,
+          5.9694,
+          -0.7529
+        ],
+        "bbox_max": [
+          -22.4881,
+          11.1602,
+          0.9457
+        ],
+        "dimensions": [
+          3.0238,
+          5.1908,
+          1.6986
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_small_ballistae"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_ballistae.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_small_pagan",
+        "triangles": 130,
+        "vertices": 76,
+        "has_uv": true,
+        "bbox_min": [
+          -19.089,
+          6.0176,
+          -0.7882
+        ],
+        "bbox_max": [
+          -16.911,
+          11.2951,
+          1.1883
+        ],
+        "dimensions": [
+          2.178,
+          5.2775,
+          1.9765
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_small_pagan"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_pagan.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_small_pistol",
+        "triangles": 242,
+        "vertices": 161,
+        "has_uv": true,
+        "bbox_min": [
+          -26.7988,
+          6.0176,
+          -0.7882
+        ],
+        "bbox_max": [
+          -25.2012,
+          11.4097,
+          1.1972
+        ],
+        "dimensions": [
+          1.5976,
+          5.3921,
+          1.9854
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_small_pistol"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_pistol.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_small_pystal",
+        "triangles": 320,
+        "vertices": 196,
+        "has_uv": true,
+        "bbox_min": [
+          -20.4207,
+          6.0176,
+          -0.7882
+        ],
+        "bbox_max": [
+          -19.5793,
+          11.7091,
+          1.1567
+        ],
+        "dimensions": [
+          0.8414,
+          5.6915,
+          1.9449
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_small_pystal"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_pystal.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_small_teppo",
+        "triangles": 144,
+        "vertices": 92,
+        "has_uv": true,
+        "bbox_min": [
+          -28.4756,
+          6.0176,
+          -0.7882
+        ],
+        "bbox_max": [
+          -27.5244,
+          11.2702,
+          0.9
+        ],
+        "dimensions": [
+          0.9512,
+          5.2526,
+          1.6882
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_small_teppo"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_teppo.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_small_verdant",
+        "triangles": 310,
+        "vertices": 190,
+        "has_uv": true,
+        "bbox_min": [
+          -16.6913,
+          6.0176,
+          -0.7882
+        ],
+        "bbox_max": [
+          -15.1876,
+          11.3342,
+          0.9951
+        ],
+        "dimensions": [
+          1.5037,
+          5.3166,
+          1.7833
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_small_verdant"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_verdant.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_small_vulcan",
+        "triangles": 154,
+        "vertices": 96,
+        "has_uv": true,
+        "bbox_min": [
+          -23.0463,
+          6.0176,
+          -0.7882
+        ],
+        "bbox_max": [
+          -21.2388,
+          11.2951,
+          1.2536
+        ],
+        "dimensions": [
+          1.8075,
+          5.2775,
+          2.0418
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_small_vulcan"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_vulcan.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      }
+    ],
+    "rifle": [
+      {
+        "source_slug": "antique-guns",
+        "source_page": "https://opengameart.org/content/antique-guns",
+        "source_file": "antique-guns/antique guns.blend",
+        "format": "blend",
+        "object_name": "blunderbuss",
+        "triangles": 1248,
+        "vertices": 692,
+        "has_uv": false,
+        "bbox_min": [
+          -4.3452,
+          -0.9228,
+          -2.1816
+        ],
+        "bbox_max": [
+          4.5938,
+          0.9228,
+          1.4787
+        ],
+        "dimensions": [
+          8.939,
+          1.8456,
+          3.6603
+        ],
+        "longest_axis": "X",
+        "materials": [
+          "barrel",
+          "Material.005"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Untextured, uv=False; build.py planar-projects UVs and applies material_finishes (wood/iron/brass)"
+        }
+      },
+      {
+        "source_slug": "low-poly-crank-gun",
+        "source_page": "https://opengameart.org/content/low-poly-crank-gun",
+        "source_file": "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle.fbx",
+        "format": "fbx",
+        "object_name": "Crank Gun",
+        "triangles": 1808,
+        "vertices": 1014,
+        "has_uv": true,
+        "bbox_min": [
+          -5.0951,
+          -0.5084,
+          -1.1595
+        ],
+        "bbox_max": [
+          4.0043,
+          1.4801,
+          0.8817
+        ],
+        "dimensions": [
+          9.0994,
+          1.9885,
+          2.0412
+        ],
+        "longest_axis": "X",
+        "materials": [
+          "White",
+          "Orange",
+          "Black",
+          "Blue",
+          "Red"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Untextured solid-color materials (White/Orange/Black/Blue/Red); use material_finishes"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_large_barbar",
+        "triangles": 264,
+        "vertices": 154,
+        "has_uv": true,
+        "bbox_min": [
+          -14.391,
+          -19.4362,
+          -3.5122
+        ],
+        "bbox_max": [
+          -11.582,
+          -7.8526,
+          0.2103
+        ],
+        "dimensions": [
+          2.809,
+          11.5836,
+          3.7225
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_large_barbar"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_barbar.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_large_gorgon",
+        "triangles": 405,
+        "vertices": 225,
+        "has_uv": true,
+        "bbox_min": [
+          -10.0,
+          -18.5106,
+          -2.452
+        ],
+        "bbox_max": [
+          -7.8888,
+          -9.1197,
+          0.2103
+        ],
+        "dimensions": [
+          2.1112,
+          9.3909,
+          2.6623
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_large_gorgon"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_gorgon.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_large_hydra",
+        "triangles": 294,
+        "vertices": 163,
+        "has_uv": true,
+        "bbox_min": [
+          -22.1429,
+          -18.9188,
+          -2.3711
+        ],
+        "bbox_max": [
+          -19.8571,
+          -8.0529,
+          0.2883
+        ],
+        "dimensions": [
+          2.2858,
+          10.8659,
+          2.6594
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_large_hydra"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_hydra.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_large_ionia",
+        "triangles": 372,
+        "vertices": 200,
+        "has_uv": true,
+        "bbox_min": [
+          -29.4688,
+          -19.5512,
+          -3.3763
+        ],
+        "bbox_max": [
+          -26.5312,
+          -9.3783,
+          0.2103
+        ],
+        "dimensions": [
+          2.9376,
+          10.1729,
+          3.5866
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_large_ionia"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_ionia.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_large_logneus",
+        "triangles": 182,
+        "vertices": 116,
+        "has_uv": true,
+        "bbox_min": [
+          -25.6082,
+          -19.3605,
+          -3.626
+        ],
+        "bbox_max": [
+          -22.4422,
+          -9.2197,
+          0.449
+        ],
+        "dimensions": [
+          3.166,
+          10.1408,
+          4.075
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_large_logneus"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_logneus.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_large_osseum",
+        "triangles": 622,
+        "vertices": 354,
+        "has_uv": true,
+        "bbox_min": [
+          -19.2891,
+          -18.7885,
+          -3.4691
+        ],
+        "bbox_max": [
+          -14.7109,
+          -9.5586,
+          0.0265
+        ],
+        "dimensions": [
+          4.5782,
+          9.2299,
+          3.4956
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_large_osseum"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_osseum.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_medium_anopek",
+        "triangles": 68,
+        "vertices": 36,
+        "has_uv": true,
+        "bbox_min": [
+          -18.7099,
+          -7.1445,
+          -1.1166
+        ],
+        "bbox_max": [
+          -17.2901,
+          4.1382,
+          1.1166
+        ],
+        "dimensions": [
+          1.4198,
+          11.2827,
+          2.2332
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_medium_anopek"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_anopek.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_medium_arquebus",
+        "triangles": 238,
+        "vertices": 189,
+        "has_uv": true,
+        "bbox_min": [
+          -28.8302,
+          -7.8436,
+          -1.321
+        ],
+        "bbox_max": [
+          -27.1698,
+          4.1148,
+          0.736
+        ],
+        "dimensions": [
+          1.6604,
+          11.9584,
+          2.057
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_medium_arquebus"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_legionnaire.png",
+          "note": "No weapon_medium_arquebus.png; weapon_medium_legionnaire.png is the unmatched Medium texture"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_medium_caduceus",
+        "triangles": 306,
+        "vertices": 191,
+        "has_uv": true,
+        "bbox_min": [
+          -22.8379,
+          -7.8436,
+          -1.1997
+        ],
+        "bbox_max": [
+          -19.1621,
+          4.1826,
+          0.7122
+        ],
+        "dimensions": [
+          3.6758,
+          12.0262,
+          1.9119
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_medium_caduceus"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_caduceus.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_medium_harpoon",
+        "triangles": 280,
+        "vertices": 167,
+        "has_uv": true,
+        "bbox_min": [
+          -27.0818,
+          -7.8436,
+          -0.8262
+        ],
+        "bbox_max": [
+          -24.9182,
+          4.1354,
+          0.6456
+        ],
+        "dimensions": [
+          2.1636,
+          11.979,
+          1.4718
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_medium_harpoon"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_harpoon.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_medium_noctua",
+        "triangles": 186,
+        "vertices": 155,
+        "has_uv": true,
+        "bbox_min": [
+          -16.406,
+          -7.8436,
+          -0.8262
+        ],
+        "bbox_max": [
+          -15.594,
+          4.1983,
+          0.7831
+        ],
+        "dimensions": [
+          0.812,
+          12.0419,
+          1.6093
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_medium_noctua"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_noctua.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_medium_vaporia",
+        "triangles": 648,
+        "vertices": 373,
+        "has_uv": true,
+        "bbox_min": [
+          -24.7174,
+          -7.8436,
+          -0.8262
+        ],
+        "bbox_max": [
+          -23.2826,
+          4.3106,
+          0.9405
+        ],
+        "dimensions": [
+          1.4348,
+          12.1542,
+          1.7667
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_medium_vaporia"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_vaporia.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      }
+    ],
+    "parts_and_attachments": [
+      {
+        "source_slug": "low-poly-crank-gun",
+        "source_page": "https://opengameart.org/content/low-poly-crank-gun",
+        "source_file": "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle_Ammo.fbx",
+        "format": "fbx",
+        "object_name": "Ammo",
+        "triangles": 48,
+        "vertices": 26,
+        "has_uv": true,
+        "bbox_min": [
+          -0.3181,
+          -0.0998,
+          -0.0998
+        ],
+        "bbox_max": [
+          0.2763,
+          0.0998,
+          0.0998
+        ],
+        "dimensions": [
+          0.5944,
+          0.1996,
+          0.1996
+        ],
+        "longest_axis": "X",
+        "materials": [],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "Untextured solid-color materials (White/Orange/Black/Blue/Red); use material_finishes"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "player_arm_left",
+        "triangles": 106,
+        "vertices": 57,
+        "has_uv": true,
+        "bbox_min": [
+          -8.7425,
+          -2.5659,
+          -0.7073
+        ],
+        "bbox_max": [
+          -7.218,
+          4.0003,
+          2.2218
+        ],
+        "dimensions": [
+          1.5245,
+          6.5662,
+          2.9291
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "player_arm"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "No matching PNG texture on disk"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "player_arm_right",
+        "triangles": 106,
+        "vertices": 57,
+        "has_uv": true,
+        "bbox_min": [
+          -6.6425,
+          -2.5659,
+          -0.7073
+        ],
+        "bbox_max": [
+          -5.118,
+          4.0003,
+          2.2218
+        ],
+        "dimensions": [
+          1.5245,
+          6.5662,
+          2.9291
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "player_arm"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "No matching PNG texture on disk"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_arrow",
+        "triangles": 19,
+        "vertices": 26,
+        "has_uv": true,
+        "bbox_min": [
+          -12.278,
+          28.4345,
+          -0.278
+        ],
+        "bbox_max": [
+          -11.722,
+          32.6071,
+          0.278
+        ],
+        "dimensions": [
+          0.556,
+          4.1726,
+          0.556
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_arrow"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/weapon_arrow.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_medium_anopek_crystalball",
+        "triangles": 36,
+        "vertices": 20,
+        "has_uv": true,
+        "bbox_min": [
+          -18.6634,
+          -3.56,
+          -0.4177
+        ],
+        "bbox_max": [
+          -17.3366,
+          -2.0334,
+          1.1089
+        ],
+        "dimensions": [
+          1.3268,
+          1.5266,
+          1.5266
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_medium_anopek"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_anopek.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_small_pystal_crystal",
+        "triangles": 8,
+        "vertices": 6,
+        "has_uv": true,
+        "bbox_min": [
+          -20.2383,
+          7.5835,
+          0.4364
+        ],
+        "bbox_max": [
+          -19.7617,
+          9.0278,
+          0.9129
+        ],
+        "dimensions": [
+          0.4766,
+          1.4443,
+          0.4765
+        ],
+        "longest_axis": "Y",
+        "materials": [],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "No matching PNG texture on disk"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_throw_flask",
+        "triangles": 84,
+        "vertices": 46,
+        "has_uv": true,
+        "bbox_min": [
+          -19.5537,
+          29.3607,
+          -0.5158
+        ],
+        "bbox_max": [
+          -18.4463,
+          30.6393,
+          1.1764
+        ],
+        "dimensions": [
+          1.1074,
+          1.2786,
+          1.6922
+        ],
+        "longest_axis": "Z",
+        "materials": [
+          "weapon_throw_flask"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "external_override",
+          "recommended": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Throw/weapon_throw_flask.png",
+          "note": "Legacy Blender material; map via texture_map"
+        }
+      },
+      {
+        "source_slug": "n64-style-fantasy-guns-weapons-and-items",
+        "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+        "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+        "format": "blend",
+        "object_name": "weapon_throw_thunderbolt",
+        "triangles": 32,
+        "vertices": 24,
+        "has_uv": true,
+        "bbox_min": [
+          -10.4614,
+          29.0837,
+          -0.4614
+        ],
+        "bbox_max": [
+          -9.5386,
+          30.9163,
+          0.4614
+        ],
+        "dimensions": [
+          0.9228,
+          1.8326,
+          0.9228
+        ],
+        "longest_axis": "Y",
+        "materials": [
+          "weapon_throw_thunderbolt"
+        ],
+        "linked_textures": [],
+        "texture_guidance": {
+          "mode": "material_finish",
+          "recommended": null,
+          "note": "No matching PNG texture on disk"
+        }
+      }
+    ]
+  }
+}

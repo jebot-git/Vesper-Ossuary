@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nocte 03 · Sairento Wallrun &amp; Bullet-Time Ballet</title>
+<style>
+  :root { --brass:#c9a35a; --oxblood:#7a1f24; --bone:#e6dcc4; --teal:#5fa8a0; --ink:#0b0a0d; }
+  html,body { margin:0; height:100%; background:var(--ink); color:var(--bone); font:13px/1.35 "IBM Plex Mono", ui-monospace, monospace; overflow:hidden; }
+  canvas { display:block; }
+  .card { background:rgba(14,11,14,.82); border:1px solid rgba(201,163,90,.35); border-radius:6px; padding:8px 10px; }
+  #hud-top { position:absolute; top:10px; left:10px; right:10px; display:flex; gap:10px; pointer-events:none; }
+  #hud-top .card { pointer-events:auto; }
+  h1 { margin:0 0 4px; font-size:14px; color:var(--brass); letter-spacing:.04em; }
+  .sub { color:#a99d86; font-size:11px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; }
+  button, select { background:#1d171b; color:var(--bone); border:1px solid #5d4a34; border-radius:4px; padding:4px 8px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--brass); }
+  button.active { background:#3a2a1a; border-color:var(--brass); }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .meter { height:7px; background:#241d20; border-radius:4px; overflow:hidden; margin:2px 0 6px; position:relative; }
+  .meter > div { height:100%; width:0%; transition:width .06s linear; }
+  #bar-apex { background:linear-gradient(90deg,#3f8f88,#9fe3d8); }
+  #bar-roll { background:linear-gradient(90deg,#c9a35a,#e5584f); }
+  #bar-energy { background:linear-gradient(90deg,#5b2026,#c9a35a); }
+  .gate { position:absolute; top:0; bottom:0; width:2px; background:#e5584f; }
+  .stats { display:grid; grid-template-columns:repeat(3, auto); gap:2px 14px; font-size:12px; }
+  .stats b { color:var(--brass); font-weight:600; }
+  #phase-strip { display:flex; gap:4px; margin-top:4px; }
+  #phase-strip span { flex:1; text-align:center; padding:2px 4px; border:1px solid #4a3a2a; border-radius:3px; font-size:11px; color:#8a7f6c; }
+  #phase-strip span.on { color:var(--ink); background:var(--brass); border-color:var(--brass); }
+  #phase-strip span.done { color:var(--bone); border-color:var(--teal); }
+  #judge { position:absolute; top:42%; left:50%; transform:translate(-50%,-50%); font-size:26px; font-weight:700; letter-spacing:.06em; color:var(--brass); text-shadow:0 0 14px rgba(201,163,90,.6); opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap; }
+  #vignette { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .18s; background:radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(20,70,66,.55) 85%, rgba(6,24,22,.85) 100%); }
+  #apex-label { position:absolute; top:18%; left:50%; transform:translateX(-50%); color:#9fe3d8; font-size:15px; letter-spacing:.3em; opacity:0; pointer-events:none; }
+  #hud-bottom { position:absolute; bottom:10px; left:10px; right:10px; display:flex; gap:10px; pointer-events:none; }
+  #hud-bottom .card { pointer-events:auto; }
+  .keys { font-size:11px; color:#b6a98f; line-height:1.5; }
+  .keys kbd { color:var(--ink); background:var(--bone); border-radius:3px; padding:0 4px; font:inherit; font-size:10px; }
+  #state-graph span { display:inline-block; margin:1px 2px; padding:1px 6px; border:1px solid #4a3a2a; border-radius:10px; font-size:11px; color:#8a7f6c; }
+  #state-graph span.on { color:var(--ink); background:var(--teal); border-color:var(--teal); }
+  #loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(8,7,9,.9); color:var(--brass); font-size:15px; z-index:5; }
+</style>
+</head>
+<body>
+<div id="loading">Loading Nocte Tacita stems &amp; beatmaps…</div>
+<div id="vignette"></div>
+<div id="apex-label">APEX · 0.20×</div>
+<div id="judge"></div>
+
+<div id="hud-top">
+  <div class="card" style="min-width:330px">
+    <h1>03 · Sairento Wallrun &amp; Bullet-Time Ballet</h1>
+    <div class="sub">Nocte Tacita · three escalating combat phases</div>
+    <div class="row">
+      <button id="btn-play">▶ Start Encounter</button>
+      <button id="btn-auto" class="active">Auto-Choreo: ON</button>
+      <button id="btn-cam">View: 1st-Person</button>
+      <button id="btn-xr" disabled>Enter VR</button>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <select id="sel-set" title="CC0 MD3 weapon set"></select>
+      <button id="btn-cycle-gun">Pistol ↻</button>
+      <button id="btn-cycle-blade">Blade ↻</button>
+    </div>
+    <div id="phase-strip"><span id="ph0">I · Intro</span><span id="ph1">II · Advancing</span><span id="ph2">III · Combat</span></div>
+  </div>
+  <div class="card" style="flex:1; max-width:430px">
+    <div class="sub">Energy <span id="lbl-energy">0.00</span> · Apex <span id="lbl-apex">ready</span></div>
+    <div class="meter"><div id="bar-energy"></div><div class="gate" style="left:72%"></div></div>
+    <div class="sub">Apex bullet-time (0.20× world · 0.80× music · 650 Hz LP · cap 1.20 s)</div>
+    <div class="meter"><div id="bar-apex"></div></div>
+    <div class="sub">Comfort roll <span id="lbl-roll">0.0°</span> / 24°</div>
+    <div class="meter"><div id="bar-roll"></div><div class="gate" style="left:100%;margin-left:-2px"></div></div>
+    <div class="stats">
+      <span>Track <b id="st-track">—</b></span><span>Beat <b id="st-beat">0</b></span><span>BPM <b id="st-bpm">—</b></span>
+      <span>Head Y <b id="st-y">1.66</b></span><span>Head X <b id="st-x">0.00</b></span><span>STAGE <b id="st-stage">0.000 m</b></span>
+      <span>Slingshots <b id="st-sling">0</b></span><span>Chain <b id="st-chain">0</b></span><span>Kills <b id="st-kills">0</b></span>
+    </div>
+  </div>
+</div>
+
+<div id="hud-bottom">
+  <div class="card" style="flex:1">
+    <div class="sub">Acrobatic state graph</div>
+    <div id="state-graph"></div>
+  </div>
+  <div class="card keys" style="max-width:520px">
+    <kbd>A</kbd>/<kbd>D</kbd> wallrun L/R · <kbd>W</kbd> wall-kick · <kbd>S</kbd> knee-slide · <kbd>F</kbd> parry (block) ·
+    <kbd>Q</kbd> counter → slingshot (on-beat ±75 ms) · <kbd>Shift</kbd> apex bullet-time · <kbd>Space</kbd> fire / strike ·
+    <kbd>R</kbd> reload · <kbd>E</kbd> end combat → spiral STAGE return · <kbd>C</kbd> camera<br>
+    VR: right trigger fire · left squeeze parry · left trigger counter · right squeeze apex · left stick click end combat.
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from '../../../tools/three_rhythm/node_modules/three/build/three.module.js';
+import { RhythmWeaponRig, populateSetSelect, getInitialSetId } from '../../rhythm_choreography/shared/md3_weapons.mjs';
+
+// ---------------------------------------------------------------------------------------------
+// Real repo data: the three Nocte Tacita stems + beatmaps (one continuous encounter).
+// ---------------------------------------------------------------------------------------------
+const TRACKS = [
+  { id: 'ee9c358d-c5e9-44ad-9661-6c518ee03b57', title: 'Intro', bpm: 136.0 },
+  { id: '694b8e5c-3515-49f2-a540-ea9ee5344647', title: 'Advancing', bpm: 137.7 },
+  { id: 'a92ed4c9-2d86-4679-a5c9-7db4556a3a1e', title: 'Combat', bpm: 136.5 },
+];
+const AUDIO_ROOT = '../../../audio/rhythm/';
+
+// Mirrors check_sim.cpp n03::Config exactly.
+const CFG = {
+  halfWidth: 1.0, wallClear: 0.12, wallRunX: 0.80, ceiling: 2.32, ceilClear: 0.10,
+  maxRoll: 24 * Math.PI / 180, wallRoll: 20 * Math.PI / 180, slidePitch: -6 * Math.PI / 180, slideDrop: 0.55,
+  volleyY: 1.45, kickLift: 0.40, chainLift: 0.32, apexDilation: 0.20, apexMusicRate: 0.80, apexLowpass: 650,
+  apexMax: 1.20, apexCooldown: 3.0, onBeat: 0.075, standoff: 0.90, spiralDur: 1.60, spiralTurns: 0.75,
+  spiralBank: 10 * Math.PI / 180,
+};
+const MOVES = ['Grounded', 'WallRunL', 'WallRunR', 'WallKick', 'AirApexBulletTime', 'Slide', 'ParrySlingshot', 'ChainDash'];
+const EYE = 1.66, YAW0 = 0.0;
+const ANCHOR = new THREE.Vector3(0.05, EYE, 2.20);
+const FORMATION = [
+  { x: 0.00, z: -3.40, name: 'Lead duelist', phase: 0, color: 0x7a1f24 },
+  { x: -0.30, z: -4.40, name: 'Left gunner', phase: 1, color: 0x6b4a2a },
+  { x: 0.30, z: -4.40, name: 'Right gunner', phase: 1, color: 0x6b4a2a },
+  { x: 0.00, z: -5.40, name: 'Executioner', phase: 2, color: 0x3d4f52 },
+];
+const Y_AXIS = new THREE.Vector3(0, 1, 0), X_AXIS = new THREE.Vector3(1, 0, 0), Z_AXIS = new THREE.Vector3(0, 0, 1);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (u) => u * u * (3 - 2 * u);
+const remainder = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+const clampX = (x) => clamp(x, -(CFG.halfWidth - CFG.wallClear), CFG.halfWidth - CFG.wallClear);
+const bearing = (dx, dz, fb) => (Math.hypot(dx, dz) > 0.001 ? Math.atan2(-dx, -dz) : fb);
+function segDistXZ(a, b, p) {
+  const abx = b.x - a.x, abz = b.z - a.z, l2 = abx * abx + abz * abz;
+  const t = l2 > 1e-8 ? clamp(((p.x - a.x) * abx + (p.z - a.z) * abz) / l2, 0, 1) : 0;
+  return Math.hypot(a.x + abx * t - p.x, a.z + abz * t - p.z);
+}
+
+// ---------------------------------------------------------------------------------------------
+// SairentoSim: JS port of the verified C++ state machine (same edges, limits and return math).
+// ---------------------------------------------------------------------------------------------
+class SairentoSim {
+  constructor() { this.begin(); }
+  begin() {
+    this.phase = 'Combat';
+    this.head = ANCHOR.clone(); this.start = ANCHOR.clone(); this.landing = ANCHOR.clone();
+    this.yaw = this.fromYaw = this.toYaw = YAW0;
+    this.roll = this.fromRoll = this.toRoll = 0; this.pitch = this.fromPitch = this.toPitch = 0;
+    this.move = 'Grounded'; this.u = 1; this.dur = 1; this.wallSide = 1;
+    this.apex = false; this.apexUsed = false; this.apexReal = 0; this.sinceApex = 1e9;
+    this.worldSpeed = 1; this.musicRate = 1; this.lowpass = 20000;
+    this.obstacles = []; this.returned = false; this.tilt = 0;
+    this.q = new THREE.Quaternion(); this.p = new THREE.Vector3();
+    this.compose();
+  }
+  airborne() { return this.move === 'WallKick' || this.move === 'ChainDash' || this.move === 'ParrySlingshot'; }
+  moveDone() { return this.u >= 1; }
+  apexWindow() { return this.airborne() && this.u >= 0.40 && this.u <= 0.62; }
+  planDash(from, target) {
+    let best = -1, bestP = { x: from.x, z: target.z + CFG.standoff }, bestClear = 0;
+    for (let k = -6; k <= 6; k++) {
+      const th = k * 0.26;
+      const c = { x: target.x + CFG.standoff * Math.sin(th), z: target.z + CFG.standoff * Math.cos(th) };
+      if (Math.abs(c.x) > CFG.wallRunX) continue;
+      let clear = 99;
+      for (const o of this.obstacles) {
+        if (Math.hypot(o.x - target.x, o.z - target.z) < 0.05) continue;
+        clear = Math.min(clear, segDistXZ(from, c, o));
+      }
+      const score = clear + 0.05 * Math.cos(th);
+      if (score > best) { best = score; bestP = c; bestClear = clear; }
+    }
+    return { p: bestP, clear: bestClear };
+  }
+  startMove(m, target, dur, dz = 0) {
+    if (this.phase !== 'Combat') return this.move;
+    const from = this.head.clone();
+    this.start.copy(from); this.fromYaw = this.yaw; this.fromRoll = this.roll; this.fromPitch = this.pitch;
+    this.move = m; this.u = 0; this.dur = Math.max(0.18, dur); this.apexUsed = false;
+    const land = new THREE.Vector3(from.x, EYE, from.z);
+    if (m === 'Grounded') { land.x = clamp(from.x * 0.5, -0.3, 0.3); land.z = from.z + dz; this.toRoll = 0; this.toPitch = 0; }
+    else if (m === 'WallRunL' || m === 'WallRunR') {
+      const s = m === 'WallRunR' ? 1 : -1;
+      land.set(s * CFG.wallRunX, EYE + 0.10, from.z + dz); this.toRoll = -s * CFG.wallRoll; this.toPitch = 0; this.wallSide = s;
+    } else if (m === 'WallKick' || m === 'ParrySlingshot') {
+      const s = m === 'ParrySlingshot' ? (from.x >= 0 ? -1 : 1)
+        : (Math.abs(from.x) > 0.4 ? -Math.sign(from.x) : -this.wallSide);
+      land.set(s * CFG.wallRunX, EYE + 0.10, from.z + dz); this.toRoll = -s * CFG.wallRoll; this.toPitch = 0; this.wallSide = s;
+    } else if (m === 'Slide') { land.x = clamp(from.x * 0.4, -0.4, 0.4); land.z = from.z + dz; this.toRoll = 0; this.toPitch = 0; }
+    else if (m === 'ChainDash') {
+      const plan = this.planDash(from, target); land.x = plan.p.x; land.z = plan.p.z; this.toRoll = 0; this.toPitch = 0;
+    }
+    land.x = clampX(land.x);
+    land.y = Math.min(land.y, CFG.ceiling - CFG.ceilClear);
+    this.landing.copy(land);
+    this.toYaw = bearing(target.x - land.x, target.z - land.z, this.fromYaw);
+    return m;
+  }
+  triggerApex() {
+    if (this.phase !== 'Combat' || this.apex || this.apexUsed || !this.apexWindow()) return false;
+    if (this.sinceApex < CFG.apexCooldown) return false;
+    this.apex = true; this.apexUsed = true; this.apexReal = 0; return true;
+  }
+  ceaseCombat() {
+    if (this.phase !== 'Combat') return;
+    this.apex = false; this.phase = 'SpiralReturn'; this.spiralT = 0;
+    this.spiralFrom = this.head.clone(); this.spiralFromYaw = this.yaw; this.spiralFromRoll = this.roll; this.spiralFromPitch = this.pitch;
+    const dx = this.head.x - ANCHOR.x, dz = this.head.z - ANCHOR.z;
+    this.spiralR0 = Math.hypot(dx, dz); this.spiralTheta0 = Math.atan2(dz, dx);
+  }
+  // Pure path sample (used for the trajectory ribbon) — same math as pose().
+  sample(u, out = new THREE.Vector3()) {
+    const s = smooth(u), arc = Math.sin(Math.PI * u), ceil = CFG.ceiling - CFG.ceilClear;
+    out.copy(this.start).lerp(this.landing, s);
+    if (this.move === 'WallKick' || this.move === 'ParrySlingshot') out.y += Math.min(CFG.kickLift, Math.max(0, ceil - out.y)) * arc;
+    else if (this.move === 'ChainDash') out.y += Math.min(CFG.chainLift, Math.max(0, ceil - out.y)) * arc;
+    else if (this.move === 'Slide') out.y -= CFG.slideDrop * arc;
+    else if (this.move === 'WallRunL' || this.move === 'WallRunR') {
+      const ul = Math.min(1, u / 0.35); out.x = this.start.x + (this.landing.x - this.start.x) * smooth(ul); out.y += 0.04 * arc;
+    }
+    out.y = Math.min(out.y, ceil); out.x = clampX(out.x);
+    return out;
+  }
+  step(dt) {
+    dt = clamp(dt, 1e-5, 0.25);
+    if (this.phase === 'SpiralReturn') { this.stepSpiral(dt); return; }
+    if (this.phase !== 'Combat') return;
+    if (this.apex) {
+      this.apexReal += dt;
+      if (this.apexReal >= CFG.apexMax || !this.apexWindow()) { this.apex = false; this.sinceApex = 0; }
+    }
+    if (!this.apex) this.sinceApex += dt;
+    this.worldSpeed = this.apex ? CFG.apexDilation : 1;
+    this.musicRate = this.apex ? CFG.apexMusicRate : 1;
+    this.lowpass = this.apex ? CFG.apexLowpass : 20000;
+    this.u = Math.min(1, this.u + dt * this.worldSpeed / this.dur);
+    const u = this.u, s = smooth(u), arc = Math.sin(Math.PI * u);
+    this.sample(u, this.head);
+    this.roll = clamp(this.fromRoll + (this.toRoll - this.fromRoll) * s, -CFG.maxRoll, CFG.maxRoll);
+    this.pitch = this.fromPitch + (this.toPitch - this.fromPitch) * s + (this.move === 'Slide' ? CFG.slidePitch * arc : 0);
+    this.yaw = this.fromYaw + remainder(this.toYaw - this.fromYaw) * s;
+    this.compose();
+  }
+  stepSpiral(dt) {
+    this.spiralT += dt;
+    const t = clamp(this.spiralT / CFG.spiralDur, 0, 1), e = 1 - (1 - t) ** 3;
+    const r = this.spiralR0 * (1 - e), th = this.spiralTheta0 + 2 * Math.PI * CFG.spiralTurns * e;
+    this.head.set(clampX(ANCHOR.x + r * Math.cos(th)), this.spiralFrom.y + (ANCHOR.y - this.spiralFrom.y) * e, ANCHOR.z + r * Math.sin(th));
+    const bank = Math.min(CFG.spiralBank, 0.12 * this.spiralR0) * Math.sin(Math.PI * t);
+    const settle = clamp(t / 0.35, 0, 1);
+    this.roll = this.spiralFromRoll * (1 - settle) + bank; this.pitch = this.spiralFromPitch * (1 - settle);
+    this.yaw = this.spiralFromYaw + remainder(YAW0 - this.spiralFromYaw) * e;
+    if (t >= 1) {
+      this.head.copy(ANCHOR); this.yaw = YAW0; this.roll = this.pitch = 0;
+      this.phase = 'Idle'; this.returned = true; this.q.identity(); this.p.set(0, 0, 0); this.tilt = 0; return;
+    }
+    this.compose();
+  }
+  // transform = yaw(current) * spin(roll, pitch) * yaw(-initial); p = head - q * anchor  (C++ identical)
+  compose() {
+    const spin = new THREE.Quaternion().setFromAxisAngle(Z_AXIS, this.roll)
+      .multiply(new THREE.Quaternion().setFromAxisAngle(X_AXIS, this.pitch));
+    this.q.setFromAxisAngle(Y_AXIS, this.yaw).multiply(spin).multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, -YAW0));
+    this.p.copy(this.head).sub(ANCHOR.clone().applyQuaternion(this.q));
+    const up = Y_AXIS.clone().applyQuaternion(this.q);
+    this.tilt = Math.acos(clamp(up.y, -1, 1));
+  }
+  stageOffset() { return this.p.length(); }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Renderer, scene, gothic corridor with wallrun panels and beat strips
+// ---------------------------------------------------------------------------------------------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.xr.enabled = true;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0a0d);
+scene.fog = new THREE.Fog(0x0b0a0d, 4, 13);
+const camera = new THREE.PerspectiveCamera(78, window.innerWidth / window.innerHeight, 0.03, 60);
+const dolly = new THREE.Group();   // XR: combat transform * exploration base
+scene.add(dolly);
+dolly.add(camera);
+
+scene.add(new THREE.HemisphereLight(0x6f8f8a, 0x1a1012, 0.55));
+const candles = [];
+for (let z = -6; z <= 6; z += 3) {
+  const l = new THREE.PointLight(0xffb062, 1.6, 6, 1.6);
+  l.position.set(z % 2 ? 0.7 : -0.7, 1.9, z); scene.add(l); candles.push(l);
+}
+
+const stoneMat = new THREE.MeshStandardMaterial({ color: 0x3a3436, roughness: 0.92, flatShading: true });
+const panelMat = new THREE.MeshStandardMaterial({ color: 0x4a3b30, roughness: 0.75, metalness: 0.15, flatShading: true });
+const brassMat = new THREE.MeshStandardMaterial({ color: 0xb08a48, roughness: 0.45, metalness: 0.75 });
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x2a2526, roughness: 0.95, flatShading: true });
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 16), floorMat);
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+// Grid seams every 2 m (dungeon squares)
+for (let z = -8; z <= 8; z += 2) {
+  const seam = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.005, 0.03), brassMat); seam.position.set(0, 0.003, z); scene.add(seam);
+}
+const WALL_H = 1.32;   // vertical wall; 1.0 m-radius vault spring brings the crown to 2.32 m
+const beatStrips = { L: [], R: [] };
+for (const side of [-1, 1]) {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(0.12, WALL_H, 16), stoneMat);
+  wall.position.set(side * 1.06, WALL_H / 2, 0); scene.add(wall);
+  for (let z = -7.5; z <= 7.5; z += 1.0) {
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.05, 0.86), panelMat);
+    panel.position.set(side * 0.985, 0.62, z); scene.add(panel);
+    const stripMat = new THREE.MeshStandardMaterial({ color: 0x1a0d0e, emissive: 0x9fe3d8, emissiveIntensity: 0.15 });
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.05, 0.8), stripMat);
+    strip.position.set(side * 0.968, 1.18, z); scene.add(strip);
+    (side < 0 ? beatStrips.L : beatStrips.R).push(strip);
+  }
+}
+// Vault ribs (semicircle radius 1.0 springing at 1.32 m) and crown boss
+for (let z = -8; z <= 8; z += 2) {
+  const rib = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.045, 5, 18, Math.PI), stoneMat);
+  rib.position.set(0, WALL_H, z); scene.add(rib);
+  const boss = new THREE.Mesh(new THREE.OctahedronGeometry(0.06), brassMat); boss.position.set(0, 2.31, z); scene.add(boss);
+}
+// Half-cylinder shell: after rotating the Y axis onto Z, theta in [pi/2, 3pi/2] is the upper half.
+const vault = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 16, 16, 1, true, Math.PI / 2, Math.PI),
+  new THREE.MeshStandardMaterial({ color: 0x241f21, side: THREE.BackSide, roughness: 1, flatShading: true }));
+vault.rotation.x = Math.PI / 2; vault.position.y = WALL_H;
+scene.add(vault);
+// Ceiling line indicator (2.22 m head limit) — faint teal wire
+const ceilLine = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.003, 16), new THREE.MeshBasicMaterial({ color: 0x2c5c58, transparent: true, opacity: 0.35 }));
+ceilLine.position.y = 2.22; scene.add(ceilLine);
+
+// ---------------------------------------------------------------------------------------------
+// Enemies (low-poly infirmary denizens) and volleys
+// ---------------------------------------------------------------------------------------------
+const enemies = FORMATION.map((f) => {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 1.25, 6), new THREE.MeshStandardMaterial({ color: f.color, roughness: 0.85, flatShading: true }));
+  body.position.y = 0.72; g.add(body);
+  const hood = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 6), new THREE.MeshStandardMaterial({ color: 0x1d1416, flatShading: true }));
+  hood.position.y = 1.55; g.add(hood);
+  const mask = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 4), new THREE.MeshStandardMaterial({ color: 0xe6dcc4, flatShading: true }));
+  mask.position.set(0, 1.5, -0.1); g.add(mask);
+  const weak = new THREE.Mesh(new THREE.OctahedronGeometry(0.06), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xe5584f, emissiveIntensity: 1.2 }));
+  weak.position.set(0, 1.12, -0.24); g.add(weak);
+  const reticle = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.2, 20), new THREE.MeshBasicMaterial({ color: 0x9fe3d8, transparent: true, opacity: 0, side: THREE.DoubleSide }));
+  reticle.position.set(0, 1.12, -0.3); g.add(reticle);
+  g.position.set(f.x, 0, ANCHOR.z + f.z);
+  g.rotation.y = 0; // faces +z (toward the player)
+  g.visible = false;
+  scene.add(g);
+  return { ...f, group: g, body, weak, reticle, stagger: 0, down: 0, pos: new THREE.Vector3(f.x, 0, ANCHOR.z + f.z) };
+});
+
+const volleys = [];
+const volleyGeo = new THREE.BoxGeometry(1.7, 0.05, 0.05);
+function spawnVolley(fromEnemy, travelS) {
+  const m = new THREE.Mesh(volleyGeo, new THREE.MeshBasicMaterial({ color: 0xe5584f, transparent: true, opacity: 0.9 }));
+  m.position.set(0, CFG.volleyY, fromEnemy.pos.z + 0.3);
+  scene.add(m);
+  volleys.push({ mesh: m, z0: m.position.z, t: 0, travel: travelS, checked: false });
+}
+
+// ---------------------------------------------------------------------------------------------
+// VFX: trajectory ribbon, slingshot rings + streaks, apex tint
+// ---------------------------------------------------------------------------------------------
+const TRAJ_N = 32;
+const trajGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAJ_N * 3), 3));
+const trajLine = new THREE.Line(trajGeo, new THREE.LineDashedMaterial({ color: 0xc9a35a, dashSize: 0.08, gapSize: 0.05, transparent: true, opacity: 0.85 }));
+scene.add(trajLine);
+const landingMarker = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.16, 24), new THREE.MeshBasicMaterial({ color: 0xc9a35a, side: THREE.DoubleSide }));
+scene.add(landingMarker);
+const fx = [];
+function slingshotFX(from, to, color = 0x9fe3d8) {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.012, 6, 32), new THREE.MeshBasicMaterial({ color, transparent: true }));
+  ring.position.copy(from); ring.lookAt(to); scene.add(ring);
+  const g = new THREE.BufferGeometry().setFromPoints([from.clone(), to.clone()]);
+  const streak = new THREE.Line(g, new THREE.LineBasicMaterial({ color, transparent: true }));
+  scene.add(streak);
+  fx.push({ ring, streak, t: 0 });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Player hands + MD3 weapons (CC0 sets via the shared loader)
+// ---------------------------------------------------------------------------------------------
+const rightMount = new THREE.Group(), leftMount = new THREE.Group();
+rightMount.position.set(0.22, -0.24, -0.36); leftMount.position.set(-0.22, -0.26, -0.34);
+camera.add(rightMount); camera.add(leftMount);
+const fallbackGun = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.09, 0.22), brassMat); rightMount.add(fallbackGun);
+const fallbackBlade = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.7), new THREE.MeshStandardMaterial({ color: 0xcfc6b4, metalness: 0.8, roughness: 0.3 }));
+fallbackBlade.position.z = -0.3; leftMount.add(fallbackBlade);
+const selSet = document.getElementById('sel-set');
+populateSetSelect(selSet, getInitialSetId());
+const gunRig = new RhythmWeaponRig(rightMount, { fallbackObject: fallbackGun, initialSetId: selSet.value, initialClass: 'pistol', scale: 0.9,
+  onChange: (e) => { document.getElementById('btn-cycle-gun').textContent = `${e.label} ↻`; } });
+const bladeRig = new RhythmWeaponRig(leftMount, { fallbackObject: fallbackBlade, initialSetId: selSet.value, initialClass: 'sword', scale: 0.9,
+  onChange: (e) => { document.getElementById('btn-cycle-blade').textContent = `${e.label} ↻`; } });
+gunRig.refresh(); bladeRig.refresh();
+selSet.addEventListener('change', (e) => { gunRig.setWeaponSet(e.target.value); bladeRig.setWeaponSet(e.target.value); });
+document.getElementById('btn-cycle-gun').onclick = () => gunRig.cycleVariant(1);
+document.getElementById('btn-cycle-blade').onclick = () => bladeRig.cycleVariant(1);
+const bodyAvatar = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.5, 3, 6), new THREE.MeshStandardMaterial({ color: 0x7a1f24, flatShading: true }));
+bodyAvatar.visible = false; scene.add(bodyAvatar);
+
+// ---------------------------------------------------------------------------------------------
+// Audio: three real WAVs → BiquadFilter (apex lowpass) → gain. Song clock integrates playbackRate.
+// ---------------------------------------------------------------------------------------------
+let actx = null, lowpass = null, master = null, source = null;
+const buffers = [], beatmaps = [];
+let songTime = 0, trackIdx = -1, beatIdx = 0, playing = false, lastSourceRate = 1;
+
+async function loadAll() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  actx = new AC();
+  lowpass = actx.createBiquadFilter(); lowpass.type = 'lowpass'; lowpass.frequency.value = 20000; lowpass.Q.value = 0.9;
+  master = actx.createGain(); master.gain.value = 0.9;
+  lowpass.connect(master).connect(actx.destination);
+  await Promise.all(TRACKS.map(async (t, i) => {
+    const [bm, wav] = await Promise.all([
+      fetch(`${AUDIO_ROOT}beatmaps/${t.id}.json`).then((r) => { if (!r.ok) throw new Error(`beatmap ${t.id}: ${r.status}`); return r.json(); }),
+      fetch(`${AUDIO_ROOT}${t.id}.wav`).then((r) => { if (!r.ok) throw new Error(`wav ${t.id}: ${r.status}`); return r.arrayBuffer(); }),
+    ]);
+    beatmaps[i] = bm.notes;
+    buffers[i] = await actx.decodeAudioData(wav);
+  }));
+}
+
+function playTrack(i) {
+  if (source) { source.onended = null; try { source.stop(); } catch (_) {} }
+  trackIdx = i; beatIdx = 0; songTime = 0;
+  source = actx.createBufferSource(); source.buffer = buffers[i];
+  source.playbackRate.value = 1; lastSourceRate = 1;
+  source.connect(lowpass);
+  source.onended = () => { if (playing && trackIdx === i) nextTrack(); };
+  source.start();
+  for (let k = 0; k < 3; k++) {
+    const el = document.getElementById(`ph${k}`);
+    el.className = k < i ? 'done' : k === i ? 'on' : '';
+  }
+  enemies.forEach((e) => { e.group.visible = e.phase <= i; });
+  document.getElementById('st-track').textContent = TRACKS[i].title;
+  document.getElementById('st-bpm').textContent = TRACKS[i].bpm.toFixed(1);
+  showJudge(`PHASE ${['I', 'II', 'III'][i]} · NOCTE TACITA ${TRACKS[i].title.toUpperCase()}`);
+}
+function nextTrack() {
+  if (trackIdx < 2) playTrack(trackIdx + 1);
+  else endCombat();
+}
+function endCombat() {
+  playing = false;
+  if (source) { source.onended = null; try { source.stop(); } catch (_) {} }
+  sim.ceaseCombat();
+  showJudge('SPIRAL RETURN → STAGE ANCHOR');
+}
+
+// ---------------------------------------------------------------------------------------------
+// Encounter rules (identical to check_sim.cpp's beat loop)
+// ---------------------------------------------------------------------------------------------
+const sim = new SairentoSim();
+let auto = true, thirdPerson = false;
+let pendingParry = 0, chain = 0, kills = 0, slingshots = 0, chainTarget = 0, lastWall = 'WallRunR', travelCount = 0;
+let lastFiredBeat = -1;
+
+function activeEnemyCount() { return [1, 3, 4][Math.max(0, trackIdx)]; }
+function beatInterval(i) {
+  const n = beatmaps[trackIdx];
+  return i + 1 < n.length ? n[i + 1].time_s - n[i].time_s : 60 / TRACKS[trackIdx].bpm;
+}
+function pickTarget(pref) {
+  const n = activeEnemyCount(); let best = pref % n, bestClear = -1;
+  for (let k = 0; k < n; k++) {
+    const e = (pref + k) % n, c = sim.planDash(sim.head, enemies[e].pos).clear;
+    if (c >= 0.5) return e;
+    if (c > bestClear) { bestClear = c; best = e; }
+  }
+  return best;
+}
+function killEnemy(e) {
+  const en = enemies[e]; en.down = 1.0; kills++; chain++;
+  if (chain >= 3) { showJudge(`COUNTER-FINISHER ×${chain}`); chain = 0; }
+}
+function doSlingshot(i) {
+  const b = beatmaps[trackIdx][i] || { energy: 0.5 };
+  const beatS = beatInterval(i); slingshots++;
+  const from = sim.head.clone();
+  bladeRig.triggerFire();
+  if (trackIdx === 0) sim.startMove('ParrySlingshot', enemies[0].pos, beatS * 1.6);
+  else if (trackIdx === 1) sim.startMove('ParrySlingshot', enemies[1 + (slingshots % 2)].pos, beatS * 1.6, -0.25);
+  else {
+    chainTarget = pickTarget((chainTarget + 1) % activeEnemyCount());
+    sim.startMove('ChainDash', enemies[chainTarget].pos, beatS * 1.7); killEnemy(chainTarget);
+  }
+  slingshotFX(from, sim.landing.clone(), trackIdx === 2 ? 0xe5584f : 0x9fe3d8);
+  showJudge(trackIdx === 2 ? 'PARRY-SLINGSHOT → CHAIN' : 'ON-BEAT PARRY-SLINGSHOT');
+  void b;
+}
+
+function onBeat(i) {
+  const b = beatmaps[trackIdx][i];
+  const beatS = beatInterval(i);
+  const travel = b.beat % 2 === 1;
+  const n = activeEnemyCount();
+  pulseStrips(b);
+  const blade = b.blade?.action || 'rest', gun = b.gun?.action || 'rest';
+  const highVolley = gun === 'shot' && (b.accent >= 0.35 || b.energy >= 0.72);
+  if (gun === 'shot' && trackIdx < 2 && highVolley) spawnVolley(enemies[0], beatS * 0.9);
+  if (!auto) return;
+  if (blade === 'block') { pendingParry = b.blade.direction === 'left' ? -1 : 1; bladeRig.triggerFire(); }
+  // Auto mode emulates a skilled player: deterministic ±100 ms jitter, ~75 % of counters on-beat.
+  const err = ((((b.beat * 2654435761) >>> 0) % 2001) / 2000 - 0.5) * 0.2;
+  if (blade === 'counter' && pendingParry) {
+    pendingParry = 0;
+    if (Math.abs(err) <= CFG.onBeat) { doSlingshot(i); return; }
+    showJudge('OFF-BEAT · BLOCK ONLY');
+  }
+  if (highVolley && trackIdx < 2 && travel && (sim.moveDone() || sim.move === 'Grounded')) {
+    sim.startMove('Slide', enemies[0].pos, beatS * 1.8, trackIdx === 1 ? -0.2 : 0); return;
+  }
+  if (!(travel && sim.moveDone())) return;
+  const h = sim.head;
+  const dz = h.z > ANCHOR.z - 1.6 ? -0.7 : Math.min(2.6, (ANCHOR.z - 0.6) - h.z);
+  if (trackIdx === 0) {
+    sim.startMove('Grounded', enemies[0].pos, beatS * 1.8, h.z > ANCHOR.z - 0.6 ? -0.15 : 0.15);
+  } else if (['WallRunL', 'WallRunR'].includes(sim.move) || (trackIdx === 1 && sim.move === 'ParrySlingshot')) {
+    sim.startMove('WallKick', enemies[(trackIdx === 1 ? 1 + (travelCount % 2) : (travelCount + 1) % n)].pos, beatS * 1.9, dz * 0.4);
+  } else if (trackIdx === 2 && sim.move === 'WallKick' && b.energy >= 0.55) {
+    chainTarget = pickTarget((chainTarget + 1) % n);
+    const from = sim.head.clone();
+    sim.startMove('ChainDash', enemies[chainTarget].pos, beatS * 1.7); killEnemy(chainTarget);
+    slingshotFX(from, sim.landing.clone(), 0xc9a35a);
+  } else {
+    const next = h.x > 0.4 ? 'WallRunR' : h.x < -0.4 ? 'WallRunL' : (lastWall === 'WallRunR' ? 'WallRunL' : 'WallRunR');
+    lastWall = next;
+    sim.startMove(next, enemies[0].pos, beatS * 1.8, dz);
+  }
+  travelCount++;
+}
+
+function pulseStrips(b) {
+  const nextSide = sim.landing.x > 0.3 ? 'R' : sim.landing.x < -0.3 ? 'L' : null;
+  for (const side of ['L', 'R']) {
+    for (const s of beatStrips[side]) {
+      s.userData.pulse = 0.4 + b.energy * 1.4 + (side === nextSide ? 1.2 : 0);
+      s.material.emissive.setHex(side === nextSide ? 0xc9a35a : 0x9fe3d8);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Manual input (desktop + XR) with on-beat judgement against the beatmap clock
+// ---------------------------------------------------------------------------------------------
+function nearestBeatError() {
+  if (trackIdx < 0) return { err: 99, i: 0 };
+  const n = beatmaps[trackIdx]; let i = Math.max(0, beatIdx - 1);
+  if (i + 1 < n.length && Math.abs(n[i + 1].time_s - songTime) < Math.abs(n[i].time_s - songTime)) i++;
+  return { err: songTime - n[i].time_s, i };
+}
+function manualMove(m) {
+  if (sim.phase !== 'Combat' || trackIdx < 0) return;
+  const { i } = nearestBeatError(); const beatS = beatInterval(i);
+  const target = enemies[Math.min(activeEnemyCount() - 1, (travelCount + 1) % activeEnemyCount())].pos;
+  const dz = sim.head.z > ANCHOR.z - 1.6 ? -0.7 : Math.min(2.6, (ANCHOR.z - 0.6) - sim.head.z);
+  if (m === 'Slide') sim.startMove('Slide', target, beatS * 1.8);
+  else if (m === 'WallKick') sim.startMove('WallKick', target, beatS * 1.9, dz * 0.4);
+  else sim.startMove(m, target, beatS * 1.8, dz);
+}
+function manualParry() { pendingParry = 1; bladeRig.triggerFire(); showJudge('GUARD'); }
+function manualCounter() {
+  const { err, i } = nearestBeatError();
+  if (pendingParry && Math.abs(err) <= CFG.onBeat) { pendingParry = 0; doSlingshot(i); }
+  else { pendingParry = 0; showJudge(`OFF-BEAT ${(err * 1000).toFixed(0)} ms`); }
+}
+function manualFire() {
+  gunRig.triggerFire();
+  const n = activeEnemyCount(); const e = (kills + travelCount) % n;
+  const { err } = nearestBeatError();
+  if (Math.abs(err) <= 0.1 && enemies[e].group.visible) { killEnemy(e); showJudge(sim.apex ? 'APEX SHOT' : 'ON-BEAT SHOT'); }
+}
+function manualApex() { if (sim.triggerApex()) showJudge('BULLET-TIME'); }
+
+window.addEventListener('keydown', (ev) => {
+  if (ev.repeat) return;
+  switch (ev.code) {
+    case 'KeyA': manualMove('WallRunL'); break;
+    case 'KeyD': manualMove('WallRunR'); break;
+    case 'KeyW': manualMove('WallKick'); break;
+    case 'KeyS': manualMove('Slide'); break;
+    case 'KeyF': manualParry(); break;
+    case 'KeyQ': manualCounter(); break;
+    case 'ShiftLeft': case 'ShiftRight': manualApex(); break;
+    case 'Space': ev.preventDefault(); manualFire(); break;
+    case 'KeyR': gunRig.triggerRearm(); break;
+    case 'KeyE': endCombat(); break;
+    case 'KeyC': toggleCam(); break;
+  }
+});
+const btnAuto = document.getElementById('btn-auto');
+btnAuto.onclick = () => { auto = !auto; btnAuto.classList.toggle('active', auto); btnAuto.textContent = `Auto-Choreo: ${auto ? 'ON' : 'OFF'}`; };
+function toggleCam() { thirdPerson = !thirdPerson; document.getElementById('btn-cam').textContent = `View: ${thirdPerson ? '3rd' : '1st'}-Person`; }
+document.getElementById('btn-cam').onclick = toggleCam;
+
+async function startEncounter() {
+  if (actx && actx.state === 'suspended') await actx.resume();
+  sim.begin(); chain = kills = slingshots = travelCount = 0; pendingParry = 0;
+  playing = true; playTrack(0);
+}
+document.getElementById('btn-play').onclick = startEncounter;
+
+// WebXR (immersive-vr, local-floor). Controllers live inside the dolly, so the combat transform reframes
+// both hands with the head — the same frameChange() invariance the C++ harness verifies.
+const btnXR = document.getElementById('btn-xr');
+if (navigator.xr) {
+  navigator.xr.isSessionSupported('immersive-vr').then((ok) => { btnXR.disabled = !ok; });
+  btnXR.onclick = async () => {
+    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+    renderer.xr.setReferenceSpaceType('local-floor');
+    await renderer.xr.setSession(session);
+    if (!playing) startEncounter();
+  };
+}
+const ctrlR = renderer.xr.getController(0), ctrlL = renderer.xr.getController(1);
+dolly.add(ctrlR); dolly.add(ctrlL);
+ctrlR.addEventListener('selectstart', manualFire);
+ctrlR.addEventListener('squeezestart', manualApex);
+ctrlL.addEventListener('selectstart', manualCounter);
+ctrlL.addEventListener('squeezestart', manualParry);
+renderer.xr.addEventListener('sessionstart', () => { ctrlR.add(rightMount); ctrlL.add(leftMount); rightMount.position.set(0, 0, 0); leftMount.position.set(0, 0, 0); });
+renderer.xr.addEventListener('sessionend', () => { camera.add(rightMount); camera.add(leftMount); rightMount.position.set(0.22, -0.24, -0.36); leftMount.position.set(-0.22, -0.26, -0.34); });
+
+// ---------------------------------------------------------------------------------------------
+// HUD helpers
+// ---------------------------------------------------------------------------------------------
+const judgeEl = document.getElementById('judge');
+let judgeT = 0;
+function showJudge(text) { judgeEl.textContent = text; judgeEl.style.opacity = 1; judgeT = 0.9; }
+const graphEl = document.getElementById('state-graph');
+graphEl.innerHTML = MOVES.map((m) => `<span id="mv-${m}">${m}</span>`).join('');
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------------------------------------
+// Main loop
+// ---------------------------------------------------------------------------------------------
+const clock = new THREE.Clock();
+const tmpV = new THREE.Vector3();
+const exploreBase = new THREE.Matrix4().makeRotationY(YAW0).setPosition(ANCHOR.x, 0, ANCHOR.z);
+const tMat = new THREE.Matrix4();
+
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.1, clock.getDelta());
+
+  // Bullet-time overlay applies at the start of the frame (C++ checks apex before advancing).
+  if (sim.phase === 'Combat' && auto && trackIdx >= 1 && !sim.apex && sim.apexWindow()) {
+    const b = beatmaps[trackIdx][Math.max(0, beatIdx - 1)];
+    if (b && ((b.energy >= 0.72 && b.gun?.action === 'shot') || b.accent >= 0.60)) {
+      if (sim.triggerApex()) showJudge('APEX BULLET-TIME');
+    }
+  }
+  sim.step(dt);
+
+  // Audio: playbackRate + lowpass follow the sim; song clock integrates the actual rate.
+  if (playing && source) {
+    if (Math.abs(sim.musicRate - lastSourceRate) > 1e-3) {
+      source.playbackRate.setTargetAtTime(sim.musicRate, actx.currentTime, 0.03);
+      lowpass.frequency.setTargetAtTime(sim.lowpass, actx.currentTime, 0.04);
+      lastSourceRate = sim.musicRate;
+    }
+    songTime += dt * source.playbackRate.value;
+    const notes = beatmaps[trackIdx];
+    while (beatIdx < notes.length && notes[beatIdx].time_s <= songTime) {
+      const b = notes[beatIdx];
+      onBeat(beatIdx);
+      // Auto apex shots / reload flicks (one per beat), mirroring the harness.
+      if (auto && sim.apex && lastFiredBeat !== beatIdx) {
+        if (b.gun?.action === 'shot') { lastFiredBeat = beatIdx; gunRig.triggerFire(); killEnemy((kills + 1) % activeEnemyCount()); }
+        else if (b.gun?.action === 'intercept' || b.gun?.action === 'riposte') { lastFiredBeat = beatIdx; gunRig.triggerRearm(); }
+      } else if (auto && b.gun?.action === 'shot' && trackIdx >= 1 && beatIdx % 4 === 1) gunRig.triggerFire();
+      $('st-beat').textContent = b.beat;
+      $('lbl-energy').textContent = b.energy.toFixed(2);
+      $('bar-energy').style.width = `${(b.energy * 100).toFixed(0)}%`;
+      beatIdx++;
+    }
+  }
+
+  // World-clock entities (dilated during apex)
+  const wdt = dt * sim.worldSpeed;
+  for (const side of ['L', 'R']) for (const s of beatStrips[side]) {
+    s.userData.pulse = Math.max(0.15, (s.userData.pulse || 0.15) - dt * 3.2);
+    s.material.emissiveIntensity = s.userData.pulse;
+  }
+  for (let k = volleys.length - 1; k >= 0; k--) {
+    const v = volleys[k]; v.t += wdt;
+    const a = v.t / v.travel; v.mesh.position.z = v.z0 + (sim.head.z - v.z0) * Math.min(1, a) + Math.max(0, a - 1) * 2;
+    if (!v.checked && a >= 1) { v.checked = true; if (sim.head.y > CFG.volleyY - 0.15) showJudge('GRAZED · SLIDE UNDER'); }
+    v.mesh.material.opacity = Math.max(0, 0.9 - Math.max(0, a - 1) * 2);
+    if (a > 1.5) { scene.remove(v.mesh); volleys.splice(k, 1); }
+  }
+  enemies.forEach((en, idx) => {
+    en.down = Math.max(0, en.down - wdt * 0.9);
+    en.group.rotation.x = -en.down * 1.1;
+    en.group.position.y = -en.down * 0.3;
+    en.weak.material.emissiveIntensity = 0.6 + 0.6 * Math.sin(performance.now() * 0.006 + idx);
+    const targeted = sim.move === 'ChainDash' && idx === chainTarget && !sim.moveDone();
+    en.reticle.material.opacity = targeted ? 0.9 : (sim.apex ? 0.5 : 0);
+    en.reticle.rotation.z += dt * 2;
+  });
+  for (let k = fx.length - 1; k >= 0; k--) {
+    const f = fx[k]; f.t += wdt;
+    f.ring.scale.setScalar(1 + f.t * 6); f.ring.material.opacity = Math.max(0, 1 - f.t * 1.6);
+    f.streak.material.opacity = Math.max(0, 1 - f.t * 1.2);
+    if (f.t > 0.9) { scene.remove(f.ring); scene.remove(f.streak); fx.splice(k, 1); }
+  }
+  candles.forEach((l, k) => { l.intensity = 1.4 + 0.25 * Math.sin(performance.now() * 0.011 + k * 1.7); });
+
+  // Trajectory ribbon for the current move (wall-to-wall arcs, dashes, slides)
+  const pos = trajGeo.attributes.position;
+  for (let k = 0; k < TRAJ_N; k++) {
+    sim.sample(k / (TRAJ_N - 1), tmpV); tmpV.y -= 0.35; pos.setXYZ(k, tmpV.x, tmpV.y, tmpV.z);
+  }
+  pos.needsUpdate = true; trajLine.computeLineDistances();
+  trajLine.visible = sim.phase === 'Combat' && !sim.moveDone();
+  landingMarker.position.set(sim.landing.x, 0.01, sim.landing.z); landingMarker.rotation.x = -Math.PI / 2;
+  landingMarker.visible = trajLine.visible;
+
+  // Head / camera: desktop uses the composed head pose; XR drives the dolly with transform * exploreBase.
+  const headQ = new THREE.Quaternion().setFromAxisAngle(Y_AXIS, sim.yaw)
+    .multiply(new THREE.Quaternion().setFromAxisAngle(Z_AXIS, sim.roll))
+    .multiply(new THREE.Quaternion().setFromAxisAngle(X_AXIS, sim.pitch));
+  if (renderer.xr.isPresenting) {
+    tMat.compose(sim.p, sim.q, new THREE.Vector3(1, 1, 1)).multiply(exploreBase);
+    dolly.matrixAutoUpdate = false; dolly.matrix.copy(tMat); dolly.matrixWorldNeedsUpdate = true;
+  } else {
+    dolly.matrixAutoUpdate = true; dolly.position.set(0, 0, 0); dolly.quaternion.identity();
+    if (thirdPerson) {
+      camera.position.set(sim.head.x * 0.4, 2.0, sim.head.z + 2.6);
+      camera.lookAt(sim.head.x * 0.5, 1.3, sim.head.z - 1.5);
+      bodyAvatar.visible = true; bodyAvatar.position.copy(sim.head).add(new THREE.Vector3(0, -0.6, 0)); bodyAvatar.quaternion.copy(headQ);
+    } else {
+      bodyAvatar.visible = false;
+      camera.position.copy(sim.head); camera.quaternion.copy(headQ);
+    }
+  }
+  gunRig.update(dt, { reloading: sim.apex && gunRig.rearmAnim > 0, bulletTime: sim.apex });
+  bladeRig.update(dt, {});
+
+  // HUD
+  const apexFrac = sim.apex ? sim.apexReal / CFG.apexMax : 0;
+  $('bar-apex').style.width = `${((sim.apex ? 1 - apexFrac : Math.min(1, sim.sinceApex / CFG.apexCooldown)) * 100).toFixed(0)}%`;
+  $('lbl-apex').textContent = sim.apex ? `${sim.apexReal.toFixed(2)} / ${CFG.apexMax.toFixed(2)} s` : (sim.sinceApex >= CFG.apexCooldown ? 'ready' : 'recharging');
+  const rollDeg = Math.abs(sim.roll) * 180 / Math.PI;
+  $('lbl-roll').textContent = `${rollDeg.toFixed(1)}° (tilt ${(sim.tilt * 180 / Math.PI).toFixed(1)}°)`;
+  $('bar-roll').style.width = `${(rollDeg / 24 * 100).toFixed(0)}%`;
+  $('st-y').textContent = sim.head.y.toFixed(2); $('st-x').textContent = sim.head.x.toFixed(2);
+  $('st-stage').textContent = `${sim.stageOffset().toFixed(3)} m`;
+  $('st-sling').textContent = slingshots; $('st-chain').textContent = chain; $('st-kills').textContent = kills;
+  $('vignette').style.opacity = sim.apex ? 1 : 0; $('apex-label').style.opacity = sim.apex ? 1 : 0;
+  scene.fog.color.setHex(sim.apex ? 0x0c2a28 : 0x0b0a0d); scene.background.copy(scene.fog.color);
+  for (const m of MOVES) {
+    const on = (m === 'AirApexBulletTime') ? sim.apex : (sim.move === m && sim.phase === 'Combat');
+    $(`mv-${m}`).className = on ? 'on' : '';
+  }
+  if (judgeT > 0) { judgeT -= dt; if (judgeT <= 0) judgeEl.style.opacity = 0; }
+  if (sim.returned && !sim._announced) { sim._announced = true; showJudge('STAGE 0.000 m · ANCHOR RESTORED'); }
+
+  renderer.render(scene, camera);
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+loadAll().then(() => { $('loading').remove(); })
+  .catch((err) => { $('loading').textContent = `Failed to load Nocte Tacita assets: ${err.message} (serve the repo root over HTTP)`; });
+</script>
+</body>
+</html>

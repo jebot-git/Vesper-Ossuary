@@ -10,6 +10,10 @@
 #include "pack_parchment.hpp"
 #include "chained_spellbook.hpp"
 #include "controls_art.hpp"
+#include "relic_weapons.hpp"
+#include "psx_mirror.hpp"
+#include "nocte_chain.hpp"
+#include "psx_assets.hpp"
 #include "melee_cue.hpp"
 #include "combat_cadence.hpp"
 #include "polearm_spin.hpp"
@@ -27,6 +31,7 @@
 #include "retro_flipbook.hpp"
 #include "rhythm_group.hpp"
 #include "rhythm_motion.hpp"
+#include "nocte_modes.hpp"
 #include "rhythm_targets.hpp"
 #include "ranged_workings.hpp"
 #include "rifle_handling.hpp"
@@ -87,6 +92,108 @@ struct ControlsScene::State {
     rhythm::Score rhythmScore;
     rhythm::Conductor rhythmClock;
     bool rhythmEnabled=false;
+    nocte::State nocteState;
+    nocte::ChainPhrase chainPerformance;
+    std::array<bool,2> chainGrip{};
+    std::optional<RelicWeapons> relicSet;
+    std::optional<PsxAssets> psx;
+    RelicBatches relicGeometry;
+    std::optional<PsxMirror> psxMirror;
+    const RelicWeapon* psxWearable(const std::string& asset) const {
+        if(!psx || !asset.starts_with("armour/assets/"))return nullptr;
+        const auto id=psxArmourId(asset);
+        return psx->hasProp(id)?&psx->prop(id):nullptr;
+    }
+    const RelicWeapon* psxPickup(const std::string& id) const {
+        return psx && psx->hasPickup(id)?&psx->pickup(id):nullptr;
+    }
+    const RelicWeapon* psxPickupForItem(const std::string& key) const {
+        if(const auto ammo=boxLoad(key))return psxPickup("casket_"+std::string(loadType(*ammo).name));
+        if(key=="mercy_phial" || key=="pilgrim_lantern" || key=="incense_cone" ||
+           key=="suture_spool" || key=="salt_purse" || key=="armour_patchwork" ||
+           key=="sharpening_stone")return psxPickup(key);
+        return nullptr;
+    }
+    void drawPickupRound(Ammo ammo,Pose pose,float scale=1.f){
+        if(const auto* round=psxPickup("round_"+std::string(loadType(ammo).name)))
+            round->place(relicGeometry,pose,0,scale);
+        else art.draw(meshes[wardBatch],loadType(ammo).roundAsset,pose,scale);
+    }
+    void drawPickupLantern(const RelicWeapon& lantern,Pose pose,Vec3 gripPoint,
+                           const std::string& asset,bool lit){
+        const float scale=art.extent(asset)/lantern.extent;
+        const auto grip=lantern.tag("tag_grip").value_or(lantern.centre);
+        pose.p=gripPoint-rotate(pose.q,grip*scale);
+        lantern.place(relicGeometry,pose,lit?15.f:0.f,scale);
+    }
+    const RelicWeapon* relic(const std::string& key) const {
+        return rhythmEnabled && relicSet ? relicSet->get(key) : nullptr;
+    }
+    const RelicWeapon* psxEnemy(int key,unsigned variant=0)const {
+        if(!rhythmEnabled || !psx || !dungeon)return nullptr;
+        const auto room=DungeonRun::woundRoom(key);
+        const auto floor=dungeon::DungeonLayout::district(room);
+        if(floor<0 || floor>=8)return nullptr;
+        // A room/slot identity is deterministic across visits and checkpoint
+        // restores, while the saved encounter ID still owns combat and wounds.
+        const std::string id=variant ? rhythmFlanks.at(variant-1).id : dungeonDenizen(dungeon->speciesAt(key));
+        const auto response=attacks.at("actors").at(id).at("attack").value("response",std::string{});
+        const unsigned roll=chamberNoise(dungeon->seed, key+int(variant)*7919);
+        // Both roster roamers can appear in any district, but only rarely.
+        if((roll&63u)==0)return &psx->enemy(floor,4u+((roll>>6)&1u));
+        // Visiting patrols stay close to the connecting end of the district.
+        const auto [station,total]=dungeon->layout.floorStation(room);
+        int sourceFloor=floor;
+        if((roll&31u)==1u){
+            if(station<=2 && floor>0)sourceFloor=floor-1;
+            else if(station>=total-1 && floor<7)sourceFloor=floor+1;
+        }
+        static constexpr unsigned guard[8][2]={{0,3},{0,1},{0,3},{0,2},{2,3},{2,3},{0,1},{1,2}};
+        static constexpr unsigned dodge[8][2]={{1,2},{1,3},{0,3},{2,0},{2,3},{0,2},{2,3},{1,2}};
+        static constexpr unsigned ranged[8][2]={{1,2},{2,3},{1,2},{1,3},{0,1},{0,1},{2,3},{0,3}};
+        const auto& candidates=response=="intercept_and_return"?ranged[sourceFloor]:response=="evade_sideways"?dodge[sourceFloor]:guard[sourceFloor];
+        return &psx->enemy(sourceFloor,candidates[(roll>>8)&1u]);
+    }
+    float psxFrame(const RelicWeapon& model,int stage,double attack,double stagger,bool lead=true)const {
+        if(stage>=4)return model.clipFrame("stagger",1.f);
+        if(stagger>=0)return model.clipFrame("stagger",std::clamp(float(stagger),0.f,1.f));
+        if(attack>=0)return model.clipFrame("tell_strike",std::clamp(float(attack/.8),0.f,1.f));
+        if(lead && threatArmed && (threatAction==rhythm::Action::Block || threatAction==rhythm::Action::Intercept))
+            return model.clipFrame("tell_strike",1.f-std::clamp(float(rhythmClock.secondsTo(threatBeat)/.65),0.f,1.f));
+        return model.clipFrame("idle",float(std::fmod(std::max(0.,dungeon->time),.8)/.8));
+    }
+    float psxScale(const RelicWeapon& model,float height)const {
+        return model.half.y>.001f?height/(2.f*model.half.y):1.f;
+    }
+    float psxScale(const RelicWeapon& model)const {
+        return psxScale(model,dungeon->enemyHeight);
+    }
+    Pose psxPose(Vec3 foot,float yaw)const {return {foot,iron::angles(yaw+iron::pi)};}
+    std::map<int,double> psxChestStart;
+    static std::string psxFloorProp(const char* type,int floor){
+        return std::string(type)+"_floor_0"+std::to_string(floor+1);
+    }
+    void drawPsxChests(){
+        if(!rhythmEnabled || !psx || !dungeon)return;
+        auto& run=*dungeon;const int room=run.layout.index(),floor=run.layout.room().level;
+        for(bool second:{false,true}){
+            const auto& mount=second?run.art.secondChest:run.art.chest;
+            if(!mount || run.mimic.active==MimicState::key(room,second))continue;
+            const auto& model=psx->prop(psxFloorProp("chest",floor));
+            const bool opened=(second?run.openedSecondChests:run.openedChests).contains(room);
+            float frame=0;
+            if(opened){
+                const auto started=psxChestStart.find(MimicState::key(room,second));
+                frame=started==psxChestStart.end()?model.clipFrame("opened_idle",0):
+                    model.clipFrame("open",std::clamp(float((run.time-started->second)/.8),0.f,1.f));
+            }
+            const float scale=std::min(.66f,.55f/std::max(.01f,2*model.half.x));
+            const auto q=iron::angles(std::atan2(-mount->inward.x,-mount->inward.z));
+            const auto lid=model.tag("tag_lid").value_or(Vec3{0,2*model.half.y,0});
+            const Pose pose{mount->latch-rotate(q,lid*scale)-mount->inward*.045f,q};
+            model.place(relicGeometry,pose,frame,scale);
+        }
+    }
     rhythm::CombatMotion combatMotion;
     int retreatedRoom=-1;
     bool retreatHeld=false;
@@ -160,7 +267,11 @@ struct ControlsScene::State {
         if(run.mimic.active>=0 || run.isDouble())return targetCenter();
         const auto stage=residentStage();
         WorldMesh skin;
-        motionFor(run,run.enemyAsset(),stage).draw(skin,canonicalFor(run.enemyAsset(),stage)?*canonicalArt:art,
+        if(const auto* model=psxEnemy(run.residentKey())){
+            RelicBatches sampled;
+            model->place(sampled,psxPose(run.denizen,run.enemyYaw),psxFrame(*model,stage,run.attack.seconds,target->staggerSeconds()),psxScale(*model));
+            for(const auto& [_,part]:sampled.meshes)skin.insert(skin.end(),part.begin(),part.end());
+        }else motionFor(run,run.enemyAsset(),stage).draw(skin,canonicalFor(run.enemyAsset(),stage)?*canonicalArt:art,
             run.enemyAsset(),{run.denizen,iron::angles(run.enemyYaw)},1.f,run.time,run.gait,stage,
             run.attack.seconds,run.attack.counter,target->staggerSeconds());
         return *(rhythmTargets[index]=rhythm::surfaceTarget(skin,targetCenter(),motion.head.p,static_cast<int>(zone)));
@@ -178,6 +289,12 @@ struct ControlsScene::State {
     void rhythmGrade(rhythm::Action action,const std::string& weapon,Vec3 at,
                      std::optional<RhythmStamp> stored={},std::optional<Vec3> movement={}){
         const auto stamp=stored.value_or(rhythmStamp());
+        if(rhythmEnabled && dungeon && !weapon.empty()){
+            const int chain=nocteState.act(action,stamp.onBeat);
+            if(nocteState.mode==nocte::Mode::Wallrun && stamp.onBeat &&
+               (action==rhythm::Action::Counter || action==rhythm::Action::Riposte))combatMotion.slingshot();
+            if(chain>0)hint("CHAIN "+std::to_string(chain));
+        }
         if(!stamp.onBeat || weapon.empty())return;
         const auto& actions=balance.weapon(weapon).at("actions");
         const char* key=action==rhythm::Action::Block?"guard":action==rhythm::Action::Intercept?"intercept":
@@ -195,7 +312,9 @@ struct ControlsScene::State {
         }
         const auto bonus=std::max(1,entry.at("practice").get<int>()/2);
         player.champion.train(practiceSkill(entry),bonus);showBeatBonus(1+bonus);
-        rhythmConsumed=n->beat;hint("ON BEAT");
+        rhythmConsumed=n->beat;
+        if(nocteState.mode==nocte::Mode::Fury)hint("FURY X"+std::to_string(nocteState.multiplier()));
+        else hint("ON BEAT");
     }
     struct Flash {const CombatRecipe* sprite;Vec3 at,axis;float age;AttackDynamics dynamics;std::string kind;};
     std::vector<Flash> flashes;
@@ -381,6 +500,11 @@ struct ControlsScene::State {
     int residentStage()const{return injuryStage(target->health(),target->maximumHealth());}
     Vec3 enemySocket(const DungeonRun& run,Pose pose,int stage,double seconds,bool counter,
                      const std::string& name,double phase=0,float gait=0,double stagger=-1)const{
+        if(run.mimic.active<0 && !run.isDouble())if(const auto* model=psxEnemy(run.residentKey())){
+            const auto frame=psxFrame(*model,stage,seconds,stagger);
+            const auto tag=model->tag(name=="weakpoint"?"tag_weakpoint":"tag_weapon",frame);
+            if(tag)return hands::apply(psxPose(run.denizen,run.enemyYaw),*tag*psxScale(*model));
+        }
         if(run.mimic.active>=0){
             // Native chest-local anchors match the visible mouth and centre;
             // mimics do not require an entry in the canonical denizen bank.
@@ -535,7 +659,12 @@ struct ControlsScene::State {
     }
     Vec3 flankEmitter(const RhythmFlank& f,int stage,double seconds,Vec3 aim)const{
         const auto& run=*dungeon;
-        const auto socket=motionFor(run,f.asset,stage).socket(f.asset,{f.foot,iron::angles(f.yaw)},
+        Vec3 socket;
+        const auto slot=unsigned(&f-rhythmFlanks.data());
+        if(const auto* model=psxEnemy(run.residentKey(),slot+1)){
+            const auto frame=psxFrame(*model,stage,seconds,f.foe->staggerSeconds(),false);
+            socket=hands::apply(psxPose(f.foot,f.yaw),model->tag("tag_weapon",frame).value_or(Vec3{0,.8f,0})*psxScale(*model,art.height(f.asset)));
+        }else socket=motionFor(run,f.asset,stage).socket(f.asset,{f.foot,iron::angles(f.yaw)},
             stage,seconds,false,"weapon",1.f,run.time,0.f,f.foe->staggerSeconds());
         const auto& room=run.layout.room();
         if(room.lineOfSight(socket,aim))return socket;
@@ -638,9 +767,11 @@ struct ControlsScene::State {
             const Pose pose{f.foot,iron::angles(f.yaw)};
             const auto begin=meshes[0].size();
             const auto clip=reviewRecovery || f.due>=0 || f.flashTime>0?f.animation:-1.;
-            motionFor(*dungeon,f.asset,stage).draw(meshes[0],canonicalFor(f.asset,stage)?*canonicalArt:art,
+            const auto* psxModel=psxEnemy(dungeon->residentKey(),i+1);
+            if(psxModel)psxModel->place(relicGeometry,psxPose(f.foot,f.yaw),psxFrame(*psxModel,stage,clip,f.foe->staggerSeconds(),false),psxScale(*psxModel,art.height(f.asset)));
+            else motionFor(*dungeon,f.asset,stage).draw(meshes[0],canonicalFor(f.asset,stage)?*canonicalArt:art,
                 f.asset,pose,1.f,dungeon->time,f.gait,std::min(3,stage),clip,false,f.foe->staggerSeconds());
-            if(!(hdModels && stage==0 && hdDenizens.contains(f.asset)))
+            if(!psxModel && !(hdModels && stage==0 && hdDenizens.contains(f.asset)))
                 injuries.apply(meshes[0],begin,f.id,pose,stage,dungeon->time,0,nullptr);
             if(!paused && !open && combatMotion.active() && (f.due>=0 || f.flashTime>0)){
                 auto& cue=meshes[meleeCueBatch];
@@ -1079,6 +1210,10 @@ struct ControlsScene::State {
         if(r.mimic.active>=0)return r.enemyCenter()+Vec3{0,.06f,0};
         if(r.isDouble())return hands::apply({r.denizen,iron::angles(r.enemyYaw)},
             {0,avatar.skeleton().eyeHeight-.15f,.12f});
+        if(const auto* model=psxEnemy(r.residentKey())){
+            const auto frame=psxFrame(*model,residentStage(),r.attack.seconds,target->staggerSeconds());
+            if(const auto tag=model->tag("tag_weakpoint",frame))return hands::apply(psxPose(r.denizen,r.enemyYaw),*tag*psxScale(*model));
+        }
         return r.motion.socket(r.enemyAsset(),{r.denizen,iron::angles(r.enemyYaw)},
             residentStage(),r.attack.seconds,r.attack.counter,"weakpoint",1.f,r.phase,r.gait,target->staggerSeconds());
     }
@@ -1132,6 +1267,7 @@ struct ControlsScene::State {
     MenuAction pendingMenu=MenuAction::None;
     std::optional<int> requestedFloor;
     int packHand=-1,mark=0;
+    float psxPackUnfold=0;
     int obscuredPackHand=-1;float reacquirePack=0;
     bool motionContinuous=false;
     float walked=0;
@@ -1232,12 +1368,25 @@ struct ControlsScene::State {
         const auto sack=sackPose();
         return {hands::apply(sack,{.237f,.095f,-.064f}),sack.q};
     }
-    Pose beltPocket(Ammo ammo)const{
+    Pose legacyBeltPocket(Ammo ammo)const{
         const float angle=(int(ammo)-2)*.44f;
         const auto q=bodyRotation();
         const auto waist=(hip(0)+hip(1))*.5f;
         return {waist+rotate(q,{.235f*std::sin(angle),.058f,-.205f*std::cos(angle)}),
                 iron::compose(q,iron::angles(-angle))};
+    }
+    Pose beltPocket(Ammo ammo)const{
+        const auto* model=psxPickup("bullet_pouch");
+        if(!model)return legacyBeltPocket(ammo);
+        const auto waist=legacyBeltPocket(Ammo::Cinder);
+        const std::string tag="tag_slot_"+std::string(loadType(ammo).name);
+        if(const auto slot=model->tag(tag)){
+            // Pouch is centred and fitted to .35 m in the draw path. Keep the
+            // existing interaction convention (.030 m above pocket origin).
+            const auto local=(*slot-model->centre)*(.35f/model->extent)-Vec3{0,.030f,0};
+            return {hands::apply(waist,local),waist.q};
+        }
+        return legacyBeltPocket(ammo);
     }
     std::optional<Ammo> pouchSlot(Vec3 hand)const{
         std::optional<Ammo> found;
@@ -1366,7 +1515,9 @@ struct ControlsScene::State {
         if (ground) for(const auto& [id,item]:inv.items())
             if(item.location.place==Place::Ground && (!dungeon || dungeon->inRoom(id))) {
                 const auto& def=inv.definition(item.key);
-                auto contact=art.closestOnGround(def.asset,item.location.position,def.kind!=Kind::Item,hand);
+                const auto* replacement=def.kind==Kind::Armour?psxWearable(def.asset):relic(item.key);
+                auto contact=replacement?replacement->closestOnGround(item.location.position,hand):
+                    art.closestOnGround(def.asset,item.location.position,def.kind!=Kind::Item,hand);
                 out.push_back({item.location,contact,.12f,id});
             }
         return out;
@@ -1403,6 +1554,7 @@ struct ControlsScene::State {
         g.ticket=0; g.bracing=0;g.lostBrace=0;g.braceGrace=0; g.cylinderTouch.reset();g.flick={};g.pistolCock={};g.breechVisual=0;g.spinTime=0;g.indexAnimation=-1; g.disk.reset();g.previousDisk.reset();g.reload={}; g.cock={}; g.rifleLever={}; g.spin={}; g.blade.reset(); g.cutting=false; g.release=-1; g.cooldown=0; g.clip.clear();g.clipTime=0;g.spring.reset(); g.weapon=0;
     }
     void interrupt() {
+        chainPerformance={};chainGrip={};
         runeCaster.reset();
         bookHand=-1;readingTime=0;
         runeTrail.reset();flashes.clear();roomEffects.clear();doses={};shoulderInside={};messageTime=0;obscuredPackHand=-1;reacquirePack=0;
@@ -1534,8 +1686,17 @@ struct ControlsScene::State {
             const auto& foe=partner?*partnerTarget:*target;
             if(!foe.health())return;
             const auto centre=partner?*dungeon->partner+Vec3{0,.56f*art.height(dungeon->enemyAsset(true)),0}:targetCenter();
-            const auto socket=partner?motionFor(*dungeon,dungeon->enemyAsset(true),injuryStage(foe.health(),foe.maximumHealth())).socket(dungeon->enemyAsset(true),{*dungeon->partner,iron::angles(dungeon->partnerYaw)},
-                injuryStage(foe.health(),foe.maximumHealth()),0,false,"weakpoint"):weakpointCenter();
+            auto socket=weakpointCenter();
+            if(partner){
+                const auto& run=*dungeon;
+                const int stage=injuryStage(foe.health(),foe.maximumHealth());
+                if(const auto* model=psxEnemy(run.residentKey(true))){
+                    const float frame=psxFrame(*model,stage,-1,foe.staggerSeconds(),false);
+                    socket=hands::apply(psxPose(*run.partner,run.partnerYaw),
+                        model->tag("tag_weakpoint",frame).value_or(Vec3{0,.8f,0})*psxScale(*model,art.height(run.enemyAsset(true))));
+                }else socket=motionFor(run,run.enemyAsset(true),stage).socket(run.enemyAsset(true),
+                    {*run.partner,iron::angles(run.partnerYaw)},stage,0,false,"weakpoint");
+            }
             const auto body=spellRaySphere(origin,direction,centre,.28f+width,range);
             const auto mark=foe.exposed()?spellRaySphere(origin,direction,socket,.12f+width,range):std::nullopt;
             if(!body && !mark)return;
@@ -1579,6 +1740,92 @@ struct ControlsScene::State {
             rupture(end,direction,dungeon->partner->y,injuryStage(foe.health(),foe.maximumHealth()),runeTrail->dynamics);
             combat("enemies",dungeon->actorId(true),foe.health()?"stagger":"death",end);
             if(!foe.health())dropResidentLoot(true);
+        }
+    }
+    std::optional<Vec3> chainPoint(int slot)const{
+        if(!slot){
+            if(hasTarget() && target->health())return targetCenter();
+        }else if(liveRhythmFlank(slot-1))return rhythmFlankCenter(slot-1);
+        return {};
+    }
+    bool chainReady()const{
+        return nocteState.mode==nocte::Mode::Chain && dungeon && !paused && !open &&
+               rhythmClock.engaged() && combatMotion.active();
+    }
+    int chainAim(int h)const{
+        if(!hands[h])return -1;
+        const auto origin=hands[h]->p,ray=rotate(hands[h]->q,{0,0,-1});
+        float range=8.f;
+        int slot=-1;
+        for(int i=0;i<3;++i)if(auto p=chainPoint(i)){
+            if(!dungeon->layout.room().lineOfSight(origin,*p))continue;
+            if(auto t=spellRaySphere(origin,ray,*p,.32f,range)){slot=i;range=*t;}
+        }
+        return slot;
+    }
+    bool spendChain(int h){
+        if(!chainReady() || chainPerformance.active() ||
+           nocteState.links<nocte::ChainPhrase::threshold(rhythmClock.noctePhase()) ||
+           (player.weapon(0).empty() && player.weapon(1).empty()) || !rhythmClock.onBeat())return false;
+        const int slot=chainAim(h);
+        if(slot<0)return false;
+        const auto beat=rhythmClock.beatIndex()+(rhythmClock.untilBeat() < std::abs(rhythmClock.secondsTo(rhythmClock.beatIndex())));
+        chainPerformance.begin(dungeon->residentKey(),h,std::exchange(nocteState.links,0),beat,slot);
+        hint("POINT TO MARK");return true;
+    }
+    void tickChain(float dt){
+        auto& phrase=chainPerformance;
+        if(!phrase.active())return;
+        if(!chainReady() || dungeon->residentKey()!=phrase.room){phrase={};return;}
+        const auto beat=rhythmClock.beatIndex();
+        const float period=std::max(.05f,float(rhythmClock.period()));
+        const float elapsed=std::max(0.f,float(-rhythmClock.secondsTo(phrase.start))/period);
+        phrase.advanceRate(dt,elapsed,float(rhythmClock.secondsTo(phrase.start+phrase.length)));
+        if(beat<=phrase.start){phrase.tag(chainAim(phrase.hand));return;}
+        if(!phrase.steps && rhythmClock.noctePhase()==2){
+            for(int i=0;i<3;++i)if(auto p=chainPoint(i);p && dungeon->layout.room().lineOfSight(motion.head.p,*p) &&
+                std::find(phrase.tags.begin(),phrase.tags.begin()+phrase.tagCount,i)==phrase.tags.begin()+phrase.tagCount){
+                nocteState.links=std::min(6,nocteState.links+phrase.length);phrase={};hint("MARK EVERY FOE");return;
+            }
+        }
+        if(beat<phrase.start+phrase.steps+1)return;
+        // A tracking interruption must never dump several missed strikes at once.
+        if(beat>phrase.start+phrase.steps+1){phrase={};return;}
+        const bool last=phrase.steps+1==phrase.length;
+        int hand=(phrase.hand+phrase.steps)%2;
+        if(player.weapon(hand).empty())hand=1-hand;
+        for(int i=0;i<phrase.tagCount;++i){
+            const int slot=phrase.tags[(phrase.steps+i)%phrase.tagCount];
+            auto p=chainPoint(slot);
+            if(!p || !dungeon->layout.room().lineOfSight(motion.head.p,*p))continue;
+            auto& foe=slot?*rhythmFlanks[slot-1].foe:*target;
+            const auto hit=foe.chainImpact(hand,last);
+            if(!hit.healthLoss)break;
+            const auto from=hands[hand]?hands[hand]->p:motion.head.p;
+            const auto dir=iron::unit(*p-from);
+            AttackDynamics fx{6.f,last?20.f:10.f,.18f};
+            flash(true,last?"player_blunt":"player_point",*p,dir,fx);
+            if(slot)hurtRhythmFlank(slot-1,*p,hit,fx);
+            else impact(player.weapon(hand),*p,hit,false,fx);
+            emit(sfx::combat(last?"contact_blunt_stagger":"contact_point_weakpoint"),*p,.8f,SoundPriority::Foreground);
+            break;
+        }
+        ++phrase.steps;
+        if(last){hint("CHAIN FINISHER");phrase={};}
+    }
+    void drawChainMarks(WorldMesh& cue)const{
+        if(!chainReady())return;
+        const auto& phrase=chainPerformance;
+        if(!phrase.active() && nocteState.links<nocte::ChainPhrase::threshold(rhythmClock.noctePhase()))return;
+        const melee::Plane plane(motion.head);
+        if(!phrase.active())melee::word(cue,melee::guideCenter(motion.head)+plane.up*.235f,plane,"AIM AND SQUEEZE ON BEAT",.0022f);
+        for(int i=0;i<3;++i)if(auto pos=chainPoint(i)){
+            if(!dungeon->layout.room().lineOfSight(motion.head.p,*pos))continue;
+            const bool marked=std::find(phrase.tags.begin(),phrase.tags.begin()+phrase.tagCount,i)!=phrase.tags.begin()+phrase.tagCount;
+            const auto color=marked?chalk:ghost;
+            const Vec3 r=plane.right*.072f,u=plane.up*.11f;
+            const Vec3 corners[]={*pos+u,*pos+r,*pos-u,*pos-r};
+            for(int j=0;j<4;++j)rod(cue,corners[j],corners[(j+1)%4],marked?.006f:.003f,color);
         }
     }
     void useRepairSupply(int h,bool patch){
@@ -1693,6 +1940,8 @@ struct ControlsScene::State {
         // A quarter of chests carry equipment in addition to their supply.
         if(((roll>>5)&3u)==0)loot(inv.chestEquipment(roll>>1,armour),p+mount.along*.21f);
         opened.insert(run.layout.index());
+        if(rhythmEnabled)psxChestStart[MimicState::key(run.layout.index(),second)]=run.time;
+        if(rhythmEnabled)psxChestStart[MimicState::key(run.layout.index(),second)]=run.time;
         run.refreshArt();++meshSerial;
         districtBurst(mount.latch);
         foley("pack_open",mount.latch);hint("CHEST OPEN");
@@ -1896,7 +2145,63 @@ struct ControlsScene::State {
         }
         inv.move(id,{Place::Ground,0,p}); falling[id]=0;
     }
-    const Json& profile(int h) const {return profiles.at("weapons").at(player.weapon(h));}
+    mutable std::map<std::string,Json> relicProfiles;
+    const Json& profileFor(const std::string& key) const {
+        const auto& original=profiles.at("weapons").at(key);
+        const auto* model=relic(key);
+        if(!model)return original;
+        auto found=relicProfiles.find(key);
+        if(found!=relicProfiles.end())return found->second;
+        Json adapted=original;
+        auto& contacts=adapted["contacts"];
+        auto arr=[](Vec3 v){return Json::array({v.x,v.y,v.z});};
+        const auto muzzle=model->tag("tag_muzzle").value_or(model->tip);
+        if(adapted.at("role")=="ranged"){
+            contacts["returnSocket"]["center"]=arr(muzzle);
+            contacts["returnSocket"]["direction"]=Json::array({0,0,-1});
+            contacts["interceptDisk"]["center"]=arr(muzzle*.55f);
+            contacts["interceptDisk"]["normal"]=Json::array({0,0,-1});
+            if(adapted.at("family")=="pistol"){
+                auto cylinder=model->tag("tag_cylinder").value_or(model->centre);
+                auto opened=model->tag("tag_cylinder",model->clipFrame("breech_open",1)).value_or(cylinder);
+                const auto& mechanism=model->entry.at("mechanism");
+                const float scale=mechanism.at("cylinder_scale");
+                const float drumRadius=mechanism.at("drum_radius_m");
+                // tag_cylinder is the drum centre; the authored rear bore
+                // face extends behind the half-length cap in native +Z.
+                contacts["cylinderFace"]=arr(cylinder+Vec3{0,0,(.024f+.0028f)*scale});
+                contacts["cylinderPivot"]=arr(cylinder);
+                contacts["cylinderOpenSide"]=(opened.x-cylinder.x)<0?-1:1;
+                adapted["feed"]["chamberRadius"]=.61f*drumRadius;
+            }else{
+                const auto lever=model->tag("tag_lever").value_or(model->centre);
+                const float scale=model->entry.at("mechanism").at("lever_scale");
+                // The authored side bolt extends toward native +X from the
+                // receiver; its height is the same as the muzzle tag.
+                const Vec3 port{.032f*scale,muzzle.y,lever.z+.014f*scale};
+                contacts["loadWindow"]=arr(port);
+                contacts["glyphMount"]=arr(port+Vec3{0,.025f,0});
+                contacts["leverGrip"]=arr(lever);
+            }
+        }else{
+            contacts["strikeFace"]["center"]=arr(model->tip);
+            contacts["strikeFace"]["normal"]=Json::array({1,0,0});
+            const auto tip=model->tip;
+            contacts["guardSegment"]=Json::array({arr(tip*.25f),arr(tip*.75f)});
+        }
+        if(!contacts.at("supportGrip").is_null())
+            contacts["supportGrip"]=arr(model->tag("tag_support_grip").value_or(model->tip*.36f));
+        return relicProfiles.emplace(key,std::move(adapted)).first->second;
+    }
+    const Json& profile(int h) const {return profileFor(player.weapon(h));}
+    Vec3 cylinderTravel(const std::string& key,const Json& weapon,int hand,float fraction)const {
+        if(const auto* model=relic(key)){
+            const auto rest=model->tag("tag_cylinder");
+            const auto moved=model->tag("tag_cylinder",model->clipFrame("breech_open",fraction));
+            if(rest && moved)return *moved-*rest;
+        }
+        return weaponMotion.cylinderTravel(inv.definition(key).asset,pistolTravelHand(weapon,hand),fraction);
+    }
     std::optional<std::pair<Vec3,Vec3>> support(int h) const {
         const auto& slot=profile(h).at("contacts").at("supportGrip");
         const auto& other=grip[1-h];
@@ -1909,7 +2214,7 @@ struct ControlsScene::State {
         Pose pose=*hands[h];
         const auto& w=profiles.at("weapons").at(inv.items().at(inv.at(Place::Hand,h)).key);
         const char* rotation=h==0 && w.contains("leftGripRotation")?"leftGripRotation":"gripRotation";
-        if(auto it=w.find(rotation);it!=w.end())
+        if(auto it=w.find(rotation);!relic(inv.items().at(inv.at(Place::Hand,h)).key) && it!=w.end())
             pose.q=iron::compose(pose.q,{(*it)[0],(*it)[1],(*it)[2],(*it)[3]});
         return pose;
     }
@@ -1982,7 +2287,6 @@ struct ControlsScene::State {
         // Loading is separate from cocking. A cartridge stays seated through
         // interruptions, holstering and saving, including a partial top-off.
         const bool free=hands[other] && !inv.at(Place::Hand,other) && !grip[other].pressed;
-        const auto asset=inv.definition(item.key).asset;
         const bool cylinder=inv.definition(item.key).pistol;
         const bool rifle=Inventory::leverRifle(item.key);
         if(rifle && g.rifleLever.sample(*hands[h],motion.head.p,dt,g.triggerPressed,item.chambered,support(h),g.displayed.q)){
@@ -1999,7 +2303,7 @@ struct ControlsScene::State {
         const auto face=pistolCylinderFace(weapon);
         const float chRadius=pistolChamberRadius(weapon,capacity);
         const auto loadingPoint=rifle?g.spring.point(vec(weapon.at("contacts").at("loadWindow"))):
-            cylinder?g.spring.point(face+weaponMotion.cylinderTravel(asset,pistolTravelHand(weapon,h),item.breechOpen?1.f:0.f)):centre;
+            cylinder?g.spring.point(face+cylinderTravel(item.key,weapon,h,item.breechOpen?1.f:0.f)):centre;
         // The short charged return window is for aiming. A fast turn from an
         // incoming lane to the enemy must not unlatch the cylinder mid-shot.
         const bool aimingReturn=rhythmEnabled && target->charged(h);
@@ -2029,7 +2333,7 @@ struct ControlsScene::State {
             if(g.cylinderTouch){
                 const auto delta=offset-*g.cylinderTouch;
                 const bool authored=contacts.contains("cylinderOpenSide");
-                const float actual=authored?std::abs(weaponMotion.cylinderTravel(asset,pistolTravelHand(weapon,h),1.f).x):.065f;
+                const float actual=authored?std::abs(cylinderTravel(item.key,weapon,h,1.f).x):.065f;
                 const float distance=actual>.001f?actual:.065f;
                 g.cylinderTravel=std::clamp((item.breechOpen?1.f:0.f)+delta.x*side/distance,0.f,1.f);
                 if(std::hypot(delta.y,delta.z)>.10f)g.cylinderTouch.reset();
@@ -2058,10 +2362,26 @@ struct ControlsScene::State {
             const auto hand=hands::solve(avatar.skeleton(),static_cast<hands::Side>(other),loadingHand,motion.head.p,bodyRotation());
             const int slot=pistol::loadSlot(item.cylinderIndex,item.headAhead,int(item.magazine.size()),capacity);
             const bool topOrigin=contacts.contains("cylinderOpenSide");
-            const auto delta=topOrigin?pistol::rearOffset(visibleCylinderIndex(item,g,inv.definition(item.key)),slot,capacity,chRadius):legacyChamberOffset(float(slot),capacity,chRadius);
+            auto delta=topOrigin?pistol::rearOffset(visibleCylinderIndex(item,g,inv.definition(item.key)),slot,capacity,chRadius):legacyChamberOffset(float(slot),capacity,chRadius);
+            if(cylinder){
+                if(const auto* model=relic(item.key)){
+                    const float angle=-2*iron::pi*float(slot)/capacity;
+                    const float opening=g.cylinderTouch?g.cylinderTravel:g.breechVisual;
+                    const float frame=model->clipFrame("breech_open",opening);
+                    const auto base=model->cylinderBaseIndex(frame,item.cylinderIndex);
+                    const auto turn=hands::axisAngle({0,0,-1},base*2*iron::pi/capacity);
+                    delta=rotate(turn,model->tagDirection("tag_cylinder",frame,
+                                              {-chRadius*std::cos(angle),chRadius*std::sin(angle),0}));
+                }
+            }
             const auto mouth=cylinder?loadingPoint+rotate(g.displayed.q,delta):loadingPoint;
             if(action.insert(held,cartridgePinch(hand)-mouth) && inv.seatFromPouch(id,g.carriedRound,cylinder)){
                 foley("holster_seat",centre,.68f);
+                if(rhythmEnabled && dungeon && combatMotion.active()){
+                    const bool timed=rhythmClock.onBeat();
+                    nocteState.reload(timed);
+                    if(nocteState.mode==nocte::Mode::Fury)hint(timed?"ACTIVE RELOAD":"RELOAD OFF BEAT");
+                }
 
             }else if(action.stage!=before && action.stage==ReloadGesture::Seat)foley("holster_draw",centre,.25f);
             if(action.stage!=ReloadGesture::Empty)return;
@@ -2115,12 +2435,12 @@ struct ControlsScene::State {
             g.spinTime=std::max(0.f,g.spinTime-dt);
             if(g.indexAnimation>=0){
                 g.indexAnimation+=dt;
-                if(g.indexAnimation>=weaponMotion.duration(inv.definition(item.key).asset,"rearm"))g.indexAnimation=-1;
+                if(g.indexAnimation>=weaponClipDuration(item.key,"rearm"))g.indexAnimation=-1;
             }
         }
         if(!paused && !g.clip.empty()){
             g.clipTime+=dt;
-            if(g.clipTime>weaponMotion.duration(inv.definition(player.weapon(h)).asset,g.clip))g.clip.clear();
+            if(g.clipTime>weaponClipDuration(player.weapon(h),g.clip))g.clip.clear();
         }
         const Pose mounted=weaponPose(h);
         g.displayed=mounted;g.cutting=false;
@@ -2612,6 +2932,8 @@ struct ControlsScene::State {
                     }
                 }
                 rhythmClock.tick(dt,combatMotion.active()?0.f:explorationProgress(trackedHead,changed),true,combatMotion.active());
+                nocteState.beat(rhythmClock.beatIndex());
+                nocteState.phase=rhythmClock.noctePhase();
                 if(combatMotion.active() && count){
                     const auto beat=rhythmClock.beatIndex();
                     const float phase=std::clamp(float(1.-rhythmClock.untilBeat()*rhythmClock.rate()/rhythmClock.period()),0.f,1.f);
@@ -2627,7 +2949,7 @@ struct ControlsScene::State {
                                         room.lineOfSight(eye,feet[0]);
                     const bool travel=flank<0 && note.action!=rhythm::Action::Rest && (!paired || !nearLead);
                     const auto focus=lead?feet[0]:feet[size_t(station/2)%count];
-                    combatMotion.step(room,focus,beat,phase,std::span<const Vec3>(feet.data(),count),travel,head.p);
+                    combatMotion.step(room,focus,beat,phase,std::span<const Vec3>(feet.data(),count),travel,head.p,static_cast<int>(nocteState.mode));
                     combatFrameChange=combatMotion.frameChange();
                     reframeCombatHands(combatFrameChange);
                 }
@@ -2644,6 +2966,8 @@ struct ControlsScene::State {
             }
         }
         reacquirePack=std::max(0.f,reacquirePack-dt);
+        const bool packUnfolded=open && packHand<0 && !(obscuredPackHand>=0 && reacquirePack>0);
+        psxPackUnfold=std::clamp(psxPackUnfold+(packUnfolded?dt:-dt)*2.5f,0.f,1.f);
         std::array<bool,2> down{},fire{},fireEdge{},climbing{};
         std::array<std::optional<Pose>,2> stageHands;
         for(int h=0;h<2;++h) {
@@ -2745,10 +3069,21 @@ struct ControlsScene::State {
         if(paused){
             if(openedMenu)pauseMenu.open(motion.head,dead);
             else if(changed){pauseMenu.anchor=motion.head;pauseMenu.resetInput();}
-            auto action=pauseMenu.sample(input,fire,bool(dungeon));
+            auto action=pauseMenu.sample(input,fire,bool(dungeon),rhythmEnabled);
             if(action==MenuAction::HDModels){
                 try {setHdModels(!hdModels,true);pauseMenu.report(hdModels?"HD MODELS ENABLED":"STANDARD MODELS ENABLED");}
                 catch(const std::exception&) {pauseMenu.report("HD MODEL PACK UNAVAILABLE");}
+            }
+            else if(action==MenuAction::RhythmStyle){
+                if(!rhythmEnabled)pauseMenu.report("RHYTHM MODE DISABLED");
+                else{
+                    const auto selected=nocte::next(nocteState.mode);
+                    try{
+                        rhythmClock.useNocte(selected!=nocte::Mode::Default);
+                        endCombatMotion();nocteState.mode=selected;nocteState.reset();
+                        pauseMenu.report(nocte::name(nocteState.mode));
+                    }catch(const std::exception&){pauseMenu.report("NOCTE TRACKS UNAVAILABLE");}
+                }
             }
             else if(action==MenuAction::Mute)muted=!muted;
             else if(action==MenuAction::Quieter || action==MenuAction::Louder){
@@ -2775,16 +3110,10 @@ struct ControlsScene::State {
             }
         };
         movePack();
+        float tacticalDt=dt;
         if(!paused && living) {
             messageTime=std::max(0.f,messageTime-dt);
             if(dungeon)studyInscription(dt);
-            if(runeTrail && (runeTrail->age+=dt)>runeTrail->duration)runeTrail.reset();
-            for(auto& effect:flashes)effect.age+=dt;
-            std::erase_if(flashes,[](const Flash& effect){return effect.age>=effect.sprite->duration*effect.dynamics.persistence();});
-            if(!rhythmEnabled || !open){
-                if(partnerTarget)partnerTarget->advance(dt);
-                target->advance(dt);
-            }
             metabolic+=dt;
             while(metabolic>=Champion::metabolicPeriodSeconds){player.champion.tick(false);metabolic-=Champion::metabolicPeriodSeconds;}
             errorSignal=std::max(0.f,errorSignal-dt);hitSignal=std::max(0.f,hitSignal-dt);
@@ -2809,8 +3138,10 @@ struct ControlsScene::State {
                 if(!g.armed){if(!down[h])g.armed=true;}
                 else if(down[h]!=g.pressed){
                     if(down[h]){
-                        if(!stowed && !(dungeon && dungeon->layout.traversal().gripping[h]))press(h);
-                    }else release(h);
+                        chainGrip[h]=!stowed && spendChain(h);
+                        if(!stowed && !chainGrip[h] && !(dungeon && dungeon->layout.traversal().gripping[h]))press(h);
+                    }else if(chainGrip[h])chainGrip[h]=false;
+                    else release(h);
                 }
                 if(!g.triggerArmed){if(!fire[h])g.triggerArmed=true;}
                 else if(fire[h] && !g.triggerPressed && !(down[h] && !g.pressed)){fireEdge[h]=true;activate(h);}
@@ -2848,13 +3179,29 @@ struct ControlsScene::State {
             const bool wasAiming=runeCaster.aiming();
             if(auto cast=runeCaster.step(dt,motion.head,input,writingHands,rhythmEnabled && dungeon && rhythmClock.onBeat()))castRuneSpell(*cast);
             if(!wasAiming && runeCaster.aiming())hint("POINT TO AIM");
-            if(rhythmEnabled && dungeon)stepRhythmFlanks(dt);
-            if(rhythmEnabled && dungeon && !open)rhythmThreatStep(dt);
+            bool focusAction=runeCaster.aiming() || grip[0].reload.stage!=ReloadGesture::Empty || grip[1].reload.stage!=ReloadGesture::Empty;
+            if(nocteState.mode==nocte::Mode::Wallrun && combatMotion.apex())focusAction=true;
+            for(int h=0;h<2;++h)if(const auto id=inv.at(Place::Hand,h))focusAction|=inv.items().at(id).breechOpen;
+            if(!rhythmEnabled || !dungeon || !combatMotion.active()){
+                nocteState.focus=false;nocteState.worldRate=1;
+            }
+            tickChain(dt);
+            const float focusRate=nocteState.tickFocus(dt,rhythmEnabled && dungeon && combatMotion.active() && focusAction,rhythmClock.onBeat());
+            tacticalDt=dt*(chainPerformance.active()?chainPerformance.rate:focusRate);
+            if(runeTrail && (runeTrail->age+=tacticalDt)>runeTrail->duration)runeTrail.reset();
+            for(auto& effect:flashes)effect.age+=tacticalDt;
+            std::erase_if(flashes,[](const Flash& effect){return effect.age>=effect.sprite->duration*effect.dynamics.persistence();});
+            if(!rhythmEnabled || !open){
+                if(partnerTarget)partnerTarget->advance(tacticalDt);
+                target->advance(tacticalDt);
+            }
+            if(rhythmEnabled && dungeon)stepRhythmFlanks(tacticalDt);
+            if(rhythmEnabled && dungeon && !open)rhythmThreatStep(tacticalDt);
             else if(rhythmEnabled && dungeon && open){dungeon->attack.interrupt();threatArmed=false;threatBeat=-1;}
             for(int h=0;h<2;++h) weapon(h,dt);
             for(int h=0;h<2;++h)reloadWeapon(h,fire[1-h],fireEdge[1-h],dt,input[1-h]);
             for(auto i=bolts.begin();i!=bolts.end();) {
-                auto travel=i->velocity*dt;
+                auto travel=i->velocity*tacticalDt;
                 if(length(travel)>i->remaining) travel=iron::unit(travel)*i->remaining;
                 const float fraction=dungeon?dungeon->layout.room().traversableFraction(i->p,i->p+travel):1.f;
                 auto next=i->p+travel*fraction;
@@ -2904,7 +3251,7 @@ struct ControlsScene::State {
                 if(pane){
                     target->miss(i->ticket);i=bolts.erase(i);shatterGlass(*pane);continue;
                 }
-                i->p=next;i->age+=dt;i->remaining-=length(travel);
+                i->p=next;i->age+=tacticalDt;i->remaining-=length(travel);
                 if(fraction<1.f || i->remaining<=.001f || (dungeon?!dungeon->layout.room().walkable(next) ||
                     next.y<dungeon->layout.room().height(next.x,next.z):
                     next.y<room.floorAt(next) || next.x<room.minX || next.x>room.maxX || next.z<room.minZ || next.z>room.maxZ)){
@@ -3024,7 +3371,7 @@ struct ControlsScene::State {
                         auto& run=*dungeon;const auto& room=run.layout.room();
                         const Vec3 delta{motion.head.p.x-run.denizen.x,0,motion.head.p.z-run.denizen.z};
                         const float gap=length(delta);
-                        rhythmApproachReplan-=dt;
+                        rhythmApproachReplan-=tacticalDt;
                         if(!open && gap>1.08f && run.attack.seconds<0 && !target->exposed()){
                             if(rhythmApproachReplan<=0 || rhythmApproachRoute.empty()){
                                 rhythmApproachRoute.clear();
@@ -3036,16 +3383,16 @@ struct ControlsScene::State {
                                 Vec3 step{dest.x-run.denizen.x,0,dest.z-run.denizen.z};
                                 if(length(step)<.06f)rhythmApproachRoute.pop_back();
                                 else{
-                                    const auto next=room.walk(run.denizen,run.denizen+iron::unit(step)*std::min(length(step),dt*.55f));
+                                    const auto next=room.walk(run.denizen,run.denizen+iron::unit(step)*std::min(length(step),tacticalDt*.55f));
                                     const auto moved=next-run.denizen;run.denizen=next;
                                     run.denizen.y=room.height(next.x,next.z);
                                     run.enemyYaw=std::atan2(delta.x,delta.z);
-                                    run.gait=dt>0?std::clamp(length(moved)/(dt*.52f),0.f,1.f):0.f;
-                                    run.phase+=dt*run.gait;
+                                    run.gait=tacticalDt>0?std::clamp(length(moved)/(tacticalDt*.52f),0.f,1.f):0.f;
+                                    run.phase+=tacticalDt*run.gait;
                                 }
                             }
                         }else {rhythmApproachRoute.clear();run.gait=0;}
-                    }else dungeon->updateEnemy(dt,motion.head.p,trackedHead,actor.at("attack").contains("pattern"),target->exposed());
+                    }else dungeon->updateEnemy(tacticalDt,motion.head.p,trackedHead,actor.at("attack").contains("pattern"),target->exposed());
                 }
                 if(dungeon->enemyPresent() && dungeon->wounds.contains(dungeon->residentKey()))rememberWound();
                 if(dungeon->enemyPresent() && living){
@@ -3129,6 +3476,53 @@ struct ControlsScene::State {
         avatar.update(player,input,motion.head.p,bodyRotation(),paused && !deathMenu?0.f:dt,dungeon?dungeon->layout.room().height(motion.head.p.x,motion.head.p.z):room.floorAt(motion.head.p));
         draw();
     }
+    float weaponClipDuration(const std::string& key,const std::string& clip)const{
+        if(const auto* model=relic(key)){
+            const auto& clips=model->entry.at("clips");
+            if(auto it=clips.find(clip=="riposte"?"fire":clip);it!=clips.end())
+                return (it->at("count").get<int>()-1)/model->entry.at("fps").get<float>();
+        }
+        return weaponMotion.duration(inv.definition(key).asset,clip);
+    }
+    float relicFrame(const RelicWeapon& weapon,const Item& item,int holding=-1)const{
+        const auto opened=holding>=0?(grip[holding].cylinderTouch?grip[holding].cylinderTravel:
+                                      grip[holding].breechVisual):float(item.breechOpen);
+        if(opened>0 && weapon.entry.at("clips").contains("breech_open"))return weapon.clipFrame("breech_open",opened);
+        if(holding>=0){
+            const auto& g=grip[holding];
+            if(!g.clip.empty()){
+                const auto clip=g.clip=="riposte"?"fire":g.clip;
+                const auto& clips=weapon.entry.at("clips");
+                if(const auto it=clips.find(clip);it!=clips.end()){
+                    const int length=it->at("count");
+                    return weapon.clipFrame(clip,length>1?g.clipTime*weapon.entry.at("fps").get<float>()/(length-1):0.f);
+                }
+            }
+            if(g.rifleLever.progress()>0)return weapon.clipFrame("rearm",.5f*g.rifleLever.progress());
+        }
+        return weapon.clipFrame("rest",0);
+    }
+    template<class Point,class Normal>
+    void drawHeldRelic(const RelicWeapon& weapon,int h,const Item& item,float frame,
+                       Point worldPoint,Normal worldNormal,bool reflected,Vec3 tint){
+        const auto& g=grip[h];
+        const bool rigid=paused || item.carriedOnly || g.drag || !g.spring.initialized();
+        const auto pose=weaponPose(h);
+        const auto finger=avatar.poses()[h].bones[hands::IndexProx].pose.p;
+        const float t=1.f-g.spinTime/.48f;
+        const auto spin=hands::axisAngle(rotate(g.displayed.q,{1,0,0}),
+                                         g.spinTime>0?2*iron::pi*t*t*(3-2*t):0);
+        auto position=[&](Vec3 p){
+            auto v=rigid?hands::apply(pose,p):g.spring.point(p);
+            return g.spinTime>0?finger+rotate(spin,v-finger):v;
+        };
+        weapon.draw(relicGeometry,frame,[&](Vec3 p){return worldPoint(position(p));},
+            [&](Vec3 p,Vec3 n){
+                auto v=rigid?rotate(pose.q,n):g.spring.direction(p,n);
+                if(g.spinTime>0)v=rotate(spin,v);
+                return worldNormal(p,v);
+            },reflected,tint,item.cylinderIndex);
+    }
     void drawDouble(){
         const auto& run=*dungeon;
         const int damage=residentStage();
@@ -3165,8 +3559,16 @@ struct ControlsScene::State {
         };
         auto& armour=meshes[armourBatch];
         const auto first=armour.size();
+        const Vec3 tint{.68f+.09f*damage,.86f-.10f*damage,.98f};
+        if(psx){
+            if(!psxMirror)psxMirror.emplace(assetsRoot);
+            const auto& mirror=psx->prop("doppelganger_candle_novice");
+            const float frame=psxFrame(mirror,damage,run.attack.seconds,target?target->staggerSeconds():-1.);
+            psxMirror->draw(relicGeometry,*psx,player,pose,frame,tint);
+        }
         for(auto part:{BodyPart::Head,BodyPart::Body,BodyPart::Legs}){
             auto asset=player.armourMesh(part);
+            if(psx && (asset.empty() || psxWearable(asset)))continue;
             if(asset.empty()){
                 const auto piece=part==BodyPart::Head?"head":part==BodyPart::Body?"body":"legs";
                 asset=std::string("armour/assets/candle_novice/")+piece+".glb";
@@ -3175,7 +3577,10 @@ struct ControlsScene::State {
         }
         tarnish(armour,first);
         const auto& skin=avatar.mesh();
-        for(size_t i=0;i<skin.size();i+=3){
+        const auto* sleeves=psxWearable(player.armourMesh(BodyPart::Arms));
+        if(sleeves)drawPsxSleeves(relicGeometry,*sleeves,avatar,copy,true,tint);
+        const size_t count=sleeves?avatar.bareVertexCount():skin.size();
+        for(size_t i=0;i<count;i+=3){
             auto& batch=meshes[i<avatar.bareVertexCount()?skinBatch:armourBatch];
             const auto begin=batch.size();
             for(auto j:{0,2,1}){
@@ -3190,6 +3595,18 @@ struct ControlsScene::State {
             const auto& key=inv.items().at(item).key;
             const auto& def=inv.definition(key);
             if(def.kind!=Kind::Weapon)continue;
+            if(const auto* model=relic(key)){
+                const auto& held=inv.items().at(item);
+                drawHeldRelic(*model,h,held,relicFrame(*model,held,h),copy,
+                    [&](Vec3 local,Vec3 direction){
+                        // Mirror each normal on the same side of the body as its vertex.
+                        const auto world=hands::apply(weaponPose(h),local);
+                        const float side=rotate(undo,world-eye).x>0?swing*.85f:-swing*.34f;
+                        auto n=rotate(undo,direction);n.x=-n.x;
+                        return rotate(pose.q,rotate(iron::angles(0,side),n));
+                    },true,{.68f+.09f*damage,.86f-.10f*damage,.98f});
+                continue;
+            }
             auto& batch=meshes[wardBatch];const auto start=batch.size();
             art.draw(batch,def.asset,weaponPose(h));
             for(size_t i=start;i<batch.size();i+=3){
@@ -3295,9 +3712,59 @@ struct ControlsScene::State {
             if(loaded)box(mesh,receiver,raised+Vec3{0,.0008f,0},{.0020f*rimScale/.66f,.0008f,.0020f*rimScale/.66f},brass);
         }
     }
+    void drawRelicLoads(int hand,Pose pose,const Item& item,const ItemDef& definition,float frame,bool active){
+        const auto* model=relic(item.key);
+        if(!model || !definition.magazineCapacity)return;
+        auto& mesh=meshes[flatBatch];
+        const auto& gun=profileFor(item.key);
+        // Held relic vertices are drawn through the spring, so seat markers in
+        // that same deformed space instead of the undistorted controller pose.
+        if(active && hand>=0)pose.p=grip[hand].spring.point({});
+        if(definition.pistol){
+            const bool exposed=item.breechOpen || (hand>=0 && grip[hand].breechVisual>.15f);
+            if(exposed){
+                const auto cylinder=model->tag("tag_cylinder",frame).value_or(pistolCylinderPivot(gun));
+                const auto& mechanism=model->entry.at("mechanism");
+                const float scale=mechanism.at("cylinder_scale");
+                const float outer=mechanism.at("drum_radius_m");
+                const float radius=.61f*outer;
+                const int capacity=definition.magazineCapacity;
+                const float bore=std::min(.23f*outer,.72f*iron::pi*radius/capacity)*.78f;
+                const int first=pistol::headSlot(item.cylinderIndex,item.headAhead,capacity);
+                const auto base=model->cylinderBaseIndex(frame,item.cylinderIndex);
+                const auto turn=hands::axisAngle({0,0,-1},base*2*iron::pi/capacity);
+                auto point=[&](Vec3 local){
+                    const auto p=cylinder+rotate(turn,model->tagDirection("tag_cylinder",frame,local));
+                    return active && hand>=0?grip[hand].spring.point(p):hands::apply(pose,p);
+                };
+                for(int slot=0;slot<capacity;++slot){
+                    const int ordinal=(slot-first+capacity)%capacity;
+                    if(ordinal>=int(item.magazine.size()))continue;
+                    const float angle=-2*iron::pi*float(slot)/capacity;
+                    const Vec3 center{-radius*std::cos(angle),radius*std::sin(angle),(.024f+.0030f)*scale};
+                    const auto colour=loadType(item.magazine[ordinal]).colour;
+                    for(int j=0;j<8;++j){
+                        const float a=2*iron::pi*j/8,b=2*iron::pi*(j+1)/8;
+                        const Vec3 edgeA{bore*std::cos(a),bore*std::sin(a),0};
+                        const Vec3 edgeB{bore*std::cos(b),bore*std::sin(b),0};
+                        for(const auto p:{center,center+edgeA,center+edgeB})
+                            mesh.push_back({point(p),colour,0,0,3.f});
+                    }
+                }
+            }
+        }else if(Inventory::leverRifle(item.key)){
+            drawRifleLoads(mesh,pose,vec(gun.at("contacts").at("glyphMount")),item.magazine);
+        }
+        if(active && hand>=0 && grip[hand].reload.stage!=ReloadGesture::Empty && hands[1-hand]){
+            const auto& carrying=avatar.poses()[1-hand];
+            Pose held{cartridgePinch(carrying),carrying.bones[hands::Wrist].pose.q};
+            if(grip[hand].reload.stage==ReloadGesture::Seat)held.q=pose.q;
+            drawPickupRound(grip[hand].carriedRound,held);
+        }
+    }
     void drawRestingChambers(WorldMesh& mesh,Pose pose,const Item& item,const ItemDef& definition,Vec3 offset,float indexPhase=0.f)const{
         if(!definition.magazineCapacity)return;
-        const auto& gun=profiles.at("weapons").at(item.key);
+        const auto& gun=profileFor(item.key);
         pose.p=hands::apply(pose,definition.pistol?pistolCylinderFace(gun)+offset:vec(gun.at("contacts").at("interceptDisk").at("center")));
         drawChambers(mesh,pose,item,definition.magazineCapacity,definition.pistol,length(offset)>.03f,
                      definition.pistol?pistolChamberRadius(gun,definition.magazineCapacity):.017f,
@@ -3372,16 +3839,24 @@ struct ControlsScene::State {
             const auto& carrying=avatar.poses()[1-h];
             Pose held{cartridgePinch(carrying),carrying.bones[hands::Wrist].pose.q};
             if(action.stage==ReloadGesture::Seat)held.q=q;
-            art.draw(meshes[wardBatch],loadType(g.carriedRound).roundAsset,held);
+            drawPickupRound(g.carriedRound,held);
         }else if(chambered && family=="crossbow"){
             const auto tail=at({0,.018f,0});
             rod(mesh,tail,tail+rotate(q,{0,0,-.14f}),.0035f,loadType(item.magazine.front()).colour);
         }
     }
+    void drawPackModel(Pose pose,bool unfolded){
+        if(rhythmEnabled && psx && psx->hasPickup("trail_sack")){
+            const auto& model=psx->pickup("trail_sack");
+            pose.q=iron::compose(pose.q,iron::angles(iron::pi));
+            const float frame=unfolded ? model.clipFrame("unfold",psxPackUnfold) : model.clipFrame("held_folded",0.f);
+            model.place(relicGeometry,pose,frame);
+        }else art.drawSack(meshes[sackBatch],pose,unfolded);
+    }
     void drawPack() {
         auto& flat=meshes[2];
         const bool unfolded=packHand<0 && !(obscuredPackHand>=0 && reacquirePack>0);
-        art.drawSack(meshes[sackBatch],pack,unfolded);
+        drawPackModel(pack,unfolded);
         if(unfolded && dungeon)parchment::draw(flat,pack,dungeon->layout,dungeon->explored,player.champion,
                                     dungeonStyleName(dungeon->layout.room().level));
         else if(unfolded)gothicLine(flat,pack,"UNCHARTED",.267f,.014f,.0021f,{.16f,.074f,.022f});
@@ -3426,7 +3901,9 @@ struct ControlsScene::State {
         auto& a=meshes[armourBatch]; Pose origin{doll({0,-.142f,0}),pack.q};
         for(int i=0;i<4;++i) {
             auto key=player.armourMesh(static_cast<BodyPart>(i));
-            if(!key.empty()) art.draw(a,key,origin,.151f,false,player.fabricCondition(static_cast<BodyPart>(i)));
+            const int wear=player.fabricCondition(static_cast<BodyPart>(i));
+            if(auto piece=psxWearable(key))piece->placeArmour(relicGeometry,origin,.151f,false,true,wear);
+            else if(!key.empty()) art.draw(a,key,origin,.151f,false,wear);
             box(flat,{armourSpot(i),pack.q},{0,0,.021f},{.008f,.008f,.004f},chalk);
         }
         // A split red cut with bright stitch guides stays legible through worn
@@ -3448,6 +3925,7 @@ struct ControlsScene::State {
         drawPackReadout();
     }
     void draw() {
+        relicGeometry.clear();
         for(auto& batch:meshes)batch.clear();
         if(dungeon && !mappedFeatures.empty()){
             auto& batch=meshes[wardBatch];
@@ -3476,6 +3954,7 @@ struct ControlsScene::State {
                 retroEffects.draw(flat,"fx_lantern_cone",wick+f*.08f,r*-1.f,u,f,{.10f,.10f,.16f},flicker);
             }
         }
+        if(dungeon)drawPsxChests();
         if(dungeon)for(bool second:{false,true})if(dungeon->mimic.revealed[int(second)]){
             const auto mount=second?dungeon->art.secondChest:dungeon->art.chest;if(!mount)continue;
             const auto start=flat.size();const auto center=mount->latch+mount->inward*.025f+Vec3{0,.06f,0};
@@ -3500,15 +3979,24 @@ struct ControlsScene::State {
             const int stage=residentStage();
             const Pose pose{run.denizen,iron::angles(run.enemyYaw)};
             const auto start=meshes[0].size();
-            if(run.mimic.active>=0){
+            const bool psxMimic=rhythmEnabled && psx && run.mimic.active>=0;
+            const auto* psxModel=run.mimic.active<0 && !run.isDouble()?psxEnemy(run.residentKey()):nullptr;
+            if(psxMimic){
+                const auto& model=psx->prop(psxFloorProp("mimic",run.layout.room().level));
+                float frame=model.clipFrame("awaken",1.f);
+                if(stage>=4 || target->staggerSeconds()>=0)frame=model.clipFrame("stagger",stage>=4?1.f:std::clamp(float(target->staggerSeconds()),0.f,1.f));
+                else if(run.attack.seconds>=0)frame=model.clipFrame("bite_lunge",std::clamp(float(run.attack.seconds/.8),0.f,1.f));
+                model.place(relicGeometry,psxPose(run.denizen,run.enemyYaw),frame,.75f);
+            }else if(run.mimic.active>=0){
                 mimic_art::draw(meshes[0],pose,run.attack.seconds);
             }else if(run.isDouble())drawDouble();
+            else if(psxModel)psxModel->place(relicGeometry,psxPose(run.denizen,run.enemyYaw),psxFrame(*psxModel,stage,run.attack.seconds,target->staggerSeconds()),psxScale(*psxModel));
             else motionFor(run,run.enemyAsset(),stage).draw(meshes[0],canonicalFor(run.enemyAsset(),stage)?*canonicalArt:art,run.enemyAsset(),pose,1.f,stage==4?0:run.phase,stage==4?0:run.gait,std::min(3,stage),run.attack.seconds,run.attack.counter,target->staggerSeconds());
             const auto found=run.wounds.find(run.residentKey());
             const Pose* detached=found!=run.wounds.end() && found->second.severedAt?&*found->second.severedAt:nullptr;
             const float peak=run.attack.counter?20.f:28.f;
             const float reach=std::max(0.f,1.f-std::abs(float(run.attack.seconds*30)-peak)/8.f);
-            if(run.mimic.active<0 && !run.isDouble() && !(hdModels && stage==0 && hdDenizens.contains(run.enemyAsset())))injuries.apply(meshes[0],start,run.actorId(),pose,stage,run.time,reach,detached);
+            if(!psxModel && run.mimic.active<0 && !run.isDouble() && !(hdModels && stage==0 && hdDenizens.contains(run.enemyAsset())))injuries.apply(meshes[0],start,run.actorId(),pose,stage,run.time,reach,detached);
             if(!rhythmEnabled && !paused && run.attack.seconds>=0 && run.enemyPresent() && player.champion.alive()){
                 const auto& move=attacks.at("actors").at(run.actorId()).at(run.attack.counter?"counter":"attack");
                 const float frame=float(run.attack.seconds*30);
@@ -3571,10 +4059,12 @@ struct ControlsScene::State {
             const int stage=injuryStage(partnerTarget->health(),partnerTarget->maximumHealth());
             const Pose pose{*run.partner,iron::angles(run.partnerYaw)};
             const auto start=meshes[0].size();
-            motionFor(run,run.enemyAsset(true),stage).draw(meshes[0],canonicalFor(run.enemyAsset(true),stage)?*canonicalArt:art,run.enemyAsset(true),pose,1.f,stage==4?0:run.time,.0f,std::min(stage,3));
+            const auto* psxModel=psxEnemy(run.residentKey(true));
+            if(psxModel)psxModel->place(relicGeometry,psxPose(*run.partner,run.partnerYaw),psxFrame(*psxModel,stage,-1,partnerTarget->staggerSeconds(),false),psxScale(*psxModel,art.height(run.enemyAsset(true))));
+            else motionFor(run,run.enemyAsset(true),stage).draw(meshes[0],canonicalFor(run.enemyAsset(true),stage)?*canonicalArt:art,run.enemyAsset(true),pose,1.f,stage==4?0:run.time,.0f,std::min(stage,3));
             const auto wound=run.wounds.find(run.residentKey(true));
             const Pose* detached=wound!=run.wounds.end() && wound->second.severedAt?&*wound->second.severedAt:nullptr;
-            if(!(hdModels && stage==0 && hdDenizens.contains(run.enemyAsset(true))))injuries.apply(meshes[0],start,run.actorId(true),pose,stage,run.time,0,detached);
+            if(!psxModel && !(hdModels && stage==0 && hdDenizens.contains(run.enemyAsset(true))))injuries.apply(meshes[0],start,run.actorId(true),pose,stage,run.time,0,detached);
         }
         if(dungeon){
             const auto& chamber=dungeon->layout.room();
@@ -3660,6 +4150,7 @@ struct ControlsScene::State {
         if(rhythmEnabled && dungeon){
             auto& cue=meshes[meleeCueBatch];
             drawRhythmNote(cue);
+            drawChainMarks(cue);
             if(!paused && !open && rhythmFeedback>0){
                 const melee::Plane plane(motion.head);
                 melee::word(cue,melee::guideCenter(motion.head)+plane.up*.18f,plane,
@@ -3677,17 +4168,22 @@ struct ControlsScene::State {
 
         if(open)drawPack();
         if(open || folio)spellbook.draw(meshes[2],bookPose());
-        else art.drawSack(meshes[sackBatch],sackPose(),false);
+        if(!open)drawPackModel(sackPose(),false);
+        const auto* psxPouch=psxPickup("bullet_pouch");
+        if(psxPouch){
+            Pose waist=legacyBeltPocket(Ammo::Cinder);
+            psxPouch->place(relicGeometry,waist,0,.35f,true);
+        }
         for(size_t i=0;i<loads.size();++i){
             const auto type=Ammo(i);
             const auto pocket=beltPocket(type);
-            art.draw(meshes[wardBatch],"player/bullet-pouch.glb",pocket);
+            if(!psxPouch)art.draw(meshes[wardBatch],"player/bullet-pouch.glb",pocket);
             box(flat,pocket,{0,.007f,-.025f},{.017f,.009f,.004f},loads[i].colour);
             const int count=std::min(3,inv.stock(type));
             const auto upright=iron::compose(pocket.q,hands::axisAngle({1,0,0},iron::pi*.5f));
             for(int n=0;n<count;++n){
                 Pose round{hands::apply(pocket,{(n-1)*.016f,.028f,0}),upright};
-                art.draw(meshes[wardBatch],loads[i].roundAsset,round,.85f);
+                drawPickupRound(type,round,.85f);
             }
         }
         auto hook=lanternHook();
@@ -3703,9 +4199,17 @@ struct ControlsScene::State {
             const bool inHand=item.location.place==Place::Hand;
             const int swingHand=(inHand || item.location.place==Place::Hip)?h:1;
             const float travel=inHand?(grip[h].cylinderTouch?grip[h].cylinderTravel:grip[h].breechVisual):float(item.breechOpen);
-            const Json* pistolProfile=d.pistol?&profiles.at("weapons").at(item.key):nullptr;
-            const Vec3 offset=d.pistol?weaponMotion.cylinderTravel(d.asset,pistolTravelHand(*pistolProfile,swingHand),travel):Vec3{};
-            auto drawPistolRest=[&](Pose pose,float scale,bool centered){
+            const auto* model=relic(item.key);
+            const auto* garment=d.kind==Kind::Armour?psxWearable(d.asset):nullptr;
+            const auto* pickup=d.kind==Kind::Item?psxPickupForItem(item.key):nullptr;
+            const Json* pistolProfile=d.pistol && !model?&profiles.at("weapons").at(item.key):nullptr;
+            const Vec3 offset=pistolProfile?weaponMotion.cylinderTravel(d.asset,pistolTravelHand(*pistolProfile,swingHand),travel):Vec3{};
+            const float frame=model?relicFrame(*model,item,inHand?h:-1):0.f;
+            auto drawRest=[&](Pose pose,float scale,bool centered){
+                if(garment){garment->placeArmour(relicGeometry,pose,scale,centered,false,fabric);return;}
+                if(model){model->place(relicGeometry,pose,frame,scale,centered,item.cylinderIndex);return;}
+                if(pickup){pickup->place(relicGeometry,pose,0,scale,centered);return;}
+                if(!d.pistol){art.draw(out,d.asset,pose,scale,centered,fabric,offset);return;}
                 const auto start=out.size();art.draw(out,d.asset,{},1,false,100,{});
                 applyPistolPose(out,start,d,*pistolProfile,"",0,offset,travel,float(item.cylinderIndex));
                 for(size_t i=start;i<out.size();++i){
@@ -3717,11 +4221,18 @@ struct ControlsScene::State {
             switch(item.location.place) {
             case Place::Pack:
                 if(open){const Pose pose{cell(h)+rotate(pack.q,{0,0,.025f}),pack.q};
-                    if(d.pistol)drawPistolRest(pose,.054f,true);
-                    else art.draw(out,d.asset,pose,.054f,true,fabric,offset); }
+                    drawRest(pose,.054f,true); }
                 break;
             case Place::Hand:
                 if(hands[h]) {
+                    if(model){
+                        drawHeldRelic(*model,h,item,frame,[](Vec3 p){return p;},
+                                      [](Vec3,Vec3 n){return n;},false,{1,1,1});
+                        const bool active=!paused && !item.carriedOnly && !grip[h].drag && grip[h].spring.initialized();
+                        if(d.magazineCapacity && grip[h].spinTime<=0)
+                            drawRelicLoads(h,active?grip[h].displayed:weaponPose(h),item,d,frame,active);
+                        break;
+                    }
                     if(d.kind==Kind::Weapon){
                         const float t=1.f-grip[h].spinTime/.48f;
                         const float angle=grip[h].spinTime>0?2*iron::pi*(t*t*(3.f-2.f*t)):0.f;
@@ -3758,7 +4269,8 @@ struct ControlsScene::State {
                     }
                     else if(auto kind=lampFor(item.key,item.incensed)){
                         auto pose=heldProp(h,item.key);
-                        art.draw(out,d.asset,pose,1,false);
+                        if(pickup)drawPickupLantern(*pickup,pose,hands[h]->p,d.asset,switches()[h]);
+                        else art.draw(out,d.asset,pose,1,false);
                         if(switches()[h]){
                             auto color=(*kind==LampKind::Tallow)?Vec3{1,.34f,.06f}:
                                 (*kind==LampKind::BlueSalt)?Vec3{.15f,.62f,1}:Vec3{1,.91f,.58f};
@@ -3770,17 +4282,26 @@ struct ControlsScene::State {
                     }else if(d.kind==Kind::Item){
                         const auto pose=heldProp(h,item.key);const auto first=out.size();
                         const bool phial=item.key=="mercy_phial";
-                        art.draw(out,d.asset,pose,1,false,fabric,{},phial);
-                        if(phial)for(size_t i=first;i<out.size();++i)if(out[i].textured==9){
+                        if(pickup){
+                            const float scale=art.extent(d.asset)/pickup->extent;
+                            Pose fitted=pose;
+                            const auto grip=pickup->tag("tag_grip").value_or(pickup->centre);
+                            fitted.p=hands::apply(pose,art.centre(d.asset))-rotate(pose.q,grip*scale);
+                            const float frame=phial?15.f*doses[h].opening:
+                                (boxLoad(item.key) && casketAtPouch(h)?15.f:0.f);
+                            pickup->place(relicGeometry,fitted,frame,scale);
+                        }else art.draw(out,d.asset,pose,1,false,fabric,{},phial);
+                        if(phial && !pickup)for(size_t i=first;i<out.size();++i)if(out[i].textured==9){
                             out[i].position=out[i].position+rotate(pose.q,{0,.04f*doses[h].opening,0});out[i].textured=2;
                         }
-                    }else art.draw(out,d.asset,heldProp(h,item.key),.18f,true,fabric);
+                    }else drawRest(heldProp(h,item.key),.18f,true);
                 }break;
             case Place::Ground:{
                 if(dungeon && !dungeon->inRoom(id))break;
-                auto pose=art.onGround(d.asset,item.location.position,d.kind!=Kind::Item);
-                if(d.pistol)drawPistolRest(pose,art.extent(d.asset),true);
-                else art.drawAtSize(out,d.asset,pose,fabric,offset);
+                const auto* replacement=model?model:garment;
+                auto pose=replacement?replacement->groundPose(item.location.position):
+                    art.onGround(d.asset,item.location.position,d.kind!=Kind::Item);
+                drawRest(pose,replacement?replacement->extent:art.extent(d.asset),true);
                 if(dungeon && dungeon->levitatingLoot.contains(id)){
                     // Small glints surround the exact same pose used by picking.
                     const auto first=flat.size();
@@ -3794,22 +4315,25 @@ struct ControlsScene::State {
                     for(size_t i=first;i<flat.size();++i)flat[i].textured=3;
                 }
                 if(d.magazineCapacity){
-                    pose.p=pose.p-rotate(pose.q,art.centre(d.asset));
-                    drawRestingChambers(flat,pose,item,d,offset);
+                    pose.p=pose.p-rotate(pose.q,model?model->centre:art.centre(d.asset));
+                    if(model)drawRelicLoads(-1,pose,item,d,frame,false);
+                    else drawRestingChambers(flat,pose,item,d,offset);
                 }
                 break;
             }
             case Place::Hip:
                 {
                     const Pose pose{hip(h),iron::compose(bodyRotation(),iron::angles(0,-iron::pi/2))};
-                    if(d.pistol)drawPistolRest(pose,1,false);else art.draw(out,d.asset,pose,1,false,100,offset);
-                    drawRestingChambers(flat,pose,item,d,offset);
+                    drawRest(pose,1,false);
+                    if(model && d.magazineCapacity)drawRelicLoads(-1,pose,item,d,frame,false);
+                    else drawRestingChambers(flat,pose,item,d,offset);
                 }
-                if(open){const Pose pose{rack(h),pack.q};if(d.pistol)drawPistolRest(pose,.066f,true);else art.draw(out,d.asset,pose,.066f,true,100,offset);}
+                if(open){const Pose pose{rack(h),pack.q};drawRest(pose,.066f,true);}
                 break;
             case Place::LanternHook:{
                 auto pose=mountedLamp();
-                art.draw(out,d.asset,pose,1,false);
+                if(pickup)drawPickupLantern(*pickup,pose,lanternHook().p,d.asset,mountedLampLit);
+                else art.draw(out,d.asset,pose,1,false);
                 if(mountedLampLit){
                     const auto first=flat.size();
                     box(flat,pose,{0,.115f,0},{.014f,.020f,.013f},item.incensed?Vec3{1,.34f,.06f}:Vec3{1,.91f,.58f});
@@ -3849,11 +4373,13 @@ struct ControlsScene::State {
         if(paused){
             // The pause choices take over the foreground text layer.
             meshes[menuBatch].clear();
-            pauseMenu.draw(meshes[menuBatch],bool(dungeon),dungeon?dungeon->layout.room().level:0,muted,volume,hdModels);
+            pauseMenu.draw(meshes[menuBatch],bool(dungeon),dungeon?dungeon->layout.room().level:0,muted,volume,hdModels,rhythmEnabled?nocte::name(nocteState.mode):nullptr);
         }
         auto& skinned=avatar.mesh();auto split=skinned.begin()+avatar.bareVertexCount();
         meshes[skinBatch].insert(meshes[skinBatch].end(),skinned.begin(),split);
-        meshes[armourBatch].insert(meshes[armourBatch].end(),split,skinned.end());
+        if(const auto* piece=psxWearable(player.armourMesh(BodyPart::Arms)))
+            drawPsxSleeves(relicGeometry,*piece,avatar,[](Vec3 v){return v;},false,{1,1,1});
+        else meshes[armourBatch].insert(meshes[armourBatch].end(),split,skinned.end());
     }
 };
 ControlsScene::ControlsScene(const std::filesystem::path& root):state(std::make_unique<State>(root)){}
@@ -3867,6 +4393,8 @@ void ControlsScene::frame(float dt,Pose head,const std::array<hands::Input,2>& i
     if(seed==run.seed)++seed;
     ControlsScene fresh(state->assetsRoot);
     fresh.setRhythmEnabled(state->rhythmEnabled);
+    fresh.state->nocteState.mode=state->nocteState.mode;
+    fresh.state->rhythmClock.useNocte(state->nocteState.mode!=nocte::Mode::Default);
     fresh.startDungeon(seed,run.bounds.width,run.bounds.depth,0,state->starterLamp,run.layout.expandedFootprint());
     fresh.state->mappedFeatures=std::move(state->mappedFeatures);
     fresh.state->meshSerial=state->meshSerial;
@@ -3904,14 +4432,18 @@ void ControlsScene::trackingLost(){
 }
 Vec3 ControlsScene::offset()const{return state->motion.offset;}
 const SceneBatches& ControlsScene::batches() const{return state->meshes;}
+const std::map<std::string,WorldMesh>& ControlsScene::relicBatches() const{return state->relicGeometry.meshes;}
+const std::map<std::string,std::vector<Vec3>>& ControlsScene::relicNormals() const{return state->relicGeometry.normals;}
 void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamber,std::optional<LampKind> startingLamp,bool expanded){
     state->endCombatMotion();state->guardedBeat=-1;state->retreatedRoom=-1;state->retreatHeld=false;
     state->dockBook();state->open=false;
+    state->psxChestStart.clear();
     state->flankHealth.clear();state->rhythmGroup.reset();state->rhythmFlanks={};state->rhythmClock.reset();state->rhythmConsumed=-1;
     state->resetCrossing();
     state->starterLamp=startingLamp;
     state->dungeon=std::make_unique<DungeonRun>(state->assetsRoot,seed,width,depth,chamber,expanded);
     state->dungeon->rhythmGroups=state->rhythmEnabled;
+    if(state->rhythmEnabled)state->dungeon->refreshArt();
     if(state->hdModels)state->dungeon->motion=DungeonMotion(state->assetsRoot/"hd");
     auto& bag=state->inv;
     bool lamp=false,incense=false;
@@ -3970,6 +4502,7 @@ void ControlsScene::navigationFrame(float dt,Pose head,const std::array<hands::I
     run.layout.step(head.p,dt,true,inputs);
     if(before!=run.layout.index())state->resetCrossing();
     if(run.refresh(state->art))++state->meshSerial;
+    state->relicGeometry.clear();
     for(auto& mesh:state->meshes)mesh.clear();
     if(const auto& hazard=run.layout.room().hazard){
         traversal_art::drawHazard(state->meshes[0],*hazard,run.layout.hazardMotion());
@@ -4057,6 +4590,7 @@ Json ControlsScene::checkpoint()const{
             {"cleared",run.cleared},{"openedChests",run.openedChests},{"openedSecondChests",run.openedSecondChests},{"groundRooms",run.groundRooms},{"burning",run.burning},{"seconds",run.time}};
         doc["dungeon"]["explored"]=run.explored;
         if(state->rhythmEnabled){
+            doc["dungeon"]["nocteMode"]=nocteMode();
             doc["dungeon"]["soundtrack"]=state->rhythmClock.checkpoint();
             if(state->retreatedRoom==chamber())doc["dungeon"]["retreated"]=true;
         }
@@ -4091,9 +4625,12 @@ Json ControlsScene::checkpoint()const{
 }
 void ControlsScene::restore(const Json& saved){
     std::unique_ptr<DungeonRun> resume;
+    int savedStyle=nocteMode();
     decltype(state->flankHealth) restoredFlanks;
     if(inDungeon() && saved.contains("dungeon")){
         const auto& d=saved.at("dungeon");
+        savedStyle=d.value("nocteMode",savedStyle);
+        if(savedStyle<0 || savedStyle>4)throw std::invalid_argument("Invalid saved rhythm style");
         restoredFlanks=d.value("rhythmFlanks",decltype(restoredFlanks){});
         auto size=state->dungeon->bounds;
         std::optional<dungeon::DungeonLayout::WingCounts> savedWings;
@@ -4274,6 +4811,7 @@ void ControlsScene::restore(const Json& saved){
         state->inv.restore(positioned);
     }else state->inv.restore(saved);
     state->rhythmFlanks={};state->rhythmGroup.reset();state->flankHealth=std::move(restoredFlanks);
+    state->psxChestStart.clear();
     state->mountedLampLit=mountedLampLit;
     if(state->deathMenu){
         state->deathMenu=false;
@@ -4283,6 +4821,7 @@ void ControlsScene::restore(const Json& saved){
     if(resume){
         state->endCombatMotion();state->guardedBeat=-1;state->retreatedRoom=retreatedRoom;state->retreatHeld=false;
         state->dungeon=std::move(resume);
+        if(state->rhythmEnabled)setNocteMode(savedStyle);
         state->rhythmClock.restore(saved.at("dungeon").value("soundtrack",Json{}));
         state->rhythmConsumed=state->threatBeat=-1;state->threatArmed=false;
     }
@@ -4296,11 +4835,26 @@ void ControlsScene::restore(const Json& saved){
         if(item.location.place==Place::Ground && (!state->dungeon || !state->dungeon->levitatingLoot.contains(id)))state->falling[id]=0;
 }
 void ControlsScene::setRhythmEnabled(bool enabled){
+    if(enabled && !state->relicSet)state->relicSet.emplace(state->assetsRoot);
+    if(enabled && !state->psx)state->psx.emplace(state->assetsRoot);
+    state->avatar.usePsxSleeves(state->assetsRoot,enabled);
+    if(!enabled){
+        state->psx.reset();state->relicGeometry={};
+        state->chainPerformance={};state->chainGrip={};
+    }
     state->endCombatMotion();state->guardedBeat=-1;state->retreatedRoom=-1;
-    if(state->dungeon)state->dungeon->rhythmGroups=enabled;
+    if(state->dungeon){state->dungeon->rhythmGroups=enabled;state->dungeon->refreshArt();}
     state->rhythmEnabled=enabled;state->rhythmFlanks={};state->rhythmGroup.reset();
     state->rhythmClock.reset();state->rhythmConsumed=-1;
 }
+void ControlsScene::setNocteMode(int mode){
+    if(mode<0 || mode>4)throw std::invalid_argument("Invalid Nocte mode");
+    if(mode && !state->rhythmEnabled)throw std::invalid_argument("Nocte requires rhythm combat");
+    const auto selected=static_cast<nocte::Mode>(mode);
+    state->rhythmClock.useNocte(selected!=nocte::Mode::Default);
+    state->endCombatMotion();state->nocteState.mode=selected;state->nocteState.reset();
+}
+int ControlsScene::nocteMode()const{return static_cast<int>(state->nocteState.mode);}
 bool ControlsScene::rhythmCombatActive()const{return state->combatMotion.active();}
 rhythm::Playback ControlsScene::rhythmPlayback()const{
     if(!state->rhythmEnabled || !state->dungeon || state->paused || state->open)return {};

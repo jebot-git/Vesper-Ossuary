@@ -6,7 +6,7 @@ from shutil import copy2
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
-    "player": "rig.json arm-skins.bin controls-models.bin weapon-motion.bin field-manual.pdf",
+    "player": "rig.json arm-skins.bin psx-arm-skins.bin psx-doppel-parts.json controls-models.bin weapon-motion.bin field-manual.pdf",
     "dungeon": "denizen-motion.bin",
     "combat": "anatomy.json attacks.json balance.json player-weapons.json",
     "armour": "catalog.json",
@@ -51,6 +51,60 @@ def stage(destination, engine, include_hd=False):
             if wav.parent != Path("wav") or wav.suffix != ".wav":
                 raise ValueError(f"Invalid sound effect path in {bank}: {wav}")
             copy2(ROOT / folder / wav, destination / folder / wav)
+    # The native relic weapon loader uses the same package-relative paths in
+    # development, Linux/Windows releases and Quest's extracted asset tree.
+    relic = Path("prototypes/cc0_weapon_studies/sets/set_01_infirmary_relic")
+    manifest_path = ROOT / relic / "manifest.json"
+    weapons = json.loads(manifest_path.read_text())["weapons"]
+    if len(weapons) != 24 or len({w["slot_id"] for w in weapons}) != 24:
+        raise ValueError("Invalid Infirmary Relic roster")
+    files = {Path("manifest.json")}
+    for weapon in weapons:
+        files.add(Path(weapon["model"]))
+        files.update(Path(skin) for skin in weapon["skins"])
+    for relative in sorted(files):
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError(f"Invalid Infirmary Relic path: {relative}")
+        source = (ROOT / relic / relative).resolve()
+        if not source.is_relative_to((ROOT / relic).resolve()) or not source.is_file():
+            raise ValueError(f"Invalid Infirmary Relic asset: {relative}")
+        target = destination / relic / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copy2(source, target)
+    # PSX rhythm enemies and equipment use the same validated MD3/TGA loader.
+    pickup_pack = Path("prototypes/psx_backpack_pickups")
+    for package, key in ((Path("prototypes/cc0_enemy_roster_psx"), "enemies"),
+                         (pickup_pack, "entries"),
+                         (Path("prototypes/psx_props_armour"), "entries")):
+        data = json.loads((ROOT / package / "manifest.json").read_text())
+        files = {Path("manifest.json")}
+        if package == pickup_pack:
+            # The editor study contains four historical pickups. Keep the distributed
+            # catalogue and its files in lockstep with the game's save migration.
+            retired = set(json.loads("[" + (ROOT / "combat/retired-pickups.inc").read_text() + "]"))
+            entries = [e for e in data[key] if e["id"] not in retired]
+            counts = {name: sum(e["category"] == name for e in entries)
+                      for name in ("backpack", "pickup", "casket", "round")}
+            counts.update(total=len(entries), unique_skins=len({e["skin"] for e in entries}),
+                          unique_md3_sha256=len({e["md3_sha256"] for e in entries}))
+            data = {k: v for k, v in data.items() if k != "sheets"}
+            data.update(entries=entries, counts=counts)
+            target_manifest = destination / package / "manifest.json"
+            target_manifest.parent.mkdir(parents=True, exist_ok=True)
+            target_manifest.write_text(json.dumps(data, indent=2) + "\n")
+            files.clear()
+        for entry in data[key]:
+            files.add(Path(entry["model"]))
+            skins = entry.get("skins", [entry["skin"]] if "skin" in entry else [])
+            if not skins: raise ValueError(f"Missing PSX skin: {entry['model']}")
+            files.update(Path(skin) for skin in skins)
+        for relative in files:
+            source = (ROOT / package / relative).resolve()
+            if relative.is_absolute() or not source.is_relative_to((ROOT / package).resolve()) or not source.is_file():
+                raise ValueError(f"Invalid PSX asset: {relative}")
+            target = destination / package / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            copy2(source, target)
     # Source recordings are kept separately; ship only the playlist and its
     # explicitly named runtime WAVs, never private source/download metadata.
     playlist = ROOT / "audio/rhythm/playlist.json"

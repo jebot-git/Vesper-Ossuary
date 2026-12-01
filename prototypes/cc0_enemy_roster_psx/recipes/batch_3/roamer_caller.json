@@ -1,0 +1,563 @@
+{
+  "id": "roamer_caller",
+  "enemy_id": "roamer_caller",
+  "name": "Fourfold Chorus-Caller",
+  "floor": "Roamer",
+  "district": "All Districts",
+  "role": "caller",
+  "batch": 3,
+  "source_slug": "creature-with-many-heads",
+  "source_page": "https://opengameart.org/content/creature-with-many-heads",
+  "build_mode": "psx_angular",
+  "build_path": "psx_angular",
+  "target_height_m": 2.08,
+  "floating": false,
+  "materials": {
+    "primary": "void_shadow",
+    "secondary": "tarnished_brass",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#38223d",
+    "secondary": "#94783e",
+    "bone": "#e0d6be",
+    "accent": "#66e0c8"
+  },
+  "silhouette_notes": "Roamer (Caller): tall hunched multi-headed herald with four fused screaming skulls ringing a jaundiced shoulder hump and long beckoning claw-arms.",
+  "weak_point": "Uppermost chorus skull glowing teal during its summoning wail",
+  "tell_pose": "Tilts all four fused heads skyward and opens its arms in a summoning chorus",
+  "strike_pose": "Releases a pulsing ring of catchable chime-bolts + sweeping claw rake",
+  "combat_behavior": "Cross-floor roamer; interrupts exploration with echoing choral calls that buff or summon nearby denizens if not staggered.",
+  "source": {
+    "source_id": "creature-with-many-heads",
+    "title": "Creature with Many Heads",
+    "author": "Paul Wortmann",
+    "url": "https://opengameart.org/content/creature-with-many-heads",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "many_headed",
+  "parts": [
+    {
+      "id": "pelvis",
+      "type": "wedge_torso",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        0.86
+      ],
+      "size": [
+        0.26,
+        0.3,
+        0.2
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_rot": [
+          0,
+          -18,
+          0
+        ],
+        "strike_pos": [
+          0.18,
+          0,
+          -0.04
+        ],
+        "strike_rot": [
+          0,
+          16,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -24,
+          12
+        ]
+      }
+    },
+    {
+      "id": "robe",
+      "parent": "pelvis",
+      "type": "folded_apron",
+      "zone": "primary",
+      "pos": [
+        -0.02,
+        0.0,
+        -0.04
+      ],
+      "size": [
+        0.26,
+        0.34,
+        0.56
+      ],
+      "flare_x": -0.05
+    },
+    {
+      "id": "torso",
+      "parent": "pelvis",
+      "type": "coffin_hunch",
+      "zone": "primary",
+      "pos": [
+        0.06,
+        0.0,
+        0.38
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.48
+      ],
+      "hunch": 0.08
+    },
+    {
+      "id": "hump_graft",
+      "parent": "torso",
+      "type": "trapezoid_chest",
+      "zone": "secondary",
+      "pos": [
+        -0.02,
+        0.0,
+        0.28
+      ],
+      "size": [
+        0.36,
+        0.54,
+        0.3
+      ]
+    },
+    {
+      "id": "skull_top",
+      "parent": "hump_graft",
+      "role": "head",
+      "type": "chisel_skull",
+      "zone": "bone_horn",
+      "pos": [
+        0.08,
+        0.0,
+        0.34
+      ],
+      "size": [
+        0.24,
+        0.22,
+        0.26
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          -6,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -32,
+          0
+        ],
+        "strike_rot": [
+          0,
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jaw_top",
+      "parent": "skull_top",
+      "type": "wedge_jaw_lower",
+      "zone": "bone_horn",
+      "pos": [
+        0.06,
+        0.0,
+        -0.1
+      ],
+      "length": 0.17,
+      "width": 0.15,
+      "thick": 0.05,
+      "teeth": 3,
+      "anim": {
+        "tell_rot": [
+          0,
+          38,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -8,
+          0
+        ]
+      }
+    },
+    {
+      "id": "caller_glow",
+      "parent": "skull_top",
+      "role": "weakpoint",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.13,
+        0.0,
+        0.02
+      ],
+      "size": [
+        0.12,
+        0.12,
+        0.16
+      ]
+    },
+    {
+      "id": "skull_r",
+      "parent": "hump_graft",
+      "type": "chisel_skull",
+      "zone": "bone_horn",
+      "pos": [
+        0.14,
+        -0.3,
+        0.18
+      ],
+      "size": [
+        0.21,
+        0.19,
+        0.23
+      ],
+      "rot": [
+        18,
+        -10,
+        -32
+      ],
+      "anim": {
+        "tell_rot": [
+          10,
+          -24,
+          -14
+        ],
+        "strike_rot": [
+          -6,
+          16,
+          10
+        ]
+      }
+    },
+    {
+      "id": "skull_l",
+      "parent": "hump_graft",
+      "type": "chisel_skull",
+      "zone": "bone_horn",
+      "pos": [
+        0.14,
+        0.3,
+        0.18
+      ],
+      "size": [
+        0.21,
+        0.19,
+        0.23
+      ],
+      "rot": [
+        -18,
+        -10,
+        32
+      ],
+      "anim": {
+        "tell_rot": [
+          -10,
+          -24,
+          14
+        ],
+        "strike_rot": [
+          6,
+          16,
+          -10
+        ]
+      }
+    },
+    {
+      "id": "skull_low",
+      "parent": "hump_graft",
+      "type": "chisel_skull",
+      "zone": "bone_horn",
+      "pos": [
+        0.28,
+        0.0,
+        -0.02
+      ],
+      "size": [
+        0.2,
+        0.19,
+        0.21
+      ],
+      "rot": [
+        0,
+        12,
+        0
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -18,
+          0
+        ],
+        "strike_rot": [
+          0,
+          16,
+          0
+        ]
+      }
+    },
+    {
+      "id": "eye_low_r",
+      "parent": "skull_low",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.09,
+        -0.05,
+        0.02
+      ],
+      "size": [
+        0.045,
+        0.045,
+        0.045
+      ]
+    },
+    {
+      "id": "eye_low_l",
+      "parent": "skull_low",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.09,
+        0.05,
+        0.02
+      ],
+      "size": [
+        0.045,
+        0.045,
+        0.045
+      ]
+    },
+    {
+      "id": "arm_r",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "pos": [
+        0.04,
+        -0.32,
+        0.2
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.12,
+          -0.2,
+          -0.24
+        ],
+        [
+          0.34,
+          -0.18,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.078,
+        0.058,
+        0.044
+      ],
+      "sides": 3,
+      "anim": {
+        "idle_rot": [
+          6,
+          6,
+          4
+        ],
+        "tell_rot": [
+          -42,
+          -34,
+          -36
+        ],
+        "strike_rot": [
+          22,
+          34,
+          42
+        ],
+        "stagger_rot": [
+          -16,
+          -24,
+          14
+        ]
+      }
+    },
+    {
+      "id": "claw_r",
+      "parent": "arm_r",
+      "role": "weapon",
+      "type": "diamond_blade",
+      "zone": "bone_horn",
+      "pos": [
+        0.34,
+        -0.18,
+        -0.44
+      ],
+      "rot": [
+        0,
+        20,
+        -10
+      ],
+      "length": 0.4,
+      "width": 0.065,
+      "thick": 0.02
+    },
+    {
+      "id": "arm_l",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "pos": [
+        0.04,
+        0.32,
+        0.2
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.12,
+          0.2,
+          -0.24
+        ],
+        [
+          0.34,
+          0.18,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.078,
+        0.058,
+        0.044
+      ],
+      "sides": 3,
+      "anim": {
+        "idle_rot": [
+          -6,
+          -6,
+          -4
+        ],
+        "tell_rot": [
+          42,
+          -34,
+          36
+        ],
+        "strike_rot": [
+          -22,
+          34,
+          -42
+        ],
+        "stagger_rot": [
+          16,
+          -24,
+          -14
+        ]
+      }
+    },
+    {
+      "id": "claw_l",
+      "parent": "arm_l",
+      "type": "diamond_blade",
+      "zone": "bone_horn",
+      "pos": [
+        0.34,
+        0.18,
+        -0.44
+      ],
+      "rot": [
+        0,
+        20,
+        10
+      ],
+      "length": 0.4,
+      "width": 0.065,
+      "thick": 0.02
+    },
+    {
+      "id": "leg_r",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        -0.14,
+        -0.04
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          -0.04,
+          -0.42
+        ],
+        [
+          0.02,
+          -0.04,
+          -0.82
+        ]
+      ],
+      "radii": [
+        0.088,
+        0.064,
+        0.052
+      ],
+      "sides": 3
+    },
+    {
+      "id": "leg_l",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.14,
+        -0.04
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          0.04,
+          -0.42
+        ],
+        [
+          0.02,
+          0.04,
+          -0.82
+        ]
+      ],
+      "radii": [
+        0.088,
+        0.064,
+        0.052
+      ],
+      "sides": 3
+    }
+  ]
+}

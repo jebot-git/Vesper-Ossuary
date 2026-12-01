@@ -1,0 +1,92 @@
+{
+  "id": "chest_floor_02",
+  "name": "Surgical Instrument Coffer",
+  "category": "chest",
+  "floor": "Floor 2",
+  "floor_num": 2,
+  "district": "Anatomical Theatre",
+  "theme": "Brass-cornered surgical instrument coffer (beveled flat lid, clasp bars)",
+  "paired_id": "mimic_floor_02",
+  "style": "saturn_psx_angular",
+  "floating": false,
+  "model": "models/chests/chest_floor_02.md3",
+  "skin": "skins/chest_floor_02_2201b4d36497.tga",
+  "tex_size": 256,
+  "frames": 24,
+  "fps": 15,
+  "open_peak_frame": 12,
+  "clips": {
+    "closed": {
+      "start": 0,
+      "count": 1
+    },
+    "open": {
+      "start": 1,
+      "count": 12
+    },
+    "opened_idle": {
+      "start": 13,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_lid",
+    "tag_loot",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 344,
+  "vertices": 1032,
+  "bounds_rest_m": {
+    "min": [
+      -0.271,
+      -0.425,
+      0.0
+    ],
+    "max": [
+      0.28,
+      0.425,
+      0.587
+    ],
+    "size": [
+      0.551,
+      0.85,
+      0.587
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.4356,
+      -0.425,
+      0.0
+    ],
+    "max": [
+      0.3147,
+      0.425,
+      0.9427
+    ]
+  },
+  "byte_size": 228284,
+  "md3_sha256": "6c1c359dedc91119acd1754a56443d7798b913177782088b6d6f354b69731a45",
+  "validation": {
+    "valid": true,
+    "frames": 24,
+    "surfaces": 1,
+    "triangles": 344,
+    "vertices": 1032,
+    "height_m": 0.5869,
+    "z_min_m": 0.0,
+    "z_max_m": 0.5869,
+    "tags": [
+      "tag_head",
+      "tag_lid",
+      "tag_loot",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  }
+}

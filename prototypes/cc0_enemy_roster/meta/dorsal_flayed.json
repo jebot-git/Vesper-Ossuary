@@ -1,0 +1,89 @@
+{
+  "id": "dorsal_flayed",
+  "name": "Vertebral Specimen",
+  "floor": "Floor 2",
+  "batch": 1,
+  "build_path": "sculpt_from_2d",
+  "archetype": "biped_brute",
+  "floating": false,
+  "target_height_m": 1.88,
+  "model": "models/dorsal_flayed.md3",
+  "skin": "skins/dorsal_flayed_1c4b3cc61694.tga",
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 1480,
+  "vertices": 1004,
+  "bounds_rest_m": {
+    "min": [
+      -0.5928,
+      -0.4117,
+      0.0
+    ],
+    "max": [
+      0.5928,
+      0.4117,
+      1.88
+    ],
+    "size": [
+      1.1855,
+      0.8234,
+      1.88
+    ]
+  },
+  "byte_size": 333548,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 1480,
+    "vertices": 1004,
+    "height_m": 1.8799,
+    "z_min_m": 0.0,
+    "z_max_m": 1.8799,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Glowing pale suture-seam across its eyeless face",
+  "tell_pose": "Arches its spiked spine back like a bow, rattling its dorsal vertebrae",
+  "strike_pose": "Rapid forward thrusting claw stab aimed at the player's torso",
+  "combat_behavior": "Silent stalker that closes distance quickly and delivers crisp linear thrusts requiring depth parries.",
+  "silhouette_notes": "Eyeless cadaverous blue-grey humanoid with stitched hollow face and razor vertebral spines erupting along its arched back.",
+  "source": {
+    "source_id": "creature-painting-spine",
+    "title": "Creature Painting Spine",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/creature-painting-spine",
+    "license": "CC0 1.0",
+    "source_path": ""
+  }
+}

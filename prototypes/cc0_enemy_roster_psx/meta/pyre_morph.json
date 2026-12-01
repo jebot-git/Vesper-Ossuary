@@ -1,0 +1,92 @@
+{
+  "id": "pyre_morph",
+  "name": "Reliquary Pyre-Hand",
+  "floor": "Floor 8",
+  "batch": 3,
+  "style": "saturn_psx_angular",
+  "build_path": "psx_angular",
+  "archetype": "floating_horror",
+  "floating": true,
+  "target_height_m": 1.72,
+  "model": "models/pyre_morph.md3",
+  "skin": "skins/pyre_morph_3b68cdf0b774.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 400,
+  "vertices": 1200,
+  "bounds_rest_m": {
+    "min": [
+      -0.975,
+      -0.7246,
+      0.38
+    ],
+    "max": [
+      0.975,
+      0.7246,
+      2.1
+    ],
+    "size": [
+      1.9501,
+      1.4492,
+      1.72
+    ]
+  },
+  "byte_size": 378428,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 400,
+    "vertices": 1200,
+    "height_m": 1.7202,
+    "z_min_m": 0.3799,
+    "z_max_m": 2.1001,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Cluster of glowing crimson spider-eyes above the roaring orb-maw",
+  "tell_pose": "Surges aloft, lengthening its molten anchor-hook into a blazing crescent",
+  "strike_pose": "Whirling horizontal hook-cleave + cinder spark trail",
+  "combat_behavior": "Aggressive floating duelist that punishes passive blocking with wide hook arcs.",
+  "silhouette_notes": "Hovering ember-cored shrine fiend with spider-eyes, roaring fanged orb-mouth, and a morphing molten gold-iron anchor-hook arm.",
+  "source": {
+    "source_id": "flaming-creature-design-with-morphing-hand",
+    "title": "Flaming Creature Design with Morphing Hand",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/flaming-creature-design-with-morphing-hand",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "7193aa82e83b783267bc9af2ffe84da25fa620fa1bf1de12dfd11b1a4934551c"
+}

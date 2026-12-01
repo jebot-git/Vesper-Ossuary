@@ -1,0 +1,480 @@
+{
+  "id": "kiru_sentinel",
+  "enemy_id": "kiru_sentinel",
+  "name": "Kiru Boiler-Walker",
+  "floor": "Floor 3",
+  "district": "Cinder Pumpworks",
+  "role": "local",
+  "batch": 1,
+  "source_slug": "m455-kiru-bot",
+  "source_page": "https://opengameart.org/content/m455-kiru-bot",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "archetype": "construct_bot",
+  "target_height_m": 2.05,
+  "floating": false,
+  "materials": {
+    "primary": "rusted_iron",
+    "secondary": "tarnished_brass",
+    "bone": "rusted_iron",
+    "accent": "charred_ember"
+  },
+  "palette": {
+    "primary": "#4a543c",
+    "secondary": "#3b352c",
+    "bone": "#b8c4bc",
+    "accent": "#ff3824"
+  },
+  "silhouette_notes": "Tall razor-thin olive-iron assassin automaton on needle-stilt legs with ribbed hydraulic spine, broad pauldrons, and twin crimson sensor optics.",
+  "weak_point": "Glowing crimson optical sensor & exposed boiler core",
+  "tell_pose": "Locks stilt legs wide and raises its right forearm cleaver with optics flaring bright red",
+  "strike_pose": "Snap-pivoting horizontal steel-blade shear at shoulder height",
+  "combat_behavior": "Disciplined mechanical duelist with crisp metronomic parries and fast single-beat counter-slashes.",
+  "source": {
+    "source_id": "m455-kiru-bot",
+    "title": "M455-Kiru Bot",
+    "author": "VinnNo.0",
+    "url": "https://opengameart.org/content/m455-kiru-bot",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "parts": [
+    {
+      "id": "pelvis",
+      "type": "box_chassis",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        1.06
+      ],
+      "size": [
+        0.22,
+        0.28,
+        0.18
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.012
+        ],
+        "tell_rot": [
+          0,
+          -10,
+          -22
+        ],
+        "strike_pos": [
+          0.24,
+          0,
+          -0.03
+        ],
+        "strike_rot": [
+          0,
+          12,
+          34
+        ],
+        "stagger_pos": [
+          -0.16,
+          0,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -18,
+          12
+        ]
+      }
+    },
+    {
+      "id": "chassis",
+      "parent": "pelvis",
+      "type": "box_chassis",
+      "zone": "primary",
+      "pos": [
+        0.02,
+        0.0,
+        0.36
+      ],
+      "size": [
+        0.28,
+        0.42,
+        0.46
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -8,
+          -16
+        ],
+        "strike_rot": [
+          0,
+          10,
+          24
+        ]
+      }
+    },
+    {
+      "id": "hydraulic_spine",
+      "parent": "chassis",
+      "type": "angular_spine",
+      "zone": "secondary",
+      "pos": [
+        -0.14,
+        0.0,
+        -0.22
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.04,
+          0.0,
+          0.22
+        ],
+        [
+          0.0,
+          0.0,
+          0.46
+        ]
+      ],
+      "radii": [
+        0.048,
+        0.052,
+        0.042
+      ],
+      "fins": true,
+      "fin_height": 0.09
+    },
+    {
+      "id": "boiler_core",
+      "parent": "chassis",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.14,
+        0.0,
+        -0.02
+      ],
+      "size": [
+        0.12,
+        0.14,
+        0.18
+      ]
+    },
+    {
+      "id": "pauldron_l",
+      "parent": "chassis",
+      "type": "box_chassis",
+      "zone": "primary",
+      "pos": [
+        0.02,
+        0.32,
+        0.18
+      ],
+      "rot": [
+        18,
+        0,
+        0
+      ],
+      "size": [
+        0.3,
+        0.24,
+        0.2
+      ]
+    },
+    {
+      "id": "pauldron_r",
+      "parent": "chassis",
+      "type": "box_chassis",
+      "zone": "primary",
+      "pos": [
+        0.02,
+        -0.32,
+        0.18
+      ],
+      "rot": [
+        -18,
+        0,
+        0
+      ],
+      "size": [
+        0.3,
+        0.24,
+        0.2
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "chassis",
+      "role": "head",
+      "type": "angular_head",
+      "zone": "primary",
+      "pos": [
+        0.06,
+        0.0,
+        0.36
+      ],
+      "size": [
+        0.26,
+        0.22,
+        0.24
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          6
+        ],
+        "tell_rot": [
+          0,
+          -8,
+          12
+        ],
+        "strike_rot": [
+          0,
+          6,
+          -12
+        ]
+      }
+    },
+    {
+      "id": "optic_l",
+      "parent": "head",
+      "role": "weakpoint",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.13,
+        0.06,
+        0.02
+      ],
+      "size": [
+        0.07,
+        0.06,
+        0.06
+      ]
+    },
+    {
+      "id": "optic_r",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.13,
+        -0.06,
+        0.02
+      ],
+      "size": [
+        0.07,
+        0.06,
+        0.06
+      ]
+    },
+    {
+      "id": "arm_r",
+      "parent": "chassis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.02,
+        -0.32,
+        0.1
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          -0.14,
+          -0.22
+        ],
+        [
+          0.34,
+          -0.14,
+          -0.24
+        ]
+      ],
+      "radii": [
+        0.062,
+        0.05,
+        0.042
+      ],
+      "anim": {
+        "tell_rot": [
+          -38,
+          -56,
+          -48
+        ],
+        "strike_rot": [
+          6,
+          -18,
+          48
+        ],
+        "strike_pos": [
+          0.14,
+          0,
+          0.1
+        ],
+        "stagger_rot": [
+          -16,
+          -24,
+          -22
+        ]
+      }
+    },
+    {
+      "id": "forearm_blade",
+      "parent": "arm_r",
+      "role": "weapon",
+      "type": "diamond_blade",
+      "zone": "bone_horn",
+      "pos": [
+        0.34,
+        -0.14,
+        -0.24
+      ],
+      "rot": [
+        72,
+        -10,
+        0
+      ],
+      "length": 0.9,
+      "width": 0.16,
+      "thick": 0.028
+    },
+    {
+      "id": "arm_l",
+      "parent": "chassis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.02,
+        0.32,
+        0.1
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          0.08,
+          -0.28
+        ],
+        [
+          0.22,
+          0.04,
+          -0.4
+        ]
+      ],
+      "radii": [
+        0.058,
+        0.044,
+        0.034
+      ],
+      "anim": {
+        "tell_rot": [
+          16,
+          -24,
+          18
+        ],
+        "strike_rot": [
+          -10,
+          18,
+          -22
+        ]
+      }
+    },
+    {
+      "id": "stilt_l",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 3,
+      "pos": [
+        0.0,
+        0.14,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.12,
+          0.04,
+          -0.38
+        ],
+        [
+          -0.08,
+          0.06,
+          -0.72
+        ],
+        [
+          0.04,
+          0.06,
+          -1.04
+        ]
+      ],
+      "radii": [
+        0.068,
+        0.05,
+        0.032,
+        0.016
+      ]
+    },
+    {
+      "id": "stilt_r",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 3,
+      "pos": [
+        0.0,
+        -0.14,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.12,
+          -0.04,
+          -0.38
+        ],
+        [
+          -0.08,
+          -0.06,
+          -0.72
+        ],
+        [
+          0.04,
+          -0.06,
+          -1.04
+        ]
+      ],
+      "radii": [
+        0.068,
+        0.05,
+        0.032,
+        0.016
+      ]
+    }
+  ]
+}

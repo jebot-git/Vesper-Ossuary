@@ -1,0 +1,52 @@
+{
+  "id": "casket_cinder",
+  "title": "Munition Casket (Cinder)",
+  "category": "casket",
+  "style": "saturn_psx_angular",
+  "model": "models/caskets/casket_cinder.md3",
+  "skin": "skins/casket_cinder_990216076eb6.tga",
+  "tex_size": 256,
+  "frames": 16,
+  "fps": 15,
+  "action": "open_casket",
+  "motion_f0_f12_m": 0.1114,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 452,
+  "vertices": 1356,
+  "bounds_rest_m": {
+    "min": [
+      -0.0385,
+      -0.06,
+      0.0
+    ],
+    "max": [
+      0.0375,
+      0.06,
+      0.061
+    ],
+    "size": [
+      0.076,
+      0.12,
+      0.061
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.0605,
+      -0.06,
+      0.0
+    ],
+    "max": [
+      0.0375,
+      0.06,
+      0.1185
+    ]
+  },
+  "byte_size": 194604,
+  "md3_sha256": "a60686f2abe7d88126b0f8eff1b0de7965de50c52a5f179cd42abbadab54742c",
+  "ammo_type": "cinder"
+}

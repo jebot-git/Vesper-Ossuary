@@ -1,0 +1,39 @@
+{
+  "id": "armour_gate_custodian_arms",
+  "set_id": "gate_custodian",
+  "set_name": "Gate Custodian",
+  "slot": "arms",
+  "weight_class": "plate",
+  "style": "saturn_psx_angular",
+  "model": "models/armour/gate_custodian/arms.md3",
+  "skin": "skins/armour_gate_custodian_6ba2b95c6e1f.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "tags": [
+    "tag_attach",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 144,
+  "vertices": 432,
+  "wear_z_offset_m": 0.744,
+  "bounds_rest_m": {
+    "min": [
+      -0.0725,
+      -0.3175,
+      0.0
+    ],
+    "max": [
+      0.105,
+      0.3175,
+      0.807
+    ],
+    "size": [
+      0.1775,
+      0.635,
+      0.807
+    ]
+  },
+  "byte_size": 9204,
+  "md3_sha256": "87a78e35eef65644fdd75f257072ef7d1c8527a950c6f50f45df303f41f3c5c1"
+}

@@ -1,0 +1,1187 @@
+{
+  "set_id": "set_03_serrated_ossuary",
+  "title": "Set 03 \u2014 Serrated Ossuary (Saw-Toothed Bone & Flayed Iron)",
+  "description": "Single-weapon ossuary arsenal reshaped with aggressive swept blades, elongated reaping polearms, snub-nosed flared heavy revolvers, and sawed flared lever rifles in chalky bone, pitted blackened iron, and dried-oxblood leather.",
+  "texture_style": {
+    "theme": "serrated_ossuary",
+    "size": 512,
+    "blend_strength": 0.55,
+    "force_authored": false
+  },
+  "grade": {
+    "max_tex_size": 512,
+    "hue_shift_deg": -5.0,
+    "saturation": 0.62,
+    "contrast": 1.16,
+    "brightness": -0.02,
+    "gamma": 1.02,
+    "tint_rgb": [
+      0.97,
+      0.88,
+      0.8
+    ],
+    "shadow_rgb": [
+      0.055,
+      0.02,
+      0.02
+    ],
+    "highlight_rgb": [
+      1.0,
+      0.96,
+      0.9
+    ],
+    "metal_sheen": 0.14,
+    "grain": 0.022,
+    "dither": 0.032,
+    "posterize_bits": 5
+  },
+  "slots": [
+    {
+      "slot_id": "hourhand_rapier",
+      "label": "Hourhand Rapier",
+      "class": "sword",
+      "target_length_m": 0.718,
+      "mesh_ops": {
+        "blade_reshape": {
+          "guard_split_frac": 0.22,
+          "blade_length_scale": 1.12,
+          "blade_width_scale": 0.82,
+          "blade_thick_scale": 1.0,
+          "belly_z": 0.022,
+          "tip_taper": 0.45,
+          "curve_z": 0.045,
+          "guard_scale_yz": [
+            1.1,
+            1.22
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/serrated-sword",
+          "source_file": "serrated-sword/Sword_001_OBJ.OBJ",
+          "object_names": [
+            "Sword_001_OBJ"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            1,
+            0,
+            0
+          ],
+          "grip_point_source": [
+            0.0,
+            -7.2,
+            0.0
+          ],
+          "texture_map": {
+            "*": "serrated-sword/Diffuse_1024.png"
+          }
+        }
+      ]
+    },
+    {
+      "slot_id": "last_processional",
+      "label": "Last Processional",
+      "class": "sword",
+      "target_length_m": 0.663,
+      "mesh_ops": {
+        "blade_reshape": {
+          "guard_split_frac": 0.24,
+          "blade_length_scale": 1.14,
+          "blade_width_scale": 1.16,
+          "blade_thick_scale": 1.05,
+          "belly_z": 0.038,
+          "tip_taper": 0.36,
+          "curve_z": 0.058,
+          "guard_scale_yz": [
+            1.08,
+            1.15
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_slash_khopesh"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            1,
+            0,
+            0
+          ],
+          "grip_point_source": [
+            -17.4,
+            18.2,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_khopesh.png"
+          }
+        }
+      ]
+    },
+    {
+      "slot_id": "pallid_moon",
+      "label": "Pallid Moon",
+      "class": "sword",
+      "target_length_m": 0.577,
+      "mesh_ops": {
+        "blade_reshape": {
+          "guard_split_frac": 0.24,
+          "blade_length_scale": 1.08,
+          "blade_width_scale": 1.18,
+          "blade_thick_scale": 1.0,
+          "belly_z": 0.032,
+          "tip_taper": 0.42,
+          "curve_z": 0.072,
+          "guard_scale_yz": [
+            1.05,
+            1.12
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_slash_katana"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            1,
+            0,
+            0
+          ],
+          "grip_point_source": [
+            -26.06,
+            18.0,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_katana.png"
+          }
+        }
+      ]
+    },
+    {
+      "slot_id": "sainted_sabre",
+      "label": "Sainted Sabre",
+      "class": "sword",
+      "target_length_m": 0.624,
+      "mesh_ops": {
+        "blade_reshape": {
+          "guard_split_frac": 0.25,
+          "blade_length_scale": 1.06,
+          "blade_width_scale": 1.22,
+          "blade_thick_scale": 1.02,
+          "belly_z": 0.042,
+          "tip_taper": 0.38,
+          "curve_z": 0.055,
+          "guard_scale_yz": [
+            1.12,
+            1.2
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/handpainted-stylized-sword",
+          "source_file": "handpainted-stylized-sword/extracted/stylized_sword.zip/stylized_sword.blend",
+          "object_names": [
+            "stylized_sword"
+          ],
+          "source_forward": [
+            0,
+            0,
+            1
+          ],
+          "source_up": [
+            1,
+            0,
+            0
+          ],
+          "grip_point_source": [
+            -0.03,
+            0.0,
+            -4.5
+          ],
+          "texture_map": {
+            "*": "handpainted-stylized-sword/extracted/stylized_sword.zip/textures/Sword_color.png"
+          }
+        }
+      ]
+    },
+    {
+      "slot_id": "twilight_shear",
+      "label": "Twilight Shear",
+      "class": "sword",
+      "target_length_m": 0.608,
+      "mesh_ops": {
+        "blade_reshape": {
+          "guard_split_frac": 0.24,
+          "blade_length_scale": 1.1,
+          "blade_width_scale": 1.24,
+          "blade_thick_scale": 1.0,
+          "belly_z": -0.028,
+          "tip_taper": 0.46,
+          "curve_z": -0.048,
+          "guard_scale_yz": [
+            1.08,
+            1.18
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_slash_crystallis"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            1,
+            0,
+            0
+          ],
+          "grip_point_source": [
+            -15.12,
+            18.2,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_crystallis.png"
+          }
+        }
+      ],
+      "texture_style": {
+        "theme": "serrated_ossuary",
+        "size": 512,
+        "force_authored": true
+      }
+    },
+    {
+      "slot_id": "vestry_shard",
+      "label": "Vestry Shard",
+      "class": "sword",
+      "target_length_m": 0.502,
+      "mesh_ops": {
+        "blade_reshape": {
+          "guard_split_frac": 0.26,
+          "blade_length_scale": 1.14,
+          "blade_width_scale": 1.14,
+          "blade_thick_scale": 1.0,
+          "belly_z": 0.028,
+          "tip_taper": 0.5,
+          "curve_z": 0.048,
+          "guard_scale_yz": [
+            1.05,
+            1.15
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+          "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/dagger2.obj",
+          "object_names": [
+            "dagger2"
+          ],
+          "source_forward": [
+            0,
+            0,
+            1
+          ],
+          "source_up": [
+            0,
+            1,
+            0
+          ],
+          "grip_point_source": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "texture_map": {
+            "*": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_dagger2_a.png"
+          }
+        }
+      ]
+    },
+    {
+      "slot_id": "bone_ladder",
+      "label": "Bone Ladder",
+      "class": "polearm",
+      "target_length_m": 1.383,
+      "mesh_ops": {
+        "extend_pole": {
+          "head_split_frac": 0.56,
+          "target_length_m": 1.383,
+          "base_length_m": 1.05,
+          "head_scale": 1.48,
+          "shaft_radius_scale": 1.45,
+          "grip_frac": 0.38,
+          "grip_swell": 0.16,
+          "ferrule_cap": true
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/double-blade",
+          "source_file": "double-blade/extracted/double_blade.zip/double blade.blend",
+          "object_names": [
+            "shaft",
+            "blade1",
+            "blade2"
+          ],
+          "source_forward": [
+            0,
+            0,
+            1
+          ],
+          "source_up": [
+            0,
+            1,
+            0
+          ],
+          "grip_point_source": [
+            0.0,
+            0.0,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "slot_id": "merchant_scales",
+      "label": "Merchant's Scales",
+      "class": "polearm",
+      "target_length_m": 1.071,
+      "mesh_ops": {
+        "extend_pole": {
+          "head_split_frac": 0.62,
+          "target_length_m": 1.071,
+          "base_length_m": 0.66,
+          "head_scale": 1.16,
+          "shaft_radius_scale": 0.95,
+          "grip_frac": 0.36,
+          "grip_swell": 0.16,
+          "ferrule_cap": true
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_throw_hatchet"
+          ],
+          "source_forward": [
+            -1,
+            0,
+            0
+          ],
+          "source_up": [
+            0,
+            1,
+            0
+          ],
+          "grip_point_source": [
+            -15.4867,
+            30.3321,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_axe.png"
+          }
+        }
+      ]
+    },
+    {
+      "slot_id": "mourning_oar",
+      "label": "Mourning Oar",
+      "class": "polearm",
+      "target_length_m": 1.228,
+      "mesh_ops": {
+        "extend_pole": {
+          "head_split_frac": 0.65,
+          "target_length_m": 1.228,
+          "base_length_m": 0.72,
+          "head_scale": 1.15,
+          "shaft_radius_scale": 0.92,
+          "grip_frac": 0.36,
+          "grip_swell": 0.16,
+          "ferrule_cap": true
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_slash_axe"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            1,
+            0,
+            0
+          ],
+          "grip_point_source": [
+            -20.2536,
+            17.9411,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Slash/weapon_slash_axe.png"
+          }
+        }
+      ]
+    },
+    {
+      "slot_id": "requiem_crook",
+      "label": "Requiem Crook",
+      "class": "polearm",
+      "target_length_m": 1.321,
+      "mesh_ops": {
+        "extend_pole": {
+          "head_split_frac": 0.68,
+          "target_length_m": 1.321,
+          "base_length_m": 0.84,
+          "head_scale": 1.18,
+          "shaft_radius_scale": 0.9,
+          "grip_frac": 0.36,
+          "grip_swell": 0.15,
+          "ferrule_cap": true
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+          "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/scythe.obj",
+          "object_names": [
+            "scythe"
+          ],
+          "source_forward": [
+            0,
+            0,
+            1
+          ],
+          "source_up": [
+            0,
+            1,
+            0
+          ],
+          "grip_point_source": [
+            0.0,
+            0.0,
+            -0.25
+          ],
+          "texture_map": {
+            "*": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/texture_scythe.png"
+          }
+        }
+      ]
+    },
+    {
+      "slot_id": "sunken_abbot",
+      "label": "Proscenium Shear-Halberd",
+      "class": "polearm",
+      "target_length_m": 1.37,
+      "mesh_ops": {
+        "extend_pole": {
+          "head_split_frac": 0.64,
+          "target_length_m": 1.37,
+          "base_length_m": 1.05,
+          "head_scale": 1.48,
+          "shaft_radius_scale": 1.45,
+          "grip_frac": 0.36,
+          "grip_swell": 0.16,
+          "ferrule_cap": true
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/single-blade",
+          "source_file": "single-blade/slashing_spear.obj",
+          "object_names": [
+            "shaft",
+            "blade1"
+          ],
+          "source_forward": [
+            0,
+            0,
+            -1
+          ],
+          "source_up": [
+            0,
+            1,
+            0
+          ],
+          "grip_point_source": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "slot_id": "tithe_chisel",
+      "label": "Tithe Chisel",
+      "class": "polearm",
+      "target_length_m": 1.311,
+      "mesh_ops": {
+        "extend_pole": {
+          "head_split_frac": 0.72,
+          "target_length_m": 1.311,
+          "base_length_m": 0.65,
+          "head_scale": 1.08,
+          "shaft_radius_scale": 1.15,
+          "grip_frac": 0.36,
+          "grip_swell": 0.16,
+          "ferrule_cap": true
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_throw_pilum"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            1,
+            0,
+            0
+          ],
+          "grip_point_source": [
+            -26.5,
+            28.4429,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Throw/weapon_throw_pilum.png"
+          }
+        }
+      ]
+    },
+    {
+      "slot_id": "baroness_glass",
+      "label": "Grafting Knuckle",
+      "class": "pistol",
+      "target_length_m": 0.497,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.5,
+          "barrel_length_scale": 0.78,
+          "barrel_radius_scale": 1.22,
+          "muzzle_flare": 0.3,
+          "body_scale": [
+            1.0,
+            1.12,
+            1.08
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/antique-guns",
+          "source_file": "antique-guns/antique guns.blend",
+          "object_names": [
+            "revolver2"
+          ],
+          "source_forward": [
+            1,
+            0,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -1.2,
+            0.0,
+            1.8
+          ]
+        }
+      ],
+      "capacity": 6
+    },
+    {
+      "slot_id": "borrowed_minute",
+      "label": "Napbreaker",
+      "class": "pistol",
+      "target_length_m": 0.4,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.5,
+          "barrel_length_scale": 0.76,
+          "barrel_radius_scale": 1.24,
+          "muzzle_flare": 0.34,
+          "body_scale": [
+            1.0,
+            1.1,
+            1.08
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_small_vulcan"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -22.14,
+            7.2,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_vulcan.png"
+          }
+        }
+      ],
+      "capacity": 10
+    },
+    {
+      "slot_id": "condemned_visage",
+      "label": "Breathmark Pistol",
+      "class": "pistol",
+      "target_length_m": 0.388,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.5,
+          "barrel_length_scale": 0.75,
+          "barrel_radius_scale": 1.25,
+          "muzzle_flare": 0.36,
+          "body_scale": [
+            1.0,
+            1.1,
+            1.08
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_small_pagan"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -18.0,
+            7.2,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_pagan.png"
+          }
+        }
+      ],
+      "capacity": 4
+    },
+    {
+      "slot_id": "pilgrims_compass",
+      "label": "Azimuth Palm",
+      "class": "pistol",
+      "target_length_m": 0.332,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.52,
+          "barrel_length_scale": 0.8,
+          "barrel_radius_scale": 1.2,
+          "muzzle_flare": 0.28,
+          "body_scale": [
+            1.0,
+            1.08,
+            1.06
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_small_pistol"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -26.0,
+            7.2,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_pistol.png"
+          }
+        }
+      ],
+      "capacity": 5
+    },
+    {
+      "slot_id": "sigil_fingers",
+      "label": "Soot Cup",
+      "class": "pistol",
+      "target_length_m": 0.339,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.5,
+          "barrel_length_scale": 0.78,
+          "barrel_radius_scale": 1.22,
+          "muzzle_flare": 0.34,
+          "body_scale": [
+            1.0,
+            1.1,
+            1.06
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_small_teppo"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -28.0,
+            7.2,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_teppo.png"
+          }
+        }
+      ],
+      "capacity": 8
+    },
+    {
+      "slot_id": "vesper_bellows",
+      "label": "Offset Palm",
+      "class": "pistol",
+      "target_length_m": 0.334,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.5,
+          "barrel_length_scale": 0.76,
+          "barrel_radius_scale": 1.24,
+          "muzzle_flare": 0.32,
+          "body_scale": [
+            1.0,
+            1.1,
+            1.08
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_small_pystal"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -20.0,
+            7.2,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Small/weapon_small_pystal.png"
+          }
+        }
+      ],
+      "capacity": 12
+    },
+    {
+      "slot_id": "abbey_positive",
+      "label": "Abbey Positive",
+      "class": "rifle",
+      "target_length_m": 1.185,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.5,
+          "barrel_length_scale": 0.82,
+          "barrel_radius_scale": 1.22,
+          "muzzle_flare": 0.36,
+          "body_scale": [
+            1.0,
+            1.1,
+            1.06
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_large_osseum"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -17.0,
+            -14.5,
+            -1.7
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_osseum.png"
+          }
+        }
+      ],
+      "capacity": 6,
+      "lever_pivot": [
+        0.06,
+        0.0,
+        -0.22
+      ],
+      "lever_scale": 1.55
+    },
+    {
+      "slot_id": "chimes_of_ice",
+      "label": "Chimes of Ice",
+      "class": "rifle",
+      "target_length_m": 0.945,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.5,
+          "barrel_length_scale": 0.78,
+          "barrel_radius_scale": 1.24,
+          "muzzle_flare": 0.34,
+          "body_scale": [
+            1.0,
+            1.1,
+            1.08
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_large_barbar"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -12.9865,
+            -16.1928,
+            -1.6509
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_barbar.png"
+          }
+        }
+      ],
+      "capacity": 5,
+      "lever_pivot": [
+        0.06,
+        0.0,
+        -0.14
+      ],
+      "lever_scale": 1.35
+    },
+    {
+      "slot_id": "comet_brood",
+      "label": "Comet Brood",
+      "class": "rifle",
+      "target_length_m": 0.905,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.48,
+          "barrel_length_scale": 0.82,
+          "barrel_radius_scale": 1.22,
+          "muzzle_flare": 0.42,
+          "body_scale": [
+            1.0,
+            1.12,
+            1.08
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/antique-guns",
+          "source_file": "antique-guns/antique guns.blend",
+          "object_names": [
+            "blunderbuss"
+          ],
+          "source_forward": [
+            1,
+            0,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -1.2,
+            0.0,
+            -0.5
+          ]
+        }
+      ],
+      "capacity": 4
+    },
+    {
+      "slot_id": "dolmen_oracle",
+      "label": "Dolmen Oracle",
+      "class": "rifle",
+      "target_length_m": 1.065,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.5,
+          "barrel_length_scale": 0.8,
+          "barrel_radius_scale": 1.22,
+          "muzzle_flare": 0.35,
+          "body_scale": [
+            1.0,
+            1.1,
+            1.06
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_large_hydra"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -21.0,
+            -14.5,
+            -1.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_hydra.png"
+          }
+        }
+      ],
+      "capacity": 4,
+      "lever_pivot": [
+        0.08,
+        0.0,
+        -0.095
+      ],
+      "lever_scale": 1.25,
+      "texture_style": {
+        "theme": "serrated_ossuary",
+        "size": 512,
+        "force_authored": true
+      }
+    },
+    {
+      "slot_id": "rook_of_frost",
+      "label": "Rook of Frost",
+      "class": "rifle",
+      "target_length_m": 0.795,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.5,
+          "barrel_length_scale": 0.78,
+          "barrel_radius_scale": 1.2,
+          "muzzle_flare": 0.28,
+          "body_scale": [
+            1.0,
+            1.08,
+            1.06
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_medium_harpoon"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -26.0,
+            -3.5,
+            0.0
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Medium/weapon_medium_harpoon.png"
+          }
+        }
+      ],
+      "capacity": 6
+    },
+    {
+      "slot_id": "triune_obelisk",
+      "label": "Triune Projector",
+      "class": "rifle",
+      "target_length_m": 1.13,
+      "mesh_ops": {
+        "barrel_reshape": {
+          "barrel_split_frac": 0.5,
+          "barrel_length_scale": 0.8,
+          "barrel_radius_scale": 1.22,
+          "muzzle_flare": 0.36,
+          "body_scale": [
+            1.0,
+            1.1,
+            1.08
+          ]
+        }
+      },
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "object_names": [
+            "weapon_large_logneus"
+          ],
+          "source_forward": [
+            0,
+            1,
+            0
+          ],
+          "source_up": [
+            0,
+            0,
+            1
+          ],
+          "grip_point_source": [
+            -24.0252,
+            -16.5211,
+            -1.5885
+          ],
+          "texture_map": {
+            "*": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/Large/weapon_large_logneus.png"
+          }
+        }
+      ],
+      "capacity": 5,
+      "lever_pivot": [
+        0.06,
+        0.0,
+        -0.21
+      ],
+      "lever_scale": 1.55
+    }
+  ]
+}

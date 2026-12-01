@@ -1,0 +1,1745 @@
+{
+  "set_id": "set_01_infirmary_relic",
+  "title": "Infirmary Relic (Weathered Iron, Tarnished Brass & Oxblood)",
+  "description": "Balanced historical gothic-infirmary silhouettes from single CC0 weapon bases; weathered forged wrought iron, tarnished brass, dark walnut wood, and worn oxblood linen wraps.",
+  "recipe": "set_01_infirmary_relic.json",
+  "texture_style": "infirmary_relic",
+  "grade": {
+    "max_tex_size": 512,
+    "hue_shift_deg": -3.0,
+    "saturation": 0.72,
+    "contrast": 1.08,
+    "brightness": -0.01,
+    "gamma": 1.02,
+    "tint_rgb": [
+      0.94,
+      0.89,
+      0.83
+    ],
+    "shadow_rgb": [
+      0.032,
+      0.028,
+      0.03
+    ],
+    "highlight_rgb": [
+      0.99,
+      0.95,
+      0.89
+    ],
+    "metal_sheen": 0.1,
+    "grain": 0.014,
+    "dither": 0.01,
+    "posterize_bits": 5
+  },
+  "weapons": [
+    {
+      "slot_id": "hourhand_rapier",
+      "label": "Hourhand Rapier",
+      "night_study_id": "tideglass_hanger",
+      "night_study_label": "Tideglass Hanger",
+      "class": "sword",
+      "model": "models/sword/hourhand_rapier.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "blade_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/long-sword-%E2%80%93-knights-trust",
+      "source_file": "long-sword-\u2013-knights-trust/extracted/Quandtum_LongSword_KnightsTrust.zip/LongSword_KnightsTrust_Quandtum.blend",
+      "source_sha256": "fce67ffad87d9a1812cf815e3f583c817d361f20ee573eec1e184ee86eb4bfdc",
+      "source_pages": [
+        "https://opengameart.org/content/long-sword-%E2%80%93-knights-trust"
+      ],
+      "source_files": [
+        "long-sword-\u2013-knights-trust/extracted/Quandtum_LongSword_KnightsTrust.zip/LongSword_KnightsTrust_Quandtum.blend"
+      ],
+      "source_sha256s": {
+        "long-sword-\u2013-knights-trust/extracted/Quandtum_LongSword_KnightsTrust.zip/LongSword_KnightsTrust_Quandtum.blend": "fce67ffad87d9a1812cf815e3f583c817d361f20ee573eec1e184ee86eb4bfdc"
+      },
+      "source_objects": [
+        "Sword.LoPoly"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/long-sword-%E2%80%93-knights-trust",
+          "source_file": "long-sword-\u2013-knights-trust/extracted/Quandtum_LongSword_KnightsTrust.zip/LongSword_KnightsTrust_Quandtum.blend",
+          "source_sha256": "fce67ffad87d9a1812cf815e3f583c817d361f20ee573eec1e184ee86eb4bfdc",
+          "source_objects": [
+            "Sword.LoPoly"
+          ],
+          "triangles": 936
+        }
+      ],
+      "triangles": 936,
+      "surfaces": 1,
+      "length_m": 0.718,
+      "skins": [
+        "skins/d219648097568bdc20d7.tga"
+      ],
+      "md3_sha256": "fd7c769fbebc6e9ac62ec542017d1149ca7d96b45de5c3d6b3e74206a5bed8fc"
+    },
+    {
+      "slot_id": "last_processional",
+      "label": "Last Processional",
+      "night_study_id": "dipfoil",
+      "night_study_label": "Dipfoil",
+      "class": "sword",
+      "model": "models/sword/last_processional.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "blade_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/w001-hand-painted-composite-sword",
+      "source_file": "w001-hand-painted-composite-sword/extracted/Sword_3.zip/U5/sword.blend",
+      "source_sha256": "f28843f3fd80b5e898661b6896b2dc75e5091ee847bf29c0e7a9fcea03aa7bf2",
+      "source_pages": [
+        "https://opengameart.org/content/w001-hand-painted-composite-sword"
+      ],
+      "source_files": [
+        "w001-hand-painted-composite-sword/extracted/Sword_3.zip/U5/sword.blend"
+      ],
+      "source_sha256s": {
+        "w001-hand-painted-composite-sword/extracted/Sword_3.zip/U5/sword.blend": "f28843f3fd80b5e898661b6896b2dc75e5091ee847bf29c0e7a9fcea03aa7bf2"
+      },
+      "source_objects": [
+        "Model"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/w001-hand-painted-composite-sword",
+          "source_file": "w001-hand-painted-composite-sword/extracted/Sword_3.zip/U5/sword.blend",
+          "source_sha256": "f28843f3fd80b5e898661b6896b2dc75e5091ee847bf29c0e7a9fcea03aa7bf2",
+          "source_objects": [
+            "Model"
+          ],
+          "triangles": 466
+        }
+      ],
+      "triangles": 466,
+      "surfaces": 1,
+      "length_m": 0.6629999999999999,
+      "skins": [
+        "skins/aba55f8651e7894e7ebc.tga"
+      ],
+      "md3_sha256": "395c445168458e7c6db4e96cddd32415547bba2a3bb7d64dbff0de5077f9ab57"
+    },
+    {
+      "slot_id": "pallid_moon",
+      "label": "Pallid Moon",
+      "night_study_id": "pith_sabre",
+      "night_study_label": "Pith Sabre",
+      "class": "sword",
+      "model": "models/sword/pallid_moon.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "blade_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_slash_khopesh"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_slash_khopesh"
+          ],
+          "triangles": 540
+        }
+      ],
+      "triangles": 540,
+      "surfaces": 1,
+      "length_m": 0.577,
+      "skins": [
+        "skins/dc3b8b0a48d694d0d095.tga"
+      ],
+      "md3_sha256": "715de59150541805046aef6c9e0d91dcd1dd3da377680ed13fd23ab0b272cd2e"
+    },
+    {
+      "slot_id": "sainted_sabre",
+      "label": "Sainted Sabre",
+      "night_study_id": "craquelure_edge",
+      "night_study_label": "Craquelure Edge",
+      "class": "sword",
+      "model": "models/sword/sainted_sabre.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "blade_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+      "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/sword.obj",
+      "source_sha256": "95ca04440745200ea2aae203f21c46bbcc838af09ae4974995433c2c128fcdb9",
+      "source_pages": [
+        "https://opengameart.org/content/kutejnikovs-weapons-3d"
+      ],
+      "source_files": [
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/sword.obj"
+      ],
+      "source_sha256s": {
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/sword.obj": "95ca04440745200ea2aae203f21c46bbcc838af09ae4974995433c2c128fcdb9"
+      },
+      "source_objects": [
+        "sword"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+          "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/sword.obj",
+          "source_sha256": "95ca04440745200ea2aae203f21c46bbcc838af09ae4974995433c2c128fcdb9",
+          "source_objects": [
+            "sword"
+          ],
+          "triangles": 130
+        }
+      ],
+      "triangles": 130,
+      "surfaces": 1,
+      "length_m": 0.624,
+      "skins": [
+        "skins/188ae463be9a51185697.tga"
+      ],
+      "md3_sha256": "ab8c764ba5217e575657b0606b67416ae76f82b8aa112df0e1bb848571a2dacc"
+    },
+    {
+      "slot_id": "twilight_shear",
+      "label": "Twilight Shear",
+      "night_study_id": "seamstress_moon",
+      "night_study_label": "Seamstress Moon",
+      "class": "sword",
+      "model": "models/sword/twilight_shear.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "blade_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/serrated-sword",
+      "source_file": "serrated-sword/Sword_001_OBJ.OBJ",
+      "source_sha256": "a7d555cf9cc013b0f8f8d24f05d2ae597b909c83341e728b80eca90bbe22260e",
+      "source_pages": [
+        "https://opengameart.org/content/serrated-sword"
+      ],
+      "source_files": [
+        "serrated-sword/Sword_001_OBJ.OBJ"
+      ],
+      "source_sha256s": {
+        "serrated-sword/Sword_001_OBJ.OBJ": "a7d555cf9cc013b0f8f8d24f05d2ae597b909c83341e728b80eca90bbe22260e"
+      },
+      "source_objects": [
+        "Sword_001_OBJ"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/serrated-sword",
+          "source_file": "serrated-sword/Sword_001_OBJ.OBJ",
+          "source_sha256": "a7d555cf9cc013b0f8f8d24f05d2ae597b909c83341e728b80eca90bbe22260e",
+          "source_objects": [
+            "Sword_001_OBJ"
+          ],
+          "triangles": 944
+        }
+      ],
+      "triangles": 944,
+      "surfaces": 1,
+      "length_m": 0.608,
+      "skins": [
+        "skins/292ab1aa8a537ce87ce4.tga"
+      ],
+      "md3_sha256": "ce7fa3c274c06b899baa1a6692f7960b7efc5b86ab624625916b052b75fe44e1"
+    },
+    {
+      "slot_id": "vestry_shard",
+      "label": "Vestry Shard",
+      "night_study_id": "chase_blade",
+      "night_study_label": "Chase Blade",
+      "class": "sword",
+      "model": "models/sword/vestry_shard.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "blade_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+      "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/dagger.obj",
+      "source_sha256": "8dc324de0aa98607c737c3a68d1a595208547a8d3644338487bdd5c9c90337b2",
+      "source_pages": [
+        "https://opengameart.org/content/kutejnikovs-weapons-3d"
+      ],
+      "source_files": [
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/dagger.obj"
+      ],
+      "source_sha256s": {
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/dagger.obj": "8dc324de0aa98607c737c3a68d1a595208547a8d3644338487bdd5c9c90337b2"
+      },
+      "source_objects": [
+        "dagger"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+          "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/dagger.obj",
+          "source_sha256": "8dc324de0aa98607c737c3a68d1a595208547a8d3644338487bdd5c9c90337b2",
+          "source_objects": [
+            "dagger"
+          ],
+          "triangles": 116
+        }
+      ],
+      "triangles": 116,
+      "surfaces": 1,
+      "length_m": 0.502,
+      "skins": [
+        "skins/1e0acdc63cfab9f7f530.tga"
+      ],
+      "md3_sha256": "c72087d0beffd2404b7be93c4215df6f4c35ad086bf75ada6a430e11262c002a"
+    },
+    {
+      "slot_id": "bone_ladder",
+      "label": "Bone Ladder",
+      "night_study_id": "caisson_gaff_halberd",
+      "night_study_label": "Caisson Gaff-Halberd",
+      "class": "polearm",
+      "model": "models/polearm/bone_ladder.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "extend_pole"
+      ],
+      "source_page": "https://opengameart.org/content/single-blade",
+      "source_file": "single-blade/slashing_spear.obj",
+      "source_sha256": "059adc7a8aa54fed4c51de4b5e412137eb883ff1ba7ee799976e2886d6587037",
+      "source_pages": [
+        "https://opengameart.org/content/single-blade"
+      ],
+      "source_files": [
+        "single-blade/slashing_spear.obj"
+      ],
+      "source_sha256s": {
+        "single-blade/slashing_spear.obj": "059adc7a8aa54fed4c51de4b5e412137eb883ff1ba7ee799976e2886d6587037"
+      },
+      "source_objects": [
+        "shaft",
+        "blade1"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/single-blade",
+          "source_file": "single-blade/slashing_spear.obj",
+          "source_sha256": "059adc7a8aa54fed4c51de4b5e412137eb883ff1ba7ee799976e2886d6587037",
+          "source_objects": [
+            "shaft",
+            "blade1"
+          ],
+          "triangles": 1164
+        }
+      ],
+      "triangles": 2268,
+      "surfaces": 3,
+      "length_m": 1.3830000342178344,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/d9d766697b13f1ae15e9.tga"
+      ],
+      "md3_sha256": "d4b0e60367c71f6388c925df3ba3e169bc07dd7a3d5dfc563ebb3e12c3c0970c"
+    },
+    {
+      "slot_id": "merchant_scales",
+      "label": "Merchant's Scales",
+      "night_study_id": "meridian_halberd",
+      "night_study_label": "Meridian Transit Halberd",
+      "class": "polearm",
+      "model": "models/polearm/merchant_scales.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "extend_pole"
+      ],
+      "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+      "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/scythe.obj",
+      "source_sha256": "f4e2e2b828d04939528aca7f90daac5b12f32624193225d576f0ba841fd67223",
+      "source_pages": [
+        "https://opengameart.org/content/kutejnikovs-weapons-3d"
+      ],
+      "source_files": [
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/scythe.obj"
+      ],
+      "source_sha256s": {
+        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/scythe.obj": "f4e2e2b828d04939528aca7f90daac5b12f32624193225d576f0ba841fd67223"
+      },
+      "source_objects": [
+        "scythe"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+          "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/scythe.obj",
+          "source_sha256": "f4e2e2b828d04939528aca7f90daac5b12f32624193225d576f0ba841fd67223",
+          "source_objects": [
+            "scythe"
+          ],
+          "triangles": 188
+        }
+      ],
+      "triangles": 392,
+      "surfaces": 2,
+      "length_m": 1.0710000038719176,
+      "skins": [
+        "skins/1130f2aac493dcd05e40.tga",
+        "skins/439ffc5338cfa9fcf8a1.tga"
+      ],
+      "md3_sha256": "356997774215e217aca7d96e1d620e52e800c013704d79c8abb36fcc38c5da94"
+    },
+    {
+      "slot_id": "mourning_oar",
+      "label": "Mourning Oar",
+      "night_study_id": "pruning_crown_halberd",
+      "night_study_label": "Pruning-Crown Halberd",
+      "class": "polearm",
+      "model": "models/polearm/mourning_oar.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "extend_pole"
+      ],
+      "source_page": "https://opengameart.org/content/double-blade",
+      "source_file": "double-blade/extracted/double_blade.zip/double blade.blend",
+      "source_sha256": "2bb69194c0864e1814da29ba50e077f3e3e3a32a5ba5f099c9de622abd7780cc",
+      "source_pages": [
+        "https://opengameart.org/content/double-blade"
+      ],
+      "source_files": [
+        "double-blade/extracted/double_blade.zip/double blade.blend"
+      ],
+      "source_sha256s": {
+        "double-blade/extracted/double_blade.zip/double blade.blend": "2bb69194c0864e1814da29ba50e077f3e3e3a32a5ba5f099c9de622abd7780cc"
+      },
+      "source_objects": [
+        "shaft",
+        "blade1",
+        "blade2"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/double-blade",
+          "source_file": "double-blade/extracted/double_blade.zip/double blade.blend",
+          "source_sha256": "2bb69194c0864e1814da29ba50e077f3e3e3a32a5ba5f099c9de622abd7780cc",
+          "source_objects": [
+            "shaft",
+            "blade1",
+            "blade2"
+          ],
+          "triangles": 1500
+        }
+      ],
+      "triangles": 2408,
+      "surfaces": 2,
+      "length_m": 1.2280000448226929,
+      "skins": [
+        "skins/d9d766697b13f1ae15e9.tga"
+      ],
+      "md3_sha256": "54da77bf4c905b0e5743baffc47768a103cf757a40a802c272cd882b4883f2fa"
+    },
+    {
+      "slot_id": "requiem_crook",
+      "label": "Requiem Crook",
+      "night_study_id": "kiln_peel_glaive",
+      "night_study_label": "Kiln-Peel Glaive",
+      "class": "polearm",
+      "model": "models/polearm/requiem_crook.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "extend_pole"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_throw_hatchet"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_throw_hatchet"
+          ],
+          "triangles": 92
+        }
+      ],
+      "triangles": 386,
+      "surfaces": 2,
+      "length_m": 1.3210000300979614,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/e141a67a065d5980bc1d.tga"
+      ],
+      "md3_sha256": "af3864e5c055c61f59ed9955ec83348583f3025721f2864036cdf89164220c09"
+    },
+    {
+      "slot_id": "sunken_abbot",
+      "label": "Proscenium Shear-Halberd",
+      "night_study_id": "proscenium_halberd",
+      "night_study_label": "Proscenium Shear-Halberd",
+      "class": "polearm",
+      "model": "models/polearm/sunken_abbot.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "extend_pole"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_slash_axe"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_slash_axe"
+          ],
+          "triangles": 92
+        }
+      ],
+      "triangles": 388,
+      "surfaces": 2,
+      "length_m": 1.370000000667572,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/e141a67a065d5980bc1d.tga"
+      ],
+      "md3_sha256": "e842c8e298a544d360c7cfcfe33c51c1c32ae205bac37de89683a7d0289ed303"
+    },
+    {
+      "slot_id": "tithe_chisel",
+      "label": "Tithe Chisel",
+      "night_study_id": "imposition_glaive",
+      "night_study_label": "Imposition Glaive",
+      "class": "polearm",
+      "model": "models/polearm/tithe_chisel.md3",
+      "frames": 1,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle"
+      ],
+      "mechanism": null,
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "extend_pole"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_throw_pilum"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_throw_pilum"
+          ],
+          "triangles": 22
+        }
+      ],
+      "triangles": 214,
+      "surfaces": 2,
+      "length_m": 1.3109999813652038,
+      "skins": [
+        "skins/00db2b7506c98b13eec3.tga",
+        "skins/439ffc5338cfa9fcf8a1.tga"
+      ],
+      "md3_sha256": "421d78be37115e46ebe4971f0c38b6f4b681c36cbdf0707ec4cfb27c301b69f8"
+    },
+    {
+      "slot_id": "baroness_glass",
+      "label": "Grafting Knuckle",
+      "night_study_id": "grafting_knuckle",
+      "night_study_label": "Grafting Knuckle",
+      "class": "pistol",
+      "model": "models/pistol/baroness_glass.md3",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder"
+      ],
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 6,
+        "index_deg": 60.0,
+        "cylinder_anchor": [
+          0.10128,
+          0.0,
+          0.0719
+        ],
+        "cylinder_scale": 1.22,
+        "drum_radius_m": 0.03355,
+        "open_travel_m": 0.08007,
+        "window_carve": "bmesh_carve"
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/antique-guns",
+      "source_file": "antique-guns/antique guns.blend",
+      "source_sha256": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca",
+      "source_pages": [
+        "https://opengameart.org/content/antique-guns"
+      ],
+      "source_files": [
+        "antique-guns/antique guns.blend"
+      ],
+      "source_sha256s": {
+        "antique-guns/antique guns.blend": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca"
+      },
+      "source_objects": [
+        "revolver2"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/antique-guns",
+          "source_file": "antique-guns/antique guns.blend",
+          "source_sha256": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca",
+          "source_objects": [
+            "revolver2"
+          ],
+          "triangles": 2874
+        }
+      ],
+      "triangles": 4802,
+      "surfaces": 8,
+      "length_m": 0.4970000088214874,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/d9d766697b13f1ae15e9.tga"
+      ],
+      "md3_sha256": "c96d3d27058799907d10b3bcdb74836c11b6ccf90fc2610a9f5acde071b6bce6",
+      "capacity": 6
+    },
+    {
+      "slot_id": "borrowed_minute",
+      "label": "Napbreaker",
+      "night_study_id": "napbreaker",
+      "night_study_label": "Napbreaker",
+      "class": "pistol",
+      "model": "models/pistol/borrowed_minute.md3",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder"
+      ],
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 10,
+        "index_deg": 36.0,
+        "cylinder_anchor": [
+          0.0906,
+          0.0,
+          0.04271
+        ],
+        "cylinder_scale": 1.1765,
+        "drum_radius_m": 0.03647,
+        "open_travel_m": 0.08547,
+        "window_carve": "bmesh_carve"
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/antique-guns",
+      "source_file": "antique-guns/antique guns.blend",
+      "source_sha256": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca",
+      "source_pages": [
+        "https://opengameart.org/content/antique-guns"
+      ],
+      "source_files": [
+        "antique-guns/antique guns.blend"
+      ],
+      "source_sha256s": {
+        "antique-guns/antique guns.blend": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca"
+      },
+      "source_objects": [
+        "revolver"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/antique-guns",
+          "source_file": "antique-guns/antique guns.blend",
+          "source_sha256": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca",
+          "source_objects": [
+            "revolver"
+          ],
+          "triangles": 2008
+        }
+      ],
+      "triangles": 4236,
+      "surfaces": 7,
+      "length_m": 0.4000000134110451,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/d9d766697b13f1ae15e9.tga"
+      ],
+      "md3_sha256": "78fb0af8439938e6b576c68b74e53f2ff7e15b2a5f0f543a23fc5801ab4477c5",
+      "capacity": 10
+    },
+    {
+      "slot_id": "condemned_visage",
+      "label": "Breathmark Pistol",
+      "night_study_id": "breathmark_pistol",
+      "night_study_label": "Breathmark Pistol",
+      "class": "pistol",
+      "model": "models/pistol/condemned_visage.md3",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder"
+      ],
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 4,
+        "index_deg": 90.0,
+        "cylinder_anchor": [
+          0.09488,
+          0.0,
+          0.02106
+        ],
+        "cylinder_scale": 1.1412,
+        "drum_radius_m": 0.0291,
+        "open_travel_m": 0.07183,
+        "window_carve": "bmesh_carve"
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_small_pistol"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_small_pistol"
+          ],
+          "triangles": 242
+        }
+      ],
+      "triangles": 1368,
+      "surfaces": 6,
+      "length_m": 0.38799998909235,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/d8c6fa4a3f2fb1b78668.tga"
+      ],
+      "md3_sha256": "96d4ddbf3fd4cb6142b074157eaf483c046c0ba75d7e28f93d72e382f860230a",
+      "capacity": 4
+    },
+    {
+      "slot_id": "pilgrims_compass",
+      "label": "Azimuth Palm",
+      "night_study_id": "azimuth_palm",
+      "night_study_label": "Azimuth Palm",
+      "class": "pistol",
+      "model": "models/pistol/pilgrims_compass.md3",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder"
+      ],
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 5,
+        "index_deg": 72.0,
+        "cylinder_anchor": [
+          0.08021,
+          0.0,
+          0.02332
+        ],
+        "cylinder_scale": 0.9765,
+        "drum_radius_m": 0.02588,
+        "open_travel_m": 0.06587,
+        "window_carve": "bmesh_carve"
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_small_teppo"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_small_teppo"
+          ],
+          "triangles": 144
+        }
+      ],
+      "triangles": 1358,
+      "surfaces": 6,
+      "length_m": 0.3320000097155571,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/61110d997d7b8601b400.tga"
+      ],
+      "md3_sha256": "b73fabd80db1055dc8a40856d2f253143c17ec6adbace1251315737846a4b6f3",
+      "capacity": 5
+    },
+    {
+      "slot_id": "sigil_fingers",
+      "label": "Soot Cup",
+      "night_study_id": "soot_cup",
+      "night_study_label": "Soot Cup",
+      "class": "pistol",
+      "model": "models/pistol/sigil_fingers.md3",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder"
+      ],
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 8,
+        "index_deg": 45.0,
+        "cylinder_anchor": [
+          0.08178,
+          0.0,
+          0.0374
+        ],
+        "cylinder_scale": 0.9971,
+        "drum_radius_m": 0.02941,
+        "open_travel_m": 0.07241,
+        "window_carve": "bmesh_carve"
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_small_vulcan"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_small_vulcan"
+          ],
+          "triangles": 154
+        }
+      ],
+      "triangles": 1809,
+      "surfaces": 6,
+      "length_m": 0.33899999409914017,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/c4f1cb3730ce10a3ee1a.tga"
+      ],
+      "md3_sha256": "f0b2eb4137e8015a3ba0901e3a8a2342c8776c928885c8424976468051c8965c",
+      "capacity": 8
+    },
+    {
+      "slot_id": "vesper_bellows",
+      "label": "Offset Palm",
+      "night_study_id": "offset_palm",
+      "night_study_label": "Offset Palm",
+      "class": "pistol",
+      "model": "models/pistol/vesper_bellows.md3",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder"
+      ],
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 12,
+        "index_deg": 30.0,
+        "cylinder_anchor": [
+          0.08574,
+          0.0,
+          0.01999
+        ],
+        "cylinder_scale": 0.9824,
+        "drum_radius_m": 0.03193,
+        "open_travel_m": 0.07706,
+        "window_carve": "bmesh_carve"
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_small_verdant"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_small_verdant"
+          ],
+          "triangles": 310
+        }
+      ],
+      "triangles": 2398,
+      "surfaces": 6,
+      "length_m": 0.33399998396635056,
+      "skins": [
+        "skins/2f9fd0751722409af1da.tga",
+        "skins/439ffc5338cfa9fcf8a1.tga"
+      ],
+      "md3_sha256": "8793b4e33bda5f1f6ee93b8f3541c567d3480dbcf46df564e3fcd3abcb5705c4",
+      "capacity": 12
+    },
+    {
+      "slot_id": "abbey_positive",
+      "label": "Abbey Positive",
+      "night_study_id": "barometric_lever_rifle",
+      "night_study_label": "Barometric Lever-Rifle",
+      "class": "rifle",
+      "model": "models/rifle/abbey_positive.md3",
+      "frames": 40,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "rearm": {
+          "start": 1,
+          "count": 24
+        },
+        "fire": {
+          "start": 25,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_support_grip"
+      ],
+      "mechanism": {
+        "type": "lever_action",
+        "capacity": 6,
+        "lever_pivot": [
+          0.10603,
+          0.0,
+          0.008
+        ],
+        "lever_scale": 1.22,
+        "throw_deg": 52.0,
+        "bolt_travel_m": 0.06832
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/antique-guns",
+      "source_file": "antique-guns/antique guns.blend",
+      "source_sha256": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca",
+      "source_pages": [
+        "https://opengameart.org/content/antique-guns"
+      ],
+      "source_files": [
+        "antique-guns/antique guns.blend"
+      ],
+      "source_sha256s": {
+        "antique-guns/antique guns.blend": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca"
+      },
+      "source_objects": [
+        "blunderbuss"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/antique-guns",
+          "source_file": "antique-guns/antique guns.blend",
+          "source_sha256": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca",
+          "source_objects": [
+            "blunderbuss"
+          ],
+          "triangles": 1248
+        }
+      ],
+      "triangles": 1544,
+      "surfaces": 3,
+      "length_m": 1.185,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/d9d766697b13f1ae15e9.tga"
+      ],
+      "md3_sha256": "920baa176012dd970071398fac2ea921d66a4d1aed6808df1045d371d33bd6cf",
+      "capacity": 6
+    },
+    {
+      "slot_id": "chimes_of_ice",
+      "label": "Chimes of Ice",
+      "night_study_id": "lodestone_carbine",
+      "night_study_label": "Lodestone Lever-Carbine",
+      "class": "rifle",
+      "model": "models/rifle/chimes_of_ice.md3",
+      "frames": 40,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "rearm": {
+          "start": 1,
+          "count": 24
+        },
+        "fire": {
+          "start": 25,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_support_grip"
+      ],
+      "mechanism": {
+        "type": "lever_action",
+        "capacity": 5,
+        "lever_pivot": [
+          0.08455,
+          0.0,
+          -0.058
+        ],
+        "lever_scale": 0.9844,
+        "throw_deg": 52.0,
+        "bolt_travel_m": 0.05513
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_medium_arquebus"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_medium_arquebus"
+          ],
+          "triangles": 238
+        }
+      ],
+      "triangles": 534,
+      "surfaces": 3,
+      "length_m": 0.945,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/a0badc8b64ade35c7d02.tga"
+      ],
+      "md3_sha256": "dec2c9b82f3df80c1f0f16bbd449ebd78a2db2cdc1ff4d28e444e4fe65fcb192",
+      "capacity": 5
+    },
+    {
+      "slot_id": "comet_brood",
+      "label": "Comet Brood",
+      "night_study_id": "orangery_pip_rifle",
+      "night_study_label": "Orangery Pip-Rifle",
+      "class": "rifle",
+      "model": "models/rifle/comet_brood.md3",
+      "frames": 40,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "rearm": {
+          "start": 1,
+          "count": 24
+        },
+        "fire": {
+          "start": 25,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_support_grip"
+      ],
+      "mechanism": {
+        "type": "lever_action",
+        "capacity": 4,
+        "lever_pivot": [
+          0.08097,
+          0.0,
+          -0.03545
+        ],
+        "lever_scale": 0.9427,
+        "throw_deg": 52.0,
+        "bolt_travel_m": 0.05279
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/low-poly-crank-gun",
+      "source_file": "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle.fbx",
+      "source_sha256": "837f70bc569f19b77bd8f063f05726ce43d88b883fc71c370b5acc8a7a16fd70",
+      "source_pages": [
+        "https://opengameart.org/content/low-poly-crank-gun"
+      ],
+      "source_files": [
+        "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle.fbx"
+      ],
+      "source_sha256s": {
+        "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle.fbx": "837f70bc569f19b77bd8f063f05726ce43d88b883fc71c370b5acc8a7a16fd70"
+      },
+      "source_objects": [
+        "Crank Gun"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/low-poly-crank-gun",
+          "source_file": "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle.fbx",
+          "source_sha256": "837f70bc569f19b77bd8f063f05726ce43d88b883fc71c370b5acc8a7a16fd70",
+          "source_objects": [
+            "Crank Gun"
+          ],
+          "triangles": 1808
+        }
+      ],
+      "triangles": 2104,
+      "surfaces": 4,
+      "length_m": 0.9049999999999999,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/d9d766697b13f1ae15e9.tga"
+      ],
+      "md3_sha256": "099b6eae6513e8cb1173cd7e0394a98d15dd56f6ed14e47c922ba001c992e2ba",
+      "capacity": 4
+    },
+    {
+      "slot_id": "dolmen_oracle",
+      "label": "Dolmen Oracle",
+      "night_study_id": "pyrometer_carbine",
+      "night_study_label": "Pyrometer Carbine",
+      "class": "rifle",
+      "model": "models/rifle/dolmen_oracle.md3",
+      "frames": 40,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "rearm": {
+          "start": 1,
+          "count": 24
+        },
+        "fire": {
+          "start": 25,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_support_grip"
+      ],
+      "mechanism": {
+        "type": "lever_action",
+        "capacity": 4,
+        "lever_pivot": [
+          0.09529,
+          0.0,
+          -0.0427
+        ],
+        "lever_scale": 1.1094,
+        "throw_deg": 52.0,
+        "bolt_travel_m": 0.06212
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_medium_vaporia"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_medium_vaporia"
+          ],
+          "triangles": 648
+        }
+      ],
+      "triangles": 944,
+      "surfaces": 3,
+      "length_m": 1.065,
+      "skins": [
+        "skins/0e413a427a2a3985f04c.tga",
+        "skins/439ffc5338cfa9fcf8a1.tga"
+      ],
+      "md3_sha256": "971614debcc07be9d8d1b28d73fc6faf60edebdee64c956ae6c82571a4d59343",
+      "capacity": 4
+    },
+    {
+      "slot_id": "rook_of_frost",
+      "label": "Rook of Frost",
+      "night_study_id": "footlight_carbine",
+      "night_study_label": "Footlight Lever-Carbine",
+      "class": "rifle",
+      "model": "models/rifle/rook_of_frost.md3",
+      "frames": 40,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "rearm": {
+          "start": 1,
+          "count": 24
+        },
+        "fire": {
+          "start": 25,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_support_grip"
+      ],
+      "mechanism": {
+        "type": "lever_action",
+        "capacity": 6,
+        "lever_pivot": [
+          0.07113,
+          0.0,
+          -0.02537
+        ],
+        "lever_scale": 0.88,
+        "throw_deg": 52.0,
+        "bolt_travel_m": 0.04928
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_medium_noctua"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_medium_noctua"
+          ],
+          "triangles": 186
+        }
+      ],
+      "triangles": 482,
+      "surfaces": 3,
+      "length_m": 0.795,
+      "skins": [
+        "skins/33a80fa7a01379c605e6.tga",
+        "skins/439ffc5338cfa9fcf8a1.tga"
+      ],
+      "md3_sha256": "de2233c6fe64751e2e6682e788bbe435783776074fd9ca2314d9c52fa5607b13",
+      "capacity": 6
+    },
+    {
+      "slot_id": "triune_obelisk",
+      "label": "Triune Projector",
+      "night_study_id": "linotype_carbine",
+      "night_study_label": "Linotype Carbine",
+      "class": "rifle",
+      "model": "models/rifle/triune_obelisk.md3",
+      "frames": 40,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "rearm": {
+          "start": 1,
+          "count": 24
+        },
+        "fire": {
+          "start": 25,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_grip",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_support_grip"
+      ],
+      "mechanism": {
+        "type": "lever_action",
+        "capacity": 5,
+        "lever_pivot": [
+          0.10111,
+          0.0,
+          -0.01948
+        ],
+        "lever_scale": 1.1771,
+        "throw_deg": 52.0,
+        "bolt_travel_m": 0.06592
+      },
+      "texture_style": "infirmary_relic",
+      "mesh_ops": [
+        "barrel_reshape"
+      ],
+      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+      "source_pages": [
+        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      ],
+      "source_files": [
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      ],
+      "source_sha256s": {
+        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      },
+      "source_objects": [
+        "weapon_medium_harpoon"
+      ],
+      "parts": [
+        {
+          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
+          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
+          "source_objects": [
+            "weapon_medium_harpoon"
+          ],
+          "triangles": 280
+        }
+      ],
+      "triangles": 576,
+      "surfaces": 3,
+      "length_m": 1.13,
+      "skins": [
+        "skins/439ffc5338cfa9fcf8a1.tga",
+        "skins/505089dbffc5850a18f6.tga"
+      ],
+      "md3_sha256": "6c5f143c84b1bc45f9cc76fd2c457d0b1494f68a0fcc688633c90961b6526d17",
+      "capacity": 5
+    }
+  ]
+}

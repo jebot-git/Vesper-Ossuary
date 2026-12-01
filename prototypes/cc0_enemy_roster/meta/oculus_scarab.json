@@ -1,0 +1,89 @@
+{
+  "id": "oculus_scarab",
+  "name": "Conservatory Oculus",
+  "floor": "Floor 4",
+  "batch": 2,
+  "build_path": "sculpt_from_2d",
+  "archetype": "arachnid_carapace",
+  "floating": false,
+  "target_height_m": 0.78,
+  "model": "models/oculus_scarab.md3",
+  "skin": "skins/oculus_scarab_4aa495b324ec.tga",
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 1360,
+  "vertices": 914,
+  "bounds_rest_m": {
+    "min": [
+      -0.7437,
+      -0.7703,
+      0.0
+    ],
+    "max": [
+      0.7437,
+      0.7703,
+      0.78
+    ],
+    "size": [
+      1.4873,
+      1.5405,
+      0.78
+    ]
+  },
+  "byte_size": 305292,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 1360,
+    "vertices": 914,
+    "height_m": 0.7798,
+    "z_min_m": 0.0,
+    "z_max_m": 0.7798,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Giant wet staring dorsal eye-shell",
+  "tell_pose": "Hunkers low on six legs while its giant dorsal eyelid peels wide open and glows teal",
+  "strike_pose": "Darting pincer-rush + straight-line ocular beam bolt",
+  "combat_behavior": "Low scurrying sentry that tracks lantern light; vulnerable to overhead chops and returned bolts.",
+  "silhouette_notes": "Low six-legged dark emerald-chitin beetle whose entire domed dorsal shell is a single giant fleshy-lidded staring eye.",
+  "source": {
+    "source_id": "ssag-beetle-eye",
+    "title": "SSAG Beetle Eye",
+    "author": "bart",
+    "url": "https://opengameart.org/content/ssag-beetle-eye",
+    "license": "CC0 1.0",
+    "source_path": ""
+  }
+}

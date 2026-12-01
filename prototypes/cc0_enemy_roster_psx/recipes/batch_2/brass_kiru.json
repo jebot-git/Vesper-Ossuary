@@ -1,0 +1,499 @@
+{
+  "id": "brass_kiru",
+  "name": "Armillary Kiru",
+  "floor": "Floor 6",
+  "district": "Astral Scriptorium",
+  "role": "local",
+  "batch": 2,
+  "source_slug": "m455-kiru-bot",
+  "source_page": "https://opengameart.org/content/m455-kiru-bot",
+  "build_path": "sculpt_from_2d",
+  "archetype": "construct_bot",
+  "target_height_m": 2.15,
+  "floating": false,
+  "materials": {
+    "primary": "tarnished_brass",
+    "secondary": "void_shadow",
+    "bone": "tarnished_brass",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#8a703c",
+    "secondary": "#262836",
+    "bone": "#c4aa68",
+    "accent": "#5cb8ff"
+  },
+  "silhouette_notes": "Tarnished-brass celestial stilt-automaton with ribbed armillary chassis, needle-thin legs, and a glowing sapphire astral optic.",
+  "weak_point": "Spinning celestial blue lens core in its chest ribcage",
+  "tell_pose": "Rotates its upper torso 60 degrees, aligning its brass forearm blade with the sapphire optic",
+  "strike_pose": "High-speed lunging thrust followed by a crisp horizontal back-cut",
+  "combat_behavior": "Precision duelist guarding the brass armillary; rewards clean parry-riposte timing.",
+  "source": {
+    "source_id": "m455-kiru-bot",
+    "title": "M455-Kiru Bot",
+    "author": "VinnNo.0",
+    "url": "https://opengameart.org/content/m455-kiru-bot",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "style": "saturn_psx_angular",
+  "parts": [
+    {
+      "id": "pelvis",
+      "type": "box_chassis",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        1.02
+      ],
+      "size": [
+        0.28,
+        0.34,
+        0.2
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.015
+        ],
+        "tell_rot": [
+          0,
+          -10,
+          -14
+        ],
+        "strike_pos": [
+          0.18,
+          0,
+          -0.02
+        ],
+        "strike_rot": [
+          0,
+          12,
+          18
+        ],
+        "stagger_pos": [
+          -0.14,
+          0,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -16,
+          6
+        ]
+      }
+    },
+    {
+      "id": "chassis",
+      "parent": "pelvis",
+      "type": "box_chassis",
+      "zone": "primary",
+      "pos": [
+        0.02,
+        0.0,
+        0.4
+      ],
+      "size": [
+        0.42,
+        0.56,
+        0.56
+      ]
+    },
+    {
+      "id": "chest_core",
+      "parent": "chassis",
+      "role": "weakpoint",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.22,
+        0.0,
+        0.04
+      ],
+      "size": [
+        0.14,
+        0.18,
+        0.2
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          12
+        ],
+        "tell_pos": [
+          0.03,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "armillary_vane",
+      "parent": "chassis",
+      "type": "blade_frill",
+      "zone": "bone_horn",
+      "pos": [
+        -0.18,
+        0.0,
+        0.24
+      ],
+      "rot": [
+        0,
+        -14,
+        0
+      ],
+      "count": 5,
+      "span_deg": 150,
+      "length": 0.44,
+      "width": 0.042,
+      "anim": {
+        "idle_rot": [
+          10,
+          0,
+          0
+        ],
+        "tell_rot": [
+          24,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "pauldron_l",
+      "parent": "chassis",
+      "type": "faceted_carapace",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        0.32,
+        0.22
+      ],
+      "rot": [
+        22,
+        0,
+        0
+      ],
+      "size": [
+        0.34,
+        0.24,
+        0.18
+      ]
+    },
+    {
+      "id": "pauldron_r",
+      "parent": "chassis",
+      "type": "faceted_carapace",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        -0.32,
+        0.22
+      ],
+      "rot": [
+        -22,
+        0,
+        0
+      ],
+      "size": [
+        0.34,
+        0.24,
+        0.18
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "chassis",
+      "role": "head",
+      "type": "box_chassis",
+      "zone": "primary",
+      "pos": [
+        0.04,
+        0.0,
+        0.44
+      ],
+      "size": [
+        0.28,
+        0.26,
+        0.28
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          8
+        ],
+        "tell_rot": [
+          0,
+          -10,
+          0
+        ],
+        "strike_rot": [
+          0,
+          8,
+          0
+        ]
+      }
+    },
+    {
+      "id": "optic",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.15,
+        0.0,
+        0.03
+      ],
+      "size": [
+        0.1,
+        0.14,
+        0.12
+      ]
+    },
+    {
+      "id": "head_crest",
+      "parent": "head",
+      "type": "pyramid_horn",
+      "zone": "bone_horn",
+      "pos": [
+        -0.02,
+        0.0,
+        0.14
+      ],
+      "base_w": 0.05,
+      "length": 0.24,
+      "lean_x": -0.06
+    },
+    {
+      "id": "arm_r",
+      "parent": "chassis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        -0.34,
+        0.14
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          -0.1,
+          -0.26
+        ],
+        [
+          0.22,
+          -0.1,
+          -0.38
+        ]
+      ],
+      "radii": [
+        0.064,
+        0.046,
+        0.042
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -68,
+          -16
+        ],
+        "strike_rot": [
+          0,
+          54,
+          14
+        ]
+      }
+    },
+    {
+      "id": "blade_r",
+      "parent": "arm_r",
+      "role": "weapon",
+      "type": "diamond_blade",
+      "zone": "bone_horn",
+      "pos": [
+        0.22,
+        -0.1,
+        -0.38
+      ],
+      "rot": [
+        0,
+        -14,
+        -6
+      ],
+      "length": 0.9,
+      "width": 0.15,
+      "thick": 0.036
+    },
+    {
+      "id": "arm_l",
+      "parent": "chassis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        0.32,
+        0.14
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          0.06,
+          -0.28
+        ],
+        [
+          0.16,
+          0.04,
+          -0.46
+        ]
+      ],
+      "radii": [
+        0.064,
+        0.046,
+        0.04
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -18,
+          10
+        ],
+        "strike_rot": [
+          0,
+          22,
+          -8
+        ]
+      }
+    },
+    {
+      "id": "hand_l",
+      "parent": "arm_l",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.16,
+        0.04,
+        -0.46
+      ],
+      "rot": [
+        0,
+        20,
+        0
+      ],
+      "length": 0.26,
+      "base_w": 0.042,
+      "curve": -0.04
+    },
+    {
+      "id": "leg_r",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        -0.18,
+        0.98
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          -0.02,
+          -0.42
+        ],
+        [
+          0.0,
+          -0.02,
+          -0.98
+        ]
+      ],
+      "radii": [
+        0.068,
+        0.042,
+        0.024
+      ]
+    },
+    {
+      "id": "knee_r",
+      "type": "diamond_eye",
+      "zone": "bone_horn",
+      "pos": [
+        0.08,
+        -0.2,
+        0.56
+      ],
+      "size": [
+        0.11,
+        0.1,
+        0.14
+      ]
+    },
+    {
+      "id": "leg_l",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        0.18,
+        0.98
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          0.02,
+          -0.42
+        ],
+        [
+          0.0,
+          0.02,
+          -0.98
+        ]
+      ],
+      "radii": [
+        0.068,
+        0.042,
+        0.024
+      ]
+    },
+    {
+      "id": "knee_l",
+      "type": "diamond_eye",
+      "zone": "bone_horn",
+      "pos": [
+        0.08,
+        0.2,
+        0.56
+      ],
+      "size": [
+        0.11,
+        0.1,
+        0.14
+      ]
+    }
+  ]
+}

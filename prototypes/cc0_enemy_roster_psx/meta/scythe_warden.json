@@ -1,0 +1,92 @@
+{
+  "id": "scythe_warden",
+  "name": "Scriptorium Reaper",
+  "floor": "Floor 6",
+  "batch": 2,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "biped_brute",
+  "floating": false,
+  "target_height_m": 2.25,
+  "model": "models/scythe_warden.md3",
+  "skin": "skins/scythe_warden_9c7208163403.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 326,
+  "vertices": 978,
+  "bounds_rest_m": {
+    "min": [
+      -0.7449,
+      -0.6347,
+      0.0
+    ],
+    "max": [
+      0.7449,
+      0.6347,
+      2.25
+    ],
+    "size": [
+      1.4897,
+      1.2694,
+      2.25
+    ]
+  },
+  "byte_size": 311828,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 326,
+    "vertices": 978,
+    "height_m": 2.25,
+    "z_min_m": 0.0,
+    "z_max_m": 2.25,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Glowing sapphire-lit cleft beneath its tall conical cranial horn",
+  "tell_pose": "Crosses both giant crescent scythe-arms over its chest, then flings them wide",
+  "strike_pose": "Twin sweeping crescent-arc cleaves closing like shears",
+  "combat_behavior": "Astral Scriptorium boss; forces directional high/low blocks across a three-beat scythe phrase.",
+  "silhouette_notes": "Floor 6 Landmark: horned shark-fin crested executioner with massive twin sweeping crescent scythe-blade forearms.",
+  "source": {
+    "source_id": "creature-with-blade-arms",
+    "title": "Creature with Blade Arms",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/creature-with-blade-arms",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "63a0f7ea86ee3b0039405757099906ec26dcaf873f8d14a0f5e5f384017a3100"
+}

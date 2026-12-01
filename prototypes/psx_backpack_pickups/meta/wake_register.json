@@ -1,0 +1,51 @@
+{
+  "id": "wake_register",
+  "title": "Wake Register",
+  "category": "pickup",
+  "style": "saturn_psx_angular",
+  "model": "models/pickups/wake_register.md3",
+  "skin": "skins/wake_register_c56edf7c5467.tga",
+  "tex_size": 256,
+  "frames": 16,
+  "fps": 15,
+  "action": "open_register",
+  "motion_f0_f12_m": 0.1089,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 176,
+  "vertices": 528,
+  "bounds_rest_m": {
+    "min": [
+      -0.025,
+      -0.068,
+      0.0
+    ],
+    "max": [
+      0.03,
+      0.064,
+      0.168
+    ],
+    "size": [
+      0.055,
+      0.132,
+      0.168
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.0727,
+      -0.068,
+      0.0
+    ],
+    "max": [
+      0.1191,
+      0.064,
+      0.168
+    ]
+  },
+  "byte_size": 78684,
+  "md3_sha256": "192b06a2062b4859460c04f4dc5015f327e1380d27d5b8292374a9048e515ee1"
+}

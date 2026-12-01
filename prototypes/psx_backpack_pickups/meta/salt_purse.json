@@ -1,0 +1,51 @@
+{
+  "id": "salt_purse",
+  "title": "Purse of Grey Salt",
+  "category": "pickup",
+  "style": "saturn_psx_angular",
+  "model": "models/pickups/salt_purse.md3",
+  "skin": "skins/salt_purse_b1dc1a6f6aed.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "fps": 15,
+  "action": null,
+  "motion_f0_f12_m": 0.0,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 146,
+  "vertices": 438,
+  "bounds_rest_m": {
+    "min": [
+      -0.046,
+      -0.052,
+      0.0
+    ],
+    "max": [
+      0.053,
+      0.052,
+      0.134
+    ],
+    "size": [
+      0.099,
+      0.1039,
+      0.134
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.046,
+      -0.052,
+      0.0
+    ],
+    "max": [
+      0.053,
+      0.052,
+      0.134
+    ]
+  },
+  "byte_size": 9324,
+  "md3_sha256": "9e9f5a9a4a6e5675e9c2214ce9255d72735ca5915cca73b079345a20caa94986"
+}

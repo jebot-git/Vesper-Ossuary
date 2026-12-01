@@ -1,0 +1,92 @@
+{
+  "id": "lure_drifter",
+  "name": "Chancel Lure-Fiend",
+  "floor": "Floor 5",
+  "batch": 2,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "floating_horror",
+  "floating": true,
+  "target_height_m": 1.45,
+  "model": "models/lure_drifter.md3",
+  "skin": "skins/lure_drifter_d416e1f036f1.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 284,
+  "vertices": 852,
+  "bounds_rest_m": {
+    "min": [
+      -0.4976,
+      -0.4314,
+      0.32
+    ],
+    "max": [
+      0.4976,
+      0.4314,
+      1.77
+    ],
+    "size": [
+      0.9952,
+      0.8629,
+      1.45
+    ]
+  },
+  "byte_size": 274028,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 284,
+    "vertices": 852,
+    "height_m": 1.4502,
+    "z_min_m": 0.3198,
+    "z_max_m": 1.77,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Bright white bioluminescent bulb dangling on its forehead stalk",
+  "tell_pose": "Swings its glowing white lure forward into the player's eyes while jaws gape wide",
+  "strike_pose": "Snapping lunging bite through the blinding lure flash",
+  "combat_behavior": "Hovers over flooded choir aisles; shooting or striking its lure bulb breaks its guard instantly.",
+  "silhouette_notes": "Bobbing grotesque head-creature with bulging pinkish-red eyes, grinning vertical needle-tooth maw, spindly limbs, and glowing white forehead lure.",
+  "source": {
+    "source_id": "the-angler-man",
+    "title": "The Angler Man",
+    "author": "bart",
+    "url": "https://opengameart.org/content/the-angler-man",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "d6d8aebbcff38925f4b17370a3bd1303ac78f058befacbde9d3c46799c9dfd5b"
+}

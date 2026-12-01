@@ -90,10 +90,9 @@ class Avatar {
             }
         }
     }
-public:
-    explicit Avatar(const std::filesystem::path& root):rig((root/"player/rig.json").string()) {
+    void loadSkins(const std::filesystem::path& file) {
         static_assert(std::endian::native==std::endian::little);
-        std::ifstream in(root/"player/arm-skins.bin",std::ios::binary);
+        std::ifstream in(file,std::ios::binary);
         in.exceptions(std::ios::failbit|std::ios::badbit);
         char magic[4];
         in.read(magic,4);
@@ -133,6 +132,16 @@ public:
             if (!skins.emplace(path,std::move(skin)).second) throw std::runtime_error("Duplicate arm skin "+path);
         }
     }
+    bool psxSleeves=false,loadedPsx=false;
+public:
+    explicit Avatar(const std::filesystem::path& root):rig((root/"player/rig.json").string()) {
+        loadSkins(root/"player/arm-skins.bin");
+    }
+    void usePsxSleeves(const std::filesystem::path& root,bool enabled){
+        if(enabled && !loadedPsx){loadSkins(root/"player/psx-arm-skins.bin");loadedPsx=true;}
+        psxSleeves=enabled;
+    }
+    bool usesPsxLayer(const std::string& layer) const {return psxSleeves && skins.contains("psx/"+layer);}
     const hands::Skeleton& skeleton() const {return rig;}
     // Exertion pulses along painted vessels. Hunger affects the whole complexion,
     // while thirst accentuates dry creases on joints and palms.
@@ -169,7 +178,7 @@ public:
         remains.pool(posed,floorY);
         bareCount=posed.size();
         const auto layer=player.armourMesh(BodyPart::Arms);
-        if (!layer.empty()) append(skins.at(layer),torso,true,capture,player.fabricCondition(BodyPart::Arms));
+        if (!layer.empty()) append(skins.at(usesPsxLayer(layer)?"psx/"+layer:layer),torso,true,capture,player.fabricCondition(BodyPart::Arms));
         remains.append(posed,remains.armour,floorY);
     }
     void update(const Adventurer& player,const std::array<hands::Input,2>& input,iron::Vec3 eye,float torsoYaw,float dt=0,float floorY=0) {

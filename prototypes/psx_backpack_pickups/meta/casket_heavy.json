@@ -1,0 +1,52 @@
+{
+  "id": "casket_heavy",
+  "title": "Munition Casket (Heavy)",
+  "category": "casket",
+  "style": "saturn_psx_angular",
+  "model": "models/caskets/casket_heavy.md3",
+  "skin": "skins/casket_heavy_2af69455dc68.tga",
+  "tex_size": 256,
+  "frames": 16,
+  "fps": 15,
+  "action": "open_casket",
+  "motion_f0_f12_m": 0.1114,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 452,
+  "vertices": 1356,
+  "bounds_rest_m": {
+    "min": [
+      -0.0385,
+      -0.06,
+      0.0
+    ],
+    "max": [
+      0.0375,
+      0.06,
+      0.061
+    ],
+    "size": [
+      0.076,
+      0.12,
+      0.061
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.0605,
+      -0.06,
+      0.0
+    ],
+    "max": [
+      0.0375,
+      0.06,
+      0.1185
+    ]
+  },
+  "byte_size": 194604,
+  "md3_sha256": "81f27436c8cc3f423f0c129daa9c4da3e8f5f049057c629d41c098fe974cb05c",
+  "ammo_type": "heavy"
+}

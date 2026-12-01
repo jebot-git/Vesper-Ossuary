@@ -1,0 +1,460 @@
+{
+  "id": "brass_kiru",
+  "enemy_id": "brass_kiru",
+  "name": "Armillary Kiru",
+  "floor": "Floor 6",
+  "district": "Astral Scriptorium",
+  "role": "local",
+  "batch": 2,
+  "source_slug": "m455-kiru-bot",
+  "source_page": "https://opengameart.org/content/m455-kiru-bot",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "target_height_m": 2.15,
+  "floating": false,
+  "materials": {
+    "primary": "tarnished_brass",
+    "secondary": "void_shadow",
+    "bone": "tarnished_brass",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#8a703c",
+    "secondary": "#262836",
+    "bone": "#c4aa68",
+    "accent": "#5cb8ff"
+  },
+  "silhouette_notes": "Tarnished-brass celestial stilt-automaton with ribbed armillary chassis, needle-thin legs, and a glowing sapphire astral optic.",
+  "weak_point": "Spinning celestial blue lens core in its chest ribcage",
+  "tell_pose": "Rotates its upper torso 60 degrees, aligning its brass forearm blade with the sapphire optic",
+  "strike_pose": "High-speed lunging thrust followed by a crisp horizontal back-cut",
+  "combat_behavior": "Precision duelist guarding the brass armillary; rewards clean parry-riposte timing.",
+  "source": {
+    "source_id": "m455-kiru-bot",
+    "title": "M455-Kiru Bot",
+    "author": "VinnNo.0",
+    "url": "https://opengameart.org/content/m455-kiru-bot",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "construct_bot",
+  "parts": [
+    {
+      "id": "pelvis",
+      "kind": "box_plate",
+      "role": "pelvis",
+      "pos": [
+        0.0,
+        0.0,
+        1.06
+      ],
+      "size": [
+        0.09,
+        0.14,
+        0.08
+      ],
+      "bevel": 0.22,
+      "zone": "primary"
+    },
+    {
+      "id": "waist_strut",
+      "parent": "pelvis",
+      "kind": "limb",
+      "role": "torso",
+      "pos": [
+        -0.01,
+        -0.055,
+        0.06
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.01,
+          -0.01,
+          0.16
+        ],
+        [
+          0.0,
+          0.0,
+          0.3
+        ]
+      ],
+      "radii": [
+        0.024,
+        0.02,
+        0.024
+      ],
+      "sides": 6,
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "chest",
+      "parent": "pelvis",
+      "kind": "box_plate",
+      "role": "torso",
+      "pos": [
+        0.01,
+        0.0,
+        0.44
+      ],
+      "size": [
+        0.11,
+        0.17,
+        0.16
+      ],
+      "bevel": 0.2,
+      "zone": "primary"
+    },
+    {
+      "id": "chest_core",
+      "parent": "chest",
+      "kind": "core",
+      "role": "weakpoint",
+      "pos": [
+        0.1,
+        0.0,
+        -0.04
+      ],
+      "size": [
+        0.045,
+        0.065,
+        0.065
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "pauldron",
+      "parent": "chest",
+      "kind": "box_plate",
+      "pos": [
+        0.0,
+        -0.24,
+        0.12
+      ],
+      "size": [
+        0.08,
+        0.14,
+        0.048
+      ],
+      "bevel": 0.18,
+      "mirror_y": true,
+      "zone": "primary"
+    },
+    {
+      "id": "neck",
+      "parent": "chest",
+      "kind": "limb",
+      "role": "head",
+      "pos": [
+        0.0,
+        0.0,
+        0.16
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0.06
+        ],
+        [
+          0,
+          0,
+          0.12
+        ]
+      ],
+      "radii": [
+        0.042,
+        0.039,
+        0.036
+      ],
+      "sides": 8,
+      "zone": "secondary"
+    },
+    {
+      "id": "head",
+      "parent": "neck",
+      "kind": "head",
+      "role": "head",
+      "pos": [
+        0.01,
+        0.0,
+        0.22
+      ],
+      "size": [
+        0.105,
+        0.088,
+        0.135
+      ],
+      "u_seg": 12,
+      "v_seg": 8,
+      "noise_amp": 0.0,
+      "zone": "primary"
+    },
+    {
+      "id": "optic_top",
+      "parent": "head",
+      "kind": "eye",
+      "pos": [
+        0.098,
+        0.0,
+        0.045
+      ],
+      "size": [
+        0.022,
+        0.022,
+        0.022
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "optic_side",
+      "parent": "head",
+      "kind": "eye",
+      "pos": [
+        0.098,
+        -0.034,
+        -0.022
+      ],
+      "size": [
+        0.022,
+        0.022,
+        0.018
+      ],
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "arm_r",
+      "parent": "chest",
+      "kind": "limb",
+      "role": "arm_r",
+      "pos": [
+        0.0,
+        -0.26,
+        0.08
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.02,
+          -0.04,
+          -0.28
+        ],
+        [
+          0.08,
+          -0.04,
+          -0.58
+        ]
+      ],
+      "radii": [
+        0.028,
+        0.048,
+        0.026
+      ],
+      "sides": 6,
+      "zone": "secondary",
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          4
+        ],
+        "tell_rot": [
+          -18,
+          -62,
+          -26
+        ],
+        "strike_rot": [
+          12,
+          -28,
+          36
+        ],
+        "stagger_rot": [
+          -14,
+          -20,
+          14
+        ]
+      }
+    },
+    {
+      "id": "blade_r",
+      "parent": "arm_r",
+      "kind": "blade",
+      "role": "weapon",
+      "pos": [
+        0.08,
+        -0.04,
+        -0.58
+      ],
+      "rot_deg": [
+        0,
+        14,
+        -14
+      ],
+      "length": 0.68,
+      "width": 0.11,
+      "thickness": 0.022,
+      "curve": 0.04,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "arm_l",
+      "parent": "chest",
+      "kind": "limb",
+      "role": "arm_l",
+      "pos": [
+        0.0,
+        0.26,
+        0.08
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.02,
+          0.04,
+          -0.28
+        ],
+        [
+          0.06,
+          0.04,
+          -0.58
+        ]
+      ],
+      "radii": [
+        0.028,
+        0.048,
+        0.026
+      ],
+      "sides": 6,
+      "zone": "secondary"
+    },
+    {
+      "id": "hand_l",
+      "parent": "arm_l",
+      "kind": "hand",
+      "pos": [
+        0.06,
+        0.04,
+        -0.58
+      ],
+      "rot_deg": [
+        0,
+        72,
+        0
+      ],
+      "size": [
+        0.14,
+        0.04,
+        0.028
+      ],
+      "num_digits": 3,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "thigh",
+      "parent": "pelvis",
+      "kind": "limb",
+      "role": "leg_r",
+      "pos": [
+        0.0,
+        -0.14,
+        -0.02
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.03,
+          -0.04,
+          -0.22
+        ],
+        [
+          0.04,
+          -0.06,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.072,
+        0.066,
+        0.048
+      ],
+      "sides": 6,
+      "mirror_y": true,
+      "zone": "primary"
+    },
+    {
+      "id": "knee",
+      "parent": "thigh",
+      "kind": "orb",
+      "pos": [
+        0.04,
+        -0.06,
+        -0.44
+      ],
+      "size": [
+        0.045,
+        0.045,
+        0.045
+      ],
+      "mirror_y": true,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "stilt",
+      "parent": "thigh",
+      "kind": "limb",
+      "pos": [
+        0.04,
+        -0.06,
+        -0.44
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          -0.03,
+          -0.03,
+          -0.3
+        ],
+        [
+          0.02,
+          -0.05,
+          -0.6
+        ]
+      ],
+      "radii": [
+        0.024,
+        0.018,
+        0.014
+      ],
+      "sides": 6,
+      "mirror_y": true,
+      "zone": "secondary"
+    }
+  ]
+}

@@ -1,0 +1,544 @@
+{
+  "id": "theatre_butcher",
+  "enemy_id": "theatre_butcher",
+  "name": "Ossuary Carver",
+  "floor": "Floor 2",
+  "district": "Anatomical Theatre",
+  "role": "local",
+  "batch": 1,
+  "source_slug": "mutant-cook",
+  "source_page": "https://opengameart.org/content/mutant-cook",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "archetype": "biped_brute",
+  "target_height_m": 1.95,
+  "floating": false,
+  "materials": {
+    "primary": "blood_maw",
+    "secondary": "butcher_apron",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#8a3628",
+    "secondary": "#261d1d",
+    "bone": "#d4cab4",
+    "accent": "#d96b43"
+  },
+  "silhouette_notes": "Tall butcher in a dark blood-stained apron whose upper torso mutated into a glistening red tumour-hump with a weeping shoulder-head and three fleshy tendrils.",
+  "weak_point": "Weeping agonized head grafted onto the left tumour-shoulder",
+  "tell_pose": "Heaves its swollen tumour-torso sideways, curling its cleaver-tendrils aloft",
+  "strike_pose": "Heavy overhead downward cleave followed by a whipping tendril lash",
+  "combat_behavior": "Theatre dissector; mixes slow heavy cleaver slams with secondary tendril feints.",
+  "source": {
+    "source_id": "mutant-cook",
+    "title": "Mutant Cook",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/mutant-cook",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "parts": [
+    {
+      "id": "pelvis",
+      "type": "wedge_torso",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        0.88
+      ],
+      "size": [
+        0.34,
+        0.44,
+        0.28
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.015
+        ],
+        "tell_rot": [
+          0,
+          -14,
+          -14
+        ],
+        "strike_pos": [
+          0.22,
+          0,
+          -0.05
+        ],
+        "strike_rot": [
+          0,
+          18,
+          16
+        ],
+        "stagger_pos": [
+          -0.16,
+          0,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -20,
+          12
+        ]
+      }
+    },
+    {
+      "id": "butcher_apron",
+      "parent": "pelvis",
+      "type": "folded_apron",
+      "zone": "secondary",
+      "pos": [
+        0.04,
+        0.0,
+        0.14
+      ],
+      "top_w": 0.44,
+      "bot_w": 0.58,
+      "h": 0.78,
+      "depth": 0.34,
+      "flare_x": 0.08
+    },
+    {
+      "id": "tumour_torso",
+      "parent": "pelvis",
+      "type": "coffin_hunch",
+      "zone": "primary",
+      "pos": [
+        0.04,
+        0.04,
+        0.4
+      ],
+      "size": [
+        0.46,
+        0.56,
+        0.56
+      ],
+      "hunch": 0.1,
+      "anim": {
+        "idle_rot": [
+          4,
+          4,
+          0
+        ],
+        "tell_rot": [
+          -8,
+          -14,
+          -12
+        ],
+        "strike_rot": [
+          10,
+          22,
+          16
+        ]
+      }
+    },
+    {
+      "id": "head",
+      "parent": "tumour_torso",
+      "role": "head",
+      "type": "angular_head",
+      "zone": "primary",
+      "pos": [
+        0.12,
+        -0.08,
+        0.32
+      ],
+      "rot": [
+        0,
+        16,
+        -8
+      ],
+      "size": [
+        0.24,
+        0.22,
+        0.26
+      ]
+    },
+    {
+      "id": "shoulder_head",
+      "parent": "tumour_torso",
+      "role": "weakpoint",
+      "type": "chisel_skull",
+      "zone": "weak_accent",
+      "pos": [
+        0.14,
+        0.26,
+        0.24
+      ],
+      "rot": [
+        18,
+        10,
+        22
+      ],
+      "size": [
+        0.24,
+        0.22,
+        0.28
+      ],
+      "anim": {
+        "idle_rot": [
+          10,
+          0,
+          8
+        ],
+        "tell_rot": [
+          0,
+          -18,
+          12
+        ],
+        "strike_rot": [
+          0,
+          12,
+          -8
+        ]
+      }
+    },
+    {
+      "id": "tendril_1",
+      "parent": "tumour_torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 3,
+      "pos": [
+        -0.04,
+        0.24,
+        0.26
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.14,
+          0.24,
+          0.22
+        ],
+        [
+          0.42,
+          0.34,
+          0.08
+        ]
+      ],
+      "radii": [
+        0.05,
+        0.036,
+        0.016
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          10,
+          12
+        ],
+        "tell_rot": [
+          0,
+          -35,
+          25
+        ],
+        "strike_rot": [
+          0,
+          48,
+          -28
+        ]
+      }
+    },
+    {
+      "id": "tendril_2",
+      "parent": "tumour_torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 3,
+      "pos": [
+        -0.08,
+        0.14,
+        0.3
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.04,
+          0.16,
+          0.34
+        ],
+        [
+          0.28,
+          0.22,
+          0.44
+        ]
+      ],
+      "radii": [
+        0.046,
+        0.032,
+        0.014
+      ],
+      "anim": {
+        "idle_rot": [
+          8,
+          -8,
+          10
+        ],
+        "tell_rot": [
+          0,
+          -40,
+          18
+        ],
+        "strike_rot": [
+          0,
+          56,
+          -20
+        ]
+      }
+    },
+    {
+      "id": "tendril_3",
+      "parent": "tumour_torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 3,
+      "pos": [
+        -0.06,
+        0.3,
+        0.1
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.18,
+          0.28,
+          -0.04
+        ],
+        [
+          0.46,
+          0.22,
+          -0.18
+        ]
+      ],
+      "radii": [
+        0.048,
+        0.034,
+        0.015
+      ],
+      "anim": {
+        "idle_rot": [
+          -8,
+          8,
+          -10
+        ],
+        "tell_rot": [
+          0,
+          -28,
+          22
+        ],
+        "strike_rot": [
+          0,
+          40,
+          -32
+        ]
+      }
+    },
+    {
+      "id": "arm_r",
+      "parent": "tumour_torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.06,
+        -0.32,
+        0.14
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          -0.14,
+          -0.26
+        ],
+        [
+          0.3,
+          -0.1,
+          -0.4
+        ]
+      ],
+      "radii": [
+        0.095,
+        0.078,
+        0.062
+      ],
+      "anim": {
+        "tell_rot": [
+          -16,
+          -98,
+          -14
+        ],
+        "strike_rot": [
+          8,
+          12,
+          22
+        ],
+        "strike_pos": [
+          0.1,
+          0,
+          0.04
+        ],
+        "stagger_rot": [
+          -14,
+          -22,
+          -16
+        ]
+      }
+    },
+    {
+      "id": "cleaver",
+      "parent": "arm_r",
+      "role": "weapon",
+      "type": "flat_cleaver",
+      "zone": "bone_horn",
+      "pos": [
+        0.3,
+        -0.1,
+        -0.4
+      ],
+      "rot": [
+        0,
+        8,
+        0
+      ],
+      "length": 0.78,
+      "depth": 0.26,
+      "thick": 0.034
+    },
+    {
+      "id": "arm_l",
+      "parent": "tumour_torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.06,
+        0.32,
+        0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          0.1,
+          -0.26
+        ],
+        [
+          0.28,
+          0.08,
+          -0.42
+        ]
+      ],
+      "radii": [
+        0.082,
+        0.065,
+        0.05
+      ],
+      "anim": {
+        "tell_rot": [
+          12,
+          -32,
+          16
+        ],
+        "strike_rot": [
+          -10,
+          24,
+          -14
+        ]
+      }
+    },
+    {
+      "id": "leg_l",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        0.15,
+        -0.08
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.04,
+          0.02,
+          -0.4
+        ],
+        [
+          0.02,
+          0.03,
+          -0.8
+        ]
+      ],
+      "radii": [
+        0.105,
+        0.082,
+        0.072
+      ]
+    },
+    {
+      "id": "leg_r",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        -0.15,
+        -0.08
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.04,
+          -0.02,
+          -0.4
+        ],
+        [
+          0.02,
+          -0.03,
+          -0.8
+        ]
+      ],
+      "radii": [
+        0.105,
+        0.082,
+        0.072
+      ]
+    }
+  ]
+}

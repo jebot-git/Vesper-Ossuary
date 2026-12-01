@@ -1,0 +1,85 @@
+{
+  "id": "doppelganger_candle_novice",
+  "variant": "candle_novice",
+  "name": "Doppelganger (Candle Novice)",
+  "style": "saturn_psx_angular",
+  "target_height_m": 1.78,
+  "model": "models/doppelgangers/doppelganger_candle_novice.md3",
+  "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+  "armour_loadout": {
+    "head": "candle_novice",
+    "body": "candle_novice",
+    "arms": "candle_novice",
+    "legs": "candle_novice"
+  },
+  "skins": [
+    "skins/armour_candle_novice_f1633ba8d6c3.tga",
+    "skins/doppel_core_a353ba4f92c0.tga"
+  ],
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 790,
+  "vertices": 2370,
+  "bounds_rest_m": {
+    "min": [
+      -0.148,
+      -0.3037,
+      0.0
+    ],
+    "max": [
+      0.8681,
+      0.3037,
+      1.93
+    ],
+    "size": [
+      1.0161,
+      0.6074,
+      1.93
+    ]
+  },
+  "byte_size": 729604,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 790,
+    "vertices": 2370,
+    "height_m": 1.9302,
+    "z_min_m": 0.0,
+    "z_max_m": 1.9302,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "md3_sha256": "6988a97f62c6446b4aadc9f9a824f40c536c31f0a88ea92f5c388036aaf203e6"
+}

@@ -1,0 +1,111 @@
+{
+  "id": "trail_sack",
+  "name": "Deep-Ward Trail Sack",
+  "category": "backpack",
+  "style": "saturn_psx_angular",
+  "model": "models/trail_sack.md3",
+  "skin": "skins/trail_sack_c6c25f9879e1.tga",
+  "tex_size": 256,
+  "frames": 24,
+  "fps": 15,
+  "clips": {
+    "held_folded": {
+      "start": 0,
+      "count": 1
+    },
+    "unfold": {
+      "start": 1,
+      "count": 12
+    },
+    "open_idle": {
+      "start": 13,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_handle",
+    "tag_pocket_center",
+    "tag_lantern_hook",
+    "tag_grimoire_dock",
+    "tag_map_panel",
+    "tag_doll_zone"
+  ],
+  "sockets_m": {
+    "tag_origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tag_handle": [
+      0.0,
+      0.0,
+      0.177
+    ],
+    "tag_pocket_center": [
+      0.027,
+      0.0,
+      -0.0475
+    ],
+    "tag_lantern_hook": [
+      -0.064,
+      0.237,
+      0.095
+    ],
+    "tag_grimoire_dock": [
+      0.04,
+      0.0,
+      -0.33
+    ],
+    "tag_map_panel_f0": [
+      -0.072,
+      0.0,
+      0.1887
+    ],
+    "tag_map_panel_f12": [
+      0.012,
+      0.0,
+      0.262
+    ],
+    "tag_doll_zone": [
+      0.04,
+      -0.32,
+      0.003
+    ]
+  },
+  "map_unfold_max_travel_m": 0.2193,
+  "surfaces": 1,
+  "triangles": 588,
+  "vertices": 1764,
+  "bounds_rest_m": {
+    "min": [
+      -0.2269,
+      -0.205,
+      -0.292
+    ],
+    "max": [
+      0.034,
+      0.2501,
+      0.2091
+    ],
+    "size": [
+      0.2609,
+      0.4551,
+      0.5011
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.2327,
+      -0.2092,
+      -0.2972
+    ],
+    "max": [
+      0.034,
+      0.2514,
+      0.3343
+    ]
+  },
+  "byte_size": 380300,
+  "md3_sha256": "3f436c4fd8632499a3b7c2efeb430885cf10888cb1b166f996f50e43d1c48880"
+}

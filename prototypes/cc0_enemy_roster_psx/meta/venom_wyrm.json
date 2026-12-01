@@ -1,0 +1,92 @@
+{
+  "id": "venom_wyrm",
+  "name": "Conservatory Wyrm",
+  "floor": "Floor 4",
+  "batch": 2,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "serpent_worm",
+  "floating": false,
+  "target_height_m": 1.75,
+  "model": "models/venom_wyrm.md3",
+  "skin": "skins/venom_wyrm_35d516774b64.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 426,
+  "vertices": 1278,
+  "bounds_rest_m": {
+    "min": [
+      -1.0378,
+      -0.364,
+      0.0
+    ],
+    "max": [
+      1.0378,
+      0.364,
+      1.75
+    ],
+    "size": [
+      2.0756,
+      0.728,
+      1.75
+    ]
+  },
+  "byte_size": 401828,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 426,
+    "vertices": 1278,
+    "height_m": 1.75,
+    "z_min_m": 0.0,
+    "z_max_m": 1.75,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Pulsing violet venom sac beneath its flared dorsal hood",
+  "tell_pose": "Coils high, rattling its raised dorsal warning spines as the radial maw splits open",
+  "strike_pose": "Explosive serpentine strike lunge + curving arc of venom globules",
+  "combat_behavior": "Winter Conservatory boss; alternates sweeping coil lunges with high-arcing interceptable venom volleys.",
+  "silhouette_notes": "Floor 4 Landmark: massive rust-scaled venomous serpent-worm with radial fang-maw, flared dorsal warning spines, and violet venom flank glands.",
+  "source": {
+    "source_id": "venomous-giant-worm-enemy",
+    "title": "Venomous Giant Worm Enemy",
+    "author": "kooow",
+    "url": "https://opengameart.org/content/venomous-giant-worm-enemy",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "443f9222630065f78973a9695efe60858595d49ab828e7b5102db94ef6836e25"
+}

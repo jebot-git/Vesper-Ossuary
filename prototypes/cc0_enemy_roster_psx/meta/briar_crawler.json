@@ -1,0 +1,92 @@
+{
+  "id": "briar_crawler",
+  "name": "Tendril Arachnid",
+  "floor": "Floor 4",
+  "batch": 2,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "arachnid_carapace",
+  "floating": false,
+  "target_height_m": 0.95,
+  "model": "models/briar_crawler.md3",
+  "skin": "skins/briar_crawler_a341e77f30bc.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 344,
+  "vertices": 1032,
+  "bounds_rest_m": {
+    "min": [
+      -0.529,
+      -0.5773,
+      0.0
+    ],
+    "max": [
+      0.529,
+      0.5773,
+      0.95
+    ],
+    "size": [
+      1.0579,
+      1.1545,
+      0.95
+    ]
+  },
+  "byte_size": 328028,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 344,
+    "vertices": 1032,
+    "height_m": 0.9502,
+    "z_min_m": 0.0,
+    "z_max_m": 0.9502,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Luminous spore-node nested between its dorsal tendrils",
+  "tell_pose": "Whips both dorsal tendrils back over its carapace while raising front legs",
+  "strike_pose": "Snapping twin tendril lash + leaping pincer bite",
+  "combat_behavior": "Flanks rapidly around conservatory planters and forces quick lateral parries.",
+  "silhouette_notes": "Six-legged bulbous crab-spider crawler with whipping dorsal sensory tendrils (bottom-center figure of the creature silhouettes sheet).",
+  "source": {
+    "source_id": "creature-silhouettes",
+    "title": "Creature Silhouettes",
+    "author": "Emcee Flesher",
+    "url": "https://opengameart.org/content/creature-silhouettes",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "d7d55cb6412646945baf849d95e8b15d3556f5592dc3d5913b1c64e8ab88f549"
+}

@@ -1,0 +1,92 @@
+{
+  "id": "ossuary_sovereign",
+  "name": "Sovereign Blade-Lord",
+  "floor": "Floor 8",
+  "batch": 3,
+  "style": "saturn_psx_angular",
+  "build_path": "psx_angular",
+  "archetype": "biped_brute",
+  "floating": false,
+  "target_height_m": 2.42,
+  "model": "models/ossuary_sovereign.md3",
+  "skin": "skins/ossuary_sovereig_50b179e34f51.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 508,
+  "vertices": 1524,
+  "bounds_rest_m": {
+    "min": [
+      -0.8597,
+      -0.7936,
+      0.0
+    ],
+    "max": [
+      0.8597,
+      0.7936,
+      2.42
+    ],
+    "size": [
+      1.7193,
+      1.5872,
+      2.42
+    ]
+  },
+  "byte_size": 475628,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 508,
+    "vertices": 1524,
+    "height_m": 2.4199,
+    "z_min_m": 0.0,
+    "z_max_m": 2.4199,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Exposed pulsing ruby reliquary heart when its crescent scythe-arms part",
+  "tell_pose": "Spreads both gilded crescent scythes wide beneath the inverted shrine, revealing its glowing ruby chest core",
+  "strike_pose": "Sweeping twin-crescent execution cleave + converging crimson bolt fan",
+  "combat_behavior": "Final descent boss; cycles between multi-beat scythe duels and danmaku volleys that expose its ruby heart.",
+  "silhouette_notes": "Floor 8 Landmark (Final Boss): towering 2.42 m horned-crest sovereign with gilded-bone crescent scythe forearms and exposed ruby reliquary heart.",
+  "source": {
+    "source_id": "creature-with-blade-arms",
+    "title": "Creature with Blade Arms",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/creature-with-blade-arms",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "090f81caa2ebe8fab1247eede71cccb02254d044a509181e273d389299011e60"
+}

@@ -1,0 +1,92 @@
+{
+  "id": "gutter_crawler",
+  "name": "Gutter Malform",
+  "floor": "Floor 1",
+  "batch": 1,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "quadruped_stalker",
+  "floating": false,
+  "target_height_m": 0.85,
+  "model": "models/gutter_crawler.md3",
+  "skin": "skins/gutter_crawler_b94028a6446e.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 370,
+  "vertices": 1110,
+  "bounds_rest_m": {
+    "min": [
+      -1.0187,
+      -0.5558,
+      0.0
+    ],
+    "max": [
+      1.0187,
+      0.5558,
+      0.85
+    ],
+    "size": [
+      2.0375,
+      1.1115,
+      0.85
+    ]
+  },
+  "byte_size": 351428,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 370,
+    "vertices": 1110,
+    "height_m": 0.8501,
+    "z_min_m": 0.0,
+    "z_max_m": 0.8501,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Exposed dorsal spine & bulging asymmetric skull-eyes",
+  "tell_pose": "Hunches flat against the stones, jaw unhinging wide with eyes flaring",
+  "strike_pose": "Low ankle-height lunge bite forward along the flagstones",
+  "combat_behavior": "Low-profile ankle threat forcing downward guard angles or sidestep dodges in narrow quarantine lanes.",
+  "silhouette_notes": "Low-slung floor crawler with split torso, dripping exposed ribcage, mismatched bulging bloodshot eyes, and dragging hands.",
+  "source": {
+    "source_id": "pixelated-malformed-zombie-0",
+    "title": "Pixelated Malformed Zombie",
+    "author": "MedicineStorm",
+    "url": "https://opengameart.org/content/pixelated-malformed-zombie-0",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "ce03376bba969d2bae4d548c1cee03b9bf76cf95b67e8ef9314daa46a830c5d8"
+}

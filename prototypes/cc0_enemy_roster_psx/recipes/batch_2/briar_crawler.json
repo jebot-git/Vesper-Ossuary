@@ -1,0 +1,662 @@
+{
+  "id": "briar_crawler",
+  "name": "Tendril Arachnid",
+  "floor": "Floor 4",
+  "district": "Winter Conservatory",
+  "role": "local",
+  "batch": 2,
+  "source_slug": "creature-silhouettes",
+  "source_page": "https://opengameart.org/content/creature-silhouettes",
+  "build_path": "sculpt_from_2d",
+  "archetype": "arachnid_carapace",
+  "target_height_m": 0.95,
+  "floating": false,
+  "materials": {
+    "primary": "fungal_mycelia",
+    "secondary": "chitin_carapace",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#4a2a28",
+    "secondary": "#2b382e",
+    "bone": "#cfc5ab",
+    "accent": "#85cf5b"
+  },
+  "silhouette_notes": "Six-legged bulbous crab-spider crawler with whipping dorsal sensory tendrils (bottom-center figure of the creature silhouettes sheet).",
+  "weak_point": "Luminous spore-node nested between its dorsal tendrils",
+  "tell_pose": "Whips both dorsal tendrils back over its carapace while raising front legs",
+  "strike_pose": "Snapping twin tendril lash + leaping pincer bite",
+  "combat_behavior": "Flanks rapidly around conservatory planters and forces quick lateral parries.",
+  "source": {
+    "source_id": "creature-silhouettes",
+    "title": "Creature Silhouettes",
+    "author": "Emcee Flesher",
+    "url": "https://opengameart.org/content/creature-silhouettes",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "style": "saturn_psx_angular",
+  "parts": [
+    {
+      "id": "abdomen",
+      "type": "coffin_hunch",
+      "zone": "primary",
+      "pos": [
+        -0.14,
+        0.0,
+        0.46
+      ],
+      "rot": [
+        0,
+        -16,
+        0
+      ],
+      "size": [
+        0.58,
+        0.5,
+        0.42
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.03
+        ],
+        "tell_rot": [
+          0,
+          -16,
+          0
+        ],
+        "strike_pos": [
+          0.26,
+          0,
+          -0.04
+        ],
+        "strike_rot": [
+          0,
+          18,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -22,
+          10
+        ]
+      }
+    },
+    {
+      "id": "spore_node",
+      "parent": "abdomen",
+      "role": "weakpoint",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        -0.04,
+        0.0,
+        0.24
+      ],
+      "size": [
+        0.22,
+        0.22,
+        0.26
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_pos": [
+          0,
+          0,
+          0.05
+        ]
+      }
+    },
+    {
+      "id": "thorax",
+      "parent": "abdomen",
+      "type": "faceted_carapace",
+      "zone": "secondary",
+      "pos": [
+        0.34,
+        0.0,
+        -0.02
+      ],
+      "size": [
+        0.36,
+        0.38,
+        0.24
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "thorax",
+      "role": "head",
+      "type": "chisel_skull",
+      "zone": "secondary",
+      "pos": [
+        0.22,
+        0.0,
+        -0.02
+      ],
+      "size": [
+        0.22,
+        0.24,
+        0.2
+      ]
+    },
+    {
+      "id": "pincer_l",
+      "parent": "head",
+      "role": "weapon",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.08,
+        0.11,
+        -0.04
+      ],
+      "rot": [
+        0,
+        10,
+        -20
+      ],
+      "length": 0.3,
+      "base_w": 0.046,
+      "curve": -0.05,
+      "anim": {
+        "tell_rot": [
+          0,
+          0,
+          28
+        ],
+        "strike_rot": [
+          0,
+          0,
+          -30
+        ]
+      }
+    },
+    {
+      "id": "pincer_r",
+      "parent": "head",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.08,
+        -0.11,
+        -0.04
+      ],
+      "rot": [
+        0,
+        10,
+        20
+      ],
+      "length": 0.3,
+      "base_w": 0.046,
+      "curve": -0.05,
+      "anim": {
+        "tell_rot": [
+          0,
+          0,
+          -28
+        ],
+        "strike_rot": [
+          0,
+          0,
+          30
+        ]
+      }
+    },
+    {
+      "id": "tendril_hi_l",
+      "parent": "abdomen",
+      "type": "diamond_tail",
+      "zone": "primary",
+      "pos": [
+        -0.08,
+        0.14,
+        0.18
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.1,
+          0.16,
+          0.24
+        ],
+        [
+          0.12,
+          0.22,
+          0.42
+        ],
+        [
+          0.34,
+          0.14,
+          0.34
+        ]
+      ],
+      "radii": [
+        0.04,
+        0.03,
+        0.02,
+        0.01
+      ],
+      "anim": {
+        "idle_rot": [
+          8,
+          8,
+          6
+        ],
+        "tell_rot": [
+          0,
+          -24,
+          14
+        ],
+        "strike_rot": [
+          0,
+          34,
+          -12
+        ]
+      }
+    },
+    {
+      "id": "tendril_hi_r",
+      "parent": "abdomen",
+      "type": "diamond_tail",
+      "zone": "primary",
+      "pos": [
+        -0.08,
+        -0.14,
+        0.18
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.1,
+          -0.16,
+          0.24
+        ],
+        [
+          0.12,
+          -0.22,
+          0.42
+        ],
+        [
+          0.34,
+          -0.14,
+          0.34
+        ]
+      ],
+      "radii": [
+        0.04,
+        0.03,
+        0.02,
+        0.01
+      ],
+      "anim": {
+        "idle_rot": [
+          -8,
+          8,
+          -6
+        ],
+        "tell_rot": [
+          0,
+          -24,
+          -14
+        ],
+        "strike_rot": [
+          0,
+          34,
+          12
+        ]
+      }
+    },
+    {
+      "id": "tendril_lo_l",
+      "parent": "abdomen",
+      "type": "diamond_tail",
+      "zone": "secondary",
+      "pos": [
+        -0.2,
+        0.18,
+        0.08
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.18,
+          0.24,
+          0.16
+        ],
+        [
+          -0.08,
+          0.36,
+          0.28
+        ]
+      ],
+      "radii": [
+        0.034,
+        0.022,
+        0.01
+      ],
+      "anim": {
+        "idle_rot": [
+          -6,
+          0,
+          10
+        ],
+        "strike_rot": [
+          0,
+          26,
+          -16
+        ]
+      }
+    },
+    {
+      "id": "tendril_lo_r",
+      "parent": "abdomen",
+      "type": "diamond_tail",
+      "zone": "secondary",
+      "pos": [
+        -0.2,
+        -0.18,
+        0.08
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.18,
+          -0.24,
+          0.16
+        ],
+        [
+          -0.08,
+          -0.36,
+          0.28
+        ]
+      ],
+      "radii": [
+        0.034,
+        0.022,
+        0.01
+      ],
+      "anim": {
+        "idle_rot": [
+          6,
+          0,
+          -10
+        ],
+        "strike_rot": [
+          0,
+          26,
+          16
+        ]
+      }
+    },
+    {
+      "id": "leg_0_l",
+      "parent": "abdomen",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 3,
+      "pos": [
+        0.26,
+        0.22,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.108,
+          0.28,
+          0.26
+        ],
+        [
+          0.204,
+          0.46,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.044,
+        0.032,
+        0.014
+      ],
+      "anim": {
+        "idle_rot": [
+          7.0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leg_0_r",
+      "parent": "abdomen",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 3,
+      "pos": [
+        0.26,
+        -0.22,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.108,
+          -0.28,
+          0.26
+        ],
+        [
+          0.204,
+          -0.46,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.044,
+        0.032,
+        0.014
+      ],
+      "anim": {
+        "idle_rot": [
+          -7.0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leg_1_l",
+      "parent": "abdomen",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 3,
+      "pos": [
+        0.04,
+        0.26,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.009000000000000001,
+          0.28,
+          0.26
+        ],
+        [
+          0.017,
+          0.46,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.044,
+        0.032,
+        0.014
+      ],
+      "anim": {
+        "idle_rot": [
+          -7.0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leg_1_r",
+      "parent": "abdomen",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 3,
+      "pos": [
+        0.04,
+        -0.26,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.009000000000000001,
+          -0.28,
+          0.26
+        ],
+        [
+          0.017,
+          -0.46,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.044,
+        0.032,
+        0.014
+      ],
+      "anim": {
+        "idle_rot": [
+          7.0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leg_2_l",
+      "parent": "abdomen",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 3,
+      "pos": [
+        -0.18,
+        0.24,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.108,
+          0.28,
+          0.26
+        ],
+        [
+          -0.204,
+          0.46,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.044,
+        0.032,
+        0.014
+      ],
+      "anim": {
+        "idle_rot": [
+          7.0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leg_2_r",
+      "parent": "abdomen",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 3,
+      "pos": [
+        -0.18,
+        -0.24,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.108,
+          -0.28,
+          0.26
+        ],
+        [
+          -0.204,
+          -0.46,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.044,
+        0.032,
+        0.014
+      ],
+      "anim": {
+        "idle_rot": [
+          -7.0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,354 @@
+{
+  "id": "kennel_hindring",
+  "enemy_id": "kennel_hindring",
+  "name": "Kennel Hindring",
+  "floor": "Floor 1",
+  "district": "Quarantine Close",
+  "role": "local",
+  "batch": 1,
+  "source_slug": "monster-mutant-for-fps-game",
+  "source_page": "https://opengameart.org/content/monster-mutant-for-fps-game",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "target_height_m": 1.15,
+  "floating": false,
+  "materials": {
+    "primary": "blood_maw",
+    "secondary": "necrotic_skin",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#9e302b",
+    "secondary": "#5c1f1d",
+    "bone": "#dcd2ba",
+    "accent": "#e0b84c"
+  },
+  "silhouette_notes": "Stocky crimson-flayed bull-hound quadruped with heavy forward shoulders, hunched spine, and snapping tusked jaws.",
+  "weak_point": "Swollen crimson neck nape exposed when its head dips to bite",
+  "tell_pose": "Plants hind legs and lowers horned brow with jaws snapping twice",
+  "strike_pose": "Explosive knuckle-walking charge lunge with wide jaw clamp",
+  "combat_behavior": "Alternates a dodgeable bull-tackle and a blockable jaw snap; guard break exposes its shoulder nape.",
+  "source": {
+    "source_id": "monster-mutant-for-fps-game",
+    "title": "Monster mutant for FPS game",
+    "author": "Calyad",
+    "url": "https://opengameart.org/content/monster-mutant-for-fps-game",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "quadruped_stalker",
+  "parts": [
+    {
+      "id": "pelvis",
+      "kind": "torso",
+      "role": "pelvis",
+      "pos": [
+        -0.26,
+        0.0,
+        0.48
+      ],
+      "size": [
+        0.26,
+        0.22,
+        0.2
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "chest",
+      "parent": "pelvis",
+      "kind": "hunch",
+      "role": "torso",
+      "pos": [
+        0.34,
+        0.0,
+        0.08
+      ],
+      "size": [
+        0.34,
+        0.3,
+        0.28
+      ],
+      "ribbed": 0.06,
+      "zone": "primary"
+    },
+    {
+      "id": "nape_ridge",
+      "parent": "chest",
+      "kind": "hunch",
+      "pos": [
+        0.1,
+        0.0,
+        0.21
+      ],
+      "size": [
+        0.16,
+        0.14,
+        0.09
+      ],
+      "zone": "secondary"
+    },
+    {
+      "id": "nape_node_c",
+      "parent": "chest",
+      "kind": "pustule",
+      "role": "weakpoint",
+      "pos": [
+        0.15,
+        0.0,
+        0.27
+      ],
+      "size": [
+        0.065,
+        0.065,
+        0.055
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "nape_node_s",
+      "parent": "chest",
+      "kind": "pustule",
+      "pos": [
+        0.08,
+        -0.09,
+        0.24
+      ],
+      "size": [
+        0.048,
+        0.048,
+        0.042
+      ],
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "collar",
+      "parent": "chest",
+      "kind": "boiler",
+      "pos": [
+        0.24,
+        0.0,
+        0.04
+      ],
+      "rot_deg": [
+        0,
+        72,
+        0
+      ],
+      "size": [
+        0.21,
+        0.21,
+        0.06
+      ],
+      "zone": "secondary"
+    },
+    {
+      "id": "head",
+      "parent": "chest",
+      "kind": "snout",
+      "role": "head",
+      "pos": [
+        0.38,
+        0.0,
+        0.02
+      ],
+      "size": [
+        0.22,
+        0.21,
+        0.18
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "jaw_l",
+      "parent": "head",
+      "kind": "jaw_lower",
+      "role": "jaw",
+      "pos": [
+        0.06,
+        0.0,
+        -0.09
+      ],
+      "size": [
+        0.19,
+        0.17,
+        0.07
+      ],
+      "num_teeth": 7,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "tusk",
+      "parent": "head",
+      "kind": "tusk",
+      "role": "weapon",
+      "pos": [
+        0.12,
+        -0.11,
+        -0.05
+      ],
+      "length": 0.16,
+      "r_start": 0.028,
+      "curve": 0.65,
+      "mirror_y": true,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "eye",
+      "parent": "head",
+      "kind": "eye",
+      "pos": [
+        0.15,
+        -0.1,
+        0.06
+      ],
+      "size": [
+        0.036,
+        0.036,
+        0.036
+      ],
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "front_leg",
+      "parent": "chest",
+      "kind": "limb",
+      "role": "arm_r",
+      "pos": [
+        0.1,
+        -0.26,
+        -0.06
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.08,
+          -0.06,
+          -0.24
+        ],
+        [
+          0.06,
+          -0.02,
+          -0.48
+        ]
+      ],
+      "radii": [
+        0.115,
+        0.085,
+        0.068
+      ],
+      "mirror_y": true,
+      "zone": "primary"
+    },
+    {
+      "id": "front_paw",
+      "parent": "front_leg",
+      "kind": "foot",
+      "pos": [
+        0.06,
+        -0.02,
+        -0.48
+      ],
+      "size": [
+        0.13,
+        0.07,
+        0.05
+      ],
+      "mirror_y": true,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "hind_leg",
+      "parent": "pelvis",
+      "kind": "limb",
+      "role": "leg_r",
+      "pos": [
+        -0.08,
+        -0.2,
+        -0.04
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          -0.14,
+          -0.04,
+          -0.22
+        ],
+        [
+          -0.02,
+          -0.02,
+          -0.42
+        ]
+      ],
+      "radii": [
+        0.12,
+        0.082,
+        0.062
+      ],
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "hind_paw",
+      "parent": "hind_leg",
+      "kind": "foot",
+      "pos": [
+        -0.02,
+        -0.02,
+        -0.42
+      ],
+      "size": [
+        0.12,
+        0.065,
+        0.045
+      ],
+      "mirror_y": true,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "tail",
+      "parent": "pelvis",
+      "kind": "tail",
+      "role": "tail",
+      "pos": [
+        -0.24,
+        0.0,
+        0.06
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          -0.12,
+          0,
+          0.04
+        ],
+        [
+          -0.2,
+          0,
+          0.0
+        ]
+      ],
+      "radii": [
+        0.048,
+        0.032,
+        0.015
+      ],
+      "zone": "secondary"
+    }
+  ]
+}

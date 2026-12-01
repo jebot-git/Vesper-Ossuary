@@ -29,6 +29,21 @@ void exercise(const char* root){
         item["place"]="hand";item["slot"]=1;
     }
     scene.restore(kit);
+    tick();
+    const auto& relics=scene.relicBatches();
+    size_t relicCorners=0;
+    for(const auto& [skin,mesh]:relics){
+        if(skin.starts_with("prototypes/cc0_weapon_studies/sets/set_01_infirmary_relic/skins/"))relicCorners+=mesh.size();
+    }
+    require(relicCorners>0,"rhythm default did not draw the equipped relic pistol");
+    scene.setRhythmEnabled(false);tick();
+    size_t classicCorners=0;
+    for(const auto& [skin,mesh]:scene.relicBatches())if(skin.starts_with("prototypes/cc0_weapon_studies/sets/set_01_infirmary_relic/skins/"))classicCorners+=mesh.size();
+    require(classicCorners==0,"classic mode still drew relic geometry");
+    scene.setRhythmEnabled(true);tick();
+    size_t resumedCorners=0;
+    for(const auto& [skin,mesh]:scene.relicBatches())if(skin.starts_with("prototypes/cc0_weapon_studies/sets/set_01_infirmary_relic/skins/"))resumedCorners+=mesh.size();
+    require(resumedCorners>0,"re-enabling rhythm failed to restore relic geometry");
     auto approach=[&]{
         const auto axis=iron::unit(path[1]-path[0]);
         for(int i=0;i<150 && !scene.rhythmCombatActive();++i){

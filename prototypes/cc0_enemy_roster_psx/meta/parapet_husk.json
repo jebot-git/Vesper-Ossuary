@@ -1,0 +1,92 @@
+{
+  "id": "parapet_husk",
+  "name": "Storm-Bitten Husk",
+  "floor": "Floor 7",
+  "batch": 3,
+  "style": "saturn_psx_angular",
+  "build_path": "psx_angular",
+  "archetype": "biped_brute",
+  "floating": false,
+  "target_height_m": 1.82,
+  "model": "models/parapet_husk.md3",
+  "skin": "skins/parapet_husk_aaca8db5ecca.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 352,
+  "vertices": 1056,
+  "bounds_rest_m": {
+    "min": [
+      -0.47,
+      -0.3586,
+      0.0
+    ],
+    "max": [
+      0.47,
+      0.3586,
+      1.82
+    ],
+    "size": [
+      0.9401,
+      0.7172,
+      1.82
+    ]
+  },
+  "byte_size": 335228,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 352,
+    "vertices": 1056,
+    "height_m": 1.8198,
+    "z_min_m": 0.0,
+    "z_max_m": 1.8198,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Exposed lightning-lit dorsal spine ridge when it lunges low",
+  "tell_pose": "Drops low against the parapet wind, bristling its jagged dorsal spine",
+  "strike_pose": "Darting lunging claw uppercut",
+  "combat_behavior": "Fast viaduct flanker that dashes between lightning flashes.",
+  "silhouette_notes": "Wind-scoured pallid blue-grey spine-back stalker with serrated bony vertebral blades catching lightning along the viaduct parapet.",
+  "source": {
+    "source_id": "creature-painting-spine",
+    "title": "Creature Painting Spine",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/creature-painting-spine",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "22333d0db444859f1f8b72731011b5bfee027a38a6559befab4d08d3d7869845"
+}

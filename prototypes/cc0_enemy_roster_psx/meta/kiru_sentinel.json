@@ -1,0 +1,92 @@
+{
+  "id": "kiru_sentinel",
+  "name": "Kiru Boiler-Walker",
+  "floor": "Floor 3",
+  "batch": 1,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "construct_bot",
+  "floating": false,
+  "target_height_m": 2.05,
+  "model": "models/kiru_sentinel.md3",
+  "skin": "skins/kiru_sentinel_ba20d6d319e4.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 250,
+  "vertices": 750,
+  "bounds_rest_m": {
+    "min": [
+      -0.7836,
+      -0.519,
+      0.0
+    ],
+    "max": [
+      0.7836,
+      0.519,
+      2.05
+    ],
+    "size": [
+      1.5673,
+      1.0379,
+      2.05
+    ]
+  },
+  "byte_size": 243428,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 250,
+    "vertices": 750,
+    "height_m": 2.0498,
+    "z_min_m": 0.0,
+    "z_max_m": 2.0498,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Glowing crimson optical sensor & exposed boiler core",
+  "tell_pose": "Locks stilt legs wide and raises its right forearm cleaver with optics flaring bright red",
+  "strike_pose": "Snap-pivoting horizontal steel-blade shear at shoulder height",
+  "combat_behavior": "Disciplined mechanical duelist with crisp metronomic parries and fast single-beat counter-slashes.",
+  "silhouette_notes": "Tall razor-thin olive-iron assassin automaton on needle-stilt legs with ribbed hydraulic spine, broad pauldrons, and twin crimson sensor optics.",
+  "source": {
+    "source_id": "m455-kiru-bot",
+    "title": "M455-Kiru Bot",
+    "author": "VinnNo.0",
+    "url": "https://opengameart.org/content/m455-kiru-bot",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "f1de705fdde69e54aa61a8ff7707f5b0f2fc6ac199550218bc9fe482e0c02bd6"
+}

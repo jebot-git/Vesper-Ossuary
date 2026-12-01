@@ -1,0 +1,547 @@
+{
+  "id": "ossuary_sovereign",
+  "enemy_id": "ossuary_sovereign",
+  "name": "Sovereign Blade-Lord",
+  "floor": "Floor 8",
+  "district": "Inverted Reliquary",
+  "role": "landmark",
+  "batch": 3,
+  "source_slug": "creature-with-blade-arms",
+  "source_page": "https://opengameart.org/content/creature-with-blade-arms",
+  "build_mode": "psx_angular",
+  "build_path": "psx_angular",
+  "target_height_m": 2.42,
+  "floating": false,
+  "materials": {
+    "primary": "void_shadow",
+    "secondary": "tarnished_brass",
+    "bone": "bone_ivory",
+    "accent": "blood_maw"
+  },
+  "palette": {
+    "primary": "#241d24",
+    "secondary": "#a8893e",
+    "bone": "#e8dfc8",
+    "accent": "#e02424"
+  },
+  "silhouette_notes": "Floor 8 Landmark (Final Boss): towering 2.42 m horned-crest sovereign with gilded-bone crescent scythe forearms and exposed ruby reliquary heart.",
+  "weak_point": "Exposed pulsing ruby reliquary heart when its crescent scythe-arms part",
+  "tell_pose": "Spreads both gilded crescent scythes wide beneath the inverted shrine, revealing its glowing ruby chest core",
+  "strike_pose": "Sweeping twin-crescent execution cleave + converging crimson bolt fan",
+  "combat_behavior": "Final descent boss; cycles between multi-beat scythe duels and danmaku volleys that expose its ruby heart.",
+  "source": {
+    "source_id": "creature-with-blade-arms",
+    "title": "Creature with Blade Arms",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/creature-with-blade-arms",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "biped_brute",
+  "parts": [
+    {
+      "id": "pelvis",
+      "type": "wedge_torso",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        0.94
+      ],
+      "size": [
+        0.28,
+        0.34,
+        0.22
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_pos": [
+          -0.1,
+          0,
+          0.02
+        ],
+        "tell_rot": [
+          0,
+          -12,
+          0
+        ],
+        "strike_pos": [
+          0.22,
+          0,
+          -0.04
+        ],
+        "strike_rot": [
+          0,
+          16,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -22,
+          10
+        ]
+      }
+    },
+    {
+      "id": "royal_skirt",
+      "parent": "pelvis",
+      "type": "folded_apron",
+      "zone": "secondary",
+      "pos": [
+        -0.02,
+        0.0,
+        -0.04
+      ],
+      "size": [
+        0.28,
+        0.36,
+        0.54
+      ],
+      "flare_x": -0.04
+    },
+    {
+      "id": "torso",
+      "parent": "pelvis",
+      "type": "trapezoid_chest",
+      "zone": "primary",
+      "pos": [
+        0.04,
+        0.0,
+        0.42
+      ],
+      "size": [
+        0.36,
+        0.56,
+        0.56
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -14,
+          0
+        ],
+        "strike_rot": [
+          0,
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "pauldron_r",
+      "parent": "torso",
+      "type": "faceted_carapace",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        -0.36,
+        0.24
+      ],
+      "size": [
+        0.3,
+        0.26,
+        0.2
+      ],
+      "rot": [
+        18,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "pauldron_l",
+      "parent": "torso",
+      "type": "faceted_carapace",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.36,
+        0.24
+      ],
+      "size": [
+        0.3,
+        0.26,
+        0.2
+      ],
+      "rot": [
+        -18,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "ruby_heart",
+      "parent": "torso",
+      "role": "weakpoint",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.22,
+        0.0,
+        0.08
+      ],
+      "size": [
+        0.16,
+        0.16,
+        0.22
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "torso",
+      "role": "head",
+      "type": "chisel_skull",
+      "zone": "primary",
+      "pos": [
+        0.1,
+        0.0,
+        0.42
+      ],
+      "size": [
+        0.24,
+        0.22,
+        0.26
+      ]
+    },
+    {
+      "id": "jaw",
+      "parent": "head",
+      "type": "wedge_jaw_lower",
+      "zone": "bone_horn",
+      "pos": [
+        0.06,
+        0.0,
+        -0.09
+      ],
+      "length": 0.18,
+      "width": 0.15,
+      "thick": 0.06,
+      "teeth": 3
+    },
+    {
+      "id": "coffin_crown",
+      "parent": "head",
+      "type": "pyramid_horn",
+      "zone": "bone_horn",
+      "pos": [
+        -0.02,
+        0.0,
+        0.1
+      ],
+      "rot": [
+        0,
+        -24,
+        0
+      ],
+      "base_w": 0.11,
+      "base_d": 0.08,
+      "length": 0.62,
+      "lean_x": -0.12
+    },
+    {
+      "id": "crown_frill",
+      "parent": "head",
+      "type": "blade_frill",
+      "zone": "secondary",
+      "pos": [
+        -0.04,
+        0.0,
+        0.08
+      ],
+      "count": 5,
+      "span_deg": 135.0,
+      "length": 0.42,
+      "width": 0.05
+    },
+    {
+      "id": "eye_r",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        -0.06,
+        0.03
+      ],
+      "size": [
+        0.05,
+        0.05,
+        0.05
+      ]
+    },
+    {
+      "id": "eye_l",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        0.06,
+        0.03
+      ],
+      "size": [
+        0.05,
+        0.05,
+        0.05
+      ]
+    },
+    {
+      "id": "arm_r",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "pos": [
+        0.02,
+        -0.4,
+        0.18
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          -0.18,
+          -0.3
+        ],
+        [
+          0.22,
+          -0.24,
+          -0.54
+        ]
+      ],
+      "radii": [
+        0.105,
+        0.086,
+        0.07
+      ],
+      "sides": 4,
+      "anim": {
+        "idle_rot": [
+          0,
+          5,
+          5
+        ],
+        "tell_rot": [
+          -34,
+          -42,
+          -44
+        ],
+        "strike_rot": [
+          18,
+          28,
+          52
+        ],
+        "stagger_rot": [
+          -15,
+          -24,
+          18
+        ]
+      }
+    },
+    {
+      "id": "scythe_r_fwd",
+      "parent": "arm_r",
+      "role": "weapon",
+      "type": "angular_scythe",
+      "zone": "bone_horn",
+      "pos": [
+        0.22,
+        -0.24,
+        -0.54
+      ],
+      "rot": [
+        0,
+        -24,
+        -8
+      ],
+      "length": 1.12
+    },
+    {
+      "id": "scythe_r_back",
+      "parent": "arm_r",
+      "type": "angular_scythe",
+      "zone": "secondary",
+      "pos": [
+        0.22,
+        -0.24,
+        -0.54
+      ],
+      "rot": [
+        0,
+        -145,
+        -8
+      ],
+      "length": 0.88
+    },
+    {
+      "id": "arm_l",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "pos": [
+        0.02,
+        0.4,
+        0.18
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          0.18,
+          -0.3
+        ],
+        [
+          0.22,
+          0.24,
+          -0.54
+        ]
+      ],
+      "radii": [
+        0.105,
+        0.086,
+        0.07
+      ],
+      "sides": 4,
+      "anim": {
+        "idle_rot": [
+          0,
+          -5,
+          -5
+        ],
+        "tell_rot": [
+          34,
+          -42,
+          44
+        ],
+        "strike_rot": [
+          -18,
+          28,
+          -52
+        ],
+        "stagger_rot": [
+          15,
+          -24,
+          -18
+        ]
+      }
+    },
+    {
+      "id": "scythe_l_fwd",
+      "parent": "arm_l",
+      "type": "angular_scythe",
+      "zone": "bone_horn",
+      "pos": [
+        0.22,
+        0.24,
+        -0.54
+      ],
+      "rot": [
+        0,
+        -24,
+        8
+      ],
+      "length": 1.12
+    },
+    {
+      "id": "scythe_l_back",
+      "parent": "arm_l",
+      "type": "angular_scythe",
+      "zone": "secondary",
+      "pos": [
+        0.22,
+        0.24,
+        -0.54
+      ],
+      "rot": [
+        0,
+        -145,
+        8
+      ],
+      "length": 0.88
+    },
+    {
+      "id": "leg_r",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        -0.18,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          -0.04,
+          -0.44
+        ],
+        [
+          0.02,
+          -0.04,
+          -0.88
+        ]
+      ],
+      "radii": [
+        0.115,
+        0.088,
+        0.074
+      ],
+      "sides": 4
+    },
+    {
+      "id": "leg_l",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.18,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          0.04,
+          -0.44
+        ],
+        [
+          0.02,
+          0.04,
+          -0.88
+        ]
+      ],
+      "radii": [
+        0.115,
+        0.088,
+        0.074
+      ],
+      "sides": 4
+    }
+  ]
+}

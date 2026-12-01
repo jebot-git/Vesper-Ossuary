@@ -1,0 +1,92 @@
+{
+  "id": "mire_toad",
+  "name": "Bilge Croaker",
+  "floor": "Floor 5",
+  "batch": 2,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "toad_bloater",
+  "floating": false,
+  "target_height_m": 1.55,
+  "model": "models/mire_toad.md3",
+  "skin": "skins/mire_toad_355398948dbe.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 316,
+  "vertices": 948,
+  "bounds_rest_m": {
+    "min": [
+      -0.6457,
+      -0.6349,
+      0.0
+    ],
+    "max": [
+      0.6457,
+      0.6349,
+      1.55
+    ],
+    "size": [
+      1.2913,
+      1.2697,
+      1.55
+    ]
+  },
+  "byte_size": 302828,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 316,
+    "vertices": 948,
+    "height_m": 1.5498,
+    "z_min_m": 0.0,
+    "z_max_m": 1.5498,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Swollen bioluminescent green throat sac",
+  "tell_pose": "Squats into the flooded floor, throat sac ballooning bright sea-green",
+  "strike_pose": "Lobs a 3-shot bouncing bile volley down the chancel lane",
+  "combat_behavior": "Controls long flooded sightlines with slow catchable bile orbs and close-range belly shoves.",
+  "silhouette_notes": "Waterlogged verdigris-slime toad brute with bulging pustules and a corroded brass bilge-spitter.",
+  "source": {
+    "source_id": "toad-monster",
+    "title": "Toad Monster",
+    "author": "Ragnar Random",
+    "url": "https://opengameart.org/content/toad-monster",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "42bd7c3a893850f76d7aca0a2f801dffba202ceeaf8b00563e156c119cf900e8"
+}

@@ -1,0 +1,644 @@
+{
+  "id": "flytrap_mantis",
+  "enemy_id": "flytrap_mantis",
+  "name": "Glasshouse Mantis",
+  "floor": "Floor 4",
+  "district": "Winter Conservatory",
+  "role": "local",
+  "batch": 2,
+  "source_slug": "creature-design-1",
+  "source_page": "https://opengameart.org/content/creature-design-1",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "target_height_m": 1.9,
+  "floating": false,
+  "materials": {
+    "primary": "chitin_carapace",
+    "secondary": "fungal_mycelia",
+    "bone": "bone_ivory",
+    "accent": "blood_maw"
+  },
+  "palette": {
+    "primary": "#2f4f35",
+    "secondary": "#1d3024",
+    "bone": "#d2ccb4",
+    "accent": "#c92a2a"
+  },
+  "silhouette_notes": "Botanical/insectoid biped with a split horizontal toothed flytrap-maw head, curling red tongue, single glowing chest-eye, and twin serrated mantis blade-arms.",
+  "weak_point": "Single staring slit-pupil eye centered in its chitin chest",
+  "tell_pose": "Spreads both serrated mantis-blades wide, parting its chest guard to expose the central eye",
+  "strike_pose": "Scissoring X-cross double blade snap inward",
+  "combat_behavior": "Conservatory ambusher; keeps its chest eye shielded until it winds up its twin-blade scissor strike.",
+  "source": {
+    "source_id": "creature-design-1",
+    "title": "Creature Design 1",
+    "author": "Danimal",
+    "url": "https://opengameart.org/content/creature-design-1",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "biped_brute",
+  "parts": [
+    {
+      "id": "pelvis",
+      "kind": "torso",
+      "role": "pelvis",
+      "pos": [
+        0.0,
+        0.0,
+        0.82
+      ],
+      "size": [
+        0.14,
+        0.16,
+        0.14
+      ],
+      "zone": "secondary"
+    },
+    {
+      "id": "torso",
+      "parent": "pelvis",
+      "kind": "hunch",
+      "role": "torso",
+      "pos": [
+        0.02,
+        0.0,
+        0.3
+      ],
+      "size": [
+        0.18,
+        0.22,
+        0.3
+      ],
+      "taper_z": 0.28,
+      "ribbed": 0.06,
+      "zone": "primary"
+    },
+    {
+      "id": "eye_socket",
+      "parent": "torso",
+      "kind": "orb",
+      "pos": [
+        0.17,
+        0.0,
+        0.04
+      ],
+      "size": [
+        0.055,
+        0.095,
+        0.115
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "chest_eye_white",
+      "parent": "torso",
+      "kind": "eye",
+      "pos": [
+        0.195,
+        0.0,
+        0.04
+      ],
+      "size": [
+        0.042,
+        0.07,
+        0.085
+      ],
+      "zone": "bone_horn"
+    },
+    {
+      "id": "chest_eye_iris",
+      "parent": "torso",
+      "kind": "eye",
+      "role": "weakpoint",
+      "pos": [
+        0.225,
+        0.0,
+        0.04
+      ],
+      "size": [
+        0.025,
+        0.032,
+        0.058
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "maw_lobe_r",
+      "parent": "torso",
+      "kind": "jaw_upper",
+      "role": "head",
+      "pos": [
+        0.05,
+        -0.15,
+        0.31
+      ],
+      "rot_deg": [
+        -62,
+        -12,
+        -90
+      ],
+      "size": [
+        0.32,
+        0.22,
+        0.085
+      ],
+      "num_teeth": 10,
+      "zone": "primary",
+      "anim": {
+        "idle_rot": [
+          4,
+          0,
+          -4
+        ],
+        "tell_rot": [
+          -22,
+          -10,
+          -16
+        ],
+        "strike_rot": [
+          18,
+          12,
+          18
+        ],
+        "stagger_rot": [
+          -15,
+          0,
+          -10
+        ]
+      }
+    },
+    {
+      "id": "maw_lobe_l",
+      "parent": "torso",
+      "kind": "jaw_upper",
+      "role": "head",
+      "pos": [
+        0.05,
+        0.15,
+        0.31
+      ],
+      "rot_deg": [
+        62,
+        -12,
+        90
+      ],
+      "size": [
+        0.32,
+        0.22,
+        0.085
+      ],
+      "num_teeth": 10,
+      "zone": "primary",
+      "anim": {
+        "idle_rot": [
+          -4,
+          0,
+          4
+        ],
+        "tell_rot": [
+          22,
+          -10,
+          16
+        ],
+        "strike_rot": [
+          -18,
+          12,
+          -18
+        ],
+        "stagger_rot": [
+          15,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "id": "gum_r",
+      "parent": "maw_lobe_r",
+      "kind": "orb",
+      "pos": [
+        0.08,
+        0.0,
+        -0.02
+      ],
+      "size": [
+        0.2,
+        0.12,
+        0.055
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "gum_l",
+      "parent": "maw_lobe_l",
+      "kind": "orb",
+      "pos": [
+        0.08,
+        0.0,
+        -0.02
+      ],
+      "size": [
+        0.2,
+        0.12,
+        0.055
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "tongue",
+      "parent": "torso",
+      "kind": "tentacle",
+      "role": "jaw",
+      "pos": [
+        0.06,
+        0.0,
+        0.28
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.04,
+          0.0,
+          0.18
+        ],
+        [
+          0.14,
+          0.02,
+          0.34
+        ],
+        [
+          0.26,
+          -0.02,
+          0.4
+        ]
+      ],
+      "radii": [
+        0.055,
+        0.042,
+        0.026,
+        0.008
+      ],
+      "sides": 7,
+      "zone": "weak_accent",
+      "anim": {
+        "idle_rot": [
+          0,
+          8,
+          6
+        ],
+        "tell_rot": [
+          0,
+          -28,
+          0
+        ],
+        "strike_rot": [
+          0,
+          45,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -25,
+          12
+        ]
+      }
+    },
+    {
+      "id": "sh_spine1",
+      "parent": "torso",
+      "kind": "horn",
+      "pos": [
+        -0.02,
+        -0.22,
+        0.24
+      ],
+      "rot_deg": [
+        0,
+        20,
+        -105
+      ],
+      "length": 0.26,
+      "r_start": 0.032,
+      "curve": -0.25,
+      "mirror_y": true,
+      "zone": "primary"
+    },
+    {
+      "id": "sh_spine2",
+      "parent": "torso",
+      "kind": "horn",
+      "pos": [
+        -0.04,
+        -0.24,
+        0.16
+      ],
+      "rot_deg": [
+        0,
+        32,
+        -110
+      ],
+      "length": 0.24,
+      "r_start": 0.028,
+      "curve": -0.22,
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "sh_spine3",
+      "parent": "torso",
+      "kind": "horn",
+      "pos": [
+        -0.05,
+        -0.23,
+        0.08
+      ],
+      "rot_deg": [
+        0,
+        44,
+        -115
+      ],
+      "length": 0.2,
+      "r_start": 0.024,
+      "curve": -0.2,
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "arm_r",
+      "parent": "torso",
+      "kind": "limb",
+      "role": "arm_r",
+      "pos": [
+        0.02,
+        -0.24,
+        0.16
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          -0.14,
+          -0.26
+        ],
+        [
+          0.22,
+          -0.24,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.075,
+        0.058,
+        0.046
+      ],
+      "sides": 7,
+      "zone": "primary",
+      "anim": {
+        "idle_rot": [
+          0,
+          5,
+          4
+        ],
+        "tell_rot": [
+          -32,
+          -55,
+          -36
+        ],
+        "strike_rot": [
+          18,
+          -10,
+          48
+        ],
+        "stagger_rot": [
+          -20,
+          -25,
+          15
+        ]
+      }
+    },
+    {
+      "id": "blade_r",
+      "parent": "arm_r",
+      "kind": "scythe",
+      "role": "weapon",
+      "pos": [
+        0.22,
+        -0.24,
+        -0.44
+      ],
+      "rot_deg": [
+        14,
+        28,
+        -6
+      ],
+      "length": 0.78,
+      "width": 0.19,
+      "thickness": 0.032,
+      "curve": 0.15,
+      "zone": "bone_horn",
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -25,
+          -18
+        ],
+        "strike_rot": [
+          0,
+          22,
+          26
+        ],
+        "stagger_rot": [
+          0,
+          -15,
+          10
+        ]
+      }
+    },
+    {
+      "id": "arm_l",
+      "parent": "torso",
+      "kind": "limb",
+      "role": "arm_l",
+      "pos": [
+        0.02,
+        0.24,
+        0.16
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          0.14,
+          -0.26
+        ],
+        [
+          0.22,
+          0.24,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.075,
+        0.058,
+        0.046
+      ],
+      "sides": 7,
+      "zone": "primary",
+      "anim": {
+        "idle_rot": [
+          0,
+          -5,
+          -4
+        ],
+        "tell_rot": [
+          32,
+          -55,
+          36
+        ],
+        "strike_rot": [
+          -18,
+          -10,
+          -48
+        ],
+        "stagger_rot": [
+          20,
+          -25,
+          -15
+        ]
+      }
+    },
+    {
+      "id": "blade_l",
+      "parent": "arm_l",
+      "kind": "scythe",
+      "role": "weapon",
+      "pos": [
+        0.22,
+        0.24,
+        -0.44
+      ],
+      "rot_deg": [
+        -14,
+        28,
+        6
+      ],
+      "length": 0.78,
+      "width": 0.19,
+      "thickness": 0.032,
+      "curve": 0.15,
+      "zone": "bone_horn",
+      "anim": {
+        "idle_rot": [
+          0,
+          -4,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -25,
+          18
+        ],
+        "strike_rot": [
+          0,
+          22,
+          -26
+        ],
+        "stagger_rot": [
+          0,
+          -15,
+          -10
+        ]
+      }
+    },
+    {
+      "id": "leg_outer",
+      "parent": "pelvis",
+      "kind": "limb",
+      "role": "leg_r",
+      "pos": [
+        -0.02,
+        -0.14,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          -0.1,
+          -0.34
+        ],
+        [
+          0.02,
+          -0.24,
+          -0.76
+        ]
+      ],
+      "radii": [
+        0.072,
+        0.054,
+        0.018
+      ],
+      "sides": 7,
+      "mirror_y": true,
+      "zone": "primary"
+    },
+    {
+      "id": "leg_inner",
+      "parent": "pelvis",
+      "kind": "limb",
+      "role": "leg_l",
+      "pos": [
+        0.04,
+        -0.07,
+        -0.08
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          -0.04,
+          -0.32
+        ],
+        [
+          0.14,
+          -0.08,
+          -0.74
+        ]
+      ],
+      "radii": [
+        0.058,
+        0.042,
+        0.015
+      ],
+      "sides": 6,
+      "mirror_y": true,
+      "zone": "secondary"
+    }
+  ]
+}

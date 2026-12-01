@@ -1,0 +1,92 @@
+{
+  "id": "slag_toad",
+  "name": "Slag-Pipe Bloater",
+  "floor": "Floor 3",
+  "batch": 1,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "toad_bloater",
+  "floating": false,
+  "target_height_m": 1.65,
+  "model": "models/slag_toad.md3",
+  "skin": "skins/slag_toad_74b565ccd9cc.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 276,
+  "vertices": 828,
+  "bounds_rest_m": {
+    "min": [
+      -1.1229,
+      -0.8159,
+      0.0
+    ],
+    "max": [
+      1.1229,
+      0.8159,
+      1.65
+    ],
+    "size": [
+      2.2457,
+      1.6317,
+      1.65
+    ]
+  },
+  "byte_size": 266828,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 276,
+    "vertices": 828,
+    "height_m": 1.6499,
+    "z_min_m": 0.0,
+    "z_max_m": 1.6499,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Inflated glowing orange-amber throat sac",
+  "tell_pose": "Inflates its throat sac huge and braces the iron pipe cannon forward",
+  "strike_pose": "Fires a catchable cinder-bolt volley with violent pipe recoil",
+  "combat_behavior": "Ranged boiler-room gunner; returning its marked cinder bolt into its inflated throat sac causes an instant stagger.",
+  "silhouette_notes": "Hulking warty ochre-brown toad-mutant lugging a riveted iron cinder-pipe cannon on its right arm.",
+  "source": {
+    "source_id": "toad-monster",
+    "title": "Toad Monster",
+    "author": "Ragnar Random",
+    "url": "https://opengameart.org/content/toad-monster",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "efb23d9fc6eb2c35fe6abd56327d4b40d48be9a4dc23dcd3b0c869369d3f75c8"
+}

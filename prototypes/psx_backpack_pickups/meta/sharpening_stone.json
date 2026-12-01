@@ -1,0 +1,51 @@
+{
+  "id": "sharpening_stone",
+  "title": "Sharpening Stone",
+  "category": "pickup",
+  "style": "saturn_psx_angular",
+  "model": "models/pickups/sharpening_stone.md3",
+  "skin": "skins/sharpening_stone_97b047db7393.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "fps": 15,
+  "action": null,
+  "motion_f0_f12_m": 0.0,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 104,
+  "vertices": 312,
+  "bounds_rest_m": {
+    "min": [
+      -0.025,
+      -0.0971,
+      0.0
+    ],
+    "max": [
+      0.029,
+      0.08,
+      0.0573
+    ],
+    "size": [
+      0.054,
+      0.1771,
+      0.0573
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.025,
+      -0.0971,
+      0.0
+    ],
+    "max": [
+      0.029,
+      0.08,
+      0.0573
+    ]
+  },
+  "byte_size": 6804,
+  "md3_sha256": "48448e468dd08f58774f6c0b07febd231c1f175f6d4af68bd034d4e4f0af0173"
+}

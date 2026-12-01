@@ -1,0 +1,92 @@
+{
+  "id": "brass_kiru",
+  "name": "Armillary Kiru",
+  "floor": "Floor 6",
+  "batch": 2,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "construct_bot",
+  "floating": false,
+  "target_height_m": 2.15,
+  "model": "models/brass_kiru.md3",
+  "skin": "skins/brass_kiru_9e22c757dd29.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 366,
+  "vertices": 1098,
+  "bounds_rest_m": {
+    "min": [
+      -0.6811,
+      -0.4654,
+      0.0
+    ],
+    "max": [
+      0.6811,
+      0.4654,
+      2.15
+    ],
+    "size": [
+      1.3622,
+      0.9309,
+      2.15
+    ]
+  },
+  "byte_size": 347828,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 366,
+    "vertices": 1098,
+    "height_m": 2.1499,
+    "z_min_m": 0.0,
+    "z_max_m": 2.1499,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Spinning celestial blue lens core in its chest ribcage",
+  "tell_pose": "Rotates its upper torso 60 degrees, aligning its brass forearm blade with the sapphire optic",
+  "strike_pose": "High-speed lunging thrust followed by a crisp horizontal back-cut",
+  "combat_behavior": "Precision duelist guarding the brass armillary; rewards clean parry-riposte timing.",
+  "silhouette_notes": "Tarnished-brass celestial stilt-automaton with ribbed armillary chassis, needle-thin legs, and a glowing sapphire astral optic.",
+  "source": {
+    "source_id": "m455-kiru-bot",
+    "title": "M455-Kiru Bot",
+    "author": "VinnNo.0",
+    "url": "https://opengameart.org/content/m455-kiru-bot",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "ff01a40d100b6b6dbeaf980b3f735947666e4b8ebb4d732f363acd9b5bcbd5e0"
+}

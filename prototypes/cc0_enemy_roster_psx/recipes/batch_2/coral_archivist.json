@@ -1,0 +1,441 @@
+{
+  "id": "coral_archivist",
+  "name": "Flayed Seraph",
+  "floor": "Floor 6",
+  "district": "Astral Scriptorium",
+  "role": "local",
+  "batch": 2,
+  "source_slug": "textured-red-creature-views",
+  "source_page": "https://opengameart.org/content/textured-red-creature-views",
+  "build_path": "sculpt_from_2d",
+  "archetype": "floating_horror",
+  "target_height_m": 2.05,
+  "floating": true,
+  "materials": {
+    "primary": "blood_maw",
+    "secondary": "necrotic_skin",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#782b2e",
+    "secondary": "#c98b8d",
+    "bone": "#ebdcdc",
+    "accent": "#9ed8ff"
+  },
+  "silhouette_notes": "Flayed crimson floating horror crowned with a luminous radiating starburst of jagged coral-bone frills and drooping multi-pronged weeping hands.",
+  "weak_point": "Luminous white-blue core pulsing inside the radiating coral-frill crown",
+  "tell_pose": "Flares its jagged coral crown wide and lifts both long pronged hands in benediction",
+  "strike_pose": "Releases a symmetrical fan of astral bolts while sweeping both arms inward",
+  "combat_behavior": "Ranged scriptorium sentinel; opens its frill-crown to fire catchable astral patterns.",
+  "source": {
+    "source_id": "textured-red-creature-views",
+    "title": "Textured Red Creature Views",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/textured-red-creature-views",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "style": "saturn_psx_angular",
+  "floating_z_m": 0.28,
+  "parts": [
+    {
+      "id": "torso",
+      "type": "slab_ribcage",
+      "zone": "primary",
+      "ribs": 4,
+      "pos": [
+        0.0,
+        0.0,
+        1.12
+      ],
+      "size": [
+        0.34,
+        0.42,
+        0.64
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.06
+        ],
+        "idle_rot": [
+          0,
+          4,
+          0
+        ],
+        "tell_pos": [
+          -0.1,
+          0,
+          0.1
+        ],
+        "tell_rot": [
+          0,
+          -14,
+          0
+        ],
+        "strike_pos": [
+          0.24,
+          0,
+          -0.06
+        ],
+        "strike_rot": [
+          0,
+          16,
+          0
+        ],
+        "stagger_pos": [
+          -0.2,
+          0,
+          0.02
+        ],
+        "stagger_rot": [
+          0,
+          -22,
+          10
+        ]
+      }
+    },
+    {
+      "id": "shroud",
+      "parent": "torso",
+      "type": "folded_apron",
+      "zone": "secondary",
+      "pos": [
+        -0.02,
+        0.0,
+        -0.26
+      ],
+      "size": [
+        0.28,
+        0.34,
+        0.62
+      ],
+      "flare_x": -0.06,
+      "anim": {
+        "idle_rot": [
+          0,
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "id": "crown_cap",
+      "parent": "torso",
+      "role": "head",
+      "type": "angular_head",
+      "zone": "secondary",
+      "pos": [
+        0.04,
+        0.0,
+        0.44
+      ],
+      "size": [
+        0.24,
+        0.26,
+        0.26
+      ]
+    },
+    {
+      "id": "crown_core",
+      "parent": "crown_cap",
+      "role": "weakpoint",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        0.0,
+        0.04
+      ],
+      "size": [
+        0.18,
+        0.18,
+        0.24
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          20
+        ],
+        "tell_pos": [
+          0.04,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "coral_halo_outer",
+      "parent": "crown_cap",
+      "type": "blade_frill",
+      "zone": "bone_horn",
+      "pos": [
+        -0.04,
+        0.0,
+        0.06
+      ],
+      "rot": [
+        0,
+        -10,
+        0
+      ],
+      "count": 7,
+      "span_deg": 170,
+      "length": 0.56,
+      "width": 0.056,
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          4
+        ],
+        "tell_rot": [
+          0,
+          -12,
+          0
+        ],
+        "strike_rot": [
+          0,
+          12,
+          0
+        ]
+      }
+    },
+    {
+      "id": "coral_halo_inner",
+      "parent": "crown_cap",
+      "type": "blade_frill",
+      "zone": "secondary",
+      "pos": [
+        -0.01,
+        0.0,
+        0.02
+      ],
+      "rot": [
+        0,
+        -4,
+        0
+      ],
+      "count": 5,
+      "span_deg": 140,
+      "length": 0.36,
+      "width": 0.046
+    },
+    {
+      "id": "arm_r",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 3,
+      "pos": [
+        0.02,
+        -0.24,
+        0.22
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          -0.18,
+          -0.24
+        ],
+        [
+          0.24,
+          -0.14,
+          -0.42
+        ]
+      ],
+      "radii": [
+        0.056,
+        0.042,
+        0.032
+      ],
+      "anim": {
+        "tell_rot": [
+          -16,
+          -42,
+          -16
+        ],
+        "strike_rot": [
+          12,
+          48,
+          18
+        ]
+      }
+    },
+    {
+      "id": "hand_r",
+      "parent": "arm_r",
+      "role": "weapon",
+      "type": "blade_frill",
+      "zone": "bone_horn",
+      "pos": [
+        0.24,
+        -0.14,
+        -0.42
+      ],
+      "rot": [
+        0,
+        118,
+        0
+      ],
+      "count": 3,
+      "span_deg": 52,
+      "length": 0.34,
+      "width": 0.032
+    },
+    {
+      "id": "arm_l",
+      "parent": "torso",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 3,
+      "pos": [
+        0.02,
+        0.24,
+        0.22
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          0.18,
+          -0.24
+        ],
+        [
+          0.24,
+          0.14,
+          -0.42
+        ]
+      ],
+      "radii": [
+        0.056,
+        0.042,
+        0.032
+      ],
+      "anim": {
+        "tell_rot": [
+          16,
+          -42,
+          16
+        ],
+        "strike_rot": [
+          -12,
+          48,
+          -18
+        ]
+      }
+    },
+    {
+      "id": "hand_l",
+      "parent": "arm_l",
+      "type": "blade_frill",
+      "zone": "bone_horn",
+      "pos": [
+        0.24,
+        0.14,
+        -0.42
+      ],
+      "rot": [
+        0,
+        118,
+        0
+      ],
+      "count": 3,
+      "span_deg": 52,
+      "length": 0.34,
+      "width": 0.032
+    },
+    {
+      "id": "leg_trail_r",
+      "parent": "torso",
+      "type": "diamond_tail",
+      "zone": "primary",
+      "pos": [
+        -0.04,
+        -0.1,
+        -0.34
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.04,
+          -0.02,
+          -0.28
+        ],
+        [
+          -0.1,
+          -0.02,
+          -0.58
+        ]
+      ],
+      "radii": [
+        0.054,
+        0.038,
+        0.016
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          6,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leg_trail_l",
+      "parent": "torso",
+      "type": "diamond_tail",
+      "zone": "primary",
+      "pos": [
+        -0.04,
+        0.1,
+        -0.34
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.04,
+          0.02,
+          -0.28
+        ],
+        [
+          -0.1,
+          0.02,
+          -0.58
+        ]
+      ],
+      "radii": [
+        0.054,
+        0.038,
+        0.016
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          -6,
+          0
+        ]
+      }
+    }
+  ]
+}

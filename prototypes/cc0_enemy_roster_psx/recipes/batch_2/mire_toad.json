@@ -1,0 +1,532 @@
+{
+  "id": "mire_toad",
+  "name": "Bilge Croaker",
+  "floor": "Floor 5",
+  "district": "Flooded Chancel",
+  "role": "local",
+  "batch": 2,
+  "source_slug": "toad-monster",
+  "source_page": "https://opengameart.org/content/toad-monster",
+  "build_path": "sculpt_from_2d",
+  "archetype": "toad_bloater",
+  "target_height_m": 1.55,
+  "floating": false,
+  "materials": {
+    "primary": "toad_slime",
+    "secondary": "abyssal_flesh",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#3b594b",
+    "secondary": "#26383b",
+    "bone": "#cfc8b0",
+    "accent": "#6ce08b"
+  },
+  "silhouette_notes": "Waterlogged verdigris-slime toad brute with bulging pustules and a corroded brass bilge-spitter.",
+  "weak_point": "Swollen bioluminescent green throat sac",
+  "tell_pose": "Squats into the flooded floor, throat sac ballooning bright sea-green",
+  "strike_pose": "Lobs a 3-shot bouncing bile volley down the chancel lane",
+  "combat_behavior": "Controls long flooded sightlines with slow catchable bile orbs and close-range belly shoves.",
+  "source": {
+    "source_id": "toad-monster",
+    "title": "Toad Monster",
+    "author": "Ragnar Random",
+    "url": "https://opengameart.org/content/toad-monster",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "style": "saturn_psx_angular",
+  "parts": [
+    {
+      "id": "belly",
+      "type": "faceted_gut",
+      "zone": "primary",
+      "pos": [
+        0.02,
+        0.0,
+        0.56
+      ],
+      "size": [
+        0.68,
+        0.68,
+        0.62
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_pos": [
+          -0.08,
+          0,
+          -0.08
+        ],
+        "tell_rot": [
+          0,
+          -10,
+          0
+        ],
+        "strike_pos": [
+          0.2,
+          0,
+          -0.04
+        ],
+        "strike_rot": [
+          0,
+          14,
+          0
+        ],
+        "stagger_pos": [
+          -0.16,
+          0,
+          0.02
+        ],
+        "stagger_rot": [
+          0,
+          -18,
+          6
+        ]
+      }
+    },
+    {
+      "id": "hunch",
+      "parent": "belly",
+      "type": "coffin_hunch",
+      "zone": "secondary",
+      "pos": [
+        -0.06,
+        0.0,
+        0.34
+      ],
+      "size": [
+        0.56,
+        0.66,
+        0.44
+      ]
+    },
+    {
+      "id": "throat_sac",
+      "parent": "belly",
+      "role": "weakpoint",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.32,
+        0.0,
+        0.24
+      ],
+      "size": [
+        0.28,
+        0.34,
+        0.28
+      ],
+      "anim": {
+        "idle_pos": [
+          0.02,
+          0,
+          0
+        ],
+        "tell_pos": [
+          0.08,
+          0,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "head",
+      "parent": "hunch",
+      "role": "head",
+      "type": "angular_head",
+      "zone": "primary",
+      "pos": [
+        0.18,
+        0.0,
+        0.24
+      ],
+      "size": [
+        0.42,
+        0.5,
+        0.28
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -12,
+          0
+        ],
+        "strike_rot": [
+          0,
+          12,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jaw_lower",
+      "parent": "head",
+      "type": "wedge_jaw_lower",
+      "zone": "bone_horn",
+      "pos": [
+        0.12,
+        0.0,
+        -0.1
+      ],
+      "length": 0.28,
+      "width": 0.42,
+      "thick": 0.07,
+      "teeth": 3,
+      "anim": {
+        "tell_rot": [
+          0,
+          26,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "id": "eye_l",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        0.2,
+        0.14
+      ],
+      "size": [
+        0.12,
+        0.12,
+        0.14
+      ]
+    },
+    {
+      "id": "eye_r",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        -0.2,
+        0.14
+      ],
+      "size": [
+        0.12,
+        0.12,
+        0.14
+      ]
+    },
+    {
+      "id": "sh_spike_l",
+      "parent": "hunch",
+      "type": "pyramid_horn",
+      "zone": "bone_horn",
+      "pos": [
+        -0.08,
+        0.26,
+        0.2
+      ],
+      "rot": [
+        26,
+        -12,
+        0
+      ],
+      "base_w": 0.06,
+      "length": 0.24
+    },
+    {
+      "id": "sh_spike_r",
+      "parent": "hunch",
+      "type": "pyramid_horn",
+      "zone": "bone_horn",
+      "pos": [
+        -0.08,
+        -0.26,
+        0.2
+      ],
+      "rot": [
+        -26,
+        -12,
+        0
+      ],
+      "base_w": 0.06,
+      "length": 0.24
+    },
+    {
+      "id": "pustule_l",
+      "parent": "hunch",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        -0.22,
+        0.18,
+        0.12
+      ],
+      "rot": [
+        35,
+        -35,
+        0
+      ],
+      "size": [
+        0.14,
+        0.14,
+        0.16
+      ]
+    },
+    {
+      "id": "pustule_r",
+      "parent": "hunch",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        -0.22,
+        -0.18,
+        0.12
+      ],
+      "rot": [
+        -35,
+        -35,
+        0
+      ],
+      "size": [
+        0.14,
+        0.14,
+        0.16
+      ]
+    },
+    {
+      "id": "arm_r",
+      "parent": "hunch",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.06,
+        -0.34,
+        0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          -0.1,
+          -0.2
+        ],
+        [
+          0.24,
+          -0.06,
+          -0.22
+        ]
+      ],
+      "radii": [
+        0.105,
+        0.085,
+        0.075
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -24,
+          0
+        ],
+        "strike_rot": [
+          0,
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "pipe_cannon",
+      "parent": "arm_r",
+      "role": "weapon",
+      "type": "box_chassis",
+      "zone": "secondary",
+      "pos": [
+        0.42,
+        -0.14,
+        -0.2
+      ],
+      "rot": [
+        0,
+        86,
+        -8
+      ],
+      "size": [
+        0.24,
+        0.24,
+        0.64
+      ]
+    },
+    {
+      "id": "pipe_muzzle",
+      "parent": "pipe_cannon",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.0,
+        0.0,
+        0.34
+      ],
+      "size": [
+        0.18,
+        0.18,
+        0.14
+      ]
+    },
+    {
+      "id": "arm_l",
+      "parent": "hunch",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.06,
+        0.34,
+        0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          0.12,
+          -0.26
+        ],
+        [
+          0.18,
+          0.08,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.105,
+        0.082,
+        0.064
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -14,
+          0
+        ],
+        "strike_rot": [
+          0,
+          26,
+          -10
+        ]
+      }
+    },
+    {
+      "id": "claw_l",
+      "parent": "arm_l",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.18,
+        0.08,
+        -0.44
+      ],
+      "rot": [
+        0,
+        18,
+        0
+      ],
+      "length": 0.22,
+      "base_w": 0.045,
+      "curve": -0.04
+    },
+    {
+      "id": "leg_l",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        -0.06,
+        0.26,
+        0.42
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.14,
+          0.1,
+          -0.18
+        ],
+        [
+          -0.02,
+          0.08,
+          -0.34
+        ],
+        [
+          0.12,
+          0.08,
+          -0.42
+        ]
+      ],
+      "radii": [
+        0.13,
+        0.105,
+        0.088,
+        0.095
+      ]
+    },
+    {
+      "id": "leg_r",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        -0.06,
+        -0.26,
+        0.42
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.14,
+          -0.1,
+          -0.18
+        ],
+        [
+          -0.02,
+          -0.08,
+          -0.34
+        ],
+        [
+          0.12,
+          -0.08,
+          -0.42
+        ]
+      ],
+      "radii": [
+        0.13,
+        0.105,
+        0.088,
+        0.095
+      ]
+    }
+  ]
+}

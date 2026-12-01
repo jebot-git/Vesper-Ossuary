@@ -1,0 +1,39 @@
+{
+  "id": "armour_moon_paladin_head",
+  "set_id": "moon_paladin",
+  "set_name": "Moon Paladin",
+  "slot": "head",
+  "weight_class": "plate",
+  "style": "saturn_psx_angular",
+  "model": "models/armour/moon_paladin/head.md3",
+  "skin": "skins/armour_moon_paladin_6fb50a700357.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "tags": [
+    "tag_attach",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 132,
+  "vertices": 396,
+  "wear_z_offset_m": 1.52,
+  "bounds_rest_m": {
+    "min": [
+      -0.121,
+      -0.14,
+      0.0
+    ],
+    "max": [
+      0.139,
+      0.14,
+      0.435
+    ],
+    "size": [
+      0.26,
+      0.28,
+      0.435
+    ]
+  },
+  "byte_size": 8484,
+  "md3_sha256": "baa785666578c546e6c563a39a8e679afb76842ceab1e1d69e9aca4d4820c3bf"
+}

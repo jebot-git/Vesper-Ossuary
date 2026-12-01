@@ -1,0 +1,92 @@
+{
+  "id": "viaduct_harvester",
+  "name": "Viaduct Harvester",
+  "floor": "Floor 7",
+  "batch": 3,
+  "style": "saturn_psx_angular",
+  "build_path": "psx_angular",
+  "archetype": "biped_brute",
+  "floating": false,
+  "target_height_m": 2.28,
+  "model": "models/viaduct_harvester.md3",
+  "skin": "skins/viaduct_harveste_3885ca3700b6.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 360,
+  "vertices": 1080,
+  "bounds_rest_m": {
+    "min": [
+      -0.9111,
+      -0.8616,
+      0.0
+    ],
+    "max": [
+      0.9111,
+      0.8616,
+      2.28
+    ],
+    "size": [
+      1.8222,
+      1.7232,
+      2.28
+    ]
+  },
+  "byte_size": 342428,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 360,
+    "vertices": 1080,
+    "height_m": 2.2798,
+    "z_min_m": 0.0,
+    "z_max_m": 2.2798,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Swollen twin trophy-cysts pulsing on either side of its neck",
+  "tell_pose": "Draws the huge iron scythe far behind its right hip, leaning into the viaduct gale",
+  "strike_pose": "Wide sweeping polearm harvest-arc spanning the bridge width",
+  "combat_behavior": "Heavy reach polearm enemy; telegraph gives two full beats to brace a vertical guard or duck/sidestep.",
+  "silhouette_notes": "Towering ash-skinned muscular hunter with twin shoulder trophy-cysts wielding a huge two-handed curved iron harvesting scythe.",
+  "source": {
+    "source_id": "orc-that-hunts-humans",
+    "title": "Orc That Hunts Humans",
+    "author": "Commander",
+    "url": "https://opengameart.org/content/orc-that-hunts-humans",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "65fab62cd91692e72b546ed06b8fbda923540058ed89047b8b9d3007a3823484"
+}

@@ -1,0 +1,92 @@
+{
+  "id": "roamer_caller",
+  "name": "Fourfold Chorus-Caller",
+  "floor": "Roamer",
+  "batch": 3,
+  "style": "saturn_psx_angular",
+  "build_path": "psx_angular",
+  "archetype": "many_headed",
+  "floating": false,
+  "target_height_m": 2.08,
+  "model": "models/roamer_caller.md3",
+  "skin": "skins/roamer_caller_086304478ddf.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 358,
+  "vertices": 1074,
+  "bounds_rest_m": {
+    "min": [
+      -0.5251,
+      -0.5792,
+      0.0
+    ],
+    "max": [
+      0.5251,
+      0.5792,
+      2.08
+    ],
+    "size": [
+      1.0501,
+      1.1583,
+      2.08
+    ]
+  },
+  "byte_size": 340628,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 358,
+    "vertices": 1074,
+    "height_m": 2.0801,
+    "z_min_m": 0.0,
+    "z_max_m": 2.0801,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Uppermost chorus skull glowing teal during its summoning wail",
+  "tell_pose": "Tilts all four fused heads skyward and opens its arms in a summoning chorus",
+  "strike_pose": "Releases a pulsing ring of catchable chime-bolts + sweeping claw rake",
+  "combat_behavior": "Cross-floor roamer; interrupts exploration with echoing choral calls that buff or summon nearby denizens if not staggered.",
+  "silhouette_notes": "Roamer (Caller): tall hunched multi-headed herald with four fused screaming skulls ringing a jaundiced shoulder hump and long beckoning claw-arms.",
+  "source": {
+    "source_id": "creature-with-many-heads",
+    "title": "Creature with Many Heads",
+    "author": "Paul Wortmann",
+    "url": "https://opengameart.org/content/creature-with-many-heads",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "f7fd2a1127a89ef471b4ec8e4aed9842f01419a5efb7e7af8d76446d62aea8ac"
+}

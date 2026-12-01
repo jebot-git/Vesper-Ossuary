@@ -1,0 +1,443 @@
+{
+  "id": "slag_toad",
+  "enemy_id": "slag_toad",
+  "name": "Slag-Pipe Bloater",
+  "floor": "Floor 3",
+  "district": "Cinder Pumpworks",
+  "role": "local",
+  "batch": 1,
+  "source_slug": "toad-monster",
+  "source_page": "https://opengameart.org/content/toad-monster",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "archetype": "toad_bloater",
+  "target_height_m": 1.65,
+  "floating": false,
+  "materials": {
+    "primary": "toad_slime",
+    "secondary": "rusted_iron",
+    "bone": "bone_ivory",
+    "accent": "charred_ember"
+  },
+  "palette": {
+    "primary": "#6e5438",
+    "secondary": "#423a35",
+    "bone": "#cfc2a5",
+    "accent": "#ff7a1f"
+  },
+  "silhouette_notes": "Hulking warty ochre-brown toad-mutant lugging a riveted iron cinder-pipe cannon on its right arm.",
+  "weak_point": "Inflated glowing orange-amber throat sac",
+  "tell_pose": "Inflates its throat sac huge and braces the iron pipe cannon forward",
+  "strike_pose": "Fires a catchable cinder-bolt volley with violent pipe recoil",
+  "combat_behavior": "Ranged boiler-room gunner; returning its marked cinder bolt into its inflated throat sac causes an instant stagger.",
+  "source": {
+    "source_id": "toad-monster",
+    "title": "Toad Monster",
+    "author": "Ragnar Random",
+    "url": "https://opengameart.org/content/toad-monster",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "parts": [
+    {
+      "id": "belly",
+      "type": "faceted_gut",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        0.0,
+        0.68
+      ],
+      "size": [
+        0.76,
+        0.84,
+        0.72
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_pos": [
+          -0.06,
+          0,
+          -0.05
+        ],
+        "tell_rot": [
+          0,
+          -10,
+          0
+        ],
+        "strike_pos": [
+          -0.14,
+          0,
+          0.02
+        ],
+        "strike_rot": [
+          0,
+          -14,
+          10
+        ],
+        "stagger_pos": [
+          -0.18,
+          0,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -18,
+          12
+        ]
+      }
+    },
+    {
+      "id": "toad_hump",
+      "parent": "belly",
+      "type": "coffin_hunch",
+      "zone": "primary",
+      "pos": [
+        -0.1,
+        0.0,
+        0.24
+      ],
+      "size": [
+        0.64,
+        0.74,
+        0.44
+      ],
+      "hunch": 0.06
+    },
+    {
+      "id": "head",
+      "parent": "belly",
+      "role": "head",
+      "type": "angular_head",
+      "zone": "primary",
+      "pos": [
+        0.3,
+        0.0,
+        0.34
+      ],
+      "size": [
+        0.46,
+        0.62,
+        0.3
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -14,
+          0
+        ],
+        "strike_rot": [
+          0,
+          10,
+          0
+        ]
+      }
+    },
+    {
+      "id": "eye_l",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.1,
+        0.24,
+        0.16
+      ],
+      "size": [
+        0.13,
+        0.13,
+        0.13
+      ]
+    },
+    {
+      "id": "eye_r",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.1,
+        -0.24,
+        0.16
+      ],
+      "size": [
+        0.13,
+        0.13,
+        0.13
+      ]
+    },
+    {
+      "id": "jaw_lower",
+      "parent": "head",
+      "type": "wedge_jaw_lower",
+      "zone": "bone_horn",
+      "pos": [
+        0.14,
+        0.0,
+        -0.1
+      ],
+      "length": 0.26,
+      "width": 0.46,
+      "thick": 0.07,
+      "teeth": 3,
+      "anim": {
+        "tell_rot": [
+          0,
+          26,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -8,
+          0
+        ]
+      }
+    },
+    {
+      "id": "throat_sac",
+      "parent": "belly",
+      "role": "weakpoint",
+      "type": "faceted_gut",
+      "zone": "weak_accent",
+      "pos": [
+        0.4,
+        0.0,
+        0.08
+      ],
+      "size": [
+        0.38,
+        0.46,
+        0.36
+      ],
+      "anim": {
+        "idle_pos": [
+          0.02,
+          0,
+          0
+        ],
+        "tell_pos": [
+          0.1,
+          0,
+          0.04
+        ],
+        "strike_pos": [
+          -0.04,
+          0,
+          -0.02
+        ]
+      }
+    },
+    {
+      "id": "arm_r",
+      "parent": "belly",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.08,
+        -0.44,
+        0.16
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.14,
+          -0.12,
+          -0.14
+        ],
+        [
+          0.32,
+          -0.06,
+          -0.16
+        ]
+      ],
+      "radii": [
+        0.115,
+        0.095,
+        0.082
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -8,
+          -8
+        ],
+        "strike_pos": [
+          -0.14,
+          0,
+          0.04
+        ],
+        "strike_rot": [
+          0,
+          -22,
+          0
+        ]
+      }
+    },
+    {
+      "id": "pipe_breech",
+      "parent": "arm_r",
+      "type": "box_chassis",
+      "zone": "secondary",
+      "pos": [
+        0.24,
+        -0.08,
+        -0.1
+      ],
+      "size": [
+        0.42,
+        0.26,
+        0.26
+      ]
+    },
+    {
+      "id": "pipe_barrel",
+      "parent": "pipe_breech",
+      "role": "weapon",
+      "type": "prism_limb",
+      "zone": "bone_horn",
+      "sides": 4,
+      "pos": [
+        0.16,
+        0.0,
+        0.02
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.54,
+          0.0,
+          0.02
+        ],
+        [
+          0.72,
+          0.0,
+          0.04
+        ]
+      ],
+      "radii": [
+        0.11,
+        0.105,
+        0.14
+      ]
+    },
+    {
+      "id": "arm_l",
+      "parent": "belly",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.12,
+        0.44,
+        0.12
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.14,
+          0.14,
+          -0.24
+        ],
+        [
+          0.24,
+          0.1,
+          -0.52
+        ]
+      ],
+      "radii": [
+        0.105,
+        0.082,
+        0.068
+      ]
+    },
+    {
+      "id": "leg_l",
+      "parent": "belly",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        -0.12,
+        0.34,
+        -0.22
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.12,
+          0.12,
+          -0.22
+        ],
+        [
+          0.18,
+          0.1,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.145,
+        0.115,
+        0.095
+      ]
+    },
+    {
+      "id": "leg_r",
+      "parent": "belly",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        -0.12,
+        -0.34,
+        -0.22
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.12,
+          -0.12,
+          -0.22
+        ],
+        [
+          0.18,
+          -0.1,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.145,
+        0.115,
+        0.095
+      ]
+    }
+  ]
+}

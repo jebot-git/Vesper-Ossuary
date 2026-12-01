@@ -1,0 +1,216 @@
+{
+  "sources": [
+    {
+      "slug": "long-sword-–-knights-trust",
+      "page": "https://opengameart.org/content/long-sword-%E2%80%93-knights-trust",
+      "files": [
+        {
+          "name": "Quandtum_LongSword_KnightsTrust.zip",
+          "url": "https://opengameart.org/sites/default/files/Quandtum_LongSword_KnightsTrust.zip",
+          "sha256": "cbfaf73be82a953d2812938894f88373815a43a566a3f48dcea98a7191c49387",
+          "bytes": 4905700
+        }
+      ],
+      "title": "Long Sword – Knights Trust",
+      "author": "Quandtum",
+      "licenses": [
+        {
+          "name": "CC0",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ]
+    },
+    {
+      "slug": "n64-style-fantasy-guns-weapons-and-items",
+      "page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
+      "files": [
+        {
+          "name": "hymnosweapons.zip",
+          "url": "https://opengameart.org/sites/default/files/hymnosweapons.zip",
+          "sha256": "224f300719a96c6f81106ccee7572ca7de36ad638a3bc5d4824077e215c5be82",
+          "bytes": 7946467
+        }
+      ],
+      "title": "N64 Style Fantasy Guns, Weapons, and Items",
+      "author": "CptDrunkBear",
+      "licenses": [
+        {
+          "name": "CC0",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ]
+    },
+    {
+      "slug": "w001-hand-painted-composite-sword",
+      "page": "https://opengameart.org/content/w001-hand-painted-composite-sword",
+      "files": [
+        {
+          "name": "Sword_3.zip",
+          "url": "https://opengameart.org/sites/default/files/Sword_3.zip",
+          "sha256": "77aaae67050426c0b46e44682ddc156d335a3dc7fe4f605e12b631a5f1908bc0",
+          "bytes": 1950006
+        }
+      ],
+      "title": "[W001] Hand Painted - Composite Sword",
+      "author": "Price",
+      "licenses": [
+        {
+          "name": "CC0",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ]
+    },
+    {
+      "slug": "handpainted-stylized-sword",
+      "page": "https://opengameart.org/content/handpainted-stylized-sword",
+      "files": [
+        {
+          "name": "stylized_sword.zip",
+          "url": "https://opengameart.org/sites/default/files/stylized_sword.zip",
+          "sha256": "98bfbefbb2b3f9fe51b36ab7ed7273f153621ca473bb526ccaf31ecb86835c3b",
+          "bytes": 11686249
+        }
+      ],
+      "title": "handpainted stylized sword",
+      "author": "rubberduck",
+      "licenses": [
+        {
+          "name": "CC0",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ]
+    },
+    {
+      "slug": "kutejnikovs-weapons-3d",
+      "page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
+      "files": [
+        {
+          "name": "weapons_5.zip",
+          "url": "https://opengameart.org/sites/default/files/weapons_5.zip",
+          "sha256": "85c11bb0ca41a68fc2482f3be59f9ec873743043d095a07072e067031dd60384",
+          "bytes": 814615
+        }
+      ],
+      "title": "Kutejnikov's Weapons 3D",
+      "author": "Drummyfish",
+      "licenses": [
+        {
+          "name": "CC0",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ]
+    },
+    {
+      "slug": "serrated-sword",
+      "page": "https://opengameart.org/content/serrated-sword",
+      "files": [
+        {
+          "name": "Sword_001_zip.zip",
+          "url": "https://opengameart.org/sites/default/files/Sword_001_zip.zip",
+          "sha256": "b4aa6e393afbb22ebd964ef66d80d6c14322a6b5f71be9080e38dc65b1fc702d",
+          "bytes": 8223066
+        },
+        {
+          "name": "Sword_001_OBJ.OBJ",
+          "url": "https://opengameart.org/sites/default/files/Sword_001_OBJ.OBJ",
+          "sha256": "a7d555cf9cc013b0f8f8d24f05d2ae597b909c83341e728b80eca90bbe22260e",
+          "bytes": 46950
+        },
+        {
+          "name": "Diffuse_1024.png",
+          "url": "https://opengameart.org/sites/default/files/Diffuse_1024.png",
+          "sha256": "9e29b41a14c6939c653acc681156abc6ef44b43cbc46584e47ef28cc4935aa41",
+          "bytes": 3151939
+        }
+      ],
+      "title": "Serrated Sword",
+      "author": "Sykodev",
+      "licenses": [
+        {
+          "name": "CC0",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ]
+    },
+    {
+      "slug": "antique-guns",
+      "page": "https://opengameart.org/content/antique-guns",
+      "files": [
+        {
+          "name": "antique guns.blend",
+          "url": "https://opengameart.org/sites/default/files/antique%20guns.blend",
+          "sha256": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca",
+          "bytes": 896096
+        }
+      ],
+      "title": "Antique Guns",
+      "author": "RayB2",
+      "licenses": [
+        {
+          "name": "CC0",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ]
+    },
+    {
+      "slug": "low-poly-crank-gun",
+      "page": "https://opengameart.org/content/low-poly-crank-gun",
+      "files": [
+        {
+          "name": "Electric crank rifle.zip",
+          "url": "https://opengameart.org/sites/default/files/Electric%20crank%20rifle.zip",
+          "sha256": "7ff4154ed6918f3bc7a14a9021fea8dddebf101b04d45de1d5a58f5d6c529a4b",
+          "bytes": 70126
+        }
+      ],
+      "title": "Low Poly Crank Gun",
+      "author": "Jerd",
+      "licenses": [
+        {
+          "name": "CC0",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ]
+    },
+    {
+      "slug": "single-blade",
+      "page": "https://opengameart.org/content/single-blade",
+      "files": [
+        {
+          "name": "slashing_spear.obj",
+          "url": "https://opengameart.org/sites/default/files/slashing_spear.obj",
+          "sha256": "059adc7a8aa54fed4c51de4b5e412137eb883ff1ba7ee799976e2886d6587037",
+          "bytes": 76062
+        }
+      ],
+      "title": "Single Blade",
+      "author": "Umplix",
+      "licenses": [
+        {
+          "name": "CC0",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ]
+    },
+    {
+      "slug": "double-blade",
+      "page": "https://opengameart.org/content/double-blade",
+      "files": [
+        {
+          "name": "double_blade.zip",
+          "url": "https://opengameart.org/sites/default/files/double_blade.zip",
+          "sha256": "0ea0f188b569cf1bba886e8159bfd7fb9f295fa295d1679d08d7c14f3707a4d0",
+          "bytes": 1704699
+        }
+      ],
+      "title": "Double blade",
+      "author": "tbbk",
+      "licenses": [
+        {
+          "name": "CC0",
+          "url": "http://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ]
+    }
+  ]
+}

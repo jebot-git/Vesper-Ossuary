@@ -1,0 +1,535 @@
+{
+  "id": "ward_husk",
+  "enemy_id": "ward_husk",
+  "name": "Quarantine Husk",
+  "floor": "Floor 1",
+  "district": "Quarantine Close",
+  "role": "local",
+  "batch": 1,
+  "source_slug": "husk-mutant",
+  "source_page": "https://opengameart.org/content/husk-mutant",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "archetype": "biped_brute",
+  "target_height_m": 1.78,
+  "floating": false,
+  "materials": {
+    "primary": "necrotic_skin",
+    "secondary": "butcher_apron",
+    "bone": "bone_ivory",
+    "accent": "blood_maw"
+  },
+  "palette": {
+    "primary": "#8a7b63",
+    "secondary": "#382c26",
+    "bone": "#d8cfb8",
+    "accent": "#a62222"
+  },
+  "silhouette_notes": "Gaunt upright plague-ward husk with a split-open crimson ribcage cavity, pale skull-face, and reaching claw hands.",
+  "weak_point": "Exposed split crimson sternum cavity",
+  "tell_pose": "Lurches backward raising both clawed arms high while its split ribs flare open",
+  "strike_pose": "Double downward claw rake forward at chest height",
+  "combat_behavior": "Slow corridor shambler; telegraphs wide alternating rakes that open its exposed ribcage after a parry.",
+  "source": {
+    "source_id": "husk-mutant",
+    "title": "Husk Mutant",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/husk-mutant",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "parts": [
+    {
+      "id": "pelvis",
+      "type": "wedge_torso",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        0.86
+      ],
+      "size": [
+        0.22,
+        0.3,
+        0.2
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.015
+        ],
+        "tell_pos": [
+          -0.08,
+          0,
+          -0.02
+        ],
+        "tell_rot": [
+          0,
+          -14,
+          0
+        ],
+        "strike_pos": [
+          0.22,
+          0,
+          -0.04
+        ],
+        "strike_rot": [
+          0,
+          16,
+          0
+        ],
+        "stagger_pos": [
+          -0.16,
+          0,
+          -0.02
+        ],
+        "stagger_rot": [
+          0,
+          -20,
+          8
+        ]
+      }
+    },
+    {
+      "id": "tattered_apron",
+      "parent": "pelvis",
+      "type": "folded_apron",
+      "zone": "secondary",
+      "pos": [
+        0.02,
+        0.0,
+        -0.02
+      ],
+      "top_w": 0.3,
+      "bot_w": 0.42,
+      "h": 0.46,
+      "depth": 0.24,
+      "flare_x": 0.06,
+      "anim": {
+        "tell_rot": [
+          0,
+          -10,
+          0
+        ],
+        "strike_rot": [
+          0,
+          14,
+          0
+        ]
+      }
+    },
+    {
+      "id": "ribcage",
+      "parent": "pelvis",
+      "type": "slab_ribcage",
+      "zone": "bone_horn",
+      "pos": [
+        0.03,
+        0.0,
+        0.32
+      ],
+      "size": [
+        0.3,
+        0.42,
+        0.46
+      ],
+      "ribs": 4,
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -18,
+          0
+        ],
+        "strike_rot": [
+          0,
+          22,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sternum_cavity",
+      "parent": "ribcage",
+      "role": "weakpoint",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.1,
+        0.0,
+        0.02
+      ],
+      "size": [
+        0.16,
+        0.2,
+        0.28
+      ],
+      "anim": {
+        "tell_pos": [
+          0.04,
+          0,
+          0
+        ],
+        "strike_pos": [
+          0.02,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "hunch_back",
+      "parent": "ribcage",
+      "type": "coffin_hunch",
+      "zone": "primary",
+      "pos": [
+        -0.07,
+        0.0,
+        0.14
+      ],
+      "size": [
+        0.24,
+        0.44,
+        0.3
+      ],
+      "hunch": 0.08
+    },
+    {
+      "id": "head",
+      "parent": "ribcage",
+      "role": "head",
+      "type": "chisel_skull",
+      "zone": "bone_horn",
+      "pos": [
+        0.12,
+        0.0,
+        0.36
+      ],
+      "rot": [
+        0,
+        12,
+        0
+      ],
+      "size": [
+        0.24,
+        0.22,
+        0.3
+      ],
+      "anim": {
+        "idle_rot": [
+          6,
+          4,
+          -5
+        ],
+        "tell_rot": [
+          0,
+          -24,
+          0
+        ],
+        "strike_rot": [
+          0,
+          18,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -26,
+          14
+        ]
+      }
+    },
+    {
+      "id": "jaw",
+      "parent": "head",
+      "type": "wedge_jaw_lower",
+      "zone": "weak_accent",
+      "pos": [
+        0.04,
+        0.0,
+        -0.1
+      ],
+      "length": 0.14,
+      "width": 0.13,
+      "thick": 0.05,
+      "teeth": 3,
+      "anim": {
+        "tell_rot": [
+          0,
+          32,
+          0
+        ],
+        "strike_rot": [
+          0,
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "arm_l",
+      "parent": "ribcage",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.04,
+        0.24,
+        0.16
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          0.12,
+          -0.26
+        ],
+        [
+          0.34,
+          0.08,
+          -0.4
+        ]
+      ],
+      "radii": [
+        0.068,
+        0.05,
+        0.036
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          6,
+          4
+        ],
+        "tell_rot": [
+          18,
+          -72,
+          16
+        ],
+        "strike_rot": [
+          -12,
+          42,
+          -16
+        ],
+        "stagger_rot": [
+          16,
+          -24,
+          18
+        ]
+      }
+    },
+    {
+      "id": "claw_l_1",
+      "parent": "arm_l",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.34,
+        0.1,
+        -0.4
+      ],
+      "rot": [
+        0,
+        18,
+        8
+      ],
+      "length": 0.24,
+      "base_w": 0.03,
+      "curve": -0.06,
+      "sides": 3
+    },
+    {
+      "id": "claw_l_2",
+      "parent": "arm_l",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.34,
+        0.04,
+        -0.42
+      ],
+      "rot": [
+        0,
+        24,
+        -6
+      ],
+      "length": 0.22,
+      "base_w": 0.026,
+      "curve": -0.06,
+      "sides": 3
+    },
+    {
+      "id": "arm_r",
+      "parent": "ribcage",
+      "role": "weapon",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.04,
+        -0.24,
+        0.16
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          -0.12,
+          -0.26
+        ],
+        [
+          0.36,
+          -0.08,
+          -0.38
+        ]
+      ],
+      "radii": [
+        0.068,
+        0.05,
+        0.036
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          -6,
+          -4
+        ],
+        "tell_rot": [
+          -18,
+          -78,
+          -16
+        ],
+        "strike_rot": [
+          14,
+          48,
+          16
+        ],
+        "stagger_rot": [
+          -14,
+          -22,
+          -16
+        ]
+      }
+    },
+    {
+      "id": "claw_r_1",
+      "parent": "arm_r",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.36,
+        -0.1,
+        -0.38
+      ],
+      "rot": [
+        0,
+        18,
+        -8
+      ],
+      "length": 0.25,
+      "base_w": 0.03,
+      "curve": -0.06,
+      "sides": 3
+    },
+    {
+      "id": "claw_r_2",
+      "parent": "arm_r",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.36,
+        -0.04,
+        -0.4
+      ],
+      "rot": [
+        0,
+        24,
+        6
+      ],
+      "length": 0.22,
+      "base_w": 0.026,
+      "curve": -0.06,
+      "sides": 3
+    },
+    {
+      "id": "leg_l",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        0.12,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06,
+          0.02,
+          -0.4
+        ],
+        [
+          -0.02,
+          0.03,
+          -0.8
+        ]
+      ],
+      "radii": [
+        0.078,
+        0.056,
+        0.044
+      ]
+    },
+    {
+      "id": "leg_r",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        -0.12,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.04,
+          -0.02,
+          -0.4
+        ],
+        [
+          -0.02,
+          -0.03,
+          -0.8
+        ]
+      ],
+      "radii": [
+        0.078,
+        0.056,
+        0.044
+      ]
+    }
+  ]
+}

@@ -1,0 +1,377 @@
+{
+  "id": "cinder_wisp",
+  "enemy_id": "cinder_wisp",
+  "name": "Ember-Hook Wraith",
+  "floor": "Floor 3",
+  "district": "Cinder Pumpworks",
+  "role": "local",
+  "batch": 1,
+  "source_slug": "flaming-creature-design-with-morphing-hand",
+  "source_page": "https://opengameart.org/content/flaming-creature-design-with-morphing-hand",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "target_height_m": 1.55,
+  "floating": true,
+  "materials": {
+    "primary": "charred_ember",
+    "secondary": "rusted_iron",
+    "bone": "bone_ivory",
+    "accent": "charred_ember"
+  },
+  "palette": {
+    "primary": "#2e2422",
+    "secondary": "#4f2c1f",
+    "bone": "#d9c29c",
+    "accent": "#ff6a1a"
+  },
+  "silhouette_notes": "Floating charred flame-wraith with a spider-eye cluster over a roaring fanged orb-mouth and an arm morphing into a forged anchor-hook blade.",
+  "weak_point": "Cluster of glowing ember spider-eyes above the roaring maw",
+  "tell_pose": "Coils upward in midair, swinging its morphing anchor-blade wide behind its back",
+  "strike_pose": "Diving diagonal hook-slash sweeping low-to-high",
+  "combat_behavior": "Hovering skirmisher that weaves across pumpwork catwalks and fires twin ember sparks before diving.",
+  "source": {
+    "source_id": "flaming-creature-design-with-morphing-hand",
+    "title": "Flaming Creature Design with Morphing Hand",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/flaming-creature-design-with-morphing-hand",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "floating_z_m": 0.36,
+  "archetype": "floating_horror",
+  "parts": [
+    {
+      "id": "body_orb",
+      "kind": "hunch",
+      "role": "torso",
+      "pos": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "size": [
+        0.3,
+        0.28,
+        0.28
+      ],
+      "noise_amp": 0.02,
+      "zone": "primary"
+    },
+    {
+      "id": "maw_core",
+      "parent": "body_orb",
+      "kind": "core",
+      "pos": [
+        0.22,
+        0.0,
+        -0.04
+      ],
+      "size": [
+        0.15,
+        0.15,
+        0.14
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "jaw_upper",
+      "parent": "body_orb",
+      "kind": "jaw_upper",
+      "role": "head",
+      "pos": [
+        0.16,
+        0.0,
+        0.03
+      ],
+      "size": [
+        0.2,
+        0.17,
+        0.07
+      ],
+      "num_teeth": 9,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "jaw_lower",
+      "parent": "body_orb",
+      "kind": "jaw_lower",
+      "role": "jaw",
+      "pos": [
+        0.16,
+        0.0,
+        -0.12
+      ],
+      "size": [
+        0.2,
+        0.17,
+        0.07
+      ],
+      "num_teeth": 9,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "eye_c",
+      "parent": "body_orb",
+      "kind": "eye",
+      "role": "weakpoint",
+      "pos": [
+        0.25,
+        0.0,
+        0.15
+      ],
+      "size": [
+        0.056,
+        0.056,
+        0.056
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "eye_m",
+      "parent": "body_orb",
+      "kind": "eye",
+      "pos": [
+        0.22,
+        -0.09,
+        0.14
+      ],
+      "size": [
+        0.044,
+        0.044,
+        0.044
+      ],
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "eye_s",
+      "parent": "body_orb",
+      "kind": "eye",
+      "pos": [
+        0.18,
+        -0.15,
+        0.09
+      ],
+      "size": [
+        0.034,
+        0.034,
+        0.034
+      ],
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "plume_top",
+      "parent": "body_orb",
+      "kind": "tentacle",
+      "role": "tail",
+      "pos": [
+        -0.18,
+        0.0,
+        0.12
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          -0.22,
+          0,
+          0.1
+        ],
+        [
+          -0.46,
+          0,
+          0.18
+        ]
+      ],
+      "radii": [
+        0.11,
+        0.07,
+        0.015
+      ],
+      "zone": "secondary"
+    },
+    {
+      "id": "plume_side",
+      "parent": "body_orb",
+      "kind": "tentacle",
+      "role": "tail",
+      "pos": [
+        -0.16,
+        -0.14,
+        -0.04
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          -0.2,
+          -0.08,
+          -0.06
+        ],
+        [
+          -0.42,
+          -0.04,
+          -0.14
+        ]
+      ],
+      "radii": [
+        0.085,
+        0.052,
+        0.012
+      ],
+      "mirror_y": true,
+      "zone": "weak_accent"
+    },
+    {
+      "id": "arm_l",
+      "parent": "body_orb",
+      "kind": "limb",
+      "role": "arm_l",
+      "pos": [
+        0.04,
+        0.26,
+        -0.04
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.16,
+          0.14,
+          -0.06
+        ],
+        [
+          0.34,
+          0.12,
+          -0.14
+        ]
+      ],
+      "radii": [
+        0.095,
+        0.072,
+        0.055
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "claw_l",
+      "parent": "arm_l",
+      "kind": "hand",
+      "pos": [
+        0.34,
+        0.12,
+        -0.14
+      ],
+      "size": [
+        0.18,
+        0.08,
+        0.05
+      ],
+      "num_digits": 4,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "arm_r",
+      "parent": "body_orb",
+      "kind": "limb",
+      "role": "arm_r",
+      "pos": [
+        0.02,
+        -0.26,
+        -0.1
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.1,
+          -0.08,
+          -0.26
+        ],
+        [
+          0.22,
+          -0.04,
+          -0.52
+        ]
+      ],
+      "radii": [
+        0.1,
+        0.08,
+        0.058
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "anchor_blade",
+      "parent": "arm_r",
+      "kind": "scythe",
+      "role": "weapon",
+      "pos": [
+        0.22,
+        -0.04,
+        -0.52
+      ],
+      "rot_deg": [
+        0,
+        35,
+        0
+      ],
+      "length": 0.62,
+      "width": 0.18,
+      "thickness": 0.032,
+      "curve": 0.22,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "anchor_fluke",
+      "parent": "anchor_blade",
+      "kind": "spike",
+      "pos": [
+        0.46,
+        0.0,
+        -0.12
+      ],
+      "rot_deg": [
+        0,
+        -110,
+        0
+      ],
+      "length": 0.28,
+      "r_start": 0.042,
+      "curve": 0.35,
+      "zone": "secondary"
+    },
+    {
+      "id": "anchor_fluke2",
+      "parent": "anchor_blade",
+      "kind": "spike",
+      "pos": [
+        0.46,
+        0.0,
+        -0.12
+      ],
+      "rot_deg": [
+        0,
+        110,
+        0
+      ],
+      "length": 0.26,
+      "r_start": 0.042,
+      "curve": -0.3,
+      "zone": "secondary"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "silt_slug",
+  "name": "Chancel Melter",
+  "floor": "Floor 5",
+  "batch": 2,
+  "build_path": "sculpt_from_2d",
+  "archetype": "serpent_worm",
+  "floating": false,
+  "target_height_m": 0.8,
+  "model": "models/silt_slug.md3",
+  "skin": "skins/silt_slug_0e8617bdaeb0.tga",
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 1518,
+  "vertices": 1069,
+  "bounds_rest_m": {
+    "min": [
+      -0.633,
+      -0.5772,
+      0.0
+    ],
+    "max": [
+      0.633,
+      0.5772,
+      0.7996
+    ],
+    "size": [
+      1.2661,
+      1.1543,
+      0.7996
+    ]
+  },
+  "byte_size": 353244,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 1518,
+    "vertices": 1069,
+    "height_m": 0.7998,
+    "z_min_m": 0.0,
+    "z_max_m": 0.7998,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Scream-stretched pale face rising from the center of its gelatinous mound",
+  "tell_pose": "Rears its wet melting head-mound upward with a hollow gurgling wail",
+  "strike_pose": "Forward surging wave-lunge spraying cold silt",
+  "combat_behavior": "Low-profile flooded-aisle hazard that creeps silently beneath lantern glare.",
+  "silhouette_notes": "Low gelatinous weeping slug-horror (bottom-center melting blob from the many-heads sheet) gliding through ankle-deep chancel water.",
+  "source": {
+    "source_id": "creature-with-many-heads",
+    "title": "Creature with Many Heads",
+    "author": "Paul Wortmann",
+    "url": "https://opengameart.org/content/creature-with-many-heads",
+    "license": "CC0 1.0",
+    "source_path": ""
+  }
+}

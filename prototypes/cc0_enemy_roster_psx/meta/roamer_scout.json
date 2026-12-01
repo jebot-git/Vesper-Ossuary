@@ -1,0 +1,92 @@
+{
+  "id": "roamer_scout",
+  "name": "Oculus Skitter-Scout",
+  "floor": "Roamer",
+  "batch": 3,
+  "style": "saturn_psx_angular",
+  "build_path": "psx_angular",
+  "archetype": "arachnid_carapace",
+  "floating": false,
+  "target_height_m": 0.92,
+  "model": "models/roamer_scout.md3",
+  "skin": "skins/roamer_scout_30f1be7bdf75.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 232,
+  "vertices": 696,
+  "bounds_rest_m": {
+    "min": [
+      -0.7638,
+      -0.8765,
+      0.0
+    ],
+    "max": [
+      0.7638,
+      0.8765,
+      0.92
+    ],
+    "size": [
+      1.5275,
+      1.7529,
+      0.92
+    ]
+  },
+  "byte_size": 227228,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 232,
+    "vertices": 696,
+    "height_m": 0.9199,
+    "z_min_m": 0.0,
+    "z_max_m": 0.9199,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Unblinking bioluminescent cyan-teal dorsal eye",
+  "tell_pose": "Raises front pincers and dilates its giant dorsal eye with a sharp warning chime",
+  "strike_pose": "Quick darting pincer nip before skittering backward down the corridor",
+  "combat_behavior": "Cross-floor roamer; spots the player from long range and retreats to alert nearby residents unless intercepted.",
+  "silhouette_notes": "Roamer (Scout): fast six-legged iridescent beetle-eye scout with brass-rimmed ocular shell that patrols junctions across all 8 floors.",
+  "source": {
+    "source_id": "ssag-beetle-eye",
+    "title": "SSAG Beetle Eye",
+    "author": "bart",
+    "url": "https://opengameart.org/content/ssag-beetle-eye",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "65170dcc371588ee57e6daacae23eb4b824780ce4cf57f44c7cca651aaf16d60"
+}

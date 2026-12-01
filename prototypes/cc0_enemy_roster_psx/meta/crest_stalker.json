@@ -1,0 +1,92 @@
+{
+  "id": "crest_stalker",
+  "name": "Scriptorium Crest-Hound",
+  "floor": "Floor 6",
+  "batch": 2,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "biped_brute",
+  "floating": false,
+  "target_height_m": 1.85,
+  "model": "models/crest_stalker.md3",
+  "skin": "skins/crest_stalker_b916bee052e3.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 454,
+  "vertices": 1362,
+  "bounds_rest_m": {
+    "min": [
+      -0.7493,
+      -0.3548,
+      0.0
+    ],
+    "max": [
+      0.7493,
+      0.3548,
+      1.85
+    ],
+    "size": [
+      1.4986,
+      0.7096,
+      1.85
+    ]
+  },
+  "byte_size": 427028,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 454,
+    "vertices": 1362,
+    "height_m": 1.8501,
+    "z_min_m": 0.0,
+    "z_max_m": 1.8501,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Pale astral-lit throat beneath its swept cranial crest",
+  "tell_pose": "Crouches low between book-stacks, cranial crest pointed straight like a spear",
+  "strike_pose": "Leaping double-claw pounce across the aisle",
+  "combat_behavior": "Agile stalker that darts between scriptorium alcoves and chains two rapid diagonal claw swipes.",
+  "silhouette_notes": "Lean hunched xeno-gothic biped with swept-back elongated cranial crest, dorsal fin, and curved ink-stained claws (left figure of creature silhouettes).",
+  "source": {
+    "source_id": "creature-silhouettes",
+    "title": "Creature Silhouettes",
+    "author": "Emcee Flesher",
+    "url": "https://opengameart.org/content/creature-silhouettes",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "503c77f8f242b192a9c9dd3b68de4b72e363e6bf6615d430cd71cf3435ca5542"
+}

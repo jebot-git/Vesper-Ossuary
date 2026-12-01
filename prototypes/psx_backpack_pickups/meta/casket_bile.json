@@ -1,0 +1,52 @@
+{
+  "id": "casket_bile",
+  "title": "Munition Casket (Bile)",
+  "category": "casket",
+  "style": "saturn_psx_angular",
+  "model": "models/caskets/casket_bile.md3",
+  "skin": "skins/casket_bile_0b11a66c90ec.tga",
+  "tex_size": 256,
+  "frames": 16,
+  "fps": 15,
+  "action": "open_casket",
+  "motion_f0_f12_m": 0.1114,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 524,
+  "vertices": 1572,
+  "bounds_rest_m": {
+    "min": [
+      -0.0385,
+      -0.06,
+      0.0
+    ],
+    "max": [
+      0.0375,
+      0.06,
+      0.061
+    ],
+    "size": [
+      0.076,
+      0.12,
+      0.061
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.0605,
+      -0.06,
+      0.0
+    ],
+    "max": [
+      0.0375,
+      0.06,
+      0.1185
+    ]
+  },
+  "byte_size": 224844,
+  "md3_sha256": "9cab8f7ebb05a96316d857bc4900391d3072b1e10ed7917c418e0b4d40634735",
+  "ammo_type": "bile"
+}

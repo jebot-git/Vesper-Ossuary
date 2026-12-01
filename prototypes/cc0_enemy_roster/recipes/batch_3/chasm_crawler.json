@@ -1,0 +1,404 @@
+{
+  "id": "chasm_crawler",
+  "enemy_id": "chasm_crawler",
+  "name": "Reliquary Multi-Limb",
+  "floor": "Floor 8",
+  "district": "Inverted Reliquary",
+  "role": "local",
+  "batch": 3,
+  "source_slug": "creature-silhouettes",
+  "source_page": "https://opengameart.org/content/creature-silhouettes",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "target_height_m": 2.05,
+  "floating": false,
+  "materials": {
+    "primary": "abyssal_flesh",
+    "secondary": "tarnished_brass",
+    "bone": "bone_ivory",
+    "accent": "blood_maw"
+  },
+  "palette": {
+    "primary": "#422026",
+    "secondary": "#7d6434",
+    "bone": "#d9ccb4",
+    "accent": "#d92b38"
+  },
+  "silhouette_notes": "Bloated-cranium multi-armed digitigrade horror (top-right silhouette) with hunched spine and grasping auxiliary limbs guarding the chained well.",
+  "weak_point": "Pulsing crimson suture along its bloated cranium",
+  "tell_pose": "Rears on digitigrade legs, fanning its multiple clawed arms outward",
+  "strike_pose": "Flurry of three alternating overhead and side claw strikes",
+  "combat_behavior": "Relentless close-quarters combo fighter; parrying the second hit breaks its multi-limb rhythm.",
+  "source": {
+    "source_id": "creature-silhouettes",
+    "title": "Creature Silhouettes",
+    "author": "Emcee Flesher",
+    "url": "https://opengameart.org/content/creature-silhouettes",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "biped_brute",
+  "parts": [
+    {
+      "id": "pelvis",
+      "kind": "torso",
+      "role": "pelvis",
+      "pos": [
+        -0.06,
+        0,
+        0.88
+      ],
+      "size": [
+        0.18,
+        0.2,
+        0.16
+      ],
+      "zone": "secondary"
+    },
+    {
+      "id": "torso",
+      "parent": "pelvis",
+      "kind": "hunch",
+      "role": "torso",
+      "pos": [
+        0.12,
+        0,
+        0.34
+      ],
+      "size": [
+        0.24,
+        0.24,
+        0.32
+      ],
+      "hunch_x": 0.32,
+      "ribbed": 0.1,
+      "zone": "primary"
+    },
+    {
+      "id": "head",
+      "parent": "torso",
+      "kind": "head",
+      "role": "head",
+      "pos": [
+        0.16,
+        0,
+        0.34
+      ],
+      "rot_deg": [
+        0,
+        -32,
+        0
+      ],
+      "size": [
+        0.36,
+        0.21,
+        0.23
+      ],
+      "taper_z": 0.15,
+      "zone": "primary"
+    },
+    {
+      "id": "cranium_suture",
+      "parent": "head",
+      "kind": "spine",
+      "role": "weakpoint",
+      "pos": [
+        0.0,
+        0,
+        0.21
+      ],
+      "points": [
+        [
+          -0.24,
+          0,
+          -0.02
+        ],
+        [
+          0.0,
+          0,
+          0.04
+        ],
+        [
+          0.22,
+          0,
+          -0.02
+        ]
+      ],
+      "radii": [
+        0.032,
+        0.048,
+        0.026
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "jaw",
+      "parent": "head",
+      "kind": "jaw_lower",
+      "role": "jaw",
+      "pos": [
+        0.22,
+        0,
+        -0.1
+      ],
+      "size": [
+        0.15,
+        0.11,
+        0.06
+      ],
+      "zone": "bone_horn"
+    },
+    {
+      "id": "arm_upper_r",
+      "parent": "torso",
+      "kind": "limb",
+      "role": "arm_r",
+      "pos": [
+        0.08,
+        -0.26,
+        0.18
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.18,
+          -0.1,
+          -0.22
+        ],
+        [
+          0.42,
+          -0.06,
+          -0.34
+        ]
+      ],
+      "radii": [
+        0.072,
+        0.054,
+        0.04
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "claw_ur",
+      "parent": "arm_upper_r",
+      "kind": "hand",
+      "role": "weapon",
+      "pos": [
+        0.42,
+        -0.06,
+        -0.34
+      ],
+      "size": [
+        0.24,
+        0.075,
+        0.05
+      ],
+      "num_digits": 4,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "arm_upper_l",
+      "parent": "torso",
+      "kind": "limb",
+      "role": "arm_l",
+      "pos": [
+        0.08,
+        0.26,
+        0.18
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.18,
+          0.1,
+          -0.22
+        ],
+        [
+          0.4,
+          0.06,
+          -0.34
+        ]
+      ],
+      "radii": [
+        0.072,
+        0.054,
+        0.04
+      ],
+      "zone": "primary"
+    },
+    {
+      "id": "claw_ul",
+      "parent": "arm_upper_l",
+      "kind": "hand",
+      "pos": [
+        0.4,
+        0.06,
+        -0.34
+      ],
+      "size": [
+        0.24,
+        0.075,
+        0.05
+      ],
+      "num_digits": 4,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "arm_aux",
+      "parent": "torso",
+      "kind": "limb",
+      "role": "tentacle",
+      "pos": [
+        0.12,
+        -0.22,
+        -0.04
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.22,
+          -0.12,
+          -0.12
+        ],
+        [
+          0.38,
+          -0.06,
+          -0.22
+        ]
+      ],
+      "radii": [
+        0.052,
+        0.04,
+        0.028
+      ],
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "claw_aux",
+      "parent": "arm_aux",
+      "kind": "claw",
+      "pos": [
+        0.38,
+        -0.06,
+        -0.22
+      ],
+      "length": 0.22,
+      "r_start": 0.028,
+      "curve": 0.35,
+      "mirror_y": true,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "leg",
+      "parent": "pelvis",
+      "kind": "limb",
+      "role": "leg_r",
+      "pos": [
+        0.0,
+        -0.18,
+        -0.04
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.14,
+          -0.04,
+          -0.28
+        ],
+        [
+          -0.1,
+          -0.04,
+          -0.56
+        ],
+        [
+          0.06,
+          -0.04,
+          -0.84
+        ]
+      ],
+      "radii": [
+        0.095,
+        0.072,
+        0.052,
+        0.045
+      ],
+      "mirror_y": true,
+      "zone": "primary"
+    },
+    {
+      "id": "foot",
+      "parent": "leg",
+      "kind": "foot",
+      "pos": [
+        0.06,
+        -0.04,
+        -0.84
+      ],
+      "size": [
+        0.16,
+        0.065,
+        0.04
+      ],
+      "num_digits": 3,
+      "mirror_y": true,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "tail",
+      "parent": "pelvis",
+      "kind": "tail",
+      "role": "tail",
+      "pos": [
+        -0.16,
+        0,
+        0.04
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          -0.26,
+          0,
+          0.08
+        ],
+        [
+          -0.52,
+          0,
+          0.02
+        ],
+        [
+          -0.74,
+          0,
+          -0.1
+        ]
+      ],
+      "radii": [
+        0.065,
+        0.048,
+        0.032,
+        0.012
+      ],
+      "zone": "secondary"
+    }
+  ]
+}

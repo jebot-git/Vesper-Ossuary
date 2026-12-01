@@ -3,7 +3,7 @@
 #include <span>
 
 namespace vesper::vr {
-enum class MenuAction { None, Resume, Restart, Floor, Sound, Graphics, HDModels, Save, Load, Quit, Previous, Next, Redraw, Quieter, Louder, Mute, Back };
+enum class MenuAction { None, Resume, Restart, Floor, Sound, Graphics, HDModels, RhythmStyle, Save, Load, Quit, Previous, Next, Redraw, Quieter, Louder, Mute, Back };
 class PauseMenu {
     bool defeated=false;
     MenuAction page=MenuAction::None;
@@ -11,19 +11,21 @@ class PauseMenu {
     std::array<int,2> hover{-1,-1};
     std::string feedback;
     static constexpr float depth=-.66f, top=.126f, spacing=.05f;
-    std::span<const MenuAction> rows(bool dungeon) const{
+    std::span<const MenuAction> rows(bool dungeon,bool rhythm) const{
         using A=MenuAction;
         static constexpr A floorRows[]{A::Previous,A::Next,A::Redraw,A::Back};
         static constexpr A soundRows[]{A::Quieter,A::Louder,A::Mute,A::Back};
         static constexpr A graphicsRows[]{A::HDModels,A::Back};
-        static constexpr A dungeonRows[]{A::Resume,A::Floor,A::Sound,A::Save,A::Load,A::Quit};
+        static constexpr A dungeonRows[]{A::Resume,A::Floor,A::Sound,A::RhythmStyle,A::Save,A::Load,A::Quit};
+        static constexpr A classicRows[]{A::Resume,A::Floor,A::Sound,A::Save,A::Load,A::Quit};
         static constexpr A practiceRows[]{A::Resume,A::Sound,A::Quit};
         static constexpr A deathRows[]{A::Restart,A::Load,A::Quit};
         if(defeated)return deathRows;
         if(page==A::Floor)return floorRows;
         if(page==A::Sound)return soundRows;
         if(page==A::Graphics)return graphicsRows;
-        if(dungeon)return dungeonRows;
+        if(dungeon && rhythm)return dungeonRows;
+        if(dungeon)return classicRows;
         return practiceRows;
     }
 public:
@@ -31,8 +33,8 @@ public:
     void open(Pose head,bool dead=false){defeated=dead;anchor=head;page=MenuAction::None;feedback.clear();resetInput();}
     void resetInput(){ready={};hover={-1,-1};}
     void report(std::string text){feedback=std::move(text);}
-    MenuAction sample(const std::array<hands::Input,2>& input,const std::array<bool,2>& pressed,bool dungeon){
-        const auto choices=rows(dungeon);
+    MenuAction sample(const std::array<hands::Input,2>& input,const std::array<bool,2>& pressed,bool dungeon,bool rhythm=false){
+        const auto choices=rows(dungeon,rhythm);
         auto inv=hands::inverse(anchor.q);
         MenuAction action=MenuAction::None;
         for(int h=0;h<2;++h){
@@ -63,8 +65,8 @@ public:
         }
         return action;
     }
-    void draw(WorldMesh& mesh,bool dungeon,int district,bool muted,int volume,bool hd=false)const{
-        const auto choices=rows(dungeon);
+    void draw(WorldMesh& mesh,bool dungeon,int district,bool muted,int volume,bool hd=false,const char* rhythmStyle=nullptr)const{
+        const auto choices=rows(dungeon,rhythmStyle!=nullptr);
         std::string title=defeated?"YOU DIED":"PAUSED";
         if(page==MenuAction::Floor)title="FLOOR "+std::to_string(district+1);
         if(page==MenuAction::Sound)title=muted?"SOUND MUTED":"VOLUME "+std::to_string(volume);
@@ -79,6 +81,7 @@ public:
             case MenuAction::Sound:text="SOUND";break;
             case MenuAction::Graphics:text="GRAPHICS";break;
             case MenuAction::HDModels:text=hd?"HD MODELS ON":"HD MODELS OFF";break;
+            case MenuAction::RhythmStyle:text=rhythmStyle;break;
             case MenuAction::Quieter:text="VOLUME DOWN";break;
             case MenuAction::Louder:text="VOLUME UP";break;
             case MenuAction::Mute:text=muted?"UNMUTE":"MUTE";break;

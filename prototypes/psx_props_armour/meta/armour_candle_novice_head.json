@@ -1,0 +1,39 @@
+{
+  "id": "armour_candle_novice_head",
+  "set_id": "candle_novice",
+  "set_name": "Candle Novice",
+  "slot": "head",
+  "weight_class": "cloth",
+  "style": "saturn_psx_angular",
+  "model": "models/armour/candle_novice/head.md3",
+  "skin": "skins/armour_candle_novice_f1633ba8d6c3.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "tags": [
+    "tag_attach",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 148,
+  "vertices": 444,
+  "wear_z_offset_m": 1.46,
+  "bounds_rest_m": {
+    "min": [
+      -0.142,
+      -0.2139,
+      0.0
+    ],
+    "max": [
+      0.13,
+      0.2139,
+      0.47
+    ],
+    "size": [
+      0.272,
+      0.4278,
+      0.47
+    ]
+  },
+  "byte_size": 9444,
+  "md3_sha256": "dc37e9bc74d1a60a199654e246fdd4c49483a08dcd250c3e877b0366893ae2bc"
+}

@@ -1,0 +1,92 @@
+{
+  "id": "chest_floor_07",
+  "name": "Basalt Ossuary Coffin-Chest",
+  "category": "chest",
+  "floor": "Floor 7",
+  "floor_num": 7,
+  "district": "Mourning Viaduct",
+  "theme": "Charcoal basalt & pewter ossuary coffin-chest (hex-prism sarcophagus lid)",
+  "paired_id": "mimic_floor_07",
+  "style": "saturn_psx_angular",
+  "floating": false,
+  "model": "models/chests/chest_floor_07.md3",
+  "skin": "skins/chest_floor_07_7239fd01d9ac.tga",
+  "tex_size": 256,
+  "frames": 24,
+  "fps": 15,
+  "open_peak_frame": 12,
+  "clips": {
+    "closed": {
+      "start": 0,
+      "count": 1
+    },
+    "open": {
+      "start": 1,
+      "count": 12
+    },
+    "opened_idle": {
+      "start": 13,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_lid",
+    "tag_loot",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 368,
+  "vertices": 1104,
+  "bounds_rest_m": {
+    "min": [
+      -0.271,
+      -0.465,
+      0.0
+    ],
+    "max": [
+      0.284,
+      0.465,
+      0.64
+    ],
+    "size": [
+      0.555,
+      0.93,
+      0.64
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.4745,
+      -0.465,
+      0.0
+    ],
+    "max": [
+      0.3147,
+      0.465,
+      0.9427
+    ]
+  },
+  "byte_size": 242972,
+  "md3_sha256": "63d04e97bd078a917bbaea07e9c85f4498ba94a24ae6cce38ef50ad974f64a3b",
+  "validation": {
+    "valid": true,
+    "frames": 24,
+    "surfaces": 1,
+    "triangles": 368,
+    "vertices": 1104,
+    "height_m": 0.6401,
+    "z_min_m": 0.0,
+    "z_max_m": 0.6401,
+    "tags": [
+      "tag_head",
+      "tag_lid",
+      "tag_loot",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  }
+}

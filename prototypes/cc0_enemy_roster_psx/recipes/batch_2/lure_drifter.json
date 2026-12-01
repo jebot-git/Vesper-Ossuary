@@ -1,0 +1,496 @@
+{
+  "id": "lure_drifter",
+  "name": "Chancel Lure-Fiend",
+  "floor": "Floor 5",
+  "district": "Flooded Chancel",
+  "role": "local",
+  "batch": 2,
+  "source_slug": "the-angler-man",
+  "source_page": "https://opengameart.org/content/the-angler-man",
+  "build_path": "sculpt_from_2d",
+  "archetype": "floating_horror",
+  "target_height_m": 1.45,
+  "floating": true,
+  "materials": {
+    "primary": "abyssal_flesh",
+    "secondary": "blood_maw",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#7a5b4a",
+    "secondary": "#8f3c42",
+    "bone": "#e0d8c5",
+    "accent": "#d9f7ff"
+  },
+  "silhouette_notes": "Bobbing grotesque head-creature with bulging pinkish-red eyes, grinning vertical needle-tooth maw, spindly limbs, and glowing white forehead lure.",
+  "weak_point": "Bright white bioluminescent bulb dangling on its forehead stalk",
+  "tell_pose": "Swings its glowing white lure forward into the player's eyes while jaws gape wide",
+  "strike_pose": "Snapping lunging bite through the blinding lure flash",
+  "combat_behavior": "Hovers over flooded choir aisles; shooting or striking its lure bulb breaks its guard instantly.",
+  "source": {
+    "source_id": "the-angler-man",
+    "title": "The Angler Man",
+    "author": "bart",
+    "url": "https://opengameart.org/content/the-angler-man",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "style": "saturn_psx_angular",
+  "floating_z_m": 0.32,
+  "parts": [
+    {
+      "id": "head_body",
+      "role": "head",
+      "type": "coffin_hunch",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        0.0,
+        0.92
+      ],
+      "size": [
+        0.52,
+        0.48,
+        0.56
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.06
+        ],
+        "idle_rot": [
+          4,
+          4,
+          0
+        ],
+        "tell_pos": [
+          -0.08,
+          0,
+          0.08
+        ],
+        "tell_rot": [
+          0,
+          -18,
+          0
+        ],
+        "strike_pos": [
+          0.3,
+          0,
+          -0.06
+        ],
+        "strike_rot": [
+          0,
+          20,
+          0
+        ],
+        "stagger_pos": [
+          -0.22,
+          0,
+          0.04
+        ],
+        "stagger_rot": [
+          0,
+          -24,
+          12
+        ]
+      }
+    },
+    {
+      "id": "eye_l",
+      "parent": "head_body",
+      "type": "diamond_eye",
+      "zone": "secondary",
+      "pos": [
+        0.22,
+        0.18,
+        0.12
+      ],
+      "size": [
+        0.16,
+        0.16,
+        0.18
+      ]
+    },
+    {
+      "id": "eye_r",
+      "parent": "head_body",
+      "type": "diamond_eye",
+      "zone": "secondary",
+      "pos": [
+        0.22,
+        -0.18,
+        0.12
+      ],
+      "size": [
+        0.16,
+        0.16,
+        0.18
+      ]
+    },
+    {
+      "id": "jaw_upper",
+      "parent": "head_body",
+      "type": "wedge_jaw_upper",
+      "zone": "bone_horn",
+      "pos": [
+        0.18,
+        0.0,
+        -0.02
+      ],
+      "length": 0.28,
+      "width": 0.34,
+      "thick": 0.08,
+      "teeth": 5,
+      "anim": {
+        "tell_rot": [
+          0,
+          -22,
+          0
+        ],
+        "strike_rot": [
+          0,
+          12,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jaw_lower",
+      "parent": "head_body",
+      "role": "weapon",
+      "type": "wedge_jaw_lower",
+      "zone": "bone_horn",
+      "pos": [
+        0.16,
+        0.0,
+        -0.16
+      ],
+      "length": 0.28,
+      "width": 0.32,
+      "thick": 0.07,
+      "teeth": 5,
+      "anim": {
+        "tell_rot": [
+          0,
+          36,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -14,
+          0
+        ]
+      }
+    },
+    {
+      "id": "lure_stalk",
+      "parent": "head_body",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 3,
+      "pos": [
+        0.1,
+        0.0,
+        0.26
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.16,
+          0.0,
+          0.22
+        ],
+        [
+          0.38,
+          0.0,
+          0.14
+        ],
+        [
+          0.46,
+          0.0,
+          -0.02
+        ]
+      ],
+      "radii": [
+        0.036,
+        0.024,
+        0.018,
+        0.014
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          10,
+          8
+        ],
+        "tell_rot": [
+          0,
+          22,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "lure_crystal",
+      "parent": "lure_stalk",
+      "role": "weakpoint",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.46,
+        0.0,
+        -0.1
+      ],
+      "size": [
+        0.18,
+        0.18,
+        0.26
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          25
+        ],
+        "tell_pos": [
+          0.04,
+          0,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "arm_l",
+      "parent": "head_body",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 3,
+      "pos": [
+        0.04,
+        0.24,
+        -0.12
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          0.14,
+          -0.22
+        ],
+        [
+          0.22,
+          0.1,
+          -0.4
+        ]
+      ],
+      "radii": [
+        0.04,
+        0.028,
+        0.018
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          8,
+          6
+        ],
+        "tell_rot": [
+          0,
+          -34,
+          16
+        ],
+        "strike_rot": [
+          0,
+          38,
+          -14
+        ]
+      }
+    },
+    {
+      "id": "arm_r",
+      "parent": "head_body",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 3,
+      "pos": [
+        0.04,
+        -0.24,
+        -0.12
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          -0.14,
+          -0.22
+        ],
+        [
+          0.22,
+          -0.1,
+          -0.4
+        ]
+      ],
+      "radii": [
+        0.04,
+        0.028,
+        0.018
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          -8,
+          -6
+        ],
+        "tell_rot": [
+          0,
+          -34,
+          -16
+        ],
+        "strike_rot": [
+          0,
+          38,
+          14
+        ]
+      }
+    },
+    {
+      "id": "tendril_c",
+      "parent": "head_body",
+      "type": "diamond_tail",
+      "zone": "secondary",
+      "pos": [
+        -0.08,
+        0.0,
+        -0.26
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.08,
+          0.02,
+          -0.28
+        ],
+        [
+          -0.16,
+          -0.02,
+          -0.58
+        ]
+      ],
+      "radii": [
+        0.056,
+        0.036,
+        0.014
+      ],
+      "anim": {
+        "idle_rot": [
+          6,
+          10,
+          0
+        ]
+      }
+    },
+    {
+      "id": "tendril_l",
+      "parent": "head_body",
+      "type": "diamond_tail",
+      "zone": "secondary",
+      "pos": [
+        -0.06,
+        0.14,
+        -0.24
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.08,
+          0.1,
+          -0.24
+        ],
+        [
+          -0.14,
+          0.14,
+          -0.48
+        ]
+      ],
+      "radii": [
+        0.042,
+        0.026,
+        0.012
+      ],
+      "anim": {
+        "idle_rot": [
+          -8,
+          8,
+          0
+        ]
+      }
+    },
+    {
+      "id": "tendril_r",
+      "parent": "head_body",
+      "type": "diamond_tail",
+      "zone": "secondary",
+      "pos": [
+        -0.06,
+        -0.14,
+        -0.24
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.08,
+          -0.1,
+          -0.24
+        ],
+        [
+          -0.14,
+          -0.14,
+          -0.48
+        ]
+      ],
+      "radii": [
+        0.042,
+        0.026,
+        0.012
+      ],
+      "anim": {
+        "idle_rot": [
+          8,
+          8,
+          0
+        ]
+      }
+    }
+  ]
+}

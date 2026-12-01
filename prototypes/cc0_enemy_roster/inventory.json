@@ -1,0 +1,2484 @@
+{
+  "total_sources": 22,
+  "count_3d_model": 3,
+  "count_2d_concept": 19,
+  "sources": [
+    {
+      "slug": "the-angler-man",
+      "title": "The Angler Man",
+      "author": "bart",
+      "page": "https://opengameart.org/content/the-angler-man",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Bulbous abyssal head-body with bulging pink-red eyes, grinning vertical needle-tooth maw, spindly crooked limbs, and glowing white forehead lure.",
+        "palette_notes": "Warm bruised flesh, pinkish-red bulbous eyes, ivory needle teeth, white bioluminescent lure on dark abyssal background.",
+        "limbs_and_silhouette": "Floating/hunched oval head-torso, spindly asymmetric arms and legs, arching thin dorsal lure stalk."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "SSAD_0001_by_shiroikuro_0.jpg",
+          "width": 700,
+          "height": 530,
+          "mode": "RGB",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "creature-design-1",
+      "title": "Creature Design 1",
+      "author": "Danimal",
+      "page": "https://opengameart.org/content/creature-design-1",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Botanical/insectoid biped with split horizontal toothed flytrap-maw head, curling crimson tongue, single glowing slit-pupil chest eye, and twin serrated mantis blade-arms.",
+        "palette_notes": "Deep mossy/olive-green chitin, dark barbed spines, crimson inner maw/tongue, pale glowing amber-white chest eye.",
+        "limbs_and_silhouette": "Spiky flared shoulder plates, long serrated scythe forearms, forked spiky stilt legs."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "creaturedesign1.jpg",
+          "width": 1600,
+          "height": 1200,
+          "mode": "RGB",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "m455-kiru-bot",
+      "title": "M455-Kiru Bot",
+      "author": "VinnNo.0",
+      "page": "https://opengameart.org/content/m455-kiru-bot",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 3,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Tall razor-thin mechanical assassin automaton on needle-stilt blade legs with hollow ribbed spine-chassis, angular shoulder pauldrons, and glowing red sensor eyes on a narrow dome skull.",
+        "palette_notes": "Olive-drab/oxidized iron plating, dark gunmetal hydraulic spine, bright crimson optical sensors.",
+        "limbs_and_silhouette": "Ultra-lean V-taper torso, long tapering needle legs, angular forearm blades."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "m455-kiru-bot.png",
+          "width": 3059,
+          "height": 1984,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "creature-with-blade-arms",
+      "title": "Creature with Blade Arms",
+      "author": "unknown",
+      "page": "https://opengameart.org/content/creature-with-blade-arms",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Hunched muscular demon-knight with a tall conical shark-fin cranial crest, shadowed face, and massive sweeping crescent scythe-blade forearms.",
+        "palette_notes": "Charcoal-ash and bone-grey monochrome with dark bruised crevices and stark metallic-bone blade edges.",
+        "limbs_and_silhouette": "Dominant double-crescent arc formed by the twin forearm blades framing an athletic hunched biped."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "doom_gameart_conceptart_digital_painting.png",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "ssag-beetle-eye",
+      "title": "SSAG Beetle Eye",
+      "author": "bart",
+      "page": "https://opengameart.org/content/ssag-beetle-eye",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Six-legged dark metallic-green beetle whose entire dorsal carapace is replaced by a single giant fleshy-lidded staring eye.",
+        "palette_notes": "Dark emerald-black chitin, fleshy striated eyelid ochre-pink, pale sclera with dark teal-green iris.",
+        "limbs_and_silhouette": "Low oval domed beetle carapace with six splayed jointed insect legs and short mandibles."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "SSAG_beetle_logo_by_shiroikuro.jpg",
+          "width": 500,
+          "height": 500,
+          "mode": "RGB",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "jaws-sketch",
+      "title": "Jaws Sketch",
+      "author": "Commander",
+      "page": "https://opengameart.org/content/jaws-sketch",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Heavy spider-legged bulbous horror with bat-wing ear crests, small horned brow, and an impossibly elongated vertical cavernous lower jaw hanging down its entire torso.",
+        "palette_notes": "Charcoal-grey sketch tones suited to bruised necrotic grey-ochre hide and pale bone fangs.",
+        "limbs_and_silhouette": "Wide flared ear-fins, vertical chasm jaw splitting the front profile, four long jointed arachnid legs."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "the_jaw_creature_conceptart_sketch_b.png",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "orc-that-hunts-humans",
+      "title": "Orc That Hunts Humans",
+      "author": "Commander",
+      "page": "https://opengameart.org/content/orc-that-hunts-humans",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 3,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Towering (~2.3 m) broad-shouldered muscular hunter with twin fleshy trophy-cyst growths on its shoulders, grim tusked face, and a huge two-handed curved harvesting scythe.",
+        "palette_notes": "Soot-ash and storm-slate hide, dark iron scythe blade, weathered timber haft.",
+        "limbs_and_silhouette": "Massive upright brute silhouette broken by twin shoulder lumps and a diagonal sweeping scythe polearm."
+      },
+      "images_2d_count": 3,
+      "images_2d_sample": [
+        {
+          "file": "orc_concept_bust.png",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA",
+          "frames": 1
+        },
+        {
+          "file": "orc_concept_collage.png",
+          "width": 3000,
+          "height": 1688,
+          "mode": "RGBA",
+          "frames": 1
+        },
+        {
+          "file": "orc_concept_full_body.png",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "creature-painting-spine",
+      "title": "Creature Painting Spine",
+      "author": "unknown",
+      "page": "https://opengameart.org/content/creature-painting-spine",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Eyeless pallid blue-grey humanoid stalker with a stitched/hollowed face, gaunt sculptural torso, and sharp bony dorsal vertebral spines erupting along its arched back.",
+        "palette_notes": "Cold cadaverous slate-blue and chalky ash skin with deep indigo-black shadows.",
+        "limbs_and_silhouette": "Hunched lean humanoid profile with a serrated ridge of dorsal vertebrae."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "creature_design_paintoverfinal.png",
+          "width": 1619,
+          "height": 1473,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "creature-with-many-heads",
+      "title": "Creature with Many Heads",
+      "author": "Paul Wortmann",
+      "page": "https://opengameart.org/content/creature-with-many-heads",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Multi-pose sheet: (1) hunched purple-ochre lanky fiend with 4-5 fused screaming skulls bulging from a sallow shoulder hump, long claw arms, and tail; (2) melting slug-like blob-head crawler at bottom center.",
+        "palette_notes": "Bruised plum-violet limbs, sickly jaundiced yellow-ochre shoulder tumour, pale bone skulls, wet grey-lavender slug flesh.",
+        "limbs_and_silhouette": "Top-heavy asymmetric cluster of fused heads over spindly dark limbs; secondary low melting slug silhouette."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "creature_with_many_heads_open_game_art_jfvnjfkvjnvjkgf.png",
+          "width": 3400,
+          "height": 2200,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "big-tusked-brut",
+      "title": "Big Tusked Brut",
+      "author": "unknown",
+      "page": "https://opengameart.org/content/big-tusked-brut",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Colossal ~2.45 m gorilla-proportioned juggernaut (shown 2x human height) with a broad flat head and two massive outward-curving ivory tusks jutting from its jaw.",
+        "palette_notes": "Charcoal-soot heavy hide, weathered ivory tusks, dark iron-stained knuckles.",
+        "limbs_and_silhouette": "Enormous barrel chest, thick column legs, sweeping horizontal tusk horns framing the brow."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "big_tusk_monster_concept_art.png",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "creature-silhouettes",
+      "title": "Creature Silhouettes",
+      "author": "Emcee Flesher",
+      "page": "https://opengameart.org/content/creature-silhouettes",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Three distinct xeno-gothic silhouettes: (A) hunched elongated-cranium biped stalker with dorsal fin; (B) bloated-cranium multi-armed digitigrade horror; (C) six-legged bulbous spider-crab crawler with whipping dorsal tendrils.",
+        "palette_notes": "Deep oxblood-umber and dried-blood brown silhouettes with pale bone-like highlights.",
+        "limbs_and_silhouette": "Three modular archetypes: crested biped, multi-limbed hover/stalker, and tendril-crowned arachnid."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "creature_silohuettes.png",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "mutant-cook",
+      "title": "Mutant Cook",
+      "author": "unknown",
+      "page": "https://opengameart.org/content/mutant-cook",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Tall humanoid in a blood-stained dark butcher's apron whose upper torso has mutated into a giant glistening red-brown tumour-hump with a weeping head on the left shoulder and three dangling fleshy blade/tentacle arms.",
+        "palette_notes": "Glistening rust-crimson mutated flesh, soot-black blood-soaked apron, bruised dark legs.",
+        "limbs_and_silhouette": "Narrow aproned waist supporting a massive asymmetric bulbous upper torso with three hanging fleshy tendrils."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "mutant_creature_cook_concept_art.png",
+          "width": 3400,
+          "height": 2200,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "venomous-giant-worm-enemy",
+      "title": "Venomous Giant Worm Enemy",
+      "author": "kooow",
+      "page": "https://opengameart.org/content/venomous-giant-worm-enemy",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 2,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Annotated giant armored rust-brown serpent-worm with a radial spiked fang-maw, flared dorsal warning spines, purple venomous flank glands, pale segmented underbelly, and tiny anterior crawling leg-tendrils.",
+        "palette_notes": "Burnt rust-ochre carapace, violet-purple venom sacs, dark chitin spikes, pale greyish-tan belly plates.",
+        "limbs_and_silhouette": "Thick tapering segmented serpent body that rears upright with a spiked dorsal crest and gaping toothed mouth."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "giant_worm_creature_full_render_with_notes_and_title.png",
+          "width": 3400,
+          "height": 2200,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "textured-red-creature-views",
+      "title": "Textured Red Creature Views",
+      "author": "unknown",
+      "page": "https://opengameart.org/content/textured-red-creature-views",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Front/back turnaround of a flayed crimson/pale-pink horror with a huge luminous radiating crown of jagged coral-like bone frills erupting from its headless upper torso, long multi-pronged weeping hands, and tapering pointed legs.",
+        "palette_notes": "Flayed deep crimson torso, luminous pale-pink/chalk-white radiant coral-frill crest, dark bruised extremities.",
+        "limbs_and_silhouette": "Floating/tiptoeing tapered figure crowned by a wide jagged starburst frill and drooping clawed arms."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "monster_concept_art_for_open_game_art_final_0.png",
+          "width": 3400,
+          "height": 2200,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "flaming-creature-design-with-morphing-hand",
+      "title": "Flaming Creature Design with Morphing Hand",
+      "author": "unknown",
+      "page": "https://opengameart.org/content/flaming-creature-design-with-morphing-hand",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Floating wraith/imp horror with a trailing flame-wisped tail-stem, cluster of 4-5 spider-eyes above a roaring fanged orb-mouth, one grasping claw arm, and its other arm morphing into a huge bladed anchor-hook.",
+        "palette_notes": "Charred soot-black and glowing cinder-amber body, molten ember mouth/eyes, forged glowing hook-blade.",
+        "limbs_and_silhouette": "Asymmetric floating torso tapering to a wispy tail, dominated by the giant morphing anchor-blade arm."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "creature_flame_with_morphing_hand_concept_a.png",
+          "width": 2048,
+          "height": 2048,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "pixelated-malformed-zombie-0",
+      "title": "Pixelated Malformed Zombie",
+      "author": "MedicineStorm",
+      "page": "https://opengameart.org/content/pixelated-malformed-zombie-0",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Low-slung grotesquely split-open crawling zombie with exposed dripping ribcage and viscera, bulging mismatched bloodshot eyes, gaping bloody jaw, and twisted pale limbs dragging on the floor.",
+        "palette_notes": "Chalky necrotic tan-white skin, vivid arterial crimson viscera, bone-white exposed ribs and skull.",
+        "limbs_and_silhouette": "Low hunched floor-crawler silhouette with wide splayed hands and split torso cavity."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "1778119806015_0.png",
+          "width": 1330,
+          "height": 1642,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "toad-monster",
+      "title": "Toad Monster",
+      "author": "Ragnar Random",
+      "page": "https://opengameart.org/content/toad-monster",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Full 8-direction FPS sprite sheet of a hulking hunched warty brown-ochre toad/ogre mutant carrying a heavy iron pipe/blunderbuss cannon in one arm and firing orange-yellow muzzle blasts.",
+        "palette_notes": "Warty muddy-ochre/olive toad hide, dark rusted iron cannon barrel, fiery amber muzzle glow.",
+        "limbs_and_silhouette": "Squat, wide-shouldered bloated amphibian torso with an oversized arm-mounted pipe cannon."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "extracted/toad_monster/Toad_unpaletted_sheet.png",
+          "width": 1998,
+          "height": 1316,
+          "mode": "RGBA",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "husk-mutant",
+      "title": "Husk Mutant",
+      "author": "unknown",
+      "page": "https://opengameart.org/content/husk-mutant",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "46-frame Doom-format directional/animation sprite set of a gaunt sallow-tan zombie/husk infantryman with a split-open bloody crimson ribcage, pale yellow skull-face, and reaching claw hands.",
+        "palette_notes": "Sallow necrotic ochre skin, dark torn trousers, raw crimson chest wound, pale ivory skull.",
+        "limbs_and_silhouette": "Upright gaunt humanoid with hollowed bloody chest and outstretched grasping arms."
+      },
+      "images_2d_count": 45,
+      "images_2d_sample": [
+        {
+          "file": "extracted/husk_mutant/ZOMBA1.png",
+          "width": 33,
+          "height": 57,
+          "mode": "P",
+          "frames": 1
+        },
+        {
+          "file": "extracted/husk_mutant/ZOMBA2A8.png",
+          "width": 40,
+          "height": 56,
+          "mode": "P",
+          "frames": 1
+        },
+        {
+          "file": "extracted/husk_mutant/ZOMBA3A7.png",
+          "width": 37,
+          "height": 56,
+          "mode": "P",
+          "frames": 1
+        },
+        {
+          "file": "extracted/husk_mutant/ZOMBA4A6.png",
+          "width": 150,
+          "height": 81,
+          "mode": "P",
+          "frames": 1
+        },
+        {
+          "file": "extracted/husk_mutant/ZOMBA5.png",
+          "width": 150,
+          "height": 81,
+          "mode": "P",
+          "frames": 1
+        },
+        {
+          "file": "extracted/husk_mutant/ZOMBB1.png",
+          "width": 35,
+          "height": 61,
+          "mode": "P",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "monster-mutant-for-fps-game",
+      "title": "Monster mutant for FPS game",
+      "author": "Calyad",
+      "page": "https://opengameart.org/content/monster-mutant-for-fps-game",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "2d_concept",
+      "recommended_build_mode": "sculpt_from_2d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "2d_concept",
+        "motif": "Full 8-direction + death FPS sprite sheet of a stocky crimson-skinned quadrupedal/knuckle-walking hound-demon (Pinky/Cerberus silhouette) charging forward with snapping jaws.",
+        "palette_notes": "Flayed vivid crimson-oxblood muscle hide, dark hooves/claws, ivory fangs.",
+        "limbs_and_silhouette": "Low muscular bull-hound quadruped with heavy forward shoulders and wide snapping jaw."
+      },
+      "images_2d_count": 1,
+      "images_2d_sample": [
+        {
+          "file": "hindring_paletted.png",
+          "width": 550,
+          "height": 740,
+          "mode": "P",
+          "frames": 1
+        }
+      ]
+    },
+    {
+      "slug": "3d-horror-game-monster",
+      "title": "3D Horror Game Monster",
+      "author": "City Building G...",
+      "page": "https://opengameart.org/content/3d-horror-game-monster",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "3d_model",
+      "recommended_build_mode": "cc0_3d",
+      "download_count": 2,
+      "visual_notes": {
+        "kind": "3d_model",
+        "motif": "Full 3D rigged gaunt horror humanoid stalker with elongated limbs, sunken uncanny face, and multiple PBR color sets (Colors.zip) + FBX animation clips (Idle.fbx, Walk.fbx in Poses.zip).",
+        "palette_notes": "Ink-dark/necrotic skin variants with subtle wet sheen; adaptable to both Quarantine Orderly and Mirrored Silver-Ink Doppelganger.",
+        "limbs_and_silhouette": "Tall lean uncanny humanoid (~1.87 m native height) with long hanging arms and predatory forward posture."
+      },
+      "models_3d": [
+        {
+          "file": "3d-horror-game-monster/extracted/Poses/Poses/Idle.fbx",
+          "ext": ".fbx",
+          "total_triangles": 3584,
+          "total_vertices": 1854,
+          "global_bbox_min": [
+            -0.3019,
+            -0.1828,
+            -0.0046
+          ],
+          "global_bbox_max": [
+            0.3454,
+            0.2777,
+            1.8643
+          ],
+          "global_size": [
+            0.6473,
+            0.4605,
+            1.8689
+          ],
+          "meshes": [
+            {
+              "name": "Creature1",
+              "triangles": 3584,
+              "vertices": 1854,
+              "uv_layers": [
+                "map1"
+              ],
+              "materials": [
+                "Mtrl_02"
+              ],
+              "bbox_min": [
+                -0.3019,
+                -0.1828,
+                -0.0046
+              ],
+              "bbox_max": [
+                0.3454,
+                0.2777,
+                1.8643
+              ],
+              "size": [
+                0.6473,
+                0.4605,
+                1.8689
+              ]
+            }
+          ],
+          "armatures": [
+            {
+              "name": "Armature",
+              "bones": 4,
+              "sample_bones": [
+                "Drv1",
+                "Drv",
+                "joint8",
+                "joint65"
+              ]
+            },
+            {
+              "name": "Armature.001",
+              "bones": 4,
+              "sample_bones": [
+                "Drv4",
+                "Drv",
+                "joint8",
+                "joint65"
+              ]
+            },
+            {
+              "name": "Armature.002",
+              "bones": 70,
+              "sample_bones": [
+                "joint1",
+                "joint2",
+                "joint3",
+                "joint4",
+                "joint15",
+                "joint16",
+                "joint19",
+                "joint20",
+                "Jaw",
+                "joint18",
+                "Clav_L",
+                "joint14"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "name": "Armature.001|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "Armature.002|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "Armature|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "curve10|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "curve2|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "curve3|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "curve4|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "curve5|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "curve6|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "curve7|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "curve8|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "curve9|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "greasePencilPerspArtDrawPlane|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "greasePencilPerspRenderPlane|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "ikHandle3|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "ikHandle4|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "ikHandle5|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "ikHandle6|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "locator2|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "locator3|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "locator4|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "locator5|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            },
+            {
+              "name": "locator6|Idle|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 78.0
+            }
+          ],
+          "materials": [
+            "Mtrl_02"
+          ],
+          "images": [
+            {
+              "name": "file1",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/diffuse_cube.dds",
+              "packed": true,
+              "size": [
+                16,
+                96
+              ]
+            },
+            {
+              "name": "file2",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/specular_cube.dds",
+              "packed": true,
+              "size": [
+                256,
+                1536
+              ]
+            },
+            {
+              "name": "file3",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/ibl_brdf_lut.dds",
+              "packed": true,
+              "size": [
+                64,
+                128
+              ]
+            },
+            {
+              "name": "file4",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Final/test_StingrayPBS1SG_BaseColor.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file5",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/UnityTexture/test_StingrayPBS1SG_Normal.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file6",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Creature(UV)_Mtrl_01_Metallic.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file7",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Final/test_StingrayPBS1SG_Roughness.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            }
+          ]
+        },
+        {
+          "file": "3d-horror-game-monster/extracted/Poses/Poses/Jump.fbx",
+          "ext": ".fbx",
+          "total_triangles": 3584,
+          "total_vertices": 1854,
+          "global_bbox_min": [
+            -0.2048,
+            1.1247,
+            -1.9147
+          ],
+          "global_bbox_max": [
+            0.568,
+            1.4953,
+            -0.0571
+          ],
+          "global_size": [
+            0.7728,
+            0.3706,
+            1.8576
+          ],
+          "meshes": [
+            {
+              "name": "Creature1",
+              "triangles": 3584,
+              "vertices": 1854,
+              "uv_layers": [
+                "map1"
+              ],
+              "materials": [
+                "Mtrl_02"
+              ],
+              "bbox_min": [
+                -0.2048,
+                1.1247,
+                -1.9147
+              ],
+              "bbox_max": [
+                0.568,
+                1.4953,
+                -0.0571
+              ],
+              "size": [
+                0.7728,
+                0.3706,
+                1.8576
+              ]
+            }
+          ],
+          "armatures": [
+            {
+              "name": "Armature",
+              "bones": 4,
+              "sample_bones": [
+                "Drv1",
+                "Drv",
+                "joint8",
+                "joint65"
+              ]
+            },
+            {
+              "name": "Armature.001",
+              "bones": 4,
+              "sample_bones": [
+                "Drv4",
+                "Drv",
+                "joint8",
+                "joint65"
+              ]
+            },
+            {
+              "name": "Armature.002",
+              "bones": 70,
+              "sample_bones": [
+                "joint1",
+                "joint2",
+                "joint3",
+                "joint4",
+                "joint15",
+                "joint16",
+                "joint19",
+                "joint20",
+                "Jaw",
+                "joint18",
+                "Clav_L",
+                "joint14"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "name": "Armature.001|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "Armature.002|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "Armature|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "curve10|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "curve2|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "curve3|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "curve4|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "curve5|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "curve6|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "curve7|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "curve8|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "curve9|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "ikHandle3|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "ikHandle4|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "ikHandle5|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "ikHandle6|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "locator2|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "locator3|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "locator4|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "locator5|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            },
+            {
+              "name": "locator6|Jump|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 41.0
+            }
+          ],
+          "materials": [
+            "Mtrl_02"
+          ],
+          "images": [
+            {
+              "name": "file1",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/diffuse_cube.dds",
+              "packed": true,
+              "size": [
+                16,
+                96
+              ]
+            },
+            {
+              "name": "file2",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/specular_cube.dds",
+              "packed": true,
+              "size": [
+                256,
+                1536
+              ]
+            },
+            {
+              "name": "file3",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/ibl_brdf_lut.dds",
+              "packed": true,
+              "size": [
+                64,
+                128
+              ]
+            },
+            {
+              "name": "file4",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Final/test_StingrayPBS1SG_BaseColor.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file5",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/UnityTexture/test_StingrayPBS1SG_Normal.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file6",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Creature(UV)_Mtrl_01_Metallic.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file7",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Final/test_StingrayPBS1SG_Roughness.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            }
+          ]
+        },
+        {
+          "file": "3d-horror-game-monster/extracted/Poses/Poses/Poses.fbx",
+          "ext": ".fbx",
+          "total_triangles": 3584,
+          "total_vertices": 1854,
+          "global_bbox_min": [
+            -0.3288,
+            -0.1828,
+            -0.0046
+          ],
+          "global_bbox_max": [
+            0.3258,
+            0.2134,
+            1.8337
+          ],
+          "global_size": [
+            0.6546,
+            0.3961,
+            1.8383
+          ],
+          "meshes": [
+            {
+              "name": "Creature1",
+              "triangles": 3584,
+              "vertices": 1854,
+              "uv_layers": [
+                "map1"
+              ],
+              "materials": [
+                "Mtrl_02"
+              ],
+              "bbox_min": [
+                -0.3288,
+                -0.1828,
+                -0.0046
+              ],
+              "bbox_max": [
+                0.3258,
+                0.2134,
+                1.8337
+              ],
+              "size": [
+                0.6546,
+                0.3961,
+                1.8383
+              ]
+            }
+          ],
+          "armatures": [
+            {
+              "name": "Armature",
+              "bones": 4,
+              "sample_bones": [
+                "Drv1",
+                "Drv",
+                "joint8",
+                "joint65"
+              ]
+            },
+            {
+              "name": "Armature.001",
+              "bones": 4,
+              "sample_bones": [
+                "Drv4",
+                "Drv",
+                "joint8",
+                "joint65"
+              ]
+            },
+            {
+              "name": "Armature.002",
+              "bones": 70,
+              "sample_bones": [
+                "joint1",
+                "joint2",
+                "joint3",
+                "joint4",
+                "joint15",
+                "joint16",
+                "joint19",
+                "joint20",
+                "Jaw",
+                "joint18",
+                "Clav_L",
+                "joint14"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "name": "Armature.001|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "Armature.002|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "Armature|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "curve10|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "curve2|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "curve3|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "curve4|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "curve5|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "curve6|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "curve7|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "curve8|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "curve9|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "ikHandle3|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "ikHandle4|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "ikHandle5|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "ikHandle6|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "locator2|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "locator3|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "locator4|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "locator5|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            },
+            {
+              "name": "locator6|Poses|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 8.0
+            }
+          ],
+          "materials": [
+            "Mtrl_02"
+          ],
+          "images": [
+            {
+              "name": "file1",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/diffuse_cube.dds",
+              "packed": true,
+              "size": [
+                16,
+                96
+              ]
+            },
+            {
+              "name": "file2",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/specular_cube.dds",
+              "packed": true,
+              "size": [
+                256,
+                1536
+              ]
+            },
+            {
+              "name": "file3",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/ibl_brdf_lut.dds",
+              "packed": true,
+              "size": [
+                64,
+                128
+              ]
+            },
+            {
+              "name": "file4",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../../Textures/Final/test_StingrayPBS1SG_BaseColor.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file5",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/UnityTexture/test_StingrayPBS1SG_Normal.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file6",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../../Textures/Creature(UV)_Mtrl_01_Metallic.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file7",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../../Textures/Final/test_StingrayPBS1SG_Roughness.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            }
+          ]
+        },
+        {
+          "file": "3d-horror-game-monster/extracted/Poses/Poses/Poses_Single.fbx",
+          "ext": ".fbx",
+          "total_triangles": 21504,
+          "total_vertices": 11124,
+          "global_bbox_min": [
+            -0.5055,
+            -0.6921,
+            -0.0593
+          ],
+          "global_bbox_max": [
+            0.5631,
+            0.4617,
+            1.8518
+          ],
+          "global_size": [
+            1.0686,
+            1.1538,
+            1.911
+          ],
+          "meshes": [
+            {
+              "name": "Creature2",
+              "triangles": 3584,
+              "vertices": 1854,
+              "uv_layers": [
+                "map1"
+              ],
+              "materials": [
+                "Mtrl_02"
+              ],
+              "bbox_min": [
+                -0.3235,
+                -0.1827,
+                -0.0046
+              ],
+              "bbox_max": [
+                0.3204,
+                0.1852,
+                1.8341
+              ],
+              "size": [
+                0.6439,
+                0.3679,
+                1.8387
+              ]
+            },
+            {
+              "name": "Creature3",
+              "triangles": 3584,
+              "vertices": 1854,
+              "uv_layers": [
+                "map1"
+              ],
+              "materials": [
+                "Mtrl_02"
+              ],
+              "bbox_min": [
+                -0.4047,
+                -0.357,
+                -0.0206
+              ],
+              "bbox_max": [
+                0.5032,
+                0.211,
+                1.731
+              ],
+              "size": [
+                0.9079,
+                0.568,
+                1.7516
+              ]
+            },
+            {
+              "name": "Creature4",
+              "triangles": 3584,
+              "vertices": 1854,
+              "uv_layers": [
+                "map1"
+              ],
+              "materials": [
+                "Mtrl_02"
+              ],
+              "bbox_min": [
+                -0.4512,
+                -0.1787,
+                0.0067
+              ],
+              "bbox_max": [
+                0.2062,
+                0.1753,
+                1.8451
+              ],
+              "size": [
+                0.6574,
+                0.354,
+                1.8384
+              ]
+            },
+            {
+              "name": "Creature5",
+              "triangles": 3584,
+              "vertices": 1854,
+              "uv_layers": [
+                "map1"
+              ],
+              "materials": [
+                "Mtrl_02"
+              ],
+              "bbox_min": [
+                -0.5055,
+                -0.5206,
+                -0.0592
+              ],
+              "bbox_max": [
+                0.3126,
+                0.197,
+                1.8518
+              ],
+              "size": [
+                0.8181,
+                0.7176,
+                1.911
+              ]
+            },
+            {
+              "name": "Creature6",
+              "triangles": 3584,
+              "vertices": 1854,
+              "uv_layers": [
+                "map1"
+              ],
+              "materials": [
+                "Mtrl_02"
+              ],
+              "bbox_min": [
+                -0.4171,
+                -0.6921,
+                -0.0593
+              ],
+              "bbox_max": [
+                0.5631,
+                0.0821,
+                1.6942
+              ],
+              "size": [
+                0.9802,
+                0.7742,
+                1.7535
+              ]
+            },
+            {
+              "name": "Creature7",
+              "triangles": 3584,
+              "vertices": 1854,
+              "uv_layers": [
+                "map1"
+              ],
+              "materials": [
+                "Mtrl_02"
+              ],
+              "bbox_min": [
+                -0.4174,
+                -0.6362,
+                -0.0266
+              ],
+              "bbox_max": [
+                0.3345,
+                0.4617,
+                1.6371
+              ],
+              "size": [
+                0.7519,
+                1.0978,
+                1.6637
+              ]
+            }
+          ],
+          "armatures": [
+            {
+              "name": "Armature",
+              "bones": 61,
+              "sample_bones": [
+                "joint1",
+                "joint2",
+                "joint3",
+                "joint4",
+                "joint15",
+                "joint19",
+                "joint20",
+                "Jaw",
+                "joint18",
+                "Clav_L",
+                "joint14",
+                "joint11"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "name": "Armature|Poses|BaseLayer",
+              "frame_start": -1048574.0,
+              "frame_end": 1048574.0
+            }
+          ],
+          "materials": [
+            "Mtrl_02"
+          ],
+          "images": [
+            {
+              "name": "file1",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/diffuse_cube.dds",
+              "packed": false,
+              "size": [
+                0,
+                0
+              ]
+            },
+            {
+              "name": "file2",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/specular_cube.dds",
+              "packed": false,
+              "size": [
+                0,
+                0
+              ]
+            },
+            {
+              "name": "file3",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/ibl_brdf_lut.dds",
+              "packed": false,
+              "size": [
+                0,
+                0
+              ]
+            },
+            {
+              "name": "file4",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../../Textures/Final/test_StingrayPBS1SG_BaseColor.png",
+              "packed": false,
+              "size": [
+                0,
+                0
+              ]
+            },
+            {
+              "name": "file5",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/UnityTexture/test_StingrayPBS1SG_Normal.png",
+              "packed": false,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file6",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../../Textures/Creature(UV)_Mtrl_01_Metallic.png",
+              "packed": false,
+              "size": [
+                0,
+                0
+              ]
+            },
+            {
+              "name": "file7",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../../Textures/Final/test_StingrayPBS1SG_Roughness.png",
+              "packed": false,
+              "size": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "file": "3d-horror-game-monster/extracted/Poses/Poses/Run.fbx",
+          "ext": ".fbx",
+          "total_triangles": 3584,
+          "total_vertices": 1854,
+          "global_bbox_min": [
+            -0.2767,
+            -0.8906,
+            0.0126
+          ],
+          "global_bbox_max": [
+            0.2842,
+            0.4555,
+            1.8713
+          ],
+          "global_size": [
+            0.5609,
+            1.3462,
+            1.8587
+          ],
+          "meshes": [
+            {
+              "name": "Creature1",
+              "triangles": 3584,
+              "vertices": 1854,
+              "uv_layers": [
+                "map1"
+              ],
+              "materials": [
+                "Mtrl_02"
+              ],
+              "bbox_min": [
+                -0.2767,
+                -0.8906,
+                0.0126
+              ],
+              "bbox_max": [
+                0.2842,
+                0.4555,
+                1.8713
+              ],
+              "size": [
+                0.5609,
+                1.3462,
+                1.8587
+              ]
+            }
+          ],
+          "armatures": [
+            {
+              "name": "Armature",
+              "bones": 4,
+              "sample_bones": [
+                "Drv1",
+                "Drv",
+                "joint8",
+                "joint65"
+              ]
+            },
+            {
+              "name": "Armature.001",
+              "bones": 4,
+              "sample_bones": [
+                "Drv4",
+                "Drv",
+                "joint8",
+                "joint65"
+              ]
+            },
+            {
+              "name": "Armature.002",
+              "bones": 70,
+              "sample_bones": [
+                "joint1",
+                "joint2",
+                "joint3",
+                "joint4",
+                "joint15",
+                "joint16",
+                "joint19",
+                "joint20",
+                "Jaw",
+                "joint18",
+                "Clav_L",
+                "joint14"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "name": "Armature.001|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "Armature.002|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "Armature|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve10|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve2|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve3|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve4|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve5|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve6|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve7|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve8|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve9|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "ikHandle3|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "ikHandle4|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "ikHandle5|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "ikHandle6|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "locator2|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "locator3|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "locator4|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "locator5|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "locator6|Run|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            }
+          ],
+          "materials": [
+            "Mtrl_02"
+          ],
+          "images": [
+            {
+              "name": "file1",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/diffuse_cube.dds",
+              "packed": true,
+              "size": [
+                16,
+                96
+              ]
+            },
+            {
+              "name": "file2",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/specular_cube.dds",
+              "packed": true,
+              "size": [
+                256,
+                1536
+              ]
+            },
+            {
+              "name": "file3",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/ibl_brdf_lut.dds",
+              "packed": true,
+              "size": [
+                64,
+                128
+              ]
+            },
+            {
+              "name": "file4",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Final/test_StingrayPBS1SG_BaseColor.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file5",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/UnityTexture/test_StingrayPBS1SG_Normal.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file6",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Creature(UV)_Mtrl_01_Metallic.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file7",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Final/test_StingrayPBS1SG_Roughness.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            }
+          ]
+        },
+        {
+          "file": "3d-horror-game-monster/extracted/Poses/Poses/Walk.fbx",
+          "ext": ".fbx",
+          "total_triangles": 3584,
+          "total_vertices": 1854,
+          "global_bbox_min": [
+            -0.274,
+            -0.4335,
+            0.0118
+          ],
+          "global_bbox_max": [
+            0.3135,
+            0.4011,
+            1.8619
+          ],
+          "global_size": [
+            0.5875,
+            0.8346,
+            1.8501
+          ],
+          "meshes": [
+            {
+              "name": "Creature1",
+              "triangles": 3584,
+              "vertices": 1854,
+              "uv_layers": [
+                "map1"
+              ],
+              "materials": [
+                "Mtrl_02"
+              ],
+              "bbox_min": [
+                -0.274,
+                -0.4335,
+                0.0118
+              ],
+              "bbox_max": [
+                0.3135,
+                0.4011,
+                1.8619
+              ],
+              "size": [
+                0.5875,
+                0.8346,
+                1.8501
+              ]
+            }
+          ],
+          "armatures": [
+            {
+              "name": "Armature",
+              "bones": 4,
+              "sample_bones": [
+                "Drv1",
+                "Drv",
+                "joint8",
+                "joint65"
+              ]
+            },
+            {
+              "name": "Armature.001",
+              "bones": 4,
+              "sample_bones": [
+                "Drv4",
+                "Drv",
+                "joint8",
+                "joint65"
+              ]
+            },
+            {
+              "name": "Armature.002",
+              "bones": 70,
+              "sample_bones": [
+                "joint1",
+                "joint2",
+                "joint3",
+                "joint4",
+                "joint15",
+                "joint16",
+                "joint19",
+                "joint20",
+                "Jaw",
+                "joint18",
+                "Clav_L",
+                "joint14"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "name": "Armature.001|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "Armature.002|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "Armature|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve10|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve2|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve3|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve4|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve5|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve6|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve7|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve8|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "curve9|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "ikHandle3|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "ikHandle4|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "ikHandle5|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "ikHandle6|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "locator2|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "locator3|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "locator4|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "locator5|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            },
+            {
+              "name": "locator6|Walk|BaseLayer",
+              "frame_start": 2.0,
+              "frame_end": 40.0
+            }
+          ],
+          "materials": [
+            "Mtrl_02"
+          ],
+          "images": [
+            {
+              "name": "file1",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/diffuse_cube.dds",
+              "packed": true,
+              "size": [
+                16,
+                96
+              ]
+            },
+            {
+              "name": "file2",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/midday/specular_cube.dds",
+              "packed": true,
+              "size": [
+                256,
+                1536
+              ]
+            },
+            {
+              "name": "file3",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/C:/Program Files/Autodesk/Maya2016/presets/ShaderFX/Images/PBS/ibl_brdf_lut.dds",
+              "packed": true,
+              "size": [
+                64,
+                128
+              ]
+            },
+            {
+              "name": "file4",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Final/test_StingrayPBS1SG_BaseColor.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file5",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/UnityTexture/test_StingrayPBS1SG_Normal.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file6",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Creature(UV)_Mtrl_01_Metallic.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            },
+            {
+              "name": "file7",
+              "filepath": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/../Textures/Final/test_StingrayPBS1SG_Roughness.png",
+              "packed": true,
+              "size": [
+                2048,
+                2048
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "glutton-demon",
+      "title": "Glutton Demon",
+      "author": "kooow",
+      "page": "https://opengameart.org/content/glutton-demon",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "3d_model",
+      "recommended_build_mode": "cc0_3d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "3d_model",
+        "motif": "Full 3D rigged squat bloated demon (`glutton_final_0.blend`, `glutton.lopoly`, 8,556 tris, 25-bone `glutton_armature`, `glutton_Walk` action) with massive gaping belly-maw and horned crest.",
+        "palette_notes": "Smoked iron-charred hide with glowing furnace-ember inner gullet and bone teeth.",
+        "limbs_and_silhouette": "Wide, heavy barrel-bellied silhouette with giant central mouth and stout legs."
+      },
+      "models_3d": [
+        {
+          "file": "glutton-demon/glutton_final_0.blend",
+          "ext": ".blend",
+          "total_triangles": 8556,
+          "total_vertices": 4408,
+          "global_bbox_min": [
+            -4.9859,
+            -4.3065,
+            -4.8021
+          ],
+          "global_bbox_max": [
+            4.8962,
+            3.6515,
+            5.2018
+          ],
+          "global_size": [
+            9.8821,
+            7.958,
+            10.0039
+          ],
+          "meshes": [
+            {
+              "name": "glutton.lopoly",
+              "triangles": 8556,
+              "vertices": 4408,
+              "uv_layers": [
+                "UVMap"
+              ],
+              "materials": [
+                "glutton_real",
+                "glutton_toon"
+              ],
+              "bbox_min": [
+                -4.9859,
+                -4.3065,
+                -4.8021
+              ],
+              "bbox_max": [
+                4.8962,
+                3.6515,
+                5.2018
+              ],
+              "size": [
+                9.8821,
+                7.958,
+                10.0039
+              ]
+            }
+          ],
+          "armatures": [
+            {
+              "name": "glutton_armature",
+              "bones": 25,
+              "sample_bones": [
+                "ROOT",
+                "leg_L.003",
+                "leg_R.003",
+                "headIK",
+                "HIPS",
+                "core",
+                "core.001",
+                "core.002",
+                "head",
+                "head.001",
+                "jaw",
+                "Bone.002_L"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "name": "glutton_Walk",
+              "frame_start": -1.0,
+              "frame_end": 25.0
+            },
+            {
+              "name": "TriLamp-Back.001Action",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-BackAction",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-BackAction.001",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-BackAction.002",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-Fill.001Action",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-Fill.001Action.001",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-Fill.001Action.002",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-FillAction",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-FillAction.001",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-FillAction.002",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-KeyAction",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-KeyAction.001",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            },
+            {
+              "name": "TriLamp-KeyAction.002",
+              "frame_start": 0.0,
+              "frame_end": 0.0
+            }
+          ],
+          "materials": [
+            "glutton_real",
+            "glutton_toon"
+          ],
+          "images": [
+            {
+              "name": "gluttonPaint.png",
+              "filepath": "//gluttonPaint.png",
+              "packed": true,
+              "size": [
+                1024,
+                1024
+              ]
+            },
+            {
+              "name": "paint",
+              "filepath": "//gluttonNormals.png",
+              "packed": true,
+              "size": [
+                1024,
+                1024
+              ]
+            },
+            {
+              "name": "toon",
+              "filepath": "//toon.png",
+              "packed": true,
+              "size": [
+                1024,
+                1024
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "3d-angler-man",
+      "title": "3D Angler man",
+      "author": "unknown",
+      "page": "https://opengameart.org/content/3d-angler-man",
+      "license": "CC0 1.0",
+      "cc0_confirmed": true,
+      "classification": "3d_model",
+      "recommended_build_mode": "cc0_3d",
+      "download_count": 1,
+      "visual_notes": {
+        "kind": "3d_model",
+        "motif": "Full 3D hunched abyssal fish-man (`wranglerman.blend`, `tmpnb_qtv19.001`, 9,524 tris, packed 1024x1024 `texture.png` + `texture_NORMAL.png`, `Body`/`Eyes`/`LightBulb` materials) with bulbous eyes, needle-tooth maw, and forehead fishing lure.",
+        "palette_notes": "Wet slate-blue/bruised abyssal fish flesh, pale glossy bulbous eyes, bright glowing bulb lure.",
+        "limbs_and_silhouette": "Hunched bipedal fish-horror (~1.78 m native height) with overhanging bioluminescent lure stalk."
+      },
+      "models_3d": [
+        {
+          "file": "3d-angler-man/wranglerman.blend",
+          "ext": ".blend",
+          "total_triangles": 9524,
+          "total_vertices": 5151,
+          "global_bbox_min": [
+            -0.6282,
+            -1.0577,
+            -0.0024
+          ],
+          "global_bbox_max": [
+            0.4686,
+            0.5302,
+            1.7806
+          ],
+          "global_size": [
+            1.0968,
+            1.588,
+            1.7829
+          ],
+          "meshes": [
+            {
+              "name": "tmpnb_qtv19.001",
+              "triangles": 9524,
+              "vertices": 5151,
+              "uv_layers": [
+                "UVMap"
+              ],
+              "materials": [
+                "Body",
+                "Eyes",
+                "LightBulb"
+              ],
+              "bbox_min": [
+                -0.6282,
+                -1.0577,
+                -0.0024
+              ],
+              "bbox_max": [
+                0.4686,
+                0.5302,
+                1.7806
+              ],
+              "size": [
+                1.0968,
+                1.588,
+                1.7829
+              ]
+            }
+          ],
+          "armatures": [],
+          "actions": [],
+          "materials": [
+            "Body",
+            "Dots Stroke",
+            "Eyes",
+            "LightBulb"
+          ],
+          "images": [
+            {
+              "name": "texture.png",
+              "filepath": "//texture.png",
+              "packed": true,
+              "size": [
+                1024,
+                1024
+              ]
+            },
+            {
+              "name": "texture_NORMAL.png",
+              "filepath": "//texture_NORMAL.png",
+              "packed": true,
+              "size": [
+                1024,
+                1024
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

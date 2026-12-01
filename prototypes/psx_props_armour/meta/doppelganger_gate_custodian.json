@@ -1,0 +1,85 @@
+{
+  "id": "doppelganger_gate_custodian",
+  "variant": "gate_custodian",
+  "name": "Doppelganger (Gate Custodian)",
+  "style": "saturn_psx_angular",
+  "target_height_m": 1.78,
+  "model": "models/doppelgangers/doppelganger_gate_custodian.md3",
+  "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+  "armour_loadout": {
+    "head": "gate_custodian",
+    "body": "gate_custodian",
+    "arms": "gate_custodian",
+    "legs": "gate_custodian"
+  },
+  "skins": [
+    "skins/armour_gate_custodian_6ba2b95c6e1f.tga",
+    "skins/doppel_core_a353ba4f92c0.tga"
+  ],
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 832,
+  "vertices": 2496,
+  "bounds_rest_m": {
+    "min": [
+      -0.188,
+      -0.3175,
+      0.0
+    ],
+    "max": [
+      0.8681,
+      0.3175,
+      1.925
+    ],
+    "size": [
+      1.0561,
+      0.635,
+      1.925
+    ]
+  },
+  "byte_size": 767404,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 832,
+    "vertices": 2496,
+    "height_m": 1.9248,
+    "z_min_m": 0.0,
+    "z_max_m": 1.9248,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "md3_sha256": "fae2a2ed49d955d85bbd1abc126f92d610acbd5518ed19edc06ea3ad260e7750"
+}

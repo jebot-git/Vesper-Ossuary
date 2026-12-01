@@ -1,0 +1,304 @@
+{
+  "id": "silt_slug",
+  "enemy_id": "silt_slug",
+  "name": "Chancel Melter",
+  "floor": "Floor 5",
+  "district": "Flooded Chancel",
+  "role": "local",
+  "batch": 2,
+  "source_slug": "creature-with-many-heads",
+  "source_page": "https://opengameart.org/content/creature-with-many-heads",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "target_height_m": 0.8,
+  "floating": false,
+  "materials": {
+    "primary": "abyssal_flesh",
+    "secondary": "toad_slime",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#867e8f",
+    "secondary": "#322b38",
+    "bone": "#d6d0c4",
+    "accent": "#8ad4d4"
+  },
+  "silhouette_notes": "Low gelatinous weeping slug-horror (bottom-center melting blob from the many-heads sheet) gliding through ankle-deep chancel water.",
+  "weak_point": "Scream-stretched pale face rising from the center of its gelatinous mound",
+  "tell_pose": "Rears its wet melting head-mound upward with a hollow gurgling wail",
+  "strike_pose": "Forward surging wave-lunge spraying cold silt",
+  "combat_behavior": "Low-profile flooded-aisle hazard that creeps silently beneath lantern glare.",
+  "source": {
+    "source_id": "creature-with-many-heads",
+    "title": "Creature with Many Heads",
+    "author": "Paul Wortmann",
+    "url": "https://opengameart.org/content/creature-with-many-heads",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "serpent_worm",
+  "parts": [
+    {
+      "id": "puddle_base",
+      "kind": "carapace",
+      "role": "pelvis",
+      "pos": [
+        -0.04,
+        0.0,
+        0.14
+      ],
+      "size": [
+        0.54,
+        0.56,
+        0.18
+      ],
+      "noise_amp": 0.032,
+      "zone": "secondary",
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.008
+        ],
+        "tell_pos": [
+          -0.04,
+          0,
+          0.0
+        ],
+        "strike_pos": [
+          0.18,
+          0,
+          0.0
+        ],
+        "stagger_pos": [
+          -0.1,
+          0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "puddle_r",
+      "parent": "puddle_base",
+      "kind": "carapace",
+      "pos": [
+        0.12,
+        -0.34,
+        -0.04
+      ],
+      "size": [
+        0.3,
+        0.26,
+        0.12
+      ],
+      "noise_amp": 0.025,
+      "mirror_y": true,
+      "zone": "secondary"
+    },
+    {
+      "id": "puddle_rear",
+      "parent": "puddle_base",
+      "kind": "carapace",
+      "pos": [
+        -0.36,
+        0.0,
+        -0.04
+      ],
+      "size": [
+        0.34,
+        0.36,
+        0.13
+      ],
+      "noise_amp": 0.025,
+      "zone": "secondary"
+    },
+    {
+      "id": "mound",
+      "parent": "puddle_base",
+      "kind": "hunch",
+      "role": "torso",
+      "pos": [
+        0.04,
+        0.0,
+        0.24
+      ],
+      "size": [
+        0.3,
+        0.34,
+        0.32
+      ],
+      "taper_z": -0.38,
+      "noise_amp": 0.024,
+      "zone": "primary",
+      "anim": {
+        "idle_rot": [
+          0,
+          3,
+          2
+        ],
+        "tell_rot": [
+          0,
+          -16,
+          0
+        ],
+        "strike_rot": [
+          0,
+          26,
+          0
+        ],
+        "stagger_rot": [
+          6,
+          -18,
+          8
+        ],
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_pos": [
+          -0.04,
+          0,
+          0.08
+        ],
+        "strike_pos": [
+          0.16,
+          0,
+          -0.02
+        ],
+        "stagger_pos": [
+          -0.08,
+          0,
+          -0.02
+        ]
+      }
+    },
+    {
+      "id": "face_crest",
+      "parent": "mound",
+      "kind": "head",
+      "role": "head",
+      "pos": [
+        0.1,
+        0.0,
+        0.26
+      ],
+      "size": [
+        0.19,
+        0.17,
+        0.24
+      ],
+      "taper_z": -0.25,
+      "zone": "primary"
+    },
+    {
+      "id": "eye_r",
+      "parent": "face_crest",
+      "kind": "eye",
+      "pos": [
+        0.16,
+        -0.065,
+        0.06
+      ],
+      "size": [
+        0.036,
+        0.042,
+        0.038
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "eye_l",
+      "parent": "face_crest",
+      "kind": "eye",
+      "pos": [
+        0.16,
+        0.055,
+        0.04
+      ],
+      "size": [
+        0.028,
+        0.032,
+        0.022
+      ],
+      "zone": "weak_accent"
+    },
+    {
+      "id": "scream_maw",
+      "parent": "face_crest",
+      "kind": "orb",
+      "role": "weakpoint",
+      "pos": [
+        0.17,
+        0.0,
+        -0.08
+      ],
+      "size": [
+        0.06,
+        0.062,
+        0.125
+      ],
+      "zone": "secondary"
+    },
+    {
+      "id": "maw_teeth",
+      "parent": "face_crest",
+      "kind": "jaw_lower",
+      "role": "jaw",
+      "pos": [
+        0.12,
+        0.0,
+        -0.14
+      ],
+      "rot_deg": [
+        0,
+        12,
+        0
+      ],
+      "size": [
+        0.1,
+        0.075,
+        0.055
+      ],
+      "num_teeth": 6,
+      "zone": "bone_horn"
+    },
+    {
+      "id": "pseudopod",
+      "parent": "puddle_base",
+      "kind": "tentacle",
+      "role": "weapon",
+      "pos": [
+        0.28,
+        -0.18,
+        0.02
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.18,
+          -0.06,
+          0.04
+        ],
+        [
+          0.34,
+          -0.04,
+          -0.02
+        ]
+      ],
+      "radii": [
+        0.075,
+        0.052,
+        0.024
+      ],
+      "sides": 6,
+      "mirror_y": true,
+      "zone": "primary"
+    }
+  ]
+}

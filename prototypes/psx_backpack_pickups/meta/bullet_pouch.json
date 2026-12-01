@@ -1,0 +1,75 @@
+{
+  "id": "bullet_pouch",
+  "name": "Five-Pocket Cartridge Belt Purse",
+  "category": "backpack",
+  "style": "saturn_psx_angular",
+  "model": "models/bullet_pouch.md3",
+  "skin": "skins/bullet_pouch_18a46a32e585.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "fps": 15,
+  "slot_order": [
+    "plain",
+    "heavy",
+    "cinder",
+    "bile",
+    "aether"
+  ],
+  "tags": [
+    "tag_origin",
+    "tag_slot_plain",
+    "tag_slot_heavy",
+    "tag_slot_cinder",
+    "tag_slot_bile",
+    "tag_slot_aether"
+  ],
+  "sockets_m": {
+    "tag_slot_plain": [
+      -0.0163,
+      -0.1416,
+      0.088
+    ],
+    "tag_slot_heavy": [
+      0.0019,
+      -0.0708,
+      0.088
+    ],
+    "tag_slot_cinder": [
+      0.008,
+      0.0,
+      0.088
+    ],
+    "tag_slot_bile": [
+      0.0019,
+      0.0708,
+      0.088
+    ],
+    "tag_slot_aether": [
+      -0.0163,
+      0.1416,
+      0.088
+    ]
+  },
+  "surfaces": 1,
+  "triangles": 308,
+  "vertices": 924,
+  "bounds_rest_m": {
+    "min": [
+      -0.0695,
+      -0.1996,
+      0.0
+    ],
+    "max": [
+      0.03,
+      0.1996,
+      0.0886
+    ],
+    "size": [
+      0.0995,
+      0.3992,
+      0.0886
+    ]
+  },
+  "byte_size": 19492,
+  "md3_sha256": "92c180250b5d82a85eeb67488b3e0b5e34e51ccc169d4384df213a20674296d7"
+}

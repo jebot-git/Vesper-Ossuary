@@ -1,0 +1,500 @@
+{
+  "id": "venom_wyrm",
+  "name": "Conservatory Wyrm",
+  "floor": "Floor 4",
+  "district": "Winter Conservatory",
+  "role": "landmark",
+  "batch": 2,
+  "source_slug": "venomous-giant-worm-enemy",
+  "source_page": "https://opengameart.org/content/venomous-giant-worm-enemy",
+  "build_path": "sculpt_from_2d",
+  "archetype": "serpent_worm",
+  "target_height_m": 1.75,
+  "floating": false,
+  "materials": {
+    "primary": "chitin_carapace",
+    "secondary": "fungal_mycelia",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#733b24",
+    "secondary": "#4a2442",
+    "bone": "#d4c8b0",
+    "accent": "#9b4de0"
+  },
+  "silhouette_notes": "Floor 4 Landmark: massive rust-scaled venomous serpent-worm with radial fang-maw, flared dorsal warning spines, and violet venom flank glands.",
+  "weak_point": "Pulsing violet venom sac beneath its flared dorsal hood",
+  "tell_pose": "Coils high, rattling its raised dorsal warning spines as the radial maw splits open",
+  "strike_pose": "Explosive serpentine strike lunge + curving arc of venom globules",
+  "combat_behavior": "Winter Conservatory boss; alternates sweeping coil lunges with high-arcing interceptable venom volleys.",
+  "source": {
+    "source_id": "venomous-giant-worm-enemy",
+    "title": "Venomous Giant Worm Enemy",
+    "author": "kooow",
+    "url": "https://opengameart.org/content/venomous-giant-worm-enemy",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "style": "saturn_psx_angular",
+  "parts": [
+    {
+      "id": "worm_body",
+      "type": "folded_worm",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "points": [
+        [
+          -0.64,
+          0.0,
+          0.1
+        ],
+        [
+          -0.32,
+          0.0,
+          0.13
+        ],
+        [
+          -0.04,
+          0.0,
+          0.26
+        ],
+        [
+          0.14,
+          0.0,
+          0.68
+        ],
+        [
+          0.26,
+          0.0,
+          1.12
+        ],
+        [
+          0.36,
+          0.0,
+          1.46
+        ]
+      ],
+      "radii": [
+        0.095,
+        0.155,
+        0.19,
+        0.175,
+        0.155,
+        0.13
+      ],
+      "pinch": 0.7,
+      "anim": {
+        "idle_rot": [
+          0,
+          5,
+          7
+        ],
+        "tell_rot": [
+          0,
+          -24,
+          0
+        ],
+        "strike_rot": [
+          0,
+          26,
+          0
+        ],
+        "strike_pos": [
+          0.24,
+          0,
+          -0.06
+        ],
+        "stagger_rot": [
+          0,
+          -22,
+          12
+        ]
+      }
+    },
+    {
+      "id": "dorsal_spines",
+      "parent": "worm_body",
+      "type": "angular_spine",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "points": [
+        [
+          -0.28,
+          0.0,
+          0.24
+        ],
+        [
+          0.0,
+          0.0,
+          0.5
+        ],
+        [
+          0.14,
+          0.0,
+          0.92
+        ],
+        [
+          0.24,
+          0.0,
+          1.32
+        ]
+      ],
+      "radii": [
+        0.05,
+        0.048,
+        0.042,
+        0.032
+      ],
+      "fin_height": 0.15
+    },
+    {
+      "id": "hood_frill",
+      "parent": "worm_body",
+      "type": "blade_frill",
+      "zone": "secondary",
+      "pos": [
+        0.28,
+        0.0,
+        1.34
+      ],
+      "rot": [
+        0,
+        -22,
+        0
+      ],
+      "count": 5,
+      "span_deg": 140,
+      "length": 0.36,
+      "width": 0.06,
+      "anim": {
+        "tell_rot": [
+          0,
+          -14,
+          0
+        ],
+        "strike_rot": [
+          0,
+          14,
+          0
+        ]
+      }
+    },
+    {
+      "id": "gland_l1",
+      "parent": "worm_body",
+      "role": "weakpoint",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.18,
+        0.17,
+        0.82
+      ],
+      "rot": [
+        72,
+        0,
+        0
+      ],
+      "size": [
+        0.14,
+        0.14,
+        0.2
+      ],
+      "anim": {
+        "tell_pos": [
+          0,
+          0.03,
+          0
+        ]
+      }
+    },
+    {
+      "id": "gland_r1",
+      "parent": "worm_body",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.18,
+        -0.17,
+        0.82
+      ],
+      "rot": [
+        -72,
+        0,
+        0
+      ],
+      "size": [
+        0.14,
+        0.14,
+        0.2
+      ],
+      "anim": {
+        "tell_pos": [
+          0,
+          -0.03,
+          0
+        ]
+      }
+    },
+    {
+      "id": "gland_l2",
+      "parent": "worm_body",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.26,
+        0.15,
+        1.14
+      ],
+      "rot": [
+        72,
+        0,
+        0
+      ],
+      "size": [
+        0.12,
+        0.12,
+        0.18
+      ]
+    },
+    {
+      "id": "gland_r2",
+      "parent": "worm_body",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.26,
+        -0.15,
+        1.14
+      ],
+      "rot": [
+        -72,
+        0,
+        0
+      ],
+      "size": [
+        0.12,
+        0.12,
+        0.18
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "worm_body",
+      "role": "head",
+      "type": "angular_head",
+      "zone": "primary",
+      "pos": [
+        0.4,
+        0.0,
+        1.5
+      ],
+      "size": [
+        0.34,
+        0.34,
+        0.28
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          5,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -18,
+          0
+        ],
+        "strike_rot": [
+          0,
+          16,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jaw_upper",
+      "parent": "head",
+      "role": "weapon",
+      "type": "wedge_jaw_upper",
+      "zone": "bone_horn",
+      "pos": [
+        0.12,
+        0.0,
+        0.06
+      ],
+      "length": 0.36,
+      "width": 0.3,
+      "thick": 0.09,
+      "teeth": 4,
+      "anim": {
+        "tell_rot": [
+          0,
+          -28,
+          0
+        ],
+        "strike_rot": [
+          0,
+          10,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jaw_lower",
+      "parent": "head",
+      "type": "wedge_jaw_lower",
+      "zone": "secondary",
+      "pos": [
+        0.1,
+        0.0,
+        -0.06
+      ],
+      "length": 0.34,
+      "width": 0.28,
+      "thick": 0.08,
+      "teeth": 4,
+      "anim": {
+        "tell_rot": [
+          0,
+          38,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -12,
+          0
+        ]
+      }
+    },
+    {
+      "id": "fang_l",
+      "parent": "jaw_upper",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.16,
+        0.11,
+        -0.04
+      ],
+      "rot": [
+        0,
+        68,
+        0
+      ],
+      "length": 0.18,
+      "base_w": 0.032,
+      "curve": 0.04
+    },
+    {
+      "id": "fang_r",
+      "parent": "jaw_upper",
+      "type": "wedge_tusk",
+      "zone": "bone_horn",
+      "pos": [
+        0.16,
+        -0.11,
+        -0.04
+      ],
+      "rot": [
+        0,
+        68,
+        0
+      ],
+      "length": 0.18,
+      "base_w": 0.032,
+      "curve": 0.04
+    },
+    {
+      "id": "eye_l",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        0.15,
+        0.07
+      ],
+      "size": [
+        0.09,
+        0.07,
+        0.09
+      ]
+    },
+    {
+      "id": "eye_r",
+      "parent": "head",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        -0.15,
+        0.07
+      ],
+      "size": [
+        0.09,
+        0.07,
+        0.09
+      ]
+    },
+    {
+      "id": "tail_tip",
+      "parent": "worm_body",
+      "type": "diamond_tail",
+      "zone": "secondary",
+      "pos": [
+        -0.6,
+        0.0,
+        0.1
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.28,
+          0.06,
+          0.14
+        ],
+        [
+          -0.5,
+          0.0,
+          0.36
+        ]
+      ],
+      "radii": [
+        0.08,
+        0.052,
+        0.018
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          14
+        ],
+        "tell_rot": [
+          0,
+          20,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -24,
+          0
+        ]
+      }
+    }
+  ]
+}

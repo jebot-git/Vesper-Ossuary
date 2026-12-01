@@ -138,6 +138,22 @@ public:
         pending.clear();incomingContacts.clear();charges={};
         openUntil=now;marksLeft=0;secondsPerMark=0;++opening;
     }
+    // A banked Nocte phrase echoes the equipped weapon once per marked beat.
+    // The bank pays for these echoes; ordinary swings and ammunition stay independent.
+    HitResult chainImpact(size_t hand,bool finisher){
+        HitResult hit;
+        const auto& id=player.weapon(hand);
+        if(hp<=0 || id.empty() || !player.champion.alive())return hit;
+        const auto& actions=player.balance.weapon(id).at("actions");
+        const auto& action=actions.at(actions.contains("fire")?"fire":"strike");
+        const int base=action.at("power");
+        const int resist=enemy.at("resistPercent").at(action.at("damageType").get<std::string>());
+        const int power=std::max(1,(finisher?base:std::max(2,base/2))*(100-resist)/100);
+        hit.healthLoss=std::min(hp,power);hp-=hit.healthLoss;
+        if(hp && finisher)hit.opened=openForCounter(hand);
+        player.champion.train(practiceSkill(action),1);
+        return hit;
+    }
     HitResult spellImpact(RuneSpell spell,int power,bool weak){
         HitResult hit;
         if(hp<=0 || !player.champion.alive() || power<1 || power>6)return hit;

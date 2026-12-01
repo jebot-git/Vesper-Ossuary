@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nocte 01 — Corridor Whip &amp; Wall-Slide | Vesper Ossuary</title>
+<style>
+  :root {
+    --bg: #07080a; --panel: rgba(12, 14, 17, 0.84); --border: rgba(182, 152, 92, 0.38);
+    --brass: #c9a66b; --oxblood: #9b2c2c; --teal: #4fa8a0; --bone: #e2dac9; --muted: #8a9299; --focus: #58c7d4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--bone);
+    font-family: "Courier New", ui-monospace, monospace; }
+  #viewport { position: fixed; inset: 0; }
+  canvas#gl { display: block; width: 100%; height: 100%; }
+  #ring { position: fixed; left: 50%; top: 50%; width: 240px; height: 240px; margin: -120px 0 0 -120px; pointer-events: none; }
+  #flash { position: fixed; inset: 0; pointer-events: none; background: #c9a66b; opacity: 0; mix-blend-mode: screen; }
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--border); padding: 10px 12px; font-size: 12px; line-height: 1.45; }
+  #telemetry { top: 12px; left: 12px; width: 330px; }
+  #telemetry h1 { font-size: 13px; color: var(--brass); letter-spacing: 1px; margin-bottom: 6px; }
+  #telemetry .row { display: flex; justify-content: space-between; }
+  #telemetry .k { color: var(--muted); }
+  #telemetry .ok { color: var(--teal); }
+  #telemetry .bad { color: #e06060; }
+  #controls { bottom: 12px; left: 12px; right: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, select { background: #15181c; color: var(--bone); border: 1px solid var(--border); padding: 5px 10px;
+    font-family: inherit; font-size: 12px; cursor: pointer; }
+  button:hover { border-color: var(--brass); }
+  button.active { background: #3a2a14; border-color: var(--brass); color: var(--brass); }
+  #help { top: 12px; right: 12px; width: 300px; color: var(--muted); }
+  #help b { color: var(--bone); }
+  #judge { position: fixed; left: 50%; top: calc(50% + 132px); transform: translateX(-50%); font-size: 18px; letter-spacing: 2px;
+    color: var(--brass); text-shadow: 0 0 8px #000; pointer-events: none; }
+  #prompt { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); font-size: 16px; color: var(--focus);
+    text-shadow: 0 0 10px #000; pointer-events: none; letter-spacing: 1px; }
+  #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+    background: var(--bone); opacity: .7; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="viewport"><canvas id="gl"></canvas></div>
+<canvas id="ring" width="240" height="240"></canvas>
+<div id="crosshair"></div>
+<div id="flash"></div>
+<div id="judge"></div>
+<div id="prompt"></div>
+
+<div id="telemetry" class="panel">
+  <h1>NOCTE 01 · CORRIDOR WHIP &amp; WALL-SLIDE</h1>
+  <div id="tele"></div>
+</div>
+
+<div id="help" class="panel">
+  <b>Desktop</b> — click canvas to lock mouse<br/>
+  <b>LMB</b> shot · <b>E</b> whip (off-hand blade)<br/>
+  <b>RMB / F</b> counter (parry blade / catch bullet)<br/>
+  <b>A / D</b> wallrun left / right on phrase prompt<br/>
+  <b>C / Ctrl</b> knee-slide · <b>R</b> reload (bullet time)<br/>
+  <b>1 2 3</b> queue phase at next bar · <b>T</b> pistol⇄rifle<br/>
+  <b>Space</b> start / pause<br/><br/>
+  <b>WebXR</b> — R trigger shot · L trigger whip · grips counter ·
+  L stick ← → wallrun, ↓ slide · A / X reload
+</div>
+
+<div id="controls" class="panel">
+  <button id="btn-start">▶ Start (Space)</button>
+  <button id="ph-0" class="active">I · Intro</button>
+  <button id="ph-1">II · Advancing</button>
+  <button id="ph-2">III · Combat</button>
+  <select id="sel-set"></select>
+  <button id="btn-class">Gun: pistol</button>
+  <button id="btn-xr">Enter VR</button>
+  <span id="status" style="color:var(--muted)">loading…</span>
+</div>
+
+<script type="module">
+import * as THREE from '../../../tools/three_rhythm/node_modules/three/build/three.module.js';
+import { RhythmWeaponRig, populateSetSelect, getInitialSetId } from '../../rhythm_choreography/shared/md3_weapons.mjs';
+
+// ---------------------------------------------------------------------------
+// Contract (mirrors check_sim.cpp)
+// ---------------------------------------------------------------------------
+const VAULT_CEILING_M = 2.32, AISLE_HALF_M = 1.0, EYE_M = 1.66, CROWN_M = 0.10;
+const WALLRUN_SHIFT_M = 0.46, WALLRUN_LIFT_M = 0.26, WALLRUN_BANK_RAD = 22 * Math.PI / 180, SLIDE_DROP_M = 0.70;
+const RAIL_M_PER_BAR = 2.0, FOCUS_RATE = 0.28, FOCUS_EASE_S = 0.090, RELOCK_BEATS = 0.35, HIT_WINDOW_S = 0.125;
+const SEGMENT_M = 2.0, SEGMENTS = 22;
+
+const PHASES = [
+  { id: 'ee9c358d-c5e9-44ad-9661-6c518ee03b57', name: 'Intro', role: 'Sightline calibration · staggered duels', bpm: 136.0, beats: 158, color: 0x4fa8a0 },
+  { id: '694b8e5c-3515-49f2-a540-ea9ee5344647', name: 'Advancing', role: 'Wallruns · dodge ribbons · pursuit chains', bpm: 137.7, beats: 436, color: 0xc9a66b },
+  { id: 'a92ed4c9-2d86-4679-a5c9-7db4556a3a1e', name: 'Combat', role: 'Pack counter-chains · climax finisher', bpm: 136.5, beats: 463, color: 0x9b2c2c },
+];
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const smooth = (u) => { const x = clamp(u, 0, 1); return x * x * (3 - 2 * x); };
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------------------
+// Beatmaps (real Nocte Tacita maps, synthetic fallback when served without audio/)
+// ---------------------------------------------------------------------------
+function fallbackMap(ph) {
+  const period = 60 / ph.bpm, notes = [];
+  const pattern = [['shot', 'stab'], ['intercept', 'block'], ['riposte', 'counter'], ['shot', 'slash']];
+  for (let i = 0; i < ph.beats; i++) {
+    const p = pattern[Math.floor(i / 2) % 4], act = i % 2 === 1;
+    notes.push({ beat: i, time_s: 0.12 + i * period, phrase: Math.floor(i / 8), phrase_start: i % 8 === 0,
+      energy: 0.35 + 0.5 * (0.5 + 0.5 * Math.sin(i * 0.11)), accent: i % 4 === 1 ? 0.8 : 0.3,
+      gun: { action: act ? p[0] : 'rest' }, blade: { action: act ? p[1] : 'rest' } });
+  }
+  return { title: `Nocte Tacita ${ph.name} (synthetic)`, notes, synthetic: true };
+}
+async function loadMap(ph) {
+  try {
+    const r = await fetch(`../../../audio/rhythm/beatmaps/${ph.id}.json`);
+    if (!r.ok) throw new Error(r.status);
+    return await r.json();
+  } catch (_) { return fallbackMap(ph); }
+}
+function measuredBpm(notes) {
+  const iv = []; for (let i = 1; i < notes.length; i++) iv.push(notes[i].time_s - notes[i - 1].time_s);
+  iv.sort((a, b) => a - b); return 60 / iv[Math.floor(iv.length / 2)];
+}
+
+// ---------------------------------------------------------------------------
+// Audio: real WAV per phase -> lowpass -> gain. Bullet time pitches via playbackRate.
+// ---------------------------------------------------------------------------
+class PhaseAudio {
+  constructor() { this.ctx = null; this.buffers = new Map(); this.src = null; this.gainNode = null; }
+  ensure() {
+    if (this.ctx) return;
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    this.lowpass = this.ctx.createBiquadFilter(); this.lowpass.type = 'lowpass'; this.lowpass.frequency.value = 18000;
+    this.master = this.ctx.createGain(); this.master.gain.value = 0.9;
+    this.lowpass.connect(this.master).connect(this.ctx.destination);
+  }
+  async load(ph) {
+    this.ensure();
+    if (this.buffers.has(ph.id)) return this.buffers.get(ph.id);
+    let buf = null;
+    try {
+      const r = await fetch(`../../../audio/rhythm/${ph.id}.wav`);
+      if (!r.ok) throw new Error(r.status);
+      buf = await this.ctx.decodeAudioData(await r.arrayBuffer());
+    } catch (_) { buf = null; }
+    this.buffers.set(ph.id, buf); return buf;
+  }
+  play(ph, offset) {
+    this.ensure();
+    const now = this.ctx.currentTime;
+    if (this.src) { const old = this.src, g = this.gainNode; g.gain.setTargetAtTime(0, now, 0.06); old.stop(now + 0.4); }
+    this.src = null;
+    const buf = this.buffers.get(ph.id);
+    if (!buf) return false;
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const g = this.ctx.createGain(); g.gain.value = 1;
+    src.connect(g).connect(this.lowpass); src.start(now, Math.max(0, offset));
+    this.src = src; this.gainNode = g; return true;
+  }
+  stop() { if (this.src) { try { this.src.stop(); } catch (_) {} this.src = null; } }
+  setRate(rate, lowpassHz) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    if (this.src) this.src.playbackRate.setTargetAtTime(rate, t, 0.01);
+    this.lowpass.frequency.setTargetAtTime(lowpassHz, t, 0.015);
+  }
+  blip(freq, dur = 0.07, type = 'square', vol = 0.12) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 0.5, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.02);
+  }
+}
+const audio = new PhaseAudio();
+
+// ---------------------------------------------------------------------------
+// Bullet-time focus clock (port of FocusClock in check_sim.cpp)
+// ---------------------------------------------------------------------------
+class FocusClock {
+  constructor() { this.reset(); }
+  reset() { this.state = 'normal'; this.rate = 1; this.ease = 0; this.target = 0; this.from = 1; this.entries = 0; this.relocks = 0; }
+  lowpassHz() { const u = clamp((1 - this.rate) / (1 - FOCUS_RATE), 0, 1); return 18000 * Math.pow(600 / 18000, u); }
+  step(dt, want, musicT, notes, period) {
+    if (want && (this.state === 'normal' || this.state === 'relock')) {
+      if (this.state === 'normal') this.entries++;
+      this.state = 'entering'; this.ease = (1 - this.rate) / (1 - FOCUS_RATE) * FOCUS_EASE_S;
+    }
+    if ((this.state === 'entering' || this.state === 'held') && !want) {
+      const ahead = RELOCK_BEATS * period; this.target = 1e30;
+      for (const n of notes) if (n.time_s >= musicT + ahead) { this.target = n.time_s; break; }
+      this.from = this.rate; this.state = 'relock';
+    }
+    if (this.state === 'entering') {
+      this.ease += dt; const u = clamp(this.ease / FOCUS_EASE_S, 0, 1);
+      this.rate = 1 - (1 - FOCUS_RATE) * smooth(u);
+      if (u >= 1) { this.rate = FOCUS_RATE; this.state = 'held'; }
+    } else if (this.state === 'held') this.rate = FOCUS_RATE;
+    else if (this.state === 'relock') {
+      const rem = this.target - musicT, span = Math.max(0.05, RELOCK_BEATS * period);
+      this.rate = rem < span ? this.from + (1 - this.from) * smooth(1 - rem / span) : this.from;
+    } else this.rate = 1;
+    let dm = dt * this.rate;
+    if (this.state === 'relock' && musicT + dm >= this.target) { dm = this.target - musicT; this.state = 'normal'; this.rate = 1; this.relocks++; }
+    return dm;
+  }
+  get active() { return this.state !== 'normal'; }
+}
+
+// ---------------------------------------------------------------------------
+// On-beat counter & chain state machine (port of ChainMachine)
+// ---------------------------------------------------------------------------
+class ChainMachine {
+  constructor() { this.reset(); }
+  reset() { this.state = 'idle'; this.target = 0; this.hits = 0; this.counters = 0; this.parries = 0; this.catches = 0;
+    this.started = 0; this.completed = 0; this.broken = 0; this.longest = 0; this.hist = [0, 0, 0, 0, 0]; }
+  cap(phaseIdx, energy) { const base = energy >= 0.72 ? 4 : (energy >= 0.40 ? 3 : 2); return Math.min(base, 2 + phaseIdx); }
+  threat() { if (this.state !== 'chaining') this.state = 'threat'; }
+  counter(onBeat, blade, phaseIdx, energy) {
+    if (!onBeat) { this.state = 'idle'; return false; }
+    this.counters++; blade ? this.parries++ : this.catches++;
+    this.state = 'primed'; this.target = this.cap(phaseIdx, energy); this.hits = 0; this.started++; return true;
+  }
+  attack(onBeat) {
+    if (this.state !== 'primed' && this.state !== 'chaining') return null;
+    if (!onBeat) { this.broken++; this.state = 'idle'; return 'broken'; }
+    this.hits++; this.state = 'chaining';
+    if (this.hits >= this.target) { this.completed++; this.hist[this.hits]++; this.longest = Math.max(this.longest, this.hits); this.state = 'idle'; return 'finisher'; }
+    return 'link';
+  }
+}
+
+// flankLane() from native/rhythm_group.hpp
+function flankLane(perf, beat, action) {
+  if (beat < 0 || beat % 2 || perf.rest) return -1;
+  if (!['slash', 'stab', 'shot'].includes(action)) return -1;
+  const pickup = Math.floor(beat / 16) % 2 ? 0 : 2;
+  if (beat % 4 !== pickup || perf.energy + 0.55 * perf.accent < 0.77) return -1;
+  return (Math.floor(beat / 4) + Math.floor(perf.phrase / 2)) % 2;
+}
+
+// ---------------------------------------------------------------------------
+// Renderer, scene, post pass
+// ---------------------------------------------------------------------------
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07080a);
+scene.fog = new THREE.FogExp2(0x0a0b0d, 0.085);
+
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 80);
+camera.position.set(0, EYE_M, 0);
+const rig = new THREE.Group(); // stage -> world (rail station, wallrun bank, slide, finisher)
+rig.add(camera); scene.add(rig);
+
+scene.add(new THREE.HemisphereLight(0x4a5a66, 0x120a08, 0.55));
+const lamps = [];
+for (let i = 0; i < 3; i++) {
+  const l = new THREE.PointLight(0xffb36a, 2.2, 7, 1.6); scene.add(l); lamps.push(l);
+}
+
+// Post: bullet-time desaturate / teal grade / chromatic split / vignette.
+const rt = new THREE.WebGLRenderTarget(1, 1, { samples: 4 });
+const postMat = new THREE.ShaderMaterial({
+  uniforms: { tDiffuse: { value: rt.texture }, uFocus: { value: 0 }, uPulse: { value: 0 }, uHurt: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float uFocus, uPulse, uHurt; varying vec2 vUv;
+    void main(){
+      vec2 c = vUv - 0.5; float r = length(c);
+      float split = 0.004 * uFocus * r * 2.0;
+      vec3 col;
+      col.r = texture2D(tDiffuse, vUv + c * split * 2.0).r;
+      col.g = texture2D(tDiffuse, vUv).g;
+      col.b = texture2D(tDiffuse, vUv - c * split * 2.0).b;
+      float lum = dot(col, vec3(0.299, 0.587, 0.114));
+      vec3 teal = vec3(0.30, 0.66, 0.70) * lum * 1.35;
+      col = mix(col, teal, 0.62 * uFocus);
+      float vig = smoothstep(0.30, 0.78, r);
+      col *= 1.0 - vig * (0.45 + 0.4 * uFocus);
+      col += vec3(0.79, 0.65, 0.42) * uPulse * 0.08 * (1.0 - r);
+      col = mix(col, vec3(0.6, 0.05, 0.05), uHurt * vig);
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+  depthTest: false, depthWrite: false,
+});
+const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+function resize() {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+  const pr = renderer.getPixelRatio(); rt.setSize(window.innerWidth * pr, window.innerHeight * pr);
+}
+window.addEventListener('resize', resize); resize();
+
+// Head-locked vignette for XR (post pass is desktop-only).
+const xrVignette = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 12), new THREE.ShaderMaterial({
+  uniforms: { uFocus: { value: 0 } }, transparent: true, depthTest: false, depthWrite: false, side: THREE.BackSide,
+  vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'uniform float uFocus; varying vec3 vP; void main(){ float a = smoothstep(0.55, 0.05, -vP.z) * 0.75 * uFocus; gl_FragColor = vec4(0.11,0.29,0.33,a); }',
+}));
+xrVignette.renderOrder = 999; xrVignette.visible = false; camera.add(xrVignette);
+
+// ---------------------------------------------------------------------------
+// Gothic ossuary corridor (recycled 2 m segments, 2.32 m vault spring)
+// ---------------------------------------------------------------------------
+const M = {
+  stone: new THREE.MeshStandardMaterial({ color: 0x3b3833, roughness: 0.95 }),
+  stoneDark: new THREE.MeshStandardMaterial({ color: 0x24221f, roughness: 0.95 }),
+  vault: new THREE.MeshStandardMaterial({ color: 0x2c2a27, roughness: 0.9, side: THREE.BackSide }),
+  brass: new THREE.MeshStandardMaterial({ color: 0x8c6d3f, roughness: 0.45, metalness: 0.8 }),
+  bone: new THREE.MeshStandardMaterial({ color: 0xcfc6b0, roughness: 0.8 }),
+  oxblood: new THREE.MeshStandardMaterial({ color: 0x5e1a1a, roughness: 0.85 }),
+  flame: new THREE.MeshBasicMaterial({ color: 0xffc070 }),
+};
+const laneMatL = new THREE.MeshBasicMaterial({ color: 0x4fa8a0, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false });
+const laneMatR = laneMatL.clone();
+const segGeo = {
+  floor: new THREE.BoxGeometry(2.0, 0.1, SEGMENT_M),
+  wall: new THREE.BoxGeometry(0.3, 1.32, SEGMENT_M),
+  vault: new THREE.CylinderGeometry(1.0, 1.0, SEGMENT_M, 18, 1, true, -Math.PI / 2, Math.PI),
+  rib: new THREE.TorusGeometry(1.0, 0.045, 6, 18, Math.PI),
+  pier: new THREE.BoxGeometry(0.12, 1.32, 0.14),
+  skull: new THREE.IcosahedronGeometry(0.07, 0),
+  candle: new THREE.CylinderGeometry(0.018, 0.02, 0.12, 6),
+  flame: new THREE.ConeGeometry(0.012, 0.04, 5),
+  lane: new THREE.PlaneGeometry(SEGMENT_M * 0.96, 0.08),
+};
+const segments = [];
+function buildSegment(i) {
+  const g = new THREE.Group();
+  const floor = new THREE.Mesh(segGeo.floor, i % 2 ? M.stone : M.stoneDark); floor.position.y = -0.05; g.add(floor);
+  for (const s of [-1, 1]) {
+    const wall = new THREE.Mesh(segGeo.wall, M.stone); wall.position.set(s * (AISLE_HALF_M + 0.15), 0.66, 0); g.add(wall);
+    const pier = new THREE.Mesh(segGeo.pier, M.stoneDark); pier.position.set(s * (AISLE_HALF_M - 0.04), 0.66, SEGMENT_M / 2 - 0.07); g.add(pier);
+    const lane = new THREE.Mesh(segGeo.lane, s < 0 ? laneMatL : laneMatR);
+    lane.rotation.y = -s * Math.PI / 2; lane.position.set(s * (AISLE_HALF_M - 0.005), 1.18, 0); g.add(lane);
+    // ossuary niche: stacked skulls every other segment
+    if (i % 2 === 0) for (let k = 0; k < 5; k++) {
+      const sk = new THREE.Mesh(segGeo.skull, M.bone);
+      sk.position.set(s * (AISLE_HALF_M - 0.02), 0.35 + (k % 2) * 0.13, -0.3 + k * 0.15); sk.rotation.y = s * 1.2; g.add(sk);
+    }
+    if (i % 3 === 1) {
+      const c = new THREE.Mesh(segGeo.candle, M.bone); c.position.set(s * (AISLE_HALF_M - 0.06), 0.98, 0.4); g.add(c);
+      const f = new THREE.Mesh(segGeo.flame, M.flame); f.position.set(s * (AISLE_HALF_M - 0.06), 1.06, 0.4); g.add(f);
+    }
+  }
+  const vault = new THREE.Mesh(segGeo.vault, M.vault); vault.rotation.x = Math.PI / 2; vault.rotation.y = Math.PI / 2;
+  vault.position.y = VAULT_CEILING_M - 1.0; g.add(vault);
+  const rib = new THREE.Mesh(segGeo.rib, i % 4 === 0 ? M.brass : M.stoneDark); rib.position.set(0, VAULT_CEILING_M - 1.0, SEGMENT_M / 2 - 0.07); g.add(rib);
+  scene.add(g); return g;
+}
+for (let i = 0; i < SEGMENTS; i++) segments.push(buildSegment(i));
+function placeCorridor(railZ) {
+  const base = Math.floor(-railZ / SEGMENT_M) - 3;
+  segments.forEach((g, i) => { g.position.z = -(base + i) * SEGMENT_M - SEGMENT_M / 2; });
+  lamps.forEach((l, i) => { const k = Math.floor(-railZ / 6) + i; l.position.set(i % 2 ? 0.7 : -0.7, 1.9, -k * 6 - 2); });
+}
+
+// ---------------------------------------------------------------------------
+// Denizens, projectiles, VFX pools
+// ---------------------------------------------------------------------------
+function buildWarden(scale = 1) {
+  const g = new THREE.Group();
+  const robe = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.35, 7), M.oxblood); robe.position.y = 0.68; g.add(robe);
+  const hood = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 6), M.oxblood); hood.position.y = 1.48; g.add(hood);
+  const mask = new THREE.Mesh(new THREE.SphereGeometry(0.1, 7, 5), M.bone); mask.position.set(0, 1.42, -0.08); mask.scale.z = 0.6; g.add(mask);
+  const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.07, 0.14, 7, 1, true), M.brass); bell.position.set(0.24, 1.05, -0.12); bell.rotation.x = Math.PI / 2; g.add(bell);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.012, 4, 32),
+    new THREE.MeshBasicMaterial({ color: 0xc9a66b, transparent: true, opacity: 0.9, depthWrite: false }));
+  ring.position.y = 1.0; g.add(ring);
+  const laserMat = new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const laser = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1, 4), laserMat); g.add(laser);
+  g.scale.setScalar(scale); g.visible = false; scene.add(g);
+  return { g, ring, laser, mask, note: null, alive: false, flank: -1, death: 0, x: 0, z: 0 };
+}
+const wardens = Array.from({ length: 18 }, () => buildWarden());
+const boss = buildWarden(1.35);
+
+const bulletGeo = new THREE.SphereGeometry(0.045, 8, 6);
+const bulletMat = new THREE.MeshBasicMaterial({ color: 0xff7040 });
+const ribbonMat = new THREE.MeshBasicMaterial({ color: 0xffd28a });
+const projectiles = Array.from({ length: 40 }, () => { const m = new THREE.Mesh(bulletGeo, bulletMat); m.visible = false; scene.add(m);
+  return { m, active: false }; });
+
+const sparks = [];
+const sparkGeo = new THREE.TetrahedronGeometry(0.03);
+function burst(pos, color, n = 14, speed = 2.2) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color, transparent: true }));
+    m.position.copy(pos); scene.add(m);
+    const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.2, Math.random() - 0.5).normalize().multiplyScalar(speed * (0.5 + Math.random()));
+    sparks.push({ m, v, life: 0.5 + Math.random() * 0.3 });
+  }
+}
+const chainLinks = [];
+function chainArc(a, b, color) {
+  const curve = new THREE.QuadraticBezierCurve3(a.clone(), a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, 0.5, 0)), b.clone());
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.012, 4, false),
+    new THREE.MeshBasicMaterial({ color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  scene.add(m); chainLinks.push({ m, life: 0.6 });
+}
+const shockRings = [];
+function shockRing(pos, color) {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.02, 4, 48),
+    new THREE.MeshBasicMaterial({ color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m.position.copy(pos); scene.add(m); shockRings.push({ m, life: 0.7 });
+}
+
+// ---------------------------------------------------------------------------
+// Hands & live CC0 MD3 weapons (gun hand right, blade hand left)
+// ---------------------------------------------------------------------------
+const rightHand = new THREE.Group(), leftHand = new THREE.Group();
+rig.add(rightHand); rig.add(leftHand);
+const desktopRight = new THREE.Vector3(0.22, -0.2, -0.38), desktopLeft = new THREE.Vector3(-0.24, -0.24, -0.34);
+const gunMount = new THREE.Group(), bladeMount = new THREE.Group();
+rightHand.add(gunMount); leftHand.add(bladeMount);
+bladeMount.rotation.x = -0.5;
+const gunFallback = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 0.22), M.brass); gunMount.add(gunFallback);
+const bladeFallback = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.6), M.bone); bladeFallback.position.z = -0.3; bladeMount.add(bladeFallback);
+const selSet = $('sel-set'); populateSetSelect(selSet, getInitialSetId());
+let gunClass = 'pistol';
+const gunRig = new RhythmWeaponRig(gunMount, { fallbackObject: gunFallback, initialSetId: selSet.value, initialClass: 'pistol', scale: 0.92,
+  onChange: (e) => { $('btn-class').textContent = `Gun: ${e.label} (${gunClass})`; } });
+const bladeRig = new RhythmWeaponRig(bladeMount, { fallbackObject: bladeFallback, initialSetId: selSet.value, initialClass: 'sword', scale: 0.92 });
+gunRig.refresh(); bladeRig.refresh();
+selSet.addEventListener('change', () => { gunRig.setWeaponSet(selSet.value); bladeRig.setWeaponSet(selSet.value); });
+function toggleGun() {
+  gunClass = gunClass === 'pistol' ? 'rifle' : 'pistol';
+  game.capacity = gunClass === 'pistol' ? 6 : 4; game.rounds = Math.min(game.rounds, game.capacity);
+  gunRig.setWeaponClass(gunClass);
+}
+$('btn-class').addEventListener('click', toggleGun);
+
+// ---------------------------------------------------------------------------
+// Game state
+// ---------------------------------------------------------------------------
+const maps = [null, null, null];
+const focus = new FocusClock(), chain = new ChainMachine();
+const game = {
+  running: false, phase: 0, queuedPhase: -1, musicT: 0, railZ: 0, noteIdx: 0, spawnIdx: 0,
+  move: null, moveStartT: 0, moveCycle: 0, moveQueued: null, prompt: 0,
+  rounds: 6, capacity: 6, reloadLeft: 0, hp: 100, score: 0, combo: 0, maxCombo: 0,
+  hits: 0, misses: 0, judged: 0, errSum: 0, ribbons: 0, dodges: 0, tells: 0, wallruns: 0, slides: 0,
+  peakHeight: 0, hurt: 0, pulse: 0, climax: false, climaxHop: 0, exiting: false, exitT: 0, exitFrom: null, done: false,
+  stageOff: { x: 0, y: 0, z: 0, yaw: 0 }, returnError: null, lastJudge: '', judgeT: 0, ribbonQueue: [],
+};
+const periodOf = () => 60 / PHASES[game.phase].bpmMeasured;
+const notes = () => maps[game.phase].notes;
+const exitBeatOf = (p) => Math.floor((maps[p].notes.length - 1) / 4) * 4;
+
+function beatPos(t) {
+  const N = notes();
+  let lo = 0, hi = N.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (N[mid].time_s <= t) lo = mid + 1; else hi = mid; }
+  if (lo === 0) return (t - N[0].time_s) / (N[1].time_s - N[0].time_s);
+  if (lo >= N.length) return N.length - 1 + (t - N[N.length - 1].time_s) / periodOf();
+  return lo - 1 + (t - N[lo - 1].time_s) / (N[lo].time_s - N[lo - 1].time_s);
+}
+// Rail z at a given music time (one grid square per bar), ignoring focus.
+const railAt = (t) => game.railBase - (t - game.phaseStartT) / (4 * periodOf()) * RAIL_M_PER_BAR;
+
+function setPhaseButtons() { PHASES.forEach((_, i) => $(`ph-${i}`).classList.toggle('active', i === game.phase)); }
+
+function enterPhase(p) {
+  game.phase = p; setPhaseButtons();
+  const N = maps[p].notes;
+  game.musicT = Math.max(0, N[0].time_s - periodOf());
+  game.phaseStartT = game.musicT; game.railBase = game.railZ;
+  game.noteIdx = 0; game.spawnIdx = 0; game.move = null; game.ribbonQueue = [];
+  game.climax = false; game.exiting = false; game.done = false; game.returnError = null;
+  for (const w of wardens) { w.alive = false; w.g.visible = false; }
+  boss.alive = false; boss.g.visible = false;
+  const live = audio.play(PHASES[p], game.musicT);
+  $('status').textContent = `${maps[p].title}${live ? '' : ' — WAV unavailable, click-track fallback'}`;
+  game.clickTrack = !live;
+}
+
+async function start() {
+  audio.ensure(); if (audio.ctx.state === 'suspended') await audio.ctx.resume();
+  if (!game.running) {
+    $('status').textContent = 'decoding Nocte Tacita WAVs…';
+    await Promise.all(PHASES.map((ph) => audio.load(ph)));
+    Object.assign(game, { hp: 100, score: 0, combo: 0, maxCombo: 0, hits: 0, misses: 0, judged: 0, errSum: 0, ribbons: 0, dodges: 0, tells: 0,
+      wallruns: 0, slides: 0, peakHeight: 0, railZ: 0, rounds: game.capacity, stageOff: { x: 0, y: 0, z: 0, yaw: 0 } });
+    focus.reset(); chain.reset();
+    game.running = true; game.paused = false;
+    enterPhase(game.queuedPhase >= 0 ? game.queuedPhase : 0); game.queuedPhase = -1;
+    $('btn-start').textContent = '❚❚ Pause (Space)';
+  } else {
+    game.paused = !game.paused;
+    if (game.paused) audio.ctx.suspend(); else audio.ctx.resume();
+    $('btn-start').textContent = game.paused ? '▶ Resume (Space)' : '❚❚ Pause (Space)';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Spawning: each actionable note becomes a corridor duel, a counter threat or a flanker
+// ---------------------------------------------------------------------------
+const LOOKAHEAD_BEATS = 6;
+function freeWarden() { return wardens.find((w) => !w.alive && w.death <= 0); }
+function spawnAhead() {
+  const N = notes(), exitBeat = exitBeatOf(game.phase);
+  while (game.spawnIdx < N.length && game.spawnIdx <= exitBeat && N[game.spawnIdx].time_s < game.musicT + LOOKAHEAD_BEATS * periodOf()) {
+    const n = N[game.spawnIdx++];
+    const gun = n.gun.action, blade = n.blade.action;
+    if (n.phrase_start && game.phase > 0 && n.beat > 0 && n.beat < exitBeat - 12) {
+      game.prompt = n.time_s; // phrase transition -> wallrun / slide window
+      game.ribbonQueue.push({ t: n.time_s + 2 * periodOf(), spawned: false });
+    }
+    if (gun === 'rest' && blade === 'rest') continue;
+    const threat = gun === 'intercept' || blade === 'block';
+    const w = freeWarden(); if (!w) continue;
+    const lane = [-0.55, 0.0, 0.55][(n.beat >> 1) % 3];
+    const flank = flankLane({ energy: n.energy, accent: n.accent, phrase: n.phrase, rest: false }, n.beat, gun !== 'rest' ? gun : blade);
+    w.note = n; w.alive = true; w.g.visible = true; w.flank = flank; w.threat = threat; w.fired = false;
+    w.blade = threat && (blade === 'block') && ((n.beat >> 1) % 2 === 0);
+    w.x = flank >= 0 ? (flank ? 0.78 : -0.78) : lane;
+    // Staggered depth: duelists hold 5–9 m ahead of where the rail will be at their beat.
+    w.z = railAt(n.time_s) - (flank >= 0 ? 3.2 : 5.0 + ((n.beat >> 1) % 3) * 1.6);
+    w.g.position.set(w.x, 0, w.z); w.g.rotation.set(0, 0, 0); w.g.scale.setScalar(1);
+    w.ring.material.color.set(threat ? (w.blade ? 0xe2dac9 : 0x58c7d4) : 0xc9a66b);
+    if (flank >= 0) game.tells++;
+  }
+}
+
+function fireProjectile(from, to, mat, travel, owner = null) {
+  const p = projectiles.find((q) => !q.active); if (!p) return null;
+  p.active = true; p.m.visible = true; p.m.material = mat; p.from = from.clone(); p.to = to; p.travel = travel; p.owner = owner;
+  p.ribbon = mat === ribbonMat; return p;
+}
+
+// ---------------------------------------------------------------------------
+// Judgement
+// ---------------------------------------------------------------------------
+function judge(text, color) { game.lastJudge = text; game.judgeT = 0.6; $('judge').style.color = color; $('judge').textContent = text; }
+function realErr(n) { return (game.musicT - n.time_s) / Math.max(focus.rate, 1e-3); }
+function headWorld() { const v = new THREE.Vector3(); camera.getWorldPosition(v); return v; }
+
+function nearestNote(pred) {
+  let best = null, bestE = 1e9;
+  for (const w of wardens) {
+    if (!w.alive || !pred(w)) continue;
+    const e = Math.abs(realErr(w.note));
+    if (e < bestE) { bestE = e; best = w; }
+  }
+  return best;
+}
+
+function aimedBonus(w, hand) {
+  const o = new THREE.Vector3(), d = new THREE.Vector3(0, 0, -1);
+  (hand || camera).getWorldPosition(o); d.applyQuaternion((hand || camera).getWorldQuaternion(new THREE.Quaternion()));
+  const to = new THREE.Vector3(w.x, 1.1, w.z).sub(o).normalize();
+  return d.dot(to) > Math.cos(14 * Math.PI / 180);
+}
+
+function attack(kind) {
+  if (!game.running || game.paused || game.done) return;
+  if (kind === 'shot') {
+    if (game.reloadLeft > 0) return;
+    if (game.rounds <= 0) { audio.blip(180, 0.05, 'triangle'); return; }
+    game.rounds--; gunRig.triggerFire(); audio.blip(gunClass === 'pistol' ? 520 : 340, 0.08);
+    if (game.rounds === 0) startReload();
+  } else { audio.blip(880, 0.05, 'sawtooth', 0.06); }
+  const w = nearestNote((x) => !x.threat && Math.abs(realErr(x.note)) < 0.35);
+  if (!w) { judge('—', '#8a9299'); return; }
+  const err = realErr(w.note), onBeat = Math.abs(err) <= HIT_WINDOW_S;
+  const aimed = kind === 'whip' || aimedBonus(w, rightHand);
+  game.judged++;
+  if (onBeat && aimed) {
+    game.hits++; game.errSum += Math.abs(err); game.combo++; game.maxCombo = Math.max(game.maxCombo, game.combo);
+    game.score += 100 * (1 + Math.min(game.combo, 32) / 8); game.pulse = 1;
+    judge(Math.abs(err) < 0.045 ? 'PERFECT' : (err < 0 ? 'EARLY' : 'LATE'), '#c9a66b');
+    killWarden(w, kind === 'whip' ? 0xe2dac9 : 0xffb36a);
+  } else {
+    game.misses++; game.combo = 0; judge(aimed ? 'OFF-BEAT' : 'MISS', '#e06060');
+  }
+  const prevPos = game.lastChainPos;
+  const r = chain.attack(onBeat && aimed);
+  const pos = new THREE.Vector3(w.x, 1.1, w.z);
+  if (r === 'link' || r === 'finisher') {
+    if (prevPos) chainArc(prevPos, pos, PHASES[game.phase].color);
+    game.lastChainPos = pos;
+    if (r === 'finisher') {
+      shockRing(pos, 0xffd28a); flashScreen(0.35); audio.blip(220, 0.25, 'sawtooth', 0.15);
+      game.score += 500 * chain.longest; judge(`CHAIN ×${chain.hits} FINISHER`, '#ffd28a');
+      game.lastChainPos = null;
+    }
+  } else if (r === 'broken') game.lastChainPos = null;
+}
+
+function counter() {
+  if (!game.running || game.paused || game.done) return;
+  const w = nearestNote((x) => x.threat && Math.abs(realErr(x.note)) < 0.35);
+  bladeRig.triggerFire && bladeRig.triggerFire();
+  if (!w) { judge('—', '#8a9299'); return; }
+  const err = realErr(w.note), onBeat = Math.abs(err) <= HIT_WINDOW_S;
+  chain.threat();
+  game.judged++;
+  if (chain.counter(onBeat, w.blade, game.phase, w.note.energy)) {
+    game.hits++; game.errSum += Math.abs(err); game.combo++; game.pulse = 1;
+    judge(w.blade ? 'PARRY' : 'CATCH', '#58c7d4'); audio.blip(1200, 0.12, 'triangle', 0.14);
+    killWarden(w, 0x58c7d4, true); game.lastChainPos = new THREE.Vector3(w.x, 1.1, w.z);
+  } else { game.misses++; game.combo = 0; judge('MISTIMED', '#e06060'); }
+}
+
+function killWarden(w, color, stagger = false) {
+  w.alive = false; w.death = 0.45;
+  burst(new THREE.Vector3(w.x, 1.2, w.z), color, stagger ? 10 : 18);
+  for (const p of projectiles) if (p.active && p.owner === w) { p.active = false; p.m.visible = false; }
+}
+
+function startReload() {
+  if (game.reloadLeft > 0 || game.rounds === game.capacity) return;
+  game.reloadLeft = 0.45; gunRig.triggerRearm(); audio.blip(260, 0.18, 'triangle', 0.1);
+}
+
+function requestMove(kind) {
+  if (!game.running || game.phase === 0 || game.move) return;
+  // Accept within ±1 beat of the phrase prompt; otherwise queue for the next prompt.
+  if (Math.abs(game.musicT - game.prompt) < periodOf()) beginMove(kind, game.musicT);
+  else game.moveQueued = kind;
+}
+function beginMove(kind, t) {
+  game.move = kind; game.moveStartT = t; game.moveQueued = null;
+  kind === 'slide' ? game.slides++ : game.wallruns++;
+  audio.blip(kind === 'slide' ? 140 : 300, 0.2, 'sine', 0.12);
+}
+
+function flashScreen(a) { $('flash').style.opacity = a; setTimeout(() => { $('flash').style.opacity = 0; }, 90); }
+
+// ---------------------------------------------------------------------------
+// Rig: stage -> world. Roll about the eye; stage offset blends to exactly 0 on exit.
+// ---------------------------------------------------------------------------
+function moveOffsets() {
+  if (!game.move) return { lateral: 0, lift: 0, roll: 0 };
+  const b = beatPos(game.musicT) - beatPos(game.moveStartT);
+  if (b >= 4 || b < 0) { game.move = null; return { lateral: 0, lift: 0, roll: 0 }; }
+  if (game.move === 'slide') {
+    const es = b < 0.5 ? smooth(b / 0.5) : (b < 2.5 ? 1 : smooth((4 - b) / 1.5));
+    return { lateral: 0, lift: -SLIDE_DROP_M * es, roll: 0 };
+  }
+  const e = b < 1 ? smooth(b) : (b < 3 ? 1 : smooth(4 - b));
+  const side = game.move === 'wallR' ? 1 : -1;
+  return { lateral: side * WALLRUN_SHIFT_M * e, lift: WALLRUN_LIFT_M * e * Math.sin(Math.PI * clamp(b / 4, 0, 1)), roll: side * WALLRUN_BANK_RAD * e };
+}
+const _pivot = new THREE.Vector3(0, EYE_M, 0), _q = new THREE.Quaternion(), _qy = new THREE.Quaternion(), _v = new THREE.Vector3();
+function applyRig(o) {
+  const s = game.stageOff;
+  _q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), o.roll);
+  _qy.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw);
+  const q = _qy.clone().multiply(_q);
+  _v.copy(_pivot).applyQuaternion(q);
+  rig.quaternion.copy(q);
+  rig.position.set(o.lateral + s.x, EYE_M + o.lift + s.y, game.railZ + s.z).sub(_v);
+}
+
+// ---------------------------------------------------------------------------
+// Input: desktop
+// ---------------------------------------------------------------------------
+let yaw = 0, pitch = 0;
+canvas.addEventListener('click', () => { if (!renderer.xr.isPresenting) canvas.requestPointerLock(); });
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('mousemove', (e) => {
+  if (document.pointerLockElement !== canvas) return;
+  yaw -= e.movementX * 0.0022; pitch = clamp(pitch - e.movementY * 0.0022, -1.2, 1.2);
+});
+canvas.addEventListener('mousedown', (e) => {
+  if (document.pointerLockElement !== canvas) return;
+  if (e.button === 0) attack('shot'); else if (e.button === 2) counter();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); start(); }
+  else if (k === 'e') attack('whip');
+  else if (k === 'f') counter();
+  else if (k === 'a') requestMove('wallL');
+  else if (k === 'd') requestMove('wallR');
+  else if (k === 'c' || k === 'control') requestMove('slide');
+  else if (k === 'r') startReload();
+  else if (k === 't') toggleGun();
+  else if (['1', '2', '3'].includes(k)) queuePhase(+k - 1);
+});
+$('btn-start').addEventListener('click', start);
+PHASES.forEach((_, i) => $(`ph-${i}`).addEventListener('click', () => queuePhase(i)));
+function queuePhase(p) {
+  if (!game.running) { game.queuedPhase = p; game.phase = p; setPhaseButtons(); return; }
+  game.queuedPhase = p; judge(`→ ${PHASES[p].name} @ next bar`, '#8a9299');
+}
+
+// ---------------------------------------------------------------------------
+// Input: WebXR
+// ---------------------------------------------------------------------------
+const controllers = [0, 1].map((i) => {
+  const c = renderer.xr.getControllerGrip(i); rig.add(c);
+  // Mount by reported handedness, not grip index.
+  c.addEventListener('connected', (e) => { c.userData.hand = e.data.handedness; if (renderer.xr.isPresenting) mountXRHands(); });
+  return c;
+});
+function mountXRHands() {
+  for (const c of controllers) {
+    if (c.userData.hand === 'right') c.add(rightHand);
+    else if (c.userData.hand === 'left') c.add(leftHand);
+  }
+  rightHand.position.set(0, 0, 0); leftHand.position.set(0, 0, 0);
+  rightHand.quaternion.identity(); leftHand.quaternion.identity();
+}
+const xrPrev = { buttons: [[], []], stick: 0 };
+$('btn-xr').addEventListener('click', async () => {
+  if (!navigator.xr) { $('status').textContent = 'WebXR unavailable in this browser'; return; }
+  try {
+    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+    await renderer.xr.setSession(session);
+    if (!game.running) start();
+  } catch (err) { $('status').textContent = `XR: ${err.message}`; }
+});
+renderer.xr.addEventListener('sessionstart', () => {
+  mountXRHands();
+  xrVignette.visible = true; hudPanel.visible = true;
+});
+renderer.xr.addEventListener('sessionend', () => {
+  rig.add(rightHand); rig.add(leftHand); xrVignette.visible = false; hudPanel.visible = false;
+});
+function pollXR() {
+  const session = renderer.xr.getSession(); if (!session) return;
+  for (const src of session.inputSources) {
+    const gp = src.gamepad; if (!gp) continue;
+    const h = src.handedness === 'left' ? 0 : 1, prev = xrPrev.buttons[h];
+    const pressed = (i) => gp.buttons[i] && gp.buttons[i].pressed && !prev[i];
+    if (pressed(0)) h === 1 ? attack('shot') : attack('whip');
+    if (pressed(1)) counter();
+    if (pressed(4)) startReload();
+    if (h === 0 && gp.axes.length >= 4) {
+      const x = gp.axes[2], y = gp.axes[3];
+      const dir = x < -0.7 ? 'wallL' : x > 0.7 ? 'wallR' : y > 0.7 ? 'slide' : null;
+      if (dir && !xrPrev.stick) requestMove(dir);
+      xrPrev.stick = dir;
+    }
+    xrPrev.buttons[h] = gp.buttons.map((b) => b.pressed);
+  }
+}
+
+// In-world HUD panel for XR (rig-locked, low and forward)
+const hudCanvas = document.createElement('canvas'); hudCanvas.width = 512; hudCanvas.height = 192;
+const hudTex = new THREE.CanvasTexture(hudCanvas); hudTex.colorSpace = THREE.SRGBColorSpace;
+const hudPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.225), new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthTest: false }));
+hudPanel.position.set(0, 1.05, -0.75); hudPanel.rotation.x = -0.5; hudPanel.renderOrder = 998; hudPanel.visible = false; rig.add(hudPanel);
+
+// ---------------------------------------------------------------------------
+// Beat ring HUD (Hellsinger-style closing ring + chain pips)
+// ---------------------------------------------------------------------------
+const ringCtx = $('ring').getContext('2d');
+function drawRing(ctx, cx, cy, R) {
+  const bp = game.running ? beatPos(game.musicT) : 0, frac = bp - Math.floor(bp);
+  const col = '#' + new THREE.Color(PHASES[game.phase].color).getHexString();
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(226,218,201,0.35)';
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.42, 0, Math.PI * 2); ctx.stroke();
+  const closing = R * (0.42 + 0.5 * (1 - frac));
+  ctx.strokeStyle = col; ctx.globalAlpha = 0.35 + 0.65 * frac;
+  ctx.beginPath(); ctx.arc(cx, cy, closing, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+  // bar position ticks
+  const inBar = Math.floor(bp) % 4;
+  for (let i = 0; i < 4; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 2;
+    ctx.fillStyle = i === inBar ? col : 'rgba(138,146,153,0.5)';
+    ctx.beginPath(); ctx.arc(cx + Math.cos(a) * R * 0.3, cy + Math.sin(a) * R * 0.3, i === inBar ? 5 : 3, 0, Math.PI * 2); ctx.fill();
+  }
+  // chain pips
+  const target = chain.state === 'primed' || chain.state === 'chaining' ? chain.target : 0;
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = i < chain.hits && target ? '#ffd28a' : (i < target ? 'rgba(201,166,107,0.5)' : 'rgba(60,60,60,0.5)');
+    ctx.fillRect(cx - 34 + i * 18, cy + R * 0.95 - 8, 14, 5);
+  }
+  if (focus.active) { ctx.strokeStyle = '#58c7d4'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(cx, cy, R * 0.98, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+}
+
+// ---------------------------------------------------------------------------
+// Main loop
+// ---------------------------------------------------------------------------
+let lastAudioT = null; const clock = new THREE.Clock();
+let teleT = 0;
+function tick() {
+  let dt = clock.getDelta();
+  if (audio.ctx && audio.ctx.state === 'running' && game.running) {
+    const t = audio.ctx.currentTime; if (lastAudioT !== null) dt = t - lastAudioT; lastAudioT = t;
+  }
+  dt = clamp(dt, 0, 0.05);
+  pollXR();
+  if (game.running && !game.paused) step(dt);
+  render(dt);
+}
+
+function step(dt) {
+  const N = notes(), period = periodOf(), exitBeat = exitBeatOf(game.phase), barLen = 4 * period;
+  const lastPhase = game.phase === PHASES.length - 1;
+
+  // ---- focus triggers: wallrun leap or reload ----
+  const mb = game.move ? beatPos(game.musicT) - beatPos(game.moveStartT) : -1;
+  const leap = (game.move === 'wallL' || game.move === 'wallR') && mb >= 0.25 && mb < 0.85;
+  const reloading = game.reloadLeft > 0;
+  const dm = focus.step(dt, leap || reloading, game.musicT, N, period);
+  if (game.reloadLeft > 0) { game.reloadLeft -= dt; if (game.reloadLeft <= 0) game.rounds = game.capacity; }
+  audio.setRate(focus.rate, focus.lowpassHz());
+  const prevT = game.musicT; game.musicT += dm;
+
+  // ---- click track fallback ----
+  const prevBeat = Math.floor(beatPos(prevT)), curBeat = Math.floor(beatPos(game.musicT));
+  if (curBeat !== prevBeat) {
+    if (game.clickTrack) audio.blip(curBeat % 4 === 0 ? 1320 : 990, 0.03, 'square', 0.05);
+    game.beatFlash = 1;
+    // Queued player phase switch, applied on the bar boundary.
+    if (game.queuedPhase >= 0 && curBeat % 4 === 0) { const p = game.queuedPhase; game.queuedPhase = -1; enterPhase(p); return; }
+  }
+  // Auto-pick a manoeuvre on the prompt (assist) so ribbons are survivable for spectators.
+  if (game.phase > 0 && !game.move && game.prompt && game.musicT >= game.prompt && prevT < game.prompt) {
+    const kind = game.moveQueued || ['wallL', 'wallR', 'slide'][game.moveCycle++ % 3];
+    beginMove(kind, game.prompt);
+  }
+
+  // ---- director: bar-boundary transition / climax / exit ----
+  const beatNow = beatPos(game.musicT);
+  if (!lastPhase && beatNow >= exitBeat) { enterPhase(game.phase + 1); return; }
+  if (lastPhase && !game.climax && beatNow >= exitBeat - 8) {
+    game.climax = true; game.climaxHop = 0;
+    boss.alive = true; boss.g.visible = true; boss.x = 0; boss.z = game.railZ - 3.4; boss.g.position.set(0, 0, boss.z);
+    boss.ring.material.color.set(0x9b2c2c); judge('OSSUARY WARDEN', '#9b2c2c');
+  }
+  if (game.climax && !game.exiting) {
+    // Finisher hops on odd beats about the boss (lateral teleports, yaw to face).
+    const lb = Math.floor(beatNow - (exitBeat - 8));
+    if (lb % 2 === 1 && lb !== game.climaxHop) {
+      game.climaxHop = lb; const side = (lb >> 1) % 2 ? -1 : 1;
+      game.stageOff.x = side * 0.62; game.stageOff.z = -1.2; game.stageOff.yaw = -side * 0.35;
+      burst(headWorld(), 0x58c7d4, 10, 1.2);
+    }
+    if (beatNow >= exitBeat) {
+      game.exiting = true; game.exitT = game.musicT; game.exitFrom = { ...game.stageOff };
+      if (boss.alive) { boss.alive = false; boss.death = 0.8; shockRing(new THREE.Vector3(0, 1.4, boss.z), 0xffd28a); flashScreen(0.5); game.score += 5000; }
+      judge('FINISHER', '#ffd28a');
+    }
+  }
+  if (game.exiting) {
+    const s = smooth((game.musicT - game.exitT) / barLen), f = game.exitFrom;
+    game.stageOff = { x: f.x * (1 - s), y: f.y * (1 - s), z: f.z * (1 - s), yaw: f.yaw * (1 - s) };
+    if (s >= 1) {
+      game.stageOff = { x: 0, y: 0, z: 0, yaw: 0 };
+      game.returnError = Math.hypot(game.stageOff.x, game.stageOff.y, game.stageOff.z) + Math.abs(game.stageOff.yaw);
+      game.exiting = false; game.done = true; audio.stop();
+      $('status').textContent = `Encounter complete · STAGE return error ${game.returnError.toFixed(3)} m · press Space to replay`;
+      game.running = false; $('btn-start').textContent = '▶ Replay (Space)';
+    }
+  }
+
+  // ---- rail ----
+  if (!game.climax) game.railZ -= dm / barLen * RAIL_M_PER_BAR;
+
+  spawnAhead();
+
+  // ---- wardens: approach rings, flanker lasers, unanswered notes ----
+  const head = headWorld();
+  for (const w of wardens) {
+    if (w.death > 0) {
+      w.death -= dt; w.g.scale.setScalar(Math.max(0.01, w.death / 0.45)); w.g.rotation.z += dt * 6;
+      if (w.death <= 0) w.g.visible = false;
+      continue;
+    }
+    if (!w.alive) continue;
+    const beatsTo = (w.note.time_s - game.musicT) / period;
+    w.ring.scale.setScalar(0.4 + Math.max(0, beatsTo) * 0.45);
+    w.ring.lookAt(head);
+    w.g.lookAt(head.x, 0, head.z);
+    // Flanker laser tell: 2 beats of warning sweeping onto the player.
+    if (w.flank >= 0) {
+      const a = clamp(1 - beatsTo / 2, 0, 1);
+      w.laser.material.opacity = a * 0.9;
+      const from = new THREE.Vector3(0, 1.3, 0), toWorld = head.clone();
+      const toLocal = w.g.worldToLocal(toWorld.clone());
+      const mid = from.clone().lerp(toLocal, 0.5), L = from.distanceTo(toLocal);
+      w.laser.position.copy(mid); w.laser.scale.set(1, L, 1);
+      w.laser.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), toLocal.clone().sub(from).normalize());
+    } else w.laser.material.opacity = 0;
+    // Counter threats launch a ribbon bolt 1.5 beats before the beat.
+    if (w.threat && !w.fired && beatsTo <= 1.5) {
+      w.fired = true;
+      fireProjectile(new THREE.Vector3(w.x + 0.2, 1.1, w.z), w.note.time_s, bulletMat, 1.5 * period, w);
+    }
+    if (realErr(w.note) > 0.2) {
+      // Unanswered: chain breaks, threats land.
+      w.alive = false; w.death = 0.3; game.misses++; game.combo = 0;
+      if (chain.state === 'chaining' || chain.state === 'primed') { chain.broken++; chain.state = 'idle'; game.lastChainPos = null; }
+      if (w.threat || w.flank >= 0) { game.hp = Math.max(0, game.hp - 6); game.hurt = 1; audio.blip(90, 0.2, 'sawtooth', 0.15); }
+    }
+  }
+  if (boss.alive) { boss.ring.scale.setScalar(0.9 + 0.2 * Math.sin(game.musicT * 8)); boss.g.lookAt(head.x, 0, head.z); }
+  else if (boss.death > 0) { boss.death -= dt; boss.g.scale.setScalar(1.35 * Math.max(0.01, boss.death / 0.8)); if (boss.death <= 0) boss.g.visible = false; }
+
+  // ---- Pistol Whip bullet ribbons (dodged by the phrase manoeuvre) ----
+  for (const r of game.ribbonQueue) {
+    if (!r.spawned && game.musicT >= r.t - 2 * period) {
+      r.spawned = true; game.ribbons++;
+      for (let k = 0; k < 6; k++) {
+        const arrive = r.t + k * 0.06;
+        fireProjectile(new THREE.Vector3(0, EYE_M, railAt(r.t) - 9 - k * 0.3), arrive, ribbonMat, 2 * period);
+      }
+    }
+    if (r.spawned && !r.judged && game.musicT >= r.t) {
+      r.judged = true;
+      const h = headWorld(), off = Math.hypot(h.x, h.y - EYE_M);
+      if (off >= 0.3) { game.dodges++; judge('DODGE', '#58c7d4'); game.score += 150; }
+      else { game.hp = Math.max(0, game.hp - 10); game.hurt = 1; judge('RIBBON HIT', '#e06060'); }
+    }
+  }
+  game.ribbonQueue = game.ribbonQueue.filter((r) => !r.judged);
+
+  // ---- projectiles ----
+  for (const p of projectiles) {
+    if (!p.active) continue;
+    const u = 1 - (p.to - game.musicT) / p.travel;
+    const target = p.ribbon ? new THREE.Vector3(0, EYE_M, game.railZ) : headWorld();
+    p.m.position.copy(p.from).lerp(target, clamp(u, 0, 1.2));
+    if (u >= 1.25) { p.active = false; p.m.visible = false; }
+  }
+
+  // ---- rig ----
+  applyRig(moveOffsets());
+  const h = headWorld();
+  game.peakHeight = Math.max(game.peakHeight, h.y + CROWN_M);
+}
+
+function render(dt) {
+  // desktop head & hands
+  if (!renderer.xr.isPresenting) {
+    camera.position.set(0, EYE_M, 0); camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    const q = camera.quaternion;
+    rightHand.position.copy(desktopRight).applyQuaternion(q).add(camera.position); rightHand.quaternion.copy(q);
+    leftHand.position.copy(desktopLeft).applyQuaternion(q).add(camera.position); leftHand.quaternion.copy(q);
+    const whip = game.whipAnim || 0;
+    leftHand.rotateX(-whip * 1.4);
+  }
+  if (game.whipAnim) game.whipAnim = Math.max(0, game.whipAnim - dt * 4);
+  placeCorridor(game.railZ);
+
+  // lanes pulse on beat; brighten during the prompt window
+  game.beatFlash = Math.max(0, (game.beatFlash || 0) - dt * 4);
+  const promptLive = game.running && game.phase > 0 && game.prompt && Math.abs(game.musicT - game.prompt) < periodOf() * 1.5;
+  laneMatL.opacity = 0.15 + 0.25 * game.beatFlash + (promptLive || game.move === 'wallL' ? 0.5 : 0);
+  laneMatR.opacity = 0.15 + 0.25 * game.beatFlash + (promptLive || game.move === 'wallR' ? 0.5 : 0);
+  $('prompt').textContent = promptLive && !game.move ? '◀ A · WALLRUN · D ▶   ▼ C SLIDE' : (game.reloadLeft > 0 ? 'RELOAD — BULLET TIME' : '');
+
+  // sparks / arcs / rings
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i]; s.life -= dt; s.v.y -= 4 * dt; s.m.position.addScaledVector(s.v, dt * Math.max(focus.rate, 0.3));
+    s.m.material.opacity = clamp(s.life * 2, 0, 1);
+    if (s.life <= 0) { scene.remove(s.m); s.m.material.dispose(); sparks.splice(i, 1); }
+  }
+  for (let i = chainLinks.length - 1; i >= 0; i--) {
+    const c = chainLinks[i]; c.life -= dt; c.m.material.opacity = clamp(c.life / 0.6, 0, 1);
+    if (c.life <= 0) { scene.remove(c.m); c.m.geometry.dispose(); c.m.material.dispose(); chainLinks.splice(i, 1); }
+  }
+  for (let i = shockRings.length - 1; i >= 0; i--) {
+    const r = shockRings[i]; r.life -= dt; r.m.scale.setScalar(1 + (0.7 - r.life) * 9); r.m.material.opacity = clamp(r.life / 0.7, 0, 1);
+    r.m.lookAt(headWorld());
+    if (r.life <= 0) { scene.remove(r.m); r.m.geometry.dispose(); r.m.material.dispose(); shockRings.splice(i, 1); }
+  }
+
+  gunRig.update(dt, { reloading: game.reloadLeft > 0, bulletTime: focus.active });
+  bladeRig.update(dt, {});
+
+  // post uniforms
+  const f = clamp((1 - focus.rate) / (1 - FOCUS_RATE), 0, 1);
+  postMat.uniforms.uFocus.value = f; xrVignette.material.uniforms.uFocus.value = f;
+  game.pulse = Math.max(0, (game.pulse || 0) - dt * 3); postMat.uniforms.uPulse.value = game.pulse;
+  game.hurt = Math.max(0, (game.hurt || 0) - dt * 2); postMat.uniforms.uHurt.value = game.hurt * 0.5;
+  game.judgeT = Math.max(0, (game.judgeT || 0) - dt); $('judge').style.opacity = clamp(game.judgeT / 0.3, 0, 1);
+
+  ringCtx.clearRect(0, 0, 240, 240); drawRing(ringCtx, 120, 120, 120);
+
+  teleT -= dt;
+  if (teleT <= 0) { teleT = 0.1; updateTelemetry(); }
+
+  if (renderer.xr.isPresenting) {
+    renderer.setRenderTarget(null); renderer.render(scene, camera);
+  } else {
+    renderer.setRenderTarget(rt); renderer.render(scene, camera);
+    renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  }
+}
+
+function updateTelemetry() {
+  const ph = PHASES[game.phase], m = maps[game.phase];
+  const bp = game.running ? beatPos(game.musicT) : 0;
+  const acc = game.judged ? (100 * game.hits / game.judged).toFixed(1) : '—';
+  const meanErr = game.hits ? (1000 * game.errSum / game.hits).toFixed(1) : '—';
+  const h = headWorld();
+  const headClear = AISLE_HALF_M - Math.abs(h.x) - 0.12;
+  const rows = [
+    ['phase', `${game.phase + 1}/3 · ${ph.name}`], ['track', m ? m.title : '…'],
+    ['role', ph.role], ['bpm (measured)', ph.bpmMeasured ? ph.bpmMeasured.toFixed(1) : '…'],
+    ['beat · bar', `${Math.max(0, Math.floor(bp))} · ${Math.max(0, Math.floor(bp / 4))} / exit ${m ? exitBeatOf(game.phase) : '…'}`],
+    ['queued phase', game.queuedPhase >= 0 ? PHASES[game.queuedPhase].name : '—'],
+    ['score · combo', `${Math.round(game.score)} · ×${game.combo} (max ${game.maxCombo})`],
+    ['accuracy · mean err', `${acc}% · ${meanErr} ms`],
+    ['chain', `${chain.state}${chain.target ? ` ${chain.hits}/${chain.target}` : ''} · done ${chain.completed} · longest ${chain.longest}`],
+    ['counters', `${chain.counters} (parry ${chain.parries} / catch ${chain.catches})`],
+    ['focus', `${focus.rate.toFixed(2)}× · LP ${Math.round(focus.lowpassHz())} Hz · ${focus.state}`],
+    ['gun', `${gunClass} ${game.rounds}/${game.capacity}${game.reloadLeft > 0 ? ' RELOADING' : ''}`],
+    ['manoeuvre', `${game.move || '—'} · wallruns ${game.wallruns} · slides ${game.slides}`],
+    ['ribbons · lasers', `${game.dodges}/${game.ribbons} dodged · ${game.tells} tells`],
+    ['peak crown', `<span class="${game.peakHeight <= VAULT_CEILING_M ? 'ok' : 'bad'}">${game.peakHeight.toFixed(3)} m ≤ 2.32</span>`],
+    ['head wall clear', `<span class="${headClear >= 0.12 ? 'ok' : 'bad'}">${headClear.toFixed(3)} m</span>`],
+    ['stage offset', `${Math.hypot(game.stageOff.x, game.stageOff.z).toFixed(3)} m · yaw ${game.stageOff.yaw.toFixed(2)}`],
+    ['STAGE return', game.returnError === null ? (game.exiting ? 'returning…' : '—') : `<span class="ok">${game.returnError.toFixed(3)} m</span>`],
+    ['vitality', `${game.hp}`],
+  ];
+  $('tele').innerHTML = rows.map(([k, v]) => `<div class="row"><span class="k">${k}</span><span>${v}</span></div>`).join('');
+  if (renderer.xr.isPresenting) {
+    const c = hudCanvas.getContext('2d');
+    c.fillStyle = 'rgba(10,12,14,0.85)'; c.fillRect(0, 0, 512, 192);
+    drawRing(c, 96, 96, 92);
+    c.fillStyle = '#e2dac9'; c.font = '18px Courier New';
+    [`${ph.name} · beat ${Math.floor(bp)}`, `score ${Math.round(game.score)}  ×${game.combo}`,
+     `chain ${chain.state} ${chain.hits}/${chain.target}`, `focus ${focus.rate.toFixed(2)}×  ${gunClass} ${game.rounds}`,
+     `ribbons ${game.dodges}/${game.ribbons}  hp ${game.hp}`].forEach((s, i) => c.fillText(s, 200, 36 + i * 32));
+    hudTex.needsUpdate = true;
+  }
+}
+
+// Debug handle + desktop off-hand whip gesture.
+window.__nocte01 = { game, focus, chain };
+document.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'e') game.whipAnim = 1; });
+
+// ---------------------------------------------------------------------------
+// Boot
+// ---------------------------------------------------------------------------
+(async () => {
+  const loaded = await Promise.all(PHASES.map(loadMap));
+  loaded.forEach((m, i) => { maps[i] = m; PHASES[i].bpmMeasured = measuredBpm(m.notes); });
+  $('status').textContent = loaded.some((m) => m.synthetic) ? 'beatmaps unavailable — synthetic charts' :
+    `ready · ${loaded.map((m) => m.title).join(' → ')} · press Space`;
+  placeCorridor(0); applyRig({ lateral: 0, lift: 0, roll: 0 });
+  renderer.setAnimationLoop(tick);
+})();
+</script>
+</body>
+</html>

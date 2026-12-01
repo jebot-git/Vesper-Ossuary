@@ -38,6 +38,8 @@ public:
     bool soundPaused() const;
     bool soundMuted() const;
     void setRhythmEnabled(bool enabled);
+    void setNocteMode(int mode);
+    int nocteMode() const;
     rhythm::Playback rhythmPlayback() const;
     std::vector<iron::Vec3> rhythmFlankCenters() const;
     bool rhythmCombatActive() const;
@@ -75,6 +77,8 @@ public:
     uint64_t geometryRevision() const;
     iron::Vec3 offset() const;
     const SceneBatches& batches() const;
+    const std::map<std::string,iron::WorldMesh>& relicBatches() const;
+    const std::map<std::string,std::vector<iron::Vec3>>& relicNormals() const;
     Json checkpoint() const;
     void restore(const Json& checkpoint);
     // The spatial interaction fixture observes the same placed targets used for drawing.

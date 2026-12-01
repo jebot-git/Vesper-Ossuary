@@ -1,0 +1,92 @@
+{
+  "id": "ink_orderly",
+  "name": "Inkbound Orderly",
+  "floor": "Floor 1",
+  "batch": 1,
+  "style": "saturn_psx_angular",
+  "build_path": "cc0_3d",
+  "archetype": null,
+  "floating": false,
+  "target_height_m": 2.05,
+  "model": "models/ink_orderly.md3",
+  "skin": "skins/ink_orderly_f73c40b84f20.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 610,
+  "vertices": 1830,
+  "bounds_rest_m": {
+    "min": [
+      -0.255,
+      -0.36,
+      0.0
+    ],
+    "max": [
+      0.255,
+      0.36,
+      2.055
+    ],
+    "size": [
+      0.51,
+      0.72,
+      2.055
+    ]
+  },
+  "byte_size": 567428,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 610,
+    "vertices": 1830,
+    "height_m": 2.0552,
+    "z_min_m": 0.0,
+    "z_max_m": 2.0552,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Pale teal-lit throat & sunken brow",
+  "tell_pose": "Draws right arm back across its narrow ribcage while tilting head sharply",
+  "strike_pose": "Long-reach sweeping backhand slash across the full corridor width",
+  "combat_behavior": "Quarantine Close main-hall guardian; stalks smoothly between lantern pools and punishes rushed swings with long reach.",
+  "silhouette_notes": "Floor 1 Landmark: tall gaunt 3D horror-stalker with unnaturally elongated hanging arms and sunken predatory head.",
+  "source": {
+    "source_id": "3d-horror-game-monster",
+    "title": "3D Horror Game Monster",
+    "author": "City Building G...",
+    "url": "https://opengameart.org/content/3d-horror-game-monster",
+    "license": "CC0 1.0",
+    "source_path": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/Idle.fbx"
+  },
+  "md3_sha256": "974f7c5145418da9379a82b1f2a526031a2f337547d7c7f946e8b5d7676e81f4"
+}

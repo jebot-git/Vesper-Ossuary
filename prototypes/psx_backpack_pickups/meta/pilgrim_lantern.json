@@ -1,0 +1,51 @@
+{
+  "id": "pilgrim_lantern",
+  "title": "Pilgrim Lantern",
+  "category": "pickup",
+  "style": "saturn_psx_angular",
+  "model": "models/pickups/pilgrim_lantern.md3",
+  "skin": "skins/pilgrim_lantern_c070af57c92d.tga",
+  "tex_size": 256,
+  "frames": 16,
+  "fps": 15,
+  "action": "lift_shutter",
+  "motion_f0_f12_m": 0.0762,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 288,
+  "vertices": 864,
+  "bounds_rest_m": {
+    "min": [
+      -0.054,
+      -0.0569,
+      0.0
+    ],
+    "max": [
+      0.054,
+      0.0569,
+      0.2408
+    ],
+    "size": [
+      0.108,
+      0.1139,
+      0.2408
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.054,
+      -0.0569,
+      0.0
+    ],
+    "max": [
+      0.054,
+      0.0569,
+      0.2408
+    ]
+  },
+  "byte_size": 125724,
+  "md3_sha256": "62fb59a6ca96d996b69ca94c24c140b8b00bbedff6ad8cf1e7145690ca8a9b1e"
+}

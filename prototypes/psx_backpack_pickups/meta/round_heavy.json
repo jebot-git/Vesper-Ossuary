@@ -1,0 +1,52 @@
+{
+  "id": "round_heavy",
+  "title": "Heavy Iron-Jacket Cartridge",
+  "category": "round",
+  "style": "saturn_psx_angular",
+  "model": "models/rounds/round_heavy.md3",
+  "skin": "skins/round_heavy_6041d040f16e.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "fps": 15,
+  "action": null,
+  "motion_f0_f12_m": 0.0,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 132,
+  "vertices": 396,
+  "bounds_rest_m": {
+    "min": [
+      -0.0094,
+      -0.0081,
+      0.0
+    ],
+    "max": [
+      0.0094,
+      0.0081,
+      0.04
+    ],
+    "size": [
+      0.0188,
+      0.0163,
+      0.04
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.0094,
+      -0.0081,
+      0.0
+    ],
+    "max": [
+      0.0094,
+      0.0081,
+      0.04
+    ]
+  },
+  "byte_size": 8484,
+  "md3_sha256": "18991af36da75a46073ade55faf3518d5949205e75aec144308f399ce429de25",
+  "ammo_type": "heavy"
+}

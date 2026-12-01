@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <stdexcept>
 #include <vector>
 #include <nlohmann/json.hpp>
 
@@ -125,17 +126,41 @@ struct Score {
 class Conductor {
     const Score& score;
     size_t track=0;
+    std::vector<size_t> customOrder;
     int64_t offset=0;
     double time=0,speed=0,transportRate=.78,volume=.14,stillFor=0;
     bool playingPhrase=false;
     const Track& song()const{return score.tracks[track];}
+    size_t adjacent(int direction)const{
+        if(customOrder.empty())return (track+score.tracks.size()+(direction>0?1:score.tracks.size()-1))%score.tracks.size();
+        const auto i=std::find(customOrder.begin(),customOrder.end(),track);
+        if(i==customOrder.end())return customOrder.front();
+        const auto n=static_cast<size_t>(i-customOrder.begin());
+        return customOrder[(n+customOrder.size()+(direction>0?1:customOrder.size()-1))%customOrder.size()];
+    }
     size_t next()const{
         const auto& b=song().beats;
         return std::upper_bound(b.begin(),b.end(),time+1e-8)-b.begin();
     }
 public:
+    int noctePhase() const {
+        const auto i=std::find(customOrder.begin(),customOrder.end(),track);
+        return i==customOrder.end()?0:static_cast<int>(i-customOrder.begin());
+    }
     explicit Conductor(const Score& s,uint32_t=0):score(s){}
-    void reset(){track=0;offset=0;time=speed=stillFor=0;transportRate=.78;volume=.14;playingPhrase=false;}
+    void reset(){track=customOrder.empty()?0:customOrder.front();offset=0;time=speed=stillFor=0;transportRate=.78;volume=.14;playingPhrase=false;}
+    void useNocte(bool enabled){
+        std::vector<size_t> order;
+        if(enabled){
+            constexpr std::array ids{"ee9c358d-c5e9-44ad-9661-6c518ee03b57","694b8e5c-3515-49f2-a540-ea9ee5344647","a92ed4c9-2d86-4679-a5c9-7db4556a3a1e"};
+            for(const auto* id:ids){
+                const auto found=std::find_if(score.tracks.begin(),score.tracks.end(),[&](const Track& t){return t.audio.find(id)!=std::string::npos;});
+                if(found==score.tracks.end())throw std::runtime_error("Missing Nocte Tacita track");
+                order.push_back(static_cast<size_t>(found-score.tracks.begin()));
+            }
+        }
+        customOrder=std::move(order);reset();
+    }
     nlohmann::json checkpoint()const{return {{"audio",song().audio},{"position",time},{"offset",offset}};}
     void restore(const nlohmann::json& value){
         reset();
@@ -144,6 +169,7 @@ public:
         const auto found=std::find_if(score.tracks.begin(),score.tracks.end(),
             [&](const Track& candidate){return candidate.audio==name;});
         if(found==score.tracks.end())return;
+        if(!customOrder.empty() && std::find(customOrder.begin(),customOrder.end(),static_cast<size_t>(found-score.tracks.begin()))==customOrder.end())return;
         const double saved=value.value("position",0.);
         const int64_t first=value.value("offset",int64_t(0));
         if(!std::isfinite(saved) || saved<0 || saved>=found->duration || first<0 || first>1000000000)return;
@@ -166,7 +192,7 @@ public:
         time+=dt*transportRate;
         while(time>=song().duration){
             time-=song().duration;offset+=static_cast<int64_t>(song().beats.size());
-            track=(track+1)%score.tracks.size();
+            track=adjacent(1);
         }
     }
     bool engaged()const{return playingPhrase && time>=song().beats.front() && time<=song().beats.back();}
@@ -184,10 +210,10 @@ public:
         const auto count=int64_t(song().beats.size());
         const auto i=due-offset;
         const Track* source=&song();int64_t local=i;
-        if(i>=count){source=&score.tracks[(track+1)%score.tracks.size()];local-=count;}
+        if(i>=count){source=&score.tracks[adjacent(1)];local-=count;}
         else if(i<0){
             if(offset<=0)return {};
-            source=&score.tracks[(track+score.tracks.size()-1)%score.tracks.size()];
+            source=&score.tracks[adjacent(-1)];
             local+=int64_t(source->beats.size());
         }
         if(local<0 || size_t(local)>=source->performance.size())return {};
@@ -215,14 +241,14 @@ public:
         const auto& b=song().beats;
         size_t i=next();
         return (i<b.size()?b[i]-time:song().duration-time+
-                score.tracks[(track+1)%score.tracks.size()].beats.front())/transportRate;
+                score.tracks[adjacent(1)].beats.front())/transportRate;
     }
     // Signed real seconds to a charted strike, including a note across a song seam.
     double secondsTo(int64_t beat)const{
         const auto i=beat-offset;
         const auto& b=song().beats;
         if(i>=0 && size_t(i)<b.size())return (b[size_t(i)]-time)/transportRate;
-        const auto& nextSong=score.tracks[(track+1)%score.tracks.size()];
+        const auto& nextSong=score.tracks[adjacent(1)];
         const auto j=i-int64_t(b.size());
         if(j>=0 && size_t(j)<nextSong.beats.size())
             return (song().duration-time+nextSong.beats[size_t(j)])/transportRate;
@@ -231,7 +257,7 @@ public:
     double distanceToBeat()const{
         const auto& b=song().beats;
         const auto i=next();
-        const Track& prev=score.tracks[(track+score.tracks.size()-1)%score.tracks.size()];
+        const Track& prev=score.tracks[adjacent(-1)];
         const double after=i?std::abs(time-b[i-1]):
             (offset>0?time+prev.duration-prev.beats.back():1e9);
         return std::min(after/transportRate,untilBeat());

@@ -1,0 +1,455 @@
+{
+  "id": "dorsal_flayed",
+  "enemy_id": "dorsal_flayed",
+  "name": "Vertebral Specimen",
+  "floor": "Floor 2",
+  "district": "Anatomical Theatre",
+  "role": "local",
+  "batch": 1,
+  "source_slug": "creature-painting-spine",
+  "source_page": "https://opengameart.org/content/creature-painting-spine",
+  "build_mode": "sculpt_from_2d",
+  "build_path": "sculpt_from_2d",
+  "archetype": "biped_brute",
+  "target_height_m": 1.88,
+  "floating": false,
+  "materials": {
+    "primary": "abyssal_flesh",
+    "secondary": "void_shadow",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#5b6a78",
+    "secondary": "#2a313b",
+    "bone": "#ddd8cc",
+    "accent": "#72c9d4"
+  },
+  "silhouette_notes": "Eyeless cadaverous blue-grey humanoid with stitched hollow face and razor vertebral spines erupting along its arched back.",
+  "weak_point": "Glowing pale suture-seam across its eyeless face",
+  "tell_pose": "Arches its spiked spine back like a bow, rattling its dorsal vertebrae",
+  "strike_pose": "Rapid forward thrusting claw stab aimed at the player's torso",
+  "combat_behavior": "Silent stalker that closes distance quickly and delivers crisp linear thrusts requiring depth parries.",
+  "source": {
+    "source_id": "creature-painting-spine",
+    "title": "Creature Painting Spine",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/creature-painting-spine",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "parts": [
+    {
+      "id": "pelvis",
+      "type": "wedge_torso",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        0.9
+      ],
+      "size": [
+        0.22,
+        0.28,
+        0.22
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.015
+        ],
+        "tell_pos": [
+          -0.12,
+          0,
+          0.02
+        ],
+        "tell_rot": [
+          0,
+          -24,
+          0
+        ],
+        "strike_pos": [
+          0.3,
+          0,
+          -0.04
+        ],
+        "strike_rot": [
+          0,
+          22,
+          0
+        ],
+        "stagger_pos": [
+          -0.18,
+          0,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -24,
+          10
+        ]
+      }
+    },
+    {
+      "id": "chest",
+      "parent": "pelvis",
+      "type": "wedge_torso",
+      "zone": "primary",
+      "pos": [
+        0.04,
+        0.0,
+        0.34
+      ],
+      "size": [
+        0.26,
+        0.4,
+        0.48
+      ],
+      "hunch": 0.07,
+      "anim": {
+        "idle_rot": [
+          0,
+          5,
+          0
+        ],
+        "tell_rot": [
+          0,
+          -18,
+          0
+        ],
+        "strike_rot": [
+          0,
+          20,
+          0
+        ]
+      }
+    },
+    {
+      "id": "vertebral_spine",
+      "parent": "chest",
+      "type": "angular_spine",
+      "zone": "bone_horn",
+      "pos": [
+        -0.14,
+        0.0,
+        -0.22
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.08,
+          0.0,
+          0.2
+        ],
+        [
+          -0.04,
+          0.0,
+          0.42
+        ],
+        [
+          0.06,
+          0.0,
+          0.6
+        ]
+      ],
+      "radii": [
+        0.055,
+        0.058,
+        0.052,
+        0.038
+      ],
+      "fins": true,
+      "fin_height": 0.16
+    },
+    {
+      "id": "dorsal_blade_fan",
+      "parent": "chest",
+      "type": "blade_frill",
+      "zone": "bone_horn",
+      "pos": [
+        -0.14,
+        0.0,
+        0.16
+      ],
+      "rot": [
+        0,
+        -58,
+        0
+      ],
+      "count": 5,
+      "span_deg": 75.0,
+      "length": 0.34,
+      "width": 0.036
+    },
+    {
+      "id": "head",
+      "parent": "chest",
+      "role": "head",
+      "type": "chisel_skull",
+      "zone": "primary",
+      "pos": [
+        0.12,
+        0.0,
+        0.34
+      ],
+      "rot": [
+        0,
+        14,
+        0
+      ],
+      "size": [
+        0.24,
+        0.22,
+        0.3
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          6,
+          4
+        ],
+        "tell_rot": [
+          0,
+          -22,
+          0
+        ],
+        "strike_rot": [
+          0,
+          12,
+          0
+        ]
+      }
+    },
+    {
+      "id": "suture_seam",
+      "parent": "head",
+      "role": "weakpoint",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        0.0,
+        0.02
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "size": [
+        0.14,
+        0.16,
+        0.08
+      ]
+    },
+    {
+      "id": "arm_r",
+      "parent": "chest",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.04,
+        -0.24,
+        0.16
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          -0.12,
+          -0.24
+        ],
+        [
+          0.3,
+          -0.08,
+          -0.28
+        ]
+      ],
+      "radii": [
+        0.07,
+        0.054,
+        0.04
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -52,
+          -24
+        ],
+        "strike_rot": [
+          0,
+          -34,
+          14
+        ],
+        "strike_pos": [
+          0.2,
+          0,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "stab_blade_r",
+      "parent": "arm_r",
+      "role": "weapon",
+      "type": "diamond_blade",
+      "zone": "bone_horn",
+      "pos": [
+        0.3,
+        -0.08,
+        -0.28
+      ],
+      "rot": [
+        0,
+        -6,
+        0
+      ],
+      "length": 0.56,
+      "width": 0.095,
+      "thick": 0.026
+    },
+    {
+      "id": "arm_l",
+      "parent": "chest",
+      "type": "prism_limb",
+      "zone": "primary",
+      "sides": 4,
+      "pos": [
+        0.04,
+        0.24,
+        0.16
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.08,
+          0.12,
+          -0.24
+        ],
+        [
+          0.28,
+          0.08,
+          -0.3
+        ]
+      ],
+      "radii": [
+        0.07,
+        0.054,
+        0.04
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -40,
+          20
+        ],
+        "strike_rot": [
+          0,
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "id": "stab_blade_l",
+      "parent": "arm_l",
+      "type": "diamond_blade",
+      "zone": "bone_horn",
+      "pos": [
+        0.28,
+        0.08,
+        -0.3
+      ],
+      "rot": [
+        0,
+        -4,
+        0
+      ],
+      "length": 0.44,
+      "width": 0.085,
+      "thick": 0.024
+    },
+    {
+      "id": "leg_l",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        0.12,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          0.02,
+          -0.4
+        ],
+        [
+          -0.04,
+          0.03,
+          -0.84
+        ]
+      ],
+      "radii": [
+        0.078,
+        0.056,
+        0.042
+      ]
+    },
+    {
+      "id": "leg_r",
+      "parent": "pelvis",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "sides": 4,
+      "pos": [
+        0.0,
+        -0.12,
+        -0.06
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          -0.02,
+          -0.4
+        ],
+        [
+          -0.04,
+          -0.03,
+          -0.84
+        ]
+      ],
+      "radii": [
+        0.078,
+        0.056,
+        0.042
+      ]
+    }
+  ]
+}

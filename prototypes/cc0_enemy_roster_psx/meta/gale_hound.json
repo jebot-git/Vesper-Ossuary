@@ -1,0 +1,92 @@
+{
+  "id": "gale_hound",
+  "name": "Parapet Red-Hound",
+  "floor": "Floor 7",
+  "batch": 3,
+  "style": "saturn_psx_angular",
+  "build_path": "psx_angular",
+  "archetype": "quadruped_stalker",
+  "floating": false,
+  "target_height_m": 1.22,
+  "model": "models/gale_hound.md3",
+  "skin": "skins/gale_hound_2607be7e9bed.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 342,
+  "vertices": 1026,
+  "bounds_rest_m": {
+    "min": [
+      -0.9206,
+      -0.3995,
+      0.0
+    ],
+    "max": [
+      0.9206,
+      0.3995,
+      1.22
+    ],
+    "size": [
+      1.8412,
+      0.799,
+      1.22
+    ]
+  },
+  "byte_size": 326228,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 342,
+    "vertices": 1026,
+    "height_m": 1.2202,
+    "z_min_m": 0.0,
+    "z_max_m": 1.2202,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Glowing ember-veined throat exposed during its leaping bite",
+  "tell_pose": "Digs claws into the wet bridge stone, hindquarters coiled tight",
+  "strike_pose": "Long leaping tackle-bite down the viaduct span",
+  "combat_behavior": "Aggressive bridge rusher; sidestepping its tackle sends it skidding into a stagger.",
+  "silhouette_notes": "Scarred storm-darkened crimson quadruped hound-demon charging along narrow bridge arches with snapping ivory fangs.",
+  "source": {
+    "source_id": "monster-mutant-for-fps-game",
+    "title": "Monster mutant for FPS game",
+    "author": "Calyad",
+    "url": "https://opengameart.org/content/monster-mutant-for-fps-game",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "7aad021943407b2625eac8f55ba5c058b899fa2fc06a35d7117d48684f948e4f"
+}

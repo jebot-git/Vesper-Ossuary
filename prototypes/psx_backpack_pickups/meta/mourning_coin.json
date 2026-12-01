@@ -1,0 +1,51 @@
+{
+  "id": "mourning_coin",
+  "title": "Mourning Coin",
+  "category": "pickup",
+  "style": "saturn_psx_angular",
+  "model": "models/pickups/mourning_coin.md3",
+  "skin": "skins/mourning_coin_9190d9ba2b14.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "fps": 15,
+  "action": null,
+  "motion_f0_f12_m": 0.0,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 144,
+  "vertices": 432,
+  "bounds_rest_m": {
+    "min": [
+      -0.013,
+      -0.0443,
+      0.0
+    ],
+    "max": [
+      0.013,
+      0.0443,
+      0.0887
+    ],
+    "size": [
+      0.026,
+      0.0887,
+      0.0887
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.013,
+      -0.0443,
+      0.0
+    ],
+    "max": [
+      0.013,
+      0.0443,
+      0.0887
+    ]
+  },
+  "byte_size": 9204,
+  "md3_sha256": "a2f472554bcc5c3343d0bd1664a08f6790faea817db941fc527f79e28d006910"
+}

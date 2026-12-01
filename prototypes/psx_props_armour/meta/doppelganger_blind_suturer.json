@@ -1,0 +1,85 @@
+{
+  "id": "doppelganger_blind_suturer",
+  "variant": "blind_suturer",
+  "name": "Doppelganger (Blind Suturer)",
+  "style": "saturn_psx_angular",
+  "target_height_m": 1.78,
+  "model": "models/doppelgangers/doppelganger_blind_suturer.md3",
+  "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
+  "armour_loadout": {
+    "head": "blind_suturer",
+    "body": "blind_suturer",
+    "arms": "blind_suturer",
+    "legs": "blind_suturer"
+  },
+  "skins": [
+    "skins/armour_blind_suturer_ae24be8c46f5.tga",
+    "skins/doppel_core_a353ba4f92c0.tga"
+  ],
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 762,
+  "vertices": 2286,
+  "bounds_rest_m": {
+    "min": [
+      -0.152,
+      -0.3747,
+      0.0
+    ],
+    "max": [
+      0.8681,
+      0.3747,
+      1.9
+    ],
+    "size": [
+      1.0201,
+      0.7495,
+      1.9
+    ]
+  },
+  "byte_size": 704404,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 762,
+    "vertices": 2286,
+    "height_m": 1.8999,
+    "z_min_m": 0.0,
+    "z_max_m": 1.8999,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "md3_sha256": "b6265cd36a1cd2993c1ae3e33d01537e88821a5ec910088f8184302d1cefa925"
+}

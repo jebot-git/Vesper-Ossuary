@@ -1,0 +1,92 @@
+{
+  "id": "ward_husk",
+  "name": "Quarantine Husk",
+  "floor": "Floor 1",
+  "batch": 1,
+  "style": "saturn_psx_angular",
+  "build_path": "sculpt_from_2d",
+  "archetype": "biped_brute",
+  "floating": false,
+  "target_height_m": 1.78,
+  "model": "models/ward_husk.md3",
+  "skin": "skins/ward_husk_ccb3a6d39d14.tga",
+  "tex_size": 256,
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 1,
+  "triangles": 446,
+  "vertices": 1338,
+  "bounds_rest_m": {
+    "min": [
+      -0.3973,
+      -0.4264,
+      0.0
+    ],
+    "max": [
+      0.3973,
+      0.4264,
+      1.78
+    ],
+    "size": [
+      0.7946,
+      0.8529,
+      1.78
+    ]
+  },
+  "byte_size": 419828,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 1,
+    "triangles": 446,
+    "vertices": 1338,
+    "height_m": 1.7798,
+    "z_min_m": 0.0,
+    "z_max_m": 1.7798,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Exposed split crimson sternum cavity",
+  "tell_pose": "Lurches backward raising both clawed arms high while its split ribs flare open",
+  "strike_pose": "Double downward claw rake forward at chest height",
+  "combat_behavior": "Slow corridor shambler; telegraphs wide alternating rakes that open its exposed ribcage after a parry.",
+  "silhouette_notes": "Gaunt upright plague-ward husk with a split-open crimson ribcage cavity, pale skull-face, and reaching claw hands.",
+  "source": {
+    "source_id": "husk-mutant",
+    "title": "Husk Mutant",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/husk-mutant",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "md3_sha256": "e6e128221694ed705308414d0ecc58d2edb849258636df32be19304afca5e698"
+}

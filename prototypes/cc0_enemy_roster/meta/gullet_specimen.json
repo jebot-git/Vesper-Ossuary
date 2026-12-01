@@ -1,0 +1,89 @@
+{
+  "id": "gullet_specimen",
+  "name": "Theatre Maw-Stalker",
+  "floor": "Floor 2",
+  "batch": 1,
+  "build_path": "sculpt_from_2d",
+  "archetype": "arachnid_carapace",
+  "floating": false,
+  "target_height_m": 2.2,
+  "model": "models/gullet_specimen.md3",
+  "skin": "skins/gullet_specimen_207d4b00a86a.tga",
+  "frames": 36,
+  "fps": 15,
+  "attack_peak_frame": 20,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "tell_strike": {
+      "start": 13,
+      "count": 12
+    },
+    "stagger": {
+      "start": 25,
+      "count": 11
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_head",
+    "tag_weakpoint",
+    "tag_weapon"
+  ],
+  "surfaces": 2,
+  "triangles": 2076,
+  "vertices": 1434,
+  "bounds_rest_m": {
+    "min": [
+      -0.8131,
+      -1.1803,
+      0.0
+    ],
+    "max": [
+      0.8131,
+      1.1803,
+      2.2
+    ],
+    "size": [
+      1.6262,
+      2.3606,
+      2.2
+    ]
+  },
+  "byte_size": 467980,
+  "validation": {
+    "valid": true,
+    "frames": 36,
+    "surfaces": 2,
+    "triangles": 2076,
+    "vertices": 1434,
+    "height_m": 2.2002,
+    "z_min_m": 0.0,
+    "z_max_m": 2.2002,
+    "tags": [
+      "tag_head",
+      "tag_origin",
+      "tag_weakpoint",
+      "tag_weapon"
+    ]
+  },
+  "weak_point": "Glowing crimson gullet deep inside the vertical split jaw",
+  "tell_pose": "Rears up on hind spider-legs, flaring bat-ears while its vertical jaw drops to the floor",
+  "strike_pose": "Lunging pincer-clamp slam snapping the giant vertical jaw shut",
+  "combat_behavior": "Anatomical Theatre centerpiece; its weak point opens only during the two-beat jaw telegraph before slamming shut.",
+  "silhouette_notes": "Floor 2 Landmark: massive bulbous spider-legged horror with flared bat-wing ear crests and an elongated vertical cavernous lower jaw splitting its torso.",
+  "source": {
+    "source_id": "jaws-sketch",
+    "title": "Jaws Sketch",
+    "author": "Commander",
+    "url": "https://opengameart.org/content/jaws-sketch",
+    "license": "CC0 1.0",
+    "source_path": ""
+  }
+}

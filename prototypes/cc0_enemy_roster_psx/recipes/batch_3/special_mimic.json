@@ -1,0 +1,452 @@
+{
+  "id": "special_mimic",
+  "enemy_id": "special_mimic",
+  "name": "Reliquary Jaw-Mimic",
+  "floor": "Special",
+  "district": "All Districts (Chests)",
+  "role": "mimic",
+  "batch": 3,
+  "source_slug": "jaws-sketch",
+  "source_page": "https://opengameart.org/content/jaws-sketch",
+  "build_mode": "psx_angular",
+  "build_path": "psx_angular",
+  "target_height_m": 1.35,
+  "floating": false,
+  "materials": {
+    "primary": "tarnished_brass",
+    "secondary": "blood_maw",
+    "bone": "bone_ivory",
+    "accent": "blood_maw"
+  },
+  "palette": {
+    "primary": "#6e5630",
+    "secondary": "#6e1c1c",
+    "bone": "#e6ddc5",
+    "accent": "#d92626"
+  },
+  "silhouette_notes": "Special (Mimic): awakened coffer-ambusher bursting into a cavernous vertical-hinged brass-and-flesh fang-maw on four jointed iron-clawed spider legs.",
+  "weak_point": "Glistening crimson tongue/palate inside the hinged coffer-jaw",
+  "tell_pose": "Springs open on four spider-legs, hinged jaw gaping 110 degrees with fangs glistening",
+  "strike_pose": "Explosive leaping snap-clamp straight at the player's hands",
+  "combat_behavior": "Disguised as a wall-niche chest; erupts when latched or exposed by incense light, guarding high-tier loot.",
+  "source": {
+    "source_id": "jaws-sketch",
+    "title": "Jaws Sketch",
+    "author": "Commander",
+    "url": "https://opengameart.org/content/jaws-sketch",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "archetype": "arachnid_carapace",
+  "parts": [
+    {
+      "id": "coffer_body",
+      "type": "box_chassis",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        0.0,
+        0.62
+      ],
+      "size": [
+        0.68,
+        0.78,
+        0.52
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.02
+        ],
+        "tell_pos": [
+          -0.1,
+          0,
+          0.08
+        ],
+        "tell_rot": [
+          0,
+          -18,
+          0
+        ],
+        "strike_pos": [
+          0.28,
+          0,
+          -0.04
+        ],
+        "strike_rot": [
+          0,
+          14,
+          0
+        ],
+        "stagger_rot": [
+          0,
+          -24,
+          12
+        ]
+      }
+    },
+    {
+      "id": "lid_crest",
+      "parent": "coffer_body",
+      "role": "head",
+      "type": "faceted_carapace",
+      "zone": "primary",
+      "pos": [
+        -0.04,
+        0.0,
+        0.28
+      ],
+      "size": [
+        0.7,
+        0.8,
+        0.24
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -34,
+          0
+        ],
+        "strike_rot": [
+          0,
+          8,
+          0
+        ]
+      }
+    },
+    {
+      "id": "bat_clasp_r",
+      "parent": "lid_crest",
+      "type": "blade_frill",
+      "zone": "secondary",
+      "pos": [
+        0.06,
+        -0.34,
+        0.08
+      ],
+      "rot": [
+        35,
+        0,
+        -18
+      ],
+      "count": 3,
+      "span_deg": 55.0,
+      "length": 0.34,
+      "width": 0.045
+    },
+    {
+      "id": "bat_clasp_l",
+      "parent": "lid_crest",
+      "type": "blade_frill",
+      "zone": "secondary",
+      "pos": [
+        0.06,
+        0.34,
+        0.08
+      ],
+      "rot": [
+        -35,
+        0,
+        18
+      ],
+      "count": 3,
+      "span_deg": 55.0,
+      "length": 0.34,
+      "width": 0.045
+    },
+    {
+      "id": "eye_r",
+      "parent": "lid_crest",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.3,
+        -0.18,
+        0.02
+      ],
+      "size": [
+        0.1,
+        0.1,
+        0.09
+      ]
+    },
+    {
+      "id": "eye_l",
+      "parent": "lid_crest",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.3,
+        0.18,
+        0.02
+      ],
+      "size": [
+        0.1,
+        0.1,
+        0.09
+      ]
+    },
+    {
+      "id": "jaw_upper",
+      "parent": "lid_crest",
+      "role": "weapon",
+      "type": "wedge_jaw_upper",
+      "zone": "bone_horn",
+      "pos": [
+        0.24,
+        0.0,
+        -0.06
+      ],
+      "length": 0.42,
+      "width": 0.64,
+      "thick": 0.1,
+      "teeth": 5
+    },
+    {
+      "id": "jaw_lower",
+      "parent": "coffer_body",
+      "type": "wedge_jaw_lower",
+      "zone": "bone_horn",
+      "pos": [
+        0.22,
+        0.0,
+        -0.14
+      ],
+      "length": 0.44,
+      "width": 0.62,
+      "thick": 0.1,
+      "teeth": 5,
+      "anim": {
+        "tell_rot": [
+          0,
+          44,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -16,
+          0
+        ]
+      }
+    },
+    {
+      "id": "tongue",
+      "parent": "coffer_body",
+      "role": "weakpoint",
+      "type": "folded_worm",
+      "zone": "weak_accent",
+      "pos": [
+        0.16,
+        0.0,
+        -0.02
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.22,
+          0.04,
+          -0.04
+        ],
+        [
+          0.44,
+          -0.05,
+          -0.08
+        ],
+        [
+          0.6,
+          0.0,
+          0.02
+        ]
+      ],
+      "radii": [
+        0.09,
+        0.075,
+        0.055,
+        0.028
+      ],
+      "pinch": 0.78,
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          10
+        ],
+        "tell_rot": [
+          0,
+          12,
+          0
+        ],
+        "strike_pos": [
+          0.14,
+          0,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "leg_fr",
+      "parent": "coffer_body",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.22,
+        -0.36,
+        -0.1
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.22,
+          -0.28,
+          0.14
+        ],
+        [
+          0.34,
+          -0.36,
+          -0.48
+        ]
+      ],
+      "radii": [
+        0.072,
+        0.054,
+        0.036
+      ],
+      "sides": 4,
+      "anim": {
+        "tell_rot": [
+          -22,
+          -28,
+          0
+        ],
+        "strike_rot": [
+          16,
+          22,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leg_fl",
+      "parent": "coffer_body",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.22,
+        0.36,
+        -0.1
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.22,
+          0.28,
+          0.14
+        ],
+        [
+          0.34,
+          0.36,
+          -0.48
+        ]
+      ],
+      "radii": [
+        0.072,
+        0.054,
+        0.036
+      ],
+      "sides": 4,
+      "anim": {
+        "tell_rot": [
+          22,
+          -28,
+          0
+        ],
+        "strike_rot": [
+          -16,
+          22,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leg_rr",
+      "parent": "coffer_body",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        -0.24,
+        -0.34,
+        -0.1
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.2,
+          -0.28,
+          0.12
+        ],
+        [
+          -0.3,
+          -0.36,
+          -0.48
+        ]
+      ],
+      "radii": [
+        0.07,
+        0.052,
+        0.034
+      ],
+      "sides": 4
+    },
+    {
+      "id": "leg_rl",
+      "parent": "coffer_body",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        -0.24,
+        0.34,
+        -0.1
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.2,
+          0.28,
+          0.12
+        ],
+        [
+          -0.3,
+          0.36,
+          -0.48
+        ]
+      ],
+      "radii": [
+        0.07,
+        0.052,
+        0.034
+      ],
+      "sides": 4
+    }
+  ]
+}

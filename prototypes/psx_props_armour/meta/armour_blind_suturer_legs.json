@@ -1,0 +1,39 @@
+{
+  "id": "armour_blind_suturer_legs",
+  "set_id": "blind_suturer",
+  "set_name": "Blind Suturer",
+  "slot": "legs",
+  "weight_class": "leather",
+  "style": "saturn_psx_angular",
+  "model": "models/armour/blind_suturer/legs.md3",
+  "skin": "skins/armour_blind_suturer_ae24be8c46f5.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "tags": [
+    "tag_attach",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 132,
+  "vertices": 396,
+  "wear_z_offset_m": 0.0,
+  "bounds_rest_m": {
+    "min": [
+      -0.13,
+      -0.1644,
+      0.0
+    ],
+    "max": [
+      0.1725,
+      0.1644,
+      0.93
+    ],
+    "size": [
+      0.3025,
+      0.3288,
+      0.93
+    ]
+  },
+  "byte_size": 8484,
+  "md3_sha256": "8637e521887db2288cb317050e0f7e944573d60e43dea729dc2b2086f8c0c435"
+}

@@ -1,0 +1,51 @@
+{
+  "id": "mercy_phial",
+  "title": "Mercy Phial",
+  "category": "pickup",
+  "style": "saturn_psx_angular",
+  "model": "models/pickups/mercy_phial.md3",
+  "skin": "skins/mercy_phial_4444e022b523.tga",
+  "tex_size": 256,
+  "frames": 16,
+  "fps": 15,
+  "action": "uncork_stopper",
+  "motion_f0_f12_m": 0.0525,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 232,
+  "vertices": 696,
+  "bounds_rest_m": {
+    "min": [
+      -0.0415,
+      -0.0472,
+      0.0
+    ],
+    "max": [
+      0.047,
+      0.0472,
+      0.189
+    ],
+    "size": [
+      0.0885,
+      0.0944,
+      0.189
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.0415,
+      -0.0472,
+      0.0
+    ],
+    "max": [
+      0.047,
+      0.0472,
+      0.2347
+    ]
+  },
+  "byte_size": 102204,
+  "md3_sha256": "109a08c57e84806e94fba68e4cef129ae66f96de7e107a1a24f976cedd1f99e6"
+}

@@ -1,0 +1,476 @@
+{
+  "id": "pyre_morph",
+  "enemy_id": "pyre_morph",
+  "name": "Reliquary Pyre-Hand",
+  "floor": "Floor 8",
+  "district": "Inverted Reliquary",
+  "role": "local",
+  "batch": 3,
+  "source_slug": "flaming-creature-design-with-morphing-hand",
+  "source_page": "https://opengameart.org/content/flaming-creature-design-with-morphing-hand",
+  "build_mode": "psx_angular",
+  "build_path": "psx_angular",
+  "target_height_m": 1.72,
+  "floating": true,
+  "materials": {
+    "primary": "charred_ember",
+    "secondary": "tarnished_brass",
+    "bone": "bone_ivory",
+    "accent": "charred_ember"
+  },
+  "palette": {
+    "primary": "#331c1a",
+    "secondary": "#8c6d32",
+    "bone": "#e0cca4",
+    "accent": "#ff4d1a"
+  },
+  "silhouette_notes": "Hovering ember-cored shrine fiend with spider-eyes, roaring fanged orb-mouth, and a morphing molten gold-iron anchor-hook arm.",
+  "weak_point": "Cluster of glowing crimson spider-eyes above the roaring orb-maw",
+  "tell_pose": "Surges aloft, lengthening its molten anchor-hook into a blazing crescent",
+  "strike_pose": "Whirling horizontal hook-cleave + cinder spark trail",
+  "combat_behavior": "Aggressive floating duelist that punishes passive blocking with wide hook arcs.",
+  "source": {
+    "source_id": "flaming-creature-design-with-morphing-hand",
+    "title": "Flaming Creature Design with Morphing Hand",
+    "author": "unknown",
+    "url": "https://opengameart.org/content/flaming-creature-design-with-morphing-hand",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "floating_z_m": 0.38,
+  "archetype": "floating_horror",
+  "parts": [
+    {
+      "id": "body",
+      "type": "faceted_gut",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        0.0,
+        0.9
+      ],
+      "size": [
+        0.46,
+        0.44,
+        0.5
+      ],
+      "anim": {
+        "idle_pos": [
+          0,
+          0,
+          0.06
+        ],
+        "tell_pos": [
+          -0.12,
+          0,
+          0.12
+        ],
+        "tell_rot": [
+          0,
+          -16,
+          -24
+        ],
+        "strike_pos": [
+          0.24,
+          0,
+          -0.06
+        ],
+        "strike_rot": [
+          0,
+          16,
+          32
+        ],
+        "stagger_rot": [
+          0,
+          -24,
+          16
+        ]
+      }
+    },
+    {
+      "id": "flame_crest",
+      "parent": "body",
+      "type": "blade_frill",
+      "zone": "weak_accent",
+      "pos": [
+        -0.06,
+        0.0,
+        0.24
+      ],
+      "rot": [
+        0,
+        -12,
+        0
+      ],
+      "count": 5,
+      "span_deg": 130.0,
+      "length": 0.44,
+      "width": 0.065
+    },
+    {
+      "id": "head_brow",
+      "parent": "body",
+      "role": "head",
+      "type": "angular_head",
+      "zone": "secondary",
+      "pos": [
+        0.14,
+        0.0,
+        0.14
+      ],
+      "size": [
+        0.24,
+        0.3,
+        0.18
+      ]
+    },
+    {
+      "id": "eye_c1",
+      "parent": "head_brow",
+      "role": "weakpoint",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        -0.06,
+        0.04
+      ],
+      "size": [
+        0.08,
+        0.08,
+        0.08
+      ]
+    },
+    {
+      "id": "eye_c2",
+      "parent": "head_brow",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.12,
+        0.06,
+        0.04
+      ],
+      "size": [
+        0.08,
+        0.08,
+        0.08
+      ]
+    },
+    {
+      "id": "eye_c3",
+      "parent": "head_brow",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.1,
+        -0.14,
+        -0.02
+      ],
+      "size": [
+        0.06,
+        0.06,
+        0.06
+      ]
+    },
+    {
+      "id": "eye_c4",
+      "parent": "head_brow",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.1,
+        0.14,
+        -0.02
+      ],
+      "size": [
+        0.06,
+        0.06,
+        0.06
+      ]
+    },
+    {
+      "id": "maw_upper",
+      "parent": "body",
+      "type": "wedge_jaw_upper",
+      "zone": "bone_horn",
+      "pos": [
+        0.18,
+        0.0,
+        0.02
+      ],
+      "length": 0.28,
+      "width": 0.32,
+      "thick": 0.08,
+      "teeth": 4,
+      "anim": {
+        "tell_rot": [
+          0,
+          -24,
+          0
+        ],
+        "strike_rot": [
+          0,
+          8,
+          0
+        ]
+      }
+    },
+    {
+      "id": "maw_lower",
+      "parent": "body",
+      "type": "wedge_jaw_lower",
+      "zone": "weak_accent",
+      "pos": [
+        0.16,
+        0.0,
+        -0.14
+      ],
+      "length": 0.28,
+      "width": 0.3,
+      "thick": 0.08,
+      "teeth": 4,
+      "anim": {
+        "tell_rot": [
+          0,
+          34,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "id": "maw_core",
+      "parent": "body",
+      "type": "crystal_lure",
+      "zone": "weak_accent",
+      "pos": [
+        0.18,
+        0.0,
+        -0.06
+      ],
+      "size": [
+        0.16,
+        0.16,
+        0.16
+      ]
+    },
+    {
+      "id": "hook_arm",
+      "parent": "body",
+      "type": "prism_limb",
+      "zone": "secondary",
+      "pos": [
+        0.04,
+        -0.26,
+        -0.02
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          -0.24,
+          -0.18
+        ],
+        [
+          0.34,
+          -0.28,
+          -0.28
+        ]
+      ],
+      "radii": [
+        0.095,
+        0.082,
+        0.072
+      ],
+      "sides": 4,
+      "anim": {
+        "idle_rot": [
+          0,
+          6,
+          8
+        ],
+        "tell_rot": [
+          -22,
+          -38,
+          -56
+        ],
+        "strike_rot": [
+          18,
+          22,
+          68
+        ],
+        "stagger_rot": [
+          -12,
+          -22,
+          18
+        ]
+      }
+    },
+    {
+      "id": "anchor_fluke_up",
+      "parent": "hook_arm",
+      "role": "weapon",
+      "type": "angular_scythe",
+      "zone": "bone_horn",
+      "pos": [
+        0.34,
+        -0.28,
+        -0.28
+      ],
+      "rot": [
+        0,
+        -30,
+        -10
+      ],
+      "length": 0.68
+    },
+    {
+      "id": "anchor_fluke_dn",
+      "parent": "hook_arm",
+      "type": "angular_scythe",
+      "zone": "secondary",
+      "pos": [
+        0.34,
+        -0.28,
+        -0.28
+      ],
+      "rot": [
+        180,
+        -30,
+        10
+      ],
+      "length": 0.6
+    },
+    {
+      "id": "anchor_tip",
+      "parent": "hook_arm",
+      "type": "diamond_blade",
+      "zone": "weak_accent",
+      "pos": [
+        0.34,
+        -0.28,
+        -0.28
+      ],
+      "rot": [
+        0,
+        10,
+        0
+      ],
+      "length": 0.44,
+      "width": 0.09,
+      "thick": 0.026
+    },
+    {
+      "id": "arm_l",
+      "parent": "body",
+      "type": "prism_limb",
+      "zone": "primary",
+      "pos": [
+        0.06,
+        0.24,
+        -0.02
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.12,
+          0.18,
+          -0.16
+        ],
+        [
+          0.28,
+          0.14,
+          -0.32
+        ]
+      ],
+      "radii": [
+        0.075,
+        0.056,
+        0.04
+      ],
+      "sides": 3,
+      "anim": {
+        "idle_rot": [
+          0,
+          -6,
+          -6
+        ],
+        "tell_rot": [
+          16,
+          -24,
+          24
+        ],
+        "strike_rot": [
+          -12,
+          22,
+          -26
+        ]
+      }
+    },
+    {
+      "id": "claw_l",
+      "parent": "arm_l",
+      "type": "diamond_blade",
+      "zone": "bone_horn",
+      "pos": [
+        0.28,
+        0.14,
+        -0.32
+      ],
+      "rot": [
+        0,
+        24,
+        12
+      ],
+      "length": 0.3,
+      "width": 0.06,
+      "thick": 0.02
+    },
+    {
+      "id": "ember_tail",
+      "parent": "body",
+      "type": "diamond_tail",
+      "zone": "primary",
+      "pos": [
+        -0.14,
+        0.0,
+        -0.22
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.14,
+          0.0,
+          -0.2
+        ],
+        [
+          -0.26,
+          0.0,
+          -0.44
+        ]
+      ],
+      "radii": [
+        0.09,
+        0.055,
+        0.018
+      ]
+    }
+  ]
+}

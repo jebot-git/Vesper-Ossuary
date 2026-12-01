@@ -5,13 +5,15 @@
 
 namespace vesper::vr::rhythm {
 
-enum class Maneuver { Teleport, Zoom, Backflip, Cartwheel };
+enum class Maneuver { Teleport, Zoom, Backflip, Cartwheel, WallRun, Slide, WallKick };
 
 class CombatMotion {
     using Pose = hands::Pose;
     using Vec3 = iron::Vec3;
 
     bool running=false, travelling=false, jumped=false, hasLanding=false;
+    bool airborneApex=false;
+    bool counterSlingshot=false;
     int64_t lastTravelBeat=-1;
     unsigned count=0;
     Maneuver maneuver=Maneuver::Teleport;
@@ -35,6 +37,24 @@ class CombatMotion {
         if(maneuver==Maneuver::Teleport || along<=0)return true;
         const float u=std::min(1.f,along/std::max(.000001f,iron::dot(leg,leg)));
         return iron::length(toward-leg*u)>=radius;
+    }
+
+    bool followsWall(const dungeon::DungeonRoom& room,Vec3 from,Vec3 to)const{
+        const Vec3 motion{to.x-from.x,0,to.z-from.z};
+        const float distance=iron::length(motion);
+        if(distance<.12f)return false;
+        for(const auto& edge:room.edges){
+            Vec3 axis{edge.b.x-edge.a.x,0,edge.b.z-edge.a.z};
+            const float length=iron::length(axis);
+            if(length<.1f)continue;
+            axis=axis*(1.f/length);
+            auto gap=[&](Vec3 p){
+                const Vec3 delta{p.x-edge.a.x,0,p.z-edge.a.z};
+                return iron::length(delta-axis*std::clamp(iron::dot(delta,axis),0.f,length));
+            };
+            if(gap(from)<=.85f && gap(to)<=.85f && std::abs(iron::dot(axis,motion*(1.f/distance)))>=.5f)return true;
+        }
+        return false;
     }
 
     // Corners and narrow halls can remove the preferred flank, so try both
@@ -88,6 +108,15 @@ class CombatMotion {
             const float lift=std::clamp(2.22f-eyeHeight,0.f,cart?.27f:.39f);
             head.y+=lift*std::sin(iron::pi*t);
             spin=hands::axisAngle(cart?Vec3{0,0,side}:Vec3{1,0,0},2*iron::pi*smooth);
+        }else if(t>0 && t<1 && (maneuver==Maneuver::WallRun || maneuver==Maneuver::Slide || maneuver==Maneuver::WallKick)){
+            const float arc=std::sin(iron::pi*t);
+            if(maneuver==Maneuver::WallRun){
+                head.y+=std::clamp(2.22f-eyeHeight,0.f,.22f)*arc;
+                spin=hands::axisAngle({0,0,side},.32f*arc);
+            }else if(maneuver==Maneuver::WallKick){
+                head.y+=std::clamp(2.22f-eyeHeight,0.f,.30f)*arc;
+                spin=hands::axisAngle({0,0,side},.16f*arc);
+            }else head.y-=std::min(.12f,std::max(0.f,eyeHeight-.55f))*arc;
         }
         transform.q=iron::compose(iron::angles(yaw),iron::compose(spin,iron::angles(-initialYaw)));
         transform.p=head-iron::rotate(transform.q,anchor.p);
@@ -105,10 +134,12 @@ public:
     }
 
     void step(const dungeon::DungeonRoom& room,Vec3 enemyFeet,int64_t beat,float phase,
-              std::span<const Vec3> residents={},bool allowTravel=true,std::optional<Vec3> trackedEye={}) {
+              std::span<const Vec3> residents={},bool allowTravel=true,std::optional<Vec3> trackedEye={},int style=0) {
         jumped=false;
+        airborneApex=false;
         delta={};
         if(!running || beat<0 || !std::isfinite(phase))return;
+        airborneApex=travelling && (maneuver==Maneuver::WallRun || maneuver==Maneuver::WallKick || maneuver==Maneuver::Backflip || maneuver==Maneuver::Cartwheel) && phase>.28f && phase<.44f;
         const Pose previous=transform;
         if(!count)eyeHeight=anchor.p.y-room.height(anchor.p.x,anchor.p.z);
 
@@ -129,7 +160,16 @@ public:
                 eyeHeight=start.y-room.height(start.x,start.z);
             }
             fromYaw=toYaw;
-            maneuver=static_cast<Maneuver>(count%4);
+            constexpr Maneuver standard[]{Maneuver::Teleport,Maneuver::Zoom,Maneuver::Backflip,Maneuver::Cartwheel};
+            constexpr Maneuver corridor[]{Maneuver::Zoom,Maneuver::Slide,Maneuver::WallRun,Maneuver::Zoom};
+            constexpr Maneuver fury[]{Maneuver::Teleport,Maneuver::Zoom,Maneuver::Backflip,Maneuver::Zoom};
+            constexpr Maneuver wallrun[]{Maneuver::WallRun,Maneuver::WallKick,Maneuver::WallRun,Maneuver::Slide};
+            constexpr Maneuver chain[]{Maneuver::Zoom,Maneuver::WallRun,Maneuver::Zoom,Maneuver::Cartwheel};
+            const auto* sequence=style==1?corridor:style==2?fury:style==3?wallrun:style==4?chain:standard;
+            const bool leavingWall=maneuver==Maneuver::WallRun && hasLanding;
+            maneuver=sequence[count%4];
+            if(maneuver==Maneuver::WallKick && !leavingWall)maneuver=Maneuver::Zoom;
+            if(style==3 && counterSlingshot){maneuver=Maneuver::WallRun;counterSlingshot=false;}
             side=(count/2)%2?-1.f:1.f;
             auto next=chooseLanding(room,enemyFeet,fromYaw,residents);
             // Engagement can begin on sight of a flanker while the lead is
@@ -144,6 +184,13 @@ public:
                         enemyFeet=other;next=flank;nearest=distance;
                     }
                 }
+            }
+            // A wall-run must actually follow a nearby wall in the generated
+            // room. Use an ordinary swept move when a doorway or broad hall
+            // cannot supply that contact.
+            if(maneuver==Maneuver::WallRun && next && !followsWall(room,start,*next)){
+                maneuver=Maneuver::Zoom;
+                next=chooseLanding(room,enemyFeet,fromYaw,residents);
             }
             hasLanding=next.has_value();
             landing=next.value_or(start);
@@ -163,6 +210,8 @@ public:
     }
     Pose frameChange() const {return delta;}
     bool moving() const {return travelling;}
+    bool apex() const {return airborneApex;}
+    void slingshot() {if(running)counterSlingshot=true;}
     bool discontinuity() const {return jumped;}
     bool active() const {return running;}
     void end() {*this={};}

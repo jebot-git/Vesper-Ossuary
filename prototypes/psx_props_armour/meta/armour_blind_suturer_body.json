@@ -1,0 +1,39 @@
+{
+  "id": "armour_blind_suturer_body",
+  "set_id": "blind_suturer",
+  "set_name": "Blind Suturer",
+  "slot": "body",
+  "weight_class": "leather",
+  "style": "saturn_psx_angular",
+  "model": "models/armour/blind_suturer/body.md3",
+  "skin": "skins/armour_blind_suturer_ae24be8c46f5.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "tags": [
+    "tag_attach",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 140,
+  "vertices": 420,
+  "wear_z_offset_m": 0.79,
+  "bounds_rest_m": {
+    "min": [
+      -0.152,
+      -0.1836,
+      0.0
+    ],
+    "max": [
+      0.169,
+      0.1836,
+      0.7
+    ],
+    "size": [
+      0.321,
+      0.3672,
+      0.7
+    ]
+  },
+  "byte_size": 8964,
+  "md3_sha256": "43aa07ac07ea53dd79ede943de96f82f61cfa6871adc29346a7eb1d6a5b02f49"
+}

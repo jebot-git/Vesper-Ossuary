@@ -1,0 +1,365 @@
+{
+  "id": "silt_slug",
+  "name": "Chancel Melter",
+  "floor": "Floor 5",
+  "district": "Flooded Chancel",
+  "role": "local",
+  "batch": 2,
+  "source_slug": "creature-with-many-heads",
+  "source_page": "https://opengameart.org/content/creature-with-many-heads",
+  "build_path": "sculpt_from_2d",
+  "archetype": "serpent_worm",
+  "target_height_m": 0.8,
+  "floating": false,
+  "materials": {
+    "primary": "abyssal_flesh",
+    "secondary": "toad_slime",
+    "bone": "bone_ivory",
+    "accent": "sickly_glow"
+  },
+  "palette": {
+    "primary": "#867e8f",
+    "secondary": "#322b38",
+    "bone": "#d6d0c4",
+    "accent": "#8ad4d4"
+  },
+  "silhouette_notes": "Low gelatinous weeping slug-horror (bottom-center melting blob from the many-heads sheet) gliding through ankle-deep chancel water.",
+  "weak_point": "Scream-stretched pale face rising from the center of its gelatinous mound",
+  "tell_pose": "Rears its wet melting head-mound upward with a hollow gurgling wail",
+  "strike_pose": "Forward surging wave-lunge spraying cold silt",
+  "combat_behavior": "Low-profile flooded-aisle hazard that creeps silently beneath lantern glare.",
+  "source": {
+    "source_id": "creature-with-many-heads",
+    "title": "Creature with Many Heads",
+    "author": "Paul Wortmann",
+    "url": "https://opengameart.org/content/creature-with-many-heads",
+    "license": "CC0 1.0",
+    "source_path": ""
+  },
+  "style": "saturn_psx_angular",
+  "parts": [
+    {
+      "id": "puddle_base",
+      "type": "faceted_carapace",
+      "zone": "secondary",
+      "pos": [
+        -0.06,
+        0.0,
+        0.1
+      ],
+      "size": [
+        1.05,
+        0.84,
+        0.2
+      ],
+      "anim": {
+        "idle_pos": [
+          0.02,
+          0,
+          0
+        ],
+        "tell_pos": [
+          -0.08,
+          0,
+          0
+        ],
+        "strike_pos": [
+          0.22,
+          0,
+          0
+        ],
+        "stagger_pos": [
+          -0.14,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "slug_body",
+      "parent": "puddle_base",
+      "type": "folded_worm",
+      "zone": "primary",
+      "pos": [
+        0.0,
+        0.0,
+        0.04
+      ],
+      "points": [
+        [
+          -0.44,
+          0.0,
+          0.08
+        ],
+        [
+          -0.18,
+          0.0,
+          0.18
+        ],
+        [
+          0.08,
+          0.0,
+          0.3
+        ],
+        [
+          0.24,
+          0.0,
+          0.46
+        ]
+      ],
+      "radii": [
+        0.14,
+        0.22,
+        0.24,
+        0.19
+      ],
+      "pinch": 0.78,
+      "anim": {
+        "idle_rot": [
+          0,
+          4,
+          4
+        ],
+        "tell_rot": [
+          0,
+          -16,
+          0
+        ],
+        "strike_rot": [
+          0,
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "id": "dorsal_lumps",
+      "parent": "slug_body",
+      "type": "angular_spine",
+      "zone": "secondary",
+      "pos": [
+        0.0,
+        0.0,
+        0.08
+      ],
+      "points": [
+        [
+          -0.3,
+          0.0,
+          0.14
+        ],
+        [
+          -0.08,
+          0.0,
+          0.28
+        ],
+        [
+          0.12,
+          0.0,
+          0.42
+        ]
+      ],
+      "radii": [
+        0.06,
+        0.055,
+        0.045
+      ],
+      "fin_height": 0.09
+    },
+    {
+      "id": "face_crest",
+      "parent": "slug_body",
+      "role": "head",
+      "type": "chisel_skull",
+      "zone": "primary",
+      "pos": [
+        0.28,
+        0.0,
+        0.5
+      ],
+      "size": [
+        0.32,
+        0.36,
+        0.34
+      ],
+      "anim": {
+        "tell_rot": [
+          0,
+          -18,
+          0
+        ],
+        "strike_rot": [
+          0,
+          16,
+          0
+        ]
+      }
+    },
+    {
+      "id": "eye_l",
+      "parent": "face_crest",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.14,
+        0.11,
+        0.08
+      ],
+      "size": [
+        0.1,
+        0.09,
+        0.1
+      ]
+    },
+    {
+      "id": "eye_r",
+      "parent": "face_crest",
+      "type": "diamond_eye",
+      "zone": "weak_accent",
+      "pos": [
+        0.14,
+        -0.11,
+        0.08
+      ],
+      "size": [
+        0.1,
+        0.09,
+        0.1
+      ]
+    },
+    {
+      "id": "scream_maw",
+      "parent": "face_crest",
+      "role": "weakpoint",
+      "type": "wedge_jaw_lower",
+      "zone": "weak_accent",
+      "pos": [
+        0.08,
+        0.0,
+        -0.1
+      ],
+      "rot": [
+        0,
+        22,
+        0
+      ],
+      "length": 0.26,
+      "width": 0.28,
+      "thick": 0.08,
+      "teeth": 4,
+      "anim": {
+        "tell_rot": [
+          0,
+          28,
+          0
+        ],
+        "strike_rot": [
+          0,
+          -16,
+          0
+        ]
+      }
+    },
+    {
+      "id": "pseudopod_l",
+      "parent": "slug_body",
+      "role": "weapon",
+      "type": "diamond_tail",
+      "zone": "primary",
+      "pos": [
+        0.16,
+        0.22,
+        0.22
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.18,
+          0.14,
+          0.08
+        ],
+        [
+          0.42,
+          0.06,
+          0.02
+        ]
+      ],
+      "radii": [
+        0.075,
+        0.052,
+        0.024
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          10
+        ],
+        "tell_rot": [
+          0,
+          -20,
+          26
+        ],
+        "strike_rot": [
+          0,
+          14,
+          -22
+        ]
+      }
+    },
+    {
+      "id": "pseudopod_r",
+      "parent": "slug_body",
+      "type": "diamond_tail",
+      "zone": "primary",
+      "pos": [
+        0.16,
+        -0.22,
+        0.22
+      ],
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.18,
+          -0.14,
+          0.08
+        ],
+        [
+          0.42,
+          -0.06,
+          0.02
+        ]
+      ],
+      "radii": [
+        0.075,
+        0.052,
+        0.024
+      ],
+      "anim": {
+        "idle_rot": [
+          0,
+          0,
+          -10
+        ],
+        "tell_rot": [
+          0,
+          -20,
+          -26
+        ],
+        "strike_rot": [
+          0,
+          14,
+          22
+        ]
+      }
+    }
+  ]
+}

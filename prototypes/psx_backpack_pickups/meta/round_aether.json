@@ -1,0 +1,52 @@
+{
+  "id": "round_aether",
+  "title": "Aether Crystal Cartridge",
+  "category": "round",
+  "style": "saturn_psx_angular",
+  "model": "models/rounds/round_aether.md3",
+  "skin": "skins/round_aether_903c48c7d5ed.tga",
+  "tex_size": 256,
+  "frames": 1,
+  "fps": 15,
+  "action": null,
+  "motion_f0_f12_m": 0.0,
+  "tags": [
+    "tag_grip",
+    "tag_origin"
+  ],
+  "surfaces": 1,
+  "triangles": 92,
+  "vertices": 276,
+  "bounds_rest_m": {
+    "min": [
+      -0.0094,
+      -0.0081,
+      0.0
+    ],
+    "max": [
+      0.0094,
+      0.0081,
+      0.048
+    ],
+    "size": [
+      0.0188,
+      0.0163,
+      0.048
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.0094,
+      -0.0081,
+      0.0
+    ],
+    "max": [
+      0.0094,
+      0.0081,
+      0.048
+    ]
+  },
+  "byte_size": 6084,
+  "md3_sha256": "34b3a409b46b28ab629811fa4dfa10cc02fd6456d143d55a215a6081456184bb",
+  "ammo_type": "aether"
+}
