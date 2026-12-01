@@ -37,7 +37,7 @@ def write_soundtrack(rows, audio):
 def render(executable, output):
     with tempfile.TemporaryDirectory() as tmp:
         frames = Path(tmp)
-        subprocess.run([executable, "--root", ROOT, "--asset-mode", "standard",
+        subprocess.run([executable, "--root", ROOT,
                         "--preview-combat", "rhythm", "--preview", frames], check=True,
                        env={**os.environ, "SDL_VIDEODRIVER": "offscreen"})
         rows = [line.split("\t") for line in (frames / "transport.tsv").read_text().splitlines()]

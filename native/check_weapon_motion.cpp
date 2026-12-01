@@ -34,36 +34,6 @@ int main(int argc,char** argv){
         }
         require(fixed && moved,key+" action lacks both fixed grip and moving parts");
     }
-    {
-        const std::string sigil="assets/weapons/sigil_fingers.glb";
-        ControlsArt hdArt(root/"hd");WeaponMotion hdMotion(root/"hd");
-        require(hdMotion.hasClip(sigil,"breech_open") && hdMotion.hasClip(sigil,"rearm"),"HD Sigil clips absent");
-        WorldMesh raw;hdArt.draw(raw,sigil,{});require(!raw.empty(),"HD Sigil mesh absent");
-        auto stepMask=raw;hdMotion.applyCylinderIndex(stepMask,0,sigil,1);
-        size_t indexedVertices=0;
-        for(size_t i=0;i<raw.size();++i)
-            if(iron::length(stepMask[i].position-raw[i].position)>.0001f)++indexedVertices;
-        require(indexedVertices>0,"HD Sigil index moves no vertices");
-        for(int index=0;index<6;++index){
-            auto initial=raw,finished=raw,next=raw,opened=raw;
-            hdMotion.applyCylinderIndex(initial,0,sigil,index);
-            hdMotion.applyCylinderIndex(finished,0,sigil,index);
-            hdMotion.applyLayers(finished,0,sigil,{{"rearm",1.f}},true,true);
-            hdMotion.applyCylinderIndex(next,0,sigil,(index+1)%6);
-            hdMotion.applyCylinderIndex(opened,0,sigil,index);
-            hdMotion.applyLayers(opened,0,sigil,{{"breech_open",1.f}},true,false);
-            size_t cylinder=0;float worst=0;
-            for(size_t i=0;i<raw.size();++i){
-                if(iron::length(stepMask[i].position-raw[i].position)>.0001f)
-                    worst=std::max(worst,iron::length(finished[i].position-next[i].position));
-                if(iron::length(opened[i].position-initial[i].position)>.001f){
-                    ++cylinder;require(iron::length(opened[i].position-hdMotion.cylinderPoint(sigil,1.f,raw[i].position,index))<.0001f,"Sigil open point disagrees with actual posed mesh");
-                }
-            }
-            require(cylinder>0,"HD Sigil open clip moves no vertices");
-            require(worst<.001f,"HD Sigil index changes at rearm completion");
-        }
-    }
     // Actual fitted pistols: index the physical rotor once around the
     // authored pivot; the carriage must move independently while opening.
     for(const auto& [key,cap]:std::vector<std::pair<std::string,int>>{

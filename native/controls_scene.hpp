@@ -44,8 +44,6 @@ public:
     std::vector<iron::Vec3> rhythmFlankCenters() const;
     bool rhythmCombatActive() const;
     // Transient launch override; does not alter the saved graphics preference.
-    bool overrideModelMode(bool hd);
-    bool hdModelMode() const;
     const ControlsArt& modelArt() const;
     float soundGain() const;
     MenuAction takeMenuAction();

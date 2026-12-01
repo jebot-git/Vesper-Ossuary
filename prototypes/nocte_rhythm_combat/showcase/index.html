@@ -149,9 +149,6 @@ footer { padding: 14px 24px; border-top: 1px solid var(--border); color: var(--m
     <div class="weapon-row">
       <label for="set-select" style="font-size:.82rem;color:var(--brass)">Active set:</label>
       <select id="set-select" aria-label="Active CC0 MD3 weapon set"></select>
-      <a class="btn-secondary" href="../../cc0_weapon_studies/index.html">Full weapon gallery</a>
-      <a class="btn-secondary" id="set-gallery-link" href="../../cc0_weapon_studies/sets/set_01_infirmary_relic/gallery.jpg">Rest sheet</a>
-      <a class="btn-secondary" id="set-action-link" href="../../cc0_weapon_studies/sets/set_01_infirmary_relic/gallery_action.jpg">Action sheet</a>
     </div>
   </section>
 
@@ -335,8 +332,6 @@ const setSelect = document.getElementById("set-select");
 function launchHref(slug) { return `../${slug}/index.html?set=${encodeURIComponent(activeSetId)}`; }
 function applySet() {
   const chosen = WEAPON_SETS.find(s => s.id === activeSetId) || WEAPON_SETS[0];
-  document.getElementById("set-gallery-link").href = `../../cc0_weapon_studies/sets/${activeSetId}/gallery.jpg`;
-  document.getElementById("set-action-link").href = `../../cc0_weapon_studies/sets/${activeSetId}/gallery_action.jpg`;
   document.getElementById("weapon-set-desc").innerHTML =
     `<strong>${chosen.title}</strong> — ${chosen.palette}. Every launch link forwards <span class="mono">?set=${activeSetId}</span> so the held MD3 sword, revolver and rifle load from this set.`;
   for (const a of document.querySelectorAll("a[data-proto-slug]")) a.href = launchHref(a.dataset.protoSlug);

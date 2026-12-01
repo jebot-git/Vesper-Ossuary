@@ -3,7 +3,7 @@
 #include <span>
 
 namespace vesper::vr {
-enum class MenuAction { None, Resume, Restart, Floor, Sound, Graphics, HDModels, RhythmStyle, Save, Load, Quit, Previous, Next, Redraw, Quieter, Louder, Mute, Back };
+enum class MenuAction { None, Resume, Restart, Floor, Sound, RhythmStyle, Save, Load, Quit, Previous, Next, Redraw, Quieter, Louder, Mute, Back };
 class PauseMenu {
     bool defeated=false;
     MenuAction page=MenuAction::None;
@@ -15,7 +15,6 @@ class PauseMenu {
         using A=MenuAction;
         static constexpr A floorRows[]{A::Previous,A::Next,A::Redraw,A::Back};
         static constexpr A soundRows[]{A::Quieter,A::Louder,A::Mute,A::Back};
-        static constexpr A graphicsRows[]{A::HDModels,A::Back};
         static constexpr A dungeonRows[]{A::Resume,A::Floor,A::Sound,A::RhythmStyle,A::Save,A::Load,A::Quit};
         static constexpr A classicRows[]{A::Resume,A::Floor,A::Sound,A::Save,A::Load,A::Quit};
         static constexpr A practiceRows[]{A::Resume,A::Sound,A::Quit};
@@ -23,7 +22,6 @@ class PauseMenu {
         if(defeated)return deathRows;
         if(page==A::Floor)return floorRows;
         if(page==A::Sound)return soundRows;
-        if(page==A::Graphics)return graphicsRows;
         if(dungeon && rhythm)return dungeonRows;
         if(dungeon)return classicRows;
         return practiceRows;
@@ -60,17 +58,16 @@ public:
                 ready[h]=false;
             }
         }
-        if(action==MenuAction::Floor || action==MenuAction::Sound || action==MenuAction::Graphics || action==MenuAction::Back){
+        if(action==MenuAction::Floor || action==MenuAction::Sound || action==MenuAction::Back){
             page=action==MenuAction::Back?MenuAction::None:action;feedback.clear();resetInput();return MenuAction::None;
         }
         return action;
     }
-    void draw(WorldMesh& mesh,bool dungeon,int district,bool muted,int volume,bool hd=false,const char* rhythmStyle=nullptr)const{
+    void draw(WorldMesh& mesh,bool dungeon,int district,bool muted,int volume,const char* rhythmStyle=nullptr)const{
         const auto choices=rows(dungeon,rhythmStyle!=nullptr);
         std::string title=defeated?"YOU DIED":"PAUSED";
         if(page==MenuAction::Floor)title="FLOOR "+std::to_string(district+1);
         if(page==MenuAction::Sound)title=muted?"SOUND MUTED":"VOLUME "+std::to_string(volume);
-        if(page==MenuAction::Graphics)title="GRAPHICS";
         gothicLine(mesh,anchor,title,top+.065f,depth,.0042f);
         for(size_t i=0;i<choices.size();++i){
             std::string text;
@@ -79,8 +76,6 @@ public:
             case MenuAction::Restart:text="RESTART DESCENT";break;
             case MenuAction::Floor:text="FLOOR";break;
             case MenuAction::Sound:text="SOUND";break;
-            case MenuAction::Graphics:text="GRAPHICS";break;
-            case MenuAction::HDModels:text=hd?"HD MODELS ON":"HD MODELS OFF";break;
             case MenuAction::RhythmStyle:text=rhythmStyle;break;
             case MenuAction::Quieter:text="VOLUME DOWN";break;
             case MenuAction::Louder:text="VOLUME UP";break;

@@ -36,9 +36,9 @@
     "author": "kooow",
     "url": "https://opengameart.org/content/glutton-demon",
     "license": "CC0 1.0",
-    "source_path": "/tmp/vesper_cc0_enemies_cache/glutton-demon/glutton_final_0.blend"
+    "source_path": "glutton-demon/glutton_final_0.blend"
   },
-  "source_path": "/tmp/vesper_cc0_enemies_cache/glutton-demon/glutton_final_0.blend",
+  "source_path": "glutton-demon/glutton_final_0.blend",
   "force_atlas": true,
   "grade_blend": 0.28,
   "psx_target_tris": 720,

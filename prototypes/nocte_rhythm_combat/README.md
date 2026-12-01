@@ -25,13 +25,13 @@ The four Nocte styles follow the Intro, Advancing and Combat recordings in order
 
 ## Launch the Browser Showcase
 
-From the repository root, start a local HTTP server (uses vendored Three.js at `tools/three_rhythm/node_modules/three/`, shared CC0 MD3 weapons via `prototypes/rhythm_choreography/shared/md3_weapons.mjs`, and real WAVs/beatmaps in `audio/rhythm/` — zero CDN dependencies):
+From the repository root, start a local HTTP server (requires Three.js installed with `npm ci --prefix tools/three_rhythm` at `tools/three_rhythm/node_modules/three/`, shared CC0 MD3 weapons via `prototypes/rhythm_choreography/shared/md3_weapons.mjs`, and real WAVs/beatmaps in `audio/rhythm/` — zero CDN dependencies):
 
 ```sh
 python3 -m http.server 8174 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:8174/prototypes/nocte_rhythm_combat/showcase/` to audition the 3-phase *Nocte Tacita* timeline, switch CC0 MD3 weapon sets (forwarded via `?set=`), compare live `metrics.json` results, and launch each WebXR/desktop 3D prototype.
+Then open `http://127.0.0.1:8174/prototypes/nocte_rhythm_combat/showcase/` to audition the 3-phase *Nocte Tacita* timeline, use the current CC0 Infirmary Relic MD3 set, compare live `metrics.json` results, and launch each WebXR/desktop 3D prototype.
 
 ---
 

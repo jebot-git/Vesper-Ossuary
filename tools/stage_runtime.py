@@ -20,11 +20,8 @@ ASSETS = {
 }
 
 
-def stage(destination, engine, include_hd=False):
+def stage(destination, engine):
     assets=dict(ASSETS)
-    if include_hd:
-        assets.update({"hd":"manifest.json", "hd/player":"controls-models.bin weapon-motion.bin",
-                       "hd/dungeon":"denizen-motion.bin"})
     for directory, names in assets.items():
         for name in names.split():
             source = ROOT / directory / name
@@ -79,8 +76,8 @@ def stage(destination, engine, include_hd=False):
         data = json.loads((ROOT / package / "manifest.json").read_text())
         files = {Path("manifest.json")}
         if package == pickup_pack:
-            # The editor study contains four historical pickups. Keep the distributed
-            # catalogue and its files in lockstep with the game's save migration.
+            # Keep migrated pickup IDs out of the shipped catalogue if an older
+            # source manifest is used for a local build.
             retired = set(json.loads("[" + (ROOT / "combat/retired-pickups.inc").read_text() + "]"))
             entries = [e for e in data[key] if e["id"] not in retired]
             counts = {name: sum(e["category"] == name for e in entries)
@@ -128,6 +125,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--engine", type=Path, default=ROOT.parent / "Mecha-Hack-XR")
-    parser.add_argument("--include-hd", action="store_true", help="Include the optional HD graphics pack")
     args = parser.parse_args()
-    stage(args.destination.resolve(), args.engine.resolve(), args.include_hd)
+    stage(args.destination.resolve(), args.engine.resolve())

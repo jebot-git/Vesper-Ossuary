@@ -33,10 +33,10 @@
     "author": "unknown",
     "url": "https://opengameart.org/content/3d-angler-man",
     "license": "CC0 1.0",
-    "source_path": "/tmp/vesper_cc0_enemies_cache/3d-angler-man/wranglerman.blend"
+    "source_path": "3d-angler-man/wranglerman.blend"
   },
   "style": "saturn_psx_angular",
-  "source_path": "/tmp/vesper_cc0_enemies_cache/3d-angler-man/wranglerman.blend",
+  "source_path": "3d-angler-man/wranglerman.blend",
   "yaw_deg": 180.0,
   "attack_style": "lunge_bite",
   "psx_target_tris": 820,

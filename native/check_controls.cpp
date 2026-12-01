@@ -677,16 +677,15 @@ int main(int argc,char** argv) try {
             if(kind>0)require(loaded.at("loads").at(0)==loads[kind].name,"wrong selected cartridge seated");
         }
         // Each fitted pistol accepts a held cartridge at its actual authored
-        // open chamber, with either gun hand and either graphics mode.
+        // open chamber, with either gun hand.
         for(const auto* key:{"condemned_visage","pilgrims_compass","baroness_glass","sigil_fingers","borrowed_minute","vesper_bellows"})
-            for(int gunHand=0;gunHand<2;++gunHand)for(bool hd:{false,true}){
+            for(int gunHand=0;gunHand<2;++gunHand){
                 Trace probe(argv[1]);auto save=probe.scene.checkpoint();
                 for(auto& item:save["items"])if(item["key"]=="baroness_glass"){
                     item["key"]=key;item["place"]="hand";item["slot"]=gunHand;
                     item["rounds"]=0;item["chambered"]=false;item["breechOpen"]=true;item.erase("loads");
                 }
                 save["shotPouch"]["stock"]={0,0,2,0,0};probe.scene.restore(save);
-                if(hd)require(probe.scene.overrideModelMode(true),"HD mode unavailable for pistol load");
                 const auto profiles=Json::parse(std::ifstream(std::filesystem::path(argv[1])/"combat/player-weapons.json"));
                 const auto& w=profiles.at("weapons").at(key);const auto& face=w.at("contacts").at("cylinderFace");
                 WeaponMotion motions(argv[1]);const auto travel=motions.cylinderTravel(w.at("asset"),1,1.f);
@@ -742,23 +741,14 @@ int main(int argc,char** argv) try {
             require(pinch.item("baroness_glass").value("breechOpen",false),
                     "fingertip pinch failed to open breech without controller overlap");
         }
-        {
-            Trace mode(argv[1]);
-            require(mode.scene.overrideModelMode(true) && mode.scene.hdModelMode(),"HD pack enable failed");
-            require(mode.scene.overrideModelMode(false) && !mode.scene.hdModelMode(),"standard mode switch failed");
-            require(mode.scene.overrideModelMode(true) && mode.scene.hdModelMode(),"HD pack second enable failed");
-        }
         for(const auto* key:{"condemned_visage","pilgrims_compass","baroness_glass","sigil_fingers","borrowed_minute","vesper_bellows"}){
             Trace restoreHD(argv[1]);auto save=restoreHD.scene.checkpoint();
             for(auto& item:save["items"])if(item["key"]=="baroness_glass"){
                 item["key"]=key;item["place"]="hand";item["slot"]=1;item["rounds"]=1;
                 item["chambered"]=false;item["breechOpen"]=true;
             }
-            require(restoreHD.scene.overrideModelMode(true),"HD mode unavailable for restore");
             restoreHD.scene.restore(save);restoreHD.tick();
-            require(restoreHD.item(key).value("breechOpen",false),"HD cylinder pistol lost open breech on restore");
-            require(restoreHD.scene.overrideModelMode(false),"standard mode unavailable after restore");
-            require(restoreHD.item(key).value("breechOpen",false),"mode switch closed open cylinder");
+            require(restoreHD.item(key).value("breechOpen",false),"cylinder pistol lost open breech on restore");
         }
         {
             Trace rifle(argv[1]);auto save=rifle.scene.checkpoint();

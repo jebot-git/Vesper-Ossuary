@@ -19,7 +19,7 @@ list(TRANSFORM png_sources PREPEND "${PNG_SOURCE_DIR}/")
 add_library(vesper_png STATIC ${png_sources})
 target_include_directories(vesper_png PUBLIC "${PNG_SOURCE_DIR}" PRIVATE "${b}/deps/zlib" "${d}/zlib")
 add_executable(dungeon_xr
-    "${root}/native/controls_xr.cpp" "${root}/native/controls_scene.cpp"
+    "${root}/native/md3.cpp" "${root}/native/controls_xr.cpp" "${root}/native/controls_scene.cpp"
     "${root}/native/xr_hand_input.cpp" "${root}/native/dungeon_audio.cpp")
 target_compile_features(dungeon_xr PRIVATE cxx_std_20)
 target_compile_definitions(dungeon_xr PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN GLEW_STATIC)

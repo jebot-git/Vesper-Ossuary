@@ -160,30 +160,7 @@ int scenePermission(bool request){
         env->DeleteLocalRef(cls);env->DeleteLocalRef(activity);
         return state;
     }
-std::optional<bool> intentAssetMode(){
-    auto* env=static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
-    auto activity=static_cast<jobject>(SDL_AndroidGetActivity());
-    if(!env || !activity)return {};
-    std::optional<bool> result;
-    auto cls=env->GetObjectClass(activity);
-    auto getIntent=env->GetMethodID(cls,"getIntent","()Landroid/content/Intent;");
-    auto intent=getIntent?env->CallObjectMethod(activity,getIntent):nullptr;
-    if(intent && !env->ExceptionCheck()){
-        auto intentClass=env->GetObjectClass(intent);
-        auto getString=env->GetMethodID(intentClass,"getStringExtra","(Ljava/lang/String;)Ljava/lang/String;");
-        auto key=env->NewStringUTF("vesper_asset_mode");
-        auto value=getString?static_cast<jstring>(env->CallObjectMethod(intent,getString,key)):nullptr;
-        if(value && !env->ExceptionCheck()){
-            const char* chars=env->GetStringUTFChars(value,nullptr);
-            if(chars){const std::string mode(chars);if(mode=="hd")result=true;else if(mode=="standard")result=false;env->ReleaseStringUTFChars(value,chars);}
-            env->DeleteLocalRef(value);
-        }
-        env->DeleteLocalRef(key);env->DeleteLocalRef(intentClass);env->DeleteLocalRef(intent);
-    }
-    if(env->ExceptionCheck())env->ExceptionClear();
-    env->DeleteLocalRef(cls);env->DeleteLocalRef(activity);
-    return result;
-}
+
 #endif
 
 struct RoomXR {
@@ -786,7 +763,6 @@ int main(int argc,char** argv) try {
     };
     bool expanded=false;
     fs::path navigationRecord;
-    std::optional<bool> assetMode;
     OrganicShading shading=OrganicShading::Gouraud;
 #ifndef __ANDROID__
     std::string previewModel,previewSpecial,previewCombat;
@@ -811,12 +787,6 @@ int main(int argc,char** argv) try {
         }
         else if(arg=="--dungeon")dungeonMode=true;
         else if(arg=="--navigation-record" && i+1<argc){navigationRecord=argv[++i];dungeonMode=true;}
-        else if(arg=="--asset-mode" && i+1<argc){
-            const std::string mode=argv[++i];
-            if(mode=="hd")assetMode=true;
-            else if(mode=="standard")assetMode=false;
-            else throw std::invalid_argument("Use --asset-mode hd or standard");
-        }
         else if(arg=="--expand-playspace"){expanded=true;dungeonMode=true;}
         else if(arg=="--lamp" && i+1<argc){
             std::string key=argv[++i];
@@ -929,11 +899,6 @@ int main(int argc,char** argv) try {
     MirrorWindow window;
     window.open(!output.empty());
     ControlsScene scene(root);
-#ifdef __ANDROID__
-    if(!assetMode)assetMode=intentAssetMode();
-#endif
-    if(assetMode && !scene.overrideModelMode(*assetMode))
-        std::cerr<<"Requested model pack unavailable; keeping current model mode\n";
     ControlsGL renderer(root,shading);
     scene.setRhythmEnabled(rhythmMode && dungeonMode && navigationRecord.empty());
     if(nocteMode)scene.setNocteMode(nocteMode);

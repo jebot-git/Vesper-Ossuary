@@ -2137,6 +2137,8 @@ def main() -> None:
     else:
         raise SystemExit("Provide --recipe <file.json> or --roster <roster.json>")
 
+    # Dedicated runtime mimic and doppelganger assets are built by the props pack.
+    recipes = [r for r in recipes if str(r.get("id")) not in {"special_mimic", "special_doppelganger"}]
     if args.enemy_id:
         recipes = [r for r in recipes if str(r.get("id")) == args.enemy_id]
     if args.batch is not None:
@@ -2153,7 +2155,9 @@ def main() -> None:
         entries = []
         if meta_dir.is_dir():
             for mp in sorted(meta_dir.glob("*.json")):
-                entries.append(json.loads(mp.read_text(encoding="utf-8")))
+                entry = json.loads(mp.read_text(encoding="utf-8"))
+                if entry.get("id") not in {"special_mimic", "special_doppelganger"}:
+                    entries.append(entry)
         manifest = {
             "title": "Vesper Ossuary — Sega Saturn / PSX Angular Enemy Roster (MD3 v15)",
             "style": "saturn_psx_angular",

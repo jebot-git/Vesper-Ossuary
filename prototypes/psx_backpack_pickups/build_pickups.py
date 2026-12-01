@@ -822,7 +822,7 @@ def add_angular_cartridge(
 
 
 # ---------------------------------------------------------------------------
-# 11 Active Inventory Pickups
+# 7 Active Inventory Pickups
 # ---------------------------------------------------------------------------
 
 def build_mercy_phial() -> dict[str, Any]:
@@ -1176,215 +1176,21 @@ def build_sharpening_stone() -> dict[str, Any]:
     }
 
 
-def build_mourning_coin() -> dict[str, Any]:
-    """Octagonal embossed tarnished silver/pewter funerary coin standing upright."""
-    b = AngularMeshBuilder()
-    # Upright octagonal coin body (radius 0.048 m, standing on flat bottom edge z=0)
-    r_out = 0.048
-    cz = r_out * math.cos(math.pi / 8.0)  # Exact flat-edge ground height
-    oct_pts = [
-        (r_out * math.cos(math.pi / 8.0 + 2.0 * math.pi * i / 8.0),
-         cz + r_out * math.sin(math.pi / 8.0 + 2.0 * math.pi * i / 8.0))
-        for i in range(8)
-    ]
-    b.add_extruded_poly_x(oct_pts, -0.006, 0.006, zone=0, part="root")
-    # Raised inner octagonal bezel ring on both faces
-    r_in = 0.037
-    in_pts = [
-        (r_in * math.cos(math.pi / 8.0 + 2.0 * math.pi * i / 8.0),
-         cz + r_in * math.sin(math.pi / 8.0 + 2.0 * math.pi * i / 8.0))
-        for i in range(8)
-    ]
-    b.add_extruded_poly_x(in_pts, -0.0085, 0.0085, zone=1, part="root")
-    # Embossed angular funerary skull / diamond emblem on both faces
-    for sx in (-1.0, 1.0):
-        b.add_diamond_gem((sx * 0.0095, 0.0, cz + 0.004), 0.0035, 0.017, 0.023, sides=4, zone=2, part="root")
-        b.add_box((sx * 0.011, 0.0, cz - 0.012), (0.003, 0.014, 0.007), zone=2, part="root")
-        b.add_box((sx * 0.012, 0.006, cz + 0.006), (0.002, 0.0045, 0.0045), zone=3, part="root")
-        b.add_box((sx * 0.012, -0.006, cz + 0.006), (0.002, 0.0045, 0.0045), zone=3, part="root")
-
-    atlas = build_quad_atlas("silver_pewter", "rusted_iron", "bone_ivory", "oxblood_cloth", seed=108)
-    return {
-        "id": "mourning_coin",
-        "title": "Mourning Coin",
-        "category": "pickup",
-        "subdir": "pickups",
-        "builder": b,
-        "atlas": atlas,
-        "frames": 1,
-        "anim_fn": None,
-        "action": None,
-        "grip_m": (0.0, 0.0, cz),
-        "max_tris": 350,
-    }
 
 
-def build_wax_pass() -> dict[str, Any]:
-    """Sealed Ward Pass — folded angular vellum warrant with crimson hexagonal wax seal & ribbon."""
-    b = AngularMeshBuilder()
-    # Folded angular parchment warrant standing upright (16.4 cm tall)
-    sheet_pts = [
-        (-0.052, 0.000),
-        (0.048, 0.000),
-        (0.050, 0.144),
-        (0.032, 0.164),
-        (-0.051, 0.156),
-    ]
-    b.add_extruded_poly_x(sheet_pts, -0.0035, 0.0035, zone=0, part="root")
-    # Folded upper flap crease on +X front
-    flap_pts = [
-        (-0.049, 0.098),
-        (0.047, 0.098),
-        (0.048, 0.142),
-        (0.031, 0.160),
-        (-0.049, 0.153),
-    ]
-    b.add_extruded_poly_x(flap_pts, 0.0035, 0.0065, zone=0, part="root")
-    # Prominent crimson hexagonal wax seal on +X front
-    seal_pts = [
-        (0.010 + 0.022 * math.cos(2.0 * math.pi * i / 6.0),
-         0.078 + 0.022 * math.sin(2.0 * math.pi * i / 6.0))
-        for i in range(6)
-    ]
-    b.add_extruded_poly_x(seal_pts, 0.0055, 0.0125, zone=1, part="root")
-    # Raised brass stamp rim on wax seal
-    rim_pts = [
-        (0.010 + 0.013 * math.cos(2.0 * math.pi * i / 6.0),
-         0.078 + 0.013 * math.sin(2.0 * math.pi * i / 6.0))
-        for i in range(6)
-    ]
-    b.add_extruded_poly_x(rim_pts, 0.0120, 0.0145, zone=3, part="root")
-    # Two forked oxblood velvet ribbon tails hanging from the seal
-    b.add_extruded_poly_x(
-        [(0.002, 0.068), (0.010, 0.068), (-0.006, 0.022), (-0.016, 0.032)],
-        0.0040, 0.0075, zone=2, part="root",
-    )
-    b.add_extruded_poly_x(
-        [(0.010, 0.068), (0.019, 0.068), (0.034, 0.026), (0.022, 0.018)],
-        0.0040, 0.0075, zone=2, part="root",
-    )
-
-    atlas = build_quad_atlas("vellum_script", "wax_seal", "oxblood_cloth", "tarnished_brass", seed=109)
-    return {
-        "id": "wax_pass",
-        "title": "Sealed Ward Pass",
-        "category": "pickup",
-        "subdir": "pickups",
-        "builder": b,
-        "atlas": atlas,
-        "frames": 1,
-        "anim_fn": None,
-        "action": None,
-        "grip_m": (0.0, 0.0, 0.090),
-        "max_tris": 350,
-    }
 
 
-def build_lancet_key() -> dict[str, Any]:
-    """Gothic lancet-bow skeleton key with angular bit wards & suspended teal enamel drop."""
-    b = AngularMeshBuilder()
-    # 6-sided tapered brass shaft standing on tip (18.2 cm total height)
-    b.add_stacked_prism(
-        [(0.000, 0.0055, 0.0055), (0.008, 0.0070, 0.0070), (0.114, 0.0085, 0.0085)],
-        sides=6, zone=0, part="root",
-    )
-    # Brass collar ring below bow
-    b.add_stacked_prism(
-        [(0.106, 0.013, 0.013), (0.114, 0.013, 0.013)],
-        sides=6, zone=3, part="root",
-    )
-    # Open gothic pointed-lancet bow (crisp angular struts framing negative space)
-    arch = [
-        (0.0, -0.008, 0.112),
-        (0.0, -0.034, 0.132),
-        (0.0, -0.036, 0.152),
-        (0.0, -0.018, 0.172),
-        (0.0, 0.0, 0.182),
-        (0.0, 0.018, 0.172),
-        (0.0, 0.036, 0.152),
-        (0.0, 0.034, 0.132),
-        (0.0, 0.008, 0.112),
-    ]
-    b.add_path(arch, 0.0058, sides=4, zone=0, part="root")
-    # Suspended faceted teal enamel teardrop inside lancet negative space
-    b.add_diamond_gem((0.0, 0.0, 0.146), 0.008, 0.011, 0.017, sides=4, zone=2, part="root")
-    # 3 angular iron bit wards extending along +Y
-    for wz, wy in ((0.014, 0.033), (0.027, 0.022), (0.040, 0.029)):
-        b.add_box((0.0, wy * 0.5, wz), (0.010, wy, 0.0085), zone=1, part="root")
-    # Crossbar linking bit wards for gothic ward silhouette
-    b.add_box((0.0, 0.026, 0.027), (0.008, 0.007, 0.026), zone=1, part="root")
-
-    atlas = build_quad_atlas("tarnished_brass", "rusted_iron", "teal_glass", "charred_copper", seed=110)
-    return {
-        "id": "lancet_key",
-        "title": "Lancet Key",
-        "category": "pickup",
-        "subdir": "pickups",
-        "builder": b,
-        "atlas": atlas,
-        "frames": 1,
-        "anim_fn": None,
-        "action": None,
-        "grip_m": (0.0, 0.0, 0.144),
-        "max_tris": 350,
-    }
 
 
-def build_wake_register() -> dict[str, Any]:
-    """Grimoire / Wake Register — brass-clasped leather ledger, 16f closed -> open rune spread."""
-    b = AngularMeshBuilder()
-    # Upright book standing on z=0 (16.9 cm tall, 13.0 cm wide along Y, 4.2 cm thick along X)
-    # Heavy dark leather spine at y = -0.062
-    b.add_box((0.0, -0.063, 0.084), (0.042, 0.010, 0.168), zone=0, part="root")
-
-    # Back cover (-X side) + left half page block (hinges slightly back when opened)
-    b.add_box((-0.019, 0.000, 0.084), (0.007, 0.128, 0.168), zone=0, part="back_leaf")
-    b.add_box((-0.008, -0.002, 0.084), (0.015, 0.118, 0.156), zone=1, part="back_leaf")
-    for sy in (-0.052, 0.052):
-        for sz in (0.012, 0.156):
-            b.add_box((-0.023, sy, sz), (0.004, 0.018, 0.018), zone=2, part="back_leaf")
-
-    # Front cover (+X side) + right half page block (hinges wide open 115 deg!)
-    b.add_box((0.019, 0.000, 0.084), (0.007, 0.128, 0.168), zone=0, part="front_leaf")
-    b.add_box((0.008, -0.002, 0.084), (0.015, 0.118, 0.156), zone=1, part="front_leaf")
-    # Brass corner bosses on front cover
-    for sy in (-0.052, 0.052):
-        for sz in (0.012, 0.156):
-            b.add_box((0.023, sy, sz), (0.004, 0.018, 0.018), zone=2, part="front_leaf")
-    # Brass clasp strap & crimson wax medallion on front cover
-    b.add_box((0.023, 0.048, 0.084), (0.006, 0.032, 0.018), zone=2, part="front_leaf")
-    b.add_diamond_gem((0.025, 0.004, 0.086), 0.005, 0.022, 0.028, sides=4, zone=3, part="front_leaf")
-
-    def anim(part: str, f: int) -> tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]:
-        t = _ease_open_16(f)
-        if part == "front_leaf":
-            # Hinge open into a wide V-spread displaying both rune-inscribed pages toward +X/+Y
-            return ((0.016, -0.058, 0.084), (0.0, 0.0, -t * 0.92), (0.0, 0.0, 0.0))
-        if part == "back_leaf":
-            return ((-0.016, -0.058, 0.084), (0.0, 0.0, t * 0.42), (0.0, 0.0, 0.0))
-        return ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))
-
-    atlas = build_quad_atlas("oxblood_cloth", "rune_pages", "tarnished_brass", "wax_seal", seed=111)
-    return {
-        "id": "wake_register",
-        "title": "Wake Register",
-        "category": "pickup",
-        "subdir": "pickups",
-        "builder": b,
-        "atlas": atlas,
-        "frames": ANIM_FRAMES,
-        "anim_fn": anim,
-        "action": "open_register",
-        "grip_m": (0.0, -0.058, 0.084),
-        "max_tris": 350,
-    }
 
 
 # ---------------------------------------------------------------------------
-# 6 Munition Caskets (1 empty + 5 loaded 6-round caskets, 16 frames each)
+# 5 Munition Caskets (1 empty + 5 loaded 6-round caskets, 16 frames each)
 # ---------------------------------------------------------------------------
 
-def build_casket(kind: str | None) -> dict[str, Any]:
+def build_casket(kind: str) -> dict[str, Any]:
+    if kind not in ROUND_SPECS:
+        raise ValueError(f"Unsupported casket ammunition: {kind}")
     """Angular brass-cornered 6-cell divided ammo casket (16f lid closed -> open)."""
     b = AngularMeshBuilder()
     # Dimensions: 11.6 cm wide along Y, 6.8 cm deep along X, 4.4 cm closed height
@@ -1619,7 +1425,7 @@ def export_item(spec: dict[str, Any], out_root: Path) -> dict[str, Any]:
 
 def main() -> None:
     specs = [
-        # 11 Active Inventory Pickups
+        # 7 Active Inventory Pickups
         build_mercy_phial(),
         build_pilgrim_lantern(),
         build_incense_cone(),
@@ -1627,12 +1433,7 @@ def main() -> None:
         build_salt_purse(),
         build_armour_patchwork(),
         build_sharpening_stone(),
-        build_mourning_coin(),
-        build_wax_pass(),
-        build_lancet_key(),
-        build_wake_register(),
-        # 6 Munition Caskets
-        build_casket(None),
+        # 5 Munition Caskets
         build_casket("plain"),
         build_casket("heavy"),
         build_casket("cinder"),
@@ -1660,7 +1461,7 @@ def main() -> None:
             f"size={meta['bounds_rest_m']['size']} | {meta['model']}"
         )
 
-    print(f"\nBuilt {len(results)}/22 Saturn/PSX pickup, casket & cartridge MD3s cleanly.")
+    print(f"\nBuilt {len(results)}/17 Saturn/PSX pickup, casket & cartridge MD3s cleanly.")
 
 
 if __name__ == "__main__":

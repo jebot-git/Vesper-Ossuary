@@ -40,7 +40,7 @@ def produce(executable, output):
     with tempfile.TemporaryDirectory() as tmp:
         captures = Path(tmp)
         for key, _ in ENCOUNTERS:
-            subprocess.run([executable, "--root", ROOT, "--asset-mode", "standard",
+            subprocess.run([executable, "--root", ROOT,
                             "--preview-combat", key, "--preview", captures / key],
                            env={**os.environ, "SDL_VIDEODRIVER": "offscreen"}, check=True)
         frames = []

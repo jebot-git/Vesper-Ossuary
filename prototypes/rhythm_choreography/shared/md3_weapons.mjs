@@ -35,36 +35,7 @@ export const WEAPON_SETS = [
     title: 'Infirmary Relic (Weathered Iron & Tarnished Brass)',
     palette: 'Weathered iron, tarnished brass, chalky bone, muted oxblood',
   },
-  {
-    id: 'set_02_sanctum_gilded',
-    shortLabel: '02 · Sanctum Gilded',
-    title: 'Sanctum Gilded (Votive Gold & Crimson Velvet)',
-    palette: 'Gilded brass, liturgical crimson, ivory, cathedral polish',
-  },
-  {
-    id: 'set_03_serrated_ossuary',
-    shortLabel: '03 · Serrated Ossuary',
-    title: 'Serrated Ossuary (Charred Bone & Oxblood)',
-    palette: 'Charred bone, dark iron, dried oxblood, stark contrast',
-  },
-  {
-    id: 'set_04_clockwork_alchemist',
-    shortLabel: '04 · Clockwork Alchemist',
-    title: 'Clockwork Alchemist (Verdigris Bronze & Teal)',
-    palette: 'Oxidized verdigris bronze, teal patina, brass instruments',
-  },
-  {
-    id: 'set_05_ashen_siege',
-    shortLabel: '05 · Ashen Siege',
-    title: 'Ashen Siege (Cold Forged Steel & Ash)',
-    palette: 'Cold forged steel, slate ash, gunmetal, siege wear',
-  },
-  {
-    id: 'set_06_n64_phantasm',
-    shortLabel: '06 · N64 Phantasm',
-    title: 'N64 Phantasm (Crisp Retro Cobalt & Silver)',
-    palette: 'Crisp retro cobalt, silver, bold 4-bit N64/PSX palette',
-  },
+
 ];
 
 export const DEFAULT_SET_ID = WEAPON_SETS[0].id;
@@ -398,7 +369,7 @@ async function fetchMD3(url) {
 }
 
 /**
- * Load a weapon set manifest (set_01_infirmary_relic .. set_06_n64_phantasm)
+ * Load a weapon set manifest (set_01_infirmary_relic)
  * and index its 24 weapons by class and slot_id.
  */
 export async function loadWeaponSet(setId = DEFAULT_SET_ID, options = {}) {

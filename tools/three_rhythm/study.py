@@ -133,7 +133,7 @@ def compare(host, output, folder, export):
     for mode, root, caption in [('rhythm', ROOT, 'Current'), ('rhythm-recovery', ROOT, 'Recovery + gait'),
                                 ('rhythm-recovery', pack, 'Recovery + Three.js poses')]:
         frames = folder/f'take-{len(streams)}'
-        subprocess.run([host, '--root', root, '--asset-mode', 'standard', '--preview-combat', mode,
+        subprocess.run([host, '--root', root, '--preview-combat', mode,
                         '--preview', frames], check=True, env={**os.environ, 'SDL_VIDEODRIVER': 'offscreen'})
         trace = [(frames/file).read_bytes() for file in ('camera.tsv', 'transport.tsv')]
         if reference is not None and reference != trace:

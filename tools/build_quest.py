@@ -52,9 +52,9 @@ def manifest_for(tmp, navigation):
     return path
 
 
-def package(tmp, navigation, output, include_hd=False):
+def package(tmp, navigation, output):
     game = tmp / "assets/game"
-    stage(game, ENGINE, include_hd)
+    stage(game, ENGINE)
     licenses = game / "licenses"
     for source, name in [(DEPS / "sdl2/LICENSE.txt", "SDL2.txt"), (DEPS / "openxr-android/META-INF/LICENSE", "openxr.txt"),
                          (NDK / "NOTICE", "Android-NDK.txt"), (NDK / "NOTICE.toolchain", "Android-toolchain.txt")]:
@@ -103,7 +103,6 @@ def package(tmp, navigation, output, include_hd=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--navigation", action="store_true", help="Package the standalone dungeon playtest recorder")
-    parser.add_argument("--include-hd", action="store_true", help="Include the optional HD graphics pack")
     options = parser.parse_args()
     output = OUTPUT.with_name("vesper-navigation-quest3-arm64.apk") if options.navigation else OUTPUT
     if "JAVA_HOME" in os.environ:
@@ -115,5 +114,5 @@ if __name__ == "__main__":
     run("cmake", "--build", BUILD, "--parallel", "4")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=BUILD) as temporary:
-        package(Path(temporary), options.navigation, output, options.include_hd)
+        package(Path(temporary), options.navigation, output)
     print(output)

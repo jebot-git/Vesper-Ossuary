@@ -484,7 +484,7 @@ def _export_standalone_armour(out_dir: Path, set_skins: dict[str, str]) -> list[
 
 
 # ---------------------------------------------------------------------------
-# Animated Doppelganger Exporter (7 MD3s: 6 full sets + 1 patchwork)
+# Animated Doppelganger Exporter (6 full sets)
 # ---------------------------------------------------------------------------
 
 def _export_doppelgangers(
@@ -500,18 +500,7 @@ def _export_doppelgangers(
         (set_id, f"Doppelganger ({ACTIVE_SETS[set_id]['name']})", {s: set_id for s in SLOTS})
         for set_id in SET_ORDER
     ]
-    variants.append(
-        (
-            "patchwork",
-            "Doppelganger (Patchwork)",
-            {
-                "head": "moon_paladin",
-                "body": "reliquary_escort",
-                "arms": "gate_custodian",
-                "legs": "blind_suturer",
-            },
-        )
-    )
+
 
     for variant_id, display_name, loadout in variants:
         # Surface 0: shadow-mannequin core

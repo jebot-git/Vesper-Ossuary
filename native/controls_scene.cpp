@@ -82,10 +82,6 @@ struct ControlsScene::State {
     Avatar avatar;
     ControlsArt art;
     WeaponMotion weaponMotion;
-    bool hdModels=false;
-    std::set<std::string> hdDenizens;
-    std::optional<ControlsArt> canonicalArt;
-    std::optional<DungeonMotion> canonicalMotion;
     InjuryArt injuries;
     CombatRecipes sprites;
     retrofx::Library retroEffects;
@@ -271,7 +267,7 @@ struct ControlsScene::State {
             RelicBatches sampled;
             model->place(sampled,psxPose(run.denizen,run.enemyYaw),psxFrame(*model,stage,run.attack.seconds,target->staggerSeconds()),psxScale(*model));
             for(const auto& [_,part]:sampled.meshes)skin.insert(skin.end(),part.begin(),part.end());
-        }else motionFor(run,run.enemyAsset(),stage).draw(skin,canonicalFor(run.enemyAsset(),stage)?*canonicalArt:art,
+        }else motionFor(run,run.enemyAsset(),stage).draw(skin,art,
             run.enemyAsset(),{run.denizen,iron::angles(run.enemyYaw)},1.f,run.time,run.gait,stage,
             run.attack.seconds,run.attack.counter,target->staggerSeconds());
         return *(rhythmTargets[index]=rhythm::surfaceTarget(skin,targetCenter(),motion.head.p,static_cast<int>(zone)));
@@ -769,9 +765,9 @@ struct ControlsScene::State {
             const auto clip=reviewRecovery || f.due>=0 || f.flashTime>0?f.animation:-1.;
             const auto* psxModel=psxEnemy(dungeon->residentKey(),i+1);
             if(psxModel)psxModel->place(relicGeometry,psxPose(f.foot,f.yaw),psxFrame(*psxModel,stage,clip,f.foe->staggerSeconds(),false),psxScale(*psxModel,art.height(f.asset)));
-            else motionFor(*dungeon,f.asset,stage).draw(meshes[0],canonicalFor(f.asset,stage)?*canonicalArt:art,
+            else motionFor(*dungeon,f.asset,stage).draw(meshes[0],art,
                 f.asset,pose,1.f,dungeon->time,f.gait,std::min(3,stage),clip,false,f.foe->staggerSeconds());
-            if(!psxModel && !(hdModels && stage==0 && hdDenizens.contains(f.asset)))
+            if(!psxModel)
                 injuries.apply(meshes[0],begin,f.id,pose,stage,dungeon->time,0,nullptr);
             if(!paused && !open && combatMotion.active() && (f.due>=0 || f.flashTime>0)){
                 auto& cue=meshes[meleeCueBatch];
@@ -1284,70 +1280,8 @@ struct ControlsScene::State {
         give("cinder_cartridges",Place::Pack,4);
 
     }
-    void setHdModels(bool enabled,bool persist) {
-        const auto selected=enabled?assetsRoot/"hd":assetsRoot;
-        ControlsArt nextArt(selected);
-        WeaponMotion nextWeapon(selected);
-        DungeonMotion nextDungeon(selected);
-        if(enabled){
-            // The archived HD pack predates the current long weapons and
-            // pistols. Keep their rest meshes and moving joints together.
-            ControlsArt standardArt(assetsRoot);
-            WeaponMotion standardMotion(assetsRoot);
-            // Inventory, worn armour and the sack use their standard geometry in both modes.
-            std::set<std::string> legacyAssets{"player/trail-sack.glb"};
-            for(const auto& [key,def]:inv.itemDefinitions())
-                if(def.kind!=Kind::Weapon)legacyAssets.insert(def.asset);
-            for(const auto& load:loads)
-                legacyAssets.insert(load.roundAsset);
-            for(const auto& asset:legacyAssets)nextArt.useModel(standardArt,asset);
-            for(const auto& weapon:profiles.at("weapons")){
-                if(!weapon.value("available",false))continue;
-                const bool pistol=weapon.at("family")=="pistol";
-                if(!pistol && weapon.at("contacts").at("supportGrip").is_null())continue;
-                const auto key=weapon.at("asset").get<std::string>();
-                nextArt.useModel(standardArt,key);
-                nextWeapon.useModel(standardMotion,key);
-            }
-        }
-        if(!nextArt.sameModels(art) || !nextWeapon.sameModels(weaponMotion))
-            throw std::runtime_error("Incompatible optional model pack");
-        DungeonMotion original(assetsRoot);
-        if(!nextDungeon.sameModels(original))throw std::runtime_error("Incompatible optional denizen pack");
-        nextWeapon.validateTopology(nextArt);nextDungeon.validateTopology(nextArt);
-        std::set<std::string> changed;
-        std::optional<ControlsArt> fallbackArt;
-        std::optional<DungeonMotion> fallbackMotion;
-        if(enabled){
-            std::ifstream manifest(assetsRoot/"hd/manifest.json");
-            const auto doc=Json::parse(manifest);
-            for(const auto& row:doc.at("denizens")){
-                const auto key=row.get<std::string>();
-                if(!nextArt.hasModel(key))throw std::runtime_error("Unknown HD actor");
-                changed.insert(key);
-            }
-            fallbackArt.emplace(assetsRoot);
-            fallbackMotion.emplace(assetsRoot);
-        }
-        if(persist){
-            const auto path=defaultSlot().parent_path()/"graphics.txt";
-            std::filesystem::create_directories(path.parent_path());
-            auto temporary=path;temporary+=".tmp";
-            std::ofstream out(temporary,std::ios::trunc);
-            out.exceptions(std::ios::badbit|std::ios::failbit);
-            out<<(enabled?"hd\n":"standard\n");out.close();
-            std::filesystem::rename(temporary,path);
-        }
-        art=std::move(nextArt);weaponMotion=std::move(nextWeapon);
-        if(dungeon)dungeon->motion=std::move(nextDungeon);
-        canonicalArt=std::move(fallbackArt);canonicalMotion=std::move(fallbackMotion);
-        hdDenizens=std::move(changed);hdModels=enabled;
-    }
-    bool canonicalFor(const std::string& asset,int stage)const {
-        return hdModels && stage>0 && hdDenizens.contains(asset);
-    }
-    const DungeonMotion& motionFor(const DungeonRun& run,const std::string& asset,int stage)const {
-        return canonicalFor(asset,stage)?*canonicalMotion:run.motion;
+    const DungeonMotion& motionFor(const DungeonRun& run,const std::string&,int)const {
+        return run.motion;
     }
     iron::Quaternion bodyRotation()const{return iron::compose(combatMotion.map(Pose{}).q,iron::angles(torsoYaw));}
     Vec3 body(Vec3 p) const {return motion.head.p+rotate(bodyRotation(),p);}
@@ -3070,11 +3004,7 @@ struct ControlsScene::State {
             if(openedMenu)pauseMenu.open(motion.head,dead);
             else if(changed){pauseMenu.anchor=motion.head;pauseMenu.resetInput();}
             auto action=pauseMenu.sample(input,fire,bool(dungeon),rhythmEnabled);
-            if(action==MenuAction::HDModels){
-                try {setHdModels(!hdModels,true);pauseMenu.report(hdModels?"HD MODELS ENABLED":"STANDARD MODELS ENABLED");}
-                catch(const std::exception&) {pauseMenu.report("HD MODEL PACK UNAVAILABLE");}
-            }
-            else if(action==MenuAction::RhythmStyle){
+            if(action==MenuAction::RhythmStyle){
                 if(!rhythmEnabled)pauseMenu.report("RHYTHM MODE DISABLED");
                 else{
                     const auto selected=nocte::next(nocteState.mode);
@@ -3991,12 +3921,12 @@ struct ControlsScene::State {
                 mimic_art::draw(meshes[0],pose,run.attack.seconds);
             }else if(run.isDouble())drawDouble();
             else if(psxModel)psxModel->place(relicGeometry,psxPose(run.denizen,run.enemyYaw),psxFrame(*psxModel,stage,run.attack.seconds,target->staggerSeconds()),psxScale(*psxModel));
-            else motionFor(run,run.enemyAsset(),stage).draw(meshes[0],canonicalFor(run.enemyAsset(),stage)?*canonicalArt:art,run.enemyAsset(),pose,1.f,stage==4?0:run.phase,stage==4?0:run.gait,std::min(3,stage),run.attack.seconds,run.attack.counter,target->staggerSeconds());
+            else motionFor(run,run.enemyAsset(),stage).draw(meshes[0],art,run.enemyAsset(),pose,1.f,stage==4?0:run.phase,stage==4?0:run.gait,std::min(3,stage),run.attack.seconds,run.attack.counter,target->staggerSeconds());
             const auto found=run.wounds.find(run.residentKey());
             const Pose* detached=found!=run.wounds.end() && found->second.severedAt?&*found->second.severedAt:nullptr;
             const float peak=run.attack.counter?20.f:28.f;
             const float reach=std::max(0.f,1.f-std::abs(float(run.attack.seconds*30)-peak)/8.f);
-            if(!psxModel && run.mimic.active<0 && !run.isDouble() && !(hdModels && stage==0 && hdDenizens.contains(run.enemyAsset())))injuries.apply(meshes[0],start,run.actorId(),pose,stage,run.time,reach,detached);
+            if(!psxModel && run.mimic.active<0 && !run.isDouble())injuries.apply(meshes[0],start,run.actorId(),pose,stage,run.time,reach,detached);
             if(!rhythmEnabled && !paused && run.attack.seconds>=0 && run.enemyPresent() && player.champion.alive()){
                 const auto& move=attacks.at("actors").at(run.actorId()).at(run.attack.counter?"counter":"attack");
                 const float frame=float(run.attack.seconds*30);
@@ -4061,10 +3991,10 @@ struct ControlsScene::State {
             const auto start=meshes[0].size();
             const auto* psxModel=psxEnemy(run.residentKey(true));
             if(psxModel)psxModel->place(relicGeometry,psxPose(*run.partner,run.partnerYaw),psxFrame(*psxModel,stage,-1,partnerTarget->staggerSeconds(),false),psxScale(*psxModel,art.height(run.enemyAsset(true))));
-            else motionFor(run,run.enemyAsset(true),stage).draw(meshes[0],canonicalFor(run.enemyAsset(true),stage)?*canonicalArt:art,run.enemyAsset(true),pose,1.f,stage==4?0:run.time,.0f,std::min(stage,3));
+            else motionFor(run,run.enemyAsset(true),stage).draw(meshes[0],art,run.enemyAsset(true),pose,1.f,stage==4?0:run.time,.0f,std::min(stage,3));
             const auto wound=run.wounds.find(run.residentKey(true));
             const Pose* detached=wound!=run.wounds.end() && wound->second.severedAt?&*wound->second.severedAt:nullptr;
-            if(!psxModel && !(hdModels && stage==0 && hdDenizens.contains(run.enemyAsset(true))))injuries.apply(meshes[0],start,run.actorId(true),pose,stage,run.time,0,detached);
+            if(!psxModel)injuries.apply(meshes[0],start,run.actorId(true),pose,stage,run.time,0,detached);
         }
         if(dungeon){
             const auto& chamber=dungeon->layout.room();
@@ -4373,7 +4303,7 @@ struct ControlsScene::State {
         if(paused){
             // The pause choices take over the foreground text layer.
             meshes[menuBatch].clear();
-            pauseMenu.draw(meshes[menuBatch],bool(dungeon),dungeon?dungeon->layout.room().level:0,muted,volume,hdModels,rhythmEnabled?nocte::name(nocteState.mode):nullptr);
+            pauseMenu.draw(meshes[menuBatch],bool(dungeon),dungeon?dungeon->layout.room().level:0,muted,volume,rhythmEnabled?nocte::name(nocteState.mode):nullptr);
         }
         auto& skinned=avatar.mesh();auto split=skinned.begin()+avatar.bareVertexCount();
         meshes[skinBatch].insert(meshes[skinBatch].end(),skinned.begin(),split);
@@ -4408,10 +4338,6 @@ std::vector<SoundEvent> ControlsScene::takeSounds(){std::vector<SoundEvent> out;
 void ControlsScene::finishRoomSetup(){state->paused=false;state->menuReady=false;state->menuHeld=true;state->interrupt();}
 float ControlsScene::soundGain()const{return state->muted?0.f:state->volume*.01f;}
 bool ControlsScene::soundMuted()const{return state->muted;}
-bool ControlsScene::overrideModelMode(bool hd){
-    try {state->setHdModels(hd,false);return true;}catch(const std::exception&){return false;}
-}
-bool ControlsScene::hdModelMode()const{return state->hdModels;}
 const ControlsArt& ControlsScene::modelArt()const{return state->art;}
 MenuAction ControlsScene::takeMenuAction(){return std::exchange(state->pendingMenu,MenuAction::None);}
 void ControlsScene::menuFeedback(std::string text){state->pauseMenu.report(std::move(text));}
@@ -4444,7 +4370,6 @@ void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamb
     state->dungeon=std::make_unique<DungeonRun>(state->assetsRoot,seed,width,depth,chamber,expanded);
     state->dungeon->rhythmGroups=state->rhythmEnabled;
     if(state->rhythmEnabled)state->dungeon->refreshArt();
-    if(state->hdModels)state->dungeon->motion=DungeonMotion(state->assetsRoot/"hd");
     auto& bag=state->inv;
     bool lamp=false,incense=false;
     for(const auto& [id,item]:bag.items()){lamp|=item.key=="pilgrim_lantern";incense|=item.key=="incense_cone";}
@@ -4637,7 +4562,6 @@ void ControlsScene::restore(const Json& saved){
         if(d.contains("wings"))savedWings=d.at("wings").get<dungeon::DungeonLayout::WingCounts>();
         resume=std::make_unique<DungeonRun>(state->assetsRoot,d.at("seed"),size.width,size.depth,d.at("chamber"),state->dungeon->layout.expandedFootprint(),savedWings?&*savedWings:nullptr);
         resume->rhythmGroups=state->rhythmEnabled;
-        if(state->hdModels)resume->motion=DungeonMotion(state->assetsRoot/"hd");
         resume->layout.enter(d.at("chamber"),d.at("complete"));
         if(d.contains("carrier")){
             const auto& c=d.at("carrier");resume->layout.restoreCarrier(c.at("progress"),c.at("upper"),c.at("aboard"));

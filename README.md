@@ -2,11 +2,13 @@
 
 An original gothic infirmary for a first-person, grid-based dungeon crawler. The production game uses the Mecha Hack XR / Iron Soldier XR C++ graphics and sound engine, with desktop and standalone Quest OpenXR in mind. Godot is an optional initial prototype tool.
 
-## Humanoid denizen studies
+## Current game assets
 
-[Browse the twelve humanoid enemy collections](prototypes/denizen_studies/index.html) or open the [landmark contact sheet](prototypes/denizen_studies/landmarks.webp). Each collection covers all eight floors, with four-sided designs, movement and attack notes, and floor-specific mimic disguises.
+The rhythm client uses the [PSX district roster](prototypes/cc0_enemy_roster_psx/manifest.json), [district chests and modular armour](prototypes/psx_props_armour/manifest.json), and [backpack and pickups](prototypes/psx_backpack_pickups/manifest.json). The [Infirmary Relic weapon pack](prototypes/cc0_weapon_studies/README.md) contains its 24 fitted weapons and source credits.
 
 ## Rhythm combat prototype
+
+The native rhythm prototype equips the 24 weapons from the CC0 Infirmary Relic set. It loads the original MD3s and their TGA skins at runtime. Pistols use the authored cylinder, hammer and trigger animations, and rifles use the lever and bolt animations. [Weapon manifest](prototypes/cc0_weapon_studies/sets/set_01_infirmary_relic/manifest.json)
 
 The native dungeon client plays the nine-track Vesper soundtrack. Approach a group to enter beat-timed combat. The score moves you between opponents while your tracked hands aim, guard, strike or cast. Defeat the group or retreat to return to tracked walking. [Track list, beatmaps and controls](audio/rhythm/README.md)
 
@@ -14,7 +16,7 @@ The illustrated field manual explains how to read inscriptions, treat wounds, us
 
 The [game design rules](DESIGN.md) define directional VR melee, ranged weak-point ripostes, enemy references and texture-led art direction.
 
-The current roster includes 34 denizens and two special enemies, the mimic and the doppelganger. Six of the denizens appear in regular dungeon patrols. [Browse all 36 enemies](review/enemy-gallery/index.html)
+The PSX roster provides 32 district denizens and two roamers; dedicated district mimics and a doppelganger use the props pack.
 
 ![Approaching the bell-headed warden](review/encounter.jpg)
 
@@ -30,7 +32,7 @@ Build from the repository root on the Linux development machine. The scripts wri
 
 The desktop clients use the active OpenXR runtime. The Linux packaging script uses Fedora/Nobara RPM metadata. Cross-builds reuse the sibling Mecha Hack XR target builds and the Iron Soldier XR dependency cache. Windows also uses libpng from the sibling fltk-vr tree. Quest uses Android SDK platform 34, build-tools 36.1.0, NDK 29.0.14206865, and a JDK. The default sideload build uses the local Android debug keystore.
 
-Explore the [animated Three.js enemy roster](tools/three_rhythm/remodel/README.md) and the [Three.js equipment gallery](tools/three_rhythm/equipment/README.md) to inspect 36 active enemies including the Mimic and Doppelganger, 24 weapons, 20 items and inventory accessories, and six modular outfits.
+Explore the [Nocte rhythm prototypes](prototypes/nocte_rhythm_combat/README.md) for the retained interactive combat studies.
 
 Playable builds use the standard models. The HD equipment and denizen authoring studies are kept in a separate local archive.
 

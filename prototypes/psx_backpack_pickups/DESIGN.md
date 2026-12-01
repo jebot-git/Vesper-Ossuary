@@ -6,7 +6,7 @@ All dimensions, socket offsets, and interaction rules are derived directly from:
 - `native/controls_scene.cpp` (`cell`, `handle`, `lanternHook`, `doll`, `bookRest`, `beltPocket`, `drawPack`)
 - `native/vr_inventory.hpp` & `native/ammunition.hpp` (`loads` order & colours, 24-slot capacity)
 - `player/vr-controls.md` (physical grab, stow, lantern clip, grimoire dock, map unfold, waist reload)
-- `player/trail-sack.glb` (`0.414 × 0.2778 × 0.624 m`) and `tools/three_rhythm/equipment/items.mjs`
+- `player/trail-sack.glb` (`0.414 × 0.2778 × 0.624 m`)
 
 ---
 
@@ -81,3 +81,5 @@ Formula: `(x_md3, y_md3, z_md3) = (gz, gx, gy)`.
 
 - **Dimensions**: Width `~0.39 m` (`Y ∈ [-0.195, +0.195]`), depth `~0.11 m` (shallow waist curve), height `~0.095 m` (`Z ∈ [0.0, +0.095]`, grounded at `z = 0`).
 - **Tags**: `tag_origin`, `tag_slot_plain`, `tag_slot_heavy`, `tag_slot_cinder`, `tag_slot_bile`, `tag_slot_aether` (each slot tag sits at the top mouth of its corresponding pocket for direct waist-pull cartridge drawing and 6-round casket pouring).
+
+After regenerating the active models, refresh their manifest from the repository root with `python3 prototypes/psx_backpack_pickups/refresh_manifest.py`. The manifest is the active roster; retired studies are not rebuilt.

@@ -2,17 +2,12 @@
   "schema_version": 1,
   "style": "saturn_psx_angular",
   "counts": {
-    "total": 47,
+    "total": 46,
     "armour": 24,
     "chests": 8,
     "mimics": 8,
-    "doppelgangers": 7,
+    "doppelgangers": 6,
     "unique_skins": 23
-  },
-  "sheets": {
-    "armour": "armour_sheet.jpg",
-    "chests_mimics": "chests_mimics_sheet.jpg",
-    "doppelgangers": "doppelgangers_sheet.jpg"
   },
   "entries": [
     {
@@ -2969,95 +2964,6 @@
         ]
       },
       "md3_sha256": "51c3144d1d585b15a0b827fd5b6cb971f0ce36866fc39f050cc9652f9150dc4e",
-      "category": "doppelganger"
-    },
-    {
-      "id": "doppelganger_patchwork",
-      "variant": "patchwork",
-      "name": "Doppelganger (Patchwork)",
-      "style": "saturn_psx_angular",
-      "target_height_m": 1.78,
-      "model": "models/doppelgangers/doppelganger_patchwork.md3",
-      "core_skin": "skins/doppel_core_a353ba4f92c0.tga",
-      "armour_loadout": {
-        "head": "moon_paladin",
-        "body": "reliquary_escort",
-        "arms": "gate_custodian",
-        "legs": "blind_suturer"
-      },
-      "skins": [
-        "skins/armour_blind_suturer_ae24be8c46f5.tga",
-        "skins/armour_gate_custodian_6ba2b95c6e1f.tga",
-        "skins/armour_moon_paladin_6fb50a700357.tga",
-        "skins/armour_reliquary_escort_6759e8e63238.tga",
-        "skins/doppel_core_a353ba4f92c0.tga"
-      ],
-      "tex_size": 256,
-      "frames": 36,
-      "fps": 15,
-      "attack_peak_frame": 20,
-      "clips": {
-        "rest": {
-          "start": 0,
-          "count": 1
-        },
-        "idle": {
-          "start": 1,
-          "count": 12
-        },
-        "tell_strike": {
-          "start": 13,
-          "count": 12
-        },
-        "stagger": {
-          "start": 25,
-          "count": 11
-        }
-      },
-      "tags": [
-        "tag_origin",
-        "tag_head",
-        "tag_weakpoint",
-        "tag_weapon"
-      ],
-      "surfaces": 5,
-      "triangles": 798,
-      "vertices": 2394,
-      "bounds_rest_m": {
-        "min": [
-          -0.16,
-          -0.3175,
-          0.0
-        ],
-        "max": [
-          0.8681,
-          0.3175,
-          1.955
-        ],
-        "size": [
-          1.0281,
-          0.635,
-          1.955
-        ]
-      },
-      "byte_size": 737332,
-      "validation": {
-        "valid": true,
-        "frames": 36,
-        "surfaces": 5,
-        "triangles": 798,
-        "vertices": 2394,
-        "height_m": 1.9551,
-        "z_min_m": 0.0,
-        "z_max_m": 1.9551,
-        "tags": [
-          "tag_head",
-          "tag_origin",
-          "tag_weakpoint",
-          "tag_weapon"
-        ]
-      },
-      "md3_sha256": "7800ea5e2f69bd9de9b03cecaf6265d4e33f2c566ca9aa238258aaa559b87272",
       "category": "doppelganger"
     }
   ]

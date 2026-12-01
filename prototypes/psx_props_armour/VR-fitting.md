@@ -11,3 +11,5 @@ blender -b --factory-startup --python-exit-code 1 -P tools/cook_psx_wearables.py
 ```
 
 The mirror actor draws the animated face, torso and legs from the authored doppelganger. Its visible head, body and leg armour come from the corresponding animated set surfaces for the player's actual equipment. Its hands, sleeves and held weapons reflect the currently tracked pose. This supports mixed sets and empty equipment slots. The generated index and fitted archive ship under `player/`.
+
+After regenerating the active models, refresh their manifest from the repository root with `python3 prototypes/psx_props_armour/refresh_manifest.py`. The manifest is the active roster; retired studies are not rebuilt.

@@ -217,10 +217,10 @@
         "author": "City Building G...",
         "url": "https://opengameart.org/content/3d-horror-game-monster",
         "license": "CC0 1.0",
-        "source_path": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/Idle.fbx"
+        "source_path": "3d-horror-game-monster/extracted/Poses/Poses/Idle.fbx"
       },
-      "source_path": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/Idle.fbx",
-      "source_texture": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Colors/Colors/Black/test_StingrayPBS1SG_AlbedoTransparency.png",
+      "source_path": "3d-horror-game-monster/extracted/Poses/Poses/Idle.fbx",
+      "source_texture": "3d-horror-game-monster/extracted/Colors/Colors/Black/test_StingrayPBS1SG_AlbedoTransparency.png",
       "force_atlas": false,
       "grade_blend": 0.28,
       "max_tris": 4600,
@@ -552,9 +552,9 @@
         "author": "kooow",
         "url": "https://opengameart.org/content/glutton-demon",
         "license": "CC0 1.0",
-        "source_path": "/tmp/vesper_cc0_enemies_cache/glutton-demon/glutton_final_0.blend"
+        "source_path": "glutton-demon/glutton_final_0.blend"
       },
-      "source_path": "/tmp/vesper_cc0_enemies_cache/glutton-demon/glutton_final_0.blend",
+      "source_path": "glutton-demon/glutton_final_0.blend",
       "force_atlas": true,
       "grade_blend": 0.28,
       "max_tris": 4600,
@@ -886,9 +886,9 @@
         "author": "unknown",
         "url": "https://opengameart.org/content/3d-angler-man",
         "license": "CC0 1.0",
-        "source_path": "/tmp/vesper_cc0_enemies_cache/3d-angler-man/wranglerman.blend"
+        "source_path": "3d-angler-man/wranglerman.blend"
       },
-      "source_path": "/tmp/vesper_cc0_enemies_cache/3d-angler-man/wranglerman.blend",
+      "source_path": "3d-angler-man/wranglerman.blend",
       "force_atlas": false,
       "grade_blend": 0.28,
       "max_tris": 4600,
@@ -1550,9 +1550,9 @@
         "author": "City Building G...",
         "url": "https://opengameart.org/content/3d-horror-game-monster",
         "license": "CC0 1.0",
-        "source_path": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/Idle.fbx"
+        "source_path": "3d-horror-game-monster/extracted/Poses/Poses/Idle.fbx"
       },
-      "source_path": "/tmp/vesper_cc0_enemies_cache/3d-horror-game-monster/extracted/Poses/Poses/Idle.fbx",
+      "source_path": "3d-horror-game-monster/extracted/Poses/Poses/Idle.fbx",
       "force_atlas": true,
       "grade_blend": 0.28,
       "max_tris": 4600,
