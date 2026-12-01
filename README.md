@@ -2,6 +2,10 @@
 
 An original gothic infirmary for a first-person, grid-based dungeon crawler. The production game uses the Mecha Hack XR / Iron Soldier XR C++ graphics and sound engine, with desktop and standalone Quest OpenXR in mind. Godot is an optional initial prototype tool.
 
+## Alternate denizen studies
+
+[Browse the twelve enemy collections](prototypes/denizen_studies/index.html) or open the [landmark contact sheet](prototypes/denizen_studies/landmarks.webp). Each collection covers all eight floors, with four-sided designs, movement and attack notes, and floor-specific mimic disguises.
+
 ## Rhythm combat prototype
 
 The native dungeon client plays the nine-track Vesper soundtrack. Approach a group to enter beat-timed combat. The score moves you between opponents while your tracked hands aim, guard, strike or cast. Defeat the group or retreat to return to tracked walking. [Track list, beatmaps and controls](audio/rhythm/README.md)

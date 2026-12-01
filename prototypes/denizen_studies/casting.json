@@ -1,0 +1,2776 @@
+{
+  "rules": {
+    "locals_per_floor": 4,
+    "landmark_local_slot": 4,
+    "roamer_probability_after_visitor_draw": "1/6",
+    "adjacent_visitor_probability_at_shared_threshold": "1/32",
+    "adjacent_visitor_pool": "Non-landmark locals from the adjacent district; only the first or last encounter at a shared boundary.",
+    "specials": {
+      "doppelganger": "Mirror encounter",
+      "mimic": "Local container encounter"
+    },
+    "revisit": "Preserve the encounter slot draw."
+  },
+  "sets": {
+    "01_the_sounding_line": {
+      "title": "The Sounding Line",
+      "roamers": [
+        {
+          "name": "Knuckle Buoy",
+          "form": 33
+        },
+        {
+          "name": "Dead Reckoner",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "The Wet Reflection",
+        "form": 35
+      },
+      "mimic": {
+        "name": "The Dry Berth"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "Keel Scrape",
+          "locals": [
+            {
+              "name": "Limpet Pilot",
+              "form": 1
+            },
+            {
+              "name": "Draught Eel",
+              "form": 2
+            },
+            {
+              "name": "Keel Sister",
+              "form": 3
+            },
+            {
+              "name": "Carrack Widow",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Dry Berth — Pilot’s tackle chest",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "Net Loft",
+          "locals": [
+            {
+              "name": "Netting Jack",
+              "form": 5
+            },
+            {
+              "name": "Trawl Kite",
+              "form": 6
+            },
+            {
+              "name": "Skein Whelk",
+              "form": 7
+            },
+            {
+              "name": "Haul Mother",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Dry Berth — Net-mending hamper",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Lime Pool",
+          "locals": [
+            {
+              "name": "Chalk Fry",
+              "form": 9
+            },
+            {
+              "name": "Bathyscope",
+              "form": 10
+            },
+            {
+              "name": "Scald Skate",
+              "form": 11
+            },
+            {
+              "name": "Kiln Whale",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Dry Berth — Lime sample jar",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "Chart Room",
+          "locals": [
+            {
+              "name": "Margin Sole",
+              "form": 13
+            },
+            {
+              "name": "Sounding Nail",
+              "form": 14
+            },
+            {
+              "name": "Bearing Pup",
+              "form": 15
+            },
+            {
+              "name": "Latitude Head",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Dry Berth — Chart drawer",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "Bilge Lock",
+          "locals": [
+            {
+              "name": "Gate Brood",
+              "form": 17
+            },
+            {
+              "name": "Tar Snail",
+              "form": 18
+            },
+            {
+              "name": "Plug Brother",
+              "form": 19
+            },
+            {
+              "name": "Ballast Choir",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Dry Berth — Bilge plug locker",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Pearl Steps",
+          "locals": [
+            {
+              "name": "Spat Runner",
+              "form": 21
+            },
+            {
+              "name": "Nacre Sleeve",
+              "form": 22
+            },
+            {
+              "name": "Graft Diver",
+              "form": 23
+            },
+            {
+              "name": "The Unstrung Pearl",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Dry Berth — Pearl assay case",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "Breaker Walk",
+          "locals": [
+            {
+              "name": "Spindrift Foal",
+              "form": 25
+            },
+            {
+              "name": "Fluke Keeper",
+              "form": 26
+            },
+            {
+              "name": "Tide Flea",
+              "form": 27
+            },
+            {
+              "name": "Weather Ear",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Dry Berth — Storm-lamp carrier",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "The Last Sounding",
+          "locals": [
+            {
+              "name": "Dredge Child",
+              "form": 29
+            },
+            {
+              "name": "Lead Line",
+              "form": 30
+            },
+            {
+              "name": "Widow's Anchor",
+              "form": 31
+            },
+            {
+              "name": "The Keel Below",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Dry Berth — Lead-line drum",
+            "form": 43
+          }
+        }
+      ]
+    },
+    "02_vestment_house": {
+      "title": "Vestment House",
+      "roamers": [
+        {
+          "name": "Buttonhole Scout",
+          "form": 33
+        },
+        {
+          "name": "Processional Singer",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "The Wrong Fitting",
+        "form": 35
+      },
+      "mimic": {
+        "name": "The Bottom Hem"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "Lint Stair",
+          "locals": [
+            {
+              "name": "Lint Button",
+              "form": 1
+            },
+            {
+              "name": "Half Stocking",
+              "form": 2
+            },
+            {
+              "name": "Selvedge Runner",
+              "form": 3
+            },
+            {
+              "name": "The Long Petticoat",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Bottom Hem — Button tin",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "Carding Hall",
+          "locals": [
+            {
+              "name": "Nap Child",
+              "form": 5
+            },
+            {
+              "name": "Carding Mistress",
+              "form": 6
+            },
+            {
+              "name": "Flock Moth",
+              "form": 7
+            },
+            {
+              "name": "Whole Fleece",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Bottom Hem — Carding basket",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Blue Dyewell",
+          "locals": [
+            {
+              "name": "Woad Diver",
+              "form": 9
+            },
+            {
+              "name": "Tint Fugitive",
+              "form": 10
+            },
+            {
+              "name": "Vat Bubble",
+              "form": 11
+            },
+            {
+              "name": "The Running Colour",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Bottom Hem — Dye-salt crock",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "Pattern Table",
+          "locals": [
+            {
+              "name": "Allowance",
+              "form": 13
+            },
+            {
+              "name": "Dart Pigeon",
+              "form": 14
+            },
+            {
+              "name": "Bias Wheel",
+              "form": 15
+            },
+            {
+              "name": "Dressmaker's Double",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Bottom Hem — Pattern folio",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "The Fitting Cage",
+          "locals": [
+            {
+              "name": "Stay Kitten",
+              "form": 17
+            },
+            {
+              "name": "Try-on Hand",
+              "form": 18
+            },
+            {
+              "name": "Basting Flea",
+              "form": 19
+            },
+            {
+              "name": "The Fitting Witness",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Bottom Hem — Stay case",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Pleat Chapel",
+          "locals": [
+            {
+              "name": "Organ Pleat",
+              "form": 21
+            },
+            {
+              "name": "Cassock Fly",
+              "form": 22
+            },
+            {
+              "name": "Prayer Spool",
+              "form": 23
+            },
+            {
+              "name": "Fourfold Cantor",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Bottom Hem — Hymnal box",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "Mending Dormitory",
+          "locals": [
+            {
+              "name": "Rucked Sheet",
+              "form": 25
+            },
+            {
+              "name": "Sleepless Thimble",
+              "form": 26
+            },
+            {
+              "name": "Ladder Stitch",
+              "form": 27
+            },
+            {
+              "name": "The Seam Allowance",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Bottom Hem — Cot-linen hamper",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "Last Procession",
+          "locals": [
+            {
+              "name": "Funeral Bow",
+              "form": 29
+            },
+            {
+              "name": "Widow's Selvage",
+              "form": 30
+            },
+            {
+              "name": "Bridesmaid Knot",
+              "form": 31
+            },
+            {
+              "name": "The Hand Within",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Bottom Hem — Glove drawer",
+            "form": 43
+          }
+        }
+      ]
+    },
+    "03_the_listening_works": {
+      "title": "The Listening Works",
+      "roamers": [
+        {
+          "name": "Wax Breadcrumb",
+          "form": 33
+        },
+        {
+          "name": "Walking Receiver",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "Feedback Portrait",
+        "form": 35
+      },
+      "mimic": {
+        "name": "The Sound Drawer"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "Ear Check",
+          "locals": [
+            {
+              "name": "Canal Mite",
+              "form": 1
+            },
+            {
+              "name": "Threshold Meter",
+              "form": 2
+            },
+            {
+              "name": "Pocket Listener",
+              "form": 3
+            },
+            {
+              "name": "Chief Examiner",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Sound Drawer — Earplug tin",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "Whistle Shop",
+          "locals": [
+            {
+              "name": "Steam Otter",
+              "form": 5
+            },
+            {
+              "name": "Whistle Blister",
+              "form": 6
+            },
+            {
+              "name": "Reed Loper",
+              "form": 7
+            },
+            {
+              "name": "The Stopped Flute",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Sound Drawer — Whistle drawer",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Copper Mill",
+          "locals": [
+            {
+              "name": "Copper Pinna",
+              "form": 9
+            },
+            {
+              "name": "Sheet Beater",
+              "form": 10
+            },
+            {
+              "name": "Lobed Riveter",
+              "form": 11
+            },
+            {
+              "name": "Mill Foreman",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Sound Drawer — Rivet hopper",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "Dead Room",
+          "locals": [
+            {
+              "name": "Blank Disc",
+              "form": 13
+            },
+            {
+              "name": "Dead-Air Bat",
+              "form": 14
+            },
+            {
+              "name": "Baffle Girl",
+              "form": 15
+            },
+            {
+              "name": "The Listening Test",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Sound Drawer — Meter case",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "Resonance Stair",
+          "locals": [
+            {
+              "name": "Flight Counter",
+              "form": 17
+            },
+            {
+              "name": "Riser Cat",
+              "form": 18
+            },
+            {
+              "name": "Echo Toad",
+              "form": 19
+            },
+            {
+              "name": "Missing Octave",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Sound Drawer — Tuning-fork case",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Hammer Deck",
+          "locals": [
+            {
+              "name": "Felt Hammer",
+              "form": 21
+            },
+            {
+              "name": "Anvil Skate",
+              "form": 22
+            },
+            {
+              "name": "Ringing Worm",
+              "form": 23
+            },
+            {
+              "name": "The Great Stapes",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Sound Drawer — Felt pad bin",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "The Quiet Shift",
+          "locals": [
+            {
+              "name": "Shift Whistler",
+              "form": 25
+            },
+            {
+              "name": "Blanket Moth",
+              "form": 26
+            },
+            {
+              "name": "Wristwatch",
+              "form": 27
+            },
+            {
+              "name": "Tinnitus Queen",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Sound Drawer — Lunch pail",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "Bell Foundation",
+          "locals": [
+            {
+              "name": "Bell Foetus",
+              "form": 29
+            },
+            {
+              "name": "Clapper Calf",
+              "form": 30
+            },
+            {
+              "name": "Bronze Cochlea",
+              "form": 31
+            },
+            {
+              "name": "First Impact",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Sound Drawer — Bell pattern chest",
+            "form": 43
+          }
+        }
+      ]
+    },
+    "04_grafts_without_stock": {
+      "title": "Grafts Without Stock",
+      "roamers": [
+        {
+          "name": "Gleaner Midge",
+          "form": 33
+        },
+        {
+          "name": "Pollen Courier",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "The Second Cutting",
+        "form": 35
+      },
+      "mimic": {
+        "name": "The Nursery Bed"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "Root Collar",
+          "locals": [
+            {
+              "name": "Collar Slug",
+              "form": 1
+            },
+            {
+              "name": "Heel Shoot",
+              "form": 2
+            },
+            {
+              "name": "Root Hare",
+              "form": 3
+            },
+            {
+              "name": "The Unburied Graft",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Nursery Bed — Rooting pot",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "Scion Shelf",
+          "locals": [
+            {
+              "name": "Scion Wasp",
+              "form": 5
+            },
+            {
+              "name": "Cutting Child",
+              "form": 6
+            },
+            {
+              "name": "Grafting Knife",
+              "form": 7
+            },
+            {
+              "name": "The Blind Union",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Nursery Bed — Scion sleeve",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Gum Orchard",
+          "locals": [
+            {
+              "name": "Gum Button",
+              "form": 9
+            },
+            {
+              "name": "Amber Ox",
+              "form": 10
+            },
+            {
+              "name": "Slit Tongue",
+              "form": 11
+            },
+            {
+              "name": "The Weeping Row",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Nursery Bed — Gum crock",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "Pollen Loft",
+          "locals": [
+            {
+              "name": "Pollen Thief",
+              "form": 13
+            },
+            {
+              "name": "Anther Kite",
+              "form": 14
+            },
+            {
+              "name": "Dust Collector",
+              "form": 15
+            },
+            {
+              "name": "The Sixth Stamen",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Nursery Bed — Pollen sieve",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "Fruit Hospital",
+          "locals": [
+            {
+              "name": "Canker Porter",
+              "form": 17
+            },
+            {
+              "name": "Cot Nurse",
+              "form": 18
+            },
+            {
+              "name": "Bandage Creeper",
+              "form": 19
+            },
+            {
+              "name": "Isolation Fruit",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Nursery Bed — Fruit carrying tray",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Cider Sump",
+          "locals": [
+            {
+              "name": "Press Gosling",
+              "form": 21
+            },
+            {
+              "name": "Pomace Rind",
+              "form": 22
+            },
+            {
+              "name": "Sump Boy",
+              "form": 23
+            },
+            {
+              "name": "The Counterweight",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Nursery Bed — Pomace bin",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "Seed Exchange",
+          "locals": [
+            {
+              "name": "Germ Carrier",
+              "form": 25
+            },
+            {
+              "name": "Chaff Doe",
+              "form": 26
+            },
+            {
+              "name": "Broker's Pip",
+              "form": 27
+            },
+            {
+              "name": "The Open Packet",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Nursery Bed — Seed strongbox",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "Winter Stock",
+          "locals": [
+            {
+              "name": "Dormant Bud",
+              "form": 29
+            },
+            {
+              "name": "Winter Spinner",
+              "form": 30
+            },
+            {
+              "name": "Rime Gull",
+              "form": 31
+            },
+            {
+              "name": "The Root That Remembers",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "The Nursery Bed — Cold-frame basket",
+            "form": 43
+          }
+        }
+      ]
+    },
+    "05_stone_that_remembers": {
+      "title": "The Stone That Remembers",
+      "roamers": [
+        {
+          "name": "Tailings Mouse",
+          "form": 33
+        },
+        {
+          "name": "Fault Cantor",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "Assay Double",
+        "form": 35
+      },
+      "mimic": {
+        "name": "Hollow Inclusion"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "Trial Pit",
+          "locals": [
+            {
+              "name": "Chalk Taster",
+              "form": 1
+            },
+            {
+              "name": "Wedge Foal",
+              "form": 2
+            },
+            {
+              "name": "Byssus Lump",
+              "form": 3
+            },
+            {
+              "name": "The Prospecting Mother",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Hollow Inclusion · Sample drawer",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "The Spoil Stair",
+          "locals": [
+            {
+              "name": "Spoil Lark",
+              "form": 5
+            },
+            {
+              "name": "Hewer's Thumb",
+              "form": 6
+            },
+            {
+              "name": "Bitumen Kisser",
+              "form": 7
+            },
+            {
+              "name": "The Survey Chain",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Hollow Inclusion · Sieve hamper",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Slate Nursery",
+          "locals": [
+            {
+              "name": "Slate Hen",
+              "form": 9
+            },
+            {
+              "name": "Pith Miner",
+              "form": 10
+            },
+            {
+              "name": "Fissure Runner",
+              "form": 11
+            },
+            {
+              "name": "The Seam That Walks",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Hollow Inclusion · Slate tablet case",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "Core Shed",
+          "locals": [
+            {
+              "name": "Dust Pearl",
+              "form": 13
+            },
+            {
+              "name": "Chert Ladle",
+              "form": 14
+            },
+            {
+              "name": "Blind Lode",
+              "form": 15
+            },
+            {
+              "name": "The Folding Face",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Hollow Inclusion · Core tube rack",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "The Lime Bath",
+          "locals": [
+            {
+              "name": "Flint Gosling",
+              "form": 17
+            },
+            {
+              "name": "Lot's Eyelid",
+              "form": 18
+            },
+            {
+              "name": "Droop Counter",
+              "form": 19
+            },
+            {
+              "name": "The Core Library",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Hollow Inclusion · Lime hod",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Crosscut Survey",
+          "locals": [
+            {
+              "name": "Surveyor's Comma",
+              "form": 21
+            },
+            {
+              "name": "Lime Widow",
+              "form": 22
+            },
+            {
+              "name": "Shingle Calf",
+              "form": 23
+            },
+            {
+              "name": "The Fan Fault",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Hollow Inclusion · Survey level case",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "Shale Lift",
+          "locals": [
+            {
+              "name": "Rind Chime",
+              "form": 25
+            },
+            {
+              "name": "Bore Finger",
+              "form": 26
+            },
+            {
+              "name": "Pillwheel",
+              "form": 27
+            },
+            {
+              "name": "The Lift Engineer",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Hollow Inclusion · Lift wage box",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "The Witness Seam",
+          "locals": [
+            {
+              "name": "Lode Bat",
+              "form": 29
+            },
+            {
+              "name": "Nodule Nurse",
+              "form": 30
+            },
+            {
+              "name": "Spawl Dog",
+              "form": 31
+            },
+            {
+              "name": "The Last Measurement",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Hollow Inclusion · Geode reliquary",
+            "form": 43
+          }
+        }
+      ]
+    },
+    "06_the_last_matinee": {
+      "title": "The Last Matinée",
+      "roamers": [
+        {
+          "name": "Call Sheet",
+          "form": 33
+        },
+        {
+          "name": "Announcer of Falls",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "Curtain Double",
+        "form": 35
+      },
+      "mimic": {
+        "name": "Mislaid Property"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "Ticket Arcade",
+          "locals": [
+            {
+              "name": "Ticket Taker",
+              "form": 1
+            },
+            {
+              "name": "Pleat Dog",
+              "form": 2
+            },
+            {
+              "name": "Spangle Finch",
+              "form": 3
+            },
+            {
+              "name": "The Gate Hoop",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Mislaid Property · Ticket drawer",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "Rope Walk",
+          "locals": [
+            {
+              "name": "String Rat",
+              "form": 5
+            },
+            {
+              "name": "Ring Tick",
+              "form": 6
+            },
+            {
+              "name": "Pointe Widow",
+              "form": 7
+            },
+            {
+              "name": "The Laugh Collector",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Mislaid Property · Rope coffer",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Prop Hospital",
+          "locals": [
+            {
+              "name": "Painted Spoon",
+              "form": 9
+            },
+            {
+              "name": "Cheek Clapper",
+              "form": 10
+            },
+            {
+              "name": "Cord Mite",
+              "form": 11
+            },
+            {
+              "name": "The Vanishing Bed",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Mislaid Property · Paint pot",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "Sawhorse Ring",
+          "locals": [
+            {
+              "name": "Wing Understudy",
+              "form": 13
+            },
+            {
+              "name": "Sawbuck Doe",
+              "form": 14
+            },
+            {
+              "name": "Foul Juggler",
+              "form": 15
+            },
+            {
+              "name": "The Narrow Drum",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Mislaid Property · Peg chest",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "Aerial Ward",
+          "locals": [
+            {
+              "name": "Fivepenny Nest",
+              "form": 17
+            },
+            {
+              "name": "Balance Lamb",
+              "form": 18
+            },
+            {
+              "name": "Loop Leech",
+              "form": 19
+            },
+            {
+              "name": "The Bone Ladder",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Mislaid Property · Hat basket",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Dress Cages",
+          "locals": [
+            {
+              "name": "Crinoline Pup",
+              "form": 21
+            },
+            {
+              "name": "Cymbal Flea",
+              "form": 22
+            },
+            {
+              "name": "The Passing Hat",
+              "form": 23
+            },
+            {
+              "name": "The Peg Choir",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Mislaid Property · Mask cabinet",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "Marching Tunnel",
+          "locals": [
+            {
+              "name": "Ribbon Fitter",
+              "form": 25
+            },
+            {
+              "name": "Suture Walker",
+              "form": 26
+            },
+            {
+              "name": "Drum Louse",
+              "form": 27
+            },
+            {
+              "name": "The Catcher's Mouth",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Mislaid Property · Drum case",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "The Empty Ring",
+          "locals": [
+            {
+              "name": "Catenary",
+              "form": 29
+            },
+            {
+              "name": "Left Shoe Alone",
+              "form": 30
+            },
+            {
+              "name": "Parade Moth",
+              "form": 31
+            },
+            {
+              "name": "The Closing Act",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Mislaid Property · Collecting box",
+            "form": 43
+          }
+        }
+      ]
+    },
+    "07_below_the_pack": {
+      "title": "Below the Pack",
+      "roamers": [
+        {
+          "name": "Sleet Louse",
+          "form": 33
+        },
+        {
+          "name": "Aurora Caller",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "Warm Shadow",
+        "form": 35
+      },
+      "mimic": {
+        "name": "Winter Stomach"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "Brine Beach",
+          "locals": [
+            {
+              "name": "Brine Sifter",
+              "form": 1
+            },
+            {
+              "name": "Frost Lentil",
+              "form": 2
+            },
+            {
+              "name": "Gasket Seal",
+              "form": 3
+            },
+            {
+              "name": "The Tuning Fork",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Winter Stomach · Ration drawer",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "Pelagic Stove",
+          "locals": [
+            {
+              "name": "Snow Finger",
+              "form": 5
+            },
+            {
+              "name": "Cairn Tibia",
+              "form": 6
+            },
+            {
+              "name": "Wake Bat",
+              "form": 7
+            },
+            {
+              "name": "The White Socket",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Winter Stomach · Stove scuttle",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Pressure Field",
+          "locals": [
+            {
+              "name": "Drift Calf",
+              "form": 9
+            },
+            {
+              "name": "Pelt Bailer",
+              "form": 10
+            },
+            {
+              "name": "Stove Eel",
+              "form": 11
+            },
+            {
+              "name": "The Pressure Garden",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Winter Stomach · Bait pail",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "Green Ice",
+          "locals": [
+            {
+              "name": "Melt Ear",
+              "form": 13
+            },
+            {
+              "name": "Split Toe",
+              "form": 14
+            },
+            {
+              "name": "Flurry Spindle",
+              "form": 15
+            },
+            {
+              "name": "The Pack Bellows",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Winter Stomach · Auger case",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "The Fog Stack",
+          "locals": [
+            {
+              "name": "Countercurrent",
+              "form": 17
+            },
+            {
+              "name": "Blue Knuckle",
+              "form": 18
+            },
+            {
+              "name": "Lichen Cradle",
+              "form": 19
+            },
+            {
+              "name": "The Filter Kite",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Winter Stomach · Oil hopper",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Heated Shelf",
+          "locals": [
+            {
+              "name": "Calving Palm",
+              "form": 21
+            },
+            {
+              "name": "False Auk",
+              "form": 22
+            },
+            {
+              "name": "Thaw Pigeon",
+              "form": 23
+            },
+            {
+              "name": "The Hearing Sled",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Winter Stomach · Medicine safe",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "Calving Steps",
+          "locals": [
+            {
+              "name": "Lance Lentil",
+              "form": 25
+            },
+            {
+              "name": "Cutwater",
+              "form": 26
+            },
+            {
+              "name": "Snowblind Root",
+              "form": 27
+            },
+            {
+              "name": "The Open Lead",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Winter Stomach · Winch housing",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "The Open Lead",
+          "locals": [
+            {
+              "name": "Brash Gnat",
+              "form": 29
+            },
+            {
+              "name": "Rime Broker",
+              "form": 30
+            },
+            {
+              "name": "Flipper Crutch",
+              "form": 31
+            },
+            {
+              "name": "The Last Breathing Hole",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Winter Stomach · Specimen urn",
+            "form": 43
+          }
+        }
+      ]
+    },
+    "08_tenant_lung": {
+      "title": "The Tenant Lung",
+      "roamers": [
+        {
+          "name": "Joist Beetle",
+          "form": 33
+        },
+        {
+          "name": "Hallway Voice",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "The Other Private Door",
+        "form": 35
+      },
+      "mimic": {
+        "name": "Rent Receiver"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "Front Steps",
+          "locals": [
+            {
+              "name": "Threshold Mouse",
+              "form": 1
+            },
+            {
+              "name": "Drain Slipper",
+              "form": 2
+            },
+            {
+              "name": "Porch Midge",
+              "form": 3
+            },
+            {
+              "name": "The Tenant Below",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Rent Receiver · Parcel drawer",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "Key Gallery",
+          "locals": [
+            {
+              "name": "Knob Louse",
+              "form": 5
+            },
+            {
+              "name": "Mullion Doe",
+              "form": 6
+            },
+            {
+              "name": "Keyhole Spool",
+              "form": 7
+            },
+            {
+              "name": "The Shutter Widow",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Rent Receiver · Key coffer",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Tile Kitchens",
+          "locals": [
+            {
+              "name": "Grout Bee",
+              "form": 9
+            },
+            {
+              "name": "Stair Rod",
+              "form": 10
+            },
+            {
+              "name": "Cistern Hand",
+              "form": 11
+            },
+            {
+              "name": "The Load-Bearing Son",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Rent Receiver · Tile jar",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "Sloping Attic",
+          "locals": [
+            {
+              "name": "Batting Sled",
+              "form": 13
+            },
+            {
+              "name": "Cornice Bat",
+              "form": 14
+            },
+            {
+              "name": "Soft Landing",
+              "form": 15
+            },
+            {
+              "name": "The Rafter Dog",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Rent Receiver · Tool case",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "The Cupboard Row",
+          "locals": [
+            {
+              "name": "Drywall Flea",
+              "form": 17
+            },
+            {
+              "name": "Lint Brush",
+              "form": 18
+            },
+            {
+              "name": "Hatch Grub",
+              "form": 19
+            },
+            {
+              "name": "The Empty Cupboard",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Rent Receiver · Linen hamper",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Cistern Landing",
+          "locals": [
+            {
+              "name": "Flue Nursery",
+              "form": 21
+            },
+            {
+              "name": "Ridge Hand",
+              "form": 22
+            },
+            {
+              "name": "Skirting Sickle",
+              "form": 23
+            },
+            {
+              "name": "The Door That Kneels",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Rent Receiver · Stopcock cabinet",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "Chimney Heart",
+          "locals": [
+            {
+              "name": "Chimney Kip",
+              "form": 25
+            },
+            {
+              "name": "Closet Toe",
+              "form": 26
+            },
+            {
+              "name": "Gable Worm",
+              "form": 27
+            },
+            {
+              "name": "The Gutter Choir",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Rent Receiver · Ash pan",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "Vacant Hall",
+          "locals": [
+            {
+              "name": "Laid Table",
+              "form": 29
+            },
+            {
+              "name": "False Riser",
+              "form": 30
+            },
+            {
+              "name": "Mortar Finch",
+              "form": 31
+            },
+            {
+              "name": "The House at Rest",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Rent Receiver · Rent box",
+            "form": 43
+          }
+        }
+      ]
+    },
+    "09_house_of_the_last_blink": {
+      "title": "House of the Last Blink",
+      "roamers": [
+        {
+          "name": "Mote Under Glass",
+          "form": 33
+        },
+        {
+          "name": "The Long Eyewitness",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "The Delayed Pupil",
+        "form": 35
+      },
+      "mimic": {
+        "name": "Blink Case"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "The Lamp Queue",
+          "locals": [
+            {
+              "name": "Blink Sentry",
+              "form": 1
+            },
+            {
+              "name": "Waking Thread",
+              "form": 2
+            },
+            {
+              "name": "Milky Kite",
+              "form": 3
+            },
+            {
+              "name": "Keeper of the Last Lamp",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Blink Case — Lamp-trimming box",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "Dormitory of Thin Curtains",
+          "locals": [
+            {
+              "name": "Sleep Crumb",
+              "form": 5
+            },
+            {
+              "name": "Nod Carpenter",
+              "form": 6
+            },
+            {
+              "name": "Vellum Floater",
+              "form": 7
+            },
+            {
+              "name": "The Bed With One Eye Open",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Blink Case — Bedside spectacles case",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Clock Attic",
+          "locals": [
+            {
+              "name": "Hourglass Squinter",
+              "form": 9
+            },
+            {
+              "name": "Watchman's Coil",
+              "form": 10
+            },
+            {
+              "name": "Wick-Lid Beetle",
+              "form": 11
+            },
+            {
+              "name": "Nine-Minute Witness",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Blink Case — Watch oil drum",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "The Shuttered Meridian",
+          "locals": [
+            {
+              "name": "Dayblind Calf",
+              "form": 13
+            },
+            {
+              "name": "Spare Retina",
+              "form": 14
+            },
+            {
+              "name": "The Looking Worm",
+              "form": 15
+            },
+            {
+              "name": "The Noon Error",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Blink Case — Survey transit case",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "Yawning Arcade",
+          "locals": [
+            {
+              "name": "Yawn Funnel",
+              "form": 17
+            },
+            {
+              "name": "Milkglass Shiver",
+              "form": 18
+            },
+            {
+              "name": "Dormer Guest",
+              "form": 19
+            },
+            {
+              "name": "The Leftward Dream",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Blink Case — Curtain-weight hamper",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Glass Chart Room",
+          "locals": [
+            {
+              "name": "Second Shutter",
+              "form": 21
+            },
+            {
+              "name": "Blackspot Borer",
+              "form": 22
+            },
+            {
+              "name": "Parallax Crab",
+              "form": 23
+            },
+            {
+              "name": "The Unexposed Plate",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Blink Case — Chart-slide drawer",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "Dawn Parapet",
+          "locals": [
+            {
+              "name": "Dawn Rag",
+              "form": 25
+            },
+            {
+              "name": "Marginal Eye",
+              "form": 26
+            },
+            {
+              "name": "Ciliary Bell",
+              "form": 27
+            },
+            {
+              "name": "Godmother of Glare",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Blink Case — Signal mirror locker",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "The Last Bed",
+          "locals": [
+            {
+              "name": "Last Lid",
+              "form": 29
+            },
+            {
+              "name": "Cataract Purl",
+              "form": 30
+            },
+            {
+              "name": "Needle at Sunrise",
+              "form": 31
+            },
+            {
+              "name": "The Eye That Woke Alone",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Blink Case — Bed-foot blanket chest",
+            "form": 43
+          }
+        }
+      ]
+    },
+    "10_the_cellar_with_teeth": {
+      "title": "The Cellar with Teeth",
+      "roamers": [
+        {
+          "name": "Crumb Rat",
+          "form": 33
+        },
+        {
+          "name": "Cellar Whistle",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "The Aftertaste",
+        "form": 35
+      },
+      "mimic": {
+        "name": "Palate Crock"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "Brining Room",
+          "locals": [
+            {
+              "name": "Pickle Prawn",
+              "form": 1
+            },
+            {
+              "name": "Peel Mouse",
+              "form": 2
+            },
+            {
+              "name": "Vinegar Cantor",
+              "form": 3
+            },
+            {
+              "name": "The Brining Knee",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Palate Crock — Salt keeper",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "Warm Proofing Gallery",
+          "locals": [
+            {
+              "name": "Proofling",
+              "form": 5
+            },
+            {
+              "name": "Wooden Spoon Calf",
+              "form": 6
+            },
+            {
+              "name": "Gluten Shuttle",
+              "form": 7
+            },
+            {
+              "name": "The Dough That Remembers",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Palate Crock — Proofing cloche",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Whey Steps",
+          "locals": [
+            {
+              "name": "Whey Louse",
+              "form": 9
+            },
+            {
+              "name": "False Curd",
+              "form": 10
+            },
+            {
+              "name": "Pastry Skate",
+              "form": 11
+            },
+            {
+              "name": "Rennet Widow",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Palate Crock — Whey churn",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "The Open Fermenter",
+          "locals": [
+            {
+              "name": "Brass Belcher",
+              "form": 13
+            },
+            {
+              "name": "Pellicle Dog",
+              "form": 14
+            },
+            {
+              "name": "Little Tapworm",
+              "form": 15
+            },
+            {
+              "name": "The Overflow",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Palate Crock — Cooper’s sample cask",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "Apple Press Hall",
+          "locals": [
+            {
+              "name": "Press Ratchet",
+              "form": 17
+            },
+            {
+              "name": "Pulp Canoe",
+              "form": 18
+            },
+            {
+              "name": "Must Colander",
+              "form": 19
+            },
+            {
+              "name": "The Pipsmith",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Palate Crock — Pip drawer",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Hanging Cure",
+          "locals": [
+            {
+              "name": "Hanging Crud",
+              "form": 21
+            },
+            {
+              "name": "Saumure Eel",
+              "form": 22
+            },
+            {
+              "name": "Rind Sailer",
+              "form": 23
+            },
+            {
+              "name": "The Long Cure",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Palate Crock — Hanging spice hamper",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "Candle Cellar",
+          "locals": [
+            {
+              "name": "Candling Grub",
+              "form": 25
+            },
+            {
+              "name": "Yeast Rib",
+              "form": 26
+            },
+            {
+              "name": "The Unripe Wheel",
+              "form": 27
+            },
+            {
+              "name": "Mother in the Rind",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Palate Crock — Tallow crock",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "Table for One",
+          "locals": [
+            {
+              "name": "Feast Skimmer",
+              "form": 29
+            },
+            {
+              "name": "Course of Fingers",
+              "form": 30
+            },
+            {
+              "name": "Heel of the Loaf",
+              "form": 31
+            },
+            {
+              "name": "The Table Swallows Last",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Palate Crock — Lidded tureen",
+            "form": 43
+          }
+        }
+      ]
+    },
+    "11_the_marrows_on_air": {
+      "title": "The Marrows on Air",
+      "roamers": [
+        {
+          "name": "Contact Flea",
+          "form": 33
+        },
+        {
+          "name": "Interval Signal",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "The Returned Voice",
+        "form": 35
+      },
+      "mimic": {
+        "name": "Listening Cabinet"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "Contact Pit",
+          "locals": [
+            {
+              "name": "Dial Trilobite",
+              "form": 1
+            },
+            {
+              "name": "Bandworm Receiver",
+              "form": 2
+            },
+            {
+              "name": "Static Vane",
+              "form": 3
+            },
+            {
+              "name": "Antenna of the Pit",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Listening Cabinet — Contact survey box",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "Relay Ossuary",
+          "locals": [
+            {
+              "name": "Dead Air Snail",
+              "form": 5
+            },
+            {
+              "name": "Waveband Walker",
+              "form": 6
+            },
+            {
+              "name": "Mouth of the Station",
+              "form": 7
+            },
+            {
+              "name": "The First Broadcast",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Listening Cabinet — Valve carrier",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Chord Quarry",
+          "locals": [
+            {
+              "name": "Flint Singer",
+              "form": 9
+            },
+            {
+              "name": "Tuning Cray",
+              "form": 10
+            },
+            {
+              "name": "Silt Spool",
+              "form": 11
+            },
+            {
+              "name": "The Chord in the Wall",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Listening Cabinet — Crystal drum",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "Tape Sluice",
+          "locals": [
+            {
+              "name": "Marrow Cassette",
+              "form": 13
+            },
+            {
+              "name": "Headless Lector",
+              "form": 14
+            },
+            {
+              "name": "Needlefish",
+              "form": 15
+            },
+            {
+              "name": "The Voice in Reverse",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Listening Cabinet — Tape transit case",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "Cable Trench",
+          "locals": [
+            {
+              "name": "Buried Piper",
+              "form": 17
+            },
+            {
+              "name": "Petrified Hiss",
+              "form": 18
+            },
+            {
+              "name": "Kilohertz Hog",
+              "form": 19
+            },
+            {
+              "name": "The Receiver's Jaw",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Listening Cabinet — Cable splice canister",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Mast Walk",
+          "locals": [
+            {
+              "name": "Quarter-Tone Kite",
+              "form": 21
+            },
+            {
+              "name": "Salt Crank",
+              "form": 22
+            },
+            {
+              "name": "Backscatter Polyp",
+              "form": 23
+            },
+            {
+              "name": "The Mast Below",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Listening Cabinet — Signal lamp locker",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "Copper Bellows",
+          "locals": [
+            {
+              "name": "Basalt Ear",
+              "form": 25
+            },
+            {
+              "name": "Valve Asleep",
+              "form": 26
+            },
+            {
+              "name": "Spark Caddis",
+              "form": 27
+            },
+            {
+              "name": "Dead Father's Channel",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Listening Cabinet — Bellows cabinet",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "The Silent Studio",
+          "locals": [
+            {
+              "name": "Drop Needle",
+              "form": 29
+            },
+            {
+              "name": "Side B",
+              "form": 30
+            },
+            {
+              "name": "The Shell in the Wire",
+              "form": 31
+            },
+            {
+              "name": "Silence at the Carrier",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Listening Cabinet — Master disc drawer",
+            "form": 43
+          }
+        }
+      ]
+    },
+    "12_the_unborn_observatory": {
+      "title": "The Unborn Observatory",
+      "roamers": [
+        {
+          "name": "Transit Seed",
+          "form": 33
+        },
+        {
+          "name": "Perigee Crier",
+          "form": 34
+        }
+      ],
+      "doppelganger": {
+        "name": "The Next Phase",
+        "form": 35
+      },
+      "mimic": {
+        "name": "Cradle Instrument"
+      },
+      "floors": [
+        {
+          "floor": 1,
+          "name": "Waxing Sill",
+          "locals": [
+            {
+              "name": "Umbilical Surveyor",
+              "form": 1
+            },
+            {
+              "name": "Pale Meniscus",
+              "form": 2
+            },
+            {
+              "name": "Little Flood",
+              "form": 3
+            },
+            {
+              "name": "The Waxing Child",
+              "form": 4
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Cradle Instrument — Ephemeris box",
+            "form": 36
+          }
+        },
+        {
+          "floor": 2,
+          "name": "The Flood Gauge",
+          "locals": [
+            {
+              "name": "Wax Sentinel",
+              "form": 5
+            },
+            {
+              "name": "Solar Midwife",
+              "form": 6
+            },
+            {
+              "name": "Rill Nurse",
+              "form": 7
+            },
+            {
+              "name": "The Second Contour",
+              "form": 8
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Cradle Instrument — Tide gauge case",
+            "form": 37
+          }
+        },
+        {
+          "floor": 3,
+          "name": "Transit Nursery",
+          "locals": [
+            {
+              "name": "Pod Walker",
+              "form": 9
+            },
+            {
+              "name": "Tidal Wick",
+              "form": 10
+            },
+            {
+              "name": "Eyeless Eclipse",
+              "form": 11
+            },
+            {
+              "name": "First Heart Under Glass",
+              "form": 12
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Cradle Instrument — Transit drum",
+            "form": 38
+          }
+        },
+        {
+          "floor": 4,
+          "name": "Apogee Sling",
+          "locals": [
+            {
+              "name": "Dust Cocoon",
+              "form": 13
+            },
+            {
+              "name": "Little Apogee",
+              "form": 14
+            },
+            {
+              "name": "Mother's Hitch",
+              "form": 15
+            },
+            {
+              "name": "The Egg at Standstill",
+              "form": 16
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Cradle Instrument — Counterweight basket",
+            "form": 39
+          }
+        },
+        {
+          "floor": 5,
+          "name": "Retrograde Stair",
+          "locals": [
+            {
+              "name": "Umbra Pup",
+              "form": 17
+            },
+            {
+              "name": "Retrograde Twin",
+              "form": 18
+            },
+            {
+              "name": "Apse Comet",
+              "form": 19
+            },
+            {
+              "name": "The Long Conjunction",
+              "form": 20
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Cradle Instrument — Dial transit chest",
+            "form": 40
+          }
+        },
+        {
+          "floor": 6,
+          "name": "Low Tide Gutter",
+          "locals": [
+            {
+              "name": "Low Tide Sieve",
+              "form": 21
+            },
+            {
+              "name": "Cradle Drift",
+              "form": 22
+            },
+            {
+              "name": "Pinhole Planet",
+              "form": 23
+            },
+            {
+              "name": "Mother of Small Orbits",
+              "form": 24
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Cradle Instrument — Water clock jar",
+            "form": 41
+          }
+        },
+        {
+          "floor": 7,
+          "name": "Breech Bridge",
+          "locals": [
+            {
+              "name": "Caul Kite",
+              "form": 25
+            },
+            {
+              "name": "Late Arrival",
+              "form": 26
+            },
+            {
+              "name": "Comet Kidney",
+              "form": 27
+            },
+            {
+              "name": "The Moon is Breech",
+              "form": 28
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Cradle Instrument — Caul litter",
+            "form": 42
+          }
+        },
+        {
+          "floor": 8,
+          "name": "The Unlit Meridian",
+          "locals": [
+            {
+              "name": "White Crater",
+              "form": 29
+            },
+            {
+              "name": "First Foot",
+              "form": 30
+            },
+            {
+              "name": "Night Pessary",
+              "form": 31
+            },
+            {
+              "name": "The Unborn Meridian",
+              "form": 32
+            }
+          ],
+          "mimic_disguise": {
+            "name": "Cradle Instrument — Birth register drawer",
+            "form": 43
+          }
+        }
+      ]
+    }
+  }
+}
