@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prototype 05 — Tactical Metronome (Bar-Chunked Choreography Cards)</title>
+<style>
+  :root {
+    --oxblood: #6b1d26;
+    --brass: #b89452;
+    --bone: #e2d8c5;
+    --teal: #3d6b66;
+    --teal-bright: #66b8ad;
+    --bg: #0c0d10;
+    --panel: rgba(14, 15, 19, 0.84);
+    --border: rgba(184, 148, 82, 0.38);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--bone); font-family: 'Segoe UI', system-ui, sans-serif; }
+  #viewport { position: fixed; inset: 0; }
+
+  /* Comfort Vignette Overlay */
+  #vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    background: radial-gradient(circle at center, rgba(0,0,0,0) 42%, rgba(6,6,9,0.92) 100%);
+    opacity: 0; transition: opacity 40ms linear;
+  }
+
+  /* Fermata Golden-Teal Rim */
+  #fermata-rim {
+    position: fixed; inset: 0; pointer-events: none; z-index: 6;
+    box-shadow: inset 0 0 90px rgba(102, 184, 173, 0.45), inset 0 0 24px rgba(184, 148, 82, 0.55);
+    opacity: 0; transition: opacity 120ms ease;
+  }
+
+  /* Top Header Bar */
+  #topbar {
+    position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 8px 14px; backdrop-filter: blur(6px);
+  }
+  .title-block h1 { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
+  .title-block p { font-size: 11px; color: #aaa59a; }
+  .controls-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select, button {
+    background: #171920; color: var(--bone); border: 1px solid var(--border);
+    border-radius: 4px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  }
+  button:hover { background: #242730; border-color: var(--brass); }
+  button.primary { background: var(--oxblood); border-color: var(--brass); font-weight: 600; }
+  button.primary:hover { background: #842530; }
+  button.active { background: var(--teal); border-color: var(--teal-bright); color: #fff; }
+
+  /* Telemetry & Stage Panel (Left) */
+  #telemetry {
+    position: fixed; top: 72px; left: 12px; width: 256px; z-index: 10;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; font-size: 12px; line-height: 1.5; backdrop-filter: blur(6px);
+  }
+  #telemetry h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--brass); margin-bottom: 6px; border-bottom: 1px solid rgba(184,148,82,0.22); padding-bottom: 4px; }
+  .metric { display: flex; justify-content: space-between; gap: 8px; }
+  .metric span:first-child { color: #9c978d; }
+  .metric span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .badge-fermata { color: var(--teal-bright); }
+  .badge-warn { color: #e2a452; }
+
+  /* Action Dock (Right) */
+  #actions {
+    position: fixed; top: 72px; right: 12px; width: 250px; z-index: 10;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; font-size: 12px; backdrop-filter: blur(6px);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  #actions h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--brass); border-bottom: 1px solid rgba(184,148,82,0.22); padding-bottom: 4px; }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn-full { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+  .kbd { font-size: 10px; padding: 1px 5px; border-radius: 3px; background: rgba(255,255,255,0.08); color: var(--brass); border: 1px solid rgba(184,148,82,0.3); }
+
+  /* 4-Pip Gothic Lancet Choreography Card HUD (Bottom Center) */
+  #card-hud {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 10;
+    width: min(760px, calc(100vw - 24px));
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; backdrop-filter: blur(6px);
+  }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; }
+  .card-header strong { color: var(--brass); letter-spacing: 0.06em; text-transform: uppercase; }
+  .card-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .slot {
+    position: relative; background: rgba(20, 22, 28, 0.9); border: 1px solid rgba(184,148,82,0.25);
+    border-radius: 5px; padding: 8px 10px; text-align: center; transition: transform 90ms ease, border-color 90ms ease;
+  }
+  .slot.active {
+    border-color: var(--bone); background: rgba(107, 29, 38, 0.45);
+    transform: translateY(-3px); box-shadow: 0 0 14px rgba(184, 148, 82, 0.35);
+  }
+  .slot.past { opacity: 0.48; border-color: rgba(61, 107, 102, 0.4); }
+  .slot.flanker { border-color: #d69847; }
+  .lancet-icon {
+    width: 12px; height: 22px; margin: 0 auto 5px;
+    clip-path: polygon(50% 0%, 100% 62%, 50% 100%, 0% 62%);
+    background: #9aa8a3;
+  }
+  .slot.active .lancet-icon { background: var(--bone); box-shadow: 0 0 8px #fff; }
+  .slot.flanker .lancet-icon { background: #d69847; }
+  .slot.past .lancet-icon { background: var(--teal); }
+  .slot-beat { font-size: 10px; color: #9c978d; text-transform: uppercase; }
+  .slot-label { font-size: 13px; font-weight: 700; color: var(--bone); margin-top: 2px; }
+  .slot-sub { font-size: 10px; color: var(--teal-bright); margin-top: 2px; }
+
+  #status-toast {
+    position: fixed; bottom: 144px; left: 50%; transform: translateX(-50%); z-index: 11;
+    background: rgba(15, 16, 20, 0.9); border: 1px solid var(--brass); border-radius: 20px;
+    padding: 5px 14px; font-size: 12px; color: var(--bone); opacity: 0; transition: opacity 150ms ease;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="viewport"></div>
+<div id="vignette"></div>
+<div id="fermata-rim"></div>
+
+<header id="topbar">
+  <div class="title-block">
+    <h1>Prototype 05 — Tactical Metronome</h1>
+    <p>Bar-Chunked Choreography Cards · Musical Fermata (0.25×) · Horizon-Stabilized Vaults · STAGE Return</p>
+  </div>
+  <div class="controls-row">
+    <select id="track-select" title="Rhythm Soundtrack"></select>
+    <select id="kit-select" title="Weapon Kit">
+      <option value="mixed" selected>Kit: Mixed</option>
+      <option value="blade">Kit: Blade</option>
+      <option value="gun">Kit: Gun</option>
+      <option value="polearm">Kit: Polearm</option>
+      <option value="rifle">Kit: Rifle</option>
+    </select>
+    <button id="btn-play" class="primary">Start Encounter</button>
+    <button id="btn-inversion" title="Toggle Opt-In Inversion for Vault-Hop">Inversion: OFF (I)</button>
+  </div>
+</header>
+
+<aside id="telemetry">
+  <h2>Live Telemetry</h2>
+  <div class="metric"><span>Beat / Bar</span><span id="m-beat">0 / Bar 1</span></div>
+  <div class="metric"><span>Audio Mode</span><span id="m-audio">Idle</span></div>
+  <div class="metric"><span>Enemy Speed</span><span id="m-rate">1.00×</span></div>
+  <div class="metric"><span>Fermata Desync</span><span id="m-desync">0 beats</span></div>
+  <div class="metric"><span>Active Move</span><span id="m-move">Hold</span></div>
+  <div class="metric"><span>Head Y (Cap 2.32m)</span><span id="m-heady">1.62 m</span></div>
+  <div class="metric"><span>Aisle X (±0.88m)</span><span id="m-headx">0.00 m</span></div>
+  <div class="metric"><span>Horizon Tilt</span><span id="m-tilt">0.0°</span></div>
+  <div class="metric"><span>Comfort Vignette</span><span id="m-vig">0%</span></div>
+  <div class="metric"><span>STAGE Anchor Dist</span><span id="m-dist">0.00 m</span></div>
+  <div class="metric"><span>Return Branch</span><span id="m-retmode">&lt;0.5m Blend (0.6s)</span></div>
+  <div class="metric"><span>Score / Streak</span><span id="m-score">0 / 0</span></div>
+</aside>
+
+<aside id="actions">
+  <h2>Tactical Controls</h2>
+  <button id="btn-strike" class="btn-full primary"><span>Strike / Parry / Intercept</span><span class="kbd">Space</span></button>
+  <button id="btn-reload" class="btn-full"><span>Reload Fermata (Breech/Lever)</span><span class="kbd">R</span></button>
+  <button id="btn-spell" class="btn-full"><span>Spellcast Fermata (Point)</span><span class="kbd">F</span></button>
+  <h2>Card Acrobatics</h2>
+  <div class="btn-grid">
+    <button id="btn-dash">Snap-Dash <span class="kbd">1</span></button>
+    <button id="btn-slide">Slide-Evade <span class="kbd">2</span></button>
+    <button id="btn-vault">Vault-Hop <span class="kbd">3</span></button>
+    <button id="btn-pivot">Wall-Pivot <span class="kbd">4</span></button>
+  </div>
+  <h2>STAGE Playspace Return</h2>
+  <button id="btn-return" class="btn-full"><span>Cease Combat &amp; Return</span><span class="kbd">E</span></button>
+  <div class="btn-grid">
+    <button id="btn-test-near">Offset 0.35m</button>
+    <button id="btn-test-far">Offset 1.15m</button>
+  </div>
+</aside>
+
+<div id="status-toast"></div>
+
+<section id="card-hud">
+  <div class="card-header">
+    <strong id="card-title">Choreography Card — Bar 1</strong>
+    <span id="card-next" style="color:#9c978d;">Next: —</span>
+  </div>
+  <div class="card-slots" id="card-slots"></div>
+</section>
+
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

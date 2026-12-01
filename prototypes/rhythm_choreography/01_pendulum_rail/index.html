@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>01 — Pendulum Rail | Vesper Ossuary Rhythm Choreography</title>
+<style>
+  :root {
+    --bg: #0b0c0e;
+    --panel: rgba(14, 17, 20, 0.86);
+    --border: rgba(182, 152, 92, 0.38);
+    --brass: #c9a66b;
+    --oxblood: #9b2c2c;
+    --teal: #4fa8a0;
+    --bone: #e2dac9;
+    --muted: #8a9299;
+    --focus: #58c7d4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--bone); font-family: "Courier New", ui-monospace, monospace; }
+  #viewport { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Bullet-time vignette */
+  #focus-vignette {
+    position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(79,168,160,0) 46%, rgba(28,74,84,0.62) 100%);
+    opacity: 0; transition: opacity 90ms linear;
+  }
+
+  /* Top header bar */
+  #topbar {
+    position: fixed; top: 10px; left: 12px; right: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--panel); border: 1px solid var(--border); padding: 8px 12px;
+    backdrop-filter: blur(4px); z-index: 10; font-size: 12px;
+  }
+  #topbar .title { font-weight: bold; color: var(--brass); letter-spacing: 0.06em; }
+  #topbar .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  select, button {
+    background: #171b20; color: var(--bone); border: 1px solid var(--border);
+    padding: 4px 8px; font: inherit; font-size: 12px; cursor: pointer;
+  }
+  button:hover { background: #222930; border-color: var(--brass); }
+  button.active { background: #264846; border-color: var(--teal); color: #fff; }
+  button.warn { border-color: var(--oxblood); }
+  button.warn.active { background: #5c1c1c; border-color: #e05252; }
+
+  /* Telemetry panel (left) */
+  #telemetry {
+    position: fixed; top: 64px; left: 12px; width: 258px;
+    background: var(--panel); border: 1px solid var(--border); padding: 10px;
+    font-size: 11px; line-height: 1.5; z-index: 10;
+  }
+  #telemetry h3 { color: var(--brass); font-size: 11px; text-transform: uppercase; margin-bottom: 4px; border-bottom: 1px solid rgba(201,166,107,0.22); padding-bottom: 2px; }
+  .kv { display: flex; justify-content: space-between; }
+  .kv span:first-child { color: var(--muted); }
+  .val-teal { color: var(--teal); font-weight: bold; }
+  .val-brass { color: var(--brass); font-weight: bold; }
+  .val-ox { color: #e06060; font-weight: bold; }
+
+  /* Action deck (right) */
+  #actions {
+    position: fixed; top: 64px; right: 12px; width: 236px;
+    background: var(--panel); border: 1px solid var(--border); padding: 10px;
+    font-size: 11px; z-index: 10; display: flex; flex-direction: column; gap: 6px;
+  }
+  #actions h3 { color: var(--brass); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid rgba(201,166,107,0.22); padding-bottom: 2px; }
+  #actions button { width: 100%; text-align: left; display: flex; justify-content: space-between; padding: 6px 8px; }
+  .kbd { color: var(--brass); opacity: 0.9; }
+  #feedback {
+    min-height: 20px; text-align: center; font-weight: bold; font-size: 12px;
+    padding: 3px; border: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.35);
+  }
+
+  /* Rune 3x3 overlay during Spellcast */
+  #rune-pad {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 156px; height: 156px; pointer-events: none; z-index: 12;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 16px;
+    border: 1px solid var(--focus); background: rgba(10, 26, 30, 0.55);
+    opacity: 0; transition: opacity 120ms ease;
+  }
+  #rune-pad.visible { opacity: 1; }
+  .rune-node {
+    border: 1px solid rgba(88, 199, 212, 0.5); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--focus);
+  }
+  .rune-node.lit { background: var(--focus); color: #081214; box-shadow: 0 0 10px var(--focus); }
+
+  /* Bottom 16-beat Pendulum Rail HUD */
+  #rail-hud {
+    position: fixed; bottom: 12px; left: 12px; right: 12px;
+    background: var(--panel); border: 1px solid var(--border); padding: 8px 12px; z-index: 10;
+  }
+  #rail-header { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px; color: var(--muted); }
+  #rail-canvas { width: 100%; height: 68px; display: block; background: rgba(6, 8, 10, 0.72); border: 1px solid rgba(201,166,107,0.2); }
+</style>
+</head>
+<body>
+<div id="viewport"></div>
+<div id="focus-vignette"></div>
+
+<div id="topbar">
+  <div class="title">01 // PENDULUM RAIL — RIBBON-LINKED PHRASE CHOREOGRAPHY</div>
+  <div class="controls">
+    <button id="btn-play">▶ Start Combat</button>
+    <select id="sel-track" title="Soundtrack"></select>
+    <select id="sel-kit" title="Weapon Kit">
+      <option value="mixed" selected>Kit: Mixed</option>
+      <option value="blade">Kit: Blade</option>
+      <option value="gun">Kit: Gun</option>
+      <option value="polearm">Kit: Heavy Blade</option>
+      <option value="rifle">Kit: Heavy Gun</option>
+    </select>
+    <button id="btn-synth" title="Toggle fallback synth clicks">Audio: Auto</button>
+  </div>
+</div>
+
+<div id="telemetry">
+  <h3>Pendulum Telemetry</h3>
+  <div class="kv"><span>Beat / Phrase</span><span id="t-beat" class="val-brass">0 / P0</span></div>
+  <div class="kv"><span>BPM / Energy</span><span id="t-bpm">137.8 / 0.50</span></div>
+  <div class="kv"><span>Next Station</span><span id="t-station" class="val-teal">BLOCK (Lead)</span></div>
+  <div class="kv"><span>Chamber Focus</span><span id="t-focus">1.00× (Normal)</span></div>
+  <div class="kv"><span>Audio Lowpass</span><span id="t-lpf">18000 Hz</span></div>
+  <div class="kv"><span>Acrobatic Move</span><span id="t-move" class="val-brass">PendulumGlide</span></div>
+  <div class="kv"><span>Head Y / Vault</span><span id="t-heady">1.66 m / 2.32 m</span></div>
+  <div class="kv"><span>Wall Clearance</span><span id="t-wall">1.00 m (≥0.12 m)</span></div>
+  <div class="kv"><span>STAGE Anchor Δ</span><span id="t-anchor">0.00 m</span></div>
+  <div class="kv"><span>Score / Ribbons</span><span id="t-score" class="val-teal">0 / 0 pairs</span></div>
+</div>
+
+<div id="actions">
+  <h3>Live Controls</h3>
+  <button id="btn-strike"><span>On-Beat Strike / Parry</span><span class="kbd">[SPACE]</span></button>
+  <button id="btn-reload"><span>Reload (Chamber Focus)</span><span class="kbd">[R]</span></button>
+  <button id="btn-spell"><span>Spellcast (Chamber Focus)</span><span class="kbd">[E]</span></button>
+  <button id="btn-acro"><span>Force Pendulum Arc</span><span class="kbd">[Q]</span></button>
+  <button id="btn-return" class="warn"><span>Cease Combat → Rewind</span><span class="kbd">[C]</span></button>
+  <div id="feedback">Press Start Combat or [SPACE]</div>
+</div>
+
+<div id="rune-pad">
+  <div class="rune-node">1</div><div class="rune-node">2</div><div class="rune-node">3</div>
+  <div class="rune-node">4</div><div class="rune-node">5</div><div class="rune-node">6</div>
+  <div class="rune-node">7</div><div class="rune-node">8</div><div class="rune-node">9</div>
+</div>
+
+<div id="rail-hud">
+  <div id="rail-header">
+    <span>16-BEAT RIBBON RAIL — Even: Guard→Counter / Catch→Riposte · Odd: Pendulum Arcs</span>
+    <span id="rail-legend">Teal=Lead · Oxblood=Flanker Steal · Gold=Ribbon Link</span>
+  </div>
+  <canvas id="rail-canvas" width="1200" height="68"></canvas>
+</div>
+
+<script type="module">
+import * as THREE from '../../../tools/three_rhythm/node_modules/three/build/three.module.js';
+
+// ---------------------------------------------------------------------------
+// Constants matching native C++ sim.hpp & dungeon_layout.hpp
+// ---------------------------------------------------------------------------
+const VAULT_CEILING_M = 2.32;
+const MAX_HEAD_Y_M = 2.22;
+const CORRIDOR_HALF_W = 1.00;
+const WALL_CLEARANCE_M = 0.12;
+const WALL_RUN_BANK_RAD = 22 * Math.PI / 180;
+const BASE_EYE_Y = 1.66;
+const FOCUS_TARGET_RATE = 0.30;
+const FOCUS_EASE_IN_S = 0.080;
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const smoothstep = (u) => { const x = clamp(u, 0, 1); return x * x * (3 - 2 * x); };
+
+// ---------------------------------------------------------------------------
+// Real Playlist + Beatmap Loader (with graceful fallback)
+// ---------------------------------------------------------------------------
+let playlist = null;
+let currentTrack = null;
+let currentBeatmap = null;
+
+function buildFallbackTrack() {
+  const beats = [];
+  const performance = [];
+  const notes = [];
+  const period = 60 / 137.8;
+  for (let i = 0; i < 160; i++) {
+    const t = i * period;
+    beats.push(t);
+    const energy = 0.35 + 0.5 * (0.5 + 0.5 * Math.sin(i * 0.22));
+    const accent = (i % 4 === 0) ? 0.85 : ((i % 2 === 0) ? 0.55 : 0.25);
+    performance.push({ energy, accent, phrase: Math.floor(i / 16), phrase_start: i % 16 === 0, rest: false });
+    const slot = Math.floor(i / 2) % 8;
+    const mixedActions = ['block', 'counter', 'shot', 'stab', 'intercept', 'riposte', 'slash', 'shot'];
+    const action = (i % 2 === 0) ? mixedActions[slot] : 'rest';
+    notes.push({
+      beat: i, time_s: t, energy, accent, phrase: Math.floor(i / 16), phrase_start: i % 16 === 0,
+      mixed: { action }, blade: { action: action === 'shot' ? 'slash' : action },
+      gun: { action: action === 'block' ? 'intercept' : (action === 'counter' ? 'riposte' : 'shot') },
+      polearm: { action }, rifle: { action }
+    });
+  }
+  return {
+    track: { id: 'fallback', title: 'Infirmary Pulse (Synth Fallback)', audio: '', duration: 160 * period, bpm: 137.8, beats, performance },
+    beatmap: { notes }
+  };
+}
+
+async function loadPlaylist() {
+  const sel = document.getElementById('sel-track');
+  sel.innerHTML = '';
+  try {
+    const res = await fetch('../../../audio/rhythm/playlist.json');
+    if (!res.ok) throw new Error('playlist fetch failed');
+    playlist = await res.json();
+    playlist.tracks.forEach((tr, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `${tr.title} (${(tr.bpm || 136).toFixed(1)} BPM)`;
+      sel.appendChild(opt);
+    });
+    await selectTrack(0);
+  } catch (err) {
+    const fb = buildFallbackTrack();
+    playlist = { tracks: [fb.track] };
+    currentTrack = fb.track;
+    currentBeatmap = fb.beatmap;
+    const opt = document.createElement('option');
+    opt.value = 0;
+    opt.textContent = fb.track.title;
+    sel.appendChild(opt);
+    setFeedback('Offline synth mode (playlist.json unavailable)', '#c9a66b');
+  }
+}
+
+async function selectTrack(idx) {
+  const tr = playlist.tracks[idx];
+  currentTrack = tr;
+  currentBeatmap = null;
+  if (tr.id && tr.id !== 'fallback') {
+    try {
+      const r = await fetch(`../../../audio/rhythm/beatmaps/${tr.id}.json`);
+      if (r.ok) currentBeatmap = await r.json();
+    } catch (_) {}
+  }
+  if (!currentBeatmap) {
+    currentBeatmap = buildFallbackTrack().beatmap;
+  }
+  await audioEngine.loadTrackAudio(tr.audio ? `../../../${tr.audio}` : '');
+  resetRun(false);
+}
+
+// ---------------------------------------------------------------------------
+// Web Audio Engine: Real WAV playbackRate + BiquadFilter Lowpass + Synth Fallback
+// ---------------------------------------------------------------------------
+class RhythmAudio {
+  constructor() {
+    this.ctx = null;
+    this.buffer = null;
+    this.source = null;
+    this.filter = null;
+    this.gain = null;
+    this.useSynthOnly = false;
+    this.loadedUrl = '';
+    this.playing = false;
+  }
+
+  ensureCtx() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      this.filter = this.ctx.createBiquadFilter();
+      this.filter.type = 'lowpass';
+      this.filter.frequency.value = 18000;
+      this.filter.Q.value = 1.1;
+      this.gain = this.ctx.createGain();
+      this.gain.gain.value = 0.65;
+      this.filter.connect(this.gain);
+      this.gain.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  }
+
+  async loadTrackAudio(url) {
+    this.stop();
+    this.buffer = null;
+    this.loadedUrl = url;
+    if (!url) return;
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) return;
+      const arr = await resp.arrayBuffer();
+      this.ensureCtx();
+      this.buffer = await this.ctx.decodeAudioData(arr);
+    } catch (_) {
+      this.buffer = null;
+    }
+  }
+
+  start(offsetSec) {
+    this.ensureCtx();
+    this.stop();
+    this.playing = true;
+    if (this.buffer && !this.useSynthOnly) {
+      this.source = this.ctx.createBufferSource();
+      this.source.buffer = this.buffer;
+      this.source.loop = true;
+      this.source.connect(this.filter);
+      this.source.start(0, offsetSec % this.buffer.duration);
+    }
+  }
+
+  stop() {
+    this.playing = false;
+    if (this.source) {
+      try { this.source.stop(); } catch (_) {}
+      this.source.disconnect();
+      this.source = null;
+    }
+  }
+
+  updateDilation(rate) {
+    if (!this.ctx || !this.filter) return;
+    const u = clamp((1 - rate) / (1 - FOCUS_TARGET_RATE), 0, 1);
+    const hz = 18000 * Math.pow(650 / 18000, u);
+    this.filter.frequency.setTargetAtTime(hz, this.ctx.currentTime, 0.025);
+    if (this.source) {
+      this.source.playbackRate.setTargetAtTime(rate, this.ctx.currentTime, 0.025);
+    }
+    return hz;
+  }
+
+  playSynthBeat(isDownbeat, isFlanker, rate) {
+    if (!this.ctx || (this.buffer && !this.useSynthOnly && this.source)) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    const baseFreq = isDownbeat ? 220 : (isFlanker ? 330 : 165);
+    osc.type = isDownbeat ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(baseFreq * rate, now);
+    osc.frequency.exponentialRampToValueAtTime(55 * rate, now + 0.11);
+    g.gain.setValueAtTime(0.18, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(g);
+    g.connect(this.filter);
+    osc.start(now);
+    osc.stop(now + 0.13);
+  }
+
+  playCueTone(freq, dur = 0.09) {
+    this.ensureCtx();
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.16, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g);
+    g.connect(this.filter);
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+  }
+}
+const audioEngine = new RhythmAudio();
+
+// ---------------------------------------------------------------------------
+// Three.js Scene: 2.0 m PSX/Gouraud-Styled Dungeon Corridor + 3 Enemies + STAGE Footprint
+// ---------------------------------------------------------------------------
+const viewport = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+viewport.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0e11);
+scene.fog = new THREE.FogExp2(0x0b0e11, 0.085);
+
+const camera = new THREE.PerspectiveCamera(74, window.innerWidth / window.innerHeight, 0.05, 40);
+
+// Gouraud-style Lambert materials matching Vesper Ossuary palette
+const matStone = new THREE.MeshLambertMaterial({ color: 0x3a3f44, flatShading: true });
+const matFloor = new THREE.MeshLambertMaterial({ color: 0x2c3035, flatShading: true });
+const matVault = new THREE.MeshLambertMaterial({ color: 0x252a2f, flatShading: true });
+const matOxblood = new THREE.MeshLambertMaterial({ color: 0x7c1f22, flatShading: true });
+const matBrass = new THREE.MeshLambertMaterial({ color: 0xb89352, flatShading: true });
+const matBone = new THREE.MeshLambertMaterial({ color: 0xd6ccb8, flatShading: true });
+const matTeal = new THREE.MeshLambertMaterial({ color: 0x3b8c84, emissive: 0x173e3a, flatShading: true });
+
+// Corridor geometry (2.0 m wide x 2.32 m spring vault x 18 m long)
+const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.1, 18.0), matFloor);
+floorMesh.position.set(0, -0.05, -5.0);
+scene.add(floorMesh);
+
+// 2 m aisle walls at x = -1.0 and x = +1.0
+for (const side of [-1, 1]) {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(0.14, VAULT_CEILING_M, 18.0), matStone);
+  wall.position.set(side * (CORRIDOR_HALF_W + 0.07), VAULT_CEILING_M * 0.5, -5.0);
+  scene.add(wall);
+}
+
+// Vaulted ceiling ribs at y = 2.32 m
+const ceiling = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 18.0), matVault);
+ceiling.position.set(0, VAULT_CEILING_M + 0.07, -5.0);
+scene.add(ceiling);
+
+for (let z = 2; z >= -12; z -= 2.0) {
+  const rib = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.12, 0.16), matBone);
+  rib.position.set(0, VAULT_CEILING_M - 0.04, z);
+  scene.add(rib);
+
+  for (const side of [-1, 1]) {
+    const pilaster = new THREE.Mesh(new THREE.BoxGeometry(0.12, VAULT_CEILING_M, 0.18), matStone);
+    pilaster.position.set(side * 0.96, VAULT_CEILING_M * 0.5, z);
+    scene.add(pilaster);
+
+    // Oxblood infirmary banners on every second bay
+    if (Math.abs(z) % 4 === 0) {
+      const banner = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.95, 0.34), matOxblood);
+      banner.position.set(side * 0.97, 1.45, z - 1.0);
+      scene.add(banner);
+    }
+  }
+}
+
+// Lighting: cool moonlight fill + warm brass sconces
+scene.add(new THREE.AmbientLight(0x4a5d6a, 0.85));
+const dirLight = new THREE.DirectionalLight(0x9fb8c9, 0.7);
+dirLight.position.set(0.4, 2.2, 1.5);
+scene.add(dirLight);
+
+const sconceLight1 = new THREE.PointLight(0xffb45c, 2.4, 8.0);
+sconceLight1.position.set(-0.82, 1.75, -2.0);
+scene.add(sconceLight1);
+const sconceLight2 = new THREE.PointLight(0x52c4b8, 2.0, 9.0);
+sconceLight2.position.set(0.82, 1.75, -5.0);
+scene.add(sconceLight2);
+
+// Visible STAGE clearWalkingRoom() Playspace Origin Footprint (1.6 m x 1.6 m at anchor z=0)
+const stageGroup = new THREE.Group();
+const stageGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.6, 0.02, 1.6));
+const stageMat = new THREE.LineBasicMaterial({ color: 0x4fa8a0 });
+const stageBox = new THREE.LineSegments(stageGeo, stageMat);
+stageBox.position.set(0, 0.015, 0);
+stageGroup.add(stageBox);
+
+const anchorRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.18, 0.24, 24),
+  new THREE.MeshBasicMaterial({ color: 0xc9a66b, side: THREE.DoubleSide })
+);
+anchorRing.rotation.x = -Math.PI / 2;
+anchorRing.position.set(0, 0.018, 0);
+stageGroup.add(anchorRing);
+scene.add(stageGroup);
+
+// Luminous floor tether line (visible during Beat-Synced Rewind Glide)
+const tetherPoints = [new THREE.Vector3(0, 0.04, 0), new THREE.Vector3(0, 0.04, -1)];
+const tetherGeo = new THREE.BufferGeometry().setFromPoints(tetherPoints);
+const tetherMat = new THREE.LineBasicMaterial({ color: 0x62f2e4 });
+const tetherLine = new THREE.Line(tetherGeo, tetherMat);
+tetherLine.visible = false;
+scene.add(tetherLine);
+
+// 3 Enemies: Lead (center) + Left Flanker + Right Flanker
+function makeEnemy(colorHex, x, z, scale = 1.0) {
+  const g = new THREE.Group();
+  const bodyMat = new THREE.MeshLambertMaterial({ color: colorHex, flatShading: true });
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.24 * scale, 0.95 * scale, 7), bodyMat);
+  torso.position.y = 0.95 * scale;
+  g.add(torso);
+  const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.17 * scale, 0), matBone);
+  head.position.y = 1.60 * scale;
+  g.add(head);
+  const halo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.32 * scale, 0.025, 6, 18),
+    new THREE.MeshBasicMaterial({ color: 0xc9a66b })
+  );
+  halo.rotation.x = Math.PI / 2;
+  halo.position.y = 0.06;
+  g.add(halo);
+  g.position.set(x, 0, z);
+  scene.add(g);
+  return { group: g, torso, head, halo, basePos: new THREE.Vector3(x, 0, z) };
+}
+
+const enemies = {
+  lead: makeEnemy(0x7c1f22, 0.0, -3.4, 1.05),
+  left: makeEnemy(0x3a646e, -0.66, -4.1, 0.90),
+  right: makeEnemy(0x3a646e, 0.66, -4.1, 0.90)
+};
+
+// First-person weapon/hand rig attached to camera (demonstrating frameChange hand invariance)
+const handRig = new THREE.Group();
+const bladeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 0.56), matBrass);
+bladeMesh.position.set(0.28, -0.22, -0.45);
+handRig.add(bladeMesh);
+const wardOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), matTeal);
+wardOrb.position.set(-0.28, -0.18, -0.42);
+handRig.add(wardOrb);
+camera.add(handRig);
+scene.add(camera);
+
+// ---------------------------------------------------------------------------
+// Simulation State (mirrors sim.hpp)
+// ---------------------------------------------------------------------------
+const state = {
+  running: false,
+  returning: false,
+  musicTime: 0,
+  beatIdx: 0,
+  lastBeatTick: -1,
+  kit: 'mixed',
+
+  // Chamber Focus
+  focusPhase: 'Normal', // Normal | Entering | Focused | PendingRelock
+  focusTrigger: 'None', // None | Reload | Spellcast
+  focusRate: 1.0,
+  focusEaseTimer: 0,
+  reloadRemaining: 0,
+  spellRemaining: 0,
+  relockBeat: -1,
+  relockTargetTime: 0,
+  relockStartRate: 0.30,
+
+  // Scoring & Ribbons
+  score: 0,
+  streak: 0,
+  ribbonPairs: 0,
+  chargedAnswerBeat: -1,
+  judgedBeats: new Set(),
+
+  // Pendulum Motion
+  anchorPos: new THREE.Vector3(0, BASE_EYE_Y, 0),
+  startPos: new THREE.Vector3(0, BASE_EYE_Y, 0),
+  landingPos: new THREE.Vector3(0, BASE_EYE_Y, -1.6),
+  curPos: new THREE.Vector3(0, BASE_EYE_Y, 0),
+  fromYaw: 0,
+  toYaw: 0,
+  curYaw: 0,
+  curRoll: 0,
+  curPitch: 0,
+  move: 'PendulumGlide',
+  lastMove: 'PendulumGlide',
+  travelCount: 0,
+  lastTravelBeat: -1,
+  returnElapsed: 0,
+  returnDuration: 0.9,
+  returnStartPos: new THREE.Vector3(),
+  returnStartYaw: 0,
+  strikeFlash: 0
+};
+
+function getTrackBeats() { return currentTrack ? currentTrack.beats : [0, 0.44]; }
+function getBeatPeriod(idx) {
+  const b = getTrackBeats();
+  const i = clamp(idx, 1, b.length - 1);
+  return Math.max(0.25, b[i] - b[i - 1]);
+}
+function getBeatPerf(idx) {
+  if (currentTrack && currentTrack.performance && currentTrack.performance[idx]) {
+    return currentTrack.performance[idx];
+  }
+  const n = currentBeatmap?.notes?.[idx];
+  return {
+    energy: n?.energy ?? 0.5,
+    accent: n?.accent ?? 0.5,
+    phrase: n?.phrase ?? Math.floor(idx / 16),
+    phrase_start: n?.phrase_start ?? (idx % 16 === 0),
+    rest: false
+  };
+}
+function getStation(idx) {
+  const n = currentBeatmap?.notes?.[idx];
+  const perf = getBeatPerf(idx);
+  const raw = n?.[state.kit]?.action ?? n?.mixed?.action ?? ((idx % 2 === 0) ? 'slash' : 'rest');
+  // flankLane() logic from native/rhythm_group.hpp
+  let lane = -1;
+  if (idx >= 0 && idx % 2 === 0 && !perf.rest && (raw === 'slash' || raw === 'stab' || raw === 'shot')) {
+    const pickup = (Math.floor(idx / 16) % 2) ? 0 : 2;
+    if (idx % 4 === pickup && (perf.energy + 0.55 * perf.accent >= 0.77)) {
+      lane = (Math.floor(idx / 4) + Math.floor(perf.phrase / 2)) % 2;
+    }
+  }
+  const opener = raw === 'block' || raw === 'intercept';
+  const answer = raw === 'counter' || raw === 'riposte';
+  return { beat: idx, action: raw, lane, opener, answer, perf };
+}
+
+function selectPendulumMove(perf, nextAction, side) {
+  if (nextAction === 'intercept' || (perf.energy >= 0.55 && perf.accent < 0.65)) return 'LowSlide';
+  if ((perf.energy >= 0.70 || perf.accent >= 0.72) && state.lastMove !== 'Backflip') return 'Backflip';
+  return side < 0 ? 'WallRunLeft' : 'WallRunRight';
+}
+
+function triggerFocus(kind, durRealSec) {
+  if (!state.running || state.returning) return;
+  if (kind === 'Reload') {
+    state.reloadRemaining = durRealSec;
+    setFeedback('CHAMBER FOCUS: Reloading (0.30×)', '#58c7d4');
+  } else {
+    state.spellRemaining = durRealSec;
+    setFeedback('CHAMBER FOCUS: Inscribing Rune (0.30×)', '#58c7d4');
+  }
+  audioEngine.playCueTone(kind === 'Reload' ? 280 : 420, 0.14);
+}
+
+function armDownbeatRelock() {
+  const beats = getTrackBeats();
+  const period = getBeatPeriod(state.beatIdx);
+  let nextDown = (Math.floor(Math.max(0, state.beatIdx) / 4) + 1) * 4;
+  let targetT = nextDown < beats.length ? beats[nextDown] : state.musicTime + 2 * period;
+  while (targetT <= state.musicTime + 0.02) {
+    nextDown += 4;
+    targetT = nextDown < beats.length ? beats[nextDown] : targetT + 4 * period;
+  }
+  state.relockBeat = nextDown;
+  state.relockTargetTime = targetT;
+  state.relockStartRate = state.focusRate;
+  state.focusPhase = 'PendingRelock';
+  setFeedback(`Phase-locking to Downbeat #${nextDown}...`, '#c9a66b');
+}
+
+function updateChamberFocus(realDt) {
+  if (state.reloadRemaining > 0) state.reloadRemaining = Math.max(0, state.reloadRemaining - realDt);
+  if (state.spellRemaining > 0) state.spellRemaining = Math.max(0, state.spellRemaining - realDt);
+  const want = state.reloadRemaining > 0 || state.spellRemaining > 0;
+  const trig = state.reloadRemaining > 0 ? 'Reload' : (state.spellRemaining > 0 ? 'Spellcast' : 'None');
+
+  if (want) {
+    if (state.focusPhase === 'Normal' || state.focusPhase === 'PendingRelock') {
+      state.focusPhase = 'Entering';
+      state.focusEaseTimer = (1 - state.focusRate) / (1 - FOCUS_TARGET_RATE) * FOCUS_EASE_IN_S;
+    }
+    state.focusTrigger = trig;
+  }
+
+  if (state.focusPhase === 'Entering') {
+    if (!want) armDownbeatRelock();
+    else {
+      state.focusEaseTimer += realDt;
+      const u = clamp(state.focusEaseTimer / FOCUS_EASE_IN_S, 0, 1);
+      state.focusRate = 1 - (1 - FOCUS_TARGET_RATE) * smoothstep(u);
+      if (u >= 1) { state.focusRate = FOCUS_TARGET_RATE; state.focusPhase = 'Focused'; }
+    }
+  } else if (state.focusPhase === 'Focused') {
+    state.focusRate = FOCUS_TARGET_RATE;
+    if (!want) armDownbeatRelock();
+  } else if (state.focusPhase === 'PendingRelock') {
+    const period = getBeatPeriod(state.beatIdx);
+    const rem = state.relockTargetTime - state.musicTime;
+    const ramp = Math.max(0.06, 0.35 * period);
+    if (rem <= 0) {
+      state.focusRate = 1.0;
+      state.focusPhase = 'Normal';
+      state.focusTrigger = 'None';
+      setFeedback(`Downbeat #${state.relockBeat} Phase-Locked (1.00×)`, '#4fa8a0');
+      audioEngine.playCueTone(520, 0.08);
+    } else if (rem < ramp) {
+      const u = 1 - rem / ramp;
+      state.focusRate = state.relockStartRate + (1 - state.relockStartRate) * smoothstep(u);
+    } else {
+      state.focusRate = state.relockStartRate;
+    }
+  } else {
+    state.focusRate = 1.0;
+  }
+
+  // Update visual focus vignette & rune pad
+  const focusAmt = clamp((1 - state.focusRate) / (1 - FOCUS_TARGET_RATE), 0, 1);
+  document.getElementById('focus-vignette').style.opacity = (focusAmt * 0.95).toFixed(3);
+  const pad = document.getElementById('rune-pad');
+  const nodes = pad.querySelectorAll('.rune-node');
+  if (state.spellRemaining > 0) {
+    pad.classList.add('visible');
+    const litCount = Math.ceil((1 - state.spellRemaining / 0.85) * 5);
+    const seq = [6, 0, 2, 8, 4];
+    nodes.forEach((n, i) => n.classList.toggle('lit', seq.slice(0, litCount).includes(i)));
+  } else {
+    pad.classList.remove('visible');
+  }
+  return realDt * state.focusRate;
+}
+
+function judgeStrike() {
+  if (!state.running) { startCombat(); return; }
+  if (state.returning) return;
+  const beats = getTrackBeats();
+  // Find nearest even beat
+  let nearest = state.beatIdx;
+  if (nearest % 2 !== 0) {
+    const dPrev = Math.abs(state.musicTime - (beats[nearest - 1] ?? 0));
+    const dNext = Math.abs((beats[nearest + 1] ?? 1e9) - state.musicTime);
+    nearest = dNext < dPrev ? nearest + 1 : nearest - 1;
+  }
+  const st = getStation(nearest);
+  const distMusic = Math.abs(state.musicTime - (beats[nearest] ?? state.musicTime));
+  const distReal = distMusic / Math.max(0.15, state.focusRate);
+  const tol = Math.min(0.16, 0.28 * getBeatPeriod(nearest) / Math.max(0.15, state.focusRate));
+
+  state.strikeFlash = 1.0;
+  if (st.action !== 'rest' && distReal <= tol && !state.judgedBeats.has(nearest)) {
+    state.judgedBeats.add(nearest);
+    state.streak++;
+    let pts = 100;
+    let msg = `ON-BEAT ${st.action.toUpperCase()}`;
+    if (st.opener) {
+      state.chargedAnswerBeat = nearest + 2;
+      msg += ' — RIBBON CHARGED';
+    } else if (st.answer && state.chargedAnswerBeat === nearest) {
+      pts = 150;
+      state.ribbonPairs++;
+      state.chargedAnswerBeat = -1;
+      msg += ' ×1.5 RIBBON!';
+    }
+    if (st.lane >= 0) msg += (st.lane === 0 ? ' [L-FLANK]' : ' [R-FLANK]');
+    state.score += pts;
+    setFeedback(msg, '#4fa8a0');
+    audioEngine.playCueTone(st.answer ? 660 : 480, 0.08);
+  } else {
+    state.streak = 0;
+    state.chargedAnswerBeat = -1;
+    setFeedback('OFF-BEAT / REST', '#e06060');
+    audioEngine.playCueTone(140, 0.09);
+  }
+}
+
+function beginRewindReturn() {
+  if (!state.running || state.returning) return;
+  state.returning = true;
+  state.returnElapsed = 0;
+  state.returnDuration = Math.max(0.45, 2.0 * getBeatPeriod(state.beatIdx));
+  state.returnStartPos.copy(state.curPos);
+  state.returnStartYaw = state.curYaw;
+  state.reloadRemaining = 0;
+  state.spellRemaining = 0;
+  state.focusPhase = 'Normal';
+  state.focusRate = 1.0;
+  tetherLine.visible = true;
+  setFeedback('2-BEAT REWIND GLIDE → STAGE ORIGIN', '#62f2e4');
+  audioEngine.playCueTone(390, 0.16);
+}
+
+function startCombat() {
+  state.running = true;
+  state.returning = false;
+  state.musicTime = getTrackBeats()[0] || 0;
+  state.beatIdx = 0;
+  state.lastBeatTick = -1;
+  state.lastTravelBeat = -1;
+  state.travelCount = 0;
+  state.judgedBeats.clear();
+  state.curPos.copy(state.anchorPos);
+  state.startPos.copy(state.anchorPos);
+  state.landingPos.set(0, BASE_EYE_Y, -1.7);
+  tetherLine.visible = false;
+  audioEngine.start(state.musicTime);
+  document.getElementById('btn-play').textContent = '⏸ Pause';
+  document.getElementById('btn-play').classList.add('active');
+  setFeedback('Combat Engaged — Ride the Pendulum Rail', '#c9a66b');
+}
+
+function resetRun(stopAudio = true) {
+  if (stopAudio) audioEngine.stop();
+  state.running = false;
+  state.returning = false;
+  state.musicTime = 0;
+  state.beatIdx = 0;
+  state.focusPhase = 'Normal';
+  state.focusRate = 1.0;
+  state.reloadRemaining = 0;
+  state.spellRemaining = 0;
+  state.score = 0;
+  state.streak = 0;
+  state.ribbonPairs = 0;
+  state.curPos.copy(state.anchorPos);
+  state.curYaw = state.curRoll = state.curPitch = 0;
+  tetherLine.visible = false;
+  document.getElementById('btn-play').textContent = '▶ Start Combat';
+  document.getElementById('btn-play').classList.remove('active');
+}
+
+function setFeedback(text, color = '#e2dac9') {
+  const el = document.getElementById('feedback');
+  el.textContent = text;
+  el.style.color = color;
+}
+
+// ---------------------------------------------------------------------------
+// HUD 16-Beat Pendulum Rail Renderer
+// ---------------------------------------------------------------------------
+const railCanvas = document.getElementById('rail-canvas');
+const railCtx = railCanvas.getContext('2d');
+
+function drawRailHud() {
+  const w = railCanvas.width, h = railCanvas.height;
+  railCtx.clearRect(0, 0, w, h);
+
+  const phraseStart = Math.floor(Math.max(0, state.beatIdx) / 16) * 16;
+  const padX = 28;
+  const stepX = (w - padX * 2) / 15;
+  const cy = h * 0.52;
+
+  // Baseline rail
+  railCtx.strokeStyle = 'rgba(201,166,107,0.28)';
+  railCtx.lineWidth = 2;
+  railCtx.beginPath();
+  railCtx.moveTo(padX, cy);
+  railCtx.lineTo(w - padX, cy);
+  railCtx.stroke();
+
+  // Draw paired ribbon arcs (Block->Counter, Intercept->Riposte)
+  for (let i = 0; i < 16; i += 2) {
+    const st = getStation(phraseStart + i);
+    if (st.opener && i + 2 < 16) {
+      const x1 = padX + i * stepX;
+      const x2 = padX + (i + 2) * stepX;
+      railCtx.strokeStyle = state.chargedAnswerBeat === (phraseStart + i + 2) ? '#62f2e4' : '#c9a66b';
+      railCtx.lineWidth = 3;
+      railCtx.beginPath();
+      railCtx.moveTo(x1, cy);
+      railCtx.quadraticCurveTo((x1 + x2) * 0.5, cy - 26, x2, cy);
+      railCtx.stroke();
+    }
+  }
+
+  // Draw 16 beat nodes
+  for (let i = 0; i < 16; i++) {
+    const b = phraseStart + i;
+    const x = padX + i * stepX;
+    const isEven = (i % 2 === 0);
+    const st = getStation(b);
+    const isDownbeat = (i % 4 === 0);
+
+    if (isDownbeat) {
+      railCtx.strokeStyle = 'rgba(255,255,255,0.16)';
+      railCtx.lineWidth = 1;
+      railCtx.beginPath();
+      railCtx.moveTo(x, 6);
+      railCtx.lineTo(x, h - 6);
+      railCtx.stroke();
+    }
+
+    if (isEven) {
+      const col = st.lane >= 0 ? '#d94c4c' : (st.opener || st.answer ? '#c9a66b' : '#4fa8a0');
+      railCtx.fillStyle = state.judgedBeats.has(b) ? '#ffffff' : col;
+      railCtx.beginPath();
+      railCtx.arc(x, cy, isDownbeat ? 7.5 : 6, 0, Math.PI * 2);
+      railCtx.fill();
+
+      railCtx.fillStyle = '#e2dac9';
+      railCtx.font = '9px monospace';
+      railCtx.textAlign = 'center';
+      railCtx.fillText(st.action.slice(0, 4).toUpperCase(), x, cy + 20);
+    } else {
+      // Odd-beat Pendulum Arc diamond
+      railCtx.fillStyle = 'rgba(88,199,212,0.55)';
+      railCtx.beginPath();
+      railCtx.moveTo(x, cy - 4); railCtx.lineTo(x + 4, cy);
+      railCtx.lineTo(x, cy + 4); railCtx.lineTo(x - 4, cy);
+      railCtx.closePath();
+      railCtx.fill();
+    }
+  }
+
+  // Playhead cursor
+  const beats = getTrackBeats();
+  const b0 = beats[state.beatIdx] ?? state.musicTime;
+  const phase = clamp((state.musicTime - b0) / getBeatPeriod(state.beatIdx), 0, 1);
+  const localPos = (state.beatIdx - phraseStart) + phase;
+  const px = padX + clamp(localPos, 0, 15.5) * stepX;
+  railCtx.strokeStyle = state.focusPhase !== 'Normal' ? '#58c7d4' : '#ffffff';
+  railCtx.lineWidth = 2.5;
+  railCtx.beginPath();
+  railCtx.moveTo(px, 4);
+  railCtx.lineTo(px, h - 4);
+  railCtx.stroke();
+}
+
+// ---------------------------------------------------------------------------
+// Main Animation Loop
+// ---------------------------------------------------------------------------
+let lastFrameMs = performance.now();
+
+function animate(nowMs) {
+  requestAnimationFrame(animate);
+  const realDt = clamp((nowMs - lastFrameMs) / 1000, 0.001, 0.05);
+  lastFrameMs = nowMs;
+
+  let lpfHz = 18000;
+  if (state.running) {
+    if (state.returning) {
+      // 2-beat Beat-Synced Rewind Glide back to STAGE anchor
+      state.returnElapsed += realDt;
+      const s = clamp(state.returnElapsed / state.returnDuration, 0, 1);
+      const u = smoothstep(s);
+      state.curPos.lerpVectors(state.returnStartPos, state.anchorPos, u);
+      const arcLift = clamp(MAX_HEAD_Y_M - BASE_EYE_Y, 0, 0.10) * Math.sin(Math.PI * u);
+      state.curPos.y = Math.min(MAX_HEAD_Y_M, state.curPos.y + arcLift);
+      state.curYaw = state.returnStartYaw * (1 - u);
+      state.curRoll = 0;
+      state.curPitch = 0;
+
+      // Update luminous floor tether
+      const posAttr = tetherLine.geometry.attributes.position;
+      posAttr.setXYZ(0, state.curPos.x, 0.04, state.curPos.z);
+      posAttr.setXYZ(1, state.anchorPos.x, 0.04, state.anchorPos.z);
+      posAttr.needsUpdate = true;
+
+      if (s >= 1) {
+        state.curPos.copy(state.anchorPos);
+        state.curYaw = 0;
+        tetherLine.visible = false;
+        resetRun(true);
+        setFeedback('Returned cleanly to STAGE Origin (0.000 m)', '#4fa8a0');
+      }
+    } else {
+      const dilatedDt = updateChamberFocus(realDt);
+      lpfHz = audioEngine.updateDilation(state.focusRate) || 18000;
+      state.musicTime += dilatedDt;
+      const beats = getTrackBeats();
+      const dur = currentTrack?.duration || (beats[beats.length - 1] + 0.5);
+      if (state.musicTime >= dur) {
+        state.musicTime -= dur;
+        state.beatIdx = 0;
+        state.lastBeatTick = -1;
+        state.lastTravelBeat = -1;
+        state.judgedBeats.clear();
+      }
+      while (state.beatIdx + 1 < beats.length && beats[state.beatIdx + 1] <= state.musicTime) {
+        state.beatIdx++;
+      }
+
+      const b0 = beats[state.beatIdx] ?? 0;
+      const period = getBeatPeriod(state.beatIdx);
+      const phase = clamp((state.musicTime - b0) / period, 0, 1);
+
+      // Beat transition tick
+      if (state.beatIdx !== state.lastBeatTick) {
+        state.lastBeatTick = state.beatIdx;
+        const st = getStation(state.beatIdx);
+        audioEngine.playSynthBeat(state.beatIdx % 4 === 0, st.lane >= 0, state.focusRate);
+
+        // Odd beat: start new Pendulum Arc
+        if (state.beatIdx % 2 === 1 && state.beatIdx > state.lastTravelBeat) {
+          state.lastTravelBeat = state.beatIdx;
+          state.startPos.copy(state.curPos);
+          state.fromYaw = state.curYaw;
+          const side = (state.travelCount % 2 === 0) ? -1 : 1;
+          const nextSt = getStation(state.beatIdx + 1);
+          state.move = selectPendulumMove(st.perf, nextSt.action, side);
+          state.lastMove = state.move;
+
+          const wallLimit = CORRIDOR_HALF_W - WALL_CLEARANCE_M;
+          let tx = 0, tz = -1.75;
+          if (state.move === 'WallRunLeft') { tx = -0.68; tz = -1.85; }
+          else if (state.move === 'WallRunRight') { tx = 0.68; tz = -1.85; }
+          else if (state.move === 'LowSlide') { tx = side * 0.42; tz = -1.65; }
+          else if (state.move === 'Backflip') { tx = 0; tz = -1.35; }
+          state.landingPos.set(clamp(tx, -wallLimit, wallLimit), BASE_EYE_Y, tz);
+          state.toYaw = Math.atan2(-(0 - state.landingPos.x), -(-3.4 - state.landingPos.z));
+          state.travelCount++;
+        }
+      }
+
+      // Pose Pendulum Arc (finishes by t = 0.72 of odd beat)
+      const rawT = (state.beatIdx % 2 === 1) ? phase : 1.0;
+      const t = clamp(rawT / 0.72, 0, 1);
+      const u = smoothstep(t);
+      const arcSin = Math.sin(Math.PI * t);
+
+      state.curPos.lerpVectors(state.startPos, state.landingPos, u);
+      state.curPos.y = BASE_EYE_Y;
+      state.curYaw = state.fromYaw + (state.toYaw - state.fromYaw) * u;
+      state.curRoll = 0;
+      state.curPitch = 0;
+
+      if (t > 0 && t < 1) {
+        if (state.move === 'WallRunLeft' || state.move === 'WallRunRight') {
+          const sgn = state.move === 'WallRunLeft' ? -1 : 1;
+          state.curPos.x += (sgn * 0.72 - state.curPos.x) * (0.65 * arcSin);
+          state.curPos.y += Math.min(0.24, MAX_HEAD_Y_M - BASE_EYE_Y) * arcSin;
+          state.curRoll = -sgn * WALL_RUN_BANK_RAD * arcSin;
+        } else if (state.move === 'LowSlide') {
+          state.curPos.y -= 0.58 * arcSin;
+        } else if (state.move === 'Backflip') {
+          state.curPos.y += Math.min(0.39, MAX_HEAD_Y_M - BASE_EYE_Y) * arcSin;
+          state.curPitch = Math.PI * 2 * u;
+        }
+      }
+      // Hard clamp to 2.22 m (< 2.32 m vault) and 0.12 m wall clearance
+      state.curPos.y = Math.min(state.curPos.y, MAX_HEAD_Y_M);
+      state.curPos.x = clamp(state.curPos.x, -(CORRIDOR_HALF_W - WALL_CLEARANCE_M), CORRIDOR_HALF_W - WALL_CLEARANCE_M);
+    }
+  }
+
+  // Apply camera pose (Euler YXZ so yaw -> pitch -> roll)
+  camera.position.copy(state.curPos);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.set(state.curPitch, state.curYaw, state.curRoll);
+
+  // Subtle hand strike animation
+  state.strikeFlash = Math.max(0, state.strikeFlash - realDt * 4.5);
+  bladeMesh.position.z = -0.45 - state.strikeFlash * 0.16;
+  bladeMesh.rotation.x = -state.strikeFlash * 0.55;
+
+  // Animate enemies + highlight active lane (Lead vs Left/Right Flanker)
+  const activeSt = getStation(state.beatIdx % 2 === 0 ? state.beatIdx : state.beatIdx + 1);
+  const pulse = 0.5 + 0.5 * Math.sin(nowMs * 0.008 * state.focusRate);
+  const setHalo = (en, active, col) => {
+    en.halo.material.color.setHex(active ? col : 0x3b4248);
+    en.halo.scale.setScalar(active ? 1.15 + 0.15 * pulse : 0.85);
+    en.group.position.y = active ? 0.04 * pulse : 0;
+  };
+  setHalo(enemies.lead, activeSt.lane === -1 && activeSt.action !== 'rest', 0xc9a66b);
+  setHalo(enemies.left, activeSt.lane === 0, 0xe05252);
+  setHalo(enemies.right, activeSt.lane === 1, 0xe05252);
+
+  // Update telemetry UI
+  const perf = getBeatPerf(state.beatIdx);
+  document.getElementById('t-beat').textContent = `${state.beatIdx} / P${perf.phrase}`;
+  document.getElementById('t-bpm').textContent = `${(currentTrack?.bpm || 137.8).toFixed(1)} / ${perf.energy.toFixed(2)}`;
+  const laneStr = activeSt.lane === 0 ? 'L-Flank' : (activeSt.lane === 1 ? 'R-Flank' : 'Lead');
+  document.getElementById('t-station').textContent = `${activeSt.action.toUpperCase()} (${laneStr})`;
+  document.getElementById('t-focus').textContent = `${state.focusRate.toFixed(2)}× (${state.focusPhase})`;
+  document.getElementById('t-lpf').textContent = `${Math.round(lpfHz)} Hz`;
+  document.getElementById('t-move').textContent = state.returning ? 'RewindGlide' : state.move;
+  document.getElementById('t-heady').textContent = `${state.curPos.y.toFixed(2)} m / ${VAULT_CEILING_M.toFixed(2)} m`;
+  const wallClr = CORRIDOR_HALF_W - Math.abs(state.curPos.x);
+  document.getElementById('t-wall').textContent = `${wallClr.toFixed(2)} m (≥0.12 m)`;
+  document.getElementById('t-anchor').textContent = `${state.curPos.distanceTo(state.anchorPos).toFixed(2)} m`;
+  document.getElementById('t-score').textContent = `${state.score} / ${state.ribbonPairs} pairs`;
+
+  drawRailHud();
+  renderer.render(scene, camera);
+}
+
+// ---------------------------------------------------------------------------
+// Wire UI & Keyboard Events
+// ---------------------------------------------------------------------------
+document.getElementById('btn-play').addEventListener('click', () => {
+  if (state.running) resetRun(true);
+  else startCombat();
+});
+document.getElementById('sel-track').addEventListener('change', (e) => selectTrack(Number(e.target.value)));
+document.getElementById('sel-kit').addEventListener('change', (e) => { state.kit = e.target.value; });
+document.getElementById('btn-synth').addEventListener('click', (e) => {
+  audioEngine.useSynthOnly = !audioEngine.useSynthOnly;
+  e.target.textContent = audioEngine.useSynthOnly ? 'Audio: Synth' : 'Audio: Auto';
+  if (state.running) audioEngine.start(state.musicTime);
+});
+document.getElementById('btn-strike').addEventListener('click', judgeStrike);
+document.getElementById('btn-reload').addEventListener('click', () => triggerFocus('Reload', 0.65));
+document.getElementById('btn-spell').addEventListener('click', () => triggerFocus('Spellcast', 0.85));
+document.getElementById('btn-acro').addEventListener('click', () => {
+  const order = ['WallRunLeft', 'LowSlide', 'WallRunRight', 'Backflip'];
+  const next = order[(order.indexOf(state.move) + 1) % order.length];
+  state.move = next;
+  state.lastMove = next;
+  setFeedback(`Previewing Pendulum Arc: ${next}`, '#c9a66b');
+});
+document.getElementById('btn-return').addEventListener('click', beginRewindReturn);
+
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  if (e.code === 'Space' || e.key === 'j' || e.key === 'J') { e.preventDefault(); judgeStrike(); }
+  else if (e.key === 'r' || e.key === 'R') triggerFocus('Reload', 0.65);
+  else if (e.key === 'e' || e.key === 'E') triggerFocus('Spellcast', 0.85);
+  else if (e.key === 'q' || e.key === 'Q') document.getElementById('btn-acro').click();
+  else if (e.key === 'c' || e.key === 'C') beginRewindReturn();
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+loadPlaylist().then(() => requestAnimationFrame(animate));
+</script>
+</body>
+</html>

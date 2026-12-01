@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototype 06 · Blood Waltz (Branching Parry-Slingshot Graph)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111316;
+      --panel: #191c20;
+      --border: #4d473e;
+      --oxblood: #8c2230;
+      --brass: #c29b58;
+      --teal: #5ed6cf;
+      --bone: #e5dfd2;
+      --muted: #9a9488;
+      font: 14px/1.4 "Source Sans 3", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--bone);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 1rem;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      margin: 0;
+      font: 600 1.15rem Georgia, serif;
+      letter-spacing: 0.03em;
+      color: var(--brass);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    button, select {
+      font: inherit;
+      background: #24282d;
+      color: var(--bone);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.35rem 0.65rem;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--brass); }
+    button.active {
+      background: var(--oxblood);
+      border-color: var(--brass);
+      color: #fff;
+    }
+    button.siphon.active {
+      background: #254d50;
+      border-color: var(--teal);
+    }
+    button.return-btn {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+    main {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      min-height: 520px;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .stage-wrap {
+      position: relative;
+      background: #0d0f12;
+      overflow: hidden;
+      min-height: 480px;
+    }
+    #viewport, #dither-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #dither-overlay { pointer-events: none; }
+    .hud-overlay {
+      position: absolute;
+      left: 0.75rem;
+      top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      pointer-events: none;
+      background: rgba(17, 19, 22, 0.74);
+      border: 1px solid rgba(194, 155, 88, 0.35);
+      border-radius: 4px;
+      padding: 0.5rem 0.7rem;
+      min-width: 240px;
+      font-variant-numeric: tabular-nums;
+    }
+    .meter-track {
+      height: 8px;
+      background: #262a2f;
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid #3c3832;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--oxblood), var(--brass));
+      transition: width 40ms linear;
+    }
+    .beat-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--teal);
+    }
+    aside {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .card {
+      border: 1px solid #35383d;
+      border-radius: 4px;
+      padding: 0.65rem;
+      background: #14171b;
+    }
+    .card h2 {
+      margin: 0 0 0.45rem 0;
+      font: 600 0.82rem system-ui, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brass);
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+    .btn-grid button {
+      text-align: left;
+      font-size: 0.84rem;
+      padding: 0.45rem 0.55rem;
+    }
+    .btn-grid small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.73rem;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin: 0.2rem 0;
+    }
+    .stat-row span:first-child { color: var(--muted); }
+    footer {
+      padding: 0.45rem 1rem;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>06 · Blood Waltz — Branching Parry-Slingshot Graph</h1>
+    <div class="toolbar">
+      <select id="track-select" aria-label="Soundtrack"></select>
+      <button id="btn-play">Play</button>
+      <button id="btn-auto" class="active">Auto-Waltz: ON</button>
+      <button id="btn-cam">View: 1st-Person VR</button>
+      <span id="audio-mode" style="color:var(--teal);font-size:0.82rem;">Loading…</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="stage-wrap">
+      <canvas id="viewport"></canvas>
+      <canvas id="dither-overlay"></canvas>
+      <div class="hud-overlay">
+        <div class="stat-row"><span>Adrenaline Focus</span><strong id="focus-val">45%</strong></div>
+        <div class="meter-track"><div id="focus-bar" class="meter-fill"></div></div>
+        <div class="stat-row"><span>Time Scale</span><strong id="rate-val">1.00x</strong></div>
+        <div class="stat-row"><span>Active Branch</span><strong id="move-val">Hold</strong></div>
+        <div class="stat-row"><span>Ricochet Chain</span><strong id="chain-val">0</strong></div>
+        <div class="meter-track" style="height:5px;"><div id="beat-fill" class="beat-fill"></div></div>
+        <div style="font-size:0.78rem;color:var(--muted);" id="beat-action">Beat 0</div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>Branching Beat-Graph</h2>
+        <div class="btn-grid">
+          <button id="btn-parry"><strong>[J] Parry</strong><small>Slingshot Vault / 360°</small></button>
+          <button id="btn-catch"><strong>[K] Catch</strong><small>Aerial Riposte / Backflip</small></button>
+          <button id="btn-miss"><strong>[L] Miss</strong><small>Recovery Knee-Slide</small></button>
+          <button id="btn-flank"><strong>[F] Flanker Steal</strong><small>Cross-Aisle Wall-Run</small></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Adrenaline Siphon (0.22× → 0.65×)</h2>
+        <div class="btn-grid">
+          <button id="btn-reload" class="siphon"><strong>[R] Reload</strong><small>Drain Focus (0.22×)</small></button>
+          <button id="btn-cast" class="siphon"><strong>[C] Spellcast</strong><small>Rune Siphon (0.22×)</small></button>
+        </div>
+        <p style="margin:0.5rem 0 0;font-size:0.76rem;color:var(--muted);">
+          On-beat Parries/Catches bank Focus. Reloading or casting drains Focus for 0.22× dilation with a radial PSX-dither ring, ramping smoothly to 0.65× if Focus empties.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Playspace Grounding</h2>
+        <button id="btn-return" class="return-btn" style="width:100%;"><strong>[X] Cease Combat — Spiral-Down Return</strong></button>
+        <div class="stat-row" style="margin-top:0.5rem;"><span>Clearance</span><span id="clearance-val">Y 1.62m / 2.22m</span></div>
+        <div class="stat-row"><span>STAGE Anchor</span><span id="anchor-val">0.000 m</span></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span>Keys: [Space] Play/Pause · [J] Parry · [K] Catch · [L] Miss · [F] Flanker Steal · [R] Reload · [C] Spellcast · [X] Spiral Return · [V] Camera</span>
+    <span>2 m Corridor · 2.32 m Vault Spring · Cyan Rectangle = STAGE Playspace Origin</span>
+  </footer>
+
+  <script type="module">
+    import { bootBloodWaltz } from './waltz.mjs';
+    bootBloodWaltz();
+  </script>
+</body>
+</html>
