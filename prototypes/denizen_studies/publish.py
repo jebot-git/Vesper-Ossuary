@@ -1,6 +1,7 @@
 """Publish the offline field atlas from Blender's rendered RGBA plates."""
 from argparse import ArgumentParser
 import hashlib
+from collections import Counter
 from html import escape
 from pathlib import Path
 import json
@@ -104,13 +105,16 @@ def check_data(data):
         assert all(isinstance(f[k],str) and f[k].strip() for k in ('name','shape','move','attack'))
     geometries=set()
     for f in forms+ms['gait']+ms['attack']:
-        assert len(f['parts'])>=3
+        anatomy=Counter(part[0] for part in f['parts'])
+        for kind,n in (('skull',1),('thorax',1),('basin',1),('palm',2),('foot',2)):
+            assert anatomy[kind]>=n, f"Missing {kind} in {f.get('name',f.get('label'))}"
         signature=hashlib.sha256(json.dumps(f['parts']).encode()).digest()
         if f in forms:
             assert signature not in geometries, 'Duplicate maquette'
             geometries.add(signature)
-        for kind,x,y,z,rx,ry,rz,m,t in f['parts']:
-            assert kind in ('egg','ring','box','cone') and m in (0,1,2,3)
+        for kind,x,y,z,rx,ry,rz,m,t,*pitch in f['parts']:
+            assert len(pitch)<=1 and all(math.isfinite(a) for a in pitch)
+            assert kind in ('egg','ring','box','cone','thorax','basin','jaw','skull','foot','palm','muscle','shank','finger') and m in (0,1,2,3)
             assert min(rx,ry,rz)>0 and all(math.isfinite(n) for n in (x,y,z,rx,ry,rz,t))
     for phase in ('gait','attack'):
         assert len({json.dumps(p['parts']) for p in ms[phase]})==3
@@ -177,7 +181,7 @@ def publish(source, raw, fonts):
     nav='<nav aria-label="Floor index"><a href="index.html">All sets</a><a href="#motion">Motion</a>'+''.join(f'<a href="#floor-{i}">F{i}</a>' for i in range(1,9))+'<a href="#shared">Roamers &amp; double</a></nav>'
     title=escape(data['title'])
     header=f'<header class="mast"><a href="index.html">← All enemy sets</a><a href="#top">Back to top ↑</a></header>'
-    intro=f'<div class="intro"><p>Vesper Ossuary / Alternate enemy set {slug[:2]}</p><h1>{title}</h1><p class="deck">{escape(data["thesis"])}</p></div>'
+    intro=f'<div class="intro"><p>Vesper Ossuary / Humanoid enemy set {slug[:2]}</p><h1>{title}</h1><p class="deck">{escape(data["thesis"])}</p></div>'
     mimic='<p class="intro-note">The shared mimic, '+escape(data['mimic'])+', has one local disguise per floor.</p>'
     ref=data.get('reference')
     if isinstance(ref,str):
@@ -187,15 +191,15 @@ def publish(source, raw, fonts):
 
 
 def index(cards):
-    body='<main><header class="mast"><span>Vesper Ossuary</span><span>Creature design studies</span></header><div class="intro"><h1>Alternate denizens</h1><p class="deck">Twelve body-horror casts for an eight-floor descent. Each collection shows four sides of every resident, its movement and attack, and the mimic’s eight local disguises.</p></div><div class="set-grid">'+''.join(cards)+'</div></main>'
-    (BASE/'index.html').write_text(html_page('Alternate denizens',body))
+    body='<main><header class="mast"><span>Vesper Ossuary</span><span>Creature design studies</span></header><div class="intro"><h1>Humanoid denizens</h1><p class="deck">Twelve humanoid body-horror casts for an eight-floor descent. Watch the shoulders, hips and hands for the first sign of an attack. Each collection shows four sides of every resident, its movement and attack, and the mimic’s eight local disguises.</p><p><a href="humanoid-lineup.webp">Compare the twelve landmark silhouettes at common scale</a></p></div><div class="set-grid">'+''.join(cards)+'</div></main>'
+    (BASE/'index.html').write_text(html_page('Humanoid denizens',body))
 
 
 def overview(sources, fonts):
     width, height = 450, 337
     img = blanks((width*3, height*4+75))
     draw = ImageDraw.Draw(img)
-    draw.text((18,17),'Alternate denizens', font=fonts[0],fill=INK)
+    draw.text((18,17),'Humanoid denizens', font=fonts[0],fill=INK)
     draw.text((img.width-18,32),'VESPER OSSUARY  /  LANDMARK STUDIES',font=fonts[2],fill=TEXT,anchor='rm')
     for i,source in enumerate(sources):
         data=json.loads(source.read_text())
@@ -207,6 +211,46 @@ def overview(sources, fonts):
         landmark=data['forms'][data['motion_study']['form']]['name']
         draw.text((x+10,y+height-27),landmark,font=fonts[2],fill=TEXT)
     img.save(BASE/'landmarks.webp',quality=90,method=4)
+
+
+def humanoid_lineup(sources, raw, fonts):
+    """Compare plan and profile on one ground plane at a single pixels-per-metre scale."""
+    entries=[]
+    for source in sources:
+        d=json.loads(source.read_text())
+        i=d['motion_study']['form']
+        measure=json.loads((raw/f'{source.stem}-scale.json').read_text())[i]
+        with Image.open(raw/f'{source.stem}-{i//6*6:02}.png') as rendered:
+            pair=[]
+            for column in (1,2):
+                view=trim_cell(rendered,column,i%6)
+                pair.append(view.crop(view.getchannel('A').getbbox()))
+        entries.append((d['forms'][i]['name'],measure,pair))
+    cell_w,cell_h,header=440,360,88
+    # Account for the widest front/profile pair as well as standing height.
+    ppm=min(min(240*measure['pixels_per_metre']/max(v.height for v in pair),
+                380*measure['pixels_per_metre']/sum(v.width for v in pair))
+            for _,measure,pair in entries)
+    sheet=blanks((cell_w*3,header+cell_h*4))
+    draw=ImageDraw.Draw(sheet)
+    draw.text((20,13),'The human outline',font=fonts[0],fill=INK)
+    draw.text((22,59),'TWELVE LANDMARKS  /  FRONT AND RIGHT PROFILE',font=fonts[2],fill=TEXT)
+    draw.line((sheet.width-28-ppm,51,sheet.width-28,51),fill=INK,width=2)
+    draw.text((sheet.width-28,26),'1 m',font=fonts[2],fill=INK,anchor='ra')
+    for i,(name,measure,pair) in enumerate(entries):
+        x=i%3*cell_w
+        ground=header+i//3*cell_h+255
+        factor=ppm/measure['pixels_per_metre']
+        scaled=[v.resize((max(1,round(v.width*factor)),max(1,round(v.height*factor))),
+                         Image.Resampling.LANCZOS) for v in pair]
+        margin=(cell_w-sum(v.width for v in scaled)-20)//2
+        draw.line((x+15,ground+1,x+cell_w-15,ground+1),fill=RULE)
+        for v in scaled:
+            sheet.paste(v,(x+margin,ground-v.height),v)
+            margin+=v.width+20
+        draw.text((x+16,ground+12),name,font=fonts[1],fill=INK)
+        draw.text((x+16,ground+42),f"Posed height {measure['height']:.2f} m",font=fonts[2],fill=TEXT)
+    sheet.save(BASE/'humanoid-lineup.webp',quality=90,method=4)
 
 
 def casting_manifest(sources):
@@ -243,3 +287,4 @@ if __name__=='__main__':
     index([publish(f,opt.raw,fonts) for f in files])
     casting_manifest(files)
     overview(files,fonts)
+    humanoid_lineup(files,opt.raw,fonts)

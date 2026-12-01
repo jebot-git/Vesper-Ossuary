@@ -29,7 +29,7 @@ def signed_power(value, exponent):
 def topology(kind):
     # Recipes use Y up, with an anterior surface at +Z. Torus apertures
     # run through Z. All templates occupy the unit half-extent envelope.
-    n, m = 32, 20
+    n, m = (16,10) if kind in ('finger','shank','muscle') else (24,16)
     a, b = np.meshgrid(np.arange(n)*tau/n, np.linspace(0, 1, m+1))
     phi = (b-.5)*np.pi
     x, y, z = np.cos(a)*np.cos(phi), np.sin(phi), np.sin(a)*np.cos(phi)
@@ -43,6 +43,31 @@ def topology(kind):
         base[0] = 0
         y = np.maximum(-1,(b-.05)*2/.95-1)
         x,z = base*np.cos(a),base*np.sin(a)
+    elif kind in ('thorax','basin','jaw','skull','foot','palm','muscle','shank','finger'):
+        # Longitudinal profiles put bone and muscle bulk in different places.
+        levels=(-1,-.65,-.2,.25,.7,1)
+        profiles={
+            'thorax':(.67,.80,.99,1.04,.98,.78),
+            'basin':(.43,.64,.96,1.03,1.05,.82),
+            'skull':(.58,.69,.88,1.04,1.03,.96),
+            'jaw':(.58,.77,.94,1.04,1.03,.82),
+            'palm':(.75,.95,1.04,1.02,.74,.58),
+            'muscle':(.47,.67,1.00,1.05,.89,.73),
+            'shank':(.46,.51,.73,1.03,1.07,.75),
+            'finger':(.74,.80,.90,.97,1.02,.87),
+            'foot':(.87,1.02,1.03,.95,.75,.70)}
+        section=np.interp(y,levels,profiles[kind])
+        x=x*section
+        z=z*section
+        if kind in ('palm','jaw','thorax','basin'):
+            x=signed_power(x,.82)
+        if kind=='foot':
+            x*=1+.28*z
+            y=np.maximum(y,-.62)
+        if kind=='skull':
+            z-=.15*np.maximum(y,0)
+        if kind=='shank':
+            z-=.16*np.exp(-10*(y-.3)**2)
     elif kind != 'egg':
         raise ValueError(f'Unknown anatomical piece {kind}')
     vertices = np.stack([x,y,z],axis=-1).reshape(-1,3)
@@ -59,7 +84,8 @@ def topology(kind):
 def create_mesh(form, palette):
     verts, faces, colours = [], [], []
     offset = 0
-    for i, (kind, x, y, z, rx, ry, rz, material, tilt) in enumerate(form['parts']):
+    for i, part in enumerate(form['parts']):
+        kind, x, y, z, rx, ry, rz, material, tilt, *pitch = part
         xyz, quads = topology(kind)
         u,v,w = xyz.T
         # Small anatomical surface variation: skin folds, tendon bands and
@@ -70,6 +96,9 @@ def create_mesh(form, palette):
         radius = 1 + (.018*fold + .013*marbling) * (1-v*v) if organic else 1
         p = xyz * np.array([rx,ry,rz]) * np.asarray(radius).reshape(-1,1)
         c,s = cos(radians(tilt)),sin(radians(tilt))
+        if pitch:
+            angle=radians(pitch[0])
+            p[:,1],p[:,2] = p[:,1]*cos(angle)-p[:,2]*sin(angle), p[:,1]*sin(angle)+p[:,2]*cos(angle)
         xx = x + p[:,0]*c - p[:,1]*s
         yy = y + p[:,0]*s + p[:,1]*c
         zz = z + p[:,2]
@@ -83,11 +112,17 @@ def create_mesh(form, palette):
         offset += len(p)
     points=np.concatenate(verts)
     mesh=bpy.data.meshes.new(form['name'])
-    mesh.from_pydata(points.tolist(), [], np.concatenate(faces).tolist())
+    quads=np.concatenate(faces)
+    mesh.vertices.add(len(points))
+    mesh.vertices.foreach_set('co',points.astype(np.float32).ravel())
+    mesh.loops.add(quads.size)
+    mesh.loops.foreach_set('vertex_index',quads.ravel())
+    mesh.polygons.add(len(quads))
+    mesh.polygons.foreach_set('loop_start',np.arange(0,quads.size,4,dtype=np.int32))
     mesh.polygons.foreach_set('use_smooth', np.ones(len(mesh.polygons),dtype=bool))
     attr=mesh.color_attributes.new(name='Surface',type='FLOAT_COLOR',domain='POINT')
     attr.data.foreach_set('color',np.concatenate(colours).astype(np.float32).ravel())
-    mesh.update()
+    mesh.update(calc_edges=True)
     return mesh,points
 
 

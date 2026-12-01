@@ -1,6 +1,7 @@
 """Generate the quarry, circus, polar and residential anatomical studies."""
 import json
 import math
+from humanoid import figure
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -23,107 +24,6 @@ class Body:
         return [[kind, round(x*width,4), round(y*height,4), round(z*depth,4),
                  round(a*width,4), round(b*height,4), round(c*depth,4), mat, tilt]
                 for kind,x,y,z,a,b,c,mat,tilt in self.parts]
-
-
-# Body plans determine support and gait. The returned point is the organ root.
-def carrier(body, plan):
-    p, t = body.part, body.tendon
-    if plan == 'tripod':
-        p('egg',0,.86,0,.26,.31,.33,0,12)
-        for x,z in [(-.39,.14),(.49,.16),(-.12,-.36)]:
-            t(0,.82,x,.12,z,.086,1)
-            p('egg',x,.085,z+.03,.135,.083,.15,0,-12)
-        return (.10,1.05,.16)
-    if plan == 'crawler':
-        p('egg',0,.31,-.06,.27,.25,.53,0)
-        for i,z in enumerate([-.39,-.08,.24]):
-            for side in (-1,1):
-                reach=(.46+.045*i)*side
-                t(side*.17,.32,reach,.22,z,.07,1)
-                t(reach,.22,reach+.05*side,.065,z,.056)
-        return (.04,.43,.27)
-    if plan == 'kite':
-        for s in (-1,1):
-            p('egg',s*.34,1.20,0,.43,.09,.38,0,s*21)
-            t(s*.05,1.20,s*.68,1.42,.09,.036,1)
-        p('egg',-.02,1.09,-.03,.16,.25,.40,0,-12)
-        p('cone',-.08,.79,-.28,.09,.28,.10,1,168)
-        return (0,1.25,.25)
-    if plan == 'coil':
-        for i in range(13):
-            a=i*.47
-            taper=.10+.008*i
-            p('egg',math.cos(a)*(.41-.012*i),.14+.047*i,math.sin(a)*.37,
-              taper,.135,taper*1.35,0,round(16*math.cos(a)))
-        return (.17,.79,-.12)
-    if plan == 'stilt':
-        p('egg',-.08,1.13,-.04,.23,.38,.20,0,11)
-        for s,y,z in [(-1,.50,-.09),(1,.58,.12)]:
-            t(s*.10,1.04,s*.28,y,z,.082,1)
-            t(s*.28,y,s*.20,.09,z-.05,.057,0)
-            p('egg',s*.20,.065,z+.065,.10,.060,.18,1)
-        return (-.03,1.39,.09)
-    if plan == 'palm':
-        p('egg',.01,.35,.01,.40,.25,.29,0,-6)
-        for i in range(5):
-            x=(i-2)*.145
-            t(x,.29,x*1.55,.09,.18-abs(x)*.20,.072,0)
-            p('egg',x*1.55,.076,.24-abs(x)*.19,.069,.060,.18,1)
-        p('egg',-.14,.30,-.31,.16,.15,.25,0)
-        return (.09,.51,-.015)
-    if plan == 'bow':
-        for s in (-1,1):
-            t(s*.42,.10,s*.32,.81,-.03,.115,1)
-            t(s*.32,.81,-.04,1.04,0,.15)
-            p('egg',s*.42,.09,.05,.15,.085,.20,0)
-        p('egg',0,1.00,-.05,.19,.19,.27,0)
-        return (.04,1.07,.15)
-    if plan == 'sledge':
-        for s in (-1,1):
-            p('egg',s*.23,.115,-.04,.108,.11,.63,1)
-            t(s*.23,.18,s*.13,.47,.02,.09)
-        p('egg',0,.46,0,.34,.27,.48,0,-8)
-        return (-.03,.66,.26)
-    if plan == 'wheel':
-        p('ring',.01,.44,-.06,.42,.43,.16,1)
-        p('egg',-.07,.60,-.16,.19,.25,.23,0,23)
-        p('egg',.27,.20,.10,.105,.17,.12,0,-28)
-        return (-.09,.77,.13)
-    if plan == 'knuckle':
-        p('egg',-.05,.73,-.03,.32,.32,.31,0,14)
-        for s,r,z in [(-1,.58,.09),(1,.39,-.06)]:
-            t(s*.15,.78,s*r,.48,z,.12)
-            t(s*r,.48,s*(r-.04),.13,z,.096,1)
-            p('egg',s*(r-.04),.115,z+.09,.15,.108,.16,0)
-        p('egg',.03,.28,-.35,.17,.17,.32,0,-20)
-        return (.015,.96,.16)
-    raise ValueError(plan)
-
-
-PLAN_SHAPES = {
-    'tripod':'Three separated socket-feet surround a hanging pelvis.',
-    'crawler':'Three pairs of elbow-hooks support a low, longitudinal belly.',
-    'kite':'Thin flank membranes span two raised spars above a trailing coccyx.',
-    'coil':'A graduated coil of muscular vertebrae winds up from the floor.',
-    'stilt':'Offset leg bones carry a narrow upright trunk above hooked feet.',
-    'palm':'A broad palm walks on five splayed digits with the wrist trailing behind.',
-    'bow':'Two curved load-bearing limbs leave daylight below the upper body.',
-    'sledge':'Parallel calcified runners carry the belly clear of the ground.',
-    'wheel':'A looping pelvic bone bears the rump on its rim.',
-    'knuckle':'Unequal knuckle-arms and a trailing hip form a leaning tripod.',
-}
-REFS = {
-    'tripod':'Dungeon Master, Giggler. Its darting changes of bearing become a three-point pivot.',
-    'crawler':'Bloodborne, Carrion Crow. The low drag becomes a sequence of separate contact points.',
-    'kite':'Dungeon Master, Giant Wasp. The readable hovering silhouette becomes a suspended torso.',
-    'coil':'Dungeon Master, Couatl. The long body becomes a coil that visibly stores its next movement.',
-    'stilt':'Bloodborne, Church Giant. Its slow weight transfer becomes an exposed two-stage leg action.',
-    'palm':'Dungeon Master, Giant Scorpion. Its low splay becomes a hand that walks on separated digits.',
-    'bow':'Bloodborne, Cleric Beast. The high shoulder arc becomes a bridge with open space underneath.',
-    'sledge':'Dungeon Master, Rockpile. A squat mass skims on narrow parallel supports.',
-    'wheel':'Bloodborne, Wheelchair Mob. The profile of a wheel becomes a load-bearing pelvic loop.',
-    'knuckle':'Bloodborne, Cleric Beast. Unequal arm mass produces a visible change of load before contact.',
-}
 
 
 # Organ families are local to each alternative world. The carrier supplies the
@@ -281,157 +181,156 @@ def organ(body, design, root, side):
 
 # Name | carrier | striking organ | gait | attack, response and recovery
 QUARRY = """
-Chalk Taster|palm|lens|Reads the ground with its wrist, raising each fingertip in turn.|The pupil narrows. A chalk ring rolls down the lane; send it back into the open lens.
-Wedge Foal|stilt|fault|Sticks one heel and prises the other loose with a twist.|The cheek plates spread like cards. Guard the high cross-cut, then strike between the plates.
-Byssus Lump|coil|seam|Anchors the front loop and reels the remaining vertebrae past it.|The lips show a line of pink teeth. Step back from the snap and touch the exposed hinge.
-The Prospecting Mother|knuckle|geode|Feels for hollow stone with the heavy wrist before hauling the hip after it.|Five crystal teeth point outward. Catch the middle ring of the three-ring fan and return it through the cavity.
-Spoil Lark|kite|fan|Drops on folded vanes and reopens them just above the spoil.|Split feathers tilt left together. Duck the horizontal pass and answer at their fleshy root.
-Hewer's Thumb|palm|pick|Its leading thumb feels each ridge before the shorter fingers pull it over.|The pick lifts across its face. Parry the downward hook and cut the swollen palm.
-Bitumen Kisser|sledge|seam|Leans into the left runner to make a narrowing spiral.|The jaws stop weeping and draw level. Sidestep the forward kiss to expose the soft seam.
-The Survey Chain|bow|plumb|Swings its head below the arch until the bob signals a stable foothold.|The hanging weight steadies on your chest. Move outside its forward arc; the cord stays taut for a beat.
-Slate Hen|crawler|fault|Kicks chips behind each planted elbow, vanishing into the new dust.|The outer cheek stands on edge. Block the descending plate; the inner gum stays bare.
-Pith Miner|stilt|column|Sinks its stilt tips into soft strata and lifts itself straight up.|The column telescopes one block at a time. Dodge its upright ram, then cut the uncompressed spaces.
-Fissure Runner|wheel|lens|Pivots the rim across the bedding planes and looks through one shoulder.|A bright slit skates to the lens centre. Intercept the low ring and aim the return through that slit.
-The Seam That Walks|bow|seam|Travels sideways like an advancing crack, planting the farther buttress first.|One tooth catches the light before the bow closes sideways. Guard the indicated flank and strike the hinge.
-Dust Pearl|wheel|geode|Rolls along the grain with its crystal cavity turned toward the wall.|The cavity tips toward the aisle. Bat the outermost ring back when the last crystal folds.
-Chert Ladle|knuckle|pick|Walks its elbows around a planted point, drifting sideways each half-turn.|The lip hooks behind the left wrist. Meet its outward pull and counter the exposed forearm.
-Blind Lode|coil|column|Raises the last vertebra and listens to the floor through the first.|Its top block dips twice. Leave the line of the third dip; the stacked throat settles slowly.
-The Folding Face|tripod|fan|Sets two feet in the same footprint and fans the third around them.|The narrow edge turns full-face. Brace for the broad sweep and hit the bright fan socket.
-Flint Gosling|crawler|pick|Pecks the floor for purchase and scuttles after its nose.|A double peck marks its aim. Evade the third jab; the beak remains lodged in the floor.
-Lot's Eyelid|kite|lens|Hangs lens-down until another shadow crosses below.|The pupil sweeps across the lens. Catch the centre token of its sloping volley and return it to the eye.
-Droop Counter|stilt|plumb|Takes a small step on each click of its cheek weight.|The pendulum climbs on your right. Block the returning diagonal and punish the trailing cord.
-The Core Library|sledge|column|Coasts along two ridges while the spinal blocks shuffle up and down.|All five spinal blocks align. Lean out of the shove and strike the lower joint as they separate.
-Surveyor's Comma|coil|plumb|Swings its weight outside the coil to draw itself round a corner.|The weight pauses at the high point. Dodge the falling sweep and strike while the coil rewinds.
-Lime Widow|bow|geode|Passes its feet through its own shadow without lifting the hollow chest.|The cavity widens into a pale disc. Intercept its central ring and return through the toothless gap.
-Shingle Calf|tripod|fault|Steps in a three-note ripple beginning at the rear foot.|One plate lifts above the others. Duck the forward rake and answer at its pink attachment.
-The Fan Fault|knuckle|fan|Presses the large wrist flat as its shoulder turns through the air.|The blades fold into a single line. Block that edge on its way down and cut the revealed root.
-Rind Chime|kite|seam|Its membrane closes on every other glide, letting it fall one tile lower.|The lip tips flash alternately. Sidestep the closing bite and hit the slack lower lip.
-Bore Finger|palm|column|Threads its long digit between stones and pulls its whole wrist through.|The stack retracts with a clack. Guard its straight extension and cut the last joint.
-Pillwheel|wheel|plumb|Throws the counterweight past its axle to roll uphill.|The weight swings over the rim. Duck the overhead drop and meet the exposed axle.
-The Lift Engineer|stilt|pick|Sets its pointed head against the ceiling while the legs exchange positions.|The pick drops from the ceiling and curls back. Guard the inward hook and answer at the cheek.
-Lode Bat|kite|geode|Tilts its empty shell into warm updrafts, then traverses at eye height.|The crystals blink from rim to centre. Catch the central ring of the spread and turn it into the shell.
-Nodule Nurse|tripod|lens|Pauses on its single rear foot to examine each footprint.|The lens fogs then clears. Intercept the low ring and return it before the lens fogs again.
-Spawl Dog|sledge|fault|Grinds along its runners until the vibrating plates briefly carry its weight.|The cheek claps shut. Step aside from the straight sled rush and strike its open flank.
-The Last Measurement|bow|column|Plants both buttresses, extends its column, then pulls the feet underneath.|Count the extending vertebrae. The fifth signals a vertical blow; move aside and return at the folded throat.
-Tailings Mouse|palm|fault|Hides behind its own lifted thumb and runs two digits at a time.|The little plates turn toward your shoe. Step over the rake and counter its soft wrist.
-Fault Cantor|stilt|geode|Carries its hollow chest high, sounding one foot through every floor.|The teeth ring in sequence. Intercept the long final note and return it to the resonating cavity.
-Assay Double|stilt|lens|At the mirror it copies your stride a beat late, the bright pupil following the wrong hand.|Your guard reappears reversed in its lens. Feint to one side, then strike the lens when its copied guard commits.
+Chalk Taster|kneel|lens@hand|She tests each stone with the glazed palm before bringing one knee past the other.|The pupil in her palm contracts. Catch the middle chalk ring and send it back into her open hand.
+Wedge Apprentice|stalk|fault@shoulder|Advances sideways, lifting the heavy plated shoulder last.|The shoulder plates stand apart. Guard the sloping shoulder blow and cut the soft joint before the plates settle.
+Seam Biter|stoop|seam@jaw|Walks with his chin close to the floor, listening for a change in the scrape of his teeth.|The teeth stop clicking as he sets his heel. Step aside from his short forward bite and answer at his jaw hinge.
+The Prospecting Mother|brace|geode@hand|The forewoman lets her crystal hand hang below her knee. She plants a boot, brings the weight over it and lifts the wrist to sound the rock.|She turns her palm until the five crystals catch light around its hollow. Three chalk rings fan out. Catch the middle one and return it through her palm before she closes her fingers.
+Spoil Raker|stride|fan@hip|Turns the broad hip out to avoid shaving the wall, then crosses the trailing foot behind it.|The blades flatten along her thigh. Duck the lateral turn and strike the bare joint at the hip.
+The Left Hewer|brace|pick@hand|Walks the long pick hand along the wall and keeps the opposite shoulder tight against the ribs.|His wrist draws a half-moon above his brow. Guard the falling hook and return at the palm while the point hangs low.
+Tar Anointer|kneel|seam@chest|Scoots on bent knees with a hand against the chest to keep its pale lips shut.|The palm releases the chest and both lips spread. Leave the line of the bite, then answer between the ribs.
+Survey Chainman|sway|plumb@hand|Counts steps aloud and turns around the bob at his wrist without letting it touch his leg.|The bob holds still in front of his coat. Dodge its forward swing and touch the exposed wrist before it reels in.
+Slate Midwife|stoop|fault@chest|Cradles the slabbed breast with one forearm, advancing one foot only when the slabs stop sliding.|She spreads the plates with her elbow. Meet the descending edge and return against the red tissue beneath.
+Bore Minder|stilt|column@shoulder|Walks heel to heel, neck tilted away from the rising shaft at her shoulder.|The five vertebral blocks telescope above her ear. Dodge the shoulder ram and strike between the separating blocks.
+Grade Reader|stride|lens@jaw|Turns his head so the glass cheek reads each passing lamp; his feet follow half a beat later.|A bright slit slides into the middle of his cheek. Catch the level ring and send it into the slit.
+The Seam Notary|brace|seam@hand|Stands sideways and opens her hollow writing hand a finger-width with each measured step.|She sets her elbow behind the palm. Guard the cross-body jaw snap and strike the dark hinge beside her thumb.
+Stone Appraiser|kneel|geode@chest|Covers his chest cavity with his coat elbow while he kneels to inspect a stone.|His elbow draws back and the chest crystals brighten. Catch the outer hollow ring and return through the toothless gap.
+Core Hooker|stoop|pick@shoulder|Moves under a bent shoulder spike like a worker carrying a long case through a doorway.|A scrape above the shoulder marks the start of the sweep. Guard high and counter against the neck as the spike passes.
+Pit Archivist|stalk|column@hand|Taps her free fingertips down the joints of her other hand, then takes one narrow step.|The fingertip count reaches five. Sidestep the extending wrist and strike its pink collar as the column collapses.
+The Lapidary|sway|fan@hand|Turns an open fan of polished metacarpals edge-first while walking around its reflection.|The blades gather into one line over his wrist. Block the downward cut and return against the joint as the fan opens.
+Flint Dentist|stoop|pick@jaw|Leans forward to brace the jaw against his palm and probes the ground a pace ahead.|The jawbone clicks once against his index finger. Evade the short jab and touch the point where it enters his cheek.
+Level Keeper|brace|lens@shoulder|Stops at each seam, squaring the feet before rotating the eye on her shoulder.|The pupil tracks up through the shoulder socket. Catch the high hollow ring and put it back through the eye.
+Bob Carrier|stalk|plumb@hip|Lets the plumb bob strike his knee once to mark each footfall.|The bob goes silent when he lifts the hip. Guard the rising diagonal and strike the cord as the weight falls away.
+The Core Librarian|kneel|column@chest|Holds the stone sternum upright with both hands while the knees crawl along a shelf.|She takes both hands away at once. Step outside the extending sternum and counter between the bottom two blocks.
+Surveyor in Debt|sway|plumb@shoulder|Steps around the weight swinging from his collar, his head inclining with each turn.|The lead weight climbs behind his head. Duck the return across his chest and strike beneath the raised collar.
+Lime Mourner|stalk|geode@shoulder|Walks with one shoulder high under a coating of lime; the geode scrapes the wall on each turn.|The crust opens around the shoulder socket. Catch the bright middle ring and send it back through the opening.
+Shingle Porter|stride|fault@back|Carries a stack of growing shoulder blades, leaning forward until they settle like shingles.|She twists to show their thin edges. Guard the reverse rake and answer at the lowest blade.
+The Fault Foreman|brace|fan@shoulder|Takes three stamping steps and pauses to let the fan behind his collar spread.|The fan shuts with a clap. Brace against the broad shoulder swing, then strike its exposed orange socket.
+Rind Chanter|sway|seam@shoulder|Walks with one ear lowered toward the pair of lips that sings inside the collar.|The second mouth falls silent. Leave the line of its forward snap and touch the hinge before the song returns.
+Pocket Driller|kneel|column@hip|Advances one knee at a time with the column braced under the arm like a crutch.|The hip stack folds down and her heel lifts. Step outside the sideways drive and cut the unweighted hip.
+Counterweight Boy|stoop|plumb@chest|Uses both wrists to stop the chest weight swinging whenever he changes direction.|He lets the weight drop between his wrists. Duck the upswing and answer at the collar while it hangs beyond him.
+The Lift Engineer|stride|pick@back|Carries the hooked spine horizontally by folding deep at the waist, then straightens to turn.|Her spine hook rises over the right shoulder. Block its inward descent and hit its soft base as she bends.
+Lode Assayer|stalk|geode@jaw|Reads glints in the hollow cheek with a small turn of the head at every threshold.|Its teeth flash in sequence. Catch the last ring of the volley and return it through the unlit cheek.
+Nodule Nurse|kneel|lens@chest|Parts the lapels over her chest eye and turns it toward each fresh footprint before rising.|The eye fogs and then clears. Intercept the low ring and aim straight into the clear lens.
+Spawl Packer|brace|fault@hand|Carries his sliding finger plates cupped in the other hand when he takes a long step.|All five plates flatten against his palm. Guard the broad slap and thrust beneath the folded fingers.
+The Last Measurement|stilt|column@back|Straightens her long back against its measuring stack, growing a block taller before each step.|Four blocks lift. Dodge when the fifth leans over her head; the bottom block hangs loose during the bow.
+Tailings Scout|kneel|fault@jaw|Runs in a low squat, one hand steadying the little rattling plates along the jaw.|The plates click twice before the head rises. Step away from the low rake and touch the soft cheek.
+Fault Cantor|stilt|geode@chest|Walks the upper galleries upright, tipping a hollow ribcage toward the shafts to hear its echo.|Five teeth in the chest chime in order. Catch the centre ring and return it between the ribs before the echo fades.
+Assay Double|stalk|lens@hand|At a mirror he measures your reach with his open lens hand and copies your stance one beat late.|He raises the heel you just lowered and aims the palm at your old guard. Feint, then return his ring through the stranded pupil.
 """
 
 CIRCUS = """
-Ticket Taker|palm|mask|Thumb and forefinger pinch the edge of a shadow and pull the palm forward.|The porcelain face turns away. The thumb snaps across the aisle; guard it and answer at the pink ear.
-Pleat Dog|crawler|tent|Shuffles under its skirt of skin while the hems mark each elbow.|The left hem lifts. Duck its sideways swat and strike beneath the collapsed awning.
-Spangle Finch|kite|pins|Tilts its membranes and balances on the arc of a fall.|Three bulbs touch in the air. Catch the middle jewel of the descending trio and return it to the bare crown.
-The Gate Hoop|bow|hoop|Plants its crooked arches on either side of the entrance and advances one arch at a time.|The hoop lowers around the sightline. Evade its forward shove; the low attachment stays stretched.
-String Rat|coil|ribbon|Draws its coil through loops of the ribbon as if threading itself.|The ribbon rises from tip to root. Guard the reverse flick and cut the slack root.
-Ring Tick|wheel|hoop|Rolls backward, head hoop making the shape of an eight with its pelvis.|The upper circle lines up with the lower. Sidestep its straight rush and hit between the rings.
-Pointe Widow|stilt|stilts|Sets bone pegs down heel-first and lifts one shoulder at a time.|The longest peg points straight up. Step aside as it stamps; the uncovered ankle remains planted.
-The Laugh Collector|knuckle|mask|Its long arm carries the face low enough to scrape the boards.|One eye shuts while the open eye tracks you. Guard the rising slap and return to the bare ear.
-Painted Spoon|sledge|mask|Tacks between runner edges with its cheek close to the floor.|The face scrapes a line on the boards. Leave that line before the rush; the mask tips up afterward.
-Cheek Clapper|tripod|drum|Vibrates on its rear toe, moving forward by small skips.|The beater stops a finger above the drum. Catch the first ring of the pulse and return through the slack skin.
-Cord Mite|palm|rope|Hangs its tail over the leading digit and steps along the shadow.|The pale cord makes a loose loop. Guard the low lash and strike the knot as it tightens.
-The Vanishing Bed|sledge|tent|Its ribbed awning drags two deep runner tracks across the ring.|The awning shuts over the head. Step aside from the charge; the front hem blows open on braking.
-Wing Understudy|kite|ribbon|Slips sideways by paying out the ribbon against the air.|The ribbon straightens toward a shoulder. Guard the crossing whip and hit where it joins the cheek.
-Sawbuck Doe|bow|stilts|Walks sideways under its own rack, leaving an arch wide enough for a foot.|Three pegs click down in succession. Dodge to the short side before the rack falls flat.
-Foul Juggler|knuckle|pins|Uses the longer knuckle as a pivot and circles with its hip in the air.|One bulb reddens before two dull ones. Catch the bright shot between decoys and return it to the vacant mount.
-The Narrow Drum|wheel|drum|Rides its pelvic rim around the footlights, dragging the beater behind.|The beater traces a full circle. Intercept the wide ring and return it into the vibrating belly.
-Fivepenny Nest|palm|tent|Tucks loose folds under its fingertips and creeps into a shadow.|The little flag leans hard left. Guard the sweep from that side and strike under the lifted valance.
-Balance Lamb|tripod|pins|Takes a single toe off the floor whenever two bulbs align.|The tops sway in opposite directions. Catch the still centre shot and return it to the leaning throat.
-Loop Leech|coil|hoop|Slides its tail through its cheek hoop and ratchets the whole loop along.|The hoop twists edge-on. Dodge the standing lunge and counter before the tail threads back through.
-The Bone Ladder|stilt|rope|Climbs its own curved neck by walking the feet together below it.|The cord tip taps its cheek twice. Duck the long lateral lash; the pale hook hangs beside its knee.
-Crinoline Pup|crawler|ribbon|Weaves between stools with its ribbon counterbalancing the six elbows.|The tip curls into a tight bud. Guard the unfurling diagonal and answer at the root.
-Cymbal Flea|wheel|mask|Leans its pelvis against a wall to roll past on a steep angle.|The mask nods on every revolution, then holds still. Brace for the sudden sideways headbutt.
-The Passing Hat|kite|tent|Closes its skirts around its wings and descends like a falling prop.|The flag goes rigid. Move off the shadow before it drops; counter beneath the lifted skirt.
-The Peg Choir|bow|pins|Swings beneath the three pins as if listening to them talk.|Three notes climb in pitch. Catch the central descending bulb and return it through the vacant middle socket.
-Ribbon Fitter|palm|ribbon|Walks backward while measuring the boards with a trailing streamer.|The streamer marks a diagonal on the floor. Step across it before the ribbon pulls taut.
-Suture Walker|stilt|stilts|Plants one needle-stilt and winds the rest of the body around it.|The pegs suddenly line up. Evade the narrow fence as it tilts forward and strike the exposed toes.
-Drum Louse|crawler|drum|Passes tremors from its drumhead into the leading pair of elbows.|The rim shivers while the centre goes still. Catch the middle pulse and return it to the centre.
-The Catcher's Mouth|knuckle|hoop|Carries its long wrist through its own hoop on every second stride.|The wrist vanishes inside the hoop. Guard the emerging uppercut and hit the red attachment.
-Catenary|coil|rope|Throws the end of its coil ahead like a loose aerial safety line.|A single taut section points at the far shoulder. Block the descending hook and cut the slack loop.
-Left Shoe Alone|sledge|stilts|Skates in a shallow arc, balancing the pegs above a missing partner.|The tallest peg drops below the others. Dodge the sideways rake and hit the tilted runner.
-Parade Moth|kite|mask|Draws a figure eight facing the audience with the same painted cheek.|The dark eye turns level with the bright one. Duck the cutting pass and answer as the wing folds.
-The Closing Act|tripod|hoop|Makes each step through its own rising hoop before drawing the rear foot after.|The hoop frames your chest, then tips. Move outside the frame before the third leg drives it forward.
-Call Sheet|palm|pins|Patters under the ropes on five digits, bulbs rattling softly behind it.|The mute bulb remains upright while two others dip. Catch its ring and return it to the pale gap.
-Announcer of Falls|stilt|drum|Holds the drum at the height of a standing listener and marches across districts.|The striking hand rises slowly. Intercept the central sound ring and return it while the skin stays loose.
-Curtain Double|bow|mask|Copies your bow at each mirror but bows from the legs, leaving the porcelain face upright.|It offers a perfect imitation of your guard. Change hands as the painted face slips, then counter at the exposed ear.
+Ticket Taker|kneel|mask@hand|Walks in a deep crouch with the palm-mask at the height of a customer's coin.|The mask turns away from you. Guard the returning slap and strike the pink seam beside its ear.
+Tent Dresser|stoop|tent@shoulder|Carries a little canopy of her own skin over one shoulder and ducks it under every lintel.|The tasselled hem lifts clear of her elbow. Duck the sleeve sweep and answer under the raised canopy.
+Flying Pin Boy|stalk|pins@chest|Lets his heels rise off the boards when the clubs growing from his chest come level.|The central bulb touches both neighbours. Catch the middle shot and return it to the vacant mount.
+The Gate Hoop|stride|hoop@hand|Walks through the gate with the hoop fused to her hand. She points the long foot, passes her weight over the toe and lifts the hoop clear of her ankle.|She frames your chest in the ring at her wrist. Step outside the rim as she drives her arm forward, then answer against the red attachment as she bows.
+Streamer Tailor|sway|ribbon@hand|Unwinds the streamer from his knuckles one finger at a time as he circles.|The tip hangs motionless while the wrist folds back. Guard the reverse flick and cut the slack root.
+Ring Porter|brace|hoop@hip|Turns sideways to bring the loop of pelvic bone through the narrow prop gate.|His hip and shoulder briefly align behind the hoop. Leave its line before he drives sideways and hit its raw-coloured bursa.
+Pointe Mistress|stilt|stilts@hand|Marks each toe placement with a tap of the three finger pegs.|The tallest peg points up beside her face. Dodge the falling hand-fence and strike her planted ankle.
+The Laugh Collector|stoop|mask@jaw|Wipes the fixed mask at his cheek on his shoulder between each two dragging steps.|The painted eye shuts while the real one follows you. Guard the rising headbutt and touch the exposed ear.
+Porcelain Usher|stalk|mask@shoulder|Escorts an invisible patron with the painted shoulder-face held politely level.|The hollow eye turns inward. Step aside from the shoulder charge and return to the seam as the head tips back.
+Cheek Clapper|sway|drum@jaw|Steps on the rebound of the little beater fused beside her cheek.|The beater stops above the membrane. Catch the first pulse and aim it into the loose hide.
+Cord Handler|kneel|rope@hand|Gathering the trailing wrist cord with his other hand, he crosses the boards on bent knees.|The cord tightens in a loop around his knuckles. Block the low lash and cut the knot as it slips.
+The Vanishing Bedmaker|brace|tent@back|Carries a folded skin canopy on his back and turns by leaning one elbow into its frame.|A little bone flag leans over his hat. Move off the line before he unfolds the canopy in a straight rush.
+Wing Understudy|stalk|ribbon@shoulder|Lets one shoulder fall behind, flashing a thin ribbon on each half-turn.|The outside shoulder rolls and the ribbon points at your collar. Guard across that line and touch its base.
+Sawhorse Usher|brace|stilts@hip|Travels sideways, letting three ivory rungs at the hip clear the scenery one by one.|The shortest peg drops first. Evade toward that side before the longer pegs scythe across.
+Foul Juggler|sway|pins@hand|Throws one open hand high as the three pin-like fingers on the other hand tilt in reply.|Two bulbs dip and one stays erect. Catch the shot from the upright finger and return it to the empty socket.
+The Drum Major|stride|drum@chest|Marches with knees high enough to nudge the drum grown from his sternum.|The side beater traces a circle and pauses. Intercept the central sound ring and return through the vibrating hide.
+Hat Liner|kneel|tent@head|Hitches a fringe of skin above her eyes while sliding one knee along the boards.|The flag at the crown bows sideways. Guard the brim-swipe and return under the raised fringe.
+Counterbalance|stilt|pins@shoulder|Holds her opposite arm out as a bar while three shoulder knobs lean outward.|The two outer pins rock away from the centre. Catch the still centre shot and return it to her neck socket.
+Loop Swallower|stoop|hoop@jaw|Carries his jaw loop on one hand while the other arm balances its forward pull.|The hand drops away and the loop turns edge-on. Sidestep the narrow lunge and counter below the chin.
+The Ladder Artist|brace|rope@chest|Lets the cord of vertebrae over his breast take the weight of his swinging arms.|Its hooked tip taps the breast twice. Duck the lateral lash and answer as the cord droops over his belt.
+Crinoline Valet|stalk|ribbon@hip|Crosses her feet between the trailing folds and catches the ribbons on her hip with a thumb.|The last ribbon tightens into a bud. Guard the unfurling hip cut and counter at the lifted hem.
+Paint Keeper|sway|mask@chest|Sweeps both hands around the plaster face in her bodice whenever its eye turns.|The mask stops moving but her shoulders turn. Brace for the body-check and return to the loosened seam.
+The Passing Hat|stride|tent@hip|Walks with the canopy of one hip raised like a tipping hat, the other hand saluting.|The flag points at the floor. Step outside its shadow before the skirt drops and strike the upper seam.
+The Peg Choir|brace|pins@back|Swings the arms loosely as if conducting the three notes played by his back.|The middle note rings long. Catch its forward bulb as he turns and return into the empty middle mount.
+Ribbon Fitter|kneel|ribbon@chest|Pins one end of the chest ribbon to the boards with a knee before pulling herself forward.|A taut diagonal runs from her chest to the floor. Step over the line before she draws it sharply back.
+Suture Walker|stilt|stilts@back|Balances the rack of spines up her back while walking heel to toe on the seam of a plank.|The three pegs overlap in profile. Dodge the backward rake and counter at the uncovered nape.
+Snare Sweeper|stoop|drum@hand|Knocks his wrist drum against each knee and advances between knocks.|The rim shivers while the centre stays quiet. Catch the middle pulse and return it to the palm.
+The Catcher's Mouth|brace|hoop@shoulder|Slips the opposite wrist through his shoulder loop each time he changes lead foot.|The wrist disappears behind the ring. Guard the emerging uppercut and answer against the red bursa.
+Aerial Rigger|sway|rope@shoulder|Throws the shoulder cord ahead to balance each long stride under the rafters.|A taut section points at your far shoulder. Block the downward hook and counter when the rope slackens.
+Left Shoe Alone|stoop|stilts@jaw|Peers sideways past the cheek pegs and rubs one shoe on the boards as if marking a landing.|The lowest jaw peg scrapes the ground. Dodge its rising rake and counter the exposed chin.
+Parade Marshal|stride|mask@hip|Keeps a porcelain hip-face turned toward an empty grandstand while walking a figure eight.|Both painted eyeholes level. Guard the side-step bash and hit the mask seam as the body turns away.
+The Closing Act|stilt|hoop@chest|Puts each hand in turn through the loop at his chest in a final silent flourish.|Two palms disappear within the ring. Dodge the straight double shove and answer between the crossed wrists.
+Call Sheet|kneel|pins@jaw|Crouches under the ropes to count the light with the three bone pins beneath his chin.|Two bulbs dip while the mute one stays upright. Catch its ring and return it before the head lowers.
+Announcer of Falls|stilt|drum@shoulder|Carries his shoulder drum level with a listener's ear as he marches between floors.|The side beater rises slowly. Intercept the central sound ring and return it to the skin while it hangs loose.
+Curtain Double|sway|mask@hand|At the dressing mirror she mimics your bow while holding the painted palm exactly where your face should be.|Your guard reappears reversed on her free arm. Change hands and answer through the seam as she lowers the palm-face.
 """
 
 POLAR = """
-Brine Sifter|crawler|baleen|Rakes crystals through its mouth while the elbows lag behind.|The comb closes from right to left. Step clear of the last tooth and counter at the upper gum.
-Frost Lentil|wheel|hood|Its pale face remains vertical while the bone wheel rocks down a drift.|The bright eye drops inside the hood. Catch the blue ring from the opening and return it through the eye.
-Gasket Seal|sledge|bladder|Alternately inflates its cheek sacs to roll from runner to runner.|The middle sac goes glassy. Catch the central bead in its three-way release and return it to the sagging sac.
-The Tuning Fork|bow|antler|Straddles thin ice and listens for a crack through its divided brow.|One prong shudders a beat ahead of the others. Guard its sideways brow rake and answer at the fleshy root.
-Snow Finger|palm|whisk|Drums the ice with its digits while the feelers trail overhead.|The tips all swing to one side. Lean to the other side of the probing rake and strike the exposed stalk.
-Cairn Tibia|stilt|berg|Takes short straight steps, keeping its spiny weight directly above the front knee.|The tallest spine tips forward. Dodge the dropping crown and punish the unprotected knee.
-Wake Bat|kite|fluke|Banks with its flukes crossed and opens them to hover in a draft.|The outer fluke turns broadside. Duck the lateral pass and cut the tendon while it stalls.
-The White Socket|knuckle|hood|Balances its hood on the heavy fist and walks around it in a circle.|The red eye fills the socket. Intercept the low ring and send it back into the dark hood.
-Drift Calf|tripod|tusk|Raises the smallest rear foot and ploughs a furrow with the warm tusk.|Its tusk traces a crescent on the ice. Step across the crescent and answer while its tip is lodged.
-Pelt Bailer|sledge|baleen|Brushes powder backward beneath its sled runners to drag itself up slopes.|The fringes split down the middle. Guard the sideways scrape and strike the gum as the two halves meet.
-Stove Eel|coil|bladder|Heats the lowest loop with swollen sacs to slip through the thaw.|One sac turns pale and the other two sag. Catch its ring between the outer hazards and return into the pale membrane.
-The Pressure Garden|bow|berg|Settles the arch slowly until its teeth touch the underside of an ice shelf.|The crown lifts in staggered points. Dodge the forward surge and hit the ridge when the arch springs back.
-Melt Ear|palm|hood|Presses the hollow side of the hood to the floor before testing it with one digit.|The eye rolls to the hood's centre. Catch its lone ring and return while the eye is uncovered.
-Split Toe|stilt|fluke|Alternates heels as the fluke clicks shut behind the shoulders.|The broad left lobe folds inward. Guard the whip to the right and hit the hinge before it unfolds.
-Flurry Spindle|wheel|whisk|Its sparkling feelers brush the inner curve of every turning circle.|A single whisker stays still. Sidestep the sweep on its side and strike the bundled roots.
-The Pack Bellows|knuckle|bladder|Knocks the two fists down in sequence, sending a visible pulse up the sacs.|The pulse lodges in the middle sac. Catch the first round bead and return it before the other two refill.
-Countercurrent|coil|fluke|Sculls its lobes above the head and lets the low coil slide backward.|A lobe slaps twice. Duck the crosscut from the quiet lobe, then counter at the joined tail.
-Blue Knuckle|knuckle|tusk|Hooks the tusk on the ice and pulls both hands through the arch it makes.|The tusk comes out with a squeal. Block its rising scoop and return at the soft root.
-Lichen Cradle|tripod|antler|Pins its shadow beneath the three feet before extending its branching brow.|The last branch reddens. Step inside the wide sweep and touch the cold central root.
-The Filter Kite|kite|baleen|Keeps its mouth comb open against the draft, drifting sideways when the comb closes.|A ripple moves along the fringe. Lean clear of the mowing pass and hit the gum as it banks.
-Calving Palm|palm|berg|Shoves its ice mantle forward with a rolling wave down the fingers.|The loose shard over its wrist tips. Evade the plunging wrist and return to the exposed warm pad.
-False Auk|stilt|hood|Holds its long legs together to slide, then takes a single abrupt step.|The dark hood tips back. Catch the ring beneath its chin and return it to the eye as the hood closes.
-Thaw Pigeon|kite|bladder|Inflates a sac to climb, then lets the forward lobe leak to turn.|One wing dips beneath a taut sac. Catch the outer hollow bead of its arc and return it to the empty lobe.
-The Hearing Sled|sledge|whisk|Follows vibrations along the ice with four feeler tips touching in turn.|The glowing ends move onto one line. Sidestep the feeler thrust and return between the trailing runners.
-Lance Lentil|wheel|tusk|Rolls with its tusk tracing a spiral in powder beside the rim.|The tip stops leaving a track. Leave the line of the jab and hit the exposed hub as it recoils.
-Cutwater|bow|baleen|Walks sideways under its mouth comb, drawing a straight groove in the ice.|The comb snaps upward and casts a narrow shadow. Guard the downward rake and cut the red gums.
-Snowblind Root|crawler|antler|Sifts the floor with the crown while the hindmost elbows push.|The leading branch levels. Evade on the short side of the fork and counter the exposed root.
-The Open Lead|coil|hood|Unwinds around dark patches of ice until its hood is centred above one.|The pupil moves to the near rim. Catch the central ring of the three-ring spread and turn it through the rim.
-Brash Gnat|kite|whisk|Sails at knee height and hangs its whiskers ahead of the leading edge.|The central tip bends backward. Dodge the probing pass and strike the exposed wing spar.
-Rime Broker|tripod|berg|Steps around its shifting crown, dragging the light rear foot in a crescent.|Three spines shake and the fourth stays still. Leave its line before it drives the crown forward.
-Flipper Crutch|knuckle|fluke|Rocks from the short arm onto the broad lobes to squeeze past pressure ridges.|Both lobes crease at once. Guard the double-sided clap and answer under the soft throat.
-The Last Breathing Hole|sledge|hood|Rolls the hood across its runners while the one bright eye stays aimed upward.|The hood drops to face the corridor. Catch the first hollow ring and return straight through the pupil.
-Sleet Louse|crawler|whisk|Tests each threshold with its front feelers and scurries across low on six elbows.|One feeler goes rigid. Step aside from its short dash and counter before the elbows spread again.
-Aurora Caller|stilt|bladder|Carries three illuminated sacs above the parapets, rocking them as it crosses floors.|The high sac pulses twice. Catch the following centre ring and return through that sac while it fades.
-Warm Shadow|stilt|fluke|Replays the player's stance against the frost-glass, fanning its shoulder flukes to imitate the hands.|The flukes repeat your last reach a beat late. Switch the guard and counter its unprotected lobe.
+Brine Sifter|kneel|baleen@hand|Kneels and drags the bone teeth on the working hand through the loose crust, following the furrow on one boot.|The little teeth close from the thumb outward. Step across their final line and counter at the upper row of knuckles.
+Ice Watchman|stalk|hood@shoulder|Turns the hollow shoulder toward each blind corner before he dares to advance.|The bright eye drops within its hood. Intercept the low ring and send it back through the hollow.
+Float Tender|sway|bladder@hip|Walks with one hand holding down the three buoyant sacs at her hip.|The middle sac turns glassy when she raises her hand. Catch its ring between the two outer beads and return it through the soft valve.
+The Tuning Fork|stoop|antler@jaw|The listener walks with her forked cheek just above the ice. She plants a boot, passes a hand over the boot print and lifts her face to catch the echo.|A single prong at her cheek vibrates and the free arm draws back. Guard the sideways rake as she swings through; the glowing cheek root stays exposed while she straightens.
+Snow Reader|kneel|whisk@hand|Walks the fingertips of one hand across her wrist feelers before setting down her next foot.|All seven tips lean toward a shoulder. Lean past the probing rake and strike the exposed stalk.
+Cairn Builder|stilt|berg@back|Carries a row of vertebral ice points upright, using one arm as a balancing pole.|The tallest spine dips on the near side. Leave the path of the backward lunge and counter at his neck when he bends.
+Wake Dancer|stride|fluke@shoulder|Raises one shoulder fin to help her turn on a slick heel, then draws both arms in.|The broad fin rolls toward you. Duck the horizontal pass and answer at its bright joint.
+The Socket Diver|brace|hood@hand|Takes wide sidesteps with the breathing hood growing from his palm pressed against his cheek.|The palm uncovers his face and the green iris centres. Catch the blue ring and return through the open hood.
+Drift Surveyor|stalk|tusk@hand|Leans into the forward tusk of his hand to test the crust before each ankle crosses.|His tusk describes a crescent on the ice. Step across it before he drives forward and answer at the wrist.
+Pelt Bailer|stoop|baleen@jaw|Brushes powder aside with the fringe beneath her jaw and turns her eyes sideways to read the floor.|The fringe opens in the middle as her knee bends. Guard the rising jaw scrape and counter at the upper gum.
+Stove Doctor|sway|bladder@chest|Lets warm air rise in the chest sacs before rolling his shoulders into another step.|One sac pales between two dark valves. Catch its hollow bead and return it to the sagging centre of the breast.
+The Pressure Gardener|brace|berg@shoulder|Carries an ice garden at one shoulder and props his wrist underneath it when the floor shifts.|The crown lifts in staggered points. Dodge the shoulder surge and hit the warm graft while his wrist finds it again.
+Melt Listener|kneel|hood@jaw|Kneels with the hooded cheek against the floor and watches one finger tremble on the ice.|The iris rolls up from the rim. Catch its ring and return it before the head settles back down.
+Fluke Dresser|stilt|fluke@hand|Folds two long flukes around her opposite wrist to keep the fins clear of the snow.|The broad lobe folds inward. Guard the free lobe's whip and answer at the joined wrist.
+Spindle Keeper|sway|whisk@hip|Turns on one heel, listening to the ice through the feelers growing from her pelvis.|One tip stays motionless. Cross to its far side before the hip sweeps and counter at the bundled roots.
+The Pack Bellows|stoop|bladder@back|Holds the sides of his neck as warm pulses travel up a stack of sacs behind his shoulders.|One pulse stays trapped in the centre sac. Intercept the first loose bead and send it back while he twists to breathe.
+Current Pilot|brace|fluke@hip|Sculls her split hip fin against the air and lets her boots slide backward in its wake.|One lobe taps her thigh twice. Duck the cut from the quiet lobe and counter at the pelvic root.
+Core Cutter|stride|tusk@shoulder|Hooks a curving shoulder tusk against the ice while his legs slide into place.|He pulls his neck free with a squeal. Block the upward scoop and touch the exposed bulb after the sweep.
+Lichen Counter|kneel|antler@hand|Counts branch buds on his palm before stretching over his front knee to advance.|The outside prong reddens. Step inside the wide fork's path and counter at the base of his thumb.
+The Filter Sister|stalk|baleen@chest|Walks into the wind with the collar spread over her rib comb and one hand holding each lapel.|A shiver passes down the fringe. Lean clear as she turns the comb across the aisle, then hit the upper rib.
+Calving Steward|stoop|berg@hip|Shifts his mantle of ice outcrops over one hip while walking with a rolling sailor's gait.|A loose point tilts above his belt. Evade the plunging hip and answer at the bright patch under the ridge.
+Hooded Guide|stride|hood@chest|Uses both arms to shade the dark eye in her breast, leaving the feet to feel ahead.|The chest hood tips back. Catch the ring beneath its iris and return it before the arms close.
+Flurry Rigger|stilt|bladder@shoulder|Lets one shoulder sac lift his elbow and swing his feet into the next narrow track.|A taut sac tilts beneath the raised elbow. Catch the hollow outer bead and return it into that sagging sac.
+The Hearing Sledge|brace|whisk@jaw|Descends the slope on spread heels while the glowing whiskers of her chin read the air.|The jaw points all seven ends along a line. Sidestep the probing thrust and touch the underside of the chin.
+Lance Warden|stalk|tusk@jaw|Traces a spiral beside her boot with a low bend of her tusked cheek.|The tip stops leaving a track and her shoulders square. Leave the straight jab and hit the warm root during recoil.
+Cutwater Roper|sway|baleen@shoulder|Presents his combed shoulder to the draft while both hands hold an imaginary rope.|The comb snaps upward and casts a narrow shadow. Guard the falling shoulder rake and counter at its red gum.
+Snowblind Rooter|kneel|antler@shoulder|Drives the bent shoulder against packed snow and shuffles his knees after the loosened crust.|The leading branch levels. Evade toward the short side of the fork and answer behind its root.
+The Open Lead|brace|hood@hip|Moves around the dark patches with one palm over the watching eye at his belt.|The pupil slides to the near rim. Catch the centre ring of the three-ring spread and turn it through the opening.
+Brash Gleaner|stalk|whisk@shoulder|Slips below shoulder height and first threads the feelers of her collar through every gap.|The central tip bends backward. Dodge the probing pass and strike her uncovered shoulder blade.
+Rime Broker|sway|berg@hand|Weighs a shifting crown of ice on one palm, walking around it without lowering the elbow.|Three points shake and one stays still. Leave that line before his palm lunges and respond at the warm wrist.
+The Flipper Crutch|kneel|fluke@back|Rolls the fins emerging at his waist against the wall to lift one knee off the ground.|Both lobes crease at once. Guard the backward clap and counter at the spine between the fins.
+The Last Breather|stilt|hood@back|Steps high with her head bowed, breathing through an upward-looking hood between her shoulder blades.|She turns her back until the hood faces you. Catch the first ring and return it through the pupil while she inhales.
+Sleet Scout|kneel|whisk@hip|Kneels under the door lintel and lets the hip feelers test each threshold before crossing.|One feeler goes rigid. Move aside from the low dash and counter before its knee finds the floor again.
+Aurora Caller|stilt|bladder@jaw|Walks the upper galleries with luminous sacs beneath the chin rocking against the collar.|The high sac pulses twice. Catch the following centre ring and return into that sac while it fades.
+Warm Shadow|sway|fluke@hand|Replays your stance against the frost-glass and fans its wrist flukes to mimic the shape of your open hand.|The flukes repeat your last reach a beat late. Switch the guard and counter against the exposed wrist fold.
 """
 
 HOUSE = """
-Threshold Mouse|palm|lintel|Steps the rear wrist through the little doorway made by the two front digits.|The upper beam dips on the right. Guard the dropping corner and counter the living hinge.
-Drain Slipper|sledge|gutter|Drops saliva on the floor and skims both runners across it.|The pipe lips widen. Catch the hollow centre drop and send it back through the drain.
-Porch Midge|kite|rafters|Folds two wing spars like shutters before slipping along a draught.|The rear pair of rafters touch. Duck its cutting pass and answer at the suspended pink knot.
-The Tenant Below|bow|stairs|Takes the weight of each step through its arch before shifting the feet.|The top stair sinks and the lip turns toward you. Step out of the shunt and strike beneath the raised tread.
-Knob Louse|crawler|duct|Walks its elbows around a fixed aperture, dragging the belly in a circle.|All the rings line up. Catch the rising central ring and return it through the narrowed vent.
-Mullion Doe|stilt|lintel|Plants one stiff leg as a doorpost and revolves around it.|The upper beam lifts on one side. Guard the sideways slam and touch the soft hinge.
-Keyhole Spool|wheel|arch|Rolls carefully enough to keep the smaller arch upright.|Daylight disappears from the smaller opening. Dodge the rim charge and strike its pink lock when it tips.
-The Shutter Widow|knuckle|shutter|Holds up a sagging shoulder with the long knuckle while the slats breathe.|The lowest slat opens first. Block the rising slap and cut the red cord before the slats close.
-Grout Bee|kite|tile|Hovers against wall tiles with its own offset tiles lying in the same plane.|One tile lifts away from the others. Duck the sideways slice and return at the lifted edge.
-Stair Rod|coil|stairs|Pushes the uppermost tread down to lever its coil forward.|A ripple of pink gums passes uphill. Move aside as the stack extends; the first tread hangs loose.
-Cistern Hand|palm|duct|Walks on four wet fingertips and holds the fifth beneath a dripping aperture.|The drops stop. Intercept the central bubble in its short spread and send it home through the rings.
-The Load-Bearing Son|tripod|lintel|Tilts its beam between three planted feet until the floor gives a little.|The beam swings almost level with your shoulder. Guard the descending corner, then answer at the white post.
-Batting Sled|sledge|shutter|Alternates runner edges as the slats tilt to catch the draft.|Every slat turns edge-on. Sidestep the narrow rush and strike its loosening cord.
-Cornice Bat|kite|gutter|Hangs from the eaves by its pipe lip and swings free on a draft.|The lip turns straight out. Catch the central drop and return it through the mouth before it reattaches.
-Soft Landing|stilt|stairs|Walks downstairs in place while the articulated tread-back carries it forward.|The steps lift in reverse order. Guard the falling stair edge and answer at its soft underside.
-The Rafter Dog|knuckle|rafters|Presses each fist down until the trusses above the shoulder bow.|The first truss pops upright. Evade the shoulder butt and strike the knot inside the open frame.
-Drywall Flea|wheel|tile|Kicks its pelvis around in a short ricochet from the nearest wall.|The glazed plates turn dull as they tilt. Duck its rim-high slice and strike behind the lowest tile.
-Lint Brush|crawler|gutter|Scrapes the front elbows along the baseboard with the pipe turned down.|The pipe rotates from floor to chest. Catch the hollow centre drop and return it against the exposed metal lip.
-Hatch Grub|coil|arch|Contracts its coil until the portal at the top points down the lane.|The opening contracts on the left. Guard the sideways swing, then thrust through the aperture.
-The Empty Cupboard|bow|shutter|Moves in two long sideways steps, its louvres opening between each.|The slats stop halfway open. Brace for the broadside shove and cut the cord while they remain jammed.
-Flue Nursery|tripod|duct|Balances on the back foot whenever a breath comes up from the duct.|The far ring pales. Catch the central pulse and return through all five rings.
-Ridge Hand|palm|rafters|Climbs the base of a wall by pressing one roof-truss against it.|The pink knot shifts toward one rafter. Guard on that side and answer inside the tilted truss.
-Skirting Sickle|sledge|tile|Follows a wall on its inner runner with loose tiles brushing the plaster.|The last plate lifts away. Sidestep the straight sweep and return between the runners.
-The Door That Kneels|stilt|arch|Folds the shorter knee to lower the arch to the height of each passing head.|The portal buckles at one spring. Dodge the downward ram and expose the pale keystone joint.
-Chimney Kip|kite|duct|Suspends its vent in a column of warm air and paddles the wing tips.|The aperture opens wider than the belly. Intercept the middle ring of the ascending volley and send it home.
-Closet Toe|palm|shutter|Counts its fingers through the slats before sliding to its next foothold.|The upper slat rattles three times. Block its downward clap and counter behind the upper lip.
-Gable Worm|coil|rafters|Sleeves each new vertebra through the open roof at the front of the coil.|One truss twists against the grain. Move clear of the rising roof edge and strike the twisting muscle.
-The Gutter Choir|bow|gutter|Shifts water audibly from one buttress to the other before each step.|A dry gasp precedes three drops. Catch the middle hollow drop and return it through the gutter's raised end.
-Laid Table|knuckle|tile|Carries its tiles level until it needs to turn, then lowers the heavy knuckle.|The whole table leans toward your shoulder. Guard the falling edge and return at its exposed pink support.
-False Riser|wheel|stairs|Rocks its bone loop over one imaginary stair at a time.|The highest tread slips loose. Leave its line as the wheel surges and counter the unweighted joint.
-Mortar Finch|kite|lintel|Floats with its little doorframe vertical while the wing spars row beside it.|The beam rises like a latch. Duck the level pass and answer at the hinge during its turn.
-The House at Rest|tripod|arch|Walks on three post-feet slowly enough for its arch to settle after each step.|The arch leans left until the keystone glows. Dodge its fall and strike the exposed inside spring.
-Joist Beetle|crawler|rafters|Scrapes its roof bones on low thresholds and scurries along their echo.|The rear frame pops upright. Step over the low dash and counter at its uncovered dorsal knot.
-Hallway Voice|stilt|duct|Sends a breath ahead through its chest vent and follows the returning echo upstairs.|The five rings close in sequence. Intercept the hollow first pulse and return it to the open windpipe.
-The Other Private Door|bow|lintel|Mirrors the player's stance in an empty doorway, raising the beam to match their shoulders.|It copies the last guard using the opposite post. Shift the aim and strike the soft hinge while the beam is level.
+Threshold Porter|kneel|lintel@hand|Kneels to slide a bony little doorframe on his hand around each boot before taking a step.|The top beam dips to the right. Guard the dropping wrist-corner and counter the fleshy hinge.
+Drain Slipper|stoop|gutter@jaw|Walks with his bent jaw pipe scraping the wall; his other hand catches the drips.|The pipe lips widen. Catch the hollow centre drop and send it back before the jaw settles.
+Porch Watcher|stalk|rafters@back|Slides along the baseboard sideways so the trusses above her shoulders keep inside the eaves.|The rear pair of rafters touch. Duck her reverse shoulder turn and answer at the knot inside the framing.
+The Tenant Below|brace|stairs@shoulder|A narrow stair climbs out of his left shoulder. His knees buckle slightly under each imagined footfall; he plants his heel, takes the weight on his hip, then dares the next step.|The top tread sinks and he raises his empty hand to balance. Leave the line of his shoulder shove and strike the soft gum beneath the lowest tread as he stoops.
+Vent Cleaner|kneel|duct@hand|Turns on one heel to listen down the hollow duct at his wrist before lowering his other knee.|All the rings line up with your shoulder. Catch the rising middle ring and send it back down the vent.
+Mullion Setter|stilt|lintel@shoulder|Keeps one shin straight as a jamb and turns his shoulder frame like a hinged door.|One corner of the beam lifts. Guard its sideways slam and touch the soft hinge while the free arm steadies it.
+Keyhole Surveyor|sway|arch@hip|Leans to preserve the daylight through his hip arch as he sidles through a door.|His hand covers the little opening. Dodge the hip check and counter at the green lock when his hand slips.
+The Shutter Widow|stoop|shutter@chest|Stays bent over the slats in her breast and keeps their cord looped around one thumb.|The lowest slat opens first. Block the rising elbow and cut the green cord while her fingers are spread.
+Tile Witness|stalk|tile@hand|Walks with her tiled palm flush to the wall, peeling it away only to cross the doorway.|One wrist tile lifts. Duck the horizontal slice and answer behind the loosened edge.
+Stair Rod Keeper|sway|stairs@hip|Pushes the uppermost hip tread down with her thumb to lever the leg into its next step.|Pink joints ripple upward. Sidestep the extending hip and hit the loose first tread during the turn.
+Cistern Hand|kneel|duct@jaw|Palms the drops from his cheek duct one by one while he shuffles around the cistern.|The drops stop. Intercept the middle bubble and return it through the rings before the cheek contracts.
+The Load-Bearing Son|brace|lintel@chest|Lifts his elbows to support the little frame across his sternum before the chest takes his weight.|His elbows fall and the lintel inclines toward your shoulder. Guard the descending corner, then answer beside the pale post.
+Shutter Fitter|stalk|shutter@jaw|Speaks through slats moving on his jaw as he walks the draft under the sill.|The slats all turn edge-on. Sidestep the face-first rush and strike their loosening cord as he turns.
+Cornice Steward|stilt|gutter@hand|Catches the eaves with his hooked pipe wrist to swing himself around each post.|The pipe lip turns straight out. Catch the centre drop and return it before the palm reattaches.
+Soft Landing|kneel|stairs@hand|Taps successive treads of the palm against the floor while drawing one knee forward.|The steps lift in reverse order. Guard the falling stair edge and answer at the pink underside.
+The Rafter Dogman|brace|rafters@chest|Rounds his shoulders to bow the trusses growing from his sternum, then opens the chest for each stride.|The front truss pops upright. Evade the body-check and aim between the crossed ribs as he exhales.
+Grout Reader|sway|tile@jaw|Taps the tiles on her cheek with one nail and follows the one that rings hollow.|The shiny plates turn dull as they tilt. Duck her sideways head cut and strike behind the lowest tile.
+Lint Sweeper|stoop|gutter@shoulder|Skims her pipe shoulder along the baseboard with the near knee folded sharply.|The pipe turns from floor to chest. Catch the hollow centre drop and return it against the exposed lip.
+Hatch Attendant|kneel|arch@hand|Pushes a boot through his own wrist arch as if escaping a low hatch and pulls himself after it.|The wrist opening twists to the left. Guard the returning swing and thrust through the aperture.
+The Empty Cupboard|brace|shutter@back|Takes two sideways steps to each breath from the louvres along his back.|The rear slats stop halfway open. Brace for the broadside shove and answer at the jammed cord as he turns.
+Flue Nurse|stilt|duct@shoulder|Balances a hand beneath the open shoulder vent on every sharp intake of air.|The far ring pales. Catch the central pulse and return through all five rings while her head leans aside.
+Ridge Hand|kneel|rafters@hand|Puts the roofed knuckles flat against the wall and climbs her body under them to reach the next stone.|The pink knot moves toward one rafter. Guard on that side and answer inside the tilted truss.
+Skirting Cutter|stoop|tile@hip|Walks with the tiled hip against the baseboard and one arm stretched sideways for balance.|The last plate lifts away. Sidestep his forward rake and strike between the hip and dropping arm.
+The Door That Kneels|kneel|arch@chest|Folds one knee to bring the arch grown from her ribs to the height of every passing head.|The portal buckles at one spring. Dodge the downward ram and expose the pale keystone joint.
+Chimney Porter|stride|duct@hip|Carries warm air in the vent at her belt and tests the draft with her free hand before turning.|The duct opens wider than her palm. Intercept the middle ring of the rising volley and return it downwind.
+Closet Clerk|kneel|shutter@hand|Counts his fingertips through the sliding slats on his palm before setting one foot ahead.|The top slat knocks three times. Block its downward clap and counter behind the wrist.
+Gable Tenant|stoop|rafters@shoulder|Turns each shoulder through the roof frame of the other before slipping between two posts.|One truss twists against the grain. Move clear of the rising roof edge and strike the cord within.
+The Gutter Singer|sway|gutter@chest|Walks a measured diagonal with fluid running between the drainbone on his breast and his throat.|A dry gasp precedes three drops. Catch the middle hollow drop and return through the raised drain lip.
+The Laid Table|brace|tile@shoulder|Carries six shoulder tiles level as a serving tray until his free arm drops for a turn.|The tray leans toward your shoulder. Guard the falling edge and return at the green support underneath.
+False Riser|stalk|stairs@back|Climbs an invisible staircase, lifting one heel for each click of the vertebral treads.|The top tread slips loose. Leave the line of his backward surge and answer between the last two risers.
+Mortar Inspector|stride|lintel@hip|Keeps his small pelvic doorframe vertical while the shoulders weave around the missing doorway.|The beam rises like a latch. Duck his sideways turn and answer at the hinge during the next step.
+The House at Rest|stilt|arch@shoulder|Advances slowly enough for the shoulder arch to settle after each lift of the opposite foot.|The arch leans left until the keystone glows. Dodge its fall and strike the inside spring.
+Joist Scout|kneel|rafters@hip|Ducks beneath the low threshold, feeling for gaps with the little roof built into his pelvis.|The rear frame pops upright. Step across the low rush and answer at the uncovered knot.
+Hallway Voice|stilt|duct@chest|Sends a breath ahead through his sternum and follows its returning echo between floors.|Five rings close in sequence. Intercept the first hollow pulse and return into the open windpipe.
+The Other Private Door|sway|lintel@hand|Mirrors your stance from an empty doorway, raising a frame in her palm to the exact height of your shoulders.|She copies your last guard through the opposite jamb. Shift aim and strike the soft hinge while the frame is level.
 """
-
 CONFIG = [
     dict(slug='05_stone_that_remembers',title='The Stone That Remembers',
          thesis='Survey crews become living rock samples. As the seam deepens, faces split along the bedding planes and the coloured flesh between them takes the weight.',
@@ -458,61 +357,6 @@ CONFIG = [
          data=HOUSE,mimic='Rent Receiver',organ='duct',
          disguises=['Parcel drawer','Key coffer','Tile jar','Tool case','Linen hamper','Stopcock cabinet','Ash pan','Rent box']),
 ]
-
-ORGAN_NAMES = {
-    'geode':'A mineral-lined cheek opens into a five-toothed geode.',
-    'fault':'Staggered slabs of cheekbone rise from a strip of bright gum.',
-    'pick':'A bent bone pick grows from one side of the jaw beside its thick tendon.',
-    'lens':'The forward cheek carries a glassy pupil in a mineral socket.',
-    'column':'A column of five mobile vertebral blocks rises above the skin.',
-    'fan':'Seven blade-like bone plates fan from one brightly coloured socket.',
-    'plumb':'A flesh cord runs from a bent cheekbone to a hanging plumb bob.',
-    'seam':'Two flared mineral lips frame an oblique line of living teeth.',
-    'hoop':'One collarbone loops back into its cheek to form an open hoop.',
-    'ribbon':'A flat strand of muscle escapes from the cheek in a sinuous curl.',
-    'pins':'Three lacquer-tipped club bones rise in a staggered row from the throat.',
-    'mask':'A smooth mask has unequal sockets and a pink ear growing around its edge.',
-    'tent':'Two skin skirts meet under a single bony flagstaff.',
-    'drum':'A round hide membrane faces forward with a beater growing from its side.',
-    'stilts':'Three squared pegs pierce the skin, tallest at one shoulder.',
-    'rope':'A rope of vertebrae bends over the cheek and terminates in a tapered hook.',
-    'baleen':'Seven descending bone teeth form a comb beneath a thick lip.',
-    'bladder':'Three thin-walled breathing sacs bulge above the shoulders, each with a dark valve.',
-    'antler':'A fork of sweating bone pushes through a coloured bulb at the brow.',
-    'hood':'A pale hood encloses a single off-centre eye in a dark hollow.',
-    'fluke':'Two fleshy lobes fan from one vertebral root with bright tissue along their edges.',
-    'tusk':'A curved segmented tusk grows from an unarmoured cheek.',
-    'berg':'Four pointed bone outcrops pierce the skin beside one exposed nodule.',
-    'whisk':'Seven bright-tipped sensory hairs splay outward from the brow.',
-    'lintel':'A squared bone doorway grows from the collar, one hinge still fleshy.',
-    'stairs':'Five bony treads climb from the front shoulder, each lined with gum underneath.',
-    'shutter':'Overlapping cheek slats hang from a single fleshy cord.',
-    'arch':'One rib grows through the roof of the mouth into an open arch.',
-    'gutter':'A bent drainbone opens into a circular lip over one shoulder.',
-    'rafters':'Three successive bone trusses roof over a hanging muscle.',
-    'duct':'A short telescoping windpipe protrudes through a stack of bony rings.',
-    'tile':'Six overlapping cheek tiles shield a patch of exposed grout-like skin.',
-}
-
-
-def dorsal(body, family, root, idx, side):
-    """The back carries the scars and anchors left by the working organ."""
-    x,y,z=root
-    for i in range(3+idx%3):
-        q=i*.097
-        if family==0:
-            body.part('box',x-side*(.065+.030*i),y-.07-q*.40,z-.17-q,.13,.048,.095,1,14*side)
-            body.part('egg',x-side*(.15+.030*i),y-.10-q*.40,z-.20-q,.060,.047,.09,2)
-        elif family==1:
-            body.part('ring',x+side*(.04+q*.4),y-.04-q*.35,z-.13-q,.09,.11,.031,1,side*(15+6*i))
-            body.part('egg',x+side*(.07+q*.4),y-.135-q*.35,z-.14-q,.039,.08,.037,2,side*-19)
-        elif family==2:
-            body.part('egg',x-side*(.08+q*.5),y-.09+.02*(i%2),z-.19-q,.075,.105,.08,2,side*16)
-            body.part('cone',x-side*(.08+q*.5),y+.025,z-.19-q,.032,.052,.04,1,side*21)
-        else:
-            body.part('box',x+side*.08,y-.04-.035*i,z-.13-q,.19-.017*i,.055,.093,1,side*(6+i*2))
-            body.part('egg',x+side*.20,y-.10-.035*i,z-.13-q,.044,.065,.09,0,side*17)
-
 
 # Distinct containers support the same soft-bodied imposter through a whole set.
 def shell(body, form):
@@ -554,129 +398,282 @@ def shell(body, form):
     return (0,.43 if form!=5 else .64,.195 if form!=0 else .30)
 
 
-def mimic_row(config, family, floor):
+
+# These grafts occupy the named socket of an otherwise legible human figure.
+ORGAN_DETAIL = {
+    'geode':'a hollow mineral cuff with five ochre teeth',
+    'fault':'five cheekbone slabs separated by shallow seams of living gum',
+    'pick':'a crooked, chalk-edged bone pick and its swollen flexor',
+    'lens':'an exposed pupil mounted in a cloudy oval of quartz',
+    'column':'a leaning stack of vertebral blocks with soft orange joints',
+    'fan':'seven thin plates radiating from a single coloured tendon',
+    'plumb':'a pendulum of hot stone on a cord of skin',
+    'seam':'two mineral lips lined with small, inward-facing teeth',
+    'hoop':'a continuous collarbone ring and a wine-red bursa',
+    'ribbon':'a long flat streamer of rosy muscle with lacquered edges',
+    'pins':'three slender club bones with swollen red tips',
+    'mask':'a smooth ivory face with unequal eye holes and a fleshy ear',
+    'tent':'a small skirted skin canopy ending in one ivory flagstaff',
+    'drum':'a taut drum of skin with a beater sprouting beside it',
+    'stilts':'three peg bones which climb in uneven steps',
+    'rope':'a rope of tiny vertebrae ending in a flexible red hook',
+    'baleen':'seven tapering ivory teeth suspended from one soft blue lip',
+    'bladder':'three luminous blue-green bladders with dark pressure valves',
+    'antler':'a narrow fork of ivory bone rooted in a warm turquoise bulb',
+    'hood':'a pale hood enclosing a single off-centre eye',
+    'fluke':'a pair of fleshy flukes with cold blue edges',
+    'tusk':'a long recurved tooth layered like frozen seawater',
+    'berg':'four ice-like outcrops and one warm bead of exposed cartilage',
+    'whisk':'a fan of seven thin tactile hairs with luminous tips',
+    'lintel':'a miniature bone doorway with one living hinge',
+    'stairs':'five squared bone stairs on separate pads of pink gum',
+    'shutter':'overlapping ivory slats drawn together by a green cord',
+    'arch':'an open rib arch with a yielding keystone',
+    'gutter':'a bent drainbone with a moist circular lip',
+    'rafters':'three trusses stretched over a knot of muscle',
+    'duct':'a telescoping windpipe enclosed by five concentric bone rings',
+    'tile':'six overlapping slabs of cheekbone held together by soft grout',
+}
+SITES={'chest':'sternum','jaw':'cheek and jaw','shoulder':'outer shoulder','hip':'iliac crest',
+       'head':'cranial vault','hand':'working wrist and hand','back':'upper spine'}
+BODIES = [
+    ('slight, narrow-shouldered', 1.49,.78), ('heavyset',1.64,1.30),
+    ('long-limbed',1.91,.86), ('broad-shouldered',1.85,1.18),
+    ('short-waisted',1.57,1.06), ('gaunt',1.78,.74),
+    ('stocky',1.59,1.32), ('towering',2.03,1.06),
+]
+QUOTES = {
+    'kneel':'Dungeon Master, Giggler. Its low surprise rush becomes a human figure dropping below the line of sight.',
+    'stilt':'Bloodborne, Church Giant. Its high centre of mass becomes a tall worker placing each heel deliberately.',
+    'brace':'Bloodborne, Brick Troll. A blunt, readable shoulder load sets up the committed attack.',
+    'stride':'Bloodborne, Huntsman. The familiar forward walk gives the approaching graft a measurable rhythm.',
+    'sway':'Bloodborne, Witch of Hemwick. A recognisable older human gesture becomes an unsteady change of bearing.',
+    'stalk':'Dungeon Master, Giggler. The scout’s evasive change of direction is transferred to a human knee and hip.',
+    'stoop':'Bloodborne, Kidnapper. The silhouette of a burden carried close to the back becomes an organic load.',
+}
+MIMIC_ROLES=[
+    ['weigh clerk','sieve tender','seal keeper','core bearer','lime porter','level reader','wage steward','reliquary custodian'],
+    ['ticket girl','rope dresser','paint mixer','peg sorter','hat passer','mask keeper','snare porter','collector'],
+    ['ration keeper','stove nurse','bait packer','auger custodian','oil tender','medicine carrier','winch operator','specimen keeper'],
+    ['parcel clerk','key keeper','tile glazer','tool steward','linen maid','valve tender','ash porter','rent collector'],
+]
+
+def graft(body, design, socket, site, side, scale, pose):
+    root=list(socket)
+    if site in ('hip','shoulder','hand','jaw'):
+        root[0]+=side*(.064 if site=='jaw' else .035)*scale
+    if site in ('jaw','head','chest','hand'): root[2]+=.047*scale
+    amount={'hand':.78,'shoulder':.79,'jaw':.50,'hip':.69,'chest':.67,
+            'back':.85,'head':.55}[site]*scale
+    inclination={'hand':-57,'shoulder':-25,'hip':-47,'jaw':-49,
+                 'chest':-7,'back':-9,'head':-8}[site]
+    if pose=='tell': inclination+=17
+    if pose=='strike': inclination-=15
+    r=math.radians(inclination*side)
+    temp=Body()
+    organ(temp,design,(0,0,0),side)
+    for k,x,y,z,a,b,c,m,tilt in temp.parts:
+        u=(x*math.cos(r)-y*math.sin(r))*amount
+        v=(x*math.sin(r)+y*math.cos(r))*amount
+        body.part(k,root[0]+u,root[1]+v,root[2]+z*amount,
+                  a*amount,b*amount,c*amount,m,round(tilt+inclination*side,2))
+
+
+def livery(body, points, family, idx, scale, bulk, side):
+    # Fused workwear makes even a rear elevation readable. Secondary markings
+    # alternate by trade, while the central body and hands stay exposed.
+    mode=(idx%4+idx//4)%4
+    def add(site,kind,dx,dy,dz,a,b,c,mat,tilt=0):
+        x,y,z=points[site]
+        body.part(kind,x+dx*scale,y+dy*scale,z+dz*scale,a*scale,b*scale,c*scale,mat,tilt)
+    belt=(.158*bulk,.049,.12*bulk)
+    if family==0:
+        add('pelvis','egg',0,.018,.005,*belt,3)
+        # Mineral apron laces are calcified into the breast and shoulder.
+        for s in (-1,1):
+            add('chest','egg',s*.095,.018,-.015,.020,.183,.024,3,-s*16)
+        add('hip','box',side*.066,-.15,.048,.083,.15,.058,3,-side*9)
+        for i in range(2+idx%3):
+            add('back','box',-side*(.055+i*.018),-.027-i*.039,-.026,.092,.032,.039,1,side*9)
+        if mode==0:
+            add('head','egg',0,.083,-.008,.109,.046,.117,3)
+            add('head','box',.024,.076,.084,.067,.027,.048,1,4)
+        elif mode==1:
+            add('offshoulder','egg',-side*.016,-.025,0,.108,.095,.104,3,-side*13)
+            for i in range(3): add('offshoulder','box',-side*.031,-.018-i*.052,.064,.071,.028,.034,1,side*10)
+        elif mode==2:
+            add('back','box',0,-.077,-.064,.122,.163,.078,3)
+            for i in range(3): add('back','box',-.071+.071*i,-.063,-.137,.023,.121,.023,1,8-i*8)
+        else:
+            add('pelvis','box',0,-.123,.096,.137*bulk,.185,.029,3,side*-4)
+            for i in range(3): add('pelvis','box',-.08+i*.078,-.196,.128,.021,.065,.016,1,-7+i*6)
+        return ['A short-billed mineral cap shadows the brow.','A plated ore pad covers the other shoulder.',
+                'Three sample rods ride a pack grown into the back.','An assayer’s dark apron hangs from a calcified belt.'][mode]
+    if family==1:
+        add('pelvis','egg',0,.052,.006,*belt,2)
+        for i in range(4):
+            add('back','ring',side*(.043+.025*i),-.02-i*.048,-.014,.039,.045,.018,1,side*13)
+            add('back','egg',side*(.050+.025*i),-.084-i*.048,-.014,.027,.056,.022,2,side*-11)
+        add('knee','egg',0,0,.034,.064,.057,.032,2)
+        if mode==0:
+            for i in range(5): add('chest','cone',-.119+.06*i,.065+.019*abs(2-i),.012,.045,.076,.035,1,161+i*7)
+        elif mode==1:
+            for i in range(5): add('pelvis','egg',side*(.10+.014*i),-.07-.036*i,(-.08+i*.044),.046,.137,.039,2,-side*(12+i*4))
+        elif mode==2:
+            add('head','cone',side*.045,.192,-.02,.079,.123,.064,1,-side*14)
+            add('head','egg',side*.072,.312,-.02,.031,.034,.03,2)
+        else:
+            add('shoulder','egg',side*.020,-.025,.007,.117,.072,.088,2,side*-12)
+            for i in range(4): add('shoulder','egg',side*(.006+i*.026),-.086-.009*i,.049,.020,.065,.022,1,side*12)
+        return ['An ivory ruff folds into the skin at the collar.','A half-skirt of crimson tendon hangs from one side of the belt.',
+                'A small pointed cap and its pompon have taken root in the scalp.','A bright epaulette grows ivory fringe over the working arm.'][mode]
+    if family==2:
+        for i in range(4):
+            add('back','egg',side*(.06+i*.018),-.015-i*.052,-.026,.044,.061,.045,2,-side*12)
+            add('back','cone',side*(.06+i*.018),.055-i*.052,-.026,.028,.048,.028,1,-side*11)
+        for site in ('foot','offfoot'):
+            add(site,'egg',0,.003,0,.072*bulk,.090,.084,3)
+            add(site,'egg',0,-.034,.067,.076*bulk,.053,.141,3)
+        if mode==0:
+            add('head','ring',0,-.018,-.029,.132,.148,.086,1,side*3)
+        elif mode==1:
+            add('chest','egg',0,.007,-.001,.151*bulk,.15,.039,3)
+            for s in (-1,1): add('chest','egg',s*.107,.075,.023,.036,.091,.022,1,-s*21)
+        elif mode==2:
+            for s in (-1,1):
+                add('back','egg',s*.115,-.05,-.042,.056,.197,.036,0,-s*16)
+                add('back','cone',s*.151,-.227,-.044,.05,.077,.034,1,s*157)
+        else:
+            for s in (-1,1): add('head','egg',s*.092,-.008,0,.043,.073,.071,3)
+            add('head','egg',0,.076,-.023,.095,.042,.076,1)
+        return ['A pelt hood frames the human brow.','A dark dive bib stiffens over the ribs.',
+                'Paired fins hang from the shoulder blades like coat tails.','A bony band joins the thick ear coverings over the crown.'][mode]
+    add('pelvis','egg',0,.044,.005,*belt,3)
+    for i in range(4):
+        add('back','box',side*.024,.022-.073*i,-.02,.106-.01*i,.041,.045,1,side*(3+i))
+    if mode==0:
+        for s in (-1,1): add('chest','box',s*.072,.082,0,.054,.072,.027,3,-s*23)
+    elif mode==1:
+        add('chest','box',0,-.062,.015,.122*bulk,.172,.030,3,side*-4)
+        for i in range(3): add('chest','box',-.068+i*.064,-.139,.049,.024,.044,.014,2)
+    elif mode==2:
+        add('offshoulder','box',-side*.021,.003,-.006,.095,.082,.107,1,-side*9)
+        add('offshoulder','box',-side*.035,-.07,0,.083,.051,.097,3,-side*9)
+    else:
+        add('back','box',-.066,-.063,-.045,.060,.155,.040,3,-9)
+        add('back','box',.066,-.063,-.045,.060,.155,.040,3,9)
+        add('back','box',0,.069,-.064,.138,.047,.046,1)
+    return ['Dark lapels harden where they touch the collarbones.','A bib apron has three squares of green muscle stitched into the pocket.',
+            'The unburdened shoulder wears a stepped plaster pauldron.','Two shutter-like coat tails descend from a moulding across the back.'][mode]
+
+
+def character(family, idx, pose='idle', mimic=False):
+    cfg=CONFIG[family]
+    if mimic:
+        floor=idx-35
+        design,site=cfg['organ'],('hand','jaw','shoulder','chest')[floor%4]
+        stance=('kneel','stoop','kneel','stalk','kneel','brace','kneel','stoop')[floor]
+        name=cfg['mimic']+' · '+cfg['disguises'][floor]
+    else:
+        name,stance,growth,gait,attack=cfg['data'].strip().splitlines()[idx].split('|')
+        design,site=growth.split('@')
+    bodytype=(idx+2*(idx//4)+family)%len(BODIES)
+    build,height,bulk=BODIES[bodytype]
+    if idx==32: build,height,bulk='compact',1.37,.89
+    if idx==33: build,height,bulk='towering',2.02,.98
+    if idx==34: build,height,bulk='narrow-shouldered',1.76,.94
+    if mimic: height=.99+.055*(floor%3); bulk=.93+.04*(floor%4)
+    if stance=='stilt': height=max(height,1.87)
+    actual_stance='stride' if stance=='stilt' else stance
+    if family==3 and idx==3: side=-1
+    else: side=1 if (idx//2+idx//4+family)%2==0 else -1
+    base,sockets=figure(height=height,bulk=bulk,stance=actual_stance,pose=pose,side=side,seed=family*43+idx)
     body=Body()
-    root=shell(body,floor)
-    # The projecting skin, the teeth at the seam and the spine behind the shell
-    # are invariant clues across the eight locally adapted disguises.
-    for s in (-1,1):
-        for j in range(3):
-            x=s*(.12+.09*j)
-            body.tendon(x,.20,x+s*.06,.055,.03*j,.047)
-            body.part('egg',x+s*.06,.051,.035*j+.06,.059,.046,.09,0)
-    organ(body,config['organ'],root,(-1)**floor)
-    dorsal(body,family,root,floor,1)
-    prop=config['disguises'][floor]
-    tells=[
-        'The handle pulls itself outward. Step off its line as the drawer shoots forward, then counter through the open slot.',
-        'Two ribs lift before the lid opens. Guard the sideways lid-slap and strike the exposed seam.',
-        'Its rim tips toward the aisle. Sidestep the forward bite and hit the soft join while the vessel rolls back.',
-        'The carrying loop pulls tight. Dodge the long end as it swings out; the throat hangs under the loop.',
-        'The sloping walls draw together. Leave the gap before the trap snaps and cut the lining on release.',
-        'The hinge lifts away from the floor. Block the door sweep and answer inside the open frame.',
-        'One side of the casing swells. Step over the low lunge and counter between the two exposed lips.',
-        'The deposit slot blinks. Dodge the rising front panel and answer at its soft hinge before the slot closes.',
-    ]
-    moves=['Pulls itself a palm-width along the floor using the open drawer as a foot.',
-           'Walks on six short digits while the raised lid balances each turn.',
-           'Rocks from the belly onto the rim and rotates a few degrees between rocks.',
-           'Pushes diagonally with one set of digits, presenting its long side first.',
-           'Leans the whole basket into a turn before the short feet patter after it.',
-           'Pivots around the bottom hinge and shuffles to keep the front facing you.',
-           'Sculls beneath the squat body, raising a lip only to change direction.',
-           'Swallows its feet into the upright shell and sets them down one tile closer.']
-    return dict(name=config['mimic']+' · '+prop,
-                shape=f'The {prop.lower()} rests on six folded digits at the {config["floors"][floor]}. '+ORGAN_NAMES[config['organ']],
-                move=moves[floor],attack=tells[floor],reference='Dungeon Master, Giggler. The bait-and-retreat encounter becomes a container that steals distance while watched.',
-                parts=body.parts)
+    body.parts=base
+    scale=height/1.75
+    detail=livery(body,sockets,family,idx,scale,bulk,side)
+    graft(body,design,sockets[site],site,side,scale,pose)
+    if mimic:
+        case=Body()
+        shell(case,floor)
+        # The folding figure stoops behind the front panel, with hips and
+        # knees clearing the sides. The skull and both arms remain legible.
+        sx=.70 if floor!=7 else .78
+        for k,x,y,z,a,b,c,m,r in case.scaled(sx,.67,.67):
+            body.part(k,x,y,z+.13,a,b,c,m,r)
+        role=MIMIC_ROLES[family][floor]
+        prop=cfg['disguises'][floor].lower()
+        shape=f'A knee-high {role} unfolds from the {prop}, a human brow and two elbows emerging above the shell. Its {SITES[site]} carries {ORGAN_DETAIL[design]}. {detail}'
+        gait=[
+            ['Uses the drawer as a counterweight, pulling both knees up before one foot slides free.',
+             'Sets the sieve on its edge and rolls it a handspan while shuffling behind its ribs.',
+             'Grips the slate case with both arms and peeps sideways above the lip on each turn.',
+             'Threads one knee under the rack handle and lets the core samples rattle as the other foot steps.',
+             'Carries the hod under one arm, with its geode pressed against the clay to muffle the loose teeth.',
+             'Leans the level case against one hip and pivots the body around the outward-opening door.',
+             'Drags the little wage box a foot at a time, tapping the casing with a mineral knuckle.',
+             'Opens one eye above the reliquary, checks the floor, then carries it forward on bent knees.'],
+            ['Bows from inside the ticket drawer and takes a bowlegged step as it slides shut.',
+             'Puts a forearm through the rope coffer and walks in a small circle around the trailing end.',
+             'Lifts the paint pot onto one thigh and rolls its weight toward the opposite ankle.',
+             'Pats the peg chest closed over its shins, then takes a sideways step without rattling the pegs.',
+             'Passes the hat basket between a shoulder and hip while one foot crosses in front of the other.',
+             'Watches from inside the mask cabinet and pushes it around with one foot like a dressing screen.',
+             'Slings the drum case under one arm and marks time with its knees as it moves down the aisle.',
+             'Shuffles forward under the collecting box, raising a palm above the slot as if asking for a coin.'],
+            ['Drags the ration drawer along its shins and takes two quick steps whenever the ice groans.',
+             'Hunches around the stove scuttle to protect a little pocket of warm air at the breast.',
+             'Cradles the bait pail over one knee and tests the ice with the other heel before advancing.',
+             'Walks one boot directly in front of the other, balancing the auger case along the forearm.',
+             'Raises one side of the oil hopper on a swollen sac and slips a foot into the gap.',
+             'Shelters behind the medicine safe, moving it around in tiny steps without breaking the seal.',
+             'Runs a thumb around the winch housing while kneeling and advances whenever the line goes slack.',
+             'Balances the specimen vessel against its belly and walks with both elbows tucked into its sides.'],
+            ['Looks above the parcel drawer before raising the hips to move it down the step.',
+             'Holds the key coffer tight to muffle the latch and advances while the corridor echoes.',
+             'Braces the tile jar between its knees before lifting one foot over the next grout seam.',
+             'Tucks a wrist through the tool case handle and pads forward in tiny deliberate cross-steps.',
+             'Walks folded over the linen hamper, resting both elbows on its sloping sides at each turn.',
+             'Puts one boot outside the stopcock cabinet and uses the door as a lever to change bearing.',
+             'Crouches behind the ash pan with bare fingertips pressed to the floor to feel the nearby footsteps.',
+             'Rises slowly from inside the rent box to take one full heel step, then folds back below its slot.'],
+        ][family][floor]
+        tell=['The drawer handle rises like a wrist','The lid tilts exactly as far as its chin',
+              'Both elbows climb above the rim','The carrying handle tightens around its arm',
+              'The side flares where its knee presses','Its cheek shows beside the hinge',
+              'The casing rocks on one raised heel','A pair of knuckles covers the deposit slot'][floor]
+        response=['The hand-geode fires three chalk rings. Return the hollow middle ring through its warm centre.',
+                  'A painted mask swings out with the upper body. Block its lateral slap and answer behind the ear.',
+                  'The sacs tense and release a fan of bubbles. Catch the middle one and send it back into the pale valve.',
+                  'A telescoping duct releases a row of rings. Intercept the first and return through the open windpipe.'][family]
+        if family==0: response=response.replace('hand-geode','geode')
+        attack=tell+'. '+response
+        ref='Dungeon Master, Giggler. The furtive retreat becomes a human body folded inside an enticing portable fixture.'
+    else:
+        shape=f'The {build} figure has {ORGAN_DETAIL[design]} growing from its {SITES[site]}. {detail}'
+        ref=QUOTES[stance]
+    return dict(name=name,shape=shape,move=gait,attack=attack,reference=ref,parts=body.parts)
 
 
-def make_form(config, family, idx, line):
-    name,plan,design,gait,attack=line.split('|')
-    body=Body()
-    root=carrier(body,plan)
-    root_index=len(body.parts)
-    side=1 if (idx//2+idx//4)%2==0 else -1
-    organ(body,design,root,side)
-    organ_end=len(body.parts)
-    dorsal(body,family,root,idx,side)
-    # Roamers must read consistently as a low scout and tall caller.
-    h=(.69,.89,1.02,1.15)[idx%4]*(.96+.025*(idx//4))
-    if idx==32: h=.64
-    if idx==33: h=1.17
-    if idx==34: h=1.08
-    width=h*(.89+.065*((idx+family)%5)); depth=h*(.92+.050*((idx//2+family)%5))
-    form=dict(name=name,shape=PLAN_SHAPES[plan]+' '+ORGAN_NAMES[design],move=gait,attack=attack,
-              reference=REFS[plan],parts=body.scaled(width,h,depth))
-    pivot=[root[0]*width,root[1]*h,root[2]*depth]
-    return form,(root_index,organ_end,pivot)
-
-
-def articulate(parts, start, end, pivot, degrees=0, turn=0, swell=1, drop=0, stride=0, pitch=0):
-    """Bend in the coronal plane, pitch in profile and open the working organ."""
-    out=[]
-    for i,part in enumerate(parts):
-        k,x,y,z,a,b,c,m,r=part
-        if start<=i<end:
-            dx=x-pivot[0];dy=y-pivot[1];dz=z-pivot[2]
-            theta=math.radians(degrees)
-            rx=math.cos(theta)*dx-math.sin(theta)*dy
-            ry=math.sin(theta)*dx+math.cos(theta)*dy
-            alpha=math.radians(pitch)
-            y=pivot[1]+ry*math.cos(alpha)-dz*math.sin(alpha)
-            z=pivot[2]+ry*math.sin(alpha)+dz*math.cos(alpha)
-            x=pivot[0]+swell*rx
-            r+=degrees
-            a*=swell
-            c*=1+abs(turn)*.14
-            z+=turn*.09
-        # The hand/foot nearest the leading edge swings while other contacts
-        # carry weight. Dorsal anchors stay connected to the lifted trunk.
-        if stride and i<start and y<.7:
-            weight=max(0,1-y/.7)
-            x+=stride*weight*(1 if x>0 else -.45)
-            z+=stride*weight*(1 if x>0 else -.50)
-            y+=max(0,stride*(1 if x>0 else -1))*.6*weight
-            r+=stride*30*(1 if x>0 else -1)
-        y+=drop*max(0,min(1,(y-.1)/.75))
-        out.append([k,*[round(v,4) for v in (x,y,z,a,b,c)],m,round(r,1)])
-    return out
-
-
-KEYS=[
-    ([('Heavy wrist plants',-.11,-.035),('Hip passes wrist',.10,.055),('Short wrist lands',.01,0)],
-     [('Crystal jaw cocks',-25,-18,.86),('Teeth flare for volley',8,20,1.30),('Empty shell lists',26,34,1.03)]),
-    ([('Near arch plants',-.10,-.04),('Other leg threads',.15,.06),('Hoop clears the step',.01,0)],
-     [('Hoop sights the chest',-13,-15,.93),('Front rim shoves',19,50,1.05),('Low attachment stretches',41,30,.93)]),
-    ([('Rear fork steadies',-.16,-.04),('Arch changes bearing',.11,.07),('Outer foot lands',.01,0)],
-     [('Brow coils inward',34,-14,.92),('Prongs rake across',-49,19,1.06),('Fork hangs low',-29,46,.98)]),
-    ([('Far buttress braces',-.12,-.03),('Arch takes the load',.13,.065),('Near foot settles',.01,0)],
-     [('Top tread compresses',-12,-26,.84),('Stair drives forward',24,52,1.09),('Lower tread sags',35,32,.95)]),
+KEYS = [
+    (['Boot plants','Load passes to hip','Wrist lifts clear'],['Crystal palm sights','Wrist fires rings','Heavy palm sinks']),
+    (['Toe points','Weight passes over toe','Hoop clears ankle'],['Ring frames chest','Wrist shoves rim','Bursa stretches']),
+    (['Boot plants','Hand feels print','Listener lifts chin'],['Cheek fork quivers','Shoulder drives rake','Bright root exposed']),
+    (['Heel plants','Hip takes weight','Trailing foot rises'],['Highest tread sinks','Shoulder drives','Lowest gum opens']),
 ]
 
 
 def generate():
     for family,config in enumerate(CONFIG):
-        rows=config['data'].strip().splitlines()
-        assert len(rows)==35
-        forms=[]; articulation=None
-        for idx,line in enumerate(rows):
-            form,bones=make_form(config,family,idx,line)
-            forms.append(form)
-            if idx==3: articulation=bones
-        parts=forms[3]['parts']
-        start,end,pivot=articulation
-        gait_keys,attack_keys=KEYS[family]
-        gait=[dict(label=label,parts=articulate(parts,start,end,pivot,
-                    degrees=stride*55,drop=drop,stride=stride,pitch=stride*60))
-              for label,stride,drop in gait_keys]
-        attack=[dict(label=label,parts=articulate(parts,start,end,pivot,
-                     degrees=degrees,pitch=pitch,swell=spread,turn=pitch/35,
-                     drop=-.05 if j==1 else 0))
-                for j,(label,degrees,pitch,spread) in enumerate(attack_keys)]
-        forms.extend(mimic_row(config,family,floor) for floor in range(8))
+        assert len(config['data'].strip().splitlines())==35
+        forms=[character(family,i,mimic=i>=35) for i in range(43)]
+        gait_labels,attack_labels=KEYS[family]
+        def frames(labels,phases):
+            return [dict(label=label,parts=character(family,3,pose)['parts']) for label,pose in zip(labels,phases)]
         data={key:config[key] for key in ('title','thesis','palette','floors','mimic')}
-        data.update(forms=forms,motion_study=dict(form=3,gait=gait,attack=attack))
+        data.update(forms=forms,motion_study=dict(form=3,
+                    gait=frames(gait_labels,('plant','pass','lift')),
+                    attack=frames(attack_labels,('tell','strike','recover'))))
         (HERE/(config['slug']+'.json')).write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
 
 

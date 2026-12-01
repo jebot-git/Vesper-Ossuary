@@ -1,8 +1,8 @@
-# Alternate denizens
+# Humanoid denizens
 
-[Open the illustrated field atlas](index.html) · [Twelve landmark paintings](landmarks.webp) · [Floor casting manifest](casting.json)
+[Open the illustrated field atlas](index.html) · [Twelve landmark paintings](landmarks.webp) · [Common-scale humanoid line-up](humanoid-lineup.webp) · [Floor casting manifest](casting.json)
 
-Twelve independent body-horror casts occupy the same eight-floor dungeon slots. Choose a collection in the atlas, then jump to a floor, the roaming cast, or the landmark motion study. Each creature’s plate opens at full resolution. The pages work from disk with no web server.
+Twelve humanoid body-horror casts occupy the eight-floor dungeon. The rib cage, pelvis, face and hands establish a human outline. Each collection distorts that outline through its own occupations, grafts and ways of bearing weight. Choose a collection in the atlas, then jump to a floor, the roaming cast, or the landmark motion study. Each creature’s plate opens at full resolution. The pages work from disk with no web server.
 
 ## Casting
 
@@ -18,7 +18,7 @@ The notes beside each plate describe anatomy, locomotion, and the tell, strike a
 
 ## Sources and reproduction
 
-The authored recipes in [sets](sets) generate the JSON part descriptions, floor names, concept text and articulated poses. Coordinates are in metres with Y up, X right and Z forward. The landmark paintings were generated with the built-in ImageGen tool from rendered maquette references; the [paintings directory](paintings) contains the finished images and exact prompts. All view plates and pose strips are local Blender renders from the corresponding recipe.
+The [articulated figure](sets/humanoid.py) supplies metre-scale anatomy, fingers and attachment landmarks through each key pose. The authored recipes in [sets](sets) generate the JSON part descriptions, floor names, concept text and articulated poses. Coordinates are in metres with Y up, X right and Z forward. The landmark paintings were generated with the built-in ImageGen tool from rendered maquette references; the [paintings directory](paintings) contains the finished images and exact prompts. All view plates and pose strips are local Blender renders from the corresponding recipe.
 
 From this directory, run the following with Blender 5.2, Python 3 and Pillow. Use a fresh temporary directory for the raw renders.
 

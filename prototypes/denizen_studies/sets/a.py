@@ -3,6 +3,8 @@ import json
 import math
 from pathlib import Path
 
+from humanoid import figure
+
 
 class Body:
     def __init__(self):
@@ -23,122 +25,6 @@ class Body:
             mid = tuple(x + (y - x) * u for x, y in zip(a, b))
             tilt = -math.degrees(math.atan2(b[0]-a[0], b[1]-a[1]))
             self.joint(mid, (radius, length / (2 * count) + radius * .55, radius), material, tilt)
-
-    def foot(self, x, y, z, s=1):
-        self.joint((x, y+.059*s, z+.052*s), (.079*s,.061*s,.142*s), 3)
-        for k in (-1, 0, 1):
-            self.joint((x+k*.041*s, y+.033*s, z+(.16-.02*abs(k))*s), (.021*s,.027*s,.07*s), 1)
-
-
-# The landmark is first in each floor group. Shapes carry their own attachment point.
-GAITS = {
- 'p': ('a narrow upright pelvis hung between recurved legs', 'It leads with the long heel. The shorter heel catches up under its belly, then both ankles lock.'),
- 'c': ('a low, broad sternum on six folded wrists', 'Three alternate wrists plant at a time. The sternum hangs nearly motionless while the feet trade places.'),
- 's': ('a tapered train of soft vertebral lobes', 'The tail anchors first. A contraction travels forward one lobe at a time and draws the face over the tile.'),
- 'w': ('a flattened thorax between unequal skin vanes', 'The long vane folds first on each downstroke. It banks toward the short side, then hangs level to aim.'),
- 'q': ('a long withered trunk slung under four knuckled legs', 'The rear knees fold under the belly in a pair. It bounds onto its knuckles and skids the last handspan.'),
- 'h': ('a compact sac behind two bent jumping shanks', 'It settles on both haunches, cocks one knee outward, then hops sideways across the aisle.'),
- 't': ('a suspended organ cradled by three bowed struts', 'It pivots about two planted struts, swings the third through, and lets the organ settle before the next step.'),
- 'd': ('a thick disc of tissue balanced on its rim', 'Its rim takes its weight in successive dents. It balances for a moment on the same scar at each revolution.'),
- 'v': ('a soft upright trunk riding on two broad palm pads', 'One palm sticks to the floor as the other slaps down ahead. The trunk sways through the gap.'),
- 'l': ('a trunk folded across one tall stilt and one elbow', 'The stilt pole-vaults its weight into the elbow. A brief three-point rest steadies the torso.'),
- 'u': ('a back bent into an open arch over four pads', 'The front pair of pads hitch backward until the arch steepens. Its hind pads then slide forward beneath it.'),
- 'f': ('a hovering bladder trailed by three weighted cords', 'Air passes between two sides of the bladder. It sidles in a wide arc with the cords lagging behind.'),
-}
-
-def frame(b, gait):
-    if gait == 'p':
-        b.joint((0,.94,0),(.175,.38,.16),0,-8)
-        for s in (-1,1):
-            b.link((s*.115,.79,0),(s*.23,.49,.055),.073,0)
-            b.link((s*.23,.49,.055),(s*.19,.095,-.08*s),.05)
-            b.foot(s*.19,0,-.08*s)
-        return (.035,1.22,.04)
-    if gait == 'c':
-        b.joint((0,.33,0),(.32,.155,.31))
-        for s in (-1,1):
-            for i in (-1,0,1):
-                knee=(s*(.47-.04*abs(i)),.31,i*.23+.035)
-                hand=(s*(.48+.045*i),.065,i*.24-.065)
-                b.link((s*.17,.32,i*.16),knee,.054)
-                b.link(knee,hand,.038,0)
-                b.foot(hand[0],0,hand[2],.72)
-        return (0,.39,.17)
-    if gait == 's':
-        for i in range(7):
-            r=.22-.022*i
-            b.joint((.10*math.sin(i*.65),r*.78,.21-i*.14),(r,r*.83,.18-.014*i),i%3 and 0 or 1)
-        return (0,.28,.21)
-    if gait == 'w':
-        b.joint((0,1.06,0),(.14,.20,.27))
-        for s in (-1,1):
-            span=.59 if s>0 else .44
-            b.joint((s*span*.70,1.1,-.04),(span*.77,.054,.21),0,s*21)
-            for i in range(3):
-                b.link((s*.07,1.11,.07),(s*span*(.96-i*.15),1.25,-.11-i*.09),.023)
-        b.joint((0,.90,-.18),(.072,.18,.19),3)
-        return (0,1.11,.22)
-    if gait == 'q':
-        b.joint((0,.62,0),(.22,.235,.45))
-        for s in (-1,1):
-            for j in (-1,1):
-                knee=(s*.28,.37,j*.34-.095)
-                b.link((s*.15,.62,j*.24),knee,.080,0)
-                b.link(knee,(s*.28,.085,j*.34+.04),.048)
-                b.foot(s*.28,0,j*.34+.04)
-        return (0,.73,.32)
-    if gait == 'h':
-        b.joint((0,.40,0),(.17,.18,.23),0,-12)
-        for s in (-1,1):
-            b.joint((s*.20,.29,-.10),(.11,.24,.14),0,s*31)
-            b.link((s*.27,.17,-.18),(s*.19,.07,.18),.046)
-            b.foot(s*.18,0,.17,.85)
-        return (.015,.49,.125)
-    if gait == 't':
-        b.joint((0,.78,0),(.245,.275,.205))
-        for x,z in ((-.38,.20),(.35,.17),(.07,-.38)):
-            elbow=(x*1.17,.76,z*.74)
-            b.link((x*.28,.94,z*.16),elbow,.067)
-            b.link(elbow,(x,.085,z),.051,0)
-            b.foot(x,0,z)
-        return (0,.96,.08)
-    if gait == 'd':
-        b.part('ring',(0,.39,0),(.395,.39,.13),0)
-        for i in range(10):
-            a=i*math.tau/10
-            b.joint((.345*math.sin(a),.39+.34*math.cos(a),-.065),(.066,.065,.10),1)
-        b.link((-.31,.29,0),(.29,.50,0),.052)
-        return (.10,.49,.12)
-    if gait == 'v':
-        b.joint((0,.55,-.03),(.225,.52,.18),0,-7)
-        for s in (-1,1):
-            b.joint((s*.14,.12,s*.10),(.15,.10,.19))
-            b.foot(s*.14,0,s*.10,1.25)
-        return (.045,.91,.025)
-    if gait == 'l':
-        b.joint((-.07,.77,0),(.15,.36,.19),0,59)
-        b.link((.12,.87,0),(.28,.11,-.06),.058)
-        b.link((-.25,.68,.02),(-.39,.23,.15),.075,0)
-        b.link((-.39,.23,.15),(-.24,.08,.28),.05)
-        for x,z in ((.28,-.06),(-.24,.28),(-.09,-.20)):
-            if z<-.1:b.link((0,.64,-.06),(x,.08,z),.049)
-            b.foot(x,0,z)
-        return (.15,.9,.09)
-    if gait == 'u':
-        for i in range(9):
-            a=math.pi*i/8
-            b.joint((0,.21+.52*math.sin(a),.40*math.cos(a)),(.135,.15,.13),0)
-        for s in (-1,1):
-            for j in (-1,1):
-                b.link((0,.25,j*.36),(s*.13,.09,j*.40),.06)
-                b.foot(s*.13,0,j*.40,.80)
-        return (0,.38,.37)
-    b.joint((0,1.04,-.04),(.30,.22,.29))
-    for k in range(3):
-        x=(k-1)*.16
-        b.link((x,1.0,-.10),(.8*x,.48,-.22+.07*k),.032,0)
-        b.joint((.8*x,.43,-.22+.07*k),(.048,.09,.045),3)
-    return (0,1.15,.12)
 
 
 # One graft dictionary per collection. The object at each action socket is
@@ -190,41 +76,41 @@ SETS=[
       floors=['Keel Scrape','Net Loft','Lime Pool','Chart Room','Bilge Lock','Pearl Steps','Breaker Walk','The Last Sounding'],
       palette=['#8b5a56','#ead6a1','#48b6ab','#302f3c'], mimic='The Dry Berth',
       cast="""
-Limpet Pilot|c|coil|The smallest wrist stays glued to the tile until the other five have found purchase.
-Draught Eel|s|comb|It noses along the line where standing water meets the wall.
-Keel Sister|l|oar|The left elbow taps twice to sound the boards beneath its stilt.
-Carrack Widow|u|sail|Daylight appears under its back when the skin sail catches an imaginary gust.
-Netting Jack|p|basket|The long heel drags threads of discarded net through the loft.
-Trawl Kite|w|hook|It banks around overhead pegs with its point turned inward.
-Skein Whelk|d|coil|A loose vertebra rattles against the floor once per turn.
-Haul Mother|t|crown|Each planted strut draws the loose valves a little closer together.
-Chalk Fry|h|comb|Its launch leaves paired chalk crescents on dry tile.
-Bathyscope|v|bell|The left palm folds over the lip when it crosses a puddle.
-Scald Skate|w|sail|Its lower vane skims the lime and leaves a floating wake.
-Kiln Whale|q|basket|A pocket of chalk rolls visibly between the front knuckles before it sets them down.
-Margin Sole|s|oar|It flattens the striking shoulder to squeeze under the chart table.
-Sounding Nail|p|hook|The spur hangs beside the knees until its heel touches a survey mark.
-Bearing Pup|q|coil|Its short right foreleg makes it trace arcs around the map case.
-Latitude Head|f|bell|Three dangling plumbs swing apart over every compass rose.
-Gate Brood|c|basket|The outer wrists hook the gate threshold before the middle pair crosses.
-Tar Snail|d|crown|Dark valve marks print a broken circle on the floor.
-Plug Brother|t|hook|One strut twists in place as though trying to unseat a drain.
-Ballast Choir|v|oar|The trunk bows low and balances its whole weight on the trailing palm.
-Spat Runner|h|crown|It keeps to the riser shadows until both knees are folded.
-Nacre Sleeve|u|comb|A line of trapped water rises through its arch as the rear feet catch up.
-Graft Diver|l|bell|It uses the elbow as a brake when descending the steps.
-The Unstrung Pearl|f|coil|A pearl-coloured pulse passes down each cord before it changes direction.
-Spindrift Foal|q|sail|It tucks the membrane flat on the bound and fans it on landing.
-Fluke Keeper|p|oar|The blade balances it through a long sideways crossing.
-Tide Flea|h|hook|It tests its point against a piling before leaping clear.
-Weather Ear|w|crown|The valves open into the wind while its short vane stays folded.
-Dredge Child|c|bell|It raises just the front two wrists to peer over a ridge of silt.
-Lead Line|s|basket|The cage stays above the silt even when the tail is completely buried.
-Widow's Anchor|d|hook|It falls against its cheek point at every slow turn.
-The Keel Below|u|coil|The arch settles over the last survey peg and the long spine draws tight.
-Knuckle Buoy|h|bell|This wandering scout sounds one hollow note before it clears a threshold.
-Dead Reckoner|t|sail|This roaming caller turns its membrane toward an occupied room and taps one strut.
-The Wet Reflection|p|crown|At the mirror the copied player lifts a heel and the reflected heel follows late.
+Limpet Pilot|c|coil
+Draught Eel|s|comb
+Keel Sister|l|oar
+Carrack Widow|u|sail
+Netting Jack|p|basket
+Trawl Kite|w|hook
+Skein Whelk|d|coil
+Haul Mother|t|crown
+Chalk Fry|h|comb
+Bathyscope|v|bell
+Scald Skate|w|sail
+Kiln Whale|q|basket
+Margin Sole|s|oar
+Sounding Nail|p|hook
+Bearing Pup|q|coil
+Latitude Head|f|bell
+Gate Brood|c|basket
+Tar Snail|d|crown
+Plug Brother|t|hook
+Ballast Choir|v|oar
+Spat Runner|h|crown
+Nacre Sleeve|u|comb
+Graft Diver|l|bell
+The Unstrung Pearl|f|coil
+Spindrift Foal|q|sail
+Fluke Keeper|p|oar
+Tide Flea|h|hook
+Weather Ear|w|crown
+Dredge Child|c|bell
+Lead Line|s|basket
+Widow's Anchor|d|hook
+The Keel Below|u|coil
+Knuckle Buoy|h|bell
+Dead Reckoner|t|sail
+The Wet Reflection|p|crown
 """,
  props=['Pilot’s tackle chest','Net-mending hamper','Lime sample jar','Chart drawer','Bilge plug locker','Pearl assay case','Storm-lamp carrier','Lead-line drum']),
  dict(slug='02_vestment_house',title='Vestment House',
@@ -232,41 +118,41 @@ The Wet Reflection|p|crown|At the mirror the copied player lifts a heel and the 
       floors=['Lint Stair','Carding Hall','Blue Dyewell','Pattern Table','The Fitting Cage','Pleat Chapel','Mending Dormitory','Last Procession'],
       palette=['#af676b','#efd7ae','#ac9be5','#38303d'],mimic='The Bottom Hem',
       cast="""
-Lint Button|d|bell|It turns sideways to pass under the rail and leaves a thread running uphill.
-Half Stocking|s|hook|The unfinished cuff keeps snagging in the stair carpet.
-Selvedge Runner|h|coil|It measures the gap with a bobbing temple before each skip.
-The Long Petticoat|v|sail|A pleat stays behind each time it plants the forward palm.
-Nap Child|c|comb|Its six wrists crawl in the direction of the nap.
-Carding Mistress|p|oar|The long heel steps down where the shuttle's shadow was.
-Flock Moth|w|crown|At rest it drapes itself across a carding rack by one vane.
-Whole Fleece|u|basket|A trapped cheek presses against a different stay as its spine contracts.
-Woad Diver|q|bell|It dips the throat in the dye before bounding onto the rim.
-Tint Fugitive|l|hook|The elbow stamps wet dye onto the same side as the hook.
-Vat Bubble|f|coil|Each hanging cord takes a different stain from the dyewell.
-The Running Colour|s|sail|The dorsal triangle wrinkles in long waves as the body crosses tile.
-Allowance|t|comb|The three struts step carefully around the chalk outline of a missing body.
-Dart Pigeon|w|oar|Its shuttle beats once between every two beats of the vanes.
-Bias Wheel|d|basket|It rolls crooked and steers itself by shifting weight in the cheek.
-Dressmaker's Double|p|crown|Two adjacent earlobes turn together like a second head following the first.
-Stay Kitten|q|basket|Its cage catches on a knee whenever it crouches.
-Try-on Hand|v|hook|One palm smooths the cloth under itself before taking weight.
-Basting Flea|h|comb|It lands with every needle pointing down and has to tug them free.
-The Fitting Witness|l|bell|The single stilt steps exactly into the print left by the elbow.
-Organ Pleat|u|sail|The skin panel catches air beneath the arch on the forward hitch.
-Cassock Fly|w|bell|The throat points down at the congregation while the vanes hold level.
-Prayer Spool|d|coil|It sheds one turn of tendon crossing the chapel sill.
-Fourfold Cantor|t|oar|The trailing strut beats time while the broad hand conducts.
-Rucked Sheet|s|crown|The uppermost fold slips along the floor just ahead of its tail.
-Sleepless Thimble|c|basket|Its rear hands keep walking even while the forehands pick at a torn seam.
-Ladder Stitch|p|comb|Its knees rise comically high over a line of invisible hem.
-The Seam Allowance|f|hook|Its cords gather close when it floats between two cots.
-Funeral Bow|u|bell|It dips its open arch for each footfall of an absent procession.
-Widow's Selvage|v|oar|It lays the whole shuttle flat to steady itself on the flagstones.
-Bridesmaid Knot|q|coil|It tilts its temple until the tail of the coil swings in time with its knuckles.
-The Hand Within|l|sail|It bows on one elbow until the skin train touches the aisle.
-Buttonhole Scout|h|hook|The roaming scout turns its small cuff outward when it passes a door.
-Processional Singer|t|bell|Its three struts set a cadence audible on either side of a threshold.
-The Wrong Fitting|p|basket|It copies the player's shoulder line, then a different face presses through the stays.
+Lint Button|d|bell
+Half Stocking|s|hook
+Selvedge Runner|h|coil
+The Long Petticoat|v|sail
+Nap Child|c|comb
+Carding Mistress|p|oar
+Flock Moth|w|crown
+Whole Fleece|u|basket
+Woad Diver|q|bell
+Tint Fugitive|l|hook
+Vat Bubble|f|coil
+The Running Colour|s|sail
+Allowance|t|comb
+Dart Pigeon|w|oar
+Bias Wheel|d|basket
+Dressmaker's Double|p|crown
+Stay Kitten|q|basket
+Try-on Hand|v|hook
+Basting Flea|h|comb
+The Fitting Witness|l|bell
+Organ Pleat|u|sail
+Cassock Fly|w|bell
+Prayer Spool|d|coil
+Fourfold Cantor|t|oar
+Rucked Sheet|s|crown
+Sleepless Thimble|c|basket
+Ladder Stitch|p|comb
+The Seam Allowance|f|hook
+Funeral Bow|u|bell
+Widow's Selvage|v|oar
+Bridesmaid Knot|q|coil
+The Hand Within|l|sail
+Buttonhole Scout|h|hook
+Processional Singer|t|bell
+The Wrong Fitting|p|basket
 """,
  props=['Button tin','Carding basket','Dye-salt crock','Pattern folio','Stay case','Hymnal box','Cot-linen hamper','Glove drawer']),
  dict(slug='03_the_listening_works',title='The Listening Works',
@@ -274,41 +160,41 @@ The Wrong Fitting|p|basket|It copies the player's shoulder line, then a differen
       floors=['Ear Check','Whistle Shop','Copper Mill','Dead Room','Resonance Stair','Hammer Deck','The Quiet Shift','Bell Foundation'],
       palette=['#9d7163','#e2c99e','#67bec4','#273844'],mimic='The Sound Drawer',
       cast="""
-Canal Mite|c|bell|Its rear wrists pluck loose grit out of the ear canal as it walks.
-Threshold Meter|l|comb|The single stilt probes each threshold before it sets its ear over it.
-Pocket Listener|h|crown|The head fan folds against one haunch during a leap.
-Chief Examiner|v|basket|It sets one palm against the wall and listens to the sound through the floor.
-Steam Otter|q|hook|Its wet jaw lifts clear of the leading knuckles on every bound.
-Whistle Blister|f|bell|The dangling weights swing as its throat takes on a new pitch.
-Reed Loper|p|sail|The membrane tilts toward leaking pipes as its heels pass.
-The Stopped Flute|s|comb|The tines tap against each other as the last tail lobe catches up.
-Copper Pinna|d|crown|It rolls on the thickened edge of an old injury.
-Sheet Beater|l|oar|The elbow strikes the ground a half-step ahead of the soundboard.
-Lobed Riveter|c|coil|The coil knocks the nearest planted wrist in tight turns.
-Mill Foreman|t|hook|It checks the floor with the tip of its jaw before moving the last strut.
-Blank Disc|d|bell|It balances so long on the silent rim that the drum trembles.
-Dead-Air Bat|w|basket|The short wing collapses into the hollow under its cheek.
-Baffle Girl|u|sail|It makes a steep arch each time the membrane brushes felt.
-The Listening Test|f|crown|It holds all three weights absolutely still while its ears rotate.
-Flight Counter|p|coil|Its long heel touches every other tread.
-Riser Cat|q|comb|It clears exactly one tread before landing on the front knuckles.
-Echo Toad|h|oar|Its little paddle slaps the riser a moment after the feet land.
-Missing Octave|v|bell|It cups the left palm behind the throat when a note returns.
-Felt Hammer|l|crown|Its elbow pad absorbs the weight with barely a sound.
-Anvil Skate|w|oar|The soundboard pulls it into a broad downward bank over each anvil.
-Ringing Worm|s|hook|The spur taps each tail lobe as it twists on the grate.
-The Great Stapes|t|basket|Its near strut takes the load while the cage lowers against the deck.
-Shift Whistler|p|bell|It checks each empty bench by turning its detached throat toward it.
-Blanket Moth|w|sail|It pitches both membranes flat when the room falls quiet.
-Wristwatch|c|comb|One wrist pauses at the end of every sixth scuttle.
-Tinnitus Queen|u|coil|The standing coil can be seen through the arch when she bends.
-Bell Foetus|h|basket|It rolls the cheek into its haunches before an abrupt spring.
-Clapper Calf|q|oar|The board swings in the gap between fore and hind legs.
-Bronze Cochlea|d|coil|Its coil makes the body lean outward during a turn.
-First Impact|t|crown|All three feet remain planted until the smallest ear stops trembling.
-Wax Breadcrumb|s|hook|This wandering scout tests the door crack with its spur before following a sound.
-Walking Receiver|p|sail|The roaming caller raises its listening skin above door height to hail the next room.
-Feedback Portrait|v|bell|Its palms repeat the mirror visitor's hand poses while its throat repeats the echoes.
+Canal Mite|c|bell
+Threshold Meter|l|comb
+Pocket Listener|h|crown
+Chief Examiner|v|basket
+Steam Otter|q|hook
+Whistle Blister|f|bell
+Reed Loper|p|sail
+The Stopped Flute|s|comb
+Copper Pinna|d|crown
+Sheet Beater|l|oar
+Lobed Riveter|c|coil
+Mill Foreman|t|hook
+Blank Disc|d|bell
+Dead-Air Bat|w|basket
+Baffle Girl|u|sail
+The Listening Test|f|crown
+Flight Counter|p|coil
+Riser Cat|q|comb
+Echo Toad|h|oar
+Missing Octave|v|bell
+Felt Hammer|l|crown
+Anvil Skate|w|oar
+Ringing Worm|s|hook
+The Great Stapes|t|basket
+Shift Whistler|p|bell
+Blanket Moth|w|sail
+Wristwatch|c|comb
+Tinnitus Queen|u|coil
+Bell Foetus|h|basket
+Clapper Calf|q|oar
+Bronze Cochlea|d|coil
+First Impact|t|crown
+Wax Breadcrumb|s|hook
+Walking Receiver|p|sail
+Feedback Portrait|v|bell
 """,
  props=['Earplug tin','Whistle drawer','Rivet hopper','Meter case','Tuning-fork case','Felt pad bin','Lunch pail','Bell pattern chest']),
  dict(slug='04_grafts_without_stock',title='Grafts Without Stock',
@@ -316,73 +202,55 @@ Feedback Portrait|v|bell|Its palms repeat the mirror visitor's hand poses while 
       floors=['Root Collar','Scion Shelf','Gum Orchard','Pollen Loft','Fruit Hospital','Cider Sump','Seed Exchange','Winter Stock'],
       palette=['#9b615c','#dfd1a2','#98ad4d','#34362e'],mimic='The Nursery Bed',
       cast="""
-Collar Slug|s|comb|Its gums part around each root collar on the flagstones.
-Heel Shoot|p|hook|It halts with both heels planted and lets the thorn's shadow settle.
-Root Hare|h|basket|The cheek fruit bounces once after the animal has landed.
-The Unburied Graft|u|coil|A ring of disturbed earth forms under the arch whenever it moves.
-Scion Wasp|w|hook|The thorn catches on shelf labels and pulls the small vane out of line.
-Cutting Child|v|crown|The crown dips to the height of each discarded cutting.
-Grafting Knife|l|oar|The narrow stilt pivots while the paddle scrapes a line in the shelf dust.
-The Blind Union|t|bell|Its feet circle the missing trunk while its blossom faces the empty centre.
-Gum Button|d|bell|It pulls a tacky strand from the same spot on every turn.
-Amber Ox|q|basket|The heavy cheek pulls one knuckle forward on landing.
-Slit Tongue|s|coil|A line of amber gum shines on the body just behind the moving graft.
-The Weeping Row|f|sail|Its cords draw three parallel lines through the fallen gum.
-Pollen Thief|h|comb|A little cloud lifts before each leap and settles after the landing.
-Anther Kite|w|crown|Its open sepals catch enough air to hold it still for a beat.
-Dust Collector|c|basket|Each wrist wipes a clear spot in a floor thick with pollen.
-The Sixth Stamen|p|oar|It carries the paddle high and walks in silence through the pollen.
-Canker Porter|q|hook|It raises the damaged cheek whenever a foreleg takes its weight.
-Cot Nurse|v|bell|The left palm wraps around the base of each cot in turn.
-Bandage Creeper|u|comb|It moves one pad at a time around the legs of a bed.
-Isolation Fruit|f|coil|The temple stays perfectly still while the bladder tries to drift away.
-Press Gosling|h|sail|The short dorsal leaf folds into the haunches as it crouches.
-Pomace Rind|d|crown|It rolls the wet sepals in the lees and opens them again.
-Sump Boy|l|hook|Its elbow sinks into the pulp, then comes free with a distinct pop.
-The Counterweight|t|oar|Sap runs from the raised paddle down the one unloaded strut.
-Germ Carrier|c|bell|It cups the floor with two wrists to feel for a hollow seed.
-Chaff Doe|q|sail|The leaf flares during the landing like a little fan against the dust.
-Broker's Pip|p|basket|Its cheek knocks against its knee whenever it bows to a buyer.
-The Open Packet|u|crown|The skull fan opens slowly as the rear pads shuffle into place.
-Dormant Bud|v|coil|Its palms root briefly into the frosted tile and tear free in turn.
-Winter Spinner|d|comb|The long teeth skim the frost and draw two concentric tracks.
-Rime Gull|w|bell|It lets the smaller vane fold under its throat when it glides.
-The Root That Remembers|t|hook|The oldest strut creaks before the jaw lifts from its resting point.
-Gleaner Midge|h|crown|This wandering scout lands in dropped fruit and follows the sound of the next basket.
-Pollen Courier|f|bell|This roaming caller trails its three cords through doorways while its bloom rings ahead.
-The Second Cutting|p|sail|The reflected shoulders track the visitor until the leaf unfolds on the wrong side.
+Collar Slug|s|comb
+Heel Shoot|p|hook
+Root Hare|h|basket
+The Unburied Graft|u|coil
+Scion Wasp|w|hook
+Cutting Child|v|crown
+Grafting Knife|l|oar
+The Blind Union|t|bell
+Gum Button|d|bell
+Amber Ox|q|basket
+Slit Tongue|s|coil
+The Weeping Row|f|sail
+Pollen Thief|h|comb
+Anther Kite|w|crown
+Dust Collector|c|basket
+The Sixth Stamen|p|oar
+Canker Porter|q|hook
+Cot Nurse|v|bell
+Bandage Creeper|u|comb
+Isolation Fruit|f|coil
+Press Gosling|h|sail
+Pomace Rind|d|crown
+Sump Boy|l|hook
+The Counterweight|t|oar
+Germ Carrier|c|bell
+Chaff Doe|q|sail
+Broker's Pip|p|basket
+The Open Packet|u|crown
+Dormant Bud|v|coil
+Winter Spinner|d|comb
+Rime Gull|w|bell
+The Root That Remembers|t|hook
+Gleaner Midge|h|crown
+Pollen Courier|f|bell
+The Second Cutting|p|sail
 """,
  props=['Rooting pot','Scion sleeve','Gum crock','Pollen sieve','Fruit carrying tray','Pomace bin','Seed strongbox','Cold-frame basket'])
 ]
 
-REFERENCES = {
- 'p': 'Dungeon Master, Mummy. The deliberate upright approach is carried by two visibly mismatched heels.',
- 'c': 'Dungeon Master, Giant Scorpion. Its low side-on stance becomes a walking breastbone on human wrists.',
- 's': 'Dungeon Master, Giant Worm. The low segmented advance becomes a contraction through exposed vertebral cushions.',
- 'w': 'Dungeon Master, Giant Wasp. The hanging attack posture becomes an off-balance bank on two skin vanes.',
- 'q': 'Dungeon Master, Hell Hound. Its bounding pursuit becomes a heavy foreknuckle landing that betrays the striking side.',
- 'h': 'Dungeon Master, Giant Rat. The low, animal-sized rush becomes a compact sideways spring on folding shanks.',
- 't': 'Bloodborne, Cleric Beast. The long-limbed, top-heavy approach becomes a three-point pivot that frees one side to strike.',
- 'd': 'Dungeon Master, Ruster. Its broad low silhouette is turned on edge and made to advance on a dented rim.',
- 'v': 'Dungeon Master, Screamer. The upright trunk learns to travel on a pair of enlarged palm pads.',
- 'l': 'Bloodborne, Cleric Beast. Uneven upper limbs take over the gait, with one stilt and one weight-bearing elbow.',
- 'u': 'Dungeon Master, Giant Worm. A segmented body folds into an open bridge whose pads advance in two pairs.',
- 'f': 'Dungeon Master, Materializer. The hovering presence becomes an air-laden membrane pulled level by hanging weights.',
-}
-
 def graft(b, family, organ, point, hand, variant, effort=0):
     """Build the cranial graft at its socket. Effort articulates the attacking organ."""
     cx,cy,cz=point
-    span=.83+.11*(variant%4)
+    span=.70+.11*(variant%4)
     def p(x,y,z):
         return (cx+hand*x*span,cy+y*span,cz+z*span)
     def piece(kind,x,y,z,rx,ry,rz,mat,tilt=0):
         b.part(kind,p(x,y,z),(rx*span,ry*span,rz*span),mat,tilt*hand)
     def bone(a,c,r,mat):
         b.link(p(*a),p(*c),r*span,mat)
-    piece('egg',0,0,0,.15,.13,.14,0,-8)
-    piece('egg',-.061,.028,.118,.053,.043,.041,1)
-    piece('egg',-.069,.029,.149,.019,.024,.016,3)
     piece('egg',.095,-.055,.035,.086,.080,.098,2)
     if organ=='crown':
         for k in range(7):
@@ -473,42 +341,6 @@ def finish(b, scale, breadth=1):
             for kind,x,y,z,rx,ry,rz,m,t in b.parts]
 
 
-def maquette(family,gait,organ,idx,phase=0,effort=0):
-    b=Body()
-    socket=frame(b,gait)
-    if phase:
-        deformed=[]
-        for kind,x,y,z,rx,ry,rz,m,t in b.parts:
-            # Alternating contact groups travel opposite in the study side view.
-            side=1 if (x>.03 or abs(x)<.03 and z>0) else -1
-            floor_weight=max(0,1-y/(socket[1]+.01))
-            if gait=='u':
-                side=1 if z>0 else -1
-                y+=phase*.09*math.sin(math.pi*max(0,min(1,y/socket[1])))
-            elif gait=='v':
-                y+=max(0,phase*side)*.053*floor_weight
-            elif gait=='d':
-                a=phase*.18
-                x,y=x*math.cos(a)-(y-.39)*math.sin(a),.39+x*math.sin(a)+(y-.39)*math.cos(a)
-                t+=math.degrees(a)
-            else:
-                y+=max(0,phase*side)*.10*floor_weight
-            z+=phase*side*floor_weight*.15
-            deformed.append([kind,x,y,z,rx,ry,rz,m,t])
-        b.parts=deformed
-    organ_info={key:(shape,attack) for key,shape,attack in ORGANS[family]}
-    hand=-1 if (idx//2+family)%2 else 1
-    graft(b,family,organ,socket,hand,idx,effort)
-    # A neck nodule and a vascular tether locate the graft in profile and rear view.
-    x,y,z=socket
-    start=(x-hand*.05,y-.06,z-.055)
-    end=(x-hand*(.11+.018*(idx%4)),y-.13,z-.13-.029*(idx%5))
-    b.link(start,end,.035,0)
-    b.joint(end,(.046+.011*(idx%3),.068,.046),2)
-    scale=(.82,.91,1.05,1.19)[idx%4] if idx<32 else (.79,1.04,1.13)[idx-32]
-    return finish(b,scale,.90+.06*((idx//4+family)%5))
-
-
 # Coffer, pot, drum, folio, open tray, and pannier bodies share the hidden
 # curling jaw muscle but have physically different outlines and closures.
 SHELLS=[
@@ -595,74 +427,448 @@ def disguise(family,i):
         b.joint((s*w*.82,.044,d*.78),(.037,.034,.064),1)
     return finish(b,1)
 
-MIMIC_BEATS=[
- ('The handle leans into the approaching hand.', 'The handle yanks the front corners up into a jaw. Side-step the bite and answer at the stretched strap.'),
- ('One side of the rim presses down as though holding its breath.', 'The low side skates outward and the rim scissors shut. Its little front eye is exposed as the jaws part.'),
- ('A bead wells up at the front clasp and rolls uphill.', 'The shell tips forward on two fingertips and clamps around empty air. It needs one beat to lever itself upright.'),
- ('The lower edge creeps a finger-width out from beneath the upper one.', 'The lower jaw slides forward beneath the top edge, then the two close. Its hinge faces the aisle while it resets.'),
- ('The rear corner lifts and taps the floor twice.', 'It pivots about the opposite corner and snaps sideways. The unweighted rear hinge is left open.'),
- ('The front eye follows the visitor while both fingertips brace.', 'Its upper shell lifts as a lure. The second lift carries the bite and a missed snap leaves the lining exposed.'),
- ('The two sides spread slightly when a footfall lands.', 'The sidewalls press inward on the centre lane. Strike the exposed front catch as the sides loosen.'),
- ('The shell rocks slowly and stops with one corner aloft.', 'It rolls over that corner and bites once on landing. The soft underside is visible while it rights itself.')
-]
-MOTION=[
- (['Front pads reach','Back rises','Hind pads gather'],['First batten lifts','Sail heels over','Membrane folds']),
- (['Heel palm holds','Front palm releases','Body draws forward'],['Gather the train','Broadside flare','Fabric settles']),
- (['Near palm sticks','Torso sways','Far palm follows'],['Stay loosens','Drum fills cage','Cheek slumps']),
- (['Arch opens','Hind pads hitch','Arch eases'],['Sap rises','Spiral strikes','Coil recoils'])
+MIMIC_TELLS = [
+    'The handle leans into the approaching hand.',
+    'One side of the rim presses down as though holding its breath.',
+    'A bead wells up at the front clasp and rolls uphill.',
+    'The lower edge creeps a finger-width out from beneath the upper one.',
+    'The rear corner lifts and taps the floor twice.',
+    'The front eye follows the visitor while both fingertips brace.',
+    'The two sides spread slightly when a footfall lands.',
+    'The shell rocks slowly and stops with one corner aloft.',
 ]
 
-# How a limb carrying the graft changes the opponent's timing and opening.
-DELIVERY = {
- 'p': 'The long heel plants two beats ahead of contact, fixing its range.',
- 'c': 'The three inner wrists brace first, leaving a clear lane outside the planted side.',
- 's': 'A pale contraction travels the length of the tail before the head can commit.',
- 'w': 'Its long vane loses height on the commitment. The short side is open after the bank.',
- 'q': 'Once both front knuckles land it has picked its line and cannot turn until the rear knees rise.',
- 'h': 'Both shanks fold for two beats. The actual release comes on landing.',
- 't': 'The far strut lifts and points along the line of commitment before the organ winds up.',
- 'd': 'The rim rolls back one notch before committing. A sidestep leaves it balancing on the damaged edge.',
- 'v': 'The planted palm sets the direction. The body overbalances toward that hand on recovery.',
- 'l': 'The elbow lifts clear of the floor to signal the committed side, then must take its weight again.',
- 'u': 'The arch stretches to full span before the strike. Aim through the gap as the pads draw back together.',
- 'f': 'The three weights gather beneath the bladder before release and spread as the body drifts backward.'
+# Postures are keyed per individual in the cast table. The degrees of flexion
+# deliberately vary within the shared biped, even for two people with the same graft.
+FRAMES = {
+ 'p': ('stride',1.80,.83,'a long-legged walker with one high hip','Each step crosses the other foot’s track. The long heel stops before the short one.'),
+ 'c': ('kneel',1.55,1.08,'a low, kneeling figure carrying its weight on one thigh','It shuffles a knee forward, puts its weight on that shin and lifts the opposite heel.'),
+ 's': ('stoop',1.66,.77,'a lean figure bent from the waist','It takes a short flat-footed step and lets its hanging arms swing through a beat late.'),
+ 'w': ('stalk',1.75,.72,'a narrow, long-armed figure standing on its toes','Its toes touch first. The rear leg straightens and the heel rises before it takes its weight.'),
+ 'q': ('brace',1.76,1.18,'a broad-backed worker with a low centre of gravity','It sidesteps with its knees apart, sliding the near foot before the far foot can follow.'),
+ 'h': ('stalk',1.48,.78,'a slight runner with high, loose elbows','It skips across the lane on one foot, taps the other toe and briefly comes square.'),
+ 't': ('brace',1.94,.97,'a tall warder with the stance of someone hauling a rope','It drives off the inside edge of one heel and resets both boots wide apart.'),
+ 'd': ('sway',1.59,1.10,'a round-shouldered figure leaning off one hip','It turns its pelvis first and swings the outside leg around the planted boot.'),
+ 'v': ('sway',1.81,.88,'a narrow upright torso above two flexed legs','The pelvis glides over the planted foot. The chest stays level until the other knee lifts.'),
+ 'l': ('stride',1.89,.76,'a tall, lightly built figure with long forearms','It reaches an elbow ahead while the opposite long leg folds into the next step.'),
+ 'u': ('stoop',1.78,1.03,'a broad person bowed as if under an invisible load','It bows through the waist, takes two scuffing steps and briefly straightens enough to turn.'),
+ 'f': ('sway',1.72,.80,'a fine-boned walker with a pronounced backward lean','It rocks back on one heel, opens the opposite knee and crosses the free foot in front.')
 }
+REFERENCE={
+ 'stride':'Dungeon Master, Mummy. Its deliberate upright advance becomes a lopsided walking rhythm that gives away the striking side.',
+ 'stoop':'Bloodborne, Brick Troll. The heavy forward carriage becomes a fold through the waist, opening a sightline to the dorsal graft.',
+ 'brace':'Dungeon Master, Stone Golem. Its planted weight becomes a two-foot brace that the player can read before the upper body commits.',
+ 'kneel':'Bloodborne, Snatcher. Its low, gathering posture becomes an asymmetrical kneeling shuffle with a visibly loaded rear foot.',
+ 'stalk':'Dungeon Master, Skeleton. Its spare, quick outline becomes a narrow biped whose weight transfers visibly from ankle to ankle.',
+ 'sway':'Bloodborne, Church Servant. Its unhurried upright approach becomes a pendulum-like lateral weight shift before the graft acts.'
+}
+NOTES = [
+ """At a painted draught mark one hand goes to the coiled gill.
+The long gum teeth nearly touch the drain when the sailor stoops.
+It holds its larger shoulder clear of the keel blocks at every turn.
+The widow’s left fist pulls her dorsal sail taut like a sheet.
+The pot-cheek tilts up as if it could feel a net snag overhead.
+It sways between the pegs and raises its jaw hook above each one.
+One hand turns over at every step like a winding reel.
+The valve crown draws tight when her boots interrupt the net shadow.
+Both elbows flare for a jump between two crescents of chalk.
+It cups a hand to the pearl-lined collar to hear its own footfall.
+One hand balances the folded dorsal fin just above the lime.
+The heavy cheek sways across the sternum as the diver squares up.
+It holds the paddle shoulder flat to slide along the chart cabinet.
+The surveyor misses one step each time its tall jaw hook brushes a door.
+The coil taps a knuckle held up beside the temple.
+Three careful heel taps follow a pause to take the depth.
+It hooks two fingertips into the gate seam to push itself up.
+A hand tests each valve before the body rolls onto the next foot.
+The jaw hook points into the valve-wheel opening before it sidesteps.
+The boatman’s free hand traces a counterweight line down one thigh.
+It holds the valve crown still with a palm on the topmost step.
+The carrier bows until its rake clears the lintel above the pearl stair.
+It holds two fingers to the throat while counting the steps down.
+The pearl diver trails a wet fingertip over its outermost temple coil.
+The dorsal sail swings around to brake a sideways step.
+The mate carries a lowered shoulder as though bearing an invisible oarlock.
+The cheek hook taps each timber one square ahead of its feet.
+The weather clerk raises an elbow and turns the crown toward the swell.
+The pearl throat stays level even while the scavenger kneels in silt.
+One finger hooks inside the cheek basket to lift it clear of the dust.
+It sets its free hand on the opposite knee before turning on its heel.
+The bent sounding-master peers along the coil as though sighting a horizon.
+At every threshold this travelling scout measures the width with two hands.
+The roaming caller raises one forearm along its sail to hail the next deck.
+Its mirror-copy of the viewer smooths the shell crown an instant too late.""",
+ """It stumbles when the eyelet catches the stair rail.
+The bobbin-hand reaches down to lift the cuff before each threshold.
+The runner presses one palm to its temple before the first hop.
+The mourner gathers a trailing corner in a fist as she mounts the stairs.
+It brushes the nap in the direction its teeth lean.
+The old carder steps as though the shuttle were passing underfoot.
+It pulls the skin at its neck to flatten the stocking-shaped ears.
+The basket cheek bulges when it leans through a hanging fleece.
+The dyer stoops to sample the water with its eyelet throat.
+It raises its off wrist and lets a single blue drop fall at each turn.
+The loose temple thread wags against the wrist as it sways.
+Its free hand checks the train for snags each time it bends.
+The kneeling tailor runs two fingers along an invisible chalk line.
+The cloth cutter follows the shuttle shoulder through a small, tight turn.
+The fitter cups its cheek in one hand before turning the other hip.
+The clerk presses two earlobes flat before copying a customer's shoulders.
+A hand stays behind the cheek cage as it edges between fitting screens.
+It smooths the cloth dead flat ahead of each creeping step.
+It pauses with one heel raised to free a caught lip needle.
+The fitter holds both elbows wide so the eyelet can see the room.
+It raises one stay to pass beneath the rail and slackens it again.
+The attendant inclines its whole head to point the eyelet at a pew.
+The spinner turns its upper body around a deliberately planted heel.
+The conductor holds the quiet hand up until the shuttle has settled.
+The back folds down as though slipping beneath a hanging sheet.
+One hand sorts the cheek stays while the patient shuffles on one knee.
+It raises each knee over an invisible cord stretched across the aisle.
+The orderly sways between beds with its hooked hand at mattress height.
+The bowed figure ducks until the open throat faces the floor.
+The shuttle barely brushes the ground on the outer edge of each step.
+Its thumb lifts the loose end of the coil every time the knee flexes.
+The long elbow leads each step as the train drags across the aisle.
+The travelling scout raises its hooked cuff to feel the door's latch.
+The roaming cantor rests a hand on the eyelet until a door answers.
+The mirror copy imitates the visitor's shrug while the cheek stays gape.""",
+ """The cleaner presses two fingers beneath the hearing collar as it kneels.
+It counts each raised threshold with a small movement of the palate.
+The ears close flat overhead before both feet leave the floor.
+The examiner steadies the cheek cage with one hand while the other listens through the wall.
+The jaw spur skims the pipes while the engineer side-steps a valve.
+It rocks at the whistle's pitch with the collar lifted off the sternum.
+A bony thumb follows the edge of the listening membrane through a turn.
+The worker bows until the palate prongs sound against a pipe.
+It brushes metal dust from the ear crown as the outside leg swings round.
+The sheet beater reaches ahead with the narrow side of the soundboard.
+The kneeling riveter taps its temple coil against a low anvil.
+The foreman checks a fastener with the tip of its chin hook.
+The drum inspector holds its breath while the rear boot catches up.
+It draws its cage close to one shoulder to clear a baffle.
+The muffler bends low to slide the listening sail under the felt.
+The attendant spreads both hands and waits for every ear to settle.
+One heel counts off a tread while the free hand winds the coil.
+The fitter’s prongs ring once when both knees come square.
+One hand steadies the soundboard to keep it clear of the stair post.
+The inspector cups a hand behind the drum each time a note returns.
+It brings the long forearm level with the ear crown on every pivot.
+The soundboard twists edge-on when the worker squeezes between anvils.
+It crouches far enough to touch the jaw spur against a floor rivet.
+The great operator widens its stance as the cheek drum fills the cage.
+The late worker turns its throat collar square to each empty bench.
+It gathers the listening sail against its ribs when the shift bell stops.
+The kneeling inspector marks six beats against the inside of its wrist.
+The listener presses its coil to a door before leaning over the latch.
+The little bell tender holds both elbows around its caged cheek.
+The broad worker turns the soundboard aside to clear the clapper.
+Its outer heel scratches a circle as the cochlea slews round.
+It waits for the smallest ear to lie still before taking another step.
+This roaming scout puts the jaw hook to a threshold to hear the room beyond.
+This roaming caller opens a listening sail toward the next occupied doorway.
+At each mirror the operator repeats the visitor's shoulder tilt a beat late.""",
+ """The picker bows low enough to comb dry soil with its teeth.
+One forearm brushes away a thorn's shadow before the long heel comes down.
+It cups its fruit cheek and balances a moment between two hops.
+The bowed gardener pulls its forward hand back when the temple spiral catches light.
+It turns its chin for each tag dangling from the scion shelf.
+The pruner spreads the sepals with a thumb to read a label.
+It turns the paddle wrist edge-on between the stacked scions.
+The keeper plants its feet around a stump and inclines its open blossom.
+It rocks on its heel as a bead of gum stretches beneath the blossom.
+The porter holds a palm under the caged fruit on every lateral step.
+The worker turns its temple slowly to free a sap thread from the cheek.
+A planted hand presses the dorsal leaf against its ribs in a headwind.
+The scout's toes make a comma in the fallen pollen after a skip.
+The gardener fans its head of sepals until the floor dust moves.
+The kneeling picker looks through the broken squares of the cheek lattice.
+The pollen tester carries its paddle wrist above the stamens.
+The bearer lifts its chin away from the heavy hooked graft at the turn.
+It holds one finger inside the blossom while passing a sickbed.
+The orderly bends far enough to draw the gum roots across a cot rail.
+Its swaying shoulders leave the temple coil almost still in the air.
+It folds the skin leaf into one elbow before stepping over the press.
+The outside heel drags and the pollen crown dusts the press apron.
+The forearm sticks to the wall briefly as the chin hook pulls free.
+The keeper opens both knees under the load of the paddle wrist.
+The sampler tests the floor with a flat palm before it rises from one knee.
+It leans sideways to fold the leaf under the seed exchange counter.
+The cheek nods against an open palm when it bows to a buyer.
+The keeper raises its whorl of sepals from a deep bow over the seed drawers.
+The winter worker's thumb plucks a fleck of frost from the spiral.
+It circles on its heel while the long root teeth scratch the frost.
+The pruner tips the blossom away from the wind as it takes a short step.
+The bent-fingered gardener plants both boots before the hooked chin lifts.
+At doorways the roaming gatherer checks its petal cap for fallen seeds.
+The roaming courier cups its bloom between both palms to call into a stairwell.
+A gardener at the mirror copies the visitor until the leaf unfolds on the wrong side."""
+]
+
+SITES=[
+ dict(crown='head',hook='shoulder',bell='jaw',sail='back',basket='jaw',oar='shoulder',coil='head',comb='jaw'),
+ dict(crown='head',hook='hand',bell='jaw',sail='back',basket='jaw',oar='hand',coil='head',comb='jaw'),
+ dict(crown='head',hook='jaw',bell='chest',sail='back',basket='jaw',oar='shoulder',coil='head',comb='jaw'),
+ dict(crown='head',hook='jaw',bell='jaw',sail='back',basket='jaw',oar='hand',coil='head',comb='jaw')
+]
+DRESS=[
+ ['a sloping collar of rib-grown shell plates','a ballast sash of sealed pearl bladders','a stern apron of overlapping keel scales','a split oilskin mantle grown across the shoulders','a heavy sleeve of barnacle cups','a ribbed diving corslet','a hip-borne net of ossified cord','a row of sounding weights hanging from the spine'],
+ ['a ruff of folded flesh petals','an asymmetric overgown of long tapering strips','a tight row of whalebone stays growing out of the sternum','a split funeral train hung from the sacrum','a cap of knotted loops across the nape','a scalloped pelerine of living cloth','a pelvic bustle of pleated muscle','a shoulder stole stitched into an arm'],
+ ['a harness of tuning bars across the chest','a chain of drum collars laid down the spine','a pair of oversized membrane pauldrons','a leather-like apron pressed into the waist','three resonant ribs bowed outside one flank','a crimped listening hood over the back of the head','a line of exciter hammers at the hip','an instrument harness slung across the back'],
+ ['a collar of buds along the shoulderline','an asymmetric grafting apron of bark scales','a split pith skirt with exposed pale fibres','a trellis of red roots trained across the back','a short poncho of lobed cotyledons','a belt of dormant seedpods','a bark sleeve with new root tips growing from the elbow','a high crown of branched graft twigs']
+]
+
+def along(p,q,u):
+    return tuple(a+(b-a)*u for a,b in zip(p,q))
+
+
+def wardrobe(family,pattern,k,side):
+    """Grow a recognisable work garment out of one anatomical region."""
+    b=Body()
+    c,p,s,back,sk=k['chest'],k['pelvis'],k['shoulder'],k['back'],k['head']
+    w=abs(s[0]-c[0])
+    def at(pos,x,y,z):return (pos[0]+x,pos[1]+y,pos[2]+z)
+    def bead(pos,r,m=0,tilt=0):b.joint(pos,r,m,tilt)
+    def row(pos,number,span,drop,kind='egg',mat=1):
+        for i in range(number):
+            t=2*i/(number-1)-1
+            q=at(pos,t*span,-t*t*drop,.025*(1-t*t))
+            b.part(kind,q,(.038 if number>7 else .055,.074,.035),mat if i%3 else 2,-t*28)
+    if family==0:
+        if pattern in (0,2,3,5):
+            n={0:2,2:4,3:3,5:4}[pattern]
+            for j in range(n):
+                y={0:c[1],2:p[1]-.02,3:s[1],5:c[1]-.04}[pattern]
+                root=(c[0],y-.050*j,c[2]-.01 if pattern!=2 else p[2]+.115)
+                for i in (-2,-1,0,1,2):
+                    bead(at(root,i*(w*.42),.016*i*side,-abs(i)*.021),
+                         (.059,.085 if pattern!=2 else .13,.046),1 if (i+j)%3 else 0,i*12)
+            if pattern==3:
+                for sign in (-1,1):
+                    bead(at(back,sign*w*.62,-.13,-.04),(.13,.25,.057),0,sign*-15)
+        elif pattern==1:
+            for j in range(8):
+                t=j/7;root=along(s,k['offhip'],t)
+                bead(at(root,0,.03,.085),(.05,.074,.046),1 if j%3 else 2,-side*21)
+        elif pattern==4:
+            for j in range(6):
+                root=along(s,k['elbow'],j/5)
+                for sign in (-1,1):
+                    b.part('ring',at(root,sign*.044,.014,.025),(.041,.045,.02),1,sign*15)
+        elif pattern==6:
+            for n in range(5):
+                x=(n-2)*.064
+                b.link(at(p,x,.03,.12),at(p,x+.06,-.27,.10),.011,1)
+                b.link(at(p,x+.06,.03,.12),at(p,x,-.27,.10),.011,1)
+        else:
+            for j in range(4):
+                t=j/3
+                root=along(back,p,t)
+                b.link(at(root,0,.03,-.12),at(root,.068*side,-.16,-.16),.017,0)
+                bead(at(root,.07*side,-.18,-.16),(.055,.078,.050),1)
+    if family==1:
+        if pattern in (0,5):
+            row(at(c,0,.125,-.028),9,w*1.35,.075,mat=0)
+            for i in range(-3,4):
+                bead(at(back,i*.067,-abs(i)*.016,-.016),(.049,.18 if pattern==5 else .076,.036),2,i*10)
+        elif pattern in (1,3,6):
+            pos=back if pattern==1 else p
+            for i in range(7):
+                t=(i-3)/3
+                length=(.275 if pattern==1 else .185)*(1+.28*t*side)
+                if pattern==3:length*=1.33
+                bead(at(pos,t*w*.89,-length*.80,-.09),(.062 if pattern!=6 else .08,length,.087 if pattern==6 else .043),0,i*3-11)
+                bead(at(pos,t*w*.92,-length*1.12,-.122),(.018,length*.73,.022),2,i*3-11)
+        elif pattern==2:
+            for i in range(-3,4):
+                b.link(at(c,i*.049,.084,-.014),at(p,i*.038,.02,.095),.018,1)
+        elif pattern==4:
+            for i in range(-2,3):
+                b.part('ring',at(sk,i*.047,.06,-.07),(.045,.07,.029),2,-i*12)
+        else:
+            for j in range(7):
+                root=along(s,k['elbow'],j/6)
+                bead(at(root,-side*.018,0,-.045),(.088,.063,.050),0,-side*38)
+                b.link(at(root,-side*.075,-.01,.018),at(root,-side*.047,.031,.034),.011,1)
+    if family==2:
+        if pattern in (0,6):
+            pos=c if pattern==0 else p
+            for i in range(-3,4):
+                x=i*w*.25
+                head=at(pos,x,.087 if pattern==0 else -.066,.025 if pattern==0 else .13)
+                end=at(head,.027*side,-.19-.018*(i+3),0)
+                b.link(head,end,.017,1)
+                bead(end,(.028,.051,.030),2)
+        elif pattern==1:
+            for i in range(5):
+                pos=along(back,p,i*.19)
+                b.part('ring',at(pos,0,0,-.10),(.093-i*.008,.060,.036),2)
+        elif pattern==2:
+            for pos in (s,k['offshoulder']):
+                bead(at(pos,0,.034,0),(.137,.069,.14),2)
+                b.part('ring',at(pos,0,.041,.070),(.115,.065,.028),1)
+        elif pattern==3:
+            bead(at(p,0,-.12,.10),(.165,.23,.043),3,side*5)
+            row(at(p,0,.038,.12),7,.15,.035,mat=2)
+        elif pattern==4:
+            for j in range(3):
+                high=at(c,side*.11,-.045*j,0)
+                edge=at(c,side*(w+.085),-.03-.046*j,-.05)
+                low=at(back,side*.06,-.08-.04*j,-.035)
+                b.link(high,edge,.025,1);b.link(edge,low,.024,2)
+        elif pattern==5:
+            for i in range(5):
+                bead(at(sk,(i-2)*.042,.029,-.067),(.035,.104,.044),3 if i%2 else 2,i*8-16)
+        else:
+            for j in range(4):
+                b.link(at(back,side*(w*.56),.04-j*.08,-.08),at(back,-side*w,-.19-j*.06,-.085),.027,1)
+    if family==3:
+        if pattern in (0,4):
+            for i in range(9):
+                t=(i-4)/4
+                root=at(c,t*w,.088-abs(t)*.04,-.026)
+                bead(root,(.048,.074 if pattern==0 else .132,.041),2 if i%3 else 0,-t*40)
+                bead(at(root,0,.047,-.045),(.03,.046,.026),1)
+        elif pattern in (1,2):
+            for i in (-2,-1,0,1,2):
+                for j in range(3):
+                    a=at(p,i*w*.30,-.025-.085*j,.109-(i*i)*.011)
+                    bead(a,(.053,.11,.029),0 if j%2 else 1,i*5)
+                    b.link(at(a,-.008,-.020,.025),at(a,.017,-.115,.015),.013,2)
+        elif pattern==3:
+            for j in range(5):
+                x=(j-2)*.065
+                b.link(at(back,x,.13,-.025),at(p,-x,-.03,-.105),.019,1 if j%2 else 0)
+                bead(at(back,x,.135,-.045),(.025,.073,.03),2,j*12-18)
+        elif pattern==5:
+            for i in range(8):
+                a=i*math.tau/8
+                bead(at(p,math.cos(a)*w,-.036,math.sin(a)*.12),(.047,.100,.042),2 if i%2 else 1,29*math.cos(a))
+        elif pattern==6:
+            for j in range(7):
+                loc=along(s,k['hand'],j/8)
+                bead(at(loc,side*.035,0,.002),(.047,.080,.047),1 if j%3 else 2,-side*12)
+            for j in range(3):
+                root=at(k['elbow'],side*.05,0,-.03)
+                b.link(root,at(root,side*(.04+j*.028),-.10+j*.03,-.05),.013,2)
+        else:
+            for i in (-1,0,1):
+                root=at(sk,i*.04,.07,-.04)
+                a=at(root,i*.093,.13,-.03)
+                b.link(root,a,.022,1)
+                for j in (-1,1):b.link(a,at(a,j*.047,.075,-.015),.013,2)
+    return b.parts
+
+
+def look(family, gait, organ, i, pose='idle'):
+    stance,height,bulk,_,_ = FRAMES[gait]
+    height*= (.90,.98,1.01,1.10)[i%4] if i<32 else (.88,1.09,1.)[i-32]
+    bulk*=.94+.031*((i//4+family)%5)
+    side=-1 if (i//2+family)%2 else 1
+    parts,k=figure(height=height,bulk=bulk,stance=stance,pose=pose,side=side,seed=family*43+i)
+    parts+=wardrobe(family,dress_code(family,i),k,side)
+    attach=SITES[family][organ]
+    socket=k[attach]
+    if attach=='jaw':socket=(socket[0],socket[1]-.005,socket[2]+.03)
+    b=Body()
+    effort={'tell':-.65,'strike':1.4,'recover':-.13}.get(pose,0)
+    graft(b,family,organ,socket,side,i,effort)
+    if i==34:
+        # A soft second profile is fixed half a palm behind the real face.
+        h=k['head']
+        b.part('skull',(h[0]+side*.07,h[1]+.016,h[2]-.06),(.081,.096,.068),1,-side*9)
+        b.joint((h[0]+side*.10,h[1]+.025,h[2]-.008),(.023,.011,.014),3)
+    return parts+finish(b,1)
+
+
+def dress_code(family,i):
+    # The first floor's signature costumes carry the long mantles/cages pictured in the paintings.
+    if i==3:return (3,3,2,3)[family]
+    return (3*(i%4)+i//4+family)%8
+
+
+def mimic(family,i):
+    shell=disguise(family,i)
+    # Reveal pose: shrink the shell around the kneeling hips. Its upper half
+    # swings forward as one piece, making room for the shoulders and hands.
+    side=-1 if i%2 else 1
+    body,k=figure(height=.95+(family*.025),bulk=.94,stance='kneel',pose='tell',side=side,seed=family*8+i)
+    for part in shell:
+        part[3]+=.035
+        if part[2]>.29:
+            part[3]+=(part[2]-.29)*.65
+        part[3]+=.055
+    b=Body()
+    for key in ('hip','offhip'):
+        x,y,z=k[key]
+        b.link((x,y,z),(x*1.9,.13,z-.13),.04,0)
+    body+=wardrobe(family,(i+family)%8,k,side)
+    return shell+body+finish(b,1)
+
+
+MOTION=[
+ (['Heel plants','Hip clears keel','Trailing boot lifts'],['Draw the sheet','Batten broadside','Reef the sail']),
+ (['Heel anchors','Hem passes knee','Back foot lifts'],['Train gathers','Broadside flare','Pleats close']),
+ (['Near heel down','Torso sways','Far knee clears'],['Cheek draws in','Tympanum strikes','Cage releases']),
+ (['Gardener plants','Pelvis passes','Rear heel rises'],['Sap gathers','Spiral strikes','Coil recoils'])
+]
 
 def build(family,study):
     cast=[line.split('|') for line in study['cast'].strip().splitlines()]
-    assert len(cast)==35
+    observations=NOTES[family].splitlines()
+    assert len(cast)==len(observations)==35
     forms=[]
     organs={key:(shape,attack) for key,shape,attack in ORGANS[family]}
-    for i,(name,gait,organ,observed) in enumerate(cast):
-        anatomy,move=GAITS[gait]
+    for i,((name,gait,organ),observation) in enumerate(zip(cast,observations)):
+        stance,_,_,body,gait_text=FRAMES[gait]
         shape,attack=organs[organ]
-        role_note=' Its reflected proportions lag one step behind the visitor.' if i==34 else ''
-        attack=DELIVERY[gait]+' '+attack
+        costume=DRESS[family][dress_code(family,i)]
+        shape=f'{body.capitalize()} wears {costume}. The body has grown {shape}.'
+        lead={'stride':'Watch the leading elbow.','sway':'The hip rolls over the planted boot.',
+              'kneel':'The rear knee presses into the ground.','brace':'The far heel sets hard against the tile.',
+              'stoop':'The bent spine straightens a little.','stalk':'The forward heel rises.'}[stance]
         if i==34:
-            attack='At the mirror it answers the player’s last gesture one beat late. Its graft gives away which side will commit. '+attack
+            shape+=' A second pale profile sits half a palm behind the face.'
+            lead='At the mirror the copy answers the visitor’s last gesture one beat late.'
         elif i==33:
-            attack='A held call announces the room it will enter before it can join an exchange. '+attack
+            lead='Its held call announces the room it will enter before it can join an exchange.'
         elif i==32:
-            attack='The scout crosses the threshold alone and tests the near lane once. '+attack
-        forms.append(dict(name=name,shape=f'{anatomy[0].upper()+anatomy[1:]} carries {shape}.'+role_note,
-                          move=f'{move} {observed}',attack=attack,
-                          reference=REFERENCES[gait],parts=maquette(family,gait,organ,i)))
+            lead='The scout crosses the threshold alone to test the near lane.'
+        # Each performer uses its own footwork to deliver the shared family graft.
+        direction={'p':'The leading heel fixes the reach.','c':'The player can move around the grounded knee.',
+         's':'The spine folds forward on the last beat.','w':'Both toes stay planted through the follow-through.',
+         'q':'The sideways footwork leaves a lane on the trailing side.','h':'The runner releases on landing.',
+         't':'The wide boots stay fixed once the hands rise.','d':'Its outside leg swings wide on the finish.',
+         'v':'Attack range follows the swaying hip.','l':'The long front elbow leads the working side.',
+         'u':'The player can read the attack across the sloping shoulders.','f':'It shifts from heel to toe at release.'}[gait]
+        forms.append(dict(name=name,shape=shape,move=f'{gait_text} {observation}',attack=lead+' '+attack+' '+direction,
+                          reference=REFERENCE[stance],parts=look(family,gait,organ,i)))
     for i,prop in enumerate(study['props']):
-        tell,attack=MIMIC_BEATS[i]
+        tell=MIMIC_TELLS[i]
         if i==0 and SHELLS[family][i] not in ('basket','cage','case','pail'):
             tell='The front catch leans toward the approaching hand.'
-            attack='The catch pulls upward, lifting the lid into a jaw. Side-step the bite and answer at the stretched hinge.'
-        disguise_name=SHELL_DESCRIPTIONS[SHELLS[family][i]]
-        forms.append(dict(name=f"{study['mimic']} — {prop}",shape=f'{prop} disguises the floor mimic as {disguise_name}. The front catch is a little eye, and two pale fingertips fold under the base.',
-                          move=f'The two fingertips pull the shell along the tile in tiny increments. {tell}', attack=attack,
-                          reference='Dungeon Master, Stone Golem. A piece of still scenery has weight and agency. The little coffer takes that idea down to the height of a knee and gives its hinge a tell.',
-                          parts=disguise(family,i)))
-    _,gait,organ,_=cast[3]
+        thing=SHELL_DESCRIPTIONS[SHELLS[family][i]]
+        dress=DRESS[family][(i+family)%8]
+        openings=[
+          'The shoulders rise under the closure and both arms scoop forward. Its chest stays exposed while the hands find the rim again.',
+          'The tucked elbow rocks the rim, then the figure rises and sweeps a forearm sideways. Its opposite cheek turns into reach.',
+          'A bead of fluid draws back into the clasp. The knees straighten and the open palm lunges forward. Aim at the soft hip hinge on recovery.',
+          'The lower lip slides out on one knee. The figure lunges after it and folds over its own leading hand.',
+          'The rear corner lifts twice as the heel braces. Block the crossing arm and answer at the chest while the shell settles.',
+          'The figure peers over the edge with one eye, sinks, then comes up with a shoulder bash. It has to free the shoulder before retreating.',
+          'Both thumbs spread the rim and the open hands thrust past it. Its bowed head is framed between the retreating forearms.',
+          'One corner hangs in the air as the body rolls onto its front knee. The following lateral hook leaves its hip hinge facing the aisle.'
+        ]
+        forms.append(dict(name=f"{study['mimic']} — {prop}",shape=f'{prop} disguises the mimic as {thing}. A folded humanoid wearing {dress} emerges at the seam. Two tendons tie its hips to the shell.',
+           move='Before reveal the clasp inches forward and the far corner follows. On opening, the rear knee supports the shell while both human shoulders rise clear of the rim. '+tell,
+           attack=openings[i],reference='Dungeon Master, Stone Golem. An apparently inert object turns and shows its weight. This figure unfolds at the hips and reveals the hands working the container.',
+           parts=mimic(family,i)))
+    _,gait,organ=cast[3]
     motion=dict(form=3,
-                gait=[dict(label=label,parts=maquette(family,gait,organ,3,phase=phase))
-                      for label,phase in zip(MOTION[family][0],(-1,.22,1))],
-                attack=[dict(label=label,parts=maquette(family,gait,organ,3,effort=amount))
-                        for label,amount in zip(MOTION[family][1],(-.6,1.5,-.05))])
+                gait=[dict(label=label,parts=look(family,gait,organ,3,pose))
+                      for label,pose in zip(MOTION[family][0],('plant','pass','lift'))],
+                attack=[dict(label=label,parts=look(family,gait,organ,3,pose))
+                        for label,pose in zip(MOTION[family][1],('tell','strike','recover'))])
     return dict(title=study['title'],thesis=study['thesis'],palette=study['palette'],floors=study['floors'],
                 mimic=study['mimic'],forms=forms,motion_study=motion)
 

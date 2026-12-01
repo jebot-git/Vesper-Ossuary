@@ -2,6 +2,7 @@
 from math import atan2, cos, degrees, hypot, pi, sin
 from pathlib import Path
 import json
+from humanoid import figure
 
 
 class Anatomy:
@@ -34,117 +35,6 @@ class Anatomy:
             result.append([kind, round(x*sx*flip, 4), round(y*sy, 4), round(z*sz, 4),
                            round(rx*sx, 4), round(ry*sy, 4), round(rz*sz, 4), m, turn*flip])
         return result
-
-
-# Each support returns the organ socket and leaves a distinct ventral opening or underside.
-def trunk(a, gait):
-    if gait == 'tongs':
-        for s in (-1, 1):
-            a.beam(s*.29,.08,.04,s*.48,.57,.07)
-            a.beam(s*.48,.57,.04,s*.18,.94,.085,0)
-            a.lobe(s*.29,.065,.17,.12,.065,.22,3)
-        a.lobe(0,.96,-.08,.33,.23,.31)
-        return 0,1.14,.11
-    if gait == 'coil':
-        for i in range(13):
-            t=i/12
-            a.lobe(.44*(1-t*.58)*cos(t*pi*2.7),.12+t*.51,
-                   -.12+.34*(1-t*.50)*sin(t*pi*2.7),.13+t*.075,.12+t*.04,.17,0)
-        return -.18,.82,.16
-    if gait == 'float':
-        a.lobe(0,.98,-.1,.38,.27,.39)
-        for i in range(4):
-            x=(i-1.5)*.13
-            a.beam(x,.92,-.22,x+.09,.38+(i%3)*.10,.038,0)
-            a.lobe(x+.09,.38+(i%3)*.10,-.22,.052,.082,.054,2)
-        return .04,1.21,.13
-    if gait == 'sled':
-        for s in (-1,1):
-            a.lobe(s*.25,.12,-.07,.15,.13,.51,1)
-            a.lobe(s*.25,.16,.34,.11,.14,.18,0)
-        a.lobe(0,.37,-.10,.34,.22,.52)
-        return .02,.55,.18
-    if gait == 'crab':
-        a.lobe(0,.43,-.07,.43,.23,.37)
-        for s in (-1,1):
-            for i,z in enumerate((-.34,-.03,.27)):
-                a.beam(s*.26,.4,z,s*(.53+.07*(i%2)),.49,z*.02+.054,0)
-                a.beam(s*(.53+.07*(i%2)),.49,z,s*(.68+.03*i),.08,.047,1)
-        return .10,.60,.21
-    if gait == 'wheel':
-        a.hoop(-.15,.42,-.01,.42,.42,.14,1)
-        for i in range(5):
-            phi=i*pi*2/5
-            a.beam(-.15,.42,-.01,-.15+.36*cos(phi),.42+.36*sin(phi),.03,0)
-        a.lobe(.16,.62,.03,.27,.18,.27)
-        a.lobe(.34,.17,-.27,.09,.16,.16,3,18)
-        return .14,.75,.19
-    if gait == 'stilts':
-        for x,z,k in ((-.4,-.14,-.12),(.28,.22,.16),(.05,-.38,.22)):
-            a.beam(x,.06,z,x+k,.59,.049,1)
-            a.beam(x+k,.59,z,x*.41,1.05,.065,0)
-        a.lobe(0,1.09,-.09,.27,.19,.32)
-        return .03,1.23,.14
-    if gait == 'mantle':
-        a.lobe(0,.82,-.05,.30,.15,.46)
-        for s in (-1,1):
-            a.lobe(s*.37,.78,-.03,.36,.078,.28,0,s*13)
-            a.beam(s*.19,.82,.14,s*.68,.68,.038,1)
-        a.lobe(.03,.63,-.50,.075,.09,.34,1)
-        return 0,.91,.26
-    if gait == 'knuckles':
-        a.lobe(0,.65,-.10,.28,.31,.34,0,9)
-        for s in (-1,1):
-            a.beam(s*.17,.73,.11,s*.46,.42,.085,0)
-            a.beam(s*.46,.42,.11,s*.36,.12,.065,1)
-            a.lobe(s*.36,.085,.20,.12,.09,.19,1)
-            a.lobe(s*.15,.22,-.32,.1,.23,.14,0,s*15)
-        return -.04,.84,.21
-    if gait == 'pearls':
-        for i in range(7):
-            t=i/6
-            a.lobe(.17*sin(t*5.4),.16+t*.31,-.68+t*1.03,
-                   .075+t*.19,.09+t*.13,.20,0)
-        return -.10,.56,.34
-    raise ValueError(gait)
-
-
-GAITS = {
-    'tongs': ('A pair of bowed shins leaves a lozenge of daylight beneath the belly.', 'It pinches the floor between its feet and releases one knee at a time.'),
-    'coil': ('A tightening spiral of muscle lifts the forebody clear of its own tail.', 'The lowest loop adheres while the upper coil winds ahead, then hauls the tail around.'),
-    'float': ('Four dependent cords hang at uneven lengths under a buoyant reservoir.', 'The cords touch down in order to brake each low drift; the shortest taps last.'),
-    'sled': ('Twin cartilage runners cradle an elongated belly just off the floor.', 'The runner tips curl under and release together, sending it skating through a square.'),
-    'crab': ('Six elbowed legs form an open cage around the low thorax.', 'The middle elbows carry the weight while the other four test the next square sideways.'),
-    'wheel': ('A spoked bone wheel carries one hip while the other trails a blunt spur.', 'It rolls in a shallow arc and plants the dragging spur to turn.'),
-    'stilts': ('Three slender shanks converge beneath a short breastbone.', 'It keeps two stilts set while the third folds almost to the breastbone.'),
-    'mantle': ('A broad skin mantle spreads between two leading spars, above a tapering tail.', 'The mantle cups air near the ground, then tilts its long tail toward the turn.'),
-    'knuckles': ('Oversized front knuckles outspan a pair of vestigial rear feet.', 'It walks over the knuckles in pairs, scooping both little hind feet forward.'),
-    'pearls': ('Seven overlapping muscle bulbs enlarge down the body toward the head.', 'A contraction moves from the last bulb to the first, pushing the head over the threshold.'),
-}
-
-# Each tissue family occupies the dorsal surface and is visible in rear and side elevations.
-def dorsal(a, family, y, width, rung):
-    if family == 'optic':
-        for i in range(3+rung%3):
-            t=i/(3+rung%3)
-            a.lobe(-width*.45+width*t,y+.09*t,-.28-.06*sin(t*pi),.11,.19,.075,1,25-50*t)
-            a.lobe(-width*.45+width*t,y+.09*t,-.35-.06*sin(t*pi),.052,.085,.03,3)
-    elif family == 'vat':
-        for i in range(5):
-            t=i/4
-            a.lobe(width*(t-.5),y+.08*sin(t*pi),-.28-.08*sin(t*pi),
-                   .095,.10+.035*((rung+i)%3),.12,2 if i==rung%5 else 0)
-    elif family == 'radio':
-        for i in range(4):
-            x=width*(i/3-.5)
-            a.beam(x,y-.07,-.24,x+.055,y+.18+.06*((i+rung)%4),.034,1)
-            a.lobe(x+.055,y+.18+.06*((i+rung)%4),-.24,.052,.050,.042,2)
-        a.hoop(0,y,-.33,.16,.12,.034,3)
-    else:
-        for i in range(5):
-            t=i/4
-            a.lobe(.08*sin(4*t),y-.2+t*.37,-.29-.12*sin(pi*t),.048,.071,.056,1)
-        a.lobe(0,y,-.41,.10,.13,.075,2)
 
 
 def appendage(a, family, index, x, y, z):
@@ -309,152 +199,6 @@ def appendage(a, family, index, x, y, z):
     for k, xx, yy, zz, rx, ry, rz, mat, tilt in o.parts:
         a.solid(k,x+xx,y+yy,z+zz,rx,ry,rz,mat,tilt)
 
-# Name, support, organ, and a particular performance beat for that resident.
-OPTIC = """
-Blink Sentry | tongs | 0 | It blinks once at each threshold before turning its chest down the aisle.
-Waking Thread | pearls | 5 | The last bulb flashes while the lens is still pointing away.
-Milky Kite | mantle | 3 | It travels edge-on across the lit doorway, presenting its veil only at the turn.
-Keeper of the Last Lamp | stilts | 1 | At the first landing the shorter eye watches the lamp and the taller one tracks the visitor.
-Sleep Crumb | crab | 6 | It hides under the cot until the crescent breaks the outline of its leg cage.
-Nod Carpenter | knuckles | 2 | Each bowed step brings the striped tongue within a finger of the floor.
-Vellum Floater | float | 7 | Its lower lens peers beneath the curtain before the upper one clears the hem.
-The Bed With One Eye Open | sled | 0 | Both runner tips lift like bedposts as the eye turns toward the pillow.
-Hourglass Squinter | wheel | 4 | Its prism traces a tilted figure eight as the hip rolls.
-Watchman's Coil | coil | 1 | The shorter eye rests on the highest loop until the body draws tight.
-Wick-Lid Beetle | crab | 0 | The outer eyelid settles onto the front elbow at each pause.
-Nine-Minute Witness | tongs | 5 | Against the clock face, its extended lens marks the minute and its bent knee marks the hour.
-Dayblind Calf | knuckles | 6 | It presses the crescent against the wall to find where the shutter opens.
-Spare Retina | float | 3 | Its cords leave the floor only when all five eyelids close.
-The Looking Worm | pearls | 5 | The telescope projects from a bulb exactly as wide as the spyhole.
-The Noon Error | wheel | 7 | Its two sights agree only as the spur catches on the meridian mark.
-Yawn Funnel | coil | 2 | It sweeps its tongue across the low arch before the rest of the body follows.
-Milkglass Shiver | mantle | 4 | A breath beneath the wing tips tips the prism into a band of moonlight.
-Dormer Guest | stilts | 3 | Two legs remain outside the sleeping alcove while the veil feels along its ceiling.
-The Leftward Dream | sled | 7 | The two lenses cross slowly as the whole body drifts sideways into the landmark.
-Second Shutter | tongs | 3 | The pointed knee opens a gap through which a second spectator can read the trailing eyelid.
-Blackspot Borer | pearls | 6 | Coming through the chart cabinet, the dark notch appears before the eye itself.
-Parallax Crab | crab | 1 | Its fork stays upright while its knees carry it between two sightlines.
-The Unexposed Plate | knuckles | 4 | Its shoulders pivot about a single planted knuckle so the prism never leaves the easel.
-Dawn Rag | mantle | 2 | Its tongue hangs between the spars like a torn pennant in the first light.
-Marginal Eye | wheel | 6 | A single roll carries the notch along the ledge until the spur clicks.
-Ciliary Bell | float | 0 | It taps the rear cord on the rail and faces inward over the stair.
-Godmother of Glare | stilts | 7 | Both lenses catch the high window while a lifted stilt separates the two reflections.
-Last Lid | sled | 3 | It pushes a curtain of eyelids through the door at ankle height.
-Cataract Purl | coil | 0 | Its lowest loop remains in shadow after the white shutter reaches the dais.
-Needle at Sunrise | tongs | 2 | It keeps the tongue hidden behind its tall knee until both feet plant.
-The Eye That Woke Alone | float | 5 | Four dangling cords brush the foot of the altar while the telescope inspects the empty bed.
-Mote Under Glass | pearls | 4 | The low scout leaves the cell nose first and pulls its last bulb through before turning.
-The Long Eyewitness | stilts | 1 | The roaming caller taps the taller eye on a lintel; its partner answers with two softer taps.
-"""
-VAT = """
-Pickle Prawn | crab | 2 | It sets all six elbows on the lip of a trough before levering up the jaw.
-Peel Mouse | pearls | 4 | Each bulb squeezes through the drain behind the last fold of rind.
-Vinegar Cantor | stilts | 5 | The three pores sing at different heights as the stilts lift.
-The Brining Knee | tongs | 6 | Its folded shins straddle the salt channel so the drip falls exactly between them.
-Proofling | float | 0 | The last gas nodule stays flat until the hanging cords touch the flour.
-Wooden Spoon Calf | knuckles | 3 | One spoon lobe knocks the trough while its opposite knuckle drags.
-Gluten Shuttle | sled | 4 | Its fold stretches between the proofing rails then wrinkles on the return.
-The Dough That Remembers | coil | 7 | A moving seam travels round the lowest coil a moment before the two valves open.
-Whey Louse | crab | 5 | Each pore samples a different trickle as it straddles the separating gutters.
-False Curd | wheel | 1 | It rolls flat on the wheel until the pale comb rises above the vat rim.
-Pastry Skate | mantle | 4 | Its leading spar skims the hanging sheets and the rind folds in their wake.
-Rennet Widow | stilts | 7 | Her two valves open in sequence as the third leg tests the sloping drain.
-Brass Belcher | knuckles | 0 | It polishes a spot on the fermenter with its knuckles before backing away.
-Pellicle Dog | tongs | 1 | A tremor climbs the membrane teeth when a foot first presses the cask stave.
-Little Tapworm | pearls | 5 | Its last two bulbs hang in the tap while the pores try the room air.
-The Overflow | float | 6 | The shoulders bob under the roof while the lowest lobe drips straight into the barrel.
-Press Ratchet | wheel | 2 | Its jaw catches successively higher notches as the wheel climbs the press.
-Pulp Canoe | sled | 3 | The spoon lobes part the mash ahead of its runners.
-Must Colander | crab | 0 | One elbow leans against the sieve while the nodules fill from the other side.
-The Pipsmith | knuckles | 1 | Its whole weight rests on one knuckle as it fits the last seed between the teeth.
-Hanging Crud | float | 7 | The lower edge of the valve brushes the hook while its cords unwind.
-Saumure Eel | coil | 6 | It turns one exposed band toward the smoking shelf at each bend.
-Rind Sailer | mantle | 4 | The entire fold catches the draft; the broad tail swings the other way.
-The Long Cure | stilts | 3 | Both spoon lobes strike the hanging joints as it measures each gap with a stilt.
-Candling Grub | pearls | 0 | Its belly bulbs cloud the cellar light one after another.
-Yeast Rib | tongs | 5 | It takes a wide stance across the cracks before the three pores begin to hiss.
-The Unripe Wheel | wheel | 6 | A clear droplet remains at the lowest band for a full turn.
-Mother in the Rind | coil | 1 | The lowest coil circles a single cheese while its teeth gently test the upper crust.
-Feast Skimmer | mantle | 7 | Its spread valves cast a double shadow along the tablecloth.
-Course of Fingers | crab | 3 | The spoon lobes tap the empty plates as the side legs retreat.
-Heel of the Loaf | sled | 2 | It drags the lower jaw along the board until the runners reach the carved edge.
-The Table Swallows Last | knuckles | 4 | Every fold of rind opens toward the head of the table as the rear feet catch up.
-Crumb Rat | sled | 1 | The roaming scout uses its comb as a feeler at low sills, then folds flat and skates underneath.
-Cellar Whistle | stilts | 5 | The roaming caller plants three legs over a drain and calls down it through the middle pore.
-"""
-RADIO = """
-Dial Trilobite | crab | 0 | Its forelegs remain still while the wheel turns toward the warmest stone.
-Bandworm Receiver | pearls | 6 | The broad horn snags on a seam; each bulb feeds itself through behind it.
-Static Vane | mantle | 3 | Its stone vanes flutter a moment after each wing changes direction.
-Antenna of the Pit | stilts | 7 | The tips rise above the pit rim first; the skin between them remains below sight.
-Dead Air Snail | coil | 2 | It keeps the spiral against the rock and follows the echo from its own shell.
-Waveband Walker | tongs | 4 | The nearest bar goes dark whenever a heel touches the copper line.
-Mouth of the Station | float | 6 | It tests the ceiling cradle with a cord before easing the horn out of its socket.
-The First Broadcast | knuckles | 1 | Its lower tine touches the lectern until the last knuckle comes off the floor.
-Flint Singer | wheel | 5 | The crown turns against its rolling hip like a tuning peg.
-Tuning Cray | crab | 1 | It pinches both tips against a stone lip to silence them between steps.
-Silt Spool | sled | 2 | Its soft spiral brushes lines in the powder behind the broadcast desk.
-The Chord in the Wall | float | 3 | Four cords hang motionless before a vibration reaches the five leaf tips.
-Marrow Cassette | sled | 4 | It runs its grille along the spool rack until a tooth catches.
-Headless Lector | knuckles | 0 | One shoulder rises as its wheel begins scanning the empty seats.
-Needlefish | mantle | 5 | The wings rise high enough for the pin to skim a wax cylinder.
-The Voice in Reverse | coil | 6 | The horn sounds while the crest of its spiral travels toward the rear.
-Buried Piper | stilts | 3 | One leg tests the cable trench while the leaf fan clears the edge.
-Petrified Hiss | pearls | 4 | The last bulb is still in the conduit when the front grille crackles.
-Kilohertz Hog | tongs | 1 | The tines are level with the wall brackets when its knees are shut.
-The Receiver's Jaw | crab | 2 | Three legs on one side hold the cutbank while the ear meets the bare seam.
-Quarter-Tone Kite | mantle | 7 | The outer antennae rock in the bridge wind a half beat after the inner ones.
-Salt Crank | wheel | 0 | The two circles appear concentric just before the spur drops.
-Backscatter Polyp | float | 6 | Its trailing cords kiss the rail and the horn twists toward the opposite pier.
-The Mast Below | stilts | 5 | Its crown clears the iron crosspiece before its feet find the narrow sill.
-Basalt Ear | coil | 2 | A ridge slips quietly around the base of the ear on each ascent.
-Valve Asleep | knuckles | 4 | Three silent steps precede a single scrape of grille against the bench.
-Spark Caddis | crab | 7 | The dry tips tap together as the legs cross the copper comb.
-Dead Father's Channel | tongs | 3 | The leaf fan opens toward the empty chair while its bowed legs close.
-Drop Needle | float | 5 | The crown tips toward the lacquer and its cords shorten above the groove.
-Side B | wheel | 4 | One circuit of the copper disc carries the grille past the gap in the sleeve.
-The Shell in the Wire | pearls | 1 | Its tines seize the guide wire and the bulbs travel along behind.
-Silence at the Carrier | sled | 0 | The runners slow at the studio light while the central bead turns toward the empty booth.
-Contact Flea | crab | 2 | A low roaming scout trails the spiral across threshold screws to locate the next vibration.
-Interval Signal | stilts | 6 | The caller plants its rear stilt first, then swings the horn toward each occupied landing.
-"""
-ASTRAL = """
-Umbilical Surveyor | stilts | 4 | The little moon steadies in the ring as the longest leg finds the next crater.
-Pale Meniscus | mantle | 2 | It dips one wing over the horizon mark, exposing the curl within the sac.
-Little Flood | pearls | 1 | Two yolks rock out of phase while the tail still clings to the launch rail.
-The Waxing Child | coil | 0 | Its upper coil rises just far enough for both bodies in the oval to catch the light.
-Wax Sentinel | tongs | 6 | The three sutures line up between the inward knees before the feet part.
-Solar Midwife | knuckles | 3 | Its knuckles knead opposite sides of the basin before the calipers spread.
-Rill Nurse | sled | 1 | The runner tips trace twin curves around a shallow lunar pool.
-The Second Contour | float | 4 | Its dangling cord bisects the chart as the moon passes the near side of the ring.
-Pod Walker | crab | 2 | Its middle pair of knees frames the transparent sac against the dark trench.
-Tidal Wick | coil | 7 | A contraction folds up the spine while the lowest loop drains.
-Eyeless Eclipse | wheel | 4 | The sphere crosses the ring just as the dragging spur reaches the dial.
-First Heart Under Glass | stilts | 0 | All three legs freeze while the smaller of the two bodies makes a complete orbit.
-Dust Cocoon | float | 6 | The cords draw together and the outermost suture turns chalk pale.
-Little Apogee | mantle | 5 | The pointed crown cuts a second shadow across the trailing wing.
-Mother's Hitch | knuckles | 7 | Each knuckle bears the burden until the bright bead reaches the top of the helix.
-The Egg at Standstill | sled | 2 | Its runners slide through the sling while the suspended curl holds the same horizon.
-Umbra Pup | pearls | 3 | The calipers reach around the far side of the sill before a bulb follows.
-Retrograde Twin | tongs | 1 | The lower yolk sways against the direction of every step.
-Apse Comet | mantle | 7 | The final bead stays bright for a full beat after the wings fold.
-The Long Conjunction | wheel | 0 | The bodies align with one spoke while the spur carves a crescent in chalk.
-Low Tide Sieve | crab | 6 | The forward elbows settle into the sluices until only the three pale bars move.
-Cradle Drift | float | 1 | Two hanging cords touch the water while the lower yolk rises.
-Pinhole Planet | coil | 4 | It winds around a white stone and stares down through the tilted orbit.
-Mother of Small Orbits | stilts | 5 | The crown eclipses the stair lamp between two successive footfalls.
-Caul Kite | mantle | 2 | Each spar flexes away from the heavy sac in the dry wind above the bridge.
-Late Arrival | sled | 3 | The two horns rock forward as both runners crest the last lip of the ramp.
-Comet Kidney | pearls | 7 | Each bulb draws a short line through the dust and the helix wipes it away.
-The Moon is Breech | knuckles | 0 | The larger body in the oval sags toward the floor as the knuckles seek purchase.
-White Crater | wheel | 5 | Its crown meets its hip wheel for one instant above the open shaft.
-First Foot | tongs | 2 | One knee touches the wall while the sac lowers into the shaft.
-Night Pessary | float | 4 | The orbit pitches over the stairwell and the tiny moon sinks to its rim.
-The Unborn Meridian | coil | 6 | A ripple reaches the summit and all three plates part in the light of the dying lamp.
-Transit Seed | sled | 0 | The low scout follows floor grooves until the small bead clears the next sill.
-Perigee Crier | stilts | 3 | The caller sounds the forks against separate rails; the second note carries up the stairs.
-"""
-
 # These organs determine what physically changes between the tell, contact and recovery poses.
 ORGANS = {
     'optic': [
@@ -498,20 +242,151 @@ ORGANS = {
         ("A string of curling vertebrae winds toward a single glowing terminal bead.", "The bead draws the vertebrae into a tight helix. The coil unwinds in a wide whip; guard across the last arc and strike the bright end while it hangs low."),
     ],
 }
-REFERENCES = {
-    'tongs': 'Bloodborne, Church Giant. Its weight settles before a committed blow; the bent shins turn that pause into a visible load spring.',
-    'coil': 'Dungeon Master, Couatl. The suspended serpentine line becomes a tight muscle spring with a fixed base.',
-    'float': 'Dungeon Master, Beholder. The suspended threat reads above the corridor floor; the dependent cords visibly sample the landing.',
-    'sled': 'Dungeon Master, Giant Rat. The low approach hides beneath the reach of a standing guard; the runner tips telegraph its stop.',
-    'crab': 'Dungeon Master, Giant Scorpion. Its low, broad footprint becomes a cage of walking elbows beneath one raised organ.',
-    'wheel': 'Bloodborne, Wheelchair Mob. Offset rolling weight determines its turn; the dragging spur and bone wheel form part of the hip.',
-    'stilts': 'Bloodborne, Celestial Emissary. The small body on elongated limbs becomes a three-point measuring gait.',
-    'mantle': 'Dungeon Master, Flying Snake (Couatl). A broad suspended outline clears the floor; membrane spars articulate its banking turn.',
-    'knuckles': 'Bloodborne, Scourge Beast. The forelimbs carry the initial rush; its enlarged knuckles let the player read the transfer of weight.',
-    'pearls': 'Dungeon Master, Giant Worm. Peristalsis becomes a visible wave of separate tissue bulbs.',
-}
-
-
+# Name, graft, socket, stance, and an individual piece of locomotion and contact direction.
+OPTIC = """
+Blink Sentry | 0 | chest | brace | Counts three heel taps at each door with the chin tucked against the sternum. | It stops tapping as the shutter pinches; the chest tilts to line up the shot.
+The Wick Reader | 5 | hand | stoop | Shuffles forward with the sighting arm resting on its raised knee. | Straightening that knee pushes the last collar past the free palm.
+Milky Veil | 3 | shoulder | sway | Sways sideways at the edge of every pool of lamplight, hands held behind its back. | Its low shoulder drops first, drawing the eyelid fringe across the abdomen.
+Keeper of the Last Lamp | 1 | head | stride | Sets the rear heel, carries the pelvis over the foot, then plants the toe while both eyes stay trained on the next threshold. | The taller eye rises as the keeper straightens, then the short eye dips below the brow for the lower shot.
+The Bedside Sitter | 6 | hip | kneel | Moves from bedside to bedside on one knee, dragging the other boot in a crescent. | The boot turns the hip and brings its hooked graft sweeping up off the floor.
+Nod Carpenter | 2 | jaw | stoop | Measures each floorboard with one stooped stride and a small toothless nod. | The chin drops at the join between boards before the striped tongue leaves the jaw.
+Vellum Porter | 7 | hand | brace | Sidles between the curtains with one arm extended to keep both lenses clear of the folds. | Its empty palm draws the curtain aside and the nearer lens points into the gap.
+The Guest Still Watching | 0 | chest | stalk | Treads between the beds on tiptoe, the elbows folded up around the breast. | Both elbows descend in sequence to reveal the shutter firing down the aisle.
+Hourglass Squinter | 4 | shoulder | sway | Traces a slow figure eight above the planted heel with the prominent prism shoulder. | The prism turns broadside at the lowest part of that figure.
+Watch Relief | 1 | offhand | kneel | Changes knees under the clock, the shorter eye always peeking over the forearm. | Raising the forearm bares the short eye before its bolt slips under the high one.
+Wick-Lid Usher | 0 | head | stalk | Stalks parallel to the dial with one hand cupped under the throat. | The hand drops past the rib cage while the iris contracts.
+Nine-Minute Witness | 5 | chest | brace | Takes a short step at each mark on the clock floor and locks both knees between marks. | The last collar extends over the lead knee. Look for its shadow separating from the knee.
+Dayblind Tenant | 6 | shoulder | stoop | Finds the edge of the shuttered wall by rubbing its high shoulder against the plaster. | It peels away from the plaster and turns the hook in toward the sternum.
+Spare Retina | 3 | jaw | sway | Walks backward along the dark line with both hands checking the floor behind. | It lifts the chin until all five hanging lids clear the clavicle.
+The Looking Tenant | 5 | hand | kneel | Crawls on one knee and one bare palm, keeping the telescope hand off the floor. | The crawl pauses at full reach before the upper body drives the telescope forward.
+The Noon Error | 7 | head | stride | Plants one foot precisely on the engraved meridian and pivots the rest of the body around it. | The two lenses overlap as the far shoulder passes across the meridian.
+Yawning Mason | 2 | jaw | brace | Takes heavy, divided steps beneath the arch, measuring its clearance with the tip of its chin. | The chin lifts to clear the rounded sill, then the tongue comes straight down it.
+Milkglass Shiver | 4 | hand | stalk | Holds the wrist perfectly still as the knees sidestep through alternating light. | The free thumb points along the unlit side of the prism just before it splits the beam.
+Dormer Guest | 3 | back | stoop | Enters each sleeping alcove backward so the folded eyelids face the bed first. | It turns one shoulder toward the visitor, bringing the outer lid around from the back.
+The Leftward Dream | 7 | shoulder | sway | Slides the left boot sidewise and draws the right until the lens-bearing shoulder begins to dip. | The lower lens rides that dip until its inner edge crosses the upper glass.
+Second Shutter | 3 | chest | kneel | Props an elbow on a chart drawer and advances the knees in alternating small jerks. | It leaves the elbow planted as the breast turns its fringe across the open drawer.
+Blackspot Clerk | 6 | hand | stalk | Paces along the map cabinet with the crescent graft hanging edgewise by its calf. | It swings from calf to opposite shoulder and the pinhole rolls around the exposed wrist.
+Parallax Surveyor | 1 | shoulder | stride | Steps across ruled lines on the floor, twisting at the waist to keep both sights on the same line. | A short forward step sets the high eye on the line while the low eye turns inward.
+The Unexposed Plate | 4 | chest | brace | Aligns its shoulders to the easel before advancing one precise half step. | Both hands press the edge of the rib cage, raising the prism squarely toward the aisle.
+Dawn Ragpicker | 2 | offhand | stoop | Drags the long arm over the rail, walking by sliding the outside edge of each boot. | The wrist lifts and the tongue flicks through the deliberately opened fingers.
+Marginal Eye | 6 | jaw | stalk | Stalks the inner edge of the parapet with the chin turned almost sideways. | The head sweeps back across the shoulder line and the pinhole faces front at its stop.
+Ciliary Bellringer | 0 | hand | sway | Marks the interval between rail posts with a hanging fist and a rocking gait. | It raises the fist to bell height and waits until all seven leaves meet.
+Godmother of Glare | 7 | chest | brace | Sidesteps the high window until the band of light catches both sights. | One knee lifts, tilting the breast just enough to cross both reflections.
+Last Lid | 3 | hip | kneel | Shuffles along the bed frames with a curtained hip skimming the blanket hems. | Rolling onto the other knee lifts one side of the lid fringe above the bed rail.
+Cataract Purl | 0 | shoulder | sway | Winds around the dais in short cross-steps with one shoulder trailing. | The last cross-step brings the trailing shutter around the front of the chest.
+Needle at Sunrise | 2 | hand | brace | Steps forward behind its palm, hiding the striped tongue along the forearm. | Its elbow straightens and the first stripe clears the thumb at the instant of release.
+The Eye That Woke Alone | 5 | head | stride | Walks the length of the empty bed, bowing the heavy barrel over the pillow. | The external collar grazes the bedside as the head lifts into the thrust.
+Mote Under Glass | 4 | offhand | kneel | The scout ducks low at every sill and slides one palm along the return wall. | The free knee rises into the doorway, exposing the glancing surface of the prism.
+The Long Eyewitness | 1 | head | stride | The caller passes a lintel slowly and drums its tall brow on the underside twice. | The first pulse comes from beside the lintel; its low eye tips forward for the reply.
+"""
+VAT = """
+Pickle Porter | 2 | shoulder | stoop | Walks with the weight of the tasting barrel drawn over one shoulder, feet skidding on salt. | The shoulder drops until the jaw points along the rim of the trough.
+Peel Scraper | 4 | hand | kneel | Squats over the drain and advances in short shuffles, keeping the rind off the damp boards. | It twists its wrist until the last fold catches on the drain lip.
+Vinegar Cantor | 5 | jaw | stride | Steps heel first down the aisle while the three palate pores take turns humming. | The chin draws up and the middle pore darkens between the two side notes.
+The Brining Knee | 6 | hip | brace | Urges the hanging culture forward with a broad two-footed gait, dipping one hip as the opposite boot plants. | Four bands squeeze down its hip pouch before the heavy drop swings into the gap between the bent knees.
+Proof Reader | 0 | chest | sway | Leans over the flour bench and measures a pace with each rise of the crop. | Both forearms lift the chest clear of the bench as the final bladder swells.
+Wooden Spoon Aide | 3 | shoulder | stalk | Tests the trough with its lowered shoulder before sidling down the stave line. | Only the forward cheek clears the trough, fixing the side of the initial strike.
+Gluten Weaver | 4 | offhand | stoop | Walks sidewise along the proofing rails with the rind hand held between them. | The empty hand loosens its hold on the rail as the plug approaches full extension.
+The Dough That Remembers | 7 | jaw | brace | Plants both boots in the flour and raises the palate valves a fraction with each breath. | A slow change of weight lifts the front valve off its twin before the clamp.
+Whey Beggar | 5 | hip | kneel | Moves from gutter to gutter on the outside of its knees, keeping the hip vents level. | It tips the upper thigh toward the channels so the middle shot follows the central runnel.
+False Curd | 1 | head | stalk | Walks with its knees drawn close until the pale comb rises above the vat rim. | The head inclines to hold the comb edge on a low diagonal.
+Pastry Draper | 4 | shoulder | sway | Brushes its shoulder against the hanging sheets, making their hems lift in order. | The plug clears the last sheet just as the shoulder rolls forward.
+Rennet Widow | 7 | chest | stride | Descends the drain stair one foot at a time with the chest held rigid between bent elbows. | The elbows part and the lower valve swings through their gap first.
+Brass Belcher | 0 | back | stoop | Backs slowly through the fermenters, touching a palm to each one for balance. | A twisting step turns its swollen back into the open aisle before it exhales.
+Pellicle Dogman | 1 | hand | brace | Tests every cask stave with a knuckle before transferring its weight to the next heel. | The comb draws clear of the creaking stave on the backswing.
+Little Tapkeeper | 5 | offhand | kneel | Crabs sideways on one knee with the vented wrist resting on the tap. | Its wrist comes off the tap and the three pores point together into the lane.
+The Overflow | 6 | chest | sway | Leans over the barrel on stiff legs until the lowest drop begins to sway. | It draws the ribs together above the drop and the final band pulses yellow.
+Press Ratchet | 2 | hand | brace | Climbs the short press stair with its barrel mouth lodged against successive notches. | The jaw sticks in the high notch for a count before it snaps toward the aisle.
+Pulp Bearer | 3 | chest | stoop | Parts the mash with its belly as the toes slide forward beneath the surface. | It straightens the breast and the first lobe to emerge sweeps across the rim.
+Must Colander | 0 | head | kneel | Walks the knees up to the sieve, then tips the heavy crop toward the drain. | The hole turns away from the sieve and the opposite blisters tighten first.
+The Pipsmith | 1 | jaw | brace | Steps with one palm on the bench, arranging the pale comb directly above the pip tray. | The outer teeth scrape the tray just before the chin sweeps across the front edge.
+Hanging Steward | 7 | shoulder | sway | Turns sideways so the open lip can brush the hanging hooks as it paces. | The rear valve catches under a hook and the free valve closes across the visitor's line.
+Saumure Butcher | 6 | hand | stoop | Supports the dripping wrist beneath the smoking shelf, pushing one boot ahead in the brine. | The wrist tips out from under the shelf and the lower band empties toward the floor.
+Rind Sailer | 4 | back | stride | Walks in the draft with folded rind swelling between the shoulder blades. | It whirls about the lead toe, carrying the plug in a broad arc from behind the ribs.
+The Long Cure | 3 | jaw | stalk | Taps each hanging joint with a cheek lobe, head turning ahead of its measured steps. | The lobe nearest the aisle releases the final joint in a sideways stroke.
+Candling Factor | 0 | hip | kneel | Crawls down the cellar rack with the glowing gas crop tucked against one thigh. | The knee plants beside the candle and holds the ring of blisters level.
+Yeast Rector | 5 | chest | brace | Takes a wide stance across the floor cracks, both palms bracing the rib vents. | Its breast tips forward to line the middle pore with the deepest crack.
+The Unripe Warden | 6 | shoulder | sway | Counts the drops on its shoulder through a slow rocking step at each wheel of cheese. | The far heel lifts and tips the heavy drop across the shelf in front of it.
+Mother in the Rind | 1 | hip | stoop | Circles one wheel of cheese at a time with the projecting comb at rind height. | She pivots the planted foot around the wheel, drawing the comb across it.
+Feast Steward | 7 | chest | stride | Takes long narrow steps to keep the spread valves clear of the place settings. | A fold of tablecloth holds the lower valve for a beat before it breaks free.
+Course of Fingers | 3 | hand | stalk | Walks the sideboard, touching each empty plate with the grafted wrist. | It leaves one paddle on the plate and raises the other across the aisle.
+Heel of the Loaf | 2 | jaw | kneel | Lumbers forward on its knees along the bread board, chin skimming the carved edge. | Its lower lip catches on the end carving, shortening the withdrawing bite.
+The Table Swallows Last | 4 | chest | brace | Steps heavily beneath the table end with the belly folds opening in the order of the courses. | The final crease faces the visitor as its two hands spread the lower rind.
+Crumb Listener | 1 | offhand | kneel | The scout crouches to feel under doorways with the edge of its comb. | It rakes the opening once at knee height before its reaching hand turns palm up.
+Cellar Whistle | 5 | jaw | stride | The caller stops above each drain to sound three measured notes inside the shaft. | Its jaw turns out of the shaft and directs the middle pore down the adjoining landing.
+"""
+RADIO = """
+Dial Surveyor | 0 | hand | kneel | Crawls from seam to seam, carrying a stone receiver on the back of one hand. | It plants the opposite palm to keep the tuning wheel still when the spokes line up.
+Bandworm Receiver | 6 | hip | stoop | Shuffles beneath the cable trays with a horn pressed against the upper thigh. | One knee lifts until the horn mouths clear the tray.
+Static Vane | 3 | shoulder | sway | Advances edgewise, allowing the last leaf on the shoulder fan to lag behind every turn. | It throws the trailing shoulder forward so the thin outer leaf cuts first.
+Antenna of the Pit | 7 | head | stride | Reaches a toe out onto the sounding stone, transfers its weight and draws the rear foot under the mast of its neck. | The brow separates five bead-tipped aerials, then the throat retracts before the signal passes between them.
+Dead Air Listener | 2 | offhand | kneel | Presses its shell hand to the floor to find the return from a passage. | It raises the listening hand out of contact to send the delayed central pulse.
+Waveband Walker | 4 | chest | brace | Resets one shoulder against the copper conduit after each square-heeled step. | The conduit stops vibrating when the far heel falls and the grille fills with sparks.
+Mouth of the Station | 6 | jaw | stoop | Moves backward from the ceiling cradle to unhook its projecting horn. | Its lips flare as the elbows come forward to balance the weight under the chin.
+The First Broadcast | 1 | hand | stride | Sets one tine on the lectern to quiet the sound between deliberate steps. | The wrist lifts the short tine clear of the wood, letting the long one ring free.
+Flint Singer | 5 | shoulder | stalk | Pads around the tuning bench bowing the layered shoulder toward each broad stone. | It straightens the foreleg and the three rings line up above the lead toe.
+Tuning Bailiff | 1 | offhand | brace | Subdues the fork against the ledge and scrapes one heel backward until it balances. | Both tines leave the ledge and the projecting one cuts across the body.
+Silt Spooler | 2 | hip | stoop | Leaves a whorl in the powder every time the fitted hip brushes the desk. | The hip pivots into the aisle and covers the previous whorl before sounding.
+The Chord in the Wall | 3 | back | sway | Feels its way between pillars with both arms ahead and the dorsal fan held flat. | It pivots on the toe nearest the wall, swinging the five leaves down the open side.
+Marrow Cassettist | 4 | hand | kneel | Climbs the short tape racks on one knee while the grille hand slides between spools. | The wrist catches the last knob, lining up the four bars with the aisle.
+Headless Lector | 0 | jaw | brace | Angles its shortened neck toward the empty seats before stepping forward to speak. | Both shoulders settle level as the wheel under the chin stops scanning.
+Needle Bailor | 5 | hand | stalk | Holds the wrist perfectly vertical to trace the grooves of an old wax cylinder. | The free forefinger lifts off the last groove before the needle drives down.
+The Voice in Reverse | 6 | chest | stride | Cross-steps through the microphone arch while its chest faces the starting square. | Only on the final uncrossing step does the horn point at the visitor.
+Buried Piper | 3 | offhand | stoop | Carries the leaf fan over a cable trench, testing each rung with their toes. | The far hand dips below the fan to give the leading leaf room to swing.
+Petrified Hiss | 4 | jaw | kneel | Runs two fingers along the conduit and follows them with its cheek grille. | The cheek presses into the empty hand before the innermost bar flashes.
+Kilohertz Bailiff | 1 | shoulder | brace | Squeezes between brackets with the tines folded toward the forward collarbone. | The outer shoulder opens until the longer tine clears the last bracket.
+The Receiver's Jaw | 2 | chest | sway | Rocks against the cutbank, supporting the live spiral with cupped palms as it listens. | The palms slide down the bank, releasing the ear to face the return.
+Quarter-Tone Herald | 7 | hand | stride | Crosses the bridge with the fingers holding the aerial roots spread in the wind. | The front foot checks its advance as the two middle tips cross.
+Salt Crank | 0 | hip | stalk | Follows a copper line heel to toe, the wheel welded to its belt turning at half speed. | The outside foot wedges into a crack to halt the wheel before it fires.
+Backscatter Sexton | 6 | shoulder | sway | Leans against the parapet and swivels beneath the horn toward the opposite pier. | The horn remains on the pier's bearing after the nearer shoulder pulls away.
+The Mast Below | 5 | head | stoop | Climbs beneath the iron crosspiece, bowing the crown to pass the lowest bar. | It drops the chin over the stair edge while the bottom ring is still compressing.
+Basalt Ear | 2 | jaw | brace | Backs up to a seam and listens with its cheek, keeping its shoes parallel. | The jaw rolls away from the seam with the live ear still open.
+Valve Asleep | 4 | shoulder | stalk | Paces in three silent steps and a fourth that scrapes the arm on the bench. | The grille comes off the bench and turns forward as the fourth step lands.
+Spark Groom | 7 | offhand | kneel | Crouches under the copper comb and drags the outside fingers between its teeth. | The tallest bead slips free of the comb and comes upright at the wrist.
+Dead Father's Channel | 3 | chest | sway | Dances one stiff step around the empty chair, its fan always turned toward the seat. | The lower leaf brushes the chair before the rest of the ribs swing out.
+Drop Needle | 5 | hand | kneel | Supports its recording wrist against the thigh, inching from groove to groove. | The three rings settle together over the lead knee before the downward jab.
+Side B | 4 | back | stride | Walks a tight circuit of the sleeve with its grille turned toward the centre. | Its hips stop at the torn seam and the upper body twists the grille clear.
+The Shell in the Wire | 1 | jaw | stoop | Catches the guide wire between its tines and steps the forefoot around each post. | The fingers release the post before the tines release the singing wire.
+Silence at the Carrier | 0 | chest | brace | Advances to the red studio lamp, keeping both hands cupped around its hub. | It takes one hand off the hub as the reflected lamp settles into the centre bead.
+Contact Runner | 2 | hand | kneel | The scout listens at a threshold screw, then moves sideways along the baseboard on bent knees. | It turns its sound cup upward beside its face to send the pulse into the next space.
+Interval Signal | 6 | jaw | stride | The caller plants its rear heel on a landing and raises its bone horn up the stairs. | It lowers its chin into the approaching line to direct the returning note.
+"""
+ASTRAL = """
+Umbilical Surveyor | 4 | shoulder | brace | Measures a crater's rim in paces, keeping the ring level while its heavy shoulder rolls. | The nearer foot wedges into the rim before the little moon climbs the collar.
+Pale Meniscus | 2 | hip | sway | Lets the caul hip dip over each gauge mark in a smooth sideways step. | Both feet turn inward at the last mark and project the curled sac forward.
+Flood Twin | 1 | chest | stalk | Feels the launch rail with both hands while the unequal sacs sway beneath the sternum. | It presses the heel against the rail to bring both sacs briefly level.
+The Waxing Child | 0 | chest | stride | Lifts the near knee as if stepping over a cradle rail, carries the oval above the ball of the foot and sets the heel down beneath it. | The satellite rises, the torso tilts back and the red moon sags below the ring on the release.
+Wax Sentinel | 6 | offhand | kneel | Exchanges knees at each calibration mark while the sealed palm rests against the wall. | The wrist leaves the wall, revealing the rising seam above the planted knee.
+Solar Midwife | 3 | hand | stoop | Paces the basin with calipers held in her low hand, thumb of the other measuring the rim. | The near toe touches the lip before both terminal hooks swing inward.
+Rill Nurse | 1 | shoulder | stalk | Pads around the shallow pools holding the lower sac in the crook of the opposite arm. | The supporting elbow opens, allowing the low yolk to bring the shoulder across.
+The Second Contour | 4 | head | sway | Advances by swaying across a painted contour, the pelvic ring cradling a dark brow. | Its neck comes upright when the moon reaches the oval's farthest point.
+Pod Walker | 2 | chest | brace | Follows the trench edging with both broad hands sheltering the curl at its breast. | Its hands part just wide enough for the stiffened rim to lead the thrust.
+Tidal Wick | 7 | shoulder | stoop | Keeps the highest vertebra level with the drainage rail as its bent knees descend. | One boot lodges against the drain while the coil sends its bead outward.
+Eyeless Eclipse | 4 | jaw | kneel | Moves along the dial on its knees, one cheek carrying the little dark orbit. | The cheek tilts upward until the sphere occludes the face of the other cheek.
+First Heart Under Glass | 0 | hand | stride | Carries its oval in front like a lantern without changing the length of its steps. | It plants the forward boot as the little satellite crosses the wrist.
+Dust Cocooner | 6 | chest | brace | Advances one small step every time the caul sutures lose their dusty sheen. | The first seam spreads across both collarbones and the hands brace beneath the sac.
+Apogee Attendant | 5 | shoulder | sway | Holds the ray crown at one shoulder, leaning the other beneath the suspension lines. | The top ray clears the line and casts a shadow across the adjacent crown.
+Mother's Hitch | 7 | offhand | kneel | Shuffles toward the suspended sling carrying the small coiled bones in an open palm. | Its fingers close from little to index, speeding the bright bead down the exposed curl.
+The Egg at Standstill | 2 | head | stalk | Moves the feet precisely beneath the sling while the translucent curl keeps its place above the eyes. | The neck leans out of the sling so the ivory rim shows clear around the curl.
+Umbra Page | 3 | hip | stoop | Crosses the dial stair with both hands holding skirts clear of the hooked hip. | Turning sideways at the last riser brings the open calipers across it.
+Retrograde Twin | 1 | shoulder | stride | Leads with the shoulder bearing the lower yolk, feet pulling in the opposite direction. | A short back step brings both yolks into line and releases the long sweep.
+Apse Comet | 7 | back | sway | Pivots at the apse rail until the uppermost vertebra passes above the shoulder. | The head ducks to leave the terminal bead a clear arc over the bowed neck.
+The Long Conjunction | 0 | hip | brace | Anchors one boot on the chalk dial and marks the passing bead by turning at the waist. | The palm comes down to the belt just before the two bodies align.
+Low Tide Sieve | 6 | jaw | kneel | Follows the sluice from below on bent knees, closed jaw plates just above the waterline. | The chin drops across the current so its middle plate cuts down through the surface.
+Cradle Drift | 1 | offhand | stoop | Brushes the water with the loaded hand and advances when the ripples meet. | The graft lifts out of the water with its lower yolk still dripping.
+Pinhole Planet | 4 | chest | stalk | Circles the white surveying stone one foot in front of the other while the ring tilts above it. | It steps squarely behind the stone, lining the opening up over the central mass.
+Mother of Small Orbits | 5 | head | stride | Walks near the gutter lip keeping the six pale rays clear of the low bridge. | When the middle ray crosses the stair lamp the chin tips forward into the fan.
+Caul Bearer | 2 | shoulder | sway | Moves sideways in the bridge wind, the heavy sac resting inside the high shoulder. | A final step across the wind presents the rigid rim ahead of both feet.
+Late Arrival | 3 | jaw | stoop | Climbs the ramp in short quick steps with the caliper horns projected beyond the chin. | The head briefly lifts at the ramp edge before the two hooks shut beneath it.
+Comet Factor | 7 | hand | kneel | Marks the dust with its clenched fingertips and advances on a knee behind each mark. | The terminal bead whips out from the back of the hand to erase the last mark.
+The Moon is Breech | 0 | back | brace | Walks backward beneath the crossing arch with both hands supporting the heavy lower spine. | The hips turn first, carrying the red mass past the torso before its pale satellite rises.
+White Crater | 5 | offhand | stalk | Follows the shaft rail with the high points at its wrist brushing the handhold. | The hand rises from the rail and turns the exposed navel frontward.
+First Foot | 2 | jaw | kneel | Sets a boot on the stair below and peers after it with its swollen jaw. | It lifts the heel, rests its weight on the trailing knee and jabs with the caul.
+Night Pessary | 4 | hand | sway | Tilts the handheld orbit over successive steps like a plumb line, taking a pace at each transit. | The other hand drops when the moon reaches the bottom of the ring.
+The Unborn Meridian | 6 | chest | stride | Advances down the meridian seam with the three caul plates held against the sternum. | The boot catches the last seam, throwing the centre plate into the upper guard line.
+Transit Waif | 0 | offhand | kneel | The low scout follows floor grooves with its free fingertips and keeps the two moons tucked behind its knee. | It opens that knee on the sill to let the orbital pulse cross the threshold.
+Perigee Crier | 3 | shoulder | stride | The caller draws a separate note from each rail by turning the forked shoulder as it climbs. | The second rail rings clear when the shoulder leaves it to bring both points inward.
+"""
 SETS = [
     dict(number='09', slug='house_of_the_last_blink', family='optic', title='House of the Last Blink',
          thesis='The ward lost the ability to close its eyes. Shutters, recording plates and looking holes have grown eyelids, and their optic nerves have learned to walk. Sightlines are organs here.',
@@ -543,387 +418,261 @@ SETS = [
          props=['Ephemeris box','Tide gauge case','Transit drum','Counterweight basket','Dial transit chest','Water clock jar','Caul litter','Birth register drawer']),
 ]
 
-# An individual phrasing decision for each performer on its floor, in roster order.
-ACCENTS = {
-'optic': """
-The sentry waits until both feet have crossed the lintel before it commits.
-The rear bulb dims twice; the second dimming cues the collar release.
-Its leading spar stays up until the leftmost fringe begins the sweep.
-Both eyes watch separate heights for two counts. The first shot passes at lamp height and the reply comes from the visitor's chest height.
-Only the near three legs leave the shadow of the cot before the hook turns.
-The first two tongue stripes creep out slowly; the third starts the snap.
-Its lowest cord anchors at the curtain hem so the firing lane stays put.
-The two toe tips level with the pillow before its shutter closes.
-The spur acts as a pivot, carrying the prism through one shallow firing arc.
-Only the upper loop uncoils. The two forks shoot along the tangent from the anchored loop.
-Three elbows hold the ground and the opposite three raise the shutter to knee height.
-A long pause between the second and final collar invites an early step. Read the last ring.
-Its inner knuckle stays pressed against the sill, limiting the hook to one side.
-The lowest dangling cord touches the slate just before the first lid clears the others.
-The last bulb stays in the spyhole, which holds the thrust level throughout the exchange.
-It pins its spur on the meridian and fires while the two sights align with the floor marks.
-The first lash travels low beneath the arch; its tongue snags the sill at full reach.
-It holds the high spar on the moonlit side until the side flashes have passed.
-The planted stilts flank the sleeping alcove, hemming the sweep between them.
-Lens overlap lasts for the length of one runner slide across the landing.
-Its tall bent knee hides the middle eyelid until the opening widens at contact.
-The hook emerges from the chart slot edge-on; its dark spot turns broadside at recovery.
-Two middle feet settle across the seam before the low eye pivots to fire.
-The planted knuckle marks the centre of its pivot and fixes the return lane.
-A tremor runs down the pennant-like tongue as the spars close on the bridge.
-The hooked arc stops abruptly against the ledge, leaving the pinhole in profile.
-The cord that touched the rail slackens just before the shutter spits its flash.
-One lifted stilt stays silhouetted against the high window until the crossed sparks clear it.
-The eyelid fringe parts at ankle height and trails above the sliders on the return.
-Closing a loop around the dais tilts the opening sharply upward before release.
-The tongue comes out from behind the forward knee; its rear stripes remain visible at maximum reach.
-At the altar the outermost collar grazes the bedside as it opens. The thrust follows that fixed bearing.
-The scout makes its shortest flash from just inside the next sill, its tail still in the last room.
-Its high eye sounds against the lintel before its low eye takes the incoming lane.
-""",
-'vat': """
-The trough holds one flank steady as the barrel mouth pivots up toward the visitor.
-The longest fold catches on the drain lip, delaying the plug's return by one count.
-The palate hums first at each side and finally at its centre before it releases the curds.
-The single heavy drop swings down between the knees. Both knees lock for the refill.
-Its last nodule comes level with the flour line before the first bubble breaks away.
-Only the lobe above the planted knuckle swings; the other knocks the trough again in recovery.
-The leading runner remains against a rail while the rind unwinds across its path.
-The back of the enclosing coil stays anchored under the trough throughout the clamp.
-The middle pore faces the dividing gutter, placing the hollow curd exactly over its seam.
-The wheel rolls forward under the comb, extending the rake toward its lower side.
-It folds the trailing spar first, swinging the plug across the gap the spar leaves.
-The low valve closes first; the open high valve frames the stretched hinge.
-Its planted knuckles lean on the fermenter until the crop thrusts clear to release.
-The creaking stave gives before the knee extends; the comb cuts above the bowed leg.
-Two tail bulbs hold the tap, pointing all three pores along a single line.
-The short cord tenses above the barrel before the drop swings across its mouth.
-The wheel sticks against a notch at the apex of the bite, lengthening recovery.
-Both paddles enter the mash; the one that emerges first carries the broadside.
-It anchors the outside three elbows against the sieve to fire over the inner set.
-Only the toothed edge above the planted knuckle moves as the seed slips loose.
-The two lowest cords hold one rack hook until both valves finish the clap.
-A pulse works its way down the bands while the lower coil stays wrapped around the shelf.
-Broadside to the draft, its open wing gives the returning plug a second of drag.
-The tallest stilt keeps the lashing paddle level with the nearest hanging joint.
-Two bulbs dim before the crop swells, throwing a round shadow onto the opposite wall.
-The centre pore lines up with the deepest floor crack while the outside pores lean away.
-The spur catches beneath the shelf, arresting the slide at the exact end of the downswing.
-The coil leaves a clear opening beneath the grazing comb as it reloads its bite.
-The tablecloth holds the lower valve still for one count, offsetting the closing clap.
-It sweeps one paddle between place settings while its rear elbows hold the other line.
-Its jaw passes over the carved edge, then hangs below it for a count before release.
-It opens the folds in the order of the four place settings, the last crease facing the visitor.
-Its comb makes one short rake across the opening; the uncoiled body remains under the sill.
-The hollow curd travels above the centre of the drain it used for its call.
-""",
-'radio': """
-It pins the outer legs and turns the wheel toward the nearest seam before release.
-The cable snags the backmost bulb, fixing the horn's bearing until the note has left.
-The light end of the membrane flutters twice while the trailing wing stays flat.
-All five marble tips gather around the throat, fan open at the pulse, then droop outward while the backward echo dies.
-The spiral stays against the wall until the returning small ring is visible inside it.
-The planted heel earths the grille for one beat; the retracted beads reappear as it lifts.
-The shortest cord catches the cradle, stopping the horn directly across the corridor.
-The lectern silences the short tine until the body lifts off the last knuckle.
-The spur falls into a crack and the complete hip wheel stops before the needle drops.
-Both tips decouple from the ledge together, making the approaching pair easy to spot.
-The runners settle in their grooves and the live ear swivels above them as it listens.
-The middle leaf passes between the suspended cords before the fan closes.
-The grille follows the rack straight ahead. A snag sends its final pulse back along the rack.
-The row of seats fixes its line as the planted knuckle swings the wheel into view.
-The needle passes alongside the cylinder and hangs there for a count after contact.
-It speaks on the unwind, when the upper coil and horn rotate in opposite directions.
-The higher edge of the fan clears the cable trench first, telegraphing the falling side.
-The conduit confines the hind bulbs; the grille rests at the aperture until its hiss ends.
-Both bowed knees lock against the bracket and the longer tine follows the shorter across it.
-The near three legs unweight together, tilting the shell opening toward the cutbank.
-The tail gives a final downstroke just as the two middle tips cross.
-The outer hip and inner tuning eye line up before the marked pulse leaves the hub.
-The lowest cord touches the parapet and the flared horn stops above the far pier.
-The stilt at the edge fixes the angle at which the compression needle drops.
-The ear opens when the final ridge touches the base, almost a beat after the local echo.
-The third knuckle scrape overtakes the grille hiss just before the beads retract.
-The copper comb unweights the longest stem so the farthest bead shakes first.
-The forward knee closes beneath the chair before the leaf fan sweeps over its seat.
-The three lowest cords go slack as the crown points into the lacquer groove.
-The grille fires across the gap in the sleeve and returns behind the hip wheel.
-The holding wire hums between the tines before the fork leaves it to strike.
-The red studio light is reflected in the centre bead only while the wheel is stationary.
-Its echo comes from under the threshold screw before the exposed ear swivels to listen.
-It pins the rear foot and calls up one landing, giving the flared horn a single clear bearing.
-""",
-'astral': """
-Its middle stilt takes the load while the small moon rises toward the highest mark.
-One spar holds the horizon and the caul extends in the plane of the opposite spar.
-The yolks fall into step for one count while the tail still touches the launch rail.
-The pale satellite lifts, the red body drops opposite it, then the red body sags below the rim for the returning shot.
-The knee forks draw close underneath the open caul, bracing the descending plate.
-The fork spreads around the basin rim before the near knuckle carries it toward the player.
-The runners hold the lower yolk steady as the higher sac sweeps over the water.
-Its longest cord hangs straight down the chart's transit line as the small moon crosses it.
-The two middle elbows form a gate for the sac; the hind pair hold it there during recoil.
-One loop remains in the outlet, stopping the terminal bead at the edge of the stair.
-Its trailing spur catches in a dial notch at maximum eclipse before the central mass sheds.
-The planted feet stay still until the lower of the two bodies settles below the rim.
-Its cords draw the sac flat above the hook before its central plate descends.
-The outermost ray drops toward the shadow of the left spar, fixing the return line.
-It leans into the final knuckle plant. Only the free shoulder lets the vertebrae unwind.
-The short runner catches against the sling before the curled train unfolds.
-The horns appear on opposite sides of the sill; the leading bulb turns only after both hooks close.
-Its forward knee bears the weight while the lower yolk swings back across its path.
-The folded wings keep the final bead visible after the helix snaps across the landing.
-The spur scores the chalk twice before the two bodies lock in conjunction.
-It braces both front elbows on the gutter walls to drive the middle plate down into the channel.
-The two long cords touch the water on opposite sides of the path of the low yolk.
-The base loop steadies the white stone in the aperture while both fragments go wide.
-The centre ray crosses the stair lamp; the shadow of the hollow comet precedes its arrival.
-The broad tail quarters into the wind as the cupped sac jabs toward the parapet.
-The front runner rises off the ramp edge before the two hooks meet above it.
-The rear bulb erases the helix mark in the dust as the bright bead finishes its sweep.
-The low mass slumps against the rim until the far knuckle lifts at release.
-The spur hooks the shaft edge, leaving the navel staring straight down the bridge.
-Its knee rests against masonry as the caul pushes past; the far foot marks the reach limit.
-The longest cord hangs into the stairwell throughout the moon's descent, marking the plumb line.
-A ripple reaches the summit before the front plate drops. The back loop never leaves the dais.
-The low scout keeps the large body in shadow behind the sill until the satellite starts to climb.
-Its call sounds on two rails. The second rail rings clear when the forks leap toward one another.
-""",
+
+SILHOUETTES = {
+    'optic': ('a fan of bone shutters over one shoulder', 'a hanging optical stole crossed with blind eyelets',
+              'a pair of stiff retinal panels folded behind the neck', 'a collar of small eyes and a slit skirt of dark slide film'),
+    'vat': ('a split butcher apron and swollen culture pockets', 'a wide whey bib and an asymmetric row of rind weights',
+            'a peaked peel hood and a divided hide apron', 'a harness of pale pressing straps and a flour-dark apron'),
+    'radio': ('a shoulder rack of fossil antennae and a narrow ground strap', 'a frequency comb above one scapula and a grille at the waist',
+              'a resonant ear plate on the back of a belted tunic', 'a collar of amber-tipped receivers and a pair of broken sleeve cuffs'),
+    'astral': ('a blue-beaded transit sash across the breast', 'a pelvic arc and layered caul panels at the waist',
+               'a starched orbital cape split over the spine', 'an ivory meridian collar and a forked astronomer’s robe'),
 }
+REFERENCE = {
+    'stride': 'Bloodborne, Church Servant. Its processional advance becomes measured footfalls supporting an asymmetrical organ.',
+    'brace': 'Bloodborne, Church Giant. A readable transfer of weight precedes commitment; grafts load against planted feet.',
+    'kneel': 'Bloodborne, Labyrinth Watcher. A low waiting silhouette delays the reveal of the working arm above the knee.',
+    'stoop': 'Bloodborne, Huntsman. The hunched patrol shape shifts its weight to carry a displaced organ in place of a tool.',
+    'stalk': 'Bloodborne, Snatcher. Deliberate foot placements carry an asymmetrical silhouette whose striking side is legible.',
+    'sway': 'Bloodborne, Church Servant. A deliberate upright walk becomes an off-centre sway around a sensory organ.',
+}
+SITE = {'head':'the cranial vault','jaw':'the jawline','hand':'the leading wrist','offhand':'the trailing wrist',
+        'chest':'the breastbone','back':'the shoulder blades','hip':'the outer pelvis','shoulder':'the raised shoulder'}
 
 
-SCALES = [
-    (.94,.92,1.08), (1.12,.80,1.22), (.87,1.10,.99), (1.18,1.28,1.18),
-    (.83,1.07,1.14), (1.08,.88,.92), (1.16,.94,1.06), (1.11,1.22,1.14),
-]
+def wardrobe(parts, sockets, family, cut, height, bulk, side, index):
+    a=Anatomy()
+    size=height/1.75
+    p=sockets['pelvis']; c=sockets['chest']; b=sockets['back']; h=sockets['head']; sh=sockets['shoulder']
+    def place(kind,anchor,dx,dy,dz,w,H,d,material,angle=0):
+        a.solid(kind,anchor[0]+dx*size*side,anchor[1]+dy*size,anchor[2]+dz*size,
+                w*size,H*size,d*size,material,angle*side)
+    # A garment changes bulk across the torso while the working hands and feet stay readable.
+    for q in parts:
+        if q[0]=='foot':q[7]=3
+        if q[0]=='shank' and cut in (1,3):q[7]=3
+    place('egg',p,0,.055,0,.18*bulk,.115,.132*bulk,3,side*4)
+    if family=='optic':
+        for j in range(3+cut):
+            t=(j-(2+cut)/2)/max(1,2+cut)
+            if cut==0:place('egg',sh,.05+t*.22,.08+abs(t)*.12,-.055,.046,.16,.027,1,t*48)
+            elif cut==1:
+                place('egg',c,-.08+t*.042,-j*.07,.042,.065,.09,.028,3,12)
+                place('ring',c,-.08+t*.042,-j*.07,.067,.028,.031,.009,1,13)
+            elif cut==2:place('box',b,t*.38,.10+abs(t)*.2,-.067,.073,.19,.026,3,t*64)
+            else:
+                place('egg',b,t*.38,.10+abs(t)*.09,-.03,.055,.073,.034,1,t*27)
+                place('egg',b,t*.38,.10+abs(t)*.09,-.059,.024,.037,.014,2)
+        for s in (-1,1):
+            place('box',p,s*.086,(-.13 if cut!=3 else -.18),.08,.070,.18+cut*.014,.024,3,-s*12)
+        place('egg',c,0,-.055,.025,.048,.065,.027,2,-18)
+    elif family=='vat':
+        for s in (-1,1):
+            place('egg',p,s*.077,-.16,.11,.105,.23,.033,3,s*-10)
+            place('egg',c,s*.105,.00,-.01,.028,.19,.026,1,-s*18)
+        if cut==0:
+            for j in range(4):place('egg',p,.17-j*.012,-j*.064,.077,.063,.069,.056,2 if j==3 else 0)
+        elif cut==1:
+            place('egg',c,0,-.075,.012,.17,.19,.038,1,4)
+            for j in range(3):place('ring',p,-.17,-j*.084,.054,.047,.061,.021,1,6)
+        elif cut==2:
+            place('cone',h,0,.105,-.050,.144,.205,.135,3,-13)
+            place('egg',b,0,.023,-.01,.17,.19,.057,0)
+        else:
+            for j in range(3):place('box',c,0,-.06*j,.042,.14-j*.012,.014,.025,1,8)
+            place('egg',sh,.02,-.015,.026,.097,.097,.072,0)
+        for j in range(3+index%4):
+            t=j/(2+index%4)-.5
+            place('egg',b,t*.32,.055-abs(t)*.10,-.04,.054,.075,.05,2 if j==index%3 else 0)
+    elif family=='radio':
+        place('box',c,-.06,-.06,.023,.032,.24,.021,3,23)
+        if cut in (0,1,3):
+            loc=b if cut!=3 else sh
+            for j in range(3+cut):
+                t=j/(2+cut)-.5
+                place('cone',loc,t*.31,.11+abs(t)*.115,-.04,.022,.13+abs(t)*.05,.022,1,t*38)
+                place('egg',loc,t*.38,.25+abs(t)*.09,-.04,.028,.03,.027,2)
+        if cut==2:place('ring',b,0,-.015,-.026,.155,.20,.045,1,15)
+        if cut in (1,2):
+            for j in range(5):place('box',p,(j-2)*.049,.030,.139,.014,.050,.014,1,13)
+        if cut==3:
+            for wrist in ('hand','offhand'):place('ring',sockets[wrist],0,.06,.012,.062,.047,.022,1)
+        for s in (-1,1):place('egg',p,s*.083,-.12,-.072,.09,.21,.048,3,s*-8)
+    else:
+        for s in (-1,1):
+            place('egg',p,s*.10,-.19,-.08,.084,.25,.055,3,s*13)
+            if cut==3:place('ring',sh if s>0 else sockets['offshoulder'],0,.055,-.02,.083,.061,.032,1,s*23)
+        if cut==0:
+            place('box',c,-.015,-.02,.042,.035,.23,.015,3,25)
+            for j in range(5):place('egg',c,.06-j*.034,.14-j*.07,.06,.023,.025,.015,2)
+        elif cut==1:
+            place('ring',p,0,0,.095,.16,.12,.028,1,21)
+            for j in range(4):place('egg',p,(j-1.5)*.084,-.15,.095,.063,.18,.029,0,(j-1.5)*11)
+        elif cut==2:
+            for s in (-1,1):place('egg',b,s*.102,-.05,-.08,.105,.24,.037,3,s*23)
+        else:place('ring',c,0,.145,-.038,.169,.069,.028,1,4)
+        for j in range(3+index%3):place('egg',b,0,.09-j*.064,-.037,.031,.041,.035,2 if j==2 else 1)
+    parts.extend(a.parts)
 
 
-def regular(data, n, row):
-    name,gait,organ,beat=[v.strip() for v in row.split('|')]
-    organ=int(organ)
+def organ_at(parts,sockets,family,organ,socket,h,bulk,side,pose):
+    a=Anatomy()
+    appendage(a,family,organ,0,0,0)
+    anchor=sockets[socket]
+    radius=h/1.75*({'jaw':.51,'head':.67,'chest':.82,'hip':.75,'back':.71,'shoulder':.73}.get(socket,.60))
+    dx,dy,dz={
+        'head':(.012,.065,.025),'jaw':(.043,-.021,.067),'chest':(0,-.056,.027),
+        'hip':(.055,.014,.068),'shoulder':(.037,.045,.02),'hand':(.019,-.042,.018),
+        'offhand':(-.019,-.042,.018),'back':(0,.01,-.06),
+    }[socket]
+    orientation=-1 if socket=='back' else 1
+    for j,q in enumerate(a.parts):
+        kind,x,y,z,rx,ry,rz,m,tilt=q
+        if pose in ('tell','strike','recover'):
+            phase=('tell','strike','recover').index(pose)
+            if family=='optic' and organ==1:
+                branch=-1 if j<3 else 1
+                x+=branch*(.025,-.072,.04)[phase]; y+=branch*(.070,-.015,-.045)[phase]
+                tilt+=branch*(10,-17,7)[phase] if j%3==0 else 0
+            elif family=='vat' and organ==6:
+                y*= (.77,1.18,1.01)[phase]; z+=(0,.16 if j==5 else .052,.035)[phase]
+                tilt+=(9,-21,5)[phase]
+            elif family=='radio' and organ==7 and j>0:
+                spread=((j-1)//2-2)/2
+                x+=spread*(-.07,.12,.035)[phase];y+=abs(spread)*(.06,-.015,-.07)[phase]
+            elif family=='astral' and organ==0 and j:
+                y+=((.04,-.035,-.11) if j==1 else (.093,.02,-.037))[phase]
+                x+=((.03,-.05,.04) if j==1 else (-.04,.05,.09))[phase]
+        parts.append([kind,round(anchor[0]+dx*side*h/1.75+x*side*radius,4),
+            round(anchor[1]+dy*h/1.75+y*radius,4),round(anchor[2]+orientation*(dz+z*radius) if socket!='back'
+            else anchor[2]+dz-z*radius,4),round(rx*radius,4),round(ry*radius,4),round(rz*radius,4),m,round(tilt*side,2)])
+
+
+def resident(data,n,row,pose='idle'):
+    name,id_text,site,stance,move,cue=[v.strip() for v in row.split('|')]
+    organ=int(id_text)
+    floor=n//4 if n<32 else 0
+    cut=(n%4+floor)%4
+    side=1 if (n+n//4)%4 in (0,3) else -1
     family=data['family']
-    body=Anatomy()
-    x,y,z=trunk(body,gait)
-    dorsal(body,family,y-.14,.54,n//4)
-    organ_start=len(body.parts)
-    appendage(body,family,organ,x,y,z)
-    floor=n//4
-    # Deliberately move the organ relative to the spine down the descent.
-    # A short neck of joined glands fills the moving junction.
-    reach=(floor%4)*.042
-    lean=(floor//2%2)*.08
-    for part in body.parts[organ_start:]:
-        part[1]+=lean;part[3]+=reach
-    body.lobe(x+lean*.5,y-.018,z+reach*.4,.115,.14,.13+reach*.5,0)
-    sx,sy,sz=SCALES[(n+(n//4)*2)%len(SCALES)]
-    if n==32:sx,sy,sz=.71,.65,.82
-    if n==33:sx,sy,sz=.90,1.42,.96
-    flip=-1 if (n//4+n)%3==1 else 1
-    parts=body.finish(sx,sy,sz,flip)
+    family_index=('optic','vat','radio','astral').index(family)
+    seed=13*n+family_index*19
+    height=(1.61,1.78,1.84,1.98,1.71,1.65,1.89,1.95)[(n+floor*2)%8]
+    bulk=(.94,1.20,.86,1.05,1.13,1.24)[(n+2*floor+family_index)%6]
+    if n==32:height,bulk=1.38,.83
+    if n==33:height,bulk=2.04,.91
+    parts,sockets=figure(height=height,bulk=bulk,stance=stance,pose=pose,side=side,seed=seed)
+    wardrobe(parts,sockets,family,cut,height,bulk,side,n)
+    organ_at(parts,sockets,family,organ,site,height,bulk,side,pose)
     anatomy,action=ORGANS[family][organ]
-    species={
-        'optic':'A chain of blind eye sockets runs along the rear seam.',
-        'vat':'Colour breaks through the blisters along its fermenting back.',
-        'radio':'A row of marrow antennae rises above the rear sound port.',
-        'astral':'Pale vertebrae arch over the knot of a severed cord at the back.',
-    }
-    form=dict(name=name,shape=' '.join((GAITS[gait][0],anatomy,species[family])),
-              move=GAITS[gait][1]+' '+beat,attack=action+' '+ACCENTS[family].strip().splitlines()[n],
-              parts=parts,reference=REFERENCES[gait])
-    return form,organ_start
+    outline=SILHOUETTES[family][cut]
+    shape=f'The figure wears {outline}. Its working organ emerges from {SITE[site]}. {anatomy}'
+    return dict(name=name,shape=shape,move=move,attack=cue+' '+action,reference=REFERENCE[stance],parts=parts)
 
 
 def mirror(data):
-    a=Anatomy()
-    for s in (-1,1):
-        a.beam(s*.13,.09,-.01,s*.15,.54,.08,0)
-        a.beam(s*.15,.54,-.01,s*.11,.91,.095,0)
-        a.lobe(s*.14,.072,.07,.092,.075,.16,3)
-        a.beam(s*.22,1.34,.005,s*.31,1.04,.068,0)
-        a.beam(s*.31,1.04,.005,s*.34,.84,.057,0)
-        a.lobe(s*.34,.80,.025,.060,.094,.06,0)
-    a.lobe(0,.92,0,.235,.19,.15,3)
-    a.lobe(0,1.22,0,.25,.30,.15,0)
-    a.lobe(0,1.48,0,.081,.099,.085,0)
-    a.lobe(0,1.64,.01,.134,.185,.126,1)
-    family=data['family']
+    parts,sockets=figure(1.71,1.02,'stride','idle',-1,int(data['number']))
+    a=Anatomy();family=data['family']
+    x,y,z=sockets['head']
     if family=='optic':
-        a.hoop(.055,1.66,.124,.049,.048,.012,3)
-        a.lobe(.06,1.665,.14,.025,.022,.013,2)
+        a.hoop(x-.039,y+.008,z+.093,.027,.025,.010,3)
+        a.lobe(x-.039,y+.008,z+.105,.015,.013,.008,2)
     elif family=='vat':
-        for j in range(5):a.lobe((j-2)*.034,1.535,.09,.024,.016,.027,2)
+        for j in range(5):a.lobe(x+(j-2)*.018,y-.064,z+.090,.013,.011,.009,2)
     elif family=='radio':
-        for j in range(4):a.plate((j-1.5)*.021,1.575,.127,.006,.029,.009,3)
-        a.lobe(0,1.48,.085,.043,.045,.02,2)
+        for j in range(4):a.plate(x+(j-1.5)*.014,y-.064,z+.096,.004,.015,.006,3)
     else:
-        a.hoop(0,1.05,.13,.048,.038,.019,1)
-        a.lobe(.01,1.05,.145,.025,.024,.012,2)
-    return dict(name=data['double'],shape='An unequipped mirror mannequin shows the material study. At the mirror it takes the visitor’s proportions, hand preference and equipment. '+data['doubleSkin'],
-        move='It retraces the visitor’s last step in reverse. At the sill the rear foot comes down one beat before its reflection.',
+        x,y,z=sockets['pelvis']
+        a.hoop(x,y+.13,z+.112,.038,.032,.014,1);a.lobe(x+.005,y+.13,z+.126,.020,.020,.011,2)
+    parts+=a.parts
+    return dict(name=data['double'],shape='An unequipped human mirror figure shows the material study. At the mirror it takes the visitor’s proportions, handedness and worn equipment. '+data['doubleSkin'],
+        move='It retraces the visitor’s last step in reverse. The rear heel comes down one beat before its reflection at the sill.',
         attack='Its reflected guard lingers as the real shoulder drops. It repeats the last visible hand arc one beat late; guard that arc, then counter while the matching hand remains extended.',
-        reference='Bloodborne, Hunter of Hunters. Reading a peer’s equipment and stance becomes a reflection with a displaced contact beat.',
-        parts=a.finish(1,1,1,1))
+        reference='Bloodborne, Hunter of Hunters. Reading a peer’s equipment and stance becomes a reflection with a displaced contact beat.',parts=parts)
 
 
-def coffer(data, floor):
-    # The same small bivalve flexor and hooked feet operate each local shell.
-    a=Anatomy()
+def coffer(data,floor):
     family=data['family']
     prop=data['props'][floor]
-    widths=(.30,.35,.27,.39,.39,.34,.30,.44)
-    h=(.26,.19,.34,.24,.18,.33,.31,.16)[floor]
-    w=widths[floor]
-    depth=(.23,.23,.27,.24,.25,.22,.21,.23)[floor]
+    side=(-1,1)[floor%2]
+    posture=('kneel','stoop','brace','kneel','sway','stoop','stalk','kneel')[floor]
+    height=1.15+.04*(floor%3)
+    parts,sockets=figure(height=height,bulk=.91,stance=posture,pose='tell',side=side,seed=41+floor*5)
+    wardrobe(parts,sockets,family,floor%4,height,.91,side,floor)
+    organ_at(parts,sockets,family,floor,('chest','hand','head','jaw','shoulder','chest','hand','hip')[floor],height,.91,side,'idle')
+    # Hollow coffer pieces split forward from a crouching figure. Front skirt is
+    # already folded down; the near knee and the lower arms break the upper rim.
+    a=Anatomy(); w=(.29,.34,.245,.35,.37,.31,.27,.39)[floor]; depth=.225
+    H=(.26,.21,.32,.26,.18,.29,.26,.18)[floor];cz=-.015; bottom=.11
     round_case = (family,floor) in {
         ('vat',1),('vat',2),('vat',3),('vat',6),('vat',7),('radio',2),('radio',4),
         ('astral',2),('astral',5),('optic',2)}
-    for side in (-1,1):
-        a.beam(side*.16,.21,.035,side*(w+.07),.13,.052,0)
-        a.lobe(side*(w+.07),.072,.09,.075,.075,.15,1)
-        a.lobe(side*.20,.09,-.18,.065,.09,.10,1)
-    a.lobe(0,.24,.02,w*.82,.16,depth*.9,0)
-    shell_y=.22+h
-    if round_case:
-        a.lobe(0,shell_y,-.02,w,h,depth,3)
-        for side in (-1,1):a.lobe(side*w*.91,shell_y,.01,.041,h*.92,.077,1)
-        a.lobe(0,shell_y+h*.85,-.045,w*.99,.074,depth*.97,1)
-    else:
-        a.plate(0,shell_y,-.025,w,h,depth,3)
-        for side in (-1,1):
-            a.plate(side*w*.83,shell_y,.005,.024,h+.014,depth+.025,1)
-        a.plate(0,shell_y+h+.024,-.042,w+.02,.045,depth,1)
-    # Visible emergence pose: mouth on the front plane of the disguised vessel.
-    jaw_y=shell_y+h*.33
-    a.hoop(0,jaw_y,depth,.16,.087,.036,0,-6)
-    for i in range(5):
-        a.point(-.11+i*.055,jaw_y+.057,depth+.032,.022,.035,.021,1,180)
-    a.lobe(.035,jaw_y-.04,depth+.035,.083,.045,.063,2)
-    ornaments=[
-        ('a folded bail','The bail trembles and twists',0),
-        ('a pair of hand-sized lifting ears','The left lifting ear crumples, then the right',1),
-        ('a graduated dial','The dial rotates backward across a full division',2),
-        ('a heavy transverse strap','The strap tightens from one edge to the other',3),
-        ('two slotted finger pulls','One pull shuts over its slot as the other opens',4),
-        ('a stepped vent','The vent coughs three short puffs of incense',5),
-        ('a constellation of raised studs','The outer studs sink into the casing',6),
-        ('a long shallow nameplate','The nameplate bends until its ends point inward',7),
-    ]
-    desc,tell,detail=ornaments[floor]
-    top=shell_y+h+.095
-    if detail==0:a.hoop(0,top+.035,-.03,.12,.10,.032,1)
-    if detail==1:
-        for s in (-1,1):a.hoop(s*(w+.02),shell_y+.08,-.02,.08,.105,.04,1,s*25)
-    if detail==2:
-        a.hoop(0,top,.025,.098,.096,.033,1);a.beam(0,top,.062,.047,top+.05,.012,2)
-    if detail==3:
-        a.plate(0,top-.036,0,w,.034,.052,0)
-        a.plate(-.07,top-.004,0,.065,.027,.059,2)
-    if detail==4:
-        for s in (-1,1):a.hoop(.20*s,shell_y-.025,depth,.078,.043,.025,1)
-    if detail==5:
-        for j in range(3):a.plate(.04*j,top+j*.035,-.04,.11-j*.017,.024,.084-j*.011,1)
-    if detail==6:
-        for j in range(5):a.lobe((j-2)*.074,top-.036,-.02+j%2*.08,.042,.049,.045,2)
-    if detail==7:a.plate(0,shell_y-.048,depth+.018,w*.65,.042,.018,1,-3)
-    dorsal(a,family,shell_y,w*1.35,floor)
-    return dict(name=data['mimic']+' — '+prop,shape='At rest it passes as a '+prop.lower()+' with '+desc+'. In the emerged study its hooked feet support the vessel and a toothed flexor shows at the front seam.',
-                move='It stays sealed at the '+data['floors'][floor]+'. When exposed, the rear feet catch the lip of its resting place and the two front hooks draw the shell away.',
-                attack=tell+'. The front seam yawns before the shell pitches forward to bite. Step aside and strike the flexor while its hooks prise the jaw loose.',
-                reference='Dungeon Master, Rockpile. A low lump of familiar material waits before extending living appendages; the portable vessel betrays itself along its breathing seam.',
-                parts=a.finish(1,1,1,1))
-
-
-def storyboard(family, neutral, socket):
-    """Pose the three support phases and organ action of the first landmark of each set."""
-    names={
-        'optic':(('Brace the two rear stilts','Lift the forward knee','Plant before the lens turns'),
-                 ('Raise the high sight','Fold the fork to release','Let the lower sight rebound')),
-        'vat':(('Unweight the near runner-leg','Draw its knee inside','Set the toe and open the other knee'),
-               ('Compress the four bands','Cast the heavy drop forward','Hang slack on the last band')),
-        'radio':(('Carry weight on the outer pair','Swing one stilt past the hip','Set it below the aerials'),
-                 ('Gather the aerial tips','Splay them on the carrier pulse','Let the stems droop outward')),
-        'astral':(('Grip the trailing loop','Draw in the middle coil','Extend the upper loop forward'),
-                  ('Lift the small orbiting body','Oppose the two bodies','Drop the larger body through the rim')),
-    }
-    gait_names, attack_names=names[family]
-    result=dict(form=3,gait=[],attack=[])
-    for phase in range(3):
-        stance=[p.copy() for p in neutral]
-        motion=[p.copy() for p in neutral]
-        if family in ('optic','radio'):
-            # Each stilt consists of shin+thigh. Reconstruct the swing limb about its hip.
-            for j in range(6):
-                leg=j//2
-                swing=(leg==1)
-                stride=(-.09,.07,.19)[phase] if swing else (.05,.005,-.05)[phase]
-                stance[j][3]+=stride*(.9 if j%2==0 else .44)
-                if swing and phase==1:
-                    stance[j][2]+=.10 if j%2==0 else .045
-                    stance[j][8]+=18 if j%2==0 else -12
-        elif family=='vat':
-            for j in range(3):
-                stance[j][1]+=(0,.10,.18)[phase]
-                stance[j][2]+=(0,.072,0)[phase]
-                stance[j][3]+=(-.06,.02,.10)[phase]
-            stance[0][8]+=(0,-18,8)[phase]
-            stance[1][8]+=(0,12,-7)[phase]
-            stance[3][8]+=(6,0,-8)[phase]
-        else:
-            for j in range(13):
-                t=j/12
-                shift=(.15*sin(t*pi),-.12*sin(t*pi),.11*t)[phase]
-                stance[j][3]+=shift
-                stance[j][1]+=(.07*t,-.12*sin(t*pi),.06*t)[phase]
-                stance[j][2]+=max(0,sin(t*pi))*(0,.09,.02)[phase]
-        organ=motion[socket:-1]
-        if family=='optic':
-            for j,p in enumerate(organ):
-                side=-1 if j<3 else 1
-                p[1]+=side*(.04,-.085,.06)[phase]
-                p[2]+=side*(.055,0,-.045)[phase]
-                if j%3==0:p[8]+=side*(12,-19,8)[phase]
-        elif family=='vat':
-            for j,p in enumerate(organ):
-                p[2]+=(.075,-.12,.015)[phase]*(1 if j<5 else 1.6)
-                p[3]+=(-.065,.205,.055)[phase]*(.35 if j==0 else 1)
-                p[5]*=(.78,1.22,1.04)[phase]
-                p[8]+=(12,-17,5)[phase]
-        elif family=='radio':
-            for j,p in enumerate(organ[1:]):
-                s=(j//2-2)/2
-                p[1]+=s*(-.09,.135,.075)[phase]
-                p[2]+=(.065,-.015,-.09)[phase]*abs(s)
-                if j%2==0:p[8]+=s*(15,-20,-12)[phase]
-        else:
-            # Rim, large body, satellite. Both bodies are supported by the rim's membrane.
-            organ[0][8]+=(5,-9,-3)[phase]
-            organ[1][2]+=(.04,0,-.16)[phase]
-            organ[1][3]+=(-.01,.035,.075)[phase]
-            organ[2][1]+=(.065,-.03,.13)[phase]
-            organ[2][2]+=(.09,.045,-.06)[phase]
-        for group,caption,parts in [('gait',gait_names[phase],stance),('attack',attack_names[phase],motion)]:
-            for p in parts:
-                for j in (1,2,3,4,5,6,8):p[j]=round(p[j],4)
-            result[group].append(dict(label=caption,parts=parts))
-    return result
+    kind='egg' if round_case else 'box'
+    a.plate(0,bottom,cz,w,.022,depth,3)
+    a.solid(kind,0,bottom+H,cz-depth,w,H,.034,3)
+    for s in (-1,1):
+        a.solid(kind,s*w,bottom+H,cz,.035,H,depth,1)
+        a.solid(kind,s*(w-.027),bottom+.045,cz,.042,.065,depth+.005,3)
+        a.lobe(s*w*.82,.067,cz+.10,.062,.066,.094,1)
+    a.plate(0,bottom+H*.29,cz+depth,w,.045+H*.10,.043,3,-4)
+    # Hinged lid rises behind the shoulders, connecting the person's outline with the vessel.
+    x,y,z=sockets['back']
+    a.solid(kind,x,y-.02,z-.14,w*.92,.17,.043,1,side*7)
+    a.plate(x,y-.07,z-.18,.032,.21,.024,3,side*7)
+    desc,tell=[
+        ('a folded bail','The folded bail pitches up behind the emerging head'),
+        ('two lifting ears','The left lifting ear crumples as an elbow rolls over it'),
+        ('a graduated dial','The dial rotates backward as the figure tips the lifted lid'),
+        ('a stiff transverse strap','The strap draws tight across the opening forearm'),
+        ('two slotted finger pulls','The nearer pull lifts off the front rim, revealing actual fingers underneath'),
+        ('a stepped vent','The vent flexes three times in time with the breathing shoulder'),
+        ('a row of raised studs','The outer studs sink as the weight transfers to one foot'),
+        ('a shallow nameplate','The figure’s brow pushes the nameplate out from inside'),
+    ][floor]
+    if floor==0:a.hoop(x,y+.085,z-.18,.087,.067,.021,1)
+    elif floor==1:
+        for s in (-1,1):a.hoop(s*(w+.014),bottom+H*1.6,.02,.074,.071,.025,1,s*21)
+    elif floor==2:
+        a.hoop(0,bottom+.10,cz+depth+.055,.079,.063,.021,1)
+        a.beam(0,bottom+.10,cz+depth+.075,.036,bottom+.14,.01,2)
+    elif floor==3:a.plate(0,bottom+.095,cz+depth+.04,w,.022,.024,1,-6)
+    elif floor==4:
+        for s in (-1,1):a.hoop(s*.18,bottom+.11,cz+depth+.031,.066,.034,.02,1)
+    elif floor==5:
+        for j in range(3):a.plate(x+.017*j,y+.06+j*.028,z-.18,.077-j*.009,.019,.036,1)
+    elif floor==6:
+        for j in range(5):a.lobe((j-2)*.078,bottom+.11,cz+depth+.04,.019,.021,.029,2)
+    else:a.plate(0,bottom+.112,cz+depth+.049,w*.62,.033,.015,1,-4)
+    parts+=a.parts
+    return dict(name=data['mimic']+' — '+prop,shape='A '+prop.lower()+' with '+desc+' unfolds at the front. Behind the rim is a compact human figure with articulated hands and feet, carrying the hinged lid between its shoulder blades.',
+        move='In the '+data['floors'][floor]+' its closed shell stands still. At emergence it lifts the lid on its back, plants a hand on the rim and shifts onto the foot nearest the opening.',
+        attack=tell+'. The reaching hand seizes the rim and tips the shell forward. Sidestep the leading corner and counter at the exposed collar as it braces its knees to right the shell.',
+        reference='Dungeon Master, Rockpile. A low lump of familiar material waits before extending living appendages; the portable vessel betrays itself along its breathing seam.',parts=parts)
 
 
 def generate(data):
-    rows=data['rows'].strip().splitlines()
-    assert len(rows)==34
-    forms=[]
-    motion_study=None
-    for i,row in enumerate(rows):
-        form,organ_start=regular(data,i,row)
-        forms.append(form)
-        if i==3:motion_study=storyboard(data['family'],form['parts'],organ_start)
+    rows=data['rows'].strip().splitlines();assert len(rows)==34
+    forms=[resident(data,i,row) for i,row in enumerate(rows)]
     forms.append(mirror(data))
     forms.extend(coffer(data,i) for i in range(8))
+    captions={
+        'optic':(('Press rear heel','Carry pelvis past ankle','Plant toe under sights'),
+                 ('Lift the high eye','Discharge at two heights','Blink low at the fork')),
+        'vat':(('Load the near knee','Sway under the crop','Plant the opposite heel'),
+               ('Compress the four bands','Swing the heavy drop','Hold the open seam')),
+        'radio':(('Touch stone with forefoot','Transfer onto the stone','Bring rear foot under throat'),
+                 ('Gather the aerial tips','Splay on the carrier pulse','Let the amber tips droop')),
+        'astral':(('Lift knee over cradle','Carry the oval forward','Settle beneath its rim'),
+                  ('Lift the pale satellite','Oppose the red body','Expose the sagging moon')),
+    }
+    motion={'form':3}
+    for group,poses,names in zip(('gait','attack'),(('lift','pass','plant'),('tell','strike','recover')),captions[data['family']]):
+        motion[group]=[dict(label=name,parts=resident(data,3,rows[3],pose)['parts']) for pose,name in zip(poses,names)]
     assert len(forms)==43 and len({f['name'] for f in forms})==43
-    for f in forms:
-        for kind,x,y,z,rx,ry,rz,mat,tilt in f['parts']:
-            assert kind in ('egg','ring','box','cone') and min(rx,ry,rz)>0 and mat in range(4)
-    return {k:data[k] for k in ('title','thesis','palette','floors','mimic')} | dict(forms=forms,motion_study=motion_study)
+    for form in forms:
+        assert all(min(p[4:7])>0 and p[7] in range(4) for p in form['parts'])
+    return {k:data[k] for k in ('title','thesis','palette','floors','mimic')} | dict(forms=forms,motion_study=motion)
 
 
 if __name__=='__main__':

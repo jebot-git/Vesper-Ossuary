@@ -2,9 +2,9 @@
 
 An original gothic infirmary for a first-person, grid-based dungeon crawler. The production game uses the Mecha Hack XR / Iron Soldier XR C++ graphics and sound engine, with desktop and standalone Quest OpenXR in mind. Godot is an optional initial prototype tool.
 
-## Alternate denizen studies
+## Humanoid denizen studies
 
-[Browse the twelve enemy collections](prototypes/denizen_studies/index.html) or open the [landmark contact sheet](prototypes/denizen_studies/landmarks.webp). Each collection covers all eight floors, with four-sided designs, movement and attack notes, and floor-specific mimic disguises.
+[Browse the twelve humanoid enemy collections](prototypes/denizen_studies/index.html) or open the [landmark contact sheet](prototypes/denizen_studies/landmarks.webp). Each collection covers all eight floors, with four-sided designs, movement and attack notes, and floor-specific mimic disguises.
 
 ## Rhythm combat prototype
 
