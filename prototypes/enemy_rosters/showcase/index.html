@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vesper Ossuary — Alternate Enemy Rosters Gallery</title>
+  <style>
+    :root {
+      --bg-void: #0b0e10;
+      --bg-panel: #12171a;
+      --bg-card: #171d21;
+      --bg-elevated: #1e262b;
+      --oxblood: #7c1f27;
+      --oxblood-bright: #a62c36;
+      --brass: #c29b59;
+      --brass-dim: #7d6235;
+      --teal: #4c6d70;
+      --teal-glow: #6d9a9e;
+      --bone: #e5dfd2;
+      --bone-muted: #a6a095;
+      --border: #2a3338;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 0%, rgba(124, 31, 39, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 8%, rgba(76, 109, 112, 0.16), transparent 42%),
+        var(--bg-void);
+      color: var(--bone);
+      font-family: "Georgia", "Palatino Linotype", "Book Antiqua", serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .ui-sans {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(18, 23, 26, 0.96), rgba(11, 14, 16, 0.92));
+      padding: 2rem 1.5rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      color: var(--brass);
+      font-size: 0.76rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--bone);
+    }
+
+    .subtitle {
+      color: var(--bone-muted);
+      font-size: 0.92rem;
+      max-width: 720px;
+    }
+
+    .header-links {
+      display: flex;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .btn-link {
+      color: var(--brass);
+      text-decoration: none;
+      border: 1px solid var(--brass-dim);
+      background: rgba(194, 155, 89, 0.08);
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .btn-link:hover {
+      background: rgba(194, 155, 89, 0.18);
+      border-color: var(--brass);
+      color: var(--bone);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(42, 51, 56, 0.75);
+    }
+
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--bone-muted);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.78rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--brass-dim);
+      color: var(--bone);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, rgba(124, 31, 39, 0.48), rgba(84, 18, 24, 0.62));
+      border-color: var(--brass);
+      color: var(--bone);
+      box-shadow: 0 0 0 1px rgba(194, 155, 89, 0.25);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .filter-label {
+      color: var(--teal-glow);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-right: 0.25rem;
+    }
+
+    .pill-btn {
+      background: rgba(76, 109, 112, 0.12);
+      color: var(--bone-muted);
+      border: 1px solid rgba(76, 109, 112, 0.35);
+      padding: 0.34rem 0.7rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      transition: all 0.16s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--teal-glow);
+      color: var(--bone);
+    }
+
+    .pill-btn.active {
+      background: rgba(76, 109, 112, 0.38);
+      border-color: var(--teal-glow);
+      color: var(--bone);
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 4rem;
+    }
+
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding: 0.75rem 1rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--brass);
+      border-radius: 4px;
+      font-size: 0.84rem;
+      color: var(--bone-muted);
+    }
+
+    .stats-strip strong {
+      color: var(--bone);
+    }
+
+    .roster-section {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 2.25rem;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .roster-head {
+      padding: 1.35rem 1.5rem 1.15rem;
+      background: linear-gradient(90deg, rgba(124, 31, 39, 0.2), rgba(18, 23, 26, 0.95) 55%, rgba(76, 109, 112, 0.15));
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .roster-id {
+      color: var(--brass);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 0.2rem;
+    }
+
+    .roster-head h2 {
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .roster-lineage {
+      color: var(--bone-muted);
+      font-size: 0.9rem;
+      max-width: 820px;
+    }
+
+    .roster-meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: rgba(11, 14, 16, 0.65);
+      color: var(--bone-muted);
+    }
+
+    .badge.brass {
+      border-color: var(--brass-dim);
+      color: var(--brass);
+    }
+
+    .badge.oxblood {
+      border-color: rgba(166, 44, 54, 0.6);
+      color: #e89ca3;
+      background: rgba(124, 31, 39, 0.22);
+    }
+
+    .plates-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.85fr);
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      background: rgba(11, 14, 16, 0.45);
+    }
+
+    .plates-grid.single-plate {
+      grid-template-columns: minmax(0, 860px);
+      justify-content: center;
+    }
+
+    @media (max-width: 1024px) {
+      .plates-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plate-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: zoom-in;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .plate-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--brass);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(194, 155, 89, 0.25);
+    }
+
+    .plate-thumb-wrap {
+      position: relative;
+      background: #080a0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 310px;
+      overflow: hidden;
+    }
+
+    .plates-grid.single-plate .plate-thumb-wrap {
+      height: 440px;
+    }
+
+    .plate-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.28s ease;
+    }
+
+    .plate-card:hover .plate-thumb-wrap img {
+      transform: scale(1.03);
+    }
+
+    .plate-tag {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      background: rgba(11, 14, 16, 0.82);
+      border: 1px solid var(--brass-dim);
+      color: var(--brass);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.22rem 0.5rem;
+      border-radius: 3px;
+    }
+
+    .plate-caption {
+      padding: 0.7rem 0.85rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .plate-caption-title {
+      font-size: 0.86rem;
+      color: var(--bone);
+    }
+
+    .plate-caption-hint {
+      font-size: 0.72rem;
+      color: var(--teal-glow);
+      white-space: nowrap;
+    }
+
+    .archetypes-wrap {
+      padding: 1rem 1.5rem 1.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .archetypes-title {
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal-glow);
+      margin-bottom: 0.8rem;
+    }
+
+    .archetype-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 1180px) {
+      .archetype-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .archetype-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .archetype-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.8rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .archetype-card.boss {
+      border-color: rgba(166, 44, 54, 0.55);
+      background: linear-gradient(180deg, rgba(124, 31, 39, 0.14), var(--bg-card) 65%);
+    }
+
+    .arch-role {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--brass);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .arch-name {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--bone);
+    }
+
+    .arch-desc {
+      font-size: 0.8rem;
+      color: var(--bone-muted);
+    }
+
+    .arch-weak {
+      margin-top: auto;
+      padding-top: 0.45rem;
+      border-top: 1px dashed rgba(42, 51, 56, 0.9);
+      font-size: 0.76rem;
+      color: #e4b6bb;
+    }
+
+    .arch-weak strong {
+      color: var(--brass);
+      font-weight: 600;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 9, 0.93);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1.5rem;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-stage {
+      position: relative;
+      max-width: 92vw;
+      max-height: 78vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-stage img {
+      max-width: 92vw;
+      max-height: 76vh;
+      object-fit: contain;
+      border: 1px solid var(--brass-dim);
+      border-radius: 4px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      background: #080a0b;
+    }
+
+    .lightbox-bar {
+      width: min(1100px, 92vw);
+      margin-top: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      border-radius: 5px;
+    }
+
+    .lightbox-info h3 {
+      font-size: 1rem;
+      color: var(--bone);
+    }
+
+    .lightbox-info p {
+      font-size: 0.82rem;
+      color: var(--bone-muted);
+    }
+
+    .lightbox-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .lb-btn {
+      background: var(--bg-elevated);
+      color: var(--bone);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.78rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .lb-btn:hover {
+      border-color: var(--brass);
+      color: var(--brass);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem 3rem;
+      color: var(--bone-muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="eyebrow ui-sans">Vesper Ossuary · Alternate Enemy Roster Concept Archive</div>
+      <div class="title-row">
+        <div>
+          <h1>6-Way Humanoid Enemy Roster Gallery</h1>
+          <p class="subtitle ui-sans">
+            Silent Hill clinical body horror × Bloodborne gothic liturgy — 30 humanoid archetypes, 18 painterly concept plates, 6 Blender 5.2.1 3D sheets, and 30 rigged T-pose GLB + animated 60f MD3 models.
+          </p>
+        </div>
+        <div class="header-links ui-sans">
+          <a class="btn-link" href="viewer3d.html" style="background:rgba(124,31,39,0.45);border-color:var(--brass);color:var(--bone);">3D PSX Viewer (GLB + MD3)</a>
+          <a class="btn-link" href="../README.md">README &amp; Matrix</a>
+        </div>
+      </div>
+
+      <div class="controls-bar ui-sans">
+        <div class="tab-group" id="rosterTabs" role="tablist" aria-label="Roster filter"></div>
+        <div class="filter-group" id="plateFilters" aria-label="Plate type filter">
+          <span class="filter-label">Plate:</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats-strip ui-sans" id="statsStrip"></div>
+    <div id="galleryRoot"></div>
+  </main>
+
+  <footer class="ui-sans">
+    Vesper Ossuary · 2.0 m Grid · Gouraud + 5-Bit PSX Dithered Shading · Click any concept plate to inspect full-resolution detail (use ← / → / Esc).
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Concept plate viewer">
+    <div class="lightbox-stage">
+      <img id="lbImg" src="" alt="" />
+    </div>
+    <div class="lightbox-bar ui-sans">
+      <div class="lightbox-info">
+        <h3 id="lbTitle"></h3>
+        <p id="lbDesc"></p>
+      </div>
+      <div class="lightbox-actions">
+        <button class="lb-btn" id="lbPrev" type="button">← Prev</button>
+        <button class="lb-btn" id="lbNext" type="button">Next →</button>
+        <a class="btn-link" id="lbDoc" href="#">Open ROSTER.md</a>
+        <button class="lb-btn" id="lbClose" type="button">Close (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROSTERS = [
+      {
+        id: "01_sanatorium_choir",
+        num: "01",
+        name: "The Sanatorium Choir",
+        shortName: "01 Sanatorium Choir",
+        theme: "Silent Hill clinical ward body horror × Bloodborne Healing Church liturgy",
+        palette: "Oxblood cloth · Tarnished brass surgical hardware · Chalky bone · Desaturated clinical teal · Backlit membranes",
+        bossWeakPoint: "Backlit pleural membrane & pulsing choir-heart inside hinged brass ribcage",
+        plates: [
+          { type: "lineup", label: "Common-Scale Lineup", file: "lineup.png", desc: "All 5 Sanatorium Choir humanoids side-by-side in a dim Vesper Ossuary infirmary corridor." },
+          { type: "hero_duelist", label: "Duelist & Skirmisher", file: "hero_duelist.png", desc: "Speculum Duelist & Suture-Veiled Orderly showing clinical bandages, damp tissue, and hinged brass surgical blades." },
+          { type: "hero_boss", label: "Boss Plate", file: "hero_boss.png", desc: "Conjoined Choir-Matron towering in candlelight with hinged brass ribcage weak point and IV-candelabra." },
+          { type: "models_3d", label: "Blender 3D Sheet", file: "models_contact.png", desc: "All 5 rigged T-pose PSX/Saturn GLB models imported and rendered in headless Blender 5.2.1 at common scale." }
+        ],
+        archetypes: [
+          { name: "Suture-Veiled Orderly", role: "Skirmisher", height: "1.72 m", summary: "Hunched ward attendant in suture-sealed gauze hood and oxblood apron wielding a surgical blade.", weak: "Sutured nape & collar seam" },
+          { name: "Tracheotomy Cantor", role: "Ranged / Sonic", height: "1.88 m", summary: "Gaunt choir-patient with a tarnished brass tracheal horn grafted into an open, flayed throat.", weak: "Exposed trachea & brass horn collar" },
+          { name: "Speculum Duelist", role: "Guard / Counter", height: "1.95 m", summary: "Bandaged inquisitor wielding twin hinged brass speculum-blades that snap open to parry and riposte.", weak: "Damp shoulder graft & unguarded flank" },
+          { name: "IV-Candelabra Warden", role: "Heavy Brute", height: "2.25 m", summary: "Broad-shouldered ward jailer swinging a dripping brass IV-stand candelabra plumbed into its forearm.", weak: "Hanging oxblood flasks & forearm splice" },
+          { name: "Conjoined Choir-Matron", role: "Boss", height: "2.55 m", boss: true, summary: "Twin weeping veiled heads fused at the collar above a sweeping oxblood habit and brass IV-candelabra.", weak: "Hinged brass ribcage & backlit choir-heart" }
+        ]
+      },
+      {
+        id: "02_reliquary_penitents",
+        num: "02",
+        name: "The Reliquary Penitents",
+        shortName: "02 Reliquary Penitents",
+        theme: "Bloodborne flagellant church martyrs × Silent Hill surgical-restraint horror",
+        palette: "Oxblood penitent rags · Verdigris tarnished brass cages · Chalky grafted bone · Red-black tallow wax eye seals",
+        bossWeakPoint: "Suspended crimson pendulum heart swinging inside hollow brass chest cage",
+        plates: [
+          { type: "lineup", label: "Common-Scale Lineup", file: "lineup.png", desc: "All 5 Reliquary Penitents staged at common scale along a vaulted ossuary nave." },
+          { type: "hero_duelist", label: "Duelist & Skirmisher", file: "hero_duelist.png", desc: "Rib-Bolted Halberdier & Bell-Helm Flagellant showing bolted brass rib-braces and wax-sealed blindfolds." },
+          { type: "hero_boss", label: "Boss Plate", file: "hero_boss.png", desc: "The Ossuary Confessor in dramatic candlelight with hollow ribbed brass torso cage and pendulum heart." },
+          { type: "models_3d", label: "Blender 3D Sheet", file: "models_contact.png", desc: "All 5 rigged T-pose PSX/Saturn GLB models imported and rendered in headless Blender 5.2.1 at common scale." }
+        ],
+        archetypes: [
+          { name: "Bell-Helm Flagellant", role: "Skirmisher", height: "1.75 m", summary: "Hunched martyr locked inside a cracked brass sanctuary bell-helm whipping a bone-studded scourge.", weak: "Cracked bell-throat & wax-streaked nape" },
+          { name: "Thurible-Cage Acolyte", role: "Ranged / Ember", height: "1.85 m", summary: "Wax-blinded penitent with a glowing iron ember censer bolted directly into an external brass rib-harness.", weak: "Glowing ember-heart censer in ribcage" },
+          { name: "Rib-Bolted Halberdier", role: "Guard / Counter", height: "2.05 m", summary: "Tall sentinel whose fractured ribs are externally clamped in verdigris brass, wielding a reliquary halberd.", weak: "Unbolted damp sternum cavity" },
+          { name: "Iron-Maiden Carrier", role: "Heavy Brute", height: "2.25 m", summary: "Barrel-chested brute encased in hinged iron-maiden chest doors dragging an ossuary bone-maul.", weak: "Damp interior torso when chest doors swing open" },
+          { name: "Ossuary Confessor", role: "Boss", height: "2.65 m", boss: true, summary: "Spiked-mitre martyr carrying a crozier-spear whose hollowed brass thorax frames a swinging crimson heart.", weak: "Suspended pendulum heart at swing apex" }
+        ]
+      },
+      {
+        id: "03_waxwork_anatomists",
+        num: "03",
+        name: "The Waxwork Anatomists",
+        shortName: "03 Waxwork Anatomists",
+        theme: "Silent Hill articulated mannequins × Victorian gothic surgical theatre",
+        palette: "Pale tallow wax & porcelain · Oxblood surgical aprons · Tarnished brass calipers & hinges · Teal specimen glass",
+        bossWeakPoint: "Backlit translucent heart-vital core behind unfolded hinged brass rib-doors",
+        plates: [
+          { type: "lineup", label: "Common-Scale Lineup", file: "lineup.png", desc: "All 5 Waxwork Anatomists staged side-by-side in a dim Victorian gothic dissection theatre." },
+          { type: "hero_duelist", label: "Duelist & Skirmisher", file: "hero_duelist.png", desc: "Caliper-Limb Dissector & Articulated Ecorche showing brass hinge-joints, peeled wax skin, and wet musculature." },
+          { type: "hero_boss", label: "Boss Plate", file: "hero_boss.png", desc: "The Anatomical Venus towering in candlelight with twin hinged brass rib-doors unfolded to reveal her vital core." },
+          { type: "models_3d", label: "Blender 3D Sheet", file: "models_contact.png", desc: "All 5 rigged T-pose PSX/Saturn GLB models imported and rendered in headless Blender 5.2.1 at common scale." }
+        ],
+        archetypes: [
+          { name: "Articulated Ecorche", role: "Skirmisher", height: "1.72 m", summary: "Double-jointed teaching mannequin with peeled wax skin over glistening muscle and scalpel-wired hands.", weak: "Unpinned brass cervical neck hinge" },
+          { name: "Specimen-Jar Injector", role: "Ranged / Bile", height: "1.82 m", summary: "Gaunt apothecary figure wearing a dorsal brass yoke of three glowing teal specimen jars and a syringe-lance.", weak: "Pressurized teal glass dorsal jars" },
+          { name: "Caliper-Limb Dissector", role: "Guard / Counter", height: "1.92 m", summary: "Porcelain-masked duelist with oversized tarnished brass surgical calipers bolted in place of forearms.", weak: "Exposed wet sternal muscle gap" },
+          { name: "Tallow-Crowned Sawbones", role: "Heavy Brute", height: "2.18 m", summary: "Hulking butcher crowned with a brass halo of dripping tallow candles hoisting a heavy bone-saw cleaver.", weak: "Melting wax halo & exposed rib-core" },
+          { name: "The Anatomical Venus", role: "Boss", height: "2.35 m", boss: true, summary: "Regal Victorian waxwork matriarch in oxblood velvet whose twin brass rib-doors unfold like skeletal wings.", weak: "Backlit translucent heart-vital core" }
+        ]
+      },
+      {
+        id: "04_belltower_huntsmen",
+        num: "04",
+        name: "The Belltower Huntsmen",
+        shortName: "04 Belltower Huntsmen",
+        theme: "Bloodborne Yharnam hunters × Ashen plague-warden body horror",
+        palette: "Tattered oxblood trench-cloaks · Tarnished brass ward-bells · Chalky bone-grafted limbs · Teal fog & wet eyes",
+        bossWeakPoint: "Cracked brass greatbell embedded inside wide splayed ribcage",
+        plates: [
+          { type: "lineup", label: "Common-Scale Lineup", file: "lineup.png", desc: "All 5 Belltower Huntsmen side-by-side in a fog-choked gothic ossuary belfry corridor." },
+          { type: "hero_duelist", label: "Duelist & Skirmisher", file: "hero_duelist.png", desc: "Bone-Cleaver Huntsman & Crooked-Hood Stalker showing grafted bone-cleaver limbs and wet eyes in damp gauze." },
+          { type: "hero_boss", label: "Boss Plate", file: "hero_boss.png", desc: "The First Plague-Warden towering in moonlight and candlelight with a cracked brass greatbell inside his splayed ribs." },
+          { type: "models_3d", label: "Blender 3D Sheet", file: "models_contact.png", desc: "All 5 rigged T-pose PSX/Saturn GLB models imported and rendered in headless Blender 5.2.1 at common scale." }
+        ],
+        archetypes: [
+          { name: "Crooked-Hood Stalker", role: "Skirmisher", height: "1.65 m", summary: "Low-hunched scout in a wire-bent oxblood steeple hood with twin bone-shears pinned into donor tibiae.", weak: "Bandaged nape & wet-eye slit" },
+          { name: "Lantern-Barrel Musketeer", role: "Ranged / Volley", height: "1.85 m", summary: "Gaunt tricorn-hooded rifleman leveling a brass blunderbuss hung with a glowing ember-lantern depth cue.", weak: "Swinging muzzle-lantern & powder vials" },
+          { name: "Bone-Cleaver Huntsman", role: "Guard / Counter", height: "1.95 m", summary: "Asymmetric frontline hunter whose elongated bone right arm ratchets into a hinged brass cleaver blade.", weak: "Exposed brass hinge-pin & wrist graft" },
+          { name: "Clapper-Arm Bellringer", role: "Heavy Brute", height: "2.25 m", summary: "Hulking executioner with a massive brass ward-bell bolted to its shoulder and an iron clapper fused to its forearm.", weak: "Cracked bell crown & clavicle bolt-plate" },
+          { name: "The First Plague-Warden", role: "Boss", height: "2.75 m", boss: true, summary: "Needle-tall skeletal hunter-mentor in tattered top hat and trench-coat wielding a hooked brass bell-staff.", weak: "Glowing cracked brass greatbell in ribcage" }
+        ]
+      },
+      {
+        id: "05_cistern_drowned",
+        num: "05",
+        name: "The Cistern Drowned",
+        shortName: "05 Cistern Drowned",
+        theme: "Silent Hill bloated surgical horrors × Bloodborne Fishing Hamlet flooded cistern",
+        palette: "Macerated bruised flesh · Corroded verdigris-brass diving gear · Wet oxblood shrouds · Green-amber lantern glow",
+        bossWeakPoint: "Swollen backlit translucent glass-ribbed abdomen sac behind sutured shroud",
+        plates: [
+          { type: "lineup", label: "Common-Scale Lineup", file: "lineup.png", desc: "All 5 Cistern Drowned humanoids standing side-by-side in a flooded Vesper Ossuary stone cistern." },
+          { type: "hero_duelist", label: "Duelist & Heavy Study", file: "hero_duelist.png", desc: "Gaff-Hook Dredger & Brass-Helm Diver showing corroded brass diving collars, cracked glass viewports, and gaff hooks." },
+          { type: "hero_boss", label: "Boss Plate", file: "hero_boss.png", desc: "The Cistern Matriarch in dim green-amber lantern light with valve-crown and translucent backlit abdomen weak point." },
+          { type: "models_3d", label: "Blender 3D Sheet", file: "models_contact.png", desc: "All 5 rigged T-pose PSX/Saturn GLB models imported and rendered in headless Blender 5.2.1 at common scale." }
+        ],
+        archetypes: [
+          { name: "Shroud-Bound Drifter", role: "Skirmisher", height: "1.68 m", summary: "Water-skimming figure stitched into an oxblood burial shroud with twin chalky bone hooks lashed to its wrists.", weak: "Split-suture throat seam under shroud" },
+          { name: "Phial-Lung Spitter", role: "Ranged / Volley", height: "1.78 m", summary: "Quarantined orderly whose clamped-open ribcage holds leaking green-amber glass phials plumbed to its throat.", weak: "Central glass sternum manifold" },
+          { name: "Gaff-Hook Dredger", role: "Guard / Counter", height: "1.92 m", summary: "Sump-dredger with a corroded brass diving collar bolted into bruised clavicles, wielding a bone-iron gaff polearm.", weak: "Bruised clavicle gap under collar rim" },
+          { name: "Brass-Helm Diver", role: "Heavy Brute", height: "2.10 m", summary: "Sealed salvage diver in a water-filled tarnished brass bell helmet dragging a valve-weighted anchor club.", weak: "Cracked circular glass viewport & wet eyes" },
+          { name: "The Cistern Matriarch", role: "Boss", height: "2.75 m", boss: true, summary: "Drowned Chief Matron crowned with brass pressure valves, wielding surgical dredging hooks over a luminous belly cage.", weak: "Translucent glass-ribbed abdomen sac" }
+        ]
+      },
+      {
+        id: "06_vesper_bridegrooms",
+        num: "06",
+        name: "The Vesper Bridegrooms",
+        shortName: "06 Vesper Bridegrooms",
+        theme: "Bloodborne Cainhurst aristocracy × Silent Hill funeral & bridal grotesque",
+        palette: "Frayed oxblood velvet & burial lace · Tarnished silver-brass rapiers · Cracked porcelain masks · Teal damask",
+        bossWeakPoint: "Open velvet-framed brass heart-locket cavity in split sternum",
+        plates: [
+          { type: "lineup", label: "Common-Scale Lineup", file: "lineup.png", desc: "All 5 Vesper Bridegrooms standing side-by-side in a candlelit Vesper Ossuary chapel corridor." },
+          { type: "hero_duelist", label: "Duelist & Skirmisher", file: "hero_duelist.png", desc: "Split-Clavicle Fencer & Veil-Stitched Mourner showing cracked porcelain masks, lace-stitched skin, and extra pale hands." },
+          { type: "hero_boss", label: "Boss Plate", file: "hero_boss.png", desc: "The Porcelain Bridegroom in warm candlelight with towering gaunt frame, hinged porcelain jaw, and open heart-locket chest." },
+          { type: "models_3d", label: "Blender 3D Sheet", file: "models_contact.png", desc: "All 5 rigged T-pose PSX/Saturn GLB models imported and rendered in headless Blender 5.2.1 at common scale." }
+        ],
+        archetypes: [
+          { name: "Veil-Stitched Mourner", role: "Skirmisher", height: "1.70 m", summary: "Gliding funerary flanker whose burial-lace veil is sutured directly into pale cheeks, wielding twin bodkins.", weak: "Sutured throat & collarbone seam" },
+          { name: "Candelabra-Needle Valet", role: "Ranged / Needles", height: "1.90 m", summary: "Bowed court servant with a curved brass candelabra-rack bolted across his shoulders firing silver-brass hatpins.", weak: "Brass corsetry clasp at solar plexus" },
+          { name: "Split-Clavicle Fencer", role: "Guard / Counter", height: "2.05 m", summary: "Aristocratic rapier duelist with a third pale articulated arm unfolding from his brass-hooked split chest.", weak: "Open split-clavicle sternum cavity" },
+          { name: "Coffin-Lintel Pallbearer", role: "Heavy Brute", height: "2.25 m", summary: "Porcelain-masked brute in oxblood pall-cloth shouldering a massive iron-bound timber and brass coffin lintel.", weak: "Bolted neck-suture & shoulder harness" },
+          { name: "The Porcelain Bridegroom", role: "Boss", height: "2.60 m", boss: true, summary: "Impossibly gaunt aristocratic groom with a brass-hinged porcelain jaw, ceremonial rapier, and chest heart-locket.", weak: "Open velvet-framed brass heart-locket cavity" }
+        ]
+      }
+    ];
+
+    const PLATE_FILTERS = [
+      { id: "all", label: "All Plates (24)" },
+      { id: "lineup", label: "Lineups (6)" },
+      { id: "hero_duelist", label: "Hero Duelists (6)" },
+      { id: "hero_boss", label: "Bosses (6)" },
+      { id: "models_3d", label: "Blender 3D Sheets (6)" }
+    ];
+
+    let activeRoster = "all";
+    let activePlate = "all";
+    let visiblePlates = [];
+    let lightboxIndex = -1;
+
+    const rosterTabsEl = document.getElementById("rosterTabs");
+    const plateFiltersEl = document.getElementById("plateFilters");
+    const statsStripEl = document.getElementById("statsStrip");
+    const galleryRootEl = document.getElementById("galleryRoot");
+
+    const lightboxEl = document.getElementById("lightbox");
+    const lbImgEl = document.getElementById("lbImg");
+    const lbTitleEl = document.getElementById("lbTitle");
+    const lbDescEl = document.getElementById("lbDesc");
+    const lbDocEl = document.getElementById("lbDoc");
+
+    function renderControls() {
+      rosterTabsEl.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "tab-btn" + (activeRoster === "all" ? " active" : "");
+      allBtn.textContent = "All 6 Rosters";
+      allBtn.addEventListener("click", () => {
+        activeRoster = "all";
+        renderAll();
+      });
+      rosterTabsEl.appendChild(allBtn);
+
+      ROSTERS.forEach((r) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (activeRoster === r.id ? " active" : "");
+        btn.textContent = r.shortName;
+        btn.addEventListener("click", () => {
+          activeRoster = r.id;
+          renderAll();
+        });
+        rosterTabsEl.appendChild(btn);
+      });
+
+      plateFiltersEl.querySelectorAll(".pill-btn").forEach((n) => n.remove());
+      PLATE_FILTERS.forEach((f) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-btn" + (activePlate === f.id ? " active" : "");
+        btn.textContent = f.label;
+        btn.addEventListener("click", () => {
+          activePlate = f.id;
+          renderAll();
+        });
+        plateFiltersEl.appendChild(btn);
+      });
+    }
+
+    function renderGallery() {
+      const selectedRosters = activeRoster === "all"
+        ? ROSTERS
+        : ROSTERS.filter((r) => r.id === activeRoster);
+
+      visiblePlates = [];
+      galleryRootEl.innerHTML = "";
+
+      selectedRosters.forEach((roster) => {
+        const plates = activePlate === "all"
+          ? roster.plates
+          : roster.plates.filter((p) => p.type === activePlate);
+
+        const section = document.createElement("section");
+        section.className = "roster-section";
+
+        const head = document.createElement("div");
+        head.className = "roster-head";
+        head.innerHTML = `
+          <div>
+            <div class="roster-id ui-sans">Roster ${roster.num} · prototypes/enemy_rosters/${roster.id}/</div>
+            <h2>${roster.name}</h2>
+            <p class="roster-lineage">${roster.theme}</p>
+            <div class="roster-meta-badges ui-sans">
+              <span class="badge brass">${roster.palette}</span>
+              <span class="badge oxblood">Boss Weak Point: ${roster.bossWeakPoint}</span>
+            </div>
+          </div>
+          <div class="header-links ui-sans">
+            <a class="btn-link" href="viewer3d.html?roster=${roster.id}">3D Viewer (GLB + MD3)</a>
+            <a class="btn-link" href="../${roster.id}/ROSTER.md">Read ROSTER.md</a>
+          </div>
+        `;
+        section.appendChild(head);
+
+        const grid = document.createElement("div");
+        grid.className = "plates-grid" + (plates.length === 1 ? " single-plate" : "");
+
+        plates.forEach((plate) => {
+          const src = `../${roster.id}/${plate.file}`;
+          const flatIndex = visiblePlates.length;
+          visiblePlates.push({
+            src,
+            title: `${roster.num} ${roster.name} — ${plate.label}`,
+            desc: plate.desc,
+            docHref: `../${roster.id}/ROSTER.md`
+          });
+
+          const card = document.createElement("article");
+          card.className = "plate-card";
+          card.innerHTML = `
+            <div class="plate-thumb-wrap">
+              <img src="${src}" alt="${roster.name} — ${plate.label}" loading="lazy" />
+              <span class="plate-tag ui-sans">${plate.label}</span>
+            </div>
+            <div class="plate-caption ui-sans">
+              <span class="plate-caption-title">${plate.file}</span>
+              <span class="plate-caption-hint">Click to zoom</span>
+            </div>
+          `;
+          card.addEventListener("click", () => openLightbox(flatIndex));
+          grid.appendChild(card);
+        });
+        section.appendChild(grid);
+
+        const archWrap = document.createElement("div");
+        archWrap.className = "archetypes-wrap";
+        archWrap.innerHTML = `<div class="archetypes-title ui-sans">5 Humanoid Archetypes on 2.0 m Grid</div>`;
+
+        const archGrid = document.createElement("div");
+        archGrid.className = "archetype-grid";
+        roster.archetypes.forEach((a) => {
+          const aCard = document.createElement("div");
+          aCard.className = "archetype-card" + (a.boss ? " boss" : "");
+          aCard.innerHTML = `
+            <div class="arch-role ui-sans">
+              <span>${a.role}</span>
+              <span>${a.height}</span>
+            </div>
+            <div class="arch-name">${a.name}</div>
+            <p class="arch-desc ui-sans">${a.summary}</p>
+            <div class="arch-weak ui-sans"><strong>Weak Point:</strong> ${a.weak}</div>
+          `;
+          archGrid.appendChild(aCard);
+        });
+        archWrap.appendChild(archGrid);
+        section.appendChild(archWrap);
+
+        galleryRootEl.appendChild(section);
+      });
+
+      statsStripEl.innerHTML = `
+        <span>Showing <strong>${selectedRosters.length}</strong> ${selectedRosters.length === 1 ? "roster" : "rosters"} · <strong>${visiblePlates.length}</strong> concept ${visiblePlates.length === 1 ? "plate" : "plates"} · <strong>${selectedRosters.length * 5}</strong> humanoid archetypes</span>
+        <span>All plates verified PNGs · Click any plate to inspect full resolution</span>
+      `;
+    }
+
+    function openLightbox(idx) {
+      if (idx < 0 || idx >= visiblePlates.length) return;
+      lightboxIndex = idx;
+      const item = visiblePlates[idx];
+      lbImgEl.src = item.src;
+      lbImgEl.alt = item.title;
+      lbTitleEl.textContent = `${item.title} (${idx + 1} / ${visiblePlates.length})`;
+      lbDescEl.textContent = item.desc;
+      lbDocEl.href = item.docHref;
+      lightboxEl.classList.add("open");
+    }
+
+    function closeLightbox() {
+      lightboxEl.classList.remove("open");
+      lightboxIndex = -1;
+    }
+
+    function stepLightbox(delta) {
+      if (lightboxIndex < 0 || visiblePlates.length === 0) return;
+      const next = (lightboxIndex + delta + visiblePlates.length) % visiblePlates.length;
+      openLightbox(next);
+    }
+
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    document.getElementById("lbPrev").addEventListener("click", () => stepLightbox(-1));
+    document.getElementById("lbNext").addEventListener("click", () => stepLightbox(1));
+    lightboxEl.addEventListener("click", (e) => {
+      if (e.target === lightboxEl) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!lightboxEl.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") stepLightbox(-1);
+      else if (e.key === "ArrowRight") stepLightbox(1);
+    });
+
+    function renderAll() {
+      renderControls();
+      renderGallery();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

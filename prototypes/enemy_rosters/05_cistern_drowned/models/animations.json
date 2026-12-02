@@ -1,0 +1,78 @@
+{
+  "format": "IDP3-v15",
+  "totalFrames": 60,
+  "tags": [
+    "tag_head",
+    "tag_weapon",
+    "tag_weakpoint"
+  ],
+  "clips": [
+    {
+      "name": "idle",
+      "firstFrame": 0,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "walk",
+      "firstFrame": 12,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "attack",
+      "firstFrame": 24,
+      "numFrames": 12,
+      "loopFrames": 0,
+      "fps": 12
+    },
+    {
+      "name": "guard",
+      "firstFrame": 36,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "death",
+      "firstFrame": 48,
+      "numFrames": 12,
+      "loopFrames": 0,
+      "fps": 12
+    }
+  ],
+  "models": {
+    "shroud_bound_drifter.md3": {
+      "style": "skirmisher",
+      "frames": 60,
+      "vertices": 3828,
+      "triangles": 1276
+    },
+    "phial_lung_spitter.md3": {
+      "style": "ranged",
+      "frames": 60,
+      "vertices": 5364,
+      "triangles": 1788
+    },
+    "gaff_hook_dredger.md3": {
+      "style": "duelist",
+      "frames": 60,
+      "vertices": 4464,
+      "triangles": 1488
+    },
+    "brass_helm_diver.md3": {
+      "style": "brute",
+      "frames": 60,
+      "vertices": 4884,
+      "triangles": 1628
+    },
+    "cistern_matriarch.md3": {
+      "style": "boss",
+      "frames": 60,
+      "vertices": 6228,
+      "triangles": 2076
+    }
+  }
+}

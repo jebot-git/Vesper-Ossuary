@@ -1,0 +1,78 @@
+{
+  "format": "IDP3-v15",
+  "totalFrames": 60,
+  "tags": [
+    "tag_head",
+    "tag_weapon",
+    "tag_weakpoint"
+  ],
+  "clips": [
+    {
+      "name": "idle",
+      "firstFrame": 0,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "walk",
+      "firstFrame": 12,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "attack",
+      "firstFrame": 24,
+      "numFrames": 12,
+      "loopFrames": 0,
+      "fps": 12
+    },
+    {
+      "name": "guard",
+      "firstFrame": 36,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "death",
+      "firstFrame": 48,
+      "numFrames": 12,
+      "loopFrames": 0,
+      "fps": 12
+    }
+  ],
+  "models": {
+    "suture_veiled_orderly.md3": {
+      "style": "skirmisher",
+      "frames": 60,
+      "vertices": 3876,
+      "triangles": 1292
+    },
+    "tracheotomy_cantor.md3": {
+      "style": "ranged",
+      "frames": 60,
+      "vertices": 3276,
+      "triangles": 1092
+    },
+    "speculum_duelist.md3": {
+      "style": "duelist",
+      "frames": 60,
+      "vertices": 4224,
+      "triangles": 1408
+    },
+    "iv_candelabra_warden.md3": {
+      "style": "brute",
+      "frames": 60,
+      "vertices": 5091,
+      "triangles": 1697
+    },
+    "conjoined_choir_matron.md3": {
+      "style": "boss",
+      "frames": 60,
+      "vertices": 7017,
+      "triangles": 2339
+    }
+  }
+}

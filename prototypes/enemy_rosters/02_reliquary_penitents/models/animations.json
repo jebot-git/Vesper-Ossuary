@@ -1,0 +1,78 @@
+{
+  "format": "IDP3-v15",
+  "totalFrames": 60,
+  "tags": [
+    "tag_head",
+    "tag_weapon",
+    "tag_weakpoint"
+  ],
+  "clips": [
+    {
+      "name": "idle",
+      "firstFrame": 0,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "walk",
+      "firstFrame": 12,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "attack",
+      "firstFrame": 24,
+      "numFrames": 12,
+      "loopFrames": 0,
+      "fps": 12
+    },
+    {
+      "name": "guard",
+      "firstFrame": 36,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "death",
+      "firstFrame": 48,
+      "numFrames": 12,
+      "loopFrames": 0,
+      "fps": 12
+    }
+  ],
+  "models": {
+    "bell_helm_flagellant.md3": {
+      "style": "skirmisher",
+      "frames": 60,
+      "vertices": 4653,
+      "triangles": 1551
+    },
+    "thurible_cage_acolyte.md3": {
+      "style": "ranged",
+      "frames": 60,
+      "vertices": 7398,
+      "triangles": 2466
+    },
+    "rib_bolted_halberdier.md3": {
+      "style": "duelist",
+      "frames": 60,
+      "vertices": 4584,
+      "triangles": 1528
+    },
+    "iron_maiden_carrier.md3": {
+      "style": "brute",
+      "frames": 60,
+      "vertices": 4968,
+      "triangles": 1656
+    },
+    "ossuary_confessor.md3": {
+      "style": "boss",
+      "frames": 60,
+      "vertices": 6996,
+      "triangles": 2332
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "format": "IDP3-v15",
+  "totalFrames": 60,
+  "tags": [
+    "tag_head",
+    "tag_weapon",
+    "tag_weakpoint"
+  ],
+  "clips": [
+    {
+      "name": "idle",
+      "firstFrame": 0,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "walk",
+      "firstFrame": 12,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "attack",
+      "firstFrame": 24,
+      "numFrames": 12,
+      "loopFrames": 0,
+      "fps": 12
+    },
+    {
+      "name": "guard",
+      "firstFrame": 36,
+      "numFrames": 12,
+      "loopFrames": 12,
+      "fps": 12
+    },
+    {
+      "name": "death",
+      "firstFrame": 48,
+      "numFrames": 12,
+      "loopFrames": 0,
+      "fps": 12
+    }
+  ],
+  "models": {
+    "articulated_ecorche.md3": {
+      "style": "skirmisher",
+      "frames": 60,
+      "vertices": 3588,
+      "triangles": 1196
+    },
+    "specimen_jar_injector.md3": {
+      "style": "ranged",
+      "frames": 60,
+      "vertices": 5052,
+      "triangles": 1684
+    },
+    "caliper_limb_dissector.md3": {
+      "style": "duelist",
+      "frames": 60,
+      "vertices": 3732,
+      "triangles": 1244
+    },
+    "tallow_crowned_sawbones.md3": {
+      "style": "brute",
+      "frames": 60,
+      "vertices": 4404,
+      "triangles": 1468
+    },
+    "anatomical_venus.md3": {
+      "style": "boss",
+      "frames": 60,
+      "vertices": 5190,
+      "triangles": 1730
+    }
+  }
+}
