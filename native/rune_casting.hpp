@@ -157,6 +157,9 @@ public:
         sealed.origin=hands::apply(change,sealed.origin);sealed.direction=rotate(change.q,sealed.direction);
     }
     bool aiming()const{return phase==Phase::Aiming;}
+    bool drawing()const{return hand>=0;}
+    bool active()const{return hand>=0 || count>0 || phase!=Phase::Writing;}
+    int completedRunes()const{return phase!=Phase::Writing?4:count;}
     void approve(const Cast& cast){
         sealed=cast;phase=Phase::Siphon;elapsed=0;armed={};
     }

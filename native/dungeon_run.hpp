@@ -341,9 +341,20 @@ struct DungeonRun {
             masonry::Workshop frame(gate.center,outward);
             const auto iron=masonry::Paint{masonry::Iron,{.45f,.47f,.49f}};
             // Workshop's local right is opposite the renderer's across axis.
-            if(aperture.safeJambs && !aperture.solidReturn){
-                frame.rod({edges[0],0,0},{edges[0],ribHeight,0},.035f,iron);
-                frame.rod({-edges[1],0,0},{-edges[1],ribHeight,0},.035f,iron);
+            bool hasFallbackJamb=false;
+            if(!aperture.solidReturn){
+                // The two edges can have different clearance. A blocked side
+                // must not suppress a safe jamb on the other side.
+                for(int side=0;side<2;++side){
+                    const float x=side?-edges[1]:edges[0];
+                    const auto p=frame.world({x,0,0});
+                    const auto delta=p-gate.center;
+                    const auto q=landing->center+right*iron::dot(delta,across);
+                    if(aperturePathClearance(cell,p)>=.48f && aperturePathClearance(room,q)>=.48f){
+                        frame.rod({x,0,0},{x,ribHeight,0},.035f,iron);
+                        hasFallbackJamb=true;
+                    }
+                }
             }
             frame.rod({edges[0],ribHeight,0},{-edges[1],ribHeight,0},.07f,iron);
             frame.rod({edges[0],ribHeight+.12f,0},{-edges[1],ribHeight+.12f,0},.035f,iron);
@@ -375,10 +386,13 @@ struct DungeonRun {
                 }
                 return true;
             };
-            if(aperture.solidReturn){
+            if(aperture.solidReturn || !hasFallbackJamb){
                 const int trimLevel=std::min(cell.level,room.level);
                 const auto fascia=trimLevel==5?masonry::oak:trimLevel==2?masonry::soot:masonry::stone;
-                frame.block({0,ribHeight+.14f,0},{edges[0],.085f,.16f},fascia,1.f);
+                // The underside remains above the 2.12m sampled headroom.
+                // Asymmetric apertures need their own center and half-width.
+                frame.block({(edges[0]-edges[1])*.5f,ribHeight+.14f,0},
+                            {(edges[0]+edges[1])*.5f,.085f,.16f},fascia,1.f);
             }
             {
                 for(float flank:{-1.f,1.f}){

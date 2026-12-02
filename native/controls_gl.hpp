@@ -35,9 +35,11 @@ class ControlsGL {
     // Slots match ControlsScene::batches. A zero texture selects flat vertex colour.
     std::array<GLuint,std::tuple_size_v<SceneBatches>> textures{};
     std::array<GLsizei,std::tuple_size_v<SceneBatches>> count{};
-    struct RelicDraw { GLuint texture; GLint first; GLsizei count; };
+    struct RelicDraw { GLuint texture; GLint first; GLsizei count; bool isPlayer=false; };
     std::map<std::string,GLuint> relicTextures;
     std::vector<RelicDraw> relicDraws;
+    float worldDesaturate=0.f;
+    GLint desaturateLocation{-1};
     GLuint stoneVao{},stoneBuffer{},stoneTexture{},stoneEmission{};
     std::array<GLuint,3> finishMaps{}; // Ward and armour share the first map. Skin and sack have their own.
     GLuint pistolDetail{},pistolFinish{};
@@ -321,6 +323,7 @@ public:
             uniform vec3 seamField[16];
             uniform int firstHand;
             uniform int vistaPass,vistaCount,hideWorldText;
+            uniform float uDesaturate;
             out vec4 frag;
             void main(){
                 float seam=0.;
@@ -368,13 +371,32 @@ public:
                     return;
                 }
                 vec4 texel=vec4(1);
+                if(painted==8){
+                    // Gothic translucent spectral phantom wall locking the encounter perimeter.
+                    float shimmer=.78+.22*sin(point.y*7.5-mistClock*4.2+point.x*2.1+point.z*2.1);
+                    float verticalFade=smoothstep(0.,.16,uv.y)*(1.-smoothstep(.74,1.,uv.y));
+                    float rib=smoothstep(.82,.96,abs(sin(uv.x*3.14159265*6.)));
+                    vec3 spectral=tint*(.85+.40*rib)*shimmer;
+                    if(uDesaturate>.001){
+                        float luma=dot(spectral,vec3(.2126,.7152,.0722));
+                        spectral=mix(spectral,vec3(luma),uDesaturate*.35);
+                    }
+                    float alpha=clamp(glow*(.24+.32*rib)*(.45+.55*verticalFade),0.,.72);
+                    frag=vec4(spectral,alpha);
+                    return;
+                }
                 if(painted==6){
                     texel=texture(atlas,uv);
                     if(texel.a<.025)discard;
                     // The spark and rune rows emit light. Ichor and smoke
                     // attenuate the scene behind them using regular coverage.
                     bool additive=uv.y<.25 || uv.y>=.75;
-                    frag=vec4(texel.rgb*tint*texel.a,additive?0.:texel.a);
+                    vec3 fxColor=texel.rgb*tint;
+                    if(uDesaturate>.001){
+                        float luma=dot(fxColor,vec3(.2126,.7152,.0722));
+                        fxColor=mix(fxColor,vec3(luma),uDesaturate);
+                    }
+                    frag=vec4(fxColor*texel.a,additive?0.:texel.a);
                     return;
                 }
                 bool pistol=glow>=64.;
@@ -470,6 +492,10 @@ public:
                         +windowAir(ray)+beamAir(ray);
                 }
                 vec3 display=pow(clamp(lit,0.,1.),vec3(1./2.2));
+                if(uDesaturate>.001){
+                    float luma=dot(display,vec3(.2126,.7152,.0722));
+                    display=mix(display,vec3(luma),uDesaturate);
+                }
                 // RGB555 output with ordered dithering in display space.
                 const int bayer[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
                 ivec2 pixel=ivec2(gl_FragCoord.xy)&ivec2(3);
@@ -520,6 +546,7 @@ public:
         gateCount=glGetUniformLocation(program,"vistaCount");
         gatePass=glGetUniformLocation(program,"vistaPass");
         hideInscriptions=glGetUniformLocation(program,"hideWorldText");
+        desaturateLocation=glGetUniformLocation(program,"uDesaturate");
         architectureLocation=glGetUniformLocation(program,"architecture");
         bakedCountLocation=glGetUniformLocation(program,"bakedCount");
         vpLocation=glGetUniformLocation(program,"vp");
@@ -548,6 +575,7 @@ public:
             glGenTextures(1,&textures[i]);
             atlas(textures[i],file);
         }
+        textures[playerHeldBatch]=textures[wardBatch];
         glGenTextures(1,&textures[retroEffectBatch]);
         atlas(textures[retroEffectBatch],root/"effects/retro-flipbooks.png");
         glBindTexture(GL_TEXTURE_2D,textures[retroEffectBatch]);
@@ -562,8 +590,9 @@ public:
         glDeleteBuffers(1,&normalsBuffer);glDeleteBuffers(1,&stoneNormals);glDeleteBuffers(1,&stoneUvs);
         glDeleteTextures(1,&glyphAtlas);
         glDeleteTextures(1,&pistolDetail);glDeleteTextures(1,&pistolFinish);
-        glDeleteTextures(1,&stoneLightmap);glDeleteTextures(finishMaps.size(),finishMaps.data());
+        glDeleteTextures(stoneLightmap?1:0,&stoneLightmap);glDeleteTextures(finishMaps.size(),finishMaps.data());
         glDeleteTextures(1,&stoneTexture);glDeleteTextures(1,&stoneEmission);glDeleteBuffers(1,&stoneBuffer);glDeleteVertexArrays(1,&stoneVao);
+        textures[playerHeldBatch]=0;
         glDeleteTextures(textures.size(),textures.data());
         glDeleteBuffers(1,&buffer); glDeleteVertexArrays(1,&vao); glDeleteProgram(program);glDeleteProgram(glassProgram);
     }
@@ -624,6 +653,7 @@ public:
         if(const auto* m=scene.lookingGlass())mirror=*m;else mirror.reset();
         menuOpen=scene.menuOpen();
         skinCondition=scene.skinCondition();
+        worldDesaturate=scene.worldDesaturate();
         const auto& batches=scene.batches();
         lighting=scene.lighting();
         if(lighting && revision!=scene.geometryRevision()) {
@@ -680,7 +710,7 @@ public:
         GLintptr normalsOffset=0;
         for(size_t i=0;i<batches.size();++i){
             if(batches[i].empty())continue;
-            const bool smooth=i<=sackBatch;
+            const bool smooth=i<=sackBatch || i==playerHeldBatch;
             const auto& list=normals.build(batches[i],smooth);
             const auto size=list.size()*sizeof(iron::Vec3);
             glBufferSubData(GL_ARRAY_BUFFER,normalsOffset,size,list.data());
@@ -705,7 +735,9 @@ public:
             if(mesh.empty())continue;
             const auto size=mesh.size()*sizeof(iron::WorldVertex);
             glBufferSubData(GL_ARRAY_BUFFER,offset,size,mesh.data());
-            relicDraws.push_back({relicTexture(skin),GLint(offset/sizeof(iron::WorldVertex)),GLsizei(mesh.size())});
+            const bool isWorldRelic=skin.starts_with("prototypes/cc0_enemy_roster_psx/") ||
+                skin.find("chest_")!=std::string::npos || skin.find("mimic_")!=std::string::npos;
+            relicDraws.push_back({relicTexture(skin),GLint(offset/sizeof(iron::WorldVertex)),GLsizei(mesh.size()),!isWorldRelic});
             offset+=size;
         }
     }
@@ -731,6 +763,7 @@ public:
         glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
         glEnable(GL_DEPTH_TEST); glUseProgram(program); glBindVertexArray(vao);
         glUniform1i(hideInscriptions,menuOpen);
+        glUniform1f(desaturateLocation,worldDesaturate);
         glUniform3f(skinConditionLocation,skinCondition.x,skinCondition.y,skinCondition.z);
         glActiveTexture(GL_TEXTURE0);
         glUniformMatrix4fv(vpLocation,1,GL_FALSE,vp.data());
@@ -860,6 +893,7 @@ public:
             glUniform1i(textureLocation,7);
             glActiveTexture(GL_TEXTURE0);
             for(const auto& item:relicDraws){
+                glUniform1f(desaturateLocation,item.isPlayer?0.f:worldDesaturate);
                 glBindTexture(GL_TEXTURE_2D,item.texture);
                 glDrawArrays(GL_TRIANGLES,item.first,item.count);
             }
@@ -870,23 +904,31 @@ public:
             // Project the real contact point separately in each eye. A close weapon,
             // sleeve or resident can cover that point while a block is still possible.
             const bool overlay=i==menuBatch || i==meleeCueBatch;
+            const bool playerColor=i==armourBatch || i==skinBatch || i==sackBatch ||
+                i==playerHeldBatch || i==playerRuneBatch || i==meleeCueBatch || i==menuBatch;
+            glUniform1f(desaturateLocation,playerColor?0.f:worldDesaturate);
             if(i==menuBatch && menuOpen)glUniform1i(hideInscriptions,0);
             if(overlay){glDisable(GL_DEPTH_TEST);glUniform1i(dungeonLocation,0);}
+            else glUniform1i(dungeonLocation,lighting!=nullptr);
             int painted=int(textures[i]!=0);
             if(i==retroEffectBatch){
                 painted=6;
                 glDepthMask(GL_FALSE);
                 glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+            }else if(i==phantomWallBatch){
+                painted=8;
+                glDepthMask(GL_FALSE);
+                glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
             }
-            if(i==wardBatch || i==armourBatch || i==skinBatch || i==sackBatch){
+            if(i==wardBatch || i==armourBatch || i==skinBatch || i==sackBatch || i==playerHeldBatch){
                 const size_t finish=i==skinBatch?1:i==sackBatch?2:0;
                 glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,finishMaps[finish]);glActiveTexture(GL_TEXTURE0);
-                painted=i==wardBatch?3:i==skinBatch?5:4;
+                painted=(i==wardBatch || i==playerHeldBatch)?3:i==skinBatch?5:4;
             }
             glUniform1i(textureLocation,painted);
             glBindTexture(GL_TEXTURE_2D,textures[i]);
             glDrawArrays(GL_TRIANGLES,first,count[i]);
-            if(i==retroEffectBatch){
+            if(i==retroEffectBatch || i==phantomWallBatch){
                 glDepthMask(GL_TRUE);
                 glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
             }

@@ -524,6 +524,27 @@ private:
                 return false;
             }
         }
+        if(auto& deck=active.platform;deck && allowCrossing){
+            // The bay's floor mesh contains a sump beneath the moving deck.
+            // Do not let a tracked path outside its width advance the ferry
+            // through that void. A rider who steps off must return to the last
+            // supported station before motion resumes, including in reverse.
+            const float t=std::clamp(chordFraction(stage),0.f,1.f);
+            const float dock=deck->sideways?.20f:
+                std::clamp(-deck->start.z/virtualSpan,0.f,.49f);
+            const float lo=std::min(t,deck->riderFraction),hi=std::max(t,deck->riderFraction);
+            const bool overSump=hi>dock+seamTolerance && lo<1.f-dock-seamTolerance;
+            const Vec3 v{(stage.x-origin.x)*gainX,0,(stage.z-origin.z)*gainZ};
+            const float lateral=v.x*trackedAxis.z-v.z*trackedAxis.x;
+            const float span=deck->sideways?deck->halfLength:deck->halfWidth;
+            if(overSump && std::abs(lateral)>span+seamTolerance){
+                deck->waitingForRider=true;
+                previous=stageHead;canAdvance=canRetreat=false;
+                const auto rotated=spin(stageHead);
+                offset={feet.x-rotated.x,feet.y,feet.z-rotated.z};
+                return false;
+            }
+        }
         bool changed=false;
         Vec3 oldFeet=feet;
         const bool acquiring=!previous;

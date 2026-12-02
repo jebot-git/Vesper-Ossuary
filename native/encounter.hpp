@@ -112,7 +112,7 @@ struct HitResult {int healthLoss=0, guardLoss=0; bool opened=false;};
 class Encounter {
     Adventurer& player;
     const Json& enemy;
-    struct Use {size_t hand; uint64_t revision,opening; std::string weapon,action; bool projectile; double expires; Ammo ammo=Ammo::Plain;};
+    struct Use {size_t hand; uint64_t revision,opening; std::string weapon,action; bool projectile; double expires; Ammo ammo=Ammo::Plain; bool thrown=false;};
     std::map<uint64_t,Use> pending;
     std::set<uint64_t> incomingContacts;
     struct Charge {uint64_t revision,opening; double until;};
@@ -217,7 +217,7 @@ public:
     }
     // Call at a qualified melee stroke or actual projectile release. An unused ticket
     // is closed by miss(), e.g. on timeout, blocked travel or a tracking interruption.
-    uint64_t begin(size_t hand,const std::string& key,Ammo ammo=Ammo::Plain,bool groupStroke=false) {
+    uint64_t begin(size_t hand,const std::string& key,Ammo ammo=Ammo::Plain,bool groupStroke=false,bool thrown=false) {
         const auto& id=player.weapon(hand);
         if (id.empty() || !player.champion.alive()) return 0;
         if (hp<=0 && key!="fire" && !(groupStroke && key=="strike")) return 0;
@@ -236,7 +236,7 @@ public:
         if (key=="riposte") charge.reset();
         if (!player.champion.alive()) return 0;
         const auto token=nextTicket++;
-        pending.emplace(token,Use{hand,revision,useOpening,id,key,key=="fire"||key=="riposte",expires,key=="fire"?ammo:Ammo::Plain});
+        pending.emplace(token,Use{hand,revision,useOpening,id,key,key=="fire"||key=="riposte",expires,key=="fire"?ammo:Ammo::Plain,thrown});
         return token;
     }
     HitResult sweepGuard(size_t hand){
@@ -275,7 +275,7 @@ public:
         if(use.empty() || !recipient.health() || &player!=&recipient.player)return {};
         auto& action=use.mapped();
         if(action.action=="strike" || action.action=="counter"){
-            action.action=recipient.counterOpening()?"counter":"strike";
+            action.action=!action.thrown && recipient.counterOpening()?"counter":"strike";
             action.opening=recipient.opening;
         }else if(action.action!="fire")return {}; // Returns belong to their caster.
         return recipient.resolveHit(action,false,true,followThrough);
@@ -292,14 +292,14 @@ private:
         if (use.action=="counter" && ((!weakpoint && !bodyContact) || !exposed() || use.opening!=opening)) return result;
         const bool returned=use.action=="riposte" || use.action=="deflect";
         if (returned && (!weakpoint || now>=use.expires)) return result;
-        if ((use.action=="counter" && marksLeft<=0) || (use.action=="strike" && exposed())) return result;
+        if ((use.action=="counter" && marksLeft<=0) || (use.action=="strike" && !use.thrown && exposed())) return result;
         const bool ordinaryCut=use.action=="counter" && !weakpoint;
         const auto& a=player.balance.weapon(use.weapon).at("actions").at(ordinaryCut?"strike":use.action=="deflect"?"counter":use.action);
         const auto skill=practiceSkill(a);
         const float edge=use.projectile?1.f:.35f+.0065f*player.bladeCondition(use.hand);
         const float leverage=use.projectile?(use.ammo==Ammo::Heavy?1.5f:1.f):(1.f+.5f*std::clamp(followThrough,0.f,1.f))*edge;
         const int power=int(std::lround(a.at("power").get<int>()*leverage))+int(std::lround(edge*(strengthBonus(a.at("discipline"))+player.champion.skillLevel(skill))));
-        if (use.action=="strike" && !exposed()) {
+        if (use.action=="strike" && !use.thrown && !exposed()) {
             result.guardLoss=std::min(guardPoints,int(std::lround(a.at("guardPressure").get<int>()*leverage))+power/6);
             guardPoints-=result.guardLoss;
             if (guardPoints==0) {
@@ -310,7 +310,7 @@ private:
             const char* element=loadType(use.ammo).element;
             const int resist=enemy.at("resistPercent").at(element?element:a.at("damageType").get<std::string>());
             int damage=std::max(1,power*(100-resist)/100);
-            if (use.action=="fire" && !(weakpoint && exposed())) damage=std::max(1,damage/3);
+            if ((use.action=="fire" || use.thrown) && !(weakpoint && exposed())) damage=std::max(1,damage/3);
             result.healthLoss=std::min(hp,damage);
             hp-=result.healthLoss;
             if (use.action=="counter") openUntil=--marksLeft>0?now+secondsPerMark:now;

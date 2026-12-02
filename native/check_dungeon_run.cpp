@@ -1584,11 +1584,23 @@ void sharedApertureRegression(const char* root){
     DungeonRun run(root,137,1.4024894f,1.8f,58,false);run.refreshArt();
     auto vista=std::find_if(run.art.vistas.begin(),run.art.vistas.end(),[](const auto& v){return v.destination==59;});
     require(vista!=run.art.vistas.end()&&near(vista->center,fallback.sourceCenter)&&std::abs(vista->halfWidth-fallback.halfWidth)<.001f,"fallback changed physical aperture");
-    for(const auto& v:run.art.mesh){const auto d=v.position-vista->center;
-        const Vec3 side{vista->outward.z,0,-vista->outward.x};
-        require(!(std::abs(v.color.x-.45f)<1e-5f && std::abs(v.color.y-.47f)<1e-5f && std::abs(v.color.z-.49f)<1e-5f &&
-                  std::abs(iron::dot(d,vista->outward))<.12f && std::abs(iron::dot(d,side))<vista->halfWidth+.1f && d.y<1.95f),
-                "fallback emitted a full-height jamb");
+    const auto sourceRoom=run.layout.room();
+    const auto sourceGate=sourceRoom.exit;
+    auto receiverLayout=run.layout;receiverLayout.enter(59);
+    const auto receiverRoom=receiverLayout.room();
+    const auto receiverGate=receiverRoom.entry;
+    require(sourceGate.destination==59 && receiverGate.destination==58,"fallback gate pair changed");
+    const Vec3 outward=sourceGate.forward,receiverInward=receiverGate.forward;
+    const Vec3 fallbackAcross{outward.z,0,-outward.x},right{receiverInward.z,0,-receiverInward.x};
+    for(const auto& v:run.art.mesh){const auto d=v.position-sourceGate.center;
+        if(!(std::abs(v.color.x-.45f)<1e-5f && std::abs(v.color.y-.47f)<1e-5f && std::abs(v.color.z-.49f)<1e-5f &&
+             std::abs(iron::dot(d,outward))<.12f && std::abs(iron::dot(d,fallbackAcross))<vista->halfWidth+.1f && d.y<1.95f))continue;
+        // Rod vertices have thickness; evaluate the center of the actual side.
+        const float lateral=iron::dot(d,fallbackAcross)<0?-fallback.edges[0]:fallback.edges[1];
+        const auto p=sourceGate.center+fallbackAcross*lateral;
+        const auto q=receiverGate.center+right*lateral;
+        require(aperturePathClearance(sourceRoom,p)>=.48f && aperturePathClearance(receiverRoom,q)>=.48f,
+                "fallback jamb blocks a route");
     }
 }
 int main(int argc,char** argv) try {

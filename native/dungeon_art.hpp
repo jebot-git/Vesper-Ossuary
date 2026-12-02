@@ -1166,15 +1166,40 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
     }
 
     const auto chestEdges=room.roundGallery?room.edges.begin()+std::min(room.edges.size(),2*room.sectors.size()):room.edges.end();
-    const auto chestWall=std::max_element(room.edges.begin(),chestEdges,[](const auto& a,const auto& b){
-        return length(a.b-a.a)<length(b.b-b.a);
-    });
+    // A long wall can end at, or run along, an open gate. Reserve the
+    // entire recess footprint outside every entry, exit and side doorway.
+    auto clearChestWall=[&](const dungeon::WallEdge& edge){
+        auto horizontal=edge.b-edge.a;horizontal.y=0;
+        const float span=length(horizontal);
+        if(span<.00001f)return false;
+        const auto axis=horizontal*(1.f/span);
+        const Vec3 normal{-axis.z,0,axis.x};
+        const auto centre=(edge.a+edge.b)*.5f;
+        const float half=std::min(.325f,span*.39f);
+        // Recess extends .34m behind the wall; account for this and
+        // the raised chest/latch volume on either side of the wall plane.
+        constexpr float depthHalf=.35f;
+        auto clear=[&](const dungeon::Gate& gate){
+            const Vec3 right{-gate.forward.z,0,gate.forward.x};
+            const auto delta=centre-gate.center;
+            const float depth=std::abs(iron::dot(delta,gate.forward));
+            const float lateral=std::abs(iron::dot(delta,right));
+            const float depthRadius=half*std::abs(iron::dot(axis,gate.forward))+depthHalf*std::abs(iron::dot(normal,gate.forward));
+            const float lateralRadius=half*std::abs(iron::dot(axis,right))+depthHalf*std::abs(iron::dot(normal,right));
+            return depth-depthRadius>=.48f || lateral-lateralRadius>=gate.halfWidth+.20f;
+        };
+        return span>.24f && clear(room.entry) && clear(room.exit) &&
+            (!room.branch || clear(*room.branch)) && (!room.crossroad || clear(*room.crossroad));
+    };
+    auto chestWall=chestEdges;
+    for(auto edge=room.edges.begin();edge!=chestEdges;++edge)
+        if(clearChestWall(*edge) && (chestWall==chestEdges || length(edge->b-edge->a)>length(chestWall->b-chestWall->a)))chestWall=edge;
     const dungeon::WallEdge* secondWall=nullptr;
     if(chestRoom(room.index) && room.index<dungeon::DungeonLayout::landmarkCount && chestWall!=chestEdges){
         const auto first=chestWall->a+chestWall->b;
         float best=2.4f;
         for(const auto& candidate:room.edges){
-            if(length(candidate.b-candidate.a)<.72f)continue;
+            if(&candidate==&*chestWall || length(candidate.b-candidate.a)<.72f || !clearChestWall(candidate))continue;
             const float separation=.5f*length(candidate.a+candidate.b-first);
             if(separation>best){secondWall=&candidate;best=separation;}
         }
@@ -1339,7 +1364,11 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
             backingPanel(t0,t1,lintel-side,lintel+side,cap,cap+axis*((t1-t0)*span));
             w.tiledQuad(lintel-side,lintel+side,cap+axis*((t1-t0)*span),cap,masonry,1);
             w.quad(sill-side,sill+side,sill+side+back,sill-side+back,stone);
-            w.quad(sill-side+back,sill+side+back,lintel+side+back,lintel-side+back,soot);
+            // Close the recess with district masonry. The architecture pass
+            // renders both faces; a single surface avoids coplanar depth fights.
+            const auto backL=sill-side+back,backR=sill+side+back;
+            const auto backTopL=lintel-side+back,backTopR=lintel+side+back;
+            w.tiledQuad(backL,backR,backTopR,backTopL,masonry,1.f);
             w.quad(sill-side,sill-side+back,lintel-side+back,lintel-side,stone);
             w.quad(sill+side+back,sill+side,lintel+side,lintel+side+back,stone);
             w.quad(lintel-side,lintel+side,lintel+side+back,lintel-side+back,stone);

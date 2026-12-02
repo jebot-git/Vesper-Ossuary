@@ -64,6 +64,33 @@ void auditWallDepth(){
     if(!hits(mesh,p+n*.17f,p+n*.19f))throw std::runtime_error("wall outer face missing");
 }
 
+// Probe only a single chest-bearing wall, so distant scenery cannot mask a
+// missing rear face or return. Hidden chest mode exercises the PSX shell.
+void auditChestRecess(){
+    using namespace vr::masonry;
+    dungeon::DungeonRoom room{};room.index=0;room.halfWidth=.7f;
+    room.entry={{20,0,20},{0,0,1},.5f};room.exit={{20,0,22},{0,0,1},.5f};
+    room.edges.push_back({{-1,0,0},{1,0,0},dungeon::Surface::Stone});
+    Workshop w({},Vec3{0,0,1});
+    corridorShell(w,room,{-4,0,-4},{4,0,4},false,false,true,true);
+    const auto art=w.take();
+    if(!art.chest)throw std::runtime_error("Chest recess fixture missing mount");
+    const auto& chest=*art.chest;
+    const auto back=chest.latch-chest.inward*.34f;
+    for(float side:{-.20f,0.f,.20f}){
+        const auto p=back+chest.along*side;
+        if(!hits(art.mesh,p+chest.inward*.025f,p-chest.inward*.025f) ||
+           !hits(art.mesh,p-chest.inward*.025f,p+chest.inward*.025f))
+            throw std::runtime_error("Chest recess back missing a facing side");
+    }
+    for(float sign:{-1.f,1.f}){
+        const auto p=chest.latch-chest.inward*.20f+chest.along*(sign*.325f);
+        if(!hits(art.mesh,p-chest.along*.025f,p+chest.along*.025f) ||
+           !hits(art.mesh,p+chest.along*.025f,p-chest.along*.025f))
+            throw std::runtime_error("Chest recess side return missing a facing side");
+    }
+}
+
 void auditGablesAndSill(){
     using namespace vr::masonry;
     for(int district:{1,2,4,5,7}){
@@ -289,6 +316,7 @@ void auditHazardPits(){
 }
 
 int main(int argc,char** argv)try{
+    auditChestRecess();
     auditHazardPits();
     auditWallDepth();
     auditWindowBay();

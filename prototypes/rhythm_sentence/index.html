@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vesper Ossuary — Clear Rhythmic Sentence (3D + WebXR)</title>
+  <style>
+    :root {
+      --bg: #090b0e;
+      --panel: rgba(14, 17, 22, 0.78);
+      --border: rgba(196, 158, 92, 0.32);
+      --text: #ece6db;
+      --muted: #a39b8e;
+      --gold: #f5c85b;
+      --oxblood: #c93b35;
+      --teal: #4fe8cc;
+      --violet: #c97aff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    #canvas-host {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Screen-edge reactive overlays */
+    #damage-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 42%, rgba(215, 32, 24, 0.85) 100%);
+      transition: opacity 0.06s linear;
+    }
+
+    #bullet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 58%, rgba(16, 22, 32, 0.88) 100%);
+      box-shadow: inset 0 0 60px rgba(120, 210, 255, 0.18);
+      transition: opacity 0.12s ease;
+    }
+
+    /* Top HUD Row */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .hud-card {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      backdrop-filter: blur(6px);
+      min-width: 230px;
+    }
+
+    .hud-title {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .meter-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-top: 6px;
+      margin-bottom: 3px;
+      color: var(--muted);
+    }
+
+    .meter-row strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meter-track {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 4px;
+      transition: width 0.08s linear;
+    }
+
+    .meter-fill.hp { background: linear-gradient(90deg, #9e2622, #e04a3f); }
+    .meter-fill.time { background: linear-gradient(90deg, #56d6ff, #f5c85b); }
+
+    /* Center Sentence Phase Banner */
+    .phase-banner {
+      pointer-events: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-align: center;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
+      max-width: 560px;
+      color: var(--text);
+    }
+
+    .phase-banner.cue { border-color: var(--gold); color: var(--gold); }
+    .phase-banner.combo { border-color: #ff8c42; color: #ffbe5c; box-shadow: 0 0 18px rgba(255, 140, 66, 0.25); }
+    .phase-banner.bullet { border-color: var(--violet); color: #e2b8ff; }
+    .phase-banner.timestop { border-color: #70f8ff; color: #8afbff; box-shadow: 0 0 22px rgba(112, 248, 255, 0.35); }
+    .phase-banner.cleared { border-color: var(--teal); color: var(--teal); }
+    .phase-banner.danger { border-color: var(--oxblood); color: #ff7a73; }
+
+    /* Right Weapon & XR Panel */
+    .controls-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    select, button {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 5px;
+      padding: 5px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    select:hover, button:hover {
+      border-color: var(--gold);
+    }
+
+    button.active {
+      background: rgba(245, 200, 91, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    #weapon-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Bottom Spell Rune Bar & Controls Legend */
+    .hud-bottom {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 860px);
+    }
+
+    #rune-bar {
+      display: none;
+      gap: 8px;
+      background: rgba(14, 16, 24, 0.88);
+      border: 1px solid var(--violet);
+      border-radius: 8px;
+      padding: 8px 14px;
+      backdrop-filter: blur(6px);
+    }
+
+    .rune-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--muted);
+    }
+
+    .rune-pill.next {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(245, 200, 91, 0.14);
+    }
+
+    .rune-pill.done {
+      border-color: #70f8ff;
+      color: #8afbff;
+      background: rgba(112, 248, 255, 0.18);
+    }
+
+    .legend {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      backdrop-filter: blur(6px);
+    }
+
+    .legend kbd {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Start Overlay */
+    #start-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 10, 14, 0.84);
+      backdrop-filter: blur(8px);
+    }
+
+    .start-box {
+      max-width: 540px;
+      background: #12161d;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 26px 28px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .start-box h1 {
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .start-box p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    #start-btn {
+      background: linear-gradient(180deg, #e0b04b, #b38024);
+      color: #120e08;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 11px 26px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-host"></div>
+  <div id="bullet-overlay"></div>
+  <div id="damage-overlay"></div>
+
+  <div class="hud-top">
+    <!-- Left Status Card -->
+    <div class="hud-card">
+      <div class="hud-title">Vesper Ossuary · Combat State</div>
+      <div class="meter-row">
+        <span>Health</span>
+        <strong id="hp-text">100 / 100</strong>
+      </div>
+      <div class="meter-track"><div id="hp-fill" class="meter-fill hp"></div></div>
+
+      <div class="meter-row">
+        <span>World TimeScale</span>
+        <strong id="time-text">1.00×</strong>
+      </div>
+      <div class="meter-track"><div id="time-fill" class="meter-fill time"></div></div>
+
+      <div class="meter-row">
+        <span>Ammo</span>
+        <strong id="ammo-text">6 / 6</strong>
+      </div>
+      <div class="meter-row">
+        <span>Encounter</span>
+        <strong id="enemies-text">3 / 3 (WALLS LOCKED)</strong>
+      </div>
+    </div>
+
+    <!-- Center Uncluttered Sentence Banner -->
+    <div id="phase-banner" class="phase-banner">Loading Ossuary Arena…</div>
+
+    <!-- Right Weapon & WebXR Card -->
+    <div class="hud-card">
+      <div class="hud-title">Armoury &amp; WebXR</div>
+      <select id="set-select" aria-label="Weapon Set"></select>
+      <div class="controls-row">
+        <button type="button" data-weapon-class="pistol" class="active">Pistol</button>
+        <button type="button" data-weapon-class="rifle">Rifle</button>
+        <button type="button" data-weapon-class="sword">Sword</button>
+        <button type="button" data-weapon-class="polearm">Halberd</button>
+      </div>
+      <div id="weapon-label">PISTOL · Loading…</div>
+      <div class="controls-row" style="margin-top: 8px; align-items: center;">
+        <button type="button" id="reset-btn">Reset (X)</button>
+        <div id="vr-mount"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Spellcast Rune Strip + Legend -->
+  <div class="hud-bottom">
+    <div id="rune-bar">
+      <span class="rune-pill">1 · Power (0.35×)</span>
+      <span class="rune-pill">2 · Binding (0.18×)</span>
+      <span class="rune-pill">3 · Fracture (0.06×)</span>
+      <span class="rune-pill">4 · Terminus (0.00× STOP)</span>
+    </div>
+    <div class="legend">
+      <span><kbd>Space</kbd>/<kbd>Click</kbd>/<kbd>R-Trig</kbd> Clear Cue (On-Beat = Combo!)</span>
+      <span><kbd>A</kbd>/<kbd>D</kbd>/<kbd>Lean</kbd> Dodge → Next Enemy</span>
+      <span><kbd>R</kbd>/<kbd>R-Grip</kbd> Reload Bullet-Time (0.25×)</span>
+      <span><kbd>F</kbd>/<kbd>L-Trig</kbd> Spellcast (<kbd>1–4</kbd> → 0.00× Stop)</span>
+      <span><kbd>Q</kbd> Weapon · <kbd>V</kbd> Variant · <kbd>Drag</kbd> Look</span>
+    </div>
+  </div>
+
+  <!-- Start Modal to unlock WebAudio -->
+  <div id="start-overlay">
+    <div class="start-box">
+      <h1>Clear Rhythmic Sentence</h1>
+      <p>
+        Face three live animated Sega Saturn / PSX ossuary denizens inside the Phantom Wall arena,
+        synced to <em>Nocte Tacita Combat</em>. Clear the active cue <strong>on beat</strong> to chain
+        a 4-hit combo on the same enemy, or dodge / normal-clear to advance cleanly to the next attacker.
+      </p>
+      <p>
+        Press <strong>R</strong> for <strong>Reload Bullet-Time (0.25×)</strong> or <strong>F</strong>
+        for <strong>Spellcasting Bullet-Time</strong> (draw Runes <strong>1–4</strong> down to a
+        <strong>0.00× Complete Time Stop</strong>) — the world turns greyscale while your hands, weapon,
+        and runes stay vivid full color. Taking damage immediately snaps bullet-time off!
+      </p>
+      <button type="button" id="start-btn">Enter Ossuary Arena</button>
+    </div>
+  </div>
+
+  <script type="module" src="./arena_app.mjs"></script>
+</body>
+</html>

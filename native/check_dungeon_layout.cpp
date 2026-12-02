@@ -146,6 +146,42 @@ void rollingCrossings(){
         require(resumed.index()==layout.previousRoom(id),"could not return across platform");
     }
 }
+void platformRequiresBoarding(){
+    using L=DungeonLayout;
+    for(int slot:{10,13})for(bool reverse:{false,true}){
+        const int id=L::roomId(0,slot);
+        L layout(137,{5,5});layout.enter(id);
+        const auto path=layout.stagePath(id);
+        const auto chord=path.back()-path.front();
+        const auto side=iron::unit(Vec3{-chord.z,0,chord.x});
+        auto head=[&](float t,float lateral=0.f){
+            auto p=path.front()+chord*t+side*lateral;p.y=1.66f;return p;
+        };
+        if(reverse)layout.restorePlatform(1.f);
+        const float dock=reverse?1.f:0.f,approach=reverse?.98f:.02f;
+        layout.step(head(dock),1.f/90);
+        const auto platform=layout.room().platform.value();
+        const float outside=(platform.sideways?platform.halfLength:platform.halfWidth)+.18f;
+        layout.step(head(approach,outside),1.f/90);
+        const auto before=layout.room().platform->progress;
+        for(int i=1;i<=30;++i){
+            const float t=approach+(.5f-approach)*i/30.f;
+            layout.step(head(t,outside),1.f/90);
+        }
+        require(layout.room().platform->waitingForRider && std::abs(layout.room().platform->progress-before)<.0005f,
+                "moving platform allowed a bypass outside the deck");
+        const float dockStation=layout.room().platform->riderFraction;
+        layout.step(head(dockStation),1.f/90);
+        require(!layout.room().platform->waitingForRider,"platform failed to accept rider returning to dock");
+        for(int i=1;i<=30;++i){
+            const float t=dockStation+(.5f-dockStation)*i/30.f;
+            layout.step(head(t),1.f/90);
+        }
+        require(!layout.room().platform->waitingForRider &&
+                std::abs(layout.room().platform->progress-before)>.1f,
+                "boarded moving platform failed to carry rider");
+    }
+}
 void pumpCage(){
     DungeonLayout lift(11,{3,2.5f});
     lift.enter(8);
@@ -889,7 +925,7 @@ int main(int argc,char** argv) try {
     breachHopPaths();
     timedHazardState();
     walkStreetNetwork();
-    trackedDungeonJump();rollingCrossings();pumpCage();
+    trackedDungeonJump();rollingCrossings();platformRequiresBoarding();pumpCage();
     DungeonLayout d(47,{3,3});
     d.enter(4);const auto rev=d.revision();
     d.step({1.39f,1.71f,1.34f});

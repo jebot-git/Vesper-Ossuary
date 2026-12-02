@@ -20,8 +20,8 @@ inline constexpr size_t modelBatch(std::string_view path){
     if(path=="player/trail-sack.glb")return sackBatch;
     return wardBatch;
 }
-inline constexpr size_t combatEffectBatch=5,playerEffectBatch=6,retroEffectBatch=7,meleeCueBatch=8,menuBatch=9;
-using SceneBatches=std::array<iron::WorldMesh,menuBatch+1>;
+inline constexpr size_t combatEffectBatch=5,playerEffectBatch=6,retroEffectBatch=7,meleeCueBatch=8,menuBatch=9,phantomWallBatch=10,playerRuneBatch=11,playerHeldBatch=12;
+using SceneBatches=std::array<iron::WorldMesh,playerHeldBatch+1>;
 struct PhysicalRoom;
 struct LookingGlass;
 struct DungeonArt;
@@ -43,6 +43,14 @@ public:
     rhythm::Playback rhythmPlayback() const;
     std::vector<iron::Vec3> rhythmFlankCenters() const;
     bool rhythmCombatActive() const;
+    float worldTimeScale() const;
+    float worldDesaturate() const;
+    bool phantomWallsLocked() const;
+    float phantomWallAlpha() const;
+    int sentenceActiveAttacker() const;
+    int sentenceComboTarget() const;
+    int sentenceComboHits() const;
+    bool sentenceCueActive() const;
     // Transient launch override; does not alter the saved graphics preference.
     const ControlsArt& modelArt() const;
     float soundGain() const;

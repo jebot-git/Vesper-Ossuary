@@ -1,5 +1,6 @@
 #include "weapon_motion.hpp"
 #include "controls_scene.hpp"
+#include "relic_weapons.hpp"
 #include "combat_fx.hpp"
 #include "combat_cadence.hpp"
 #include "controls_art.hpp"
@@ -241,12 +242,21 @@ int main(int argc,char** argv) try {
     {
         Trace crossing(argv[1]);
         auto& scene=crossing.scene;
-        scene.startDungeon(137,2,1.5f);crossing.tick(2);
+        scene.startDungeon(137,2,1.5f,0,std::nullopt);crossing.tick(2);
         const auto eye=scene.worldView(crossing.head);
         const auto hipOffset=iron::rotate(hands::inverse(eye.q),scene.hipPosition(1)-eye.p);
         crossing.hand(1,crossing.head.p+hipOffset,true);
         crossing.hand(1,crossing.head.p+iron::Vec3{.19f,-.14f,.11f},false);
         crossing.where("baroness_glass","hand",1);
+        const auto bagEye=scene.worldView(crossing.head);
+        const auto shoulderOffset=iron::rotate(hands::inverse(bagEye.q),scene.shoulderPosition(0)-bagEye.p);
+        crossing.hand(0,crossing.head.p+shoulderOffset,false);
+        crossing.hand(0,crossing.head.p+shoulderOffset,true);
+        require(scene.backpackOpen(),"dungeon shoulder draw did not open the backpack");
+        const auto dropPoint=crossing.head.p+iron::Vec3{-.25f,-.35f,-.45f};
+        crossing.hand(0,dropPoint,true);
+        crossing.hand(0,dropPoint,false);
+        require(scene.backpackOpen(),"putting down the backpack closed it before the gate");
         const auto route=scene.physicalRoute();
         for(auto next:route){
             if(scene.chamber()!=0)break;
@@ -260,6 +270,7 @@ int main(int argc,char** argv) try {
         }
         crossing.tick(4);
         require(scene.chamber()!=0,"equipped grip test never crossed a gate");
+        require(!scene.backpackOpen(),"crossing left the dropped backpack behind");
         crossing.where("baroness_glass","hand",1);
     }
     {
@@ -290,6 +301,50 @@ int main(int argc,char** argv) try {
             armour.hand(1,edge->position,true);
             armour.where(key,"hand",1);
             require(hasArmourSurface(),"held armour lost its atlas");
+        }
+    }
+    {
+        Trace blade(argv[1]);
+        blade.scene.setRhythmEnabled(true);
+        RelicWeapons library(argv[1]);
+        const auto* model=library.get("sainted_sabre");
+        require(model,"missing PSX sabre");
+        RelicBatches local;
+        model->draw(local,0,[](Vec3 p){return p;},[](Vec3,Vec3 n){return n;});
+        require(local.meshes.size()==1,"unexpected sabre surface layout");
+        const auto& [skin,mesh]=*local.meshes.begin();
+        auto edge=mesh.end();
+        for(auto it=mesh.begin();it!=mesh.end();++it){
+            const auto p=it->position;
+            if(p.z<-.25f && p.z>-.40f && (edge==mesh.end() || p.y>edge->position.y))edge=it;
+        }
+        require(edge!=mesh.end() && edge->position.y>.025f,"sabre cutting-edge landmark missing");
+        const auto original=blade.scene.checkpoint();
+        for(int h=0;h<2;++h){
+            auto save=original;
+            for(auto& item:save["items"])if(item["key"]=="baroness_glass"){
+                item["key"]="sainted_sabre";item["place"]="hand";item["slot"]=h;
+            }
+            blade.scene.restore(save);
+            auto& hand=*blade.input[h].grip;
+            hand.q=iron::angles(h?.4f:-.5f,-.1f,.3f);
+            blade.tick(3);blade.tick(1,true);
+            const auto& batches=blade.scene.relicBatches();
+            auto it=batches.find(skin);require(it!=batches.end(),"held PSX sabre missing");
+            require(it->second.size()>=mesh.size(),"held sabre mesh truncated");
+            const auto base=it->second.size()-mesh.size();
+            const auto edgeIndex=std::size_t(edge-mesh.begin());
+            auto spine=mesh.end();
+            for(auto v=mesh.begin();v!=mesh.end();++v){const auto p=v->position;
+                if(p.z<-.25f && p.z>-.40f && (spine==mesh.end() || p.y<spine->position.y))spine=v;
+            }
+            require(spine!=mesh.end(),"sabre spine landmark missing");
+            const auto spineIndex=std::size_t(spine-mesh.begin());
+            const auto observed=rotate(hands::inverse(hand.q),it->second[base+edgeIndex].position-it->second[base+spineIndex].position);
+            const auto localDelta=edge->position-spine->position;
+            require(localDelta.y>.03f && observed.z<-.03f && std::abs(observed.z+localDelta.y)<.003f,
+                    "PSX sabre cutting edge does not face forward");
+            blade.tick();blade.tick(1,true);blade.tick();
         }
     }
     {
@@ -561,7 +616,7 @@ int main(int argc,char** argv) try {
     }
     t.hand(1,s.slotPosition(1),true);
     t.where("candle_novice/arms","hand",1);
-    t.hand(1,s.dollPosition(BodyPart::Arms),false);t.where("candle_novice/arms","worn",2);
+    t.hand(1,s.dollPosition(BodyPart::Arms)+Vec3{0,.08f,0},false);t.where("candle_novice/arms","worn",2);
     require(!s.batches()[1].empty(),"no armour in scene");
     t.hand(1,s.slotPosition(0),true);t.hand(1,{.4f,.22f,-.58f},false);
     t.where("mercy_phial","ground",0);t.tick(60);
@@ -606,6 +661,36 @@ int main(int argc,char** argv) try {
         t.hand(0,{-1.18f+.7f*frame/24,.65f,-.86f},false);
     t.tick(14);
     require(s.targetGuard()<guard,"deliberate sword sweep failed to engage guard");
+    {
+        Trace throwing(argv[1]);
+        auto& game=throwing.scene;
+        throwing.hand(0,game.hipPosition(0),true);
+        throwing.hand(0,{-1.18f,1.16f,-.25f},false);
+        throwing.where("sainted_sabre","hand",0);
+        throwing.tick(50);
+        const auto before=throwing.item("sainted_sabre");
+        const int health=game.targetHealth(),guard=game.targetGuard();
+        throwing.hand(0,{-1.18f,1.16f,-.25f},true);
+        for(int frame=1;frame<=24;++frame)
+            throwing.hand(0,{-1.18f+.7f*frame/24,1.16f,-.25f},true);
+        throwing.tick(85);
+        const auto after=throwing.item("sainted_sabre");
+        require(after.at("id")==before.at("id") && after.at("place")=="hand" && after.at("slot")==0,
+                "thrown sabre was not retained in its original hand");
+        require(game.targetHealth()<health && game.targetGuard()==guard,
+                "held grip sword throw failed to damage from range without draining guard");
+        const int firstHealth=game.targetHealth();
+        throwing.hand(0,{-1.18f,1.16f,-.25f},false);
+        throwing.tick(50);
+        throwing.hand(0,{-1.18f,1.16f,-.25f},true);
+        for(int frame=1;frame<=24;++frame)
+            throwing.hand(0,{-1.18f+.7f*frame/24,1.16f,-.25f},true);
+        throwing.tick(85);
+        require(game.targetHealth()<firstHealth,"returned sword could not be thrown again");
+        const auto twice=throwing.item("sainted_sabre");
+        require(twice.at("id")==before.at("id") && twice.at("place")=="hand" && twice.at("slot")==0,
+                "second throw changed the original hand item");
+    }
     Trace climb(argv[1]);
     climb.head.p={0,1.66f,-1.04f};
     const iron::Vec3 rung{.18f,1.7f,-1.53f};
@@ -878,6 +963,76 @@ int main(int argc,char** argv) try {
             int closed=0;for(int i=1;i<=12;++i)closed+=flick.sample(yaw(.5f-.5f*i/12),dt);
             require(closed==-1,"opposite yaw failed to generate opposite flick");
             flick={};flick.sample(yaw(0),dt);require(!flick.sample(yaw(1.2f),dt),"tracking rotation jump toggled breech");
+        }
+        for(int hz:{60,90,120}){
+            CylinderFlick flick;
+            const float dt=1.f/hz;
+            auto yaw=[](float a){return hands::axisAngle({0,1,0},a);};
+            auto turn=[&](float start,float end,int frames,bool handMoves){
+                int events=0;
+                for(int i=1;i<=frames;++i){
+                    const auto q=yaw(start+(end-start)*i/frames);
+                    events+=flick.sample(q,handMoves?q:yaw(0),dt);
+                }
+                return events;
+            };
+            flick.sample(yaw(0),yaw(0),dt);
+            require(!turn(0,.55f,hz/2,true),"slow aiming opened the cylinder");
+            require(!turn(.55f,0,hz/6,false),"moving the head alone opened the cylinder");
+            require(turn(0,.32f,hz/6,true)==1,"swift inward flick missed");
+            for(int i=0;i<hz/4;++i)flick.sample(yaw(.32f),yaw(.32f),dt);
+            require(turn(.32f,0,hz/6,true)==-1,"swift outward flick missed");
+        }
+        for(int h=0;h<2;++h){
+            Trace gunHand(argv[1]);
+            auto state=gunHand.scene.checkpoint();
+            constexpr int reserve=3;
+            for(auto& row:state["items"]){
+                if(row["key"]=="sainted_sabre")row["slot"]=1-h;
+                if(row["key"]=="baroness_glass"){
+                    row["place"]="hand";row["slot"]=h;
+                    row["rounds"]=reserve;
+                    row["loads"]={"heavy","cinder","plain"};
+                }
+            }
+            gunHand.scene.restore(state);
+            gunHand.tick(20);
+            const float inward=h==int(hands::Side::Right)?1.f:-1.f;
+            // A free-hand turn never opens the cylinder.
+            for(int i=1;i<=16;++i){
+                gunHand.input[h].grip->q=hands::axisAngle({0,1,0},inward*.32f*i/16);
+                gunHand.tick();
+            }
+            require(!gunHand.item("baroness_glass").value("breechOpen",false),"released grip opened cylinder");
+            gunHand.input[h].grip->q={};gunHand.tick(25);
+            gunHand.input[h].squeeze=1.f;gunHand.tick(2);
+            for(int i=1;i<=16;++i){
+                gunHand.input[h].grip->q=hands::axisAngle({0,1,0},inward*.32f*i/16);
+                gunHand.tick();
+            }
+            const auto openGun=gunHand.item("baroness_glass");
+            require(openGun.value("breechOpen",false) && openGun.at("rounds")==reserve && openGun.at("loads")==Json::array({"heavy","cinder","plain"}),
+                "inward flick did not open and retain the cylinder load");
+            gunHand.tick(24);
+            for(int i=1;i<=16;++i){
+                gunHand.input[h].grip->q=hands::axisAngle({0,1,0},inward*.32f*(16-i)/16);
+                gunHand.tick();
+            }
+            const auto shutGun=gunHand.item("baroness_glass");
+            require(!shutGun.value("breechOpen",false) && shutGun.at("rounds")==reserve && shutGun.at("loads")==openGun.at("loads"),
+                "outward flick did not close and retain the cylinder load");
+            gunHand.tick(24);
+            for(int i=1;i<=16;++i){
+                gunHand.input[h].grip->q=hands::axisAngle({0,1,0},-inward*.32f*i/16);
+                gunHand.tick();
+            }
+            require(gunHand.item("baroness_glass").value("breechOpen",false),"either flick direction must toggle open");
+            gunHand.input[h].squeeze=0;gunHand.tick(25);
+            for(int i=1;i<=16;++i){
+                gunHand.input[h].grip->q=hands::axisAngle({0,1,0},-inward*.32f*(16-i)/16);
+                gunHand.tick();
+            }
+            require(gunHand.item("baroness_glass").value("breechOpen",false),"released grip toggled open cylinder");
         }
         {
             PolearmSpin spin;hands::Pose head{{0,1.6f,0},{}};const Vec3 centre{0,1.3f,-.5f};
