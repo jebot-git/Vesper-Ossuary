@@ -48,10 +48,25 @@ public:
         for(const auto& floor:floors)if(floor.size()!=4)throw std::runtime_error("Invalid PSX floor roster");
         if(roamers.size()!=2)throw std::runtime_error("Invalid PSX roamers");
     }
-    const RelicWeapon& enemy(int floor,unsigned index)const {
+    const std::string& enemyId(int floor,unsigned index)const {
         if(floor<0 || floor>=8)throw std::out_of_range("PSX floor");
-        const auto& id=index<4?floors[floor][index]:roamers[(index-4)%roamers.size()];
+        return index<4?floors[floor][index]:roamers[(index-4)%roamers.size()];
+    }
+    std::string enemyArchetype(const std::string& id)const {
+        if(const auto i=enemyRows.find(id);i!=enemyRows.end()){
+            if(const auto it=i->second.find("archetype");it!=i->second.end() && it->is_string())
+                return it->get<std::string>();
+            if(const auto it=i->second.find("build_path");it!=i->second.end() && it->is_string())
+                return it->get<std::string>();
+            return "cc0_3d";
+        }
+        return {};
+    }
+    const RelicWeapon& enemyById(const std::string& id)const {
         return load(root,psxEnemyPath,enemyRows,enemies,id);
+    }
+    const RelicWeapon& enemy(int floor,unsigned index)const {
+        return enemyById(enemyId(floor,index));
     }
     bool hasPickup(const std::string& id)const{return pickupRows.contains(id);}
     const RelicWeapon& pickup(const std::string& id)const{return load(root,psxPickupPath,pickupRows,pickups,id,false);}

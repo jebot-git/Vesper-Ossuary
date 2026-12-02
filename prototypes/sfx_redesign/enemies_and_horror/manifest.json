@@ -13,21 +13,18 @@
       "bank": "enemies_and_horror",
       "subgroup": "study_01",
       "wav": "wav/study01_caisson_alert.wav",
-      "duration_s": 1.7,
+      "duration_s": 1.64,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -14.99,
+      "rms_dbfs": -8.84,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "boiler",
-        "bsb_steam_hiss",
-        "gate_metal",
-        "vault_ir",
-        "water"
+        "oga_cur_bgrowl4",
+        "oga_cur_demon_growl"
       ],
-      "description": "Flooded iron boiler groan, pressure-valve steam hiss, and heavy wet flange shift."
+      "description": "Flooded iron caisson metallic comb-groan and deep sub-heavy bellow."
     },
     {
       "id": "study01_caisson_attack",
@@ -35,21 +32,18 @@
       "bank": "enemies_and_horror",
       "subgroup": "study_01",
       "wav": "wav/study01_caisson_attack.wav",
-      "duration_s": 1.18,
+      "duration_s": 1.2,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -17.26,
+      "rms_dbfs": -12.37,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "bsb_iron_chain",
-        "bsb_steam_hiss",
-        "cmb_boots_leather_jump_01",
-        "thud",
-        "vault_ir"
+        "oga_cur_mp_6",
+        "oga_cur_mv1_1"
       ],
-      "description": "Violent steam purge, heavy iron chain slam, and flooded flange boot stomp."
+      "description": "Heavy iron caisson slam and violent pressurized metallic surge."
     },
     {
       "id": "study02_meridian_alert",
@@ -57,21 +51,18 @@
       "bank": "enemies_and_horror",
       "subgroup": "study_02",
       "wav": "wav/study02_meridian_alert.wav",
-      "duration_s": 1.443,
+      "duration_s": 1.39,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -14.09,
+      "rms_dbfs": -10.43,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "bowed_string",
-        "breath",
-        "bsb_knife_ping",
-        "cage_ir",
-        "cmb_rattle1"
+        "oga_cur_ghost",
+        "oga_cur_snarl5"
       ],
-      "description": "Taut bowed wire scrape, brass compass rattle, and frost-hollow polar breath."
+      "description": "Taut meridian wire-like metallic resonance and hollow polar sigh."
     },
     {
       "id": "study02_meridian_attack",
@@ -79,21 +70,18 @@
       "bank": "enemies_and_horror",
       "subgroup": "study_02",
       "wav": "wav/study02_meridian_attack.wav",
-      "duration_s": 1.05,
+      "duration_s": 0.99,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -18.86,
+      "rms_dbfs": -17.26,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "bsb_blade_scrape",
-        "bsb_knife_ping",
-        "cage_ir",
-        "cmb_snort",
-        "cmb_sweep_2"
+        "oga_cur_mp_2",
+        "oga_cur_mv1_4"
       ],
-      "description": "Razor magnetic needle-blade draw, taut wire whip, and metallic ping impact."
+      "description": "Razor magnetic needle-blade metallic snap and high wire whip."
     },
     {
       "id": "study03_orchard_alert",
@@ -101,247 +89,7 @@
       "bank": "enemies_and_horror",
       "subgroup": "study_03",
       "wav": "wav/study03_orchard_alert.wav",
-      "duration_s": 1.6,
-      "sample_rate": 48000,
-      "channels": 1,
-      "peak_dbfs": -1.5,
-      "rms_dbfs": -14.62,
-      "loop": false,
-      "legacy_wav": null,
-      "sources": [
-        "bsb_mud_squelch",
-        "cmb_hiss0",
-        "cmb_saliva",
-        "leaves",
-        "vault_ir"
-      ],
-      "description": "Wet botanical husk squelch, rustling dry orchard leaves, and guttural hiss."
-    },
-    {
-      "id": "study03_orchard_attack",
-      "name": "Study 03 Orchard: Attack",
-      "bank": "enemies_and_horror",
-      "subgroup": "study_03",
-      "wav": "wav/study03_orchard_attack.wav",
-      "duration_s": 1.08,
-      "sample_rate": 48000,
-      "channels": 1,
-      "peak_dbfs": -1.5,
-      "rms_dbfs": -27.27,
-      "loop": false,
-      "legacy_wav": null,
-      "sources": [
-        "bsb_mud_squelch",
-        "bsb_twig_snap",
-        "cmb_claw0",
-        "cmb_jaw0",
-        "vault_ir"
-      ],
-      "description": "Violent second-mouth jaw snap, splintering twig/bone crunch, and wet rind split."
-    },
-    {
-      "id": "study04_glaze_alert",
-      "name": "Study 04 Glaze Debt: Alert",
-      "bank": "enemies_and_horror",
-      "subgroup": "study_04",
-      "wav": "wav/study04_glaze_alert.wav",
-      "duration_s": 1.65,
-      "sample_rate": 48000,
-      "channels": 1,
-      "peak_dbfs": -1.5,
-      "rms_dbfs": -21.06,
-      "loop": false,
-      "legacy_wav": null,
-      "sources": [
-        "bsb_bottle_clink",
-        "bsb_steam_hiss",
-        "fire",
-        "pane",
-        "vault_ir"
-      ],
-      "description": "Stress-cracking kiln porcelain, hollow glass chime, and dry ember hiss."
-    },
-    {
-      "id": "study04_glaze_attack",
-      "name": "Study 04 Glaze Debt: Attack",
-      "bank": "enemies_and_horror",
-      "subgroup": "study_04",
-      "wav": "wav/study04_glaze_attack.wav",
-      "duration_s": 1.2,
-      "sample_rate": 48000,
-      "channels": 1,
-      "peak_dbfs": -1.5,
-      "rms_dbfs": -20.04,
-      "loop": false,
-      "legacy_wav": null,
-      "sources": [
-        "bsb_bottle_clink",
-        "bsb_glass_shatter",
-        "cmb_hammer_1",
-        "vault_ir"
-      ],
-      "description": "Explosive glazed porcelain shatter, heavy kiln hammer thump, and flying shards."
-    },
-    {
-      "id": "study05_velvet_alert",
-      "name": "Study 05 Velvet Sleep: Alert",
-      "bank": "enemies_and_horror",
-      "subgroup": "study_05",
-      "wav": "wav/study05_velvet_alert.wav",
-      "duration_s": 1.8,
-      "sample_rate": 48000,
-      "channels": 1,
-      "peak_dbfs": -1.5,
-      "rms_dbfs": -15.41,
-      "loop": false,
-      "legacy_wav": null,
-      "sources": [
-        "breath",
-        "bsb_barn_creak",
-        "bsb_gong_strike",
-        "cmb_flutter_0",
-        "vault_ir"
-      ],
-      "description": "Creaking stage timber, muffled moth-wing flutter, distant gong swell, and eerie breath."
-    },
-    {
-      "id": "study05_velvet_attack",
-      "name": "Study 05 Velvet Sleep: Attack",
-      "bank": "enemies_and_horror",
-      "subgroup": "study_05",
-      "wav": "wav/study05_velvet_attack.wav",
-      "duration_s": 1.38,
-      "sample_rate": 48000,
-      "channels": 1,
-      "peak_dbfs": -1.5,
-      "rms_dbfs": -13.34,
-      "loop": false,
-      "legacy_wav": null,
-      "sources": [
-        "bsb_gong_strike",
-        "cmb_sweep_1",
-        "cmb_voice_0",
-        "hide",
-        "vault_ir"
-      ],
-      "description": "Sudden heavy velvet drape whip, low theatre gong impact, and muffled vocal rasp."
-    },
-    {
-      "id": "study06_carbon_alert",
-      "name": "Study 06 Carbon Parish: Alert",
-      "bank": "enemies_and_horror",
-      "subgroup": "study_06",
-      "wav": "wav/study06_carbon_alert.wav",
-      "duration_s": 1.45,
-      "sample_rate": 48000,
-      "channels": 1,
-      "peak_dbfs": -1.5,
-      "rms_dbfs": -16.17,
-      "loop": false,
-      "legacy_wav": null,
-      "sources": [
-        "bsb_barn_lock",
-        "bsb_paper_rustle",
-        "cage_ir",
-        "cmb_throat"
-      ],
-      "description": "Dry newsprint rustle, heavy iron press latch, and hollow doubled throat breath."
-    },
-    {
-      "id": "study06_carbon_attack",
-      "name": "Study 06 Carbon Parish: Attack",
-      "bank": "enemies_and_horror",
-      "subgroup": "study_06",
-      "wav": "wav/study06_carbon_attack.wav",
-      "duration_s": 0.97,
-      "sample_rate": 48000,
-      "channels": 1,
-      "peak_dbfs": -1.5,
-      "rms_dbfs": -19.45,
-      "loop": false,
-      "legacy_wav": null,
-      "sources": [
-        "bsb_paper_rustle",
-        "cage_ir",
-        "cmb_clank1",
-        "cmb_closure_0",
-        "hammer"
-      ],
-      "description": "Slamming cast-iron platen press clack, tearing folio sheets, and metallic clank."
-    },
-    {
-      "id": "mimic_creak_lure",
-      "name": "Mimic: Coffer Creak Lure",
-      "bank": "enemies_and_horror",
-      "subgroup": "mimic",
-      "wav": "wav/mimic_creak_lure.wav",
-      "duration_s": 1.88,
-      "sample_rate": 48000,
-      "channels": 1,
-      "peak_dbfs": -1.5,
-      "rms_dbfs": -19.79,
-      "loop": false,
-      "legacy_wav": null,
-      "sources": [
-        "bsb_barn_creak",
-        "bsb_barn_lock",
-        "cmb_saliva",
-        "vault_ir"
-      ],
-      "description": "Deceptive iron latch click, slow groaning coffer lid creak, and wet breathing inside."
-    },
-    {
-      "id": "mimic_jaw_snap",
-      "name": "Mimic: Violent Jaw Snap",
-      "bank": "enemies_and_horror",
-      "subgroup": "mimic",
-      "wav": "wav/mimic_jaw_snap.wav",
-      "duration_s": 1.07,
-      "sample_rate": 48000,
-      "channels": 1,
-      "peak_dbfs": -1.5,
-      "rms_dbfs": -16.27,
-      "loop": false,
-      "legacy_wav": null,
-      "sources": [
-        "bsb_mud_squelch",
-        "bsb_twig_snap",
-        "cmb_closure_0",
-        "cmb_jaw0",
-        "cmb_snort",
-        "vault_ir"
-      ],
-      "description": "Explosive iron-and-bone jaw clamp, splintering teeth, wet gullet squelch, and feral snort."
-    },
-    {
-      "id": "mimic_defeat",
-      "name": "Mimic: Coffer Defeat Collapse",
-      "bank": "enemies_and_horror",
-      "subgroup": "mimic",
-      "wav": "wav/mimic_defeat.wav",
-      "duration_s": 1.44,
-      "sample_rate": 48000,
-      "channels": 1,
-      "peak_dbfs": -1.5,
-      "rms_dbfs": -20.16,
-      "loop": false,
-      "legacy_wav": null,
-      "sources": [
-        "bsb_iron_chain",
-        "bsb_mud_squelch",
-        "cmb_voice_0",
-        "thud",
-        "vault_ir"
-      ],
-      "description": "Shattering iron hinges, wet collapsing gullet, and heavy wooden-iron carcass fall."
-    },
-    {
-      "id": "doppelganger_whisper",
-      "name": "Doppelganger: Mirror Whisper",
-      "bank": "enemies_and_horror",
-      "subgroup": "doppelganger",
-      "wav": "wav/doppelganger_whisper.wav",
-      "duration_s": 1.535,
+      "duration_s": 1.48,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
@@ -349,12 +97,219 @@
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "bowed_string",
-        "breath",
-        "cmb_voice_0",
-        "vault_ir"
+        "oga_cur_snarls3",
+        "oga_cur_yucky5"
       ],
-      "description": "Uncanny reversed and forward layered human breath with glass harmonic resonance."
+      "description": "Wet botanical husk squelch and guttural orchard gurgle."
+    },
+    {
+      "id": "study03_orchard_attack",
+      "name": "Study 03 Orchard: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "study_03",
+      "wav": "wav/study03_orchard_attack.wav",
+      "duration_s": 1.1,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.53,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_13",
+        "oga_cur_yucky3"
+      ],
+      "description": "Violent botanical jaw snap and wet organic rind split."
+    },
+    {
+      "id": "study04_glaze_alert",
+      "name": "Study 04 Glaze: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "study_04",
+      "wav": "wav/study04_glaze_alert.wav",
+      "duration_s": 1.54,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.54,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_ghost",
+        "oga_cur_pixie"
+      ],
+      "description": "Kiln heat hiss, cracking vitreous glaze, and shimmering high chime."
+    },
+    {
+      "id": "study04_glaze_attack",
+      "name": "Study 04 Glaze: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "study_04",
+      "wav": "wav/study04_glaze_attack.wav",
+      "duration_s": 1.18,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.54,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_9",
+        "oga_cur_spirit_shout"
+      ],
+      "description": "Explosive vitrified glaze shard burst and sharp crystalline crunch."
+    },
+    {
+      "id": "study05_velvet_alert",
+      "name": "Study 05 Velvet: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "study_05",
+      "wav": "wav/study05_velvet_alert.wav",
+      "duration_s": 1.68,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -9.52,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_demon_call1",
+        "oga_cur_gmoan3"
+      ],
+      "description": "Dark velvet funeral moan, heavy resonance, and hollow ghostly exhale."
+    },
+    {
+      "id": "study05_velvet_attack",
+      "name": "Study 05 Velvet: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "study_05",
+      "wav": "wav/study05_velvet_attack.wav",
+      "duration_s": 1.32,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -7.43,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl3",
+        "oga_cur_snarl_atk"
+      ],
+      "description": "Feral velvet shroud lunge and deep predatory beast strike."
+    },
+    {
+      "id": "study06_carbon_alert",
+      "name": "Study 06 Carbon: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "study_06",
+      "wav": "wav/study06_carbon_alert.wav",
+      "duration_s": 1.37,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -15.83,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_4",
+        "oga_cur_snarls0"
+      ],
+      "description": "Carbon ledger mechanical ratchet resonance and dry clockwork rasp."
+    },
+    {
+      "id": "study06_carbon_attack",
+      "name": "Study 06 Carbon: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "study_06",
+      "wav": "wav/study06_carbon_attack.wav",
+      "duration_s": 0.99,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -16.09,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mp_4",
+        "oga_cur_mv1_10"
+      ],
+      "description": "Clockwork escapement release driving a sharp iron press strike."
+    },
+    {
+      "id": "mimic_creak_lure",
+      "name": "Mimic: Creak Lure",
+      "bank": "enemies_and_horror",
+      "subgroup": "mimic",
+      "wav": "wav/mimic_creak_lure.wav",
+      "duration_s": 1.72,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -10.85,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl1",
+        "oga_cur_gmoan4"
+      ],
+      "description": "Deceptive creaking timber-like vocal rasp hiding a low predatory growl."
+    },
+    {
+      "id": "mimic_jaw_snap",
+      "name": "Mimic: Jaw Snap",
+      "bank": "enemies_and_horror",
+      "subgroup": "mimic",
+      "wav": "wav/mimic_jaw_snap.wav",
+      "duration_s": 1.08,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.52,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mv1_2",
+        "oga_cur_snarl_atk"
+      ],
+      "description": "Sudden predatory lunge and splintering heavy jaw clamp."
+    },
+    {
+      "id": "mimic_defeat",
+      "name": "Mimic: Defeat",
+      "bank": "enemies_and_horror",
+      "subgroup": "mimic",
+      "wav": "wav/mimic_defeat.wav",
+      "duration_s": 1.4,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.37,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_die_beast",
+        "oga_cur_m2_12"
+      ],
+      "description": "Splintering chest collapse and guttural dying beast groan."
+    },
+    {
+      "id": "doppelganger_whisper",
+      "name": "Doppelganger: Whisper",
+      "bank": "enemies_and_horror",
+      "subgroup": "doppelganger",
+      "wav": "wav/doppelganger_whisper.wav",
+      "duration_s": 1.6,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.37,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_child_spirit",
+        "oga_cur_ghost"
+      ],
+      "description": "Spectral mirror-breath layered with an eerie high-register phantom moan."
     },
     {
       "id": "doppelganger_mirror_strike",
@@ -362,25 +317,22 @@
       "bank": "enemies_and_horror",
       "subgroup": "doppelganger",
       "wav": "wav/doppelganger_mirror_strike.wav",
-      "duration_s": 1.13,
+      "duration_s": 1.14,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -25.18,
+      "rms_dbfs": -11.23,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "breath",
-        "bsb_blade_scrape",
-        "bsb_knife_ping",
-        "cage_ir",
-        "pane"
+        "oga_cur_m2_8",
+        "oga_cur_spirit_shout"
       ],
-      "description": "Razor silver-blade ring, crystalline glass crack, and reversed breath slash."
+      "description": "Sharp mirrored lash fracturing glass with a piercing spectral shriek."
     },
     {
       "id": "doppelganger_shatter",
-      "name": "Doppelganger: Obsidian Shatter",
+      "name": "Doppelganger: Shatter",
       "bank": "enemies_and_horror",
       "subgroup": "doppelganger",
       "wav": "wav/doppelganger_shatter.wav",
@@ -388,145 +340,1767 @@
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -25.02,
+      "rms_dbfs": -12.48,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "breath",
-        "bsb_glass_shatter",
-        "bsb_knife_ping",
-        "vault_ir"
+        "oga_cur_die_pixie",
+        "oga_cur_mv1_7"
       ],
-      "description": "Catastrophic mirror glass explosion, ringing metallic shards, and fading reversed gasp."
+      "description": "Full silvered-mirror collapse into cascading crystalline shards and fading death wail."
     },
     {
       "id": "enemy_tackle_scuff",
       "name": "Enemy: Tackle Scuff",
       "bank": "enemies_and_horror",
-      "subgroup": "anatomy",
+      "subgroup": "shared",
       "wav": "wav/enemy_tackle_scuff.wav",
-      "duration_s": 1.1,
+      "duration_s": 0.99,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -16.62,
+      "rms_dbfs": -12.69,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "cmb_boots_leather_jump_01",
-        "cmb_gravel_1",
-        "effort",
-        "grit1",
-        "vault_ir"
+        "oga_cur_m2_10",
+        "oga_cur_snarl5"
       ],
-      "description": "Heavy gravel-stone slide, leather boot stomp, and strained vocal lunge effort."
+      "description": "Heavy lunging charge snarl and weighted tackle rush."
     },
     {
       "id": "enemy_stagger_open",
-      "name": "Enemy: Stagger Guard Break",
+      "name": "Enemy: Stagger Open",
       "bank": "enemies_and_horror",
-      "subgroup": "anatomy",
+      "subgroup": "shared",
       "wav": "wav/enemy_stagger_open.wav",
-      "duration_s": 1.2,
+      "duration_s": 1.16,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -14.26,
+      "rms_dbfs": -14.18,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "clank",
-        "cmb_hammer_2",
-        "cmb_throat",
-        "vault_ir"
+        "oga_cur_m2_14",
+        "oga_cur_mp_8"
       ],
-      "description": "Heavy iron-and-bone guard collapse, dull hammer thump, and ragged recoil gasp."
+      "description": "Reeling creature pain cry and heavy chest grunt exposing a stagger window."
     },
     {
       "id": "arterial_rupture",
       "name": "Anatomy: Arterial Rupture",
       "bank": "enemies_and_horror",
-      "subgroup": "anatomy",
+      "subgroup": "shared",
       "wav": "wav/arterial_rupture.wav",
-      "duration_s": 1.13,
+      "duration_s": 1.09,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -17.87,
+      "rms_dbfs": -14.1,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "bsb_mud_squelch",
-        "bsb_steam_hiss",
-        "bsb_twig_snap",
-        "cmb_saliva",
-        "vault_ir"
+        "oga_cur_yucky2",
+        "oga_cur_yucky4"
       ],
-      "description": "Visceral wet flesh tear, pressurized mud/ichor spray, and sharp bone-cartilage snap."
+      "description": "Visceral wet rupture bursting into pressurized organic splatter."
     },
     {
       "id": "bone_splinter_break",
       "name": "Anatomy: Bone Splinter Break",
       "bank": "enemies_and_horror",
-      "subgroup": "anatomy",
+      "subgroup": "shared",
       "wav": "wav/bone_splinter_break.wav",
-      "duration_s": 0.87,
+      "duration_s": 0.91,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -26.76,
+      "rms_dbfs": -15.24,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "bsb_twig_snap",
-        "cage_ir",
-        "cmb_jaw0",
-        "thud"
+        "oga_cur_m2_5",
+        "oga_cur_mv1_4"
       ],
-      "description": "Layered dry twig-and-jaw fractures with deep sub-thud and crumbling grit."
+      "description": "Deep structural bone snap with sharp dry splinter crunch."
     },
     {
       "id": "weakpoint_expose_pulse",
-      "name": "Anatomy: Weakpoint Expose Pulse",
+      "name": "Anatomy: Weak-Point Expose Pulse",
       "bank": "enemies_and_horror",
-      "subgroup": "anatomy",
+      "subgroup": "shared",
       "wav": "wav/weakpoint_expose_pulse.wav",
+      "duration_s": 1.48,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.29,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_ghost",
+        "oga_cur_pixie"
+      ],
+      "description": "Harmonic spectral pulse and resonant shimmering overtone signaling an exposed weak point."
+    },
+    {
+      "id": "enemy_defeat_collapse",
+      "name": "Enemy: Defeat Collapse",
+      "bank": "enemies_and_horror",
+      "subgroup": "shared",
+      "wav": "wav/enemy_defeat_collapse.wav",
+      "duration_s": 1.56,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.54,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl0",
+        "oga_cur_die_beast"
+      ],
+      "description": "Final dying beast groan and heavy weighted body collapse."
+    },
+    {
+      "id": "psx_ward_husk_alert",
+      "name": "PSX Quarantine Husk: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_1",
+      "wav": "wav/psx_ward_husk_alert.wav",
+      "duration_s": 1.24,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.86,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_gmoan1",
+        "oga_cur_m2_1"
+      ],
+      "description": "Split-rib quarantine shambler hollow undead moan and raspy growl."
+    },
+    {
+      "id": "psx_ward_husk_attack",
+      "name": "PSX Quarantine Husk: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_1",
+      "wav": "wav/psx_ward_husk_attack.wav",
+      "duration_s": 0.98,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.36,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl0",
+        "oga_cur_m2_10"
+      ],
+      "description": "Shambling split-rib lunge with guttural undead snap."
+    },
+    {
+      "id": "psx_gutter_crawler_alert",
+      "name": "PSX Gutter Malform: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_1",
+      "wav": "wav/psx_gutter_crawler_alert.wav",
+      "duration_s": 0.93,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -13.96,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_snarls2",
+        "oga_cur_yucky0"
+      ],
+      "description": "Low ankle-biter gutter malform rapid high-pitched snarl."
+    },
+    {
+      "id": "psx_gutter_crawler_attack",
+      "name": "PSX Gutter Malform: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_1",
+      "wav": "wav/psx_gutter_crawler_attack.wav",
+      "duration_s": 0.85,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -16.13,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_8",
+        "oga_cur_snarl_atk"
+      ],
+      "description": "Ferocious low ankle-snap lunge with wet yucky bite."
+    },
+    {
+      "id": "psx_kennel_hindring_alert",
+      "name": "PSX Kennel Hindring: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_1",
+      "wav": "wav/psx_kennel_hindring_alert.wav",
+      "duration_s": 1.17,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.17,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl1",
+        "oga_cur_snarl5"
+      ],
+      "description": "Scarred kennel bull-hound deep chest snarl and predatory growl."
+    },
+    {
+      "id": "psx_kennel_hindring_attack",
+      "name": "PSX Kennel Hindring: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_1",
+      "wav": "wav/psx_kennel_hindring_attack.wav",
+      "duration_s": 0.93,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -14.33,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mp_4",
+        "oga_cur_snarl_atk"
+      ],
+      "description": "Bull-hound throat lunge and heavy snapping bite."
+    },
+    {
+      "id": "psx_ink_orderly_alert",
+      "name": "PSX Inkbound Orderly: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_1",
+      "wav": "wav/psx_ink_orderly_alert.wav",
+      "duration_s": 1.38,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -9.7,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_demon_call1",
+        "oga_cur_ghost"
+      ],
+      "description": "Gaunt long-arm inkbound orderly hollow ghost sigh and dark demon whisper."
+    },
+    {
+      "id": "psx_ink_orderly_attack",
+      "name": "PSX Inkbound Orderly: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_1",
+      "wav": "wav/psx_ink_orderly_attack.wav",
+      "duration_s": 1.04,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.0,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_spirit_shout",
+        "oga_cur_yucky2"
+      ],
+      "description": "Long-arm inkbound lash with razor spirit shriek and wet splatter."
+    },
+    {
+      "id": "psx_theatre_butcher_alert",
+      "name": "PSX Ossuary Carver: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_2",
+      "wav": "wav/psx_theatre_butcher_alert.wav",
+      "duration_s": 1.26,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.14,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl2",
+        "oga_cur_mp_1"
+      ],
+      "description": "Ossuary carver heavy meat-cleaver beast growl and iron resonance."
+    },
+    {
+      "id": "psx_theatre_butcher_attack",
+      "name": "PSX Ossuary Carver: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_2",
+      "wav": "wav/psx_theatre_butcher_attack.wav",
+      "duration_s": 1.04,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -14.1,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mv1_1",
+        "oga_cur_snarl_atk"
+      ],
+      "description": "Heavy theatre cleaver chop and deep guttural butcher bark."
+    },
+    {
+      "id": "psx_dorsal_flayed_alert",
+      "name": "PSX Vertebral Specimen: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_2",
+      "wav": "wav/psx_dorsal_flayed_alert.wav",
+      "duration_s": 1.13,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -14.52,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_4",
+        "oga_cur_snarls0"
+      ],
+      "description": "Eyeless vertebral specimen raspy bone-chitter and shrill flayed shriek."
+    },
+    {
+      "id": "psx_dorsal_flayed_attack",
+      "name": "PSX Vertebral Specimen: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_2",
+      "wav": "wav/psx_dorsal_flayed_attack.wav",
+      "duration_s": 0.91,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -15.27,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_17",
+        "oga_cur_mv1_8",
+        "oga_cur_yucky1"
+      ],
+      "description": "Whip-fast spine-spur thrust with sharp snapping shriek."
+    },
+    {
+      "id": "psx_chorus_graft_alert",
+      "name": "PSX Suture Chorus: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_2",
+      "wav": "wav/psx_chorus_graft_alert.wav",
+      "duration_s": 1.5,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.98,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_child_spirit",
+        "oga_cur_demon_call"
+      ],
+      "description": "Four-skull suture chorus detuned multi-voice demon call and overlapping moans."
+    },
+    {
+      "id": "psx_chorus_graft_attack",
+      "name": "PSX Suture Chorus: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_2",
+      "wav": "wav/psx_chorus_graft_attack.wav",
+      "duration_s": 1.1,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.88,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_snarls3",
+        "oga_cur_spirit_shout"
+      ],
+      "description": "Four-skull dissonant spirit shriek chorus blast."
+    },
+    {
+      "id": "psx_gullet_specimen_alert",
+      "name": "PSX Theatre Maw-Stalker: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_2",
+      "wav": "wav/psx_gullet_specimen_alert.wav",
+      "duration_s": 1.28,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.99,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mv1_2",
+        "oga_cur_yucky3"
+      ],
+      "description": "Spider-legged theatre maw-stalker chitinous rattle and wet gullet growl."
+    },
+    {
+      "id": "psx_gullet_specimen_attack",
+      "name": "PSX Theatre Maw-Stalker: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_2",
+      "wav": "wav/psx_gullet_specimen_attack.wav",
+      "duration_s": 1.04,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -13.29,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_snarl_atk",
+        "oga_cur_yucky4"
+      ],
+      "description": "Vertical spider-maw crushing snap and wet gullet gulp."
+    },
+    {
+      "id": "psx_kiru_sentinel_alert",
+      "name": "PSX Kiru Boiler-Walker: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_3",
+      "wav": "wav/psx_kiru_sentinel_alert.wav",
+      "duration_s": 1.23,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -13.89,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_demon_growl",
+        "oga_cur_m2_2"
+      ],
+      "description": "Iron needle-stilt boiler-walker metallic comb-resonator growl and ring-mod servo whine."
+    },
+    {
+      "id": "psx_kiru_sentinel_attack",
+      "name": "PSX Kiru Boiler-Walker: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_3",
+      "wav": "wav/psx_kiru_sentinel_attack.wav",
+      "duration_s": 0.93,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -16.11,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_6",
+        "oga_cur_mp_2",
+        "oga_cur_mv1_4"
+      ],
+      "description": "Needle-stilt hydraulic piston thrust and sharp metallic snap."
+    },
+    {
+      "id": "psx_slag_toad_alert",
+      "name": "PSX Slag-Pipe Bloater: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_3",
+      "wav": "wav/psx_slag_toad_alert.wav",
+      "duration_s": 1.3,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.52,
+      "rms_dbfs": -8.17,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl3",
+        "oga_cur_yucky5"
+      ],
+      "description": "Cinder-pipe bloater deep resonant toad croak and simmering ember gurgle."
+    },
+    {
+      "id": "psx_slag_toad_attack",
+      "name": "PSX Slag-Pipe Bloater: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_3",
+      "wav": "wav/psx_slag_toad_attack.wav",
+      "duration_s": 1.04,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -13.17,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mp_3",
+        "oga_cur_yucky6"
+      ],
+      "description": "Slag-pipe pressurized cinder belch and eruptive wet blast."
+    },
+    {
+      "id": "psx_cinder_wisp_alert",
+      "name": "PSX Ember-Hook Wraith: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_3",
+      "wav": "wav/psx_cinder_wisp_alert.wav",
+      "duration_s": 1.36,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.97,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_ghost",
+        "oga_cur_gmoan5"
+      ],
+      "description": "Ember-hook flame wraith crackling pyre roar and high ghostly shimmer."
+    },
+    {
+      "id": "psx_cinder_wisp_attack",
+      "name": "PSX Ember-Hook Wraith: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_3",
+      "wav": "wav/psx_cinder_wisp_attack.wav",
+      "duration_s": 1.06,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -11.03,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_pixie",
+        "oga_cur_spirit_shout"
+      ],
+      "description": "Searing ember-hook flame lash and phantom hiss."
+    },
+    {
+      "id": "psx_furnace_glutton_alert",
+      "name": "PSX Furnace Glutton: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_3",
+      "wav": "wav/psx_furnace_glutton_alert.wav",
       "duration_s": 1.54,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -15.0,
+      "rms_dbfs": -8.12,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "bowed_string",
-        "breath",
-        "church_bell_kgeshev",
-        "vault_ir"
+        "oga_cur_bgrowl4",
+        "oga_cur_demon_growl"
       ],
-      "description": "Eerie taut bowed-string harmonic swell, reversed breath intake, and hollow chime."
+      "description": "Bloated furnace demon cavernous fire-roar and deep molten belly bellow."
     },
     {
-      "id": "enemy_defeat_collapse",
-      "name": "Enemy: Defeat Carcass Collapse",
+      "id": "psx_furnace_glutton_attack",
+      "name": "PSX Furnace Glutton: Attack",
       "bank": "enemies_and_horror",
-      "subgroup": "anatomy",
-      "wav": "wav/enemy_defeat_collapse.wav",
-      "duration_s": 1.59,
+      "subgroup": "psx_floor_3",
+      "wav": "wav/psx_furnace_glutton_attack.wav",
+      "duration_s": 1.2,
       "sample_rate": 48000,
       "channels": 1,
       "peak_dbfs": -1.5,
-      "rms_dbfs": -18.22,
+      "rms_dbfs": -10.74,
       "loop": false,
       "legacy_wav": null,
       "sources": [
-        "bsb_iron_chain",
-        "cmb_mud_steps_01",
-        "cmb_voice_0",
-        "thud",
-        "vault_ir"
+        "oga_cur_mp_6",
+        "oga_cur_mv1_3"
       ],
-      "description": "Final ragged vocal exhale, heavy body-weight floor thud, and settling iron gear."
+      "description": "Belly-maw furnace detonation with massive flame roar and heavy slam."
+    },
+    {
+      "id": "psx_flytrap_mantis_alert",
+      "name": "PSX Glasshouse Mantis: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_4",
+      "wav": "wav/psx_flytrap_mantis_alert.wav",
+      "duration_s": 1.14,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -14.62,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_snarls0",
+        "oga_cur_yucky1"
+      ],
+      "description": "Toothed botanical mantis wet snapping hiss and sharp insectoid snarl."
+    },
+    {
+      "id": "psx_flytrap_mantis_attack",
+      "name": "PSX Glasshouse Mantis: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_4",
+      "wav": "wav/psx_flytrap_mantis_attack.wav",
+      "duration_s": 0.98,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -14.57,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mv1_5",
+        "oga_cur_snarl_atk"
+      ],
+      "description": "Razor scythe-arm botanical slash and toothed flytrap snap."
+    },
+    {
+      "id": "psx_oculus_scarab_alert",
+      "name": "PSX Conservatory Oculus: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_4",
+      "wav": "wav/psx_oculus_scarab_alert.wav",
+      "duration_s": 1.03,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -12.99,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_7",
+        "oga_cur_pixie"
+      ],
+      "description": "Giant-eye chitin beetle high-frequency carapace clicks and shrill chirp."
+    },
+    {
+      "id": "psx_oculus_scarab_attack",
+      "name": "PSX Conservatory Oculus: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_4",
+      "wav": "wav/psx_oculus_scarab_attack.wav",
+      "duration_s": 0.89,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -16.27,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_8",
+        "oga_cur_mv1_10"
+      ],
+      "description": "Darting chitin ram with sharp carapace crack and shrill screech."
+    },
+    {
+      "id": "psx_briar_crawler_alert",
+      "name": "PSX Tendril Arachnid: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_4",
+      "wav": "wav/psx_briar_crawler_alert.wav",
+      "duration_s": 1.14,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -15.19,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_3",
+        "oga_cur_snarls3"
+      ],
+      "description": "Tendril crab-spider rapid thorny skitter and raspy snarl."
+    },
+    {
+      "id": "psx_briar_crawler_attack",
+      "name": "PSX Tendril Arachnid: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_4",
+      "wav": "wav/psx_briar_crawler_attack.wav",
+      "duration_s": 0.94,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.88,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mv1_7",
+        "oga_cur_yucky2"
+      ],
+      "description": "Briar tendril whip lash and thorny mandible snap."
+    },
+    {
+      "id": "psx_venom_wyrm_alert",
+      "name": "PSX Conservatory Wyrm: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_4",
+      "wav": "wav/psx_venom_wyrm_alert.wav",
+      "duration_s": 1.36,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -15.94,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_snarl5",
+        "oga_cur_yucky4"
+      ],
+      "description": "Venomous conservatory fang-maw serpent prolonged sibilant hiss and wet coil."
+    },
+    {
+      "id": "psx_venom_wyrm_attack",
+      "name": "PSX Conservatory Wyrm: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_4",
+      "wav": "wav/psx_venom_wyrm_attack.wav",
+      "duration_s": 1.04,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -13.88,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_snarl_atk",
+        "oga_cur_yucky3"
+      ],
+      "description": "Coiled serpent fang strike with venomous hiss and corrosive spit."
+    },
+    {
+      "id": "psx_lure_drifter_alert",
+      "name": "PSX Chancel Lure-Fiend: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_5",
+      "wav": "wav/psx_lure_drifter_alert.wav",
+      "duration_s": 1.38,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.0,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_gmoan2",
+        "oga_cur_yucky0"
+      ],
+      "description": "Bobbing needle-tooth chancel drifter eerie underwater moan and spectral shimmer."
+    },
+    {
+      "id": "psx_lure_drifter_attack",
+      "name": "PSX Chancel Lure-Fiend: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_5",
+      "wav": "wav/psx_lure_drifter_attack.wav",
+      "duration_s": 1.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -12.77,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_5",
+        "oga_cur_yucky5"
+      ],
+      "description": "Sudden needle-tooth aquatic snap and haunting shriek."
+    },
+    {
+      "id": "psx_mire_toad_alert",
+      "name": "PSX Bilge Croaker: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_5",
+      "wav": "wav/psx_mire_toad_alert.wav",
+      "duration_s": 1.32,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -15.64,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_yucky1",
+        "oga_cur_yucky6"
+      ],
+      "description": "Bilge-spitting mire croaker deep wet croak and bubbling throat swell."
+    },
+    {
+      "id": "psx_mire_toad_attack",
+      "name": "PSX Bilge Croaker: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_5",
+      "wav": "wav/psx_mire_toad_attack.wav",
+      "duration_s": 1.02,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -15.48,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mp_5",
+        "oga_cur_yucky3"
+      ],
+      "description": "Pressurized bilge-acid spit with wet croak and caustic splash."
+    },
+    {
+      "id": "psx_silt_slug_alert",
+      "name": "PSX Chancel Melter: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_5",
+      "wav": "wav/psx_silt_slug_alert.wav",
+      "duration_s": 1.34,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -13.43,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_gmoan3",
+        "oga_cur_yucky4"
+      ],
+      "description": "Gelatinous melting silt-slug slow wet oozing gurgle and dark suction."
+    },
+    {
+      "id": "psx_silt_slug_attack",
+      "name": "PSX Chancel Melter: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_5",
+      "wav": "wav/psx_silt_slug_attack.wav",
+      "duration_s": 1.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -14.34,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_11",
+        "oga_cur_yucky5"
+      ],
+      "description": "Corrosive gelatinous lunge bursting into heavy wet ooze."
+    },
+    {
+      "id": "psx_abyssal_angler_alert",
+      "name": "PSX Abyssal Angler: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_5",
+      "wav": "wav/psx_abyssal_angler_alert.wav",
+      "duration_s": 1.5,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.52,
+      "rms_dbfs": -9.56,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl5",
+        "oga_cur_yucky6"
+      ],
+      "description": "Deep-sea abyssal angler-man sub-aquatic monster bellow and cavernous gurgle."
+    },
+    {
+      "id": "psx_abyssal_angler_attack",
+      "name": "PSX Abyssal Angler: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_5",
+      "wav": "wav/psx_abyssal_angler_attack.wav",
+      "duration_s": 1.14,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -13.12,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mp_8",
+        "oga_cur_snarl_atk"
+      ],
+      "description": "Abyssal lantern-jaw crushing lunge with heavy dark-water slam."
+    },
+    {
+      "id": "psx_crest_stalker_alert",
+      "name": "PSX Scriptorium Crest-Hound: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_6",
+      "wav": "wav/psx_crest_stalker_alert.wav",
+      "duration_s": 1.19,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -13.18,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mv1_6",
+        "oga_cur_snarl5"
+      ],
+      "description": "Xeno-gothic crested hound-biped razor hiss and predatory stalker snarl."
+    },
+    {
+      "id": "psx_crest_stalker_attack",
+      "name": "PSX Scriptorium Crest-Hound: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_6",
+      "wav": "wav/psx_crest_stalker_attack.wav",
+      "duration_s": 0.93,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.48,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mv1_11",
+        "oga_cur_snarl_atk"
+      ],
+      "description": "Crested stalker rending claw swipe and sharp predatory snap."
+    },
+    {
+      "id": "psx_coral_archivist_alert",
+      "name": "PSX Flayed Seraph: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_6",
+      "wav": "wav/psx_coral_archivist_alert.wav",
+      "duration_s": 1.44,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.23,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_child_spirit",
+        "oga_cur_demon_call1"
+      ],
+      "description": "Flayed coral-starburst seraph eerie choral demon call and crystalline shimmer."
+    },
+    {
+      "id": "psx_coral_archivist_attack",
+      "name": "PSX Flayed Seraph: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_6",
+      "wav": "wav/psx_coral_archivist_attack.wav",
+      "duration_s": 1.08,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.1,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_9",
+        "oga_cur_spirit_shout"
+      ],
+      "description": "Starburst coral-shard seraphic shriek and crystalline lash."
+    },
+    {
+      "id": "psx_brass_kiru_alert",
+      "name": "PSX Armillary Kiru: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_6",
+      "wav": "wav/psx_brass_kiru_alert.wav",
+      "duration_s": 1.29,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.78,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_demon_growl",
+        "oga_cur_mv1_12"
+      ],
+      "description": "Brass armillary stilt-automaton bright brass comb-resonance and mechanical growl."
+    },
+    {
+      "id": "psx_brass_kiru_attack",
+      "name": "PSX Armillary Kiru: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_6",
+      "wav": "wav/psx_brass_kiru_attack.wav",
+      "duration_s": 0.95,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -16.98,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mp_7",
+        "oga_cur_mv1_13"
+      ],
+      "description": "Armillary brass piston slam and ringing metallic blade strike."
+    },
+    {
+      "id": "psx_scythe_warden_alert",
+      "name": "PSX Scriptorium Reaper: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_6",
+      "wav": "wav/psx_scythe_warden_alert.wav",
+      "duration_s": 1.5,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -9.62,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl3",
+        "oga_cur_demon_call1"
+      ],
+      "description": "Twin-scythe scriptorium executioner metallic blade resonance and solemn beast growl."
+    },
+    {
+      "id": "psx_scythe_warden_attack",
+      "name": "PSX Scriptorium Reaper: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_6",
+      "wav": "wav/psx_scythe_warden_attack.wav",
+      "duration_s": 1.1,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -14.05,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mp_10",
+        "oga_cur_mv1_14"
+      ],
+      "description": "Sweeping twin-scythe execution cleave with ringing iron resonance."
+    },
+    {
+      "id": "psx_viaduct_harvester_alert",
+      "name": "PSX Viaduct Harvester: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_7",
+      "wav": "wav/psx_viaduct_harvester_alert.wav",
+      "duration_s": 1.36,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.19,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_13",
+        "oga_cur_snarl5"
+      ],
+      "description": "Muscular two-hand viaduct hunter deep war-growl and heavy snarl."
+    },
+    {
+      "id": "psx_viaduct_harvester_attack",
+      "name": "PSX Viaduct Harvester: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_7",
+      "wav": "wav/psx_viaduct_harvester_attack.wav",
+      "duration_s": 1.08,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.21,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl1",
+        "oga_cur_m2_14"
+      ],
+      "description": "Two-handed harvesting overhead slam with crushing brute roar."
+    },
+    {
+      "id": "psx_parapet_husk_alert",
+      "name": "PSX Storm-Bitten Husk: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_7",
+      "wav": "wav/psx_parapet_husk_alert.wav",
+      "duration_s": 1.3,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.19,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_gmoan4",
+        "oga_cur_snarls0"
+      ],
+      "description": "Storm-bitten parapet spine-stalker wind-whipped hollow moan and dry rasp."
+    },
+    {
+      "id": "psx_parapet_husk_attack",
+      "name": "PSX Storm-Bitten Husk: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_7",
+      "wav": "wav/psx_parapet_husk_attack.wav",
+      "duration_s": 1.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -13.48,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_12",
+        "oga_cur_mv1_15"
+      ],
+      "description": "Wind-driven bone-spine slash with hollow howl."
+    },
+    {
+      "id": "psx_gale_hound_alert",
+      "name": "PSX Parapet Red-Hound: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_7",
+      "wav": "wav/psx_gale_hound_alert.wav",
+      "duration_s": 1.2,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -14.74,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_16",
+        "oga_cur_snarls3"
+      ],
+      "description": "Scarred parapet red-hound piercing wind-swept snarl and sharp hound bark."
+    },
+    {
+      "id": "psx_gale_hound_attack",
+      "name": "PSX Parapet Red-Hound: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_7",
+      "wav": "wav/psx_gale_hound_attack.wav",
+      "duration_s": 1.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -14.02,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mv1_16",
+        "oga_cur_snarls2"
+      ],
+      "description": "Gale-speed leaping hound bite and tearing feral snarl."
+    },
+    {
+      "id": "psx_tusk_colossus_alert",
+      "name": "PSX Viaduct Tusk-Brute: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_7",
+      "wav": "wav/psx_tusk_colossus_alert.wav",
+      "duration_s": 1.56,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -9.51,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl4",
+        "oga_cur_demon_growl"
+      ],
+      "description": "Massive 2.45m tusked juggernaut earth-shaking colossal beast bellow."
+    },
+    {
+      "id": "psx_tusk_colossus_attack",
+      "name": "PSX Viaduct Tusk-Brute: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_7",
+      "wav": "wav/psx_tusk_colossus_attack.wav",
+      "duration_s": 1.24,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.95,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_1",
+        "oga_cur_mp_6"
+      ],
+      "description": "Colossal tusk gore and seismic viaduct impact roar."
+    },
+    {
+      "id": "psx_reliquary_seraph_alert",
+      "name": "PSX Inverted Frill-Wraith: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_8",
+      "wav": "wav/psx_reliquary_seraph_alert.wav",
+      "duration_s": 1.52,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -9.83,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_demon_call",
+        "oga_cur_ghost"
+      ],
+      "description": "Crimson-gold bone-frill wraith cathedral chorus, ethereal moan, and shimmering resonance."
+    },
+    {
+      "id": "psx_reliquary_seraph_attack",
+      "name": "PSX Inverted Frill-Wraith: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_8",
+      "wav": "wav/psx_reliquary_seraph_attack.wav",
+      "duration_s": 1.14,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.51,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mv1_17",
+        "oga_cur_spirit_shout"
+      ],
+      "description": "Reliquary seraphic smite combining shimmering spirit shout and resonant brass ring."
+    },
+    {
+      "id": "psx_pyre_morph_alert",
+      "name": "PSX Reliquary Pyre-Hand: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_8",
+      "wav": "wav/psx_pyre_morph_alert.wav",
+      "duration_s": 1.44,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.9,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_gmoan2",
+        "oga_cur_snarl5"
+      ],
+      "description": "Ember-cored morphing fiend roaring pyre flames and shifting ghostly wail."
+    },
+    {
+      "id": "psx_pyre_morph_attack",
+      "name": "PSX Reliquary Pyre-Hand: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_8",
+      "wav": "wav/psx_pyre_morph_attack.wav",
+      "duration_s": 1.14,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.78,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mp_9",
+        "oga_cur_spirit_shout"
+      ],
+      "description": "Eruptive pyre-hand flame detonation and searing shriek."
+    },
+    {
+      "id": "psx_chasm_crawler_alert",
+      "name": "PSX Reliquary Multi-Limb: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_8",
+      "wav": "wav/psx_chasm_crawler_alert.wav",
+      "duration_s": 1.38,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -13.86,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl2",
+        "oga_cur_snarls3"
+      ],
+      "description": "Multi-armed digitigrade horror rapid clawing snarl and abyssal growl."
+    },
+    {
+      "id": "psx_chasm_crawler_attack",
+      "name": "PSX Reliquary Multi-Limb: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_8",
+      "wav": "wav/psx_chasm_crawler_attack.wav",
+      "duration_s": 1.08,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -15.79,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_15",
+        "oga_cur_mv1_18",
+        "oga_cur_mv1_9"
+      ],
+      "description": "Flurry of multi-armed rending strikes and deep predatory snap."
+    },
+    {
+      "id": "psx_ossuary_sovereign_alert",
+      "name": "PSX Sovereign Blade-Lord: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_8",
+      "wav": "wav/psx_ossuary_sovereign_alert.wav",
+      "duration_s": 1.74,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -9.24,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_demon_call",
+        "oga_cur_demon_growl",
+        "oga_cur_ghost"
+      ],
+      "description": "Final Boss gilded-bone blade-lord: dark choral majesty, metallic resonance, and sovereign roar."
+    },
+    {
+      "id": "psx_ossuary_sovereign_attack",
+      "name": "PSX Sovereign Blade-Lord: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_floor_8",
+      "wav": "wav/psx_ossuary_sovereign_attack.wav",
+      "duration_s": 1.3,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -9.93,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl5",
+        "oga_cur_mp_10",
+        "oga_cur_spirit_shout"
+      ],
+      "description": "Sovereign gilded blade-lord judgment cleave with ringing royal resonance and dark chorus."
+    },
+    {
+      "id": "psx_roamer_scout_alert",
+      "name": "PSX Oculus Skitter-Scout: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_roamer",
+      "wav": "wav/psx_roamer_scout_alert.wav",
+      "duration_s": 0.97,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.21,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_6",
+        "oga_cur_pixie"
+      ],
+      "description": "Iridescent beetle-eye roamer scout high-pitched chitin chirp and alert ping."
+    },
+    {
+      "id": "psx_roamer_scout_attack",
+      "name": "PSX Oculus Skitter-Scout: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_roamer",
+      "wav": "wav/psx_roamer_scout_attack.wav",
+      "duration_s": 0.85,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.96,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_8",
+        "oga_cur_pixie"
+      ],
+      "description": "Darting scout sting with sharp chitin snap and shrill chirp."
+    },
+    {
+      "id": "psx_roamer_caller_alert",
+      "name": "PSX Fourfold Chorus-Caller: Alert",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_roamer",
+      "wav": "wav/psx_roamer_caller_alert.wav",
+      "duration_s": 1.5,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.17,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_demon_call",
+        "oga_cur_spirit_shout"
+      ],
+      "description": "Fourfold screaming herald piercing multi-voice spirit call and echoing ritual chorus."
+    },
+    {
+      "id": "psx_roamer_caller_attack",
+      "name": "PSX Fourfold Chorus-Caller: Attack",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_roamer",
+      "wav": "wav/psx_roamer_caller_attack.wav",
+      "duration_s": 1.14,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.45,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_child_spirit",
+        "oga_cur_spirit_shout"
+      ],
+      "description": "Herald sonic scream wave layered with frantic multi-skull shriek."
+    },
+    {
+      "id": "psx_arch_biped_brute_stagger",
+      "name": "PSX Archetype (biped_brute): Stagger",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_biped_brute_stagger.wav",
+      "duration_s": 1.06,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.85,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_11",
+        "oga_cur_mp_8"
+      ],
+      "description": "Biped brute reeling pain grunt and staggered snarl."
+    },
+    {
+      "id": "psx_arch_biped_brute_death",
+      "name": "PSX Archetype (biped_brute): Death",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_biped_brute_death.wav",
+      "duration_s": 1.46,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.52,
+      "rms_dbfs": -9.81,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_die_beast",
+        "oga_cur_m2_15"
+      ],
+      "description": "Heavy biped brute dying beast groan and weighted collapse."
+    },
+    {
+      "id": "psx_arch_quadruped_stalker_stagger",
+      "name": "PSX Archetype (quadruped_stalker): Stagger",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_quadruped_stalker_stagger.wav",
+      "duration_s": 0.91,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -14.1,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_m2_17",
+        "oga_cur_snarls0"
+      ],
+      "description": "Quadruped stalker sharp startled yelp and recoil snap."
+    },
+    {
+      "id": "psx_arch_quadruped_stalker_death",
+      "name": "PSX Archetype (quadruped_stalker): Death",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_quadruped_stalker_death.wav",
+      "duration_s": 1.19,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -11.43,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_die_beast",
+        "oga_cur_snarls2"
+      ],
+      "description": "Quadruped hound-stalker dying yelp and collapsing snarl."
+    },
+    {
+      "id": "psx_arch_arachnid_carapace_stagger",
+      "name": "PSX Archetype (arachnid_carapace): Stagger",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_arachnid_carapace_stagger.wav",
+      "duration_s": 0.87,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.52,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mv1_8",
+        "oga_cur_pixie"
+      ],
+      "description": "Arachnid carapace sharp shell crack and startled chitinous chirp."
+    },
+    {
+      "id": "psx_arch_arachnid_carapace_death",
+      "name": "PSX Archetype (arachnid_carapace): Death",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_arachnid_carapace_death.wav",
+      "duration_s": 1.25,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.18,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_die_pixie",
+        "oga_cur_mv1_9"
+      ],
+      "description": "Arachnid carapace shattering chitin collapse and dying shrill hiss."
+    },
+    {
+      "id": "psx_arch_floating_horror_stagger",
+      "name": "PSX Archetype (floating_horror): Stagger",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_floating_horror_stagger.wav",
+      "duration_s": 1.1,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.81,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_die_pixie",
+        "oga_cur_gmoan5"
+      ],
+      "description": "Floating horror jarring ethereal recoil moan and fractured shimmer."
+    },
+    {
+      "id": "psx_arch_floating_horror_death",
+      "name": "PSX Archetype (floating_horror): Death",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_floating_horror_death.wav",
+      "duration_s": 1.57,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.51,
+      "rms_dbfs": -9.62,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_ghost",
+        "oga_cur_gmoan1"
+      ],
+      "description": "Floating horror dissolving spectral wail fading into ethereal shimmer."
+    },
+    {
+      "id": "psx_arch_construct_bot_stagger",
+      "name": "PSX Archetype (construct_bot): Stagger",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_construct_bot_stagger.wav",
+      "duration_s": 0.97,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -17.59,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mp_7",
+        "oga_cur_mv1_12"
+      ],
+      "description": "Construct automaton jammed metallic grind and sharp stagger clang."
+    },
+    {
+      "id": "psx_arch_construct_bot_death",
+      "name": "PSX Archetype (construct_bot): Death",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_construct_bot_death.wav",
+      "duration_s": 1.55,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.42,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_die_beast",
+        "oga_cur_mp_6"
+      ],
+      "description": "Construct automaton winding down metallic power-off groan and iron collapse."
+    },
+    {
+      "id": "psx_arch_toad_bloater_stagger",
+      "name": "PSX Archetype (toad_bloater): Stagger",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_toad_bloater_stagger.wav",
+      "duration_s": 1.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -12.56,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_yucky0",
+        "oga_cur_yucky2"
+      ],
+      "description": "Toad bloater stunned hollow croak and wet slime slosh."
+    },
+    {
+      "id": "psx_arch_toad_bloater_death",
+      "name": "PSX Archetype (toad_bloater): Death",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_toad_bloater_death.wav",
+      "duration_s": 1.42,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.75,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_die_beast",
+        "oga_cur_yucky6"
+      ],
+      "description": "Toad bloater wet gastric rupture, dying croak deflation, and heavy splash."
+    },
+    {
+      "id": "psx_arch_serpent_worm_stagger",
+      "name": "PSX Archetype (serpent_worm): Stagger",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_serpent_worm_stagger.wav",
+      "duration_s": 0.96,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -15.25,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_snarls0",
+        "oga_cur_yucky1"
+      ],
+      "description": "Serpent worm recoiling hiss and wet scale slap."
+    },
+    {
+      "id": "psx_arch_serpent_worm_death",
+      "name": "PSX Archetype (serpent_worm): Death",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_serpent_worm_death.wav",
+      "duration_s": 1.36,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -13.0,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_snarl5",
+        "oga_cur_yucky4"
+      ],
+      "description": "Serpent worm deflating venomous hiss and wet collapsing slither."
+    },
+    {
+      "id": "psx_arch_many_headed_stagger",
+      "name": "PSX Archetype (many_headed): Stagger",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_many_headed_stagger.wav",
+      "duration_s": 1.08,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -10.26,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_mv1_15",
+        "oga_cur_spirit_shout"
+      ],
+      "description": "Many-headed chorus staggered overlapping gasps and disrupted call."
+    },
+    {
+      "id": "psx_arch_many_headed_death",
+      "name": "PSX Archetype (many_headed): Death",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_many_headed_death.wav",
+      "duration_s": 1.54,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -9.83,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_demon_call",
+        "oga_cur_die_pixie"
+      ],
+      "description": "Many-headed chorus dying dissonant multi-voice collapse and fading shriek."
+    },
+    {
+      "id": "psx_arch_cc0_3d_stagger",
+      "name": "PSX Archetype (cc0_3d): Stagger",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_cc0_3d_stagger.wav",
+      "duration_s": 1.18,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -9.17,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_bgrowl2",
+        "oga_cur_mp_8"
+      ],
+      "description": "Landmark horror deep resonant stagger roar."
+    },
+    {
+      "id": "psx_arch_cc0_3d_death",
+      "name": "PSX Archetype (cc0_3d): Death",
+      "bank": "enemies_and_horror",
+      "subgroup": "psx_archetypes",
+      "wav": "wav/psx_arch_cc0_3d_death.wav",
+      "duration_s": 1.62,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "rms_dbfs": -9.52,
+      "loop": false,
+      "legacy_wav": null,
+      "sources": [
+        "oga_cur_demon_growl",
+        "oga_cur_die_beast"
+      ],
+      "description": "Landmark horror massive dying bellow and vault-shaking collapse."
     }
   ]
 }

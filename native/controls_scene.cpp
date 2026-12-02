@@ -137,18 +137,18 @@ struct ControlsScene::State {
     const RelicWeapon* relic(const std::string& key) const {
         return rhythmEnabled && relicSet ? relicSet->get(key) : nullptr;
     }
-    const RelicWeapon* psxEnemy(int key,unsigned variant=0)const {
-        if(!rhythmEnabled || !psx || !dungeon)return nullptr;
+    std::string psxEnemyId(int key,unsigned variant=0)const {
+        if(!rhythmEnabled || !psx || !dungeon)return {};
         const auto room=DungeonRun::woundRoom(key);
         const auto floor=dungeon::DungeonLayout::district(room);
-        if(floor<0 || floor>=8)return nullptr;
+        if(floor<0 || floor>=8)return {};
         // A room/slot identity is deterministic across visits and checkpoint
         // restores, while the saved encounter ID still owns combat and wounds.
         const std::string id=variant ? rhythmFlanks.at(variant-1).id : dungeonDenizen(dungeon->speciesAt(key));
         const auto response=attacks.at("actors").at(id).at("attack").value("response",std::string{});
         const unsigned roll=chamberNoise(dungeon->seed, key+int(variant)*7919);
         // Both roster roamers can appear in any district, but only rarely.
-        if((roll&63u)==0)return &psx->enemy(floor,4u+((roll>>6)&1u));
+        if((roll&63u)==0)return psx->enemyId(floor,4u+((roll>>6)&1u));
         // Visiting patrols stay close to the connecting end of the district.
         const auto [station,total]=dungeon->layout.floorStation(room);
         int sourceFloor=floor;
@@ -160,7 +160,11 @@ struct ControlsScene::State {
         static constexpr unsigned dodge[8][2]={{1,2},{1,3},{0,3},{2,0},{2,3},{0,2},{2,3},{1,2}};
         static constexpr unsigned ranged[8][2]={{1,2},{2,3},{1,2},{1,3},{0,1},{0,1},{2,3},{0,3}};
         const auto& candidates=response=="intercept_and_return"?ranged[sourceFloor]:response=="evade_sideways"?dodge[sourceFloor]:guard[sourceFloor];
-        return &psx->enemy(sourceFloor,candidates[(roll>>8)&1u]);
+        return psx->enemyId(sourceFloor,candidates[(roll>>8)&1u]);
+    }
+    const RelicWeapon* psxEnemy(int key,unsigned variant=0)const {
+        const auto id=psxEnemyId(key,variant);
+        return id.empty()?nullptr:&psx->enemyById(id);
     }
     float psxFrame(const RelicWeapon& model,int stage,double attack,double stagger,bool lead=true,float gait=0.f)const {
         if(stage>=4)return model.clipFrame("stagger",1.f);
@@ -295,10 +299,24 @@ struct ControlsScene::State {
         }
         return stamp;
     }
+    void emitRhythmHit(rhythm::Action action,bool onBeat,Vec3 at){
+        if(!rhythmEnabled || !dungeon)return;
+        const bool ranged=action==rhythm::Action::Shot || action==rhythm::Action::Riposte;
+        const bool melee=action==rhythm::Action::Slash || action==rhythm::Action::Stab || action==rhythm::Action::Counter;
+        if(!ranged && !melee)return;
+        const char* cue=ranged?(onBeat?"rhythm_gunshot_on_beat":"rhythm_gunshot_off_beat"):
+                               (onBeat?"rhythm_melee_on_beat":"rhythm_melee_off_beat");
+        emit(sfx::combat(cue),at,1.f,onBeat?SoundPriority::Foreground:SoundPriority::Normal);
+    }
+    void emitRhythmMiss(bool ranged,Vec3 at){
+        if(!rhythmEnabled || !dungeon || !combatMotion.active())return;
+        emit(sfx::combat(ranged?"rhythm_gunshot_miss":"rhythm_melee_miss"),at,1.f,SoundPriority::Normal);
+    }
     void rhythmGrade(rhythm::Action action,const std::string& weapon,Vec3 at,
                      std::optional<RhythmStamp> stored={},std::optional<Vec3> movement={}){
         const auto stamp=stored.value_or(rhythmStamp());
         if(rhythmEnabled && dungeon && !weapon.empty()){
+            emitRhythmHit(action,stamp.onBeat,at);
             const int chain=nocteState.act(action,stamp.onBeat);
             if(nocteState.mode==nocte::Mode::Wallrun && stamp.onBeat &&
                (action==rhythm::Action::Counter || action==rhythm::Action::Riposte))combatMotion.slingshot();
@@ -452,7 +470,8 @@ struct ControlsScene::State {
         if(boxLoad(key))return std::string("item_")+event;
         return (inv.definition(key).kind==Kind::Item?"item_"+key:"item")+"_"+event;
     }
-    void combat(const char* group,const std::string& id,const char* cue,Vec3 p,float gain=1,bool overhead=false){
+    void combat(const char* group,const std::string& id,const char* cue,Vec3 p,float gain=1,bool overhead=false,
+                const std::string& psxId={}){
         const std::string_view action=cue;
         const auto priority=action=="step"?SoundPriority::Background:
             (action=="tell" || action=="counter_tell" || action=="counter" || action=="weakpoint" || action=="alert" || action=="open" || action=="death")?
@@ -485,6 +504,12 @@ struct ControlsScene::State {
                 if(action=="alert")replacement="doppelganger_whisper";
                 else if(action=="attack" || action=="counter")replacement="doppelganger_mirror_strike";
                 else if(action=="death")replacement="doppelganger_shatter";
+            }else if(!psxId.empty() && psx){
+                const auto arch=psx->enemyArchetype(psxId);
+                if(action=="alert")replacement="psx_"+psxId+"_alert";
+                else if(action=="attack" || action=="counter")replacement="psx_"+psxId+"_attack";
+                else if(action=="death")replacement=arch.empty()?"enemy_defeat_collapse":"psx_arch_"+arch+"_death";
+                else if(action=="stagger" || action=="open")replacement=arch.empty()?"enemy_stagger_open":"psx_arch_"+arch+"_stagger";
             }else if(dungeon && (action=="alert" || action=="attack" || action=="counter")){
                 replacement="study"+std::string(sfx::studyForLevel(dungeon->layout.room().level).family)+
                             (action=="alert"?"_alert":"_attack");
@@ -498,13 +523,14 @@ struct ControlsScene::State {
                     move.value("response",std::string{})=="evade_sideways"?"cue_dodge_tell":"cue_block_tell";
                 emit(sfx::combat(kind),p,gain,priority);return;
             }
-            if(action=="open")replacement="enemy_stagger_open";
+            if(action=="open" && replacement.empty())replacement="enemy_stagger_open";
             if(!replacement.empty()){emit(sfx::enemy(replacement),p,gain,priority);return;}
         }
         emit(soundIndex.at(group).at(id).at(cue).get<std::string>(),p,gain,priority);
     }
     void enemySound(const char* cue,float gain=1){
-        combat("enemies",dungeon?dungeon->actorId():"warden",cue,targetCenter(),gain);
+        combat("enemies",dungeon?dungeon->actorId():"warden",cue,targetCenter(),gain,false,
+               dungeon?psxEnemyId(dungeon->residentKey()):std::string{});
     }
     int residentStage()const{return injuryStage(target->health(),target->maximumHealth());}
     Vec3 enemySocket(const DungeonRun& run,Pose pose,int stage,double seconds,bool counter,
@@ -737,7 +763,8 @@ struct ControlsScene::State {
             rupture(point,direction,f.foot.y,injuryStage(hp,f.foe->maximumHealth()),fx);
         if(!hp || hit.opened){f.due=-1;f.animation=-1;f.flashTime=0;}
         if(hit.healthLoss)sentence.onComboHit(int(slot)+1,livingSentenceSlots());
-        combat("enemies",f.id,!hp?"death":hit.opened?"open":hit.healthLoss?"stagger":"hit",point);
+        combat("enemies",f.id,!hp?"death":hit.opened?"open":hit.healthLoss?"stagger":"hit",point,1,false,
+               dungeon?psxEnemyId(dungeon->residentKey(),unsigned(slot)+1):std::string{});
     }
     Vec3 flankEmitter(const RhythmFlank& f,int stage,double seconds,Vec3 aim)const{
         const auto& run=*dungeon;
@@ -851,7 +878,7 @@ struct ControlsScene::State {
             f.source=flankEmitter(f,stage,f.animation,f.aim);
             if(until>0)continue;
             f.lastStrike=f.due;f.due=-1;f.flashTime=.13f;
-            combat("enemies",f.id,"attack",f.source);
+            combat("enemies",f.id,"attack",f.source,1,false,psxEnemyId(dungeon->residentKey(),unsigned(i)+1));
             if(!touches(chest,f.source,f.aim,.23f) || !room.lineOfSight(f.source,chest)){
                 // Player dodged cleanly -> skip Same-Enemy Combo, advance to next enemy.
                 sentence.onCueResolved(int(i)+1,false,true,livingSentenceSlots());
@@ -951,7 +978,7 @@ struct ControlsScene::State {
                 const auto end=chest+dir*.35f;
                 const float travel=float(seconds*rhythmClock.rate())*(dist+.35f)/aperture;
                 clock.bolts.push_back({from,end,from,0,travel,0,.09f,true,false,++contactSerial});
-                combat("enemies",run.actorId(),"attack",from);
+                combat("enemies",run.actorId(),"attack",from,1,false,psxEnemyId(run.residentKey()));
             }
         }
         if(clock.seconds>=0){
@@ -1325,7 +1352,7 @@ struct ControlsScene::State {
             rupture(contact,iron::unit(contact-motion.head.p),dungeon->denizen.y,residentStage(),fx);
             if(target->health()==0)dungeon->attack.interrupt();
         }
-        if(!weapon.empty())combat("weapons",weapon,precision?"weakpoint":"hit",contact);
+        if(!weapon.empty() && !(rhythmEnabled && dungeon))combat("weapons",weapon,precision?"weakpoint":"hit",contact);
         if(target->health()==0)enemySound("death");
         else if(result.opened)enemySound("open");
         else if(result.healthLoss)enemySound("stagger",.65f);
@@ -1828,7 +1855,8 @@ struct ControlsScene::State {
         }else{
             rememberWound(true);
             rupture(end,direction,dungeon->partner->y,injuryStage(foe.health(),foe.maximumHealth()),runeTrail->dynamics);
-            combat("enemies",dungeon->actorId(true),foe.health()?"stagger":"death",end);
+            combat("enemies",dungeon->actorId(true),foe.health()?"stagger":"death",end,1,false,
+                   psxEnemyId(dungeon->residentKey(true)));
             if(!foe.health())dropResidentLoot(true);
         }
     }
@@ -2638,7 +2666,8 @@ struct ControlsScene::State {
                         constexpr const char* shots[]{"ammo_ball_shot","ammo_heavy_shot","ammo_cinder_shot","ammo_bile_shot","ammo_aether_shot"};
                         const auto family=w.at("family").get<std::string>();
                         const char* report=ammo==Ammo::Plain && family=="pistol"?"pistol_fire":
-                                           ammo==Ammo::Plain && family=="rifle"?"rifle_fire":shots[int(ammo)];
+                                           ammo==Ammo::Plain && family=="rifle"?"rifle_fire":
+                                           ammo==Ammo::Plain && family=="crossbow"?"crossbow_loose":shots[int(ammo)];
                         emit(sfx::combat(report),shotPoint,1.f,SoundPriority::Normal);
                     }
                     const auto& stats=profiles.at("projectiles").at(w.at("actions").at(returning?"riposte":"fire").at("projectile").get<std::string>());
@@ -2702,9 +2731,13 @@ struct ControlsScene::State {
                            (dungeon && !dungeon->layout.room().lineOfSight(center,position)))return;
                         auto hit=foe.sweepGuard(h);
                         if(hit.guardLoss){
-                            if(rhythmEnabled && dungeon && rhythmClock.onBeat()){
-                                player.champion.train(practiceSkill(balance.weapon(player.weapon(h)).at("actions").at("strike")),1);
-                                showBeatBonus(1);
+                            if(rhythmEnabled && dungeon){
+                                const bool onBeat=rhythmClock.onBeat();
+                                emitRhythmHit(rhythm::Action::Slash,onBeat,position);
+                                if(onBeat){
+                                    player.champion.train(practiceSkill(balance.weapon(player.weapon(h)).at("actions").at("strike")),1);
+                                    showBeatBonus(1);
+                                }
                             }
                             flash(false,hit.opened?"stagger_break":"intercept_spark",position,position-center,
                                   {g.spring.strokeSpeed(),strike.at("power"),g.spring.strokeSeconds()});
@@ -2724,7 +2757,7 @@ struct ControlsScene::State {
             }
         }else g.spin={};
         g.cutting=ready && (swing.parrying || (swing.active && length(swing.to-swing.from)>.25f*dt));
-        if(!ready || !swing.active) {if(g.ticket) target->miss(g.ticket); g.ticket=0;return;}
+        if(!ready || !swing.active) {if(g.ticket){emitRhythmMiss(false,swing.to); target->miss(g.ticket);} g.ticket=0;return;}
         if(swing.started && !needsBrace && g.pressed && g.throwArmed && !chainGrip[h] &&
            !chainPerformance.active()){
             throwBlade(h,id,vec(face.at("center")),balance.weapon(player.weapon(h)).at("actions").at("strike"),
@@ -2738,7 +2771,7 @@ struct ControlsScene::State {
         const float force=balance.weapon(player.weapon(h)).at("actions").at(target->counterOpening()?"counter":"strike").at("power").get<float>();
         const AttackDynamics strokeFx{g.spring.strokeSpeed(),force*(1.f+.5f*swing.followThrough),g.spring.strokeSeconds()};
         if(swing.started) {
-            if(g.ticket) target->miss(g.ticket);
+            if(g.ticket){emitRhythmMiss(false,swing.to); target->miss(g.ticket);}
             g.clip=target->exposed()?"counter":"strike";g.clipTime=0;
             g.ticket=target->begin(h,target->exposed()?"counter":"strike",Ammo::Plain,liveRhythmFlank(0) || liveRhythmFlank(1));
             weaponFlash(w.at("actions").at(target->counterOpening()?"counter":"strike"),"stroke_qualified",swing.to,swing.to-swing.from,strokeFx);
@@ -3407,6 +3440,7 @@ struct ControlsScene::State {
             for(auto i=bolts.begin();i!=bolts.end();) {
                 auto* thrown=i->throwHand<0?nullptr:&grip[i->throwHand].thrown;
                 if(thrown && (!*thrown || (*thrown)->seconds<=.18f)){
+                    emitRhythmMiss(false,i->p);
                     target->miss(i->ticket);i=bolts.erase(i);continue;
                 }
                 const auto action=thrown?rhythm::Action::Stab:rhythm::Action::Shot;
@@ -3471,6 +3505,7 @@ struct ControlsScene::State {
                     next.y<dungeon->layout.room().height(next.x,next.z):
                     next.y<room.floorAt(next) || next.x<room.minX || next.x>room.maxX || next.z<room.minZ || next.z>room.maxZ)){
                     if(fraction<1.f)flash(false,"intercept_spark",next,iron::unit(i->velocity)*-1.f,i->fx);
+                    emitRhythmMiss(thrown==nullptr,next);
                     target->miss(i->ticket);i=bolts.erase(i);
                 }
                 else ++i;

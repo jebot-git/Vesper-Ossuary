@@ -1,7 +1,9 @@
 #include "dungeon_audio.hpp"
 #include "redesigned_sfx.hpp"
 #include <SDL.h>
+#include <fstream>
 #include <iostream>
+#include <set>
 
 namespace {
 using namespace vesper::vr;
@@ -75,6 +77,65 @@ int main(int argc,char** argv) try {
         mixer.update({}, {&detail,1}, "", 1);
         const auto played=ears(mixer,48000);
         require(played[0]>0 && played[1]>0,"Redesigned architectural cue inaudible");
+    }
+    for(const std::string_view cue:{
+            "rhythm_melee_on_beat","rhythm_melee_off_beat","rhythm_melee_miss",
+            "rhythm_gunshot_on_beat","rhythm_gunshot_off_beat","rhythm_gunshot_miss",
+            "crossbow_loose","relic_cast","contact_cast_rune",
+            "intercept_catch","riposte_return",
+            "cue_block_tell","cue_dodge_tell","cue_volley_tell"}){
+        mixer.silence();
+        const SoundEvent event{vesper::sfx::combat(cue),{0,0,-1},1,SoundPriority::Foreground};
+        mixer.update({}, {&event,1}, "", 1);
+        const auto played=ears(mixer,48000);
+        require(played[0]>0 && played[1]>0,"Redesigned combat cue missing or inaudible");
+    }
+    for(const std::string_view cue:{
+            "study01_caisson_alert","study01_caisson_attack",
+            "study02_meridian_alert","study02_meridian_attack",
+            "study03_orchard_alert","study03_orchard_attack",
+            "study04_glaze_alert","study04_glaze_attack",
+            "study05_velvet_alert","study05_velvet_attack",
+            "study06_carbon_alert","study06_carbon_attack",
+            "mimic_creak_lure","mimic_jaw_snap","mimic_defeat",
+            "doppelganger_whisper","doppelganger_mirror_strike","doppelganger_shatter",
+            "enemy_tackle_scuff","enemy_stagger_open","arterial_rupture",
+            "bone_splinter_break","weakpoint_expose_pulse","enemy_defeat_collapse"}){
+        mixer.silence();
+        const SoundEvent event{vesper::sfx::enemy(cue),{0,0,-1},1,SoundPriority::Foreground};
+        mixer.update({}, {&event,1}, "", 1);
+        const auto played=ears(mixer,48000);
+        require(played[0]>0 && played[1]>0,"Redesigned enemy cue missing or inaudible");
+    }
+    {
+        std::ifstream psxStream(std::filesystem::path(argv[1])/"prototypes/cc0_enemy_roster_psx/manifest.json");
+        require(bool(psxStream),"Missing PSX enemy roster manifest");
+        const auto psxManifest=nlohmann::json::parse(psxStream);
+        const auto& enemies=psxManifest.at("enemies");
+        require(enemies.size()==34,"Expected 34 PSX roster enemies");
+        std::set<std::string> archetypes;
+        for(const auto& row:enemies){
+            const auto id=row.at("id").get<std::string>();
+            const auto& archField=row.at("archetype");
+            archetypes.insert(archField.is_string()?archField.get<std::string>():std::string("cc0_3d"));
+            for(const char* suffix:{"_alert","_attack"}){
+                mixer.silence();
+                const SoundEvent event{vesper::sfx::enemy("psx_"+id+suffix),{0,0,-1},1,SoundPriority::Foreground};
+                mixer.update({}, {&event,1}, "", 1);
+                const auto played=ears(mixer,48000);
+                require(played[0]>0 && played[1]>0,"PSX per-enemy cue missing or inaudible");
+            }
+        }
+        require(archetypes.size()==9,"Expected 9 PSX enemy archetypes");
+        for(const auto& arch:archetypes){
+            for(const char* suffix:{"_death","_stagger"}){
+                mixer.silence();
+                const SoundEvent event{vesper::sfx::enemy("psx_arch_"+arch+suffix),{0,0,-1},1,SoundPriority::Foreground};
+                mixer.update({}, {&event,1}, "", 1);
+                const auto played=ears(mixer,48000);
+                require(played[0]>0 && played[1]>0,"PSX archetype state cue missing or inaudible");
+            }
+        }
     }
     mixer.silence();
     // Identical bed starts, but different chamber seeds schedule the

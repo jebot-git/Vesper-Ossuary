@@ -2,149 +2,146 @@
   "sword_sabre_swing": {
     "wav": "wav/sword_sabre_swing.wav",
     "stems": [
-      "bsb_blade_scrape",
-      "cmb_quiver_leather_squeeze_02",
-      "cmb_sweep_1"
+      "oga_rpg_swing1",
+      "oga_sn_sword3",
+      "oga_swish_1"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_blade_scrape",
       "cage_ir",
-      "cmb_quiver_leather_squeeze_02",
-      "cmb_sweep_1"
+      "oga_rpg_swing1",
+      "oga_sn_sword3",
+      "oga_swish_1"
     ]
   },
   "sword_estoc_thrust": {
     "wav": "wav/sword_estoc_thrust.wav",
     "stems": [
-      "bsb_knife_ping",
-      "cmb_draw_1",
-      "cmb_sweep_2"
+      "oga_rpg_unsheathe2",
+      "oga_sn_sword8",
+      "oga_swish_12"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_knife_ping",
       "cage_ir",
-      "cmb_draw_1",
-      "cmb_sweep_2"
+      "oga_rpg_unsheathe2",
+      "oga_sn_sword8",
+      "oga_swish_12"
     ]
   },
   "polearm_sweep": {
     "wav": "wav/polearm_sweep.wav",
     "stems": [
-      "bsb_iron_chain",
-      "cmb_stroke_1",
-      "cmb_sweep_3"
+      "oga_rpg_swing2",
+      "oga_sn_sword5",
+      "oga_swish_5"
     ],
     "irs": [
       "vault_ir"
     ],
     "all_sources": [
-      "bsb_iron_chain",
-      "cmb_stroke_1",
-      "cmb_sweep_3",
+      "oga_rpg_swing2",
+      "oga_sn_sword5",
+      "oga_swish_5",
       "vault_ir"
     ]
   },
   "polearm_overhead": {
     "wav": "wav/polearm_overhead.wav",
     "stems": [
-      "bsb_blade_scrape",
-      "cmb_boots_leather_jump_01",
-      "cmb_sweep_3"
+      "oga_bfh_rock_hit1",
+      "oga_rpg_swing3",
+      "oga_sn_sword1"
     ],
     "irs": [
       "vault_ir"
     ],
     "all_sources": [
-      "bsb_blade_scrape",
-      "cmb_boots_leather_jump_01",
-      "cmb_sweep_3",
+      "oga_bfh_rock_hit1",
+      "oga_rpg_swing3",
+      "oga_sn_sword1",
       "vault_ir"
     ]
   },
   "pistol_fire": {
     "wav": "wav/pistol_fire.wav",
     "stems": [
-      "bsb_barn_lock",
-      "cmb_cannon_1",
-      "cmb_quiver_leather_squeeze_02",
-      "cmb_range_1"
+      "oga_bang_shot2",
+      "oga_bmac_clipload2",
+      "oga_kurt_22_magnum",
+      "oga_kurt_black_powder"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_barn_lock",
       "cage_ir",
-      "cmb_cannon_1",
-      "cmb_quiver_leather_squeeze_02",
-      "cmb_range_1"
+      "oga_bang_shot2",
+      "oga_bmac_clipload2",
+      "oga_kurt_22_magnum",
+      "oga_kurt_black_powder"
     ]
   },
   "pistol_cylinder_flick": {
     "wav": "wav/pistol_cylinder_flick.wav",
     "stems": [
-      "bsb_barn_lock",
-      "cmb_clank1",
-      "cmb_rattle1"
+      "oga_bmac_clipload1",
+      "oga_bmac_singlebullet1",
+      "oga_dawith_zipclick"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_barn_lock",
       "cage_ir",
-      "cmb_clank1",
-      "cmb_rattle1"
+      "oga_bmac_clipload1",
+      "oga_bmac_singlebullet1",
+      "oga_dawith_zipclick"
     ]
   },
   "rifle_fire": {
     "wav": "wav/rifle_fire.wav",
     "stems": [
-      "bsb_barn_lock",
-      "bsb_iron_chain",
-      "cmb_cannon_2",
-      "cmb_range_2"
+      "oga_bmac_clipload1",
+      "oga_tabasco_mosin",
+      "oga_tabasco_sks"
     ],
     "irs": [
       "vault_ir"
     ],
     "all_sources": [
-      "bsb_barn_lock",
-      "bsb_iron_chain",
-      "cmb_cannon_2",
-      "cmb_range_2",
+      "oga_bmac_clipload1",
+      "oga_tabasco_mosin",
+      "oga_tabasco_sks",
       "vault_ir"
     ]
   },
   "rifle_lever_cycle": {
     "wav": "wav/rifle_lever_cycle.wav",
     "stems": [
-      "bsb_barn_lock",
-      "bsb_iron_chain",
-      "catch",
-      "cmb_clank1"
+      "oga_bmac_clipload2",
+      "oga_springy_cock",
+      "oga_zer0_rack"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_barn_lock",
-      "bsb_iron_chain",
       "cage_ir",
-      "catch",
-      "cmb_clank1"
+      "oga_bmac_clipload2",
+      "oga_springy_cock",
+      "oga_zer0_rack"
     ]
   },
   "crossbow_loose": {
     "wav": "wav/crossbow_loose.wav",
     "stems": [
-      "cmb_arrow_feathers_01",
+      "oga_kenney_mlatch",
+      "oga_swish_12",
       "plucked_string"
     ],
     "irs": [
@@ -152,7 +149,8 @@
     ],
     "all_sources": [
       "cage_ir",
-      "cmb_arrow_feathers_01",
+      "oga_kenney_mlatch",
+      "oga_swish_12",
       "plucked_string"
     ]
   },
@@ -160,283 +158,383 @@
     "wav": "wav/relic_cast.wav",
     "stems": [
       "bowed_string",
-      "bsb_bottle_clink",
-      "bsb_steam_hiss"
+      "oga_magic1",
+      "oga_steam1"
     ],
     "irs": [
       "vault_ir"
     ],
     "all_sources": [
       "bowed_string",
-      "bsb_bottle_clink",
-      "bsb_steam_hiss",
+      "oga_magic1",
+      "oga_steam1",
       "vault_ir"
     ]
   },
   "ammo_ball_shot": {
     "wav": "wav/ammo_ball_shot.wav",
     "stems": [
-      "bsb_barn_lock",
-      "cmb_clank1",
-      "cmb_range_3"
+      "oga_kurt_22_pistol",
+      "oga_ogrebane_metal3",
+      "oga_tabasco_cz"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_barn_lock",
       "cage_ir",
-      "cmb_clank1",
-      "cmb_range_3"
+      "oga_kurt_22_pistol",
+      "oga_ogrebane_metal3",
+      "oga_tabasco_cz"
     ]
   },
   "ammo_heavy_shot": {
     "wav": "wav/ammo_heavy_shot.wav",
     "stems": [
-      "cmb_cannon_3",
-      "cmb_range_2",
-      "thud"
+      "oga_bang_cannon1",
+      "oga_kurt_black_powder",
+      "oga_tabasco_shotty"
     ],
     "irs": [
       "vault_ir"
     ],
     "all_sources": [
-      "cmb_cannon_3",
-      "cmb_range_2",
-      "thud",
+      "oga_bang_cannon1",
+      "oga_kurt_black_powder",
+      "oga_tabasco_shotty",
       "vault_ir"
     ]
   },
   "ammo_cinder_shot": {
     "wav": "wav/ammo_cinder_shot.wav",
     "stems": [
-      "bsb_steam_hiss",
-      "cmb_range_1",
-      "fire"
+      "fire",
+      "oga_bang_bang5",
+      "oga_kurt_black_powder"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_steam_hiss",
       "cage_ir",
-      "cmb_range_1",
-      "fire"
+      "fire",
+      "oga_bang_bang5",
+      "oga_kurt_black_powder"
     ]
   },
   "ammo_bile_shot": {
     "wav": "wav/ammo_bile_shot.wav",
     "stems": [
-      "bsb_glass_shatter",
-      "bsb_mud_squelch",
-      "cmb_range_3"
+      "oga_bang_shot3",
+      "oga_bfh_breaking1",
+      "oga_remaxim_animal"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_glass_shatter",
-      "bsb_mud_squelch",
       "cage_ir",
-      "cmb_range_3"
+      "oga_bang_shot3",
+      "oga_bfh_breaking1",
+      "oga_remaxim_animal"
     ]
   },
   "ammo_aether_shot": {
     "wav": "wav/ammo_aether_shot.wav",
     "stems": [
       "bowed_string",
-      "bsb_knife_ping",
-      "cmb_range_1"
+      "oga_kurt_unknown",
+      "oga_sfx100_bell1"
     ],
     "irs": [
       "vault_ir"
     ],
     "all_sources": [
       "bowed_string",
-      "bsb_knife_ping",
-      "cmb_range_1",
+      "oga_kurt_unknown",
+      "oga_sfx100_bell1",
       "vault_ir"
     ]
   },
   "contact_edge": {
     "wav": "wav/contact_edge.wav",
     "stems": [
-      "bsb_blade_scrape",
-      "bsb_mud_squelch",
-      "bsb_twig_snap"
+      "oga_remaxim_animal",
+      "oga_remaxim_sword",
+      "oga_rpg80_blade1"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_blade_scrape",
-      "bsb_mud_squelch",
-      "bsb_twig_snap",
-      "cage_ir"
+      "cage_ir",
+      "oga_remaxim_animal",
+      "oga_remaxim_sword",
+      "oga_rpg80_blade1"
     ]
   },
   "contact_point_weakpoint": {
     "wav": "wav/contact_point_weakpoint.wav",
     "stems": [
-      "bsb_bottle_clink",
-      "bsb_glass_shatter",
-      "bsb_twig_snap"
+      "oga_bfh_breaking2",
+      "oga_bfh_wood_break1",
+      "oga_rpg_metal_ringing"
     ],
     "irs": [
       "vault_ir"
     ],
     "all_sources": [
-      "bsb_bottle_clink",
-      "bsb_glass_shatter",
-      "bsb_twig_snap",
+      "oga_bfh_breaking2",
+      "oga_bfh_wood_break1",
+      "oga_rpg_metal_ringing",
       "vault_ir"
     ]
   },
   "contact_blunt_stagger": {
     "wav": "wav/contact_blunt_stagger.wav",
     "stems": [
-      "bsb_twig_snap",
-      "cmb_hammer_1",
-      "thud"
+      "oga_bfh_wood_break3",
+      "oga_remaxim_melee",
+      "oga_sn_impact5"
     ],
     "irs": [
       "vault_ir"
     ],
     "all_sources": [
-      "bsb_twig_snap",
-      "cmb_hammer_1",
-      "thud",
+      "oga_bfh_wood_break3",
+      "oga_remaxim_melee",
+      "oga_sn_impact5",
       "vault_ir"
     ]
   },
   "contact_parry_steel": {
     "wav": "wav/contact_parry_steel.wav",
     "stems": [
-      "bsb_blade_scrape",
-      "bsb_knife_ping",
-      "clank"
+      "oga_bfh_metal_hit1",
+      "oga_rpg_metal_ringing",
+      "oga_sn_clash3"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_blade_scrape",
-      "bsb_knife_ping",
       "cage_ir",
-      "clank"
+      "oga_bfh_metal_hit1",
+      "oga_rpg_metal_ringing",
+      "oga_sn_clash3"
     ]
   },
   "contact_counter_strike": {
     "wav": "wav/contact_counter_strike.wav",
     "stems": [
-      "bsb_knife_ping",
-      "cmb_hammer_2"
+      "oga_rpg80_metal1",
+      "oga_sn_clash7",
+      "oga_sn_impact3"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_knife_ping",
       "cage_ir",
-      "cmb_hammer_2"
+      "oga_rpg80_metal1",
+      "oga_sn_clash7",
+      "oga_sn_impact3"
     ]
   },
   "contact_cast_rune": {
     "wav": "wav/contact_cast_rune.wav",
     "stems": [
-      "bowed_string",
-      "bsb_bottle_clink",
-      "bsb_gong_strike"
+      "oga_magic3",
+      "oga_pwl_bell1",
+      "oga_sfx100_gong1"
     ],
     "irs": [
       "vault_ir"
     ],
     "all_sources": [
-      "bowed_string",
-      "bsb_bottle_clink",
-      "bsb_gong_strike",
+      "oga_magic3",
+      "oga_pwl_bell1",
+      "oga_sfx100_gong1",
       "vault_ir"
     ]
   },
   "intercept_catch": {
     "wav": "wav/intercept_catch.wav",
     "stems": [
-      "bsb_bottle_clink",
-      "bsb_knife_ping",
-      "catch"
+      "oga_kenney_draw1",
+      "oga_kenney_mclick",
+      "oga_pwl_bell2"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_bottle_clink",
-      "bsb_knife_ping",
       "cage_ir",
-      "catch"
+      "oga_kenney_draw1",
+      "oga_kenney_mclick",
+      "oga_pwl_bell2"
     ]
   },
   "riposte_return": {
     "wav": "wav/riposte_return.wav",
     "stems": [
-      "bsb_bottle_clink",
-      "bsb_knife_ping",
-      "cmb_sweep_2"
+      "oga_kenney_draw2",
+      "oga_sfx100_bell2",
+      "oga_swish_1"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_bottle_clink",
-      "bsb_knife_ping",
       "cage_ir",
-      "cmb_sweep_2"
+      "oga_kenney_draw2",
+      "oga_sfx100_bell2",
+      "oga_swish_1"
     ]
   },
   "cue_block_tell": {
     "wav": "wav/cue_block_tell.wav",
     "stems": [
-      "bsb_blade_scrape",
-      "cmb_clank1"
+      "oga_mech_clank1",
+      "oga_scrape3",
+      "oga_sn_clash3"
     ],
     "irs": [
       "cage_ir"
     ],
     "all_sources": [
-      "bsb_blade_scrape",
       "cage_ir",
-      "cmb_clank1"
+      "oga_mech_clank1",
+      "oga_scrape3",
+      "oga_sn_clash3"
     ]
   },
   "cue_dodge_tell": {
     "wav": "wav/cue_dodge_tell.wav",
     "stems": [
-      "cmb_gravel_1",
-      "cmb_snort",
-      "cmb_sweep_3"
+      "oga_cre2_attack1",
+      "oga_step_gravel",
+      "oga_swish_5"
     ],
     "irs": [
       "vault_ir"
     ],
     "all_sources": [
-      "cmb_gravel_1",
-      "cmb_snort",
-      "cmb_sweep_3",
+      "oga_cre2_attack1",
+      "oga_step_gravel",
+      "oga_swish_5",
       "vault_ir"
     ]
   },
   "cue_volley_tell": {
     "wav": "wav/cue_volley_tell.wav",
     "stems": [
-      "bsb_bottle_clink",
-      "cmb_flutter_0"
+      "oga_kenney_cloth1",
+      "oga_magic7",
+      "oga_pwl_bell2"
     ],
     "irs": [
       "vault_ir"
     ],
     "all_sources": [
-      "bsb_bottle_clink",
-      "cmb_flutter_0",
+      "oga_kenney_cloth1",
+      "oga_magic7",
+      "oga_pwl_bell2",
       "vault_ir"
+    ]
+  },
+  "rhythm_melee_on_beat": {
+    "wav": "wav/rhythm_melee_on_beat.wav",
+    "stems": [
+      "oga_pwl_bell2",
+      "oga_remaxim_sword",
+      "oga_sfx100_slam1",
+      "oga_sfx100v2_metal_hit2",
+      "oga_sn_clash3"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "cage_ir",
+      "oga_pwl_bell2",
+      "oga_remaxim_sword",
+      "oga_sfx100_slam1",
+      "oga_sfx100v2_metal_hit2",
+      "oga_sn_clash3"
+    ]
+  },
+  "rhythm_melee_off_beat": {
+    "wav": "wav/rhythm_melee_off_beat.wav",
+    "stems": [
+      "oga_bfh_wood_hit2",
+      "oga_sfx100v2_wood_hit1",
+      "oga_sn_impact8"
+    ],
+    "irs": [],
+    "all_sources": [
+      "oga_bfh_wood_hit2",
+      "oga_sfx100v2_wood_hit1",
+      "oga_sn_impact8"
+    ]
+  },
+  "rhythm_melee_miss": {
+    "wav": "wav/rhythm_melee_miss.wav",
+    "stems": [
+      "oga_rpg80_lock1",
+      "oga_sfx100v2_air2",
+      "oga_swish_10"
+    ],
+    "irs": [],
+    "all_sources": [
+      "oga_rpg80_lock1",
+      "oga_sfx100v2_air2",
+      "oga_swish_10"
+    ]
+  },
+  "rhythm_gunshot_on_beat": {
+    "wav": "wav/rhythm_gunshot_on_beat.wav",
+    "stems": [
+      "oga_bang_shot2",
+      "oga_kurt_22_magnum",
+      "oga_ogrebane_metal1",
+      "oga_sfx100_bell2"
+    ],
+    "irs": [
+      "cage_ir"
+    ],
+    "all_sources": [
+      "cage_ir",
+      "oga_bang_shot2",
+      "oga_kurt_22_magnum",
+      "oga_ogrebane_metal1",
+      "oga_sfx100_bell2"
+    ]
+  },
+  "rhythm_gunshot_off_beat": {
+    "wav": "wav/rhythm_gunshot_off_beat.wav",
+    "stems": [
+      "oga_bang_shot3",
+      "oga_bfh_hit10"
+    ],
+    "irs": [],
+    "all_sources": [
+      "oga_bang_shot3",
+      "oga_bfh_hit10"
+    ]
+  },
+  "rhythm_gunshot_miss": {
+    "wav": "wav/rhythm_gunshot_miss.wav",
+    "stems": [
+      "oga_dawith_zipclick",
+      "oga_pauliuw_dryfire",
+      "oga_sfx100v2_air2"
+    ],
+    "irs": [],
+    "all_sources": [
+      "oga_dawith_zipclick",
+      "oga_pauliuw_dryfire",
+      "oga_sfx100v2_air2"
     ]
   }
 }

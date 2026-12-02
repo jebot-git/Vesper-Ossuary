@@ -2,282 +2,996 @@
   "study01_caisson_alert": {
     "wav": "wav/study01_caisson_alert.wav",
     "stems": [
-      "boiler",
-      "bsb_steam_hiss",
-      "gate_metal",
-      "vault_ir",
-      "water"
+      "oga_cur_bgrowl4",
+      "oga_cur_demon_growl"
     ],
-    "ir": "vault_ir",
-    "description": "Flooded iron boiler groan, pressure-valve steam hiss, and heavy wet flange shift."
+    "ir": null,
+    "description": "Flooded iron caisson metallic comb-groan and deep sub-heavy bellow."
   },
   "study01_caisson_attack": {
     "wav": "wav/study01_caisson_attack.wav",
     "stems": [
-      "bsb_iron_chain",
-      "bsb_steam_hiss",
-      "cmb_boots_leather_jump_01",
-      "thud",
-      "vault_ir"
+      "oga_cur_mp_6",
+      "oga_cur_mv1_1"
     ],
-    "ir": "vault_ir",
-    "description": "Violent steam purge, heavy iron chain slam, and flooded flange boot stomp."
+    "ir": null,
+    "description": "Heavy iron caisson slam and violent pressurized metallic surge."
   },
   "study02_meridian_alert": {
     "wav": "wav/study02_meridian_alert.wav",
     "stems": [
-      "bowed_string",
-      "breath",
-      "bsb_knife_ping",
-      "cage_ir",
-      "cmb_rattle1"
+      "oga_cur_ghost",
+      "oga_cur_snarl5"
     ],
-    "ir": "cage_ir",
-    "description": "Taut bowed wire scrape, brass compass rattle, and frost-hollow polar breath."
+    "ir": null,
+    "description": "Taut meridian wire-like metallic resonance and hollow polar sigh."
   },
   "study02_meridian_attack": {
     "wav": "wav/study02_meridian_attack.wav",
     "stems": [
-      "bsb_blade_scrape",
-      "bsb_knife_ping",
-      "cage_ir",
-      "cmb_snort",
-      "cmb_sweep_2"
+      "oga_cur_mp_2",
+      "oga_cur_mv1_4"
     ],
-    "ir": "cage_ir",
-    "description": "Razor magnetic needle-blade draw, taut wire whip, and metallic ping impact."
+    "ir": null,
+    "description": "Razor magnetic needle-blade metallic snap and high wire whip."
   },
   "study03_orchard_alert": {
     "wav": "wav/study03_orchard_alert.wav",
     "stems": [
-      "bsb_mud_squelch",
-      "cmb_hiss0",
-      "cmb_saliva",
-      "leaves",
-      "vault_ir"
+      "oga_cur_snarls3",
+      "oga_cur_yucky5"
     ],
-    "ir": "vault_ir",
-    "description": "Wet botanical husk squelch, rustling dry orchard leaves, and guttural hiss."
+    "ir": null,
+    "description": "Wet botanical husk squelch and guttural orchard gurgle."
   },
   "study03_orchard_attack": {
     "wav": "wav/study03_orchard_attack.wav",
     "stems": [
-      "bsb_mud_squelch",
-      "bsb_twig_snap",
-      "cmb_claw0",
-      "cmb_jaw0",
-      "vault_ir"
+      "oga_cur_m2_13",
+      "oga_cur_yucky3"
     ],
-    "ir": "vault_ir",
-    "description": "Violent second-mouth jaw snap, splintering twig/bone crunch, and wet rind split."
+    "ir": null,
+    "description": "Violent botanical jaw snap and wet organic rind split."
   },
   "study04_glaze_alert": {
     "wav": "wav/study04_glaze_alert.wav",
     "stems": [
-      "bsb_bottle_clink",
-      "bsb_steam_hiss",
-      "fire",
-      "pane",
-      "vault_ir"
+      "oga_cur_ghost",
+      "oga_cur_pixie"
     ],
-    "ir": "vault_ir",
-    "description": "Stress-cracking kiln porcelain, hollow glass chime, and dry ember hiss."
+    "ir": null,
+    "description": "Kiln heat hiss, cracking vitreous glaze, and shimmering high chime."
   },
   "study04_glaze_attack": {
     "wav": "wav/study04_glaze_attack.wav",
     "stems": [
-      "bsb_bottle_clink",
-      "bsb_glass_shatter",
-      "cmb_hammer_1",
-      "vault_ir"
+      "oga_cur_m2_9",
+      "oga_cur_spirit_shout"
     ],
-    "ir": "vault_ir",
-    "description": "Explosive glazed porcelain shatter, heavy kiln hammer thump, and flying shards."
+    "ir": null,
+    "description": "Explosive vitrified glaze shard burst and sharp crystalline crunch."
   },
   "study05_velvet_alert": {
     "wav": "wav/study05_velvet_alert.wav",
     "stems": [
-      "breath",
-      "bsb_barn_creak",
-      "bsb_gong_strike",
-      "cmb_flutter_0",
-      "vault_ir"
+      "oga_cur_demon_call1",
+      "oga_cur_gmoan3"
     ],
-    "ir": "vault_ir",
-    "description": "Creaking stage timber, muffled moth-wing flutter, distant gong swell, and eerie breath."
+    "ir": null,
+    "description": "Dark velvet funeral moan, heavy resonance, and hollow ghostly exhale."
   },
   "study05_velvet_attack": {
     "wav": "wav/study05_velvet_attack.wav",
     "stems": [
-      "bsb_gong_strike",
-      "cmb_sweep_1",
-      "cmb_voice_0",
-      "hide",
-      "vault_ir"
+      "oga_cur_bgrowl3",
+      "oga_cur_snarl_atk"
     ],
-    "ir": "vault_ir",
-    "description": "Sudden heavy velvet drape whip, low theatre gong impact, and muffled vocal rasp."
+    "ir": null,
+    "description": "Feral velvet shroud lunge and deep predatory beast strike."
   },
   "study06_carbon_alert": {
     "wav": "wav/study06_carbon_alert.wav",
     "stems": [
-      "bsb_barn_lock",
-      "bsb_paper_rustle",
-      "cage_ir",
-      "cmb_throat"
+      "oga_cur_m2_4",
+      "oga_cur_snarls0"
     ],
-    "ir": "cage_ir",
-    "description": "Dry newsprint rustle, heavy iron press latch, and hollow doubled throat breath."
+    "ir": null,
+    "description": "Carbon ledger mechanical ratchet resonance and dry clockwork rasp."
   },
   "study06_carbon_attack": {
     "wav": "wav/study06_carbon_attack.wav",
     "stems": [
-      "bsb_paper_rustle",
-      "cage_ir",
-      "cmb_clank1",
-      "cmb_closure_0",
-      "hammer"
+      "oga_cur_mp_4",
+      "oga_cur_mv1_10"
     ],
-    "ir": "cage_ir",
-    "description": "Slamming cast-iron platen press clack, tearing folio sheets, and metallic clank."
+    "ir": null,
+    "description": "Clockwork escapement release driving a sharp iron press strike."
   },
   "mimic_creak_lure": {
     "wav": "wav/mimic_creak_lure.wav",
     "stems": [
-      "bsb_barn_creak",
-      "bsb_barn_lock",
-      "cmb_saliva",
-      "vault_ir"
+      "oga_cur_bgrowl1",
+      "oga_cur_gmoan4"
     ],
-    "ir": "vault_ir",
-    "description": "Deceptive iron latch click, slow groaning coffer lid creak, and wet breathing inside."
+    "ir": null,
+    "description": "Deceptive creaking timber-like vocal rasp hiding a low predatory growl."
   },
   "mimic_jaw_snap": {
     "wav": "wav/mimic_jaw_snap.wav",
     "stems": [
-      "bsb_mud_squelch",
-      "bsb_twig_snap",
-      "cmb_closure_0",
-      "cmb_jaw0",
-      "cmb_snort",
-      "vault_ir"
+      "oga_cur_mv1_2",
+      "oga_cur_snarl_atk"
     ],
-    "ir": "vault_ir",
-    "description": "Explosive iron-and-bone jaw clamp, splintering teeth, wet gullet squelch, and feral snort."
+    "ir": null,
+    "description": "Sudden predatory lunge and splintering heavy jaw clamp."
   },
   "mimic_defeat": {
     "wav": "wav/mimic_defeat.wav",
     "stems": [
-      "bsb_iron_chain",
-      "bsb_mud_squelch",
-      "cmb_voice_0",
-      "thud",
-      "vault_ir"
+      "oga_cur_die_beast",
+      "oga_cur_m2_12"
     ],
-    "ir": "vault_ir",
-    "description": "Shattering iron hinges, wet collapsing gullet, and heavy wooden-iron carcass fall."
+    "ir": null,
+    "description": "Splintering chest collapse and guttural dying beast groan."
   },
   "doppelganger_whisper": {
     "wav": "wav/doppelganger_whisper.wav",
     "stems": [
-      "bowed_string",
-      "breath",
-      "cmb_voice_0",
-      "vault_ir"
+      "oga_cur_child_spirit",
+      "oga_cur_ghost"
     ],
-    "ir": "vault_ir",
-    "description": "Uncanny reversed and forward layered human breath with glass harmonic resonance."
+    "ir": null,
+    "description": "Spectral mirror-breath layered with an eerie high-register phantom moan."
   },
   "doppelganger_mirror_strike": {
     "wav": "wav/doppelganger_mirror_strike.wav",
     "stems": [
-      "breath",
-      "bsb_blade_scrape",
-      "bsb_knife_ping",
-      "cage_ir",
-      "pane"
+      "oga_cur_m2_8",
+      "oga_cur_spirit_shout"
     ],
-    "ir": "cage_ir",
-    "description": "Razor silver-blade ring, crystalline glass crack, and reversed breath slash."
+    "ir": null,
+    "description": "Sharp mirrored lash fracturing glass with a piercing spectral shriek."
   },
   "doppelganger_shatter": {
     "wav": "wav/doppelganger_shatter.wav",
     "stems": [
-      "breath",
-      "bsb_glass_shatter",
-      "bsb_knife_ping",
-      "vault_ir"
+      "oga_cur_die_pixie",
+      "oga_cur_mv1_7"
     ],
-    "ir": "vault_ir",
-    "description": "Catastrophic mirror glass explosion, ringing metallic shards, and fading reversed gasp."
+    "ir": null,
+    "description": "Full silvered-mirror collapse into cascading crystalline shards and fading death wail."
   },
   "enemy_tackle_scuff": {
     "wav": "wav/enemy_tackle_scuff.wav",
     "stems": [
-      "cmb_boots_leather_jump_01",
-      "cmb_gravel_1",
-      "effort",
-      "grit1",
-      "vault_ir"
+      "oga_cur_m2_10",
+      "oga_cur_snarl5"
     ],
-    "ir": "vault_ir",
-    "description": "Heavy gravel-stone slide, leather boot stomp, and strained vocal lunge effort."
+    "ir": null,
+    "description": "Heavy lunging charge snarl and weighted tackle rush."
   },
   "enemy_stagger_open": {
     "wav": "wav/enemy_stagger_open.wav",
     "stems": [
-      "clank",
-      "cmb_hammer_2",
-      "cmb_throat",
-      "vault_ir"
+      "oga_cur_m2_14",
+      "oga_cur_mp_8"
     ],
-    "ir": "vault_ir",
-    "description": "Heavy iron-and-bone guard collapse, dull hammer thump, and ragged recoil gasp."
+    "ir": null,
+    "description": "Reeling creature pain cry and heavy chest grunt exposing a stagger window."
   },
   "arterial_rupture": {
     "wav": "wav/arterial_rupture.wav",
     "stems": [
-      "bsb_mud_squelch",
-      "bsb_steam_hiss",
-      "bsb_twig_snap",
-      "cmb_saliva",
-      "vault_ir"
+      "oga_cur_yucky2",
+      "oga_cur_yucky4"
     ],
-    "ir": "vault_ir",
-    "description": "Visceral wet flesh tear, pressurized mud/ichor spray, and sharp bone-cartilage snap."
+    "ir": null,
+    "description": "Visceral wet rupture bursting into pressurized organic splatter."
   },
   "bone_splinter_break": {
     "wav": "wav/bone_splinter_break.wav",
     "stems": [
-      "bsb_twig_snap",
-      "cage_ir",
-      "cmb_jaw0",
-      "thud"
+      "oga_cur_m2_5",
+      "oga_cur_mv1_4"
     ],
-    "ir": "cage_ir",
-    "description": "Layered dry twig-and-jaw fractures with deep sub-thud and crumbling grit."
+    "ir": null,
+    "description": "Deep structural bone snap with sharp dry splinter crunch."
   },
   "weakpoint_expose_pulse": {
     "wav": "wav/weakpoint_expose_pulse.wav",
     "stems": [
-      "bowed_string",
-      "breath",
-      "church_bell_kgeshev",
-      "vault_ir"
+      "oga_cur_ghost",
+      "oga_cur_pixie"
     ],
-    "ir": "vault_ir",
-    "description": "Eerie taut bowed-string harmonic swell, reversed breath intake, and hollow chime."
+    "ir": null,
+    "description": "Harmonic spectral pulse and resonant shimmering overtone signaling an exposed weak point."
   },
   "enemy_defeat_collapse": {
     "wav": "wav/enemy_defeat_collapse.wav",
     "stems": [
-      "bsb_iron_chain",
-      "cmb_mud_steps_01",
-      "cmb_voice_0",
-      "thud",
-      "vault_ir"
+      "oga_cur_bgrowl0",
+      "oga_cur_die_beast"
     ],
-    "ir": "vault_ir",
-    "description": "Final ragged vocal exhale, heavy body-weight floor thud, and settling iron gear."
+    "ir": null,
+    "description": "Final dying beast groan and heavy weighted body collapse."
+  },
+  "psx_ward_husk_alert": {
+    "wav": "wav/psx_ward_husk_alert.wav",
+    "stems": [
+      "oga_cur_gmoan1",
+      "oga_cur_m2_1"
+    ],
+    "ir": null,
+    "description": "Split-rib quarantine shambler hollow undead moan and raspy growl."
+  },
+  "psx_ward_husk_attack": {
+    "wav": "wav/psx_ward_husk_attack.wav",
+    "stems": [
+      "oga_cur_bgrowl0",
+      "oga_cur_m2_10"
+    ],
+    "ir": null,
+    "description": "Shambling split-rib lunge with guttural undead snap."
+  },
+  "psx_gutter_crawler_alert": {
+    "wav": "wav/psx_gutter_crawler_alert.wav",
+    "stems": [
+      "oga_cur_snarls2",
+      "oga_cur_yucky0"
+    ],
+    "ir": null,
+    "description": "Low ankle-biter gutter malform rapid high-pitched snarl."
+  },
+  "psx_gutter_crawler_attack": {
+    "wav": "wav/psx_gutter_crawler_attack.wav",
+    "stems": [
+      "oga_cur_m2_8",
+      "oga_cur_snarl_atk"
+    ],
+    "ir": null,
+    "description": "Ferocious low ankle-snap lunge with wet yucky bite."
+  },
+  "psx_kennel_hindring_alert": {
+    "wav": "wav/psx_kennel_hindring_alert.wav",
+    "stems": [
+      "oga_cur_bgrowl1",
+      "oga_cur_snarl5"
+    ],
+    "ir": null,
+    "description": "Scarred kennel bull-hound deep chest snarl and predatory growl."
+  },
+  "psx_kennel_hindring_attack": {
+    "wav": "wav/psx_kennel_hindring_attack.wav",
+    "stems": [
+      "oga_cur_mp_4",
+      "oga_cur_snarl_atk"
+    ],
+    "ir": null,
+    "description": "Bull-hound throat lunge and heavy snapping bite."
+  },
+  "psx_ink_orderly_alert": {
+    "wav": "wav/psx_ink_orderly_alert.wav",
+    "stems": [
+      "oga_cur_demon_call1",
+      "oga_cur_ghost"
+    ],
+    "ir": null,
+    "description": "Gaunt long-arm inkbound orderly hollow ghost sigh and dark demon whisper."
+  },
+  "psx_ink_orderly_attack": {
+    "wav": "wav/psx_ink_orderly_attack.wav",
+    "stems": [
+      "oga_cur_spirit_shout",
+      "oga_cur_yucky2"
+    ],
+    "ir": null,
+    "description": "Long-arm inkbound lash with razor spirit shriek and wet splatter."
+  },
+  "psx_theatre_butcher_alert": {
+    "wav": "wav/psx_theatre_butcher_alert.wav",
+    "stems": [
+      "oga_cur_bgrowl2",
+      "oga_cur_mp_1"
+    ],
+    "ir": null,
+    "description": "Ossuary carver heavy meat-cleaver beast growl and iron resonance."
+  },
+  "psx_theatre_butcher_attack": {
+    "wav": "wav/psx_theatre_butcher_attack.wav",
+    "stems": [
+      "oga_cur_mv1_1",
+      "oga_cur_snarl_atk"
+    ],
+    "ir": null,
+    "description": "Heavy theatre cleaver chop and deep guttural butcher bark."
+  },
+  "psx_dorsal_flayed_alert": {
+    "wav": "wav/psx_dorsal_flayed_alert.wav",
+    "stems": [
+      "oga_cur_m2_4",
+      "oga_cur_snarls0"
+    ],
+    "ir": null,
+    "description": "Eyeless vertebral specimen raspy bone-chitter and shrill flayed shriek."
+  },
+  "psx_dorsal_flayed_attack": {
+    "wav": "wav/psx_dorsal_flayed_attack.wav",
+    "stems": [
+      "oga_cur_m2_17",
+      "oga_cur_mv1_8",
+      "oga_cur_yucky1"
+    ],
+    "ir": null,
+    "description": "Whip-fast spine-spur thrust with sharp snapping shriek."
+  },
+  "psx_chorus_graft_alert": {
+    "wav": "wav/psx_chorus_graft_alert.wav",
+    "stems": [
+      "oga_cur_child_spirit",
+      "oga_cur_demon_call"
+    ],
+    "ir": null,
+    "description": "Four-skull suture chorus detuned multi-voice demon call and overlapping moans."
+  },
+  "psx_chorus_graft_attack": {
+    "wav": "wav/psx_chorus_graft_attack.wav",
+    "stems": [
+      "oga_cur_snarls3",
+      "oga_cur_spirit_shout"
+    ],
+    "ir": null,
+    "description": "Four-skull dissonant spirit shriek chorus blast."
+  },
+  "psx_gullet_specimen_alert": {
+    "wav": "wav/psx_gullet_specimen_alert.wav",
+    "stems": [
+      "oga_cur_mv1_2",
+      "oga_cur_yucky3"
+    ],
+    "ir": null,
+    "description": "Spider-legged theatre maw-stalker chitinous rattle and wet gullet growl."
+  },
+  "psx_gullet_specimen_attack": {
+    "wav": "wav/psx_gullet_specimen_attack.wav",
+    "stems": [
+      "oga_cur_snarl_atk",
+      "oga_cur_yucky4"
+    ],
+    "ir": null,
+    "description": "Vertical spider-maw crushing snap and wet gullet gulp."
+  },
+  "psx_kiru_sentinel_alert": {
+    "wav": "wav/psx_kiru_sentinel_alert.wav",
+    "stems": [
+      "oga_cur_demon_growl",
+      "oga_cur_m2_2"
+    ],
+    "ir": null,
+    "description": "Iron needle-stilt boiler-walker metallic comb-resonator growl and ring-mod servo whine."
+  },
+  "psx_kiru_sentinel_attack": {
+    "wav": "wav/psx_kiru_sentinel_attack.wav",
+    "stems": [
+      "oga_cur_m2_6",
+      "oga_cur_mp_2",
+      "oga_cur_mv1_4"
+    ],
+    "ir": null,
+    "description": "Needle-stilt hydraulic piston thrust and sharp metallic snap."
+  },
+  "psx_slag_toad_alert": {
+    "wav": "wav/psx_slag_toad_alert.wav",
+    "stems": [
+      "oga_cur_bgrowl3",
+      "oga_cur_yucky5"
+    ],
+    "ir": null,
+    "description": "Cinder-pipe bloater deep resonant toad croak and simmering ember gurgle."
+  },
+  "psx_slag_toad_attack": {
+    "wav": "wav/psx_slag_toad_attack.wav",
+    "stems": [
+      "oga_cur_mp_3",
+      "oga_cur_yucky6"
+    ],
+    "ir": null,
+    "description": "Slag-pipe pressurized cinder belch and eruptive wet blast."
+  },
+  "psx_cinder_wisp_alert": {
+    "wav": "wav/psx_cinder_wisp_alert.wav",
+    "stems": [
+      "oga_cur_ghost",
+      "oga_cur_gmoan5"
+    ],
+    "ir": null,
+    "description": "Ember-hook flame wraith crackling pyre roar and high ghostly shimmer."
+  },
+  "psx_cinder_wisp_attack": {
+    "wav": "wav/psx_cinder_wisp_attack.wav",
+    "stems": [
+      "oga_cur_pixie",
+      "oga_cur_spirit_shout"
+    ],
+    "ir": null,
+    "description": "Searing ember-hook flame lash and phantom hiss."
+  },
+  "psx_furnace_glutton_alert": {
+    "wav": "wav/psx_furnace_glutton_alert.wav",
+    "stems": [
+      "oga_cur_bgrowl4",
+      "oga_cur_demon_growl"
+    ],
+    "ir": null,
+    "description": "Bloated furnace demon cavernous fire-roar and deep molten belly bellow."
+  },
+  "psx_furnace_glutton_attack": {
+    "wav": "wav/psx_furnace_glutton_attack.wav",
+    "stems": [
+      "oga_cur_mp_6",
+      "oga_cur_mv1_3"
+    ],
+    "ir": null,
+    "description": "Belly-maw furnace detonation with massive flame roar and heavy slam."
+  },
+  "psx_flytrap_mantis_alert": {
+    "wav": "wav/psx_flytrap_mantis_alert.wav",
+    "stems": [
+      "oga_cur_snarls0",
+      "oga_cur_yucky1"
+    ],
+    "ir": null,
+    "description": "Toothed botanical mantis wet snapping hiss and sharp insectoid snarl."
+  },
+  "psx_flytrap_mantis_attack": {
+    "wav": "wav/psx_flytrap_mantis_attack.wav",
+    "stems": [
+      "oga_cur_mv1_5",
+      "oga_cur_snarl_atk"
+    ],
+    "ir": null,
+    "description": "Razor scythe-arm botanical slash and toothed flytrap snap."
+  },
+  "psx_oculus_scarab_alert": {
+    "wav": "wav/psx_oculus_scarab_alert.wav",
+    "stems": [
+      "oga_cur_m2_7",
+      "oga_cur_pixie"
+    ],
+    "ir": null,
+    "description": "Giant-eye chitin beetle high-frequency carapace clicks and shrill chirp."
+  },
+  "psx_oculus_scarab_attack": {
+    "wav": "wav/psx_oculus_scarab_attack.wav",
+    "stems": [
+      "oga_cur_m2_8",
+      "oga_cur_mv1_10"
+    ],
+    "ir": null,
+    "description": "Darting chitin ram with sharp carapace crack and shrill screech."
+  },
+  "psx_briar_crawler_alert": {
+    "wav": "wav/psx_briar_crawler_alert.wav",
+    "stems": [
+      "oga_cur_m2_3",
+      "oga_cur_snarls3"
+    ],
+    "ir": null,
+    "description": "Tendril crab-spider rapid thorny skitter and raspy snarl."
+  },
+  "psx_briar_crawler_attack": {
+    "wav": "wav/psx_briar_crawler_attack.wav",
+    "stems": [
+      "oga_cur_mv1_7",
+      "oga_cur_yucky2"
+    ],
+    "ir": null,
+    "description": "Briar tendril whip lash and thorny mandible snap."
+  },
+  "psx_venom_wyrm_alert": {
+    "wav": "wav/psx_venom_wyrm_alert.wav",
+    "stems": [
+      "oga_cur_snarl5",
+      "oga_cur_yucky4"
+    ],
+    "ir": null,
+    "description": "Venomous conservatory fang-maw serpent prolonged sibilant hiss and wet coil."
+  },
+  "psx_venom_wyrm_attack": {
+    "wav": "wav/psx_venom_wyrm_attack.wav",
+    "stems": [
+      "oga_cur_snarl_atk",
+      "oga_cur_yucky3"
+    ],
+    "ir": null,
+    "description": "Coiled serpent fang strike with venomous hiss and corrosive spit."
+  },
+  "psx_lure_drifter_alert": {
+    "wav": "wav/psx_lure_drifter_alert.wav",
+    "stems": [
+      "oga_cur_gmoan2",
+      "oga_cur_yucky0"
+    ],
+    "ir": null,
+    "description": "Bobbing needle-tooth chancel drifter eerie underwater moan and spectral shimmer."
+  },
+  "psx_lure_drifter_attack": {
+    "wav": "wav/psx_lure_drifter_attack.wav",
+    "stems": [
+      "oga_cur_m2_5",
+      "oga_cur_yucky5"
+    ],
+    "ir": null,
+    "description": "Sudden needle-tooth aquatic snap and haunting shriek."
+  },
+  "psx_mire_toad_alert": {
+    "wav": "wav/psx_mire_toad_alert.wav",
+    "stems": [
+      "oga_cur_yucky1",
+      "oga_cur_yucky6"
+    ],
+    "ir": null,
+    "description": "Bilge-spitting mire croaker deep wet croak and bubbling throat swell."
+  },
+  "psx_mire_toad_attack": {
+    "wav": "wav/psx_mire_toad_attack.wav",
+    "stems": [
+      "oga_cur_mp_5",
+      "oga_cur_yucky3"
+    ],
+    "ir": null,
+    "description": "Pressurized bilge-acid spit with wet croak and caustic splash."
+  },
+  "psx_silt_slug_alert": {
+    "wav": "wav/psx_silt_slug_alert.wav",
+    "stems": [
+      "oga_cur_gmoan3",
+      "oga_cur_yucky4"
+    ],
+    "ir": null,
+    "description": "Gelatinous melting silt-slug slow wet oozing gurgle and dark suction."
+  },
+  "psx_silt_slug_attack": {
+    "wav": "wav/psx_silt_slug_attack.wav",
+    "stems": [
+      "oga_cur_m2_11",
+      "oga_cur_yucky5"
+    ],
+    "ir": null,
+    "description": "Corrosive gelatinous lunge bursting into heavy wet ooze."
+  },
+  "psx_abyssal_angler_alert": {
+    "wav": "wav/psx_abyssal_angler_alert.wav",
+    "stems": [
+      "oga_cur_bgrowl5",
+      "oga_cur_yucky6"
+    ],
+    "ir": null,
+    "description": "Deep-sea abyssal angler-man sub-aquatic monster bellow and cavernous gurgle."
+  },
+  "psx_abyssal_angler_attack": {
+    "wav": "wav/psx_abyssal_angler_attack.wav",
+    "stems": [
+      "oga_cur_mp_8",
+      "oga_cur_snarl_atk"
+    ],
+    "ir": null,
+    "description": "Abyssal lantern-jaw crushing lunge with heavy dark-water slam."
+  },
+  "psx_crest_stalker_alert": {
+    "wav": "wav/psx_crest_stalker_alert.wav",
+    "stems": [
+      "oga_cur_mv1_6",
+      "oga_cur_snarl5"
+    ],
+    "ir": null,
+    "description": "Xeno-gothic crested hound-biped razor hiss and predatory stalker snarl."
+  },
+  "psx_crest_stalker_attack": {
+    "wav": "wav/psx_crest_stalker_attack.wav",
+    "stems": [
+      "oga_cur_mv1_11",
+      "oga_cur_snarl_atk"
+    ],
+    "ir": null,
+    "description": "Crested stalker rending claw swipe and sharp predatory snap."
+  },
+  "psx_coral_archivist_alert": {
+    "wav": "wav/psx_coral_archivist_alert.wav",
+    "stems": [
+      "oga_cur_child_spirit",
+      "oga_cur_demon_call1"
+    ],
+    "ir": null,
+    "description": "Flayed coral-starburst seraph eerie choral demon call and crystalline shimmer."
+  },
+  "psx_coral_archivist_attack": {
+    "wav": "wav/psx_coral_archivist_attack.wav",
+    "stems": [
+      "oga_cur_m2_9",
+      "oga_cur_spirit_shout"
+    ],
+    "ir": null,
+    "description": "Starburst coral-shard seraphic shriek and crystalline lash."
+  },
+  "psx_brass_kiru_alert": {
+    "wav": "wav/psx_brass_kiru_alert.wav",
+    "stems": [
+      "oga_cur_demon_growl",
+      "oga_cur_mv1_12"
+    ],
+    "ir": null,
+    "description": "Brass armillary stilt-automaton bright brass comb-resonance and mechanical growl."
+  },
+  "psx_brass_kiru_attack": {
+    "wav": "wav/psx_brass_kiru_attack.wav",
+    "stems": [
+      "oga_cur_mp_7",
+      "oga_cur_mv1_13"
+    ],
+    "ir": null,
+    "description": "Armillary brass piston slam and ringing metallic blade strike."
+  },
+  "psx_scythe_warden_alert": {
+    "wav": "wav/psx_scythe_warden_alert.wav",
+    "stems": [
+      "oga_cur_bgrowl3",
+      "oga_cur_demon_call1"
+    ],
+    "ir": null,
+    "description": "Twin-scythe scriptorium executioner metallic blade resonance and solemn beast growl."
+  },
+  "psx_scythe_warden_attack": {
+    "wav": "wav/psx_scythe_warden_attack.wav",
+    "stems": [
+      "oga_cur_mp_10",
+      "oga_cur_mv1_14"
+    ],
+    "ir": null,
+    "description": "Sweeping twin-scythe execution cleave with ringing iron resonance."
+  },
+  "psx_viaduct_harvester_alert": {
+    "wav": "wav/psx_viaduct_harvester_alert.wav",
+    "stems": [
+      "oga_cur_m2_13",
+      "oga_cur_snarl5"
+    ],
+    "ir": null,
+    "description": "Muscular two-hand viaduct hunter deep war-growl and heavy snarl."
+  },
+  "psx_viaduct_harvester_attack": {
+    "wav": "wav/psx_viaduct_harvester_attack.wav",
+    "stems": [
+      "oga_cur_bgrowl1",
+      "oga_cur_m2_14"
+    ],
+    "ir": null,
+    "description": "Two-handed harvesting overhead slam with crushing brute roar."
+  },
+  "psx_parapet_husk_alert": {
+    "wav": "wav/psx_parapet_husk_alert.wav",
+    "stems": [
+      "oga_cur_gmoan4",
+      "oga_cur_snarls0"
+    ],
+    "ir": null,
+    "description": "Storm-bitten parapet spine-stalker wind-whipped hollow moan and dry rasp."
+  },
+  "psx_parapet_husk_attack": {
+    "wav": "wav/psx_parapet_husk_attack.wav",
+    "stems": [
+      "oga_cur_m2_12",
+      "oga_cur_mv1_15"
+    ],
+    "ir": null,
+    "description": "Wind-driven bone-spine slash with hollow howl."
+  },
+  "psx_gale_hound_alert": {
+    "wav": "wav/psx_gale_hound_alert.wav",
+    "stems": [
+      "oga_cur_m2_16",
+      "oga_cur_snarls3"
+    ],
+    "ir": null,
+    "description": "Scarred parapet red-hound piercing wind-swept snarl and sharp hound bark."
+  },
+  "psx_gale_hound_attack": {
+    "wav": "wav/psx_gale_hound_attack.wav",
+    "stems": [
+      "oga_cur_mv1_16",
+      "oga_cur_snarls2"
+    ],
+    "ir": null,
+    "description": "Gale-speed leaping hound bite and tearing feral snarl."
+  },
+  "psx_tusk_colossus_alert": {
+    "wav": "wav/psx_tusk_colossus_alert.wav",
+    "stems": [
+      "oga_cur_bgrowl4",
+      "oga_cur_demon_growl"
+    ],
+    "ir": null,
+    "description": "Massive 2.45m tusked juggernaut earth-shaking colossal beast bellow."
+  },
+  "psx_tusk_colossus_attack": {
+    "wav": "wav/psx_tusk_colossus_attack.wav",
+    "stems": [
+      "oga_cur_m2_1",
+      "oga_cur_mp_6"
+    ],
+    "ir": null,
+    "description": "Colossal tusk gore and seismic viaduct impact roar."
+  },
+  "psx_reliquary_seraph_alert": {
+    "wav": "wav/psx_reliquary_seraph_alert.wav",
+    "stems": [
+      "oga_cur_demon_call",
+      "oga_cur_ghost"
+    ],
+    "ir": null,
+    "description": "Crimson-gold bone-frill wraith cathedral chorus, ethereal moan, and shimmering resonance."
+  },
+  "psx_reliquary_seraph_attack": {
+    "wav": "wav/psx_reliquary_seraph_attack.wav",
+    "stems": [
+      "oga_cur_mv1_17",
+      "oga_cur_spirit_shout"
+    ],
+    "ir": null,
+    "description": "Reliquary seraphic smite combining shimmering spirit shout and resonant brass ring."
+  },
+  "psx_pyre_morph_alert": {
+    "wav": "wav/psx_pyre_morph_alert.wav",
+    "stems": [
+      "oga_cur_gmoan2",
+      "oga_cur_snarl5"
+    ],
+    "ir": null,
+    "description": "Ember-cored morphing fiend roaring pyre flames and shifting ghostly wail."
+  },
+  "psx_pyre_morph_attack": {
+    "wav": "wav/psx_pyre_morph_attack.wav",
+    "stems": [
+      "oga_cur_mp_9",
+      "oga_cur_spirit_shout"
+    ],
+    "ir": null,
+    "description": "Eruptive pyre-hand flame detonation and searing shriek."
+  },
+  "psx_chasm_crawler_alert": {
+    "wav": "wav/psx_chasm_crawler_alert.wav",
+    "stems": [
+      "oga_cur_bgrowl2",
+      "oga_cur_snarls3"
+    ],
+    "ir": null,
+    "description": "Multi-armed digitigrade horror rapid clawing snarl and abyssal growl."
+  },
+  "psx_chasm_crawler_attack": {
+    "wav": "wav/psx_chasm_crawler_attack.wav",
+    "stems": [
+      "oga_cur_m2_15",
+      "oga_cur_mv1_18",
+      "oga_cur_mv1_9"
+    ],
+    "ir": null,
+    "description": "Flurry of multi-armed rending strikes and deep predatory snap."
+  },
+  "psx_ossuary_sovereign_alert": {
+    "wav": "wav/psx_ossuary_sovereign_alert.wav",
+    "stems": [
+      "oga_cur_demon_call",
+      "oga_cur_demon_growl",
+      "oga_cur_ghost"
+    ],
+    "ir": null,
+    "description": "Final Boss gilded-bone blade-lord: dark choral majesty, metallic resonance, and sovereign roar."
+  },
+  "psx_ossuary_sovereign_attack": {
+    "wav": "wav/psx_ossuary_sovereign_attack.wav",
+    "stems": [
+      "oga_cur_bgrowl5",
+      "oga_cur_mp_10",
+      "oga_cur_spirit_shout"
+    ],
+    "ir": null,
+    "description": "Sovereign gilded blade-lord judgment cleave with ringing royal resonance and dark chorus."
+  },
+  "psx_roamer_scout_alert": {
+    "wav": "wav/psx_roamer_scout_alert.wav",
+    "stems": [
+      "oga_cur_m2_6",
+      "oga_cur_pixie"
+    ],
+    "ir": null,
+    "description": "Iridescent beetle-eye roamer scout high-pitched chitin chirp and alert ping."
+  },
+  "psx_roamer_scout_attack": {
+    "wav": "wav/psx_roamer_scout_attack.wav",
+    "stems": [
+      "oga_cur_m2_8",
+      "oga_cur_pixie"
+    ],
+    "ir": null,
+    "description": "Darting scout sting with sharp chitin snap and shrill chirp."
+  },
+  "psx_roamer_caller_alert": {
+    "wav": "wav/psx_roamer_caller_alert.wav",
+    "stems": [
+      "oga_cur_demon_call",
+      "oga_cur_spirit_shout"
+    ],
+    "ir": null,
+    "description": "Fourfold screaming herald piercing multi-voice spirit call and echoing ritual chorus."
+  },
+  "psx_roamer_caller_attack": {
+    "wav": "wav/psx_roamer_caller_attack.wav",
+    "stems": [
+      "oga_cur_child_spirit",
+      "oga_cur_spirit_shout"
+    ],
+    "ir": null,
+    "description": "Herald sonic scream wave layered with frantic multi-skull shriek."
+  },
+  "psx_arch_biped_brute_stagger": {
+    "wav": "wav/psx_arch_biped_brute_stagger.wav",
+    "stems": [
+      "oga_cur_m2_11",
+      "oga_cur_mp_8"
+    ],
+    "ir": null,
+    "description": "Biped brute reeling pain grunt and staggered snarl."
+  },
+  "psx_arch_biped_brute_death": {
+    "wav": "wav/psx_arch_biped_brute_death.wav",
+    "stems": [
+      "oga_cur_die_beast",
+      "oga_cur_m2_15"
+    ],
+    "ir": null,
+    "description": "Heavy biped brute dying beast groan and weighted collapse."
+  },
+  "psx_arch_quadruped_stalker_stagger": {
+    "wav": "wav/psx_arch_quadruped_stalker_stagger.wav",
+    "stems": [
+      "oga_cur_m2_17",
+      "oga_cur_snarls0"
+    ],
+    "ir": null,
+    "description": "Quadruped stalker sharp startled yelp and recoil snap."
+  },
+  "psx_arch_quadruped_stalker_death": {
+    "wav": "wav/psx_arch_quadruped_stalker_death.wav",
+    "stems": [
+      "oga_cur_die_beast",
+      "oga_cur_snarls2"
+    ],
+    "ir": null,
+    "description": "Quadruped hound-stalker dying yelp and collapsing snarl."
+  },
+  "psx_arch_arachnid_carapace_stagger": {
+    "wav": "wav/psx_arch_arachnid_carapace_stagger.wav",
+    "stems": [
+      "oga_cur_mv1_8",
+      "oga_cur_pixie"
+    ],
+    "ir": null,
+    "description": "Arachnid carapace sharp shell crack and startled chitinous chirp."
+  },
+  "psx_arch_arachnid_carapace_death": {
+    "wav": "wav/psx_arch_arachnid_carapace_death.wav",
+    "stems": [
+      "oga_cur_die_pixie",
+      "oga_cur_mv1_9"
+    ],
+    "ir": null,
+    "description": "Arachnid carapace shattering chitin collapse and dying shrill hiss."
+  },
+  "psx_arch_floating_horror_stagger": {
+    "wav": "wav/psx_arch_floating_horror_stagger.wav",
+    "stems": [
+      "oga_cur_die_pixie",
+      "oga_cur_gmoan5"
+    ],
+    "ir": null,
+    "description": "Floating horror jarring ethereal recoil moan and fractured shimmer."
+  },
+  "psx_arch_floating_horror_death": {
+    "wav": "wav/psx_arch_floating_horror_death.wav",
+    "stems": [
+      "oga_cur_ghost",
+      "oga_cur_gmoan1"
+    ],
+    "ir": null,
+    "description": "Floating horror dissolving spectral wail fading into ethereal shimmer."
+  },
+  "psx_arch_construct_bot_stagger": {
+    "wav": "wav/psx_arch_construct_bot_stagger.wav",
+    "stems": [
+      "oga_cur_mp_7",
+      "oga_cur_mv1_12"
+    ],
+    "ir": null,
+    "description": "Construct automaton jammed metallic grind and sharp stagger clang."
+  },
+  "psx_arch_construct_bot_death": {
+    "wav": "wav/psx_arch_construct_bot_death.wav",
+    "stems": [
+      "oga_cur_die_beast",
+      "oga_cur_mp_6"
+    ],
+    "ir": null,
+    "description": "Construct automaton winding down metallic power-off groan and iron collapse."
+  },
+  "psx_arch_toad_bloater_stagger": {
+    "wav": "wav/psx_arch_toad_bloater_stagger.wav",
+    "stems": [
+      "oga_cur_yucky0",
+      "oga_cur_yucky2"
+    ],
+    "ir": null,
+    "description": "Toad bloater stunned hollow croak and wet slime slosh."
+  },
+  "psx_arch_toad_bloater_death": {
+    "wav": "wav/psx_arch_toad_bloater_death.wav",
+    "stems": [
+      "oga_cur_die_beast",
+      "oga_cur_yucky6"
+    ],
+    "ir": null,
+    "description": "Toad bloater wet gastric rupture, dying croak deflation, and heavy splash."
+  },
+  "psx_arch_serpent_worm_stagger": {
+    "wav": "wav/psx_arch_serpent_worm_stagger.wav",
+    "stems": [
+      "oga_cur_snarls0",
+      "oga_cur_yucky1"
+    ],
+    "ir": null,
+    "description": "Serpent worm recoiling hiss and wet scale slap."
+  },
+  "psx_arch_serpent_worm_death": {
+    "wav": "wav/psx_arch_serpent_worm_death.wav",
+    "stems": [
+      "oga_cur_snarl5",
+      "oga_cur_yucky4"
+    ],
+    "ir": null,
+    "description": "Serpent worm deflating venomous hiss and wet collapsing slither."
+  },
+  "psx_arch_many_headed_stagger": {
+    "wav": "wav/psx_arch_many_headed_stagger.wav",
+    "stems": [
+      "oga_cur_mv1_15",
+      "oga_cur_spirit_shout"
+    ],
+    "ir": null,
+    "description": "Many-headed chorus staggered overlapping gasps and disrupted call."
+  },
+  "psx_arch_many_headed_death": {
+    "wav": "wav/psx_arch_many_headed_death.wav",
+    "stems": [
+      "oga_cur_demon_call",
+      "oga_cur_die_pixie"
+    ],
+    "ir": null,
+    "description": "Many-headed chorus dying dissonant multi-voice collapse and fading shriek."
+  },
+  "psx_arch_cc0_3d_stagger": {
+    "wav": "wav/psx_arch_cc0_3d_stagger.wav",
+    "stems": [
+      "oga_cur_bgrowl2",
+      "oga_cur_mp_8"
+    ],
+    "ir": null,
+    "description": "Landmark horror deep resonant stagger roar."
+  },
+  "psx_arch_cc0_3d_death": {
+    "wav": "wav/psx_arch_cc0_3d_death.wav",
+    "stems": [
+      "oga_cur_demon_growl",
+      "oga_cur_die_beast"
+    ],
+    "ir": null,
+    "description": "Landmark horror massive dying bellow and vault-shaking collapse."
   }
 }
