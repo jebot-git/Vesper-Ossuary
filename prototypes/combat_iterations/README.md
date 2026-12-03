@@ -1,26 +1,33 @@
 # Vesper Ossuary — 6DoF Room-Scale Combat Iterations
 
-Three standalone C++20 VR combat prototypes built on a shared 24-weapon CC0 Infirmary Relic foundation (`roster_24.hpp`), exploring three distinct combat philosophies while strictly enforcing Vesper Ossuary's physical VR design pillars.
+Six standalone C++20 VR combat prototypes built on a shared 24-weapon CC0 Infirmary Relic foundation (`roster_24.hpp`) and Meta Quest 3 Touch Plus control layer (`quest3_controls.hpp`), exploring six distinct combat philosophies while strictly enforcing Vesper Ossuary's physical VR design pillars.
 
-## Shared Hard Design Points (Verified Across All 3 Iterations)
+## Shared Hard Design Points (Verified Across All 6 Iterations)
 
-1. **True 6DoF Physical Controls (`SixDoFRig`)**:
-   - Every attack, parry, coin toss, cylinder flick, holster draw/stow, polearm spin, and lever cycle is driven by tracked 6DoF hand poses (`hands::Pose`), linear/angular velocities, and native gesture recognizers (`PolearmSpin`, `RifleLeverGesture`, `pistol::headSlot/loadSlot`).
+1. **True 6DoF Physical Controls (`SixDoFRig` & `quest3::Quest3Rig`)**:
+   - Every attack, parry, coin toss, cylinder flick, holster draw/stow, polearm spin, lever cycle, anatomical plane cut, 3D rune trace, and guard-rail alignment is driven by tracked 6DoF hand poses (`hands::Pose`), linear/angular velocities, and native gesture recognizers (`PolearmSpin`, `RifleLeverGesture`, `pistol::headSlot/loadSlot`).
+   - **Standard Meta Quest 3 Touch Plus Layer (`quest3_controls.hpp`, Iterations 04–06)**:
+     - Models analog `trigger` / `grip` (`0..1`), face buttons (`A`/`X` = `btn_primary`, `B`/`Y` = `btn_secondary`), capacitive touch flags, and stateless/stateful press/release edge helpers (`TouchPlusInput` / `TouchPlusState`).
+     - Enforces Quest 3 inside-out optical tracking (`TrackingVolume`: `150° H × 120° V`, `1.60 m` max range, `0.35 s` IMU-only grace window behind head/back) and ergonomic tracked chest/hip sling mounts (`Q3HolsterSlot`: `LeftHip`, `RightHip`, `ChestLeft`, `ChestRight`).
+     - Emits structured Touch Plus LRA haptics (`HapticQueue`: `parry_clang`, `rail_lock`, `lever_snap`, `cylinder_click`, `rune_stroke`, `rune_complete`, `limb_sever`, `brace_snap`, `holster_swap`).
+     - Explicitly forbids artificial thumbstick locomotion (`TouchPlusInput::kAllowStickLocomotion == false`).
    - All four Vesper weapon class rules are strictly preserved:
      - **6 Swords**: Deliberate cuts (`>= 95 ms`, coherent travel `>= min_cut_travel_m`), axial thrusts (`>= 9.5 cm`, `>= 55 ms`, `>= 3` samples, `>= 6 cm` pullback reset), and physical parry/deflection.
      - **6 Polearms**: Strictly two-handed (`two_handed_braced` required) with strict 3-mode separation — fluid cut (HP), around-body/overhead sweep (**`0.0` HP**, guard/posture shatter), and front `PolearmSpin::shield` (**projectile-only** deflection).
-     - **6 Pistols**: Real Night Study cylinder capacities (**`4 / 5 / 6 / 8 / 10 / 12`**), round-preserving cylinder open/close, all 5 `vesper::Ammo` types (`Plain`, `Heavy`, `Cinder`, `Bile`, `Aether`), and bolt-catch riposte.
+     - **6 Pistols**: Real Night Study cylinder capacities (**`4 / 5 / 6 / 8 / 10 / 12`**), round-preserving cylinder open/close, all 5 `vesper::Ammo` types (`Plain`, `Heavy`, `Cinder`, `Bile`, `Aether`), and bolt-catch free riposte.
      - **6 Lever-Action Rifles**: Strictly foregrip-braced (`two_handed_braced`), side-port single-round loading (`4–6` rounds), manual down-and-back `RifleLeverGesture` while holding trigger, and mandatory trigger release before the next shot.
 2. **Real Room-Scale Playspace Locomotion (`PlayspaceLocomotion`)**:
-   - **Zero artificial locomotion** — no WASD, no thumbstick sliding, and no button-dash.
-   - Uses `vesper::vr::clearWalkingRoom(...)` (`native/physical_room.hpp`) to compute and clamp physical movement inside safe STAGE bounds, detecting physical lateral dodge lean (`>= 16 cm`), forward Mikiri lunge (`>= 22 cm`), and crouch (`head y <= 1.15 m`).
-   - Enforces `frameChange()` hand-reframe invariance (`0.000 m/s` false hand velocity, `0` false cuts/thrusts/time-spikes) and exact `0.0 m` STAGE anchor return.
+   - **Zero artificial locomotion** — no WASD, no thumbstick sliding, no snap-turn, and no button-dash.
+   - Uses `vesper::vr::clearWalkingRoom(...)` (`native/physical_room.hpp`) to compute and clamp physical movement inside safe `STAGE` bounds, detecting physical lateral dodge lean (`>= 16 cm`), forward Mikiri lunge (`>= 22 cm`), crouch (`head y <= 1.15 m`), physical flanking, Ward Circle occupancy, and real HMD yaw turning (`>= 28°`).
+   - Enforces `frameChange()` hand-reframe invariance (`0.000 m/s` false hand velocity, `0` false cuts/thrusts/runes/time-spikes) and exact `0.0 m` `STAGE` anchor return.
 3. **Full 24-Weapon CC0 Infirmary Relic Roster (`kRoster24`)**:
-   - Exact 1:1 match (`0` mismatches) with `prototypes/cc0_weapon_studies/sets/set_01_infirmary_relic/manifest.json` (`slot_id`, `class`, `length_m`, `model_path`): 6 Swords, 6 Polearms, 6 Pistols, 6 Lever-Action Rifles, each with its own distinct `WeaponTrait`.
+   - Exact 1:1 match (`0` mismatches) with `prototypes/cc0_weapon_studies/sets/set_01_infirmary_relic/manifest.json` (`slot_id`, `class`, `length_m`, `model_path`): 6 Swords, 6 Polearms, 6 Pistols, 6 Lever-Action Rifles, each with its own distinct `WeaponTrait` and per-iteration specialization.
 
 ---
 
-## 3-Way Architectural Comparison Matrix
+## 6-Way Architectural Comparison Matrix
+
+### Wave 1 — Iterations 01–03 (`SixDoFRig` Core)
 
 | Dimension | Iteration 01 — Blood & Brass v2 (`01_blood_and_brass_v2/`) | Iteration 02 — Ossuary Deflection & Posture Duel (`02_sekiro_posture_duel/`) | Iteration 03 — Stillness & Glass (`03_superhot_tactical/`) |
 |---|---|---|---|
@@ -32,24 +39,42 @@ Three standalone C++20 VR combat prototypes built on a shared 24-weapon CC0 Infi
 | **24-Weapon Differentiation** | 24 independent Freshness slots + 24 `WeaponTrait` perks (e.g. rapier parry, 12-rd slow decay, halberd sweep, rail-lance pierce) | Distinct `parry_window_s` (`100–145 ms`), `posture_damage`, `guard_pressure`, pistol capacities (`4..12`), and rifle armor-shatter traits | `mass_kg` (`0.65–3.60 kg`) scales motion-time cost, `length_m` defines reach/slice corridor, and `capacity` governs reload time-cost delay |
 | **Hitstop / Pacing** | `55–75 ms` hitstop on `+PARRY`, `+PROJECTILE BOOST`, `+GUARD SHATTER`, `+RAILCOIN` | `55 ms` hitstop on Perfect Deflection / Mikiri / Pistol Parry / Rifle Shatter; `75 ms` on Visceral Deathblow | Smooth Hermite time-dilation (`0.04x..1.00x`) with decaying mass-weighted action bursts |
 
+### Wave 2 — Iterations 04–06 (`quest3::Quest3Rig` Touch Plus 6DoF)
+
+| Dimension | Iteration 04 — Surgical Ossuary (`04_anatomical_dismemberment/`) | Iteration 05 — Arcane Gun-Fu & Elemental Alchemy (`05_dual_grimoire_gunfu/`) | Iteration 06 — Iron Vanguard Phalanx (`06_iron_vanguard_phalanx/`) |
+|---|---|---|---|
+| **Core Combat Fantasy** | *Dead Space*-inspired 6DoF anatomical targeting, limb severing & 5-band ossuary physiology (`combat/physiology.md`) | Free-hand 6DoF 3D spell rune tracing fused with 24-weapon gun-fu & `vesper::Ammo` alchemical detonations | 3-enemy 180-degree phalanx combat with readable directional Guard Rails & real physical HMD yaw turning |
+| **Namespace** | `vesper::vr::anatomical_dismemberment` | `vesper::vr::dual_grimoire_gunfu` | `vesper::vr::combat_iter::iter06` |
+| **Primary Resource / Loop** | 4 physical hit zones (`HeadBell`, `WeaponArm`, `LegsStilts`, `CoreSeal`): disarm tells, halve speed (`0.5x`) for grounded coup-de-grace, or pierce `CoreSeal` for instant rupture (`<= 96` fluid drops) | Free-hand `Trigger`-held 3D runes (`Ignis`, `Vespera`, `Fulmen`, `Sanguis`) → 6DoF cast, weapon imbue, or 4 Ammo×Rune detonations (`CorrosiveNova`, `ChainLightning`, `StasisShatter`, `IchorSiphon`) | 3-slot phalanx (`Lead`, `LeftFlanker`, `RightFlanker`), staggered Guard Rails, `1.35 s` Interrupt-Swap Counter windows, `+PIVOT GUARD` (`0.90 s`), and Volley-Breaker chains |
+| **Quest 3 Touch Plus Controls** | 6DoF blade cutting-plane alignment (`<= 35°`); `A`/`X` cycles 5 `vesper::Ammo` (`Heavy` bone shatter, `Cinder` cauterize, `Bile` soften, `Aether` core reveal); `B`/`Y` toggles cylinder latch; `limb_sever`, `parry_clang`, `brace_snap`, `lever_snap`, `cylinder_click` haptics | Free-hand 3D rune tracing inside Quest 3 optical cone with `rune_stroke` & `rune_complete` haptics; `A`/`X` cycles ammo (`cylinder_click`); `B`/`Y` quick-holsters to tracked Chest/Hip slings (`holster_swap`) for seamless 1H+Rune ↔ 2H Polearm/Rifle swaps | Aligning Sword/2H Polearm within `<= 35°` of an active rail triggers `rail_lock` haptic; impact triggers `parry_clang` + Interrupt-Swap (off-hand Pistol `1.85x` flanker counter or 2H Polearm `0 HP` multi-enemy guard shatter); `A`/`X` ammo cycle, `B`/`Y` latch |
+| **Playspace Footwork Role** | Physical flanking (`>= 35°` or `>= 16 cm` sidestep) grants `+FLANK SEVER` (`1.5x`); physical crouch (`<= 1.15 m`) targets `LegsStilts` directly (`1.35x`) & evades high sweeps | `STAGE` Floor Ward Circle (`0.42 m` radius at physical feet): standing inside grants `+25%` rune speed & elemental resonance; stepping/crouching out triggers `+EVADE` i-frames | True room-scale HMD physical yaw turn (`>= 28°`) shifts active engagement cone & grants `+PIVOT GUARD`; physical sidestep (`>= 16 cm`) & crouch (`<= 1.15 m`) evade Pincer Tackles |
+| **24-Weapon Differentiation** | 24 distinct `AnatomicalWeaponProfile` entries (sever multipliers, reach, armor pierce, preferred hit zone, pistol/rifle capacities) | 24 distinct `kWeaponAlchemy24` elemental affinity & rune-imbue synergy profiles (`1.15x–1.40x` resonance + named synergy tags) | 24 distinct `kPhalanxStats24` profiles (`cleave_arc_deg`, `guard_shatter_radius_m`, `volley_break_power`, `rail_parry_bonus`, `max_multi_targets`) |
+| **Video Handoff Spec** | [VIDEO_HANDOFF.md](04_anatomical_dismemberment/VIDEO_HANDOFF.md) | [VIDEO_HANDOFF.md](05_dual_grimoire_gunfu/VIDEO_HANDOFF.md) | [VIDEO_HANDOFF.md](06_iron_vanguard_phalanx/VIDEO_HANDOFF.md) |
+
 ---
 
 ## Verified Metrics (`run_all_checks.sh`)
 
-All 4 C++20 targets compile with `c++ -std=c++20 -O2 -Wall -Wextra -Werror` (**0 warnings**) and pass cleanly:
+All **8** C++20 targets compile with `c++ -std=c++20 -O2 -Wall -Wextra -Werror` (**0 warnings**) and pass cleanly:
 
 | Suite Target | Source | Result | Verified Key Metrics |
 |---|---|---|---|
 | **Shared Core (`roster_24`)** | `check_roster.cpp` | **PASS** | `24` weapons (`6/6/6/6`, `0` manifest mismatches, pistol caps `4/5/6/8/10/12`), 6DoF cut/thrust/holster/`frameChange()` (`< 1e-3 m/s`), `PlayspaceLocomotion` (`clearWalkingRoom`, lean `>= 16 cm`, lunge `>= 22 cm`, crouch `<= 1.15 m`, `0.0 m` anchor return) |
+| **Quest 3 Core (`quest3_controls`)** | `check_quest3.cpp` | **PASS** | `TouchPlusInput` (`kAllowStickLocomotion == false`), `A/B/X/Y` + analog trigger/grip edges, `TrackingVolume` (`150° H × 120° V`, `0.35 s` IMU grace), `Q3HolsterSlot` (`LeftHip`/`RightHip`/`ChestLeft`/`ChestRight`), `HapticQueue`, `Quest3Rig` `frameChange()` invariance |
 | **Iter 01 — Blood & Brass v2** | `01_blood_and_brass_v2/check_sim.cpp` | **PASS** | `checks=219`, `weapons_used=24/24`, `final_style=4151 (ULTRAKILL)`, `boss_hp=4032.6`, 24-slot per-weapon Freshness, `+PARRY`/`+PROJECTILE BOOST`/`+RICOSHOT`/`+GUARD SHATTER`/`+SPIN DEFLECT`/`+LEVER SNAP`/`+RAILCOIN`/`+EVADE`, `0` false `frameChange()` triggers |
 | **Iter 02 — Posture Duel** | `02_sekiro_posture_duel/check_sim.cpp` | **PASS** | `weapons=24/24`, `deflects=2`, `imperfect_blocks=2`, `player_breaks=1`, `mikiri=1`, `crouch_backstep=2`, `sidestep=1`, `pistol_parries=6`, `bolt_ripostes=1`, `polearm(cut=6,sweep=6,spin=6)`, `rifle(lever=6,shatter=6)`, `deathblows=6`, `hitstops=28`, `frame_change_false=0` |
 | **Iter 03 — Stillness & Glass** | `03_superhot_tactical/check_sim.cpp` | **PASS** | `24/24` weapons exercised, `still=0.04x`, `active=1.00x`, `frameChange=0.000m/s`, `cuts=12`, `pistols=6`, `rifles=6`, `holsters=1`, 3-lane slow-mo danmaku weave (`0` hits), mid-air bolt slice & empty-hand catch/throw-back, `dolmen_oracle` 3-enemy pierce |
+| **Iter 04 — Surgical Ossuary** | `04_anatomical_dismemberment/check_sim.cpp` | **PASS** | `checks=230`, `weapons=24/24`, `ammo_cycles=5`, `cyl_toggles=2`, `severs[bell=1,arm=9,legs=1,core=3,coup=1]`, `flank_severs=2`, `crouch_legs=1`, `evades=1`, `ammo[heavy=1,cinder=1,bile=1,aether=1]`, `sword[cuts=8,thrusts=2,parries=1,waggles_rej=59]`, `pistol[shots=12,ripostes=1]`, `polearm[cuts=7,sweeps=1,sweep_hp=0.0,spin=1,unbraced_rej=5]`, `rifle[shots=8,lever=1,gate_blk=1,unbraced_rej=1]`, `fluid_drops=96/96`, `hitstops=20` |
+| **Iter 05 — Arcane Gun-Fu** | `05_dual_grimoire_gunfu/check_sim.cpp` | **PASS** | `checks=183`, `weapons=24/24`, `runes=4/4` (`Ignis`, `Vespera`, `Fulmen`, `Sanguis`), `alchemy=4/4` (`CorrosiveNova`, `ChainLightning`, `StasisShatter`, `IchorSiphon`), `q3_controls=OK`, `ward_circle=OK`, `frameChange=0.000m/s` |
+| **Iter 06 — Iron Vanguard Phalanx** | `06_iron_vanguard_phalanx/check_sim.cpp` | **PASS** | `136 checks`, `24/24` roster weapons, 3-enemy directional guard rails (`<= 35°` `rail_lock` + `parry_clang` + Interrupt-Swap Counter), Quest 3 Touch Plus, `PlayspaceLocomotion` (`+PIVOT GUARD`, sidestep/crouch Pincer Evade) + `frameChange()` verified |
 
 ---
 
-## Demo Videos
+## Demo Videos & Video Rendering Handoffs
 
-Each iteration includes a reproducible 20-second synthetic 3D gameplay preview (`1280x720`, `30 fps`, H.264 `yuv420p` + muxed stereo AAC) driven by its real C++20 `sim.hpp` and rendered with real PSX MD3 enemies, CC0 Infirmary Relic MD3 weapons, and live `STAGE` playspace radar, plus a 3x2 contact sheet (`demo_frames.jpg`).
+### Rendered Previews (Iterations 01–03)
+
+Each rendered iteration includes a reproducible 20-second synthetic 3D gameplay preview (`1280x720`, `30 fps`, H.264 `yuv420p` + muxed stereo AAC) driven by its real C++20 `sim.hpp` and rendered with real PSX MD3 enemies, CC0 Infirmary Relic MD3 weapons, and live `STAGE` playspace radar, plus a 3x2 contact sheet (`demo_frames.jpg`).
 
 | Iteration | Preview MP4 | Contact Sheet | Verified `ffprobe` Specs | Size | Render Command |
 |---|---|---|---|---|---|
@@ -61,11 +86,21 @@ Each iteration includes a reproducible 20-second synthetic 3D gameplay preview (
 - **02 (`02_sekiro_posture_duel`)**: Shows top Enemy Posture Bar (`33% -> 80% -> POSTURE BROKEN! -> 100%`), bottom Player Posture + HP + 6DoF rail angle, `STAGE FLOOR RADAR` with crouch/height telemetry, Perfect Deflect (`0 HP` chip), Perilous Sweep crouch & Mikiri Counter, Pistol Parry-Interrupt, Polearm Pinwheel Spin Deflect, Lever Rifle Armor Shatter, and axial-thrust Visceral Deathblow (`75 ms` hitstop).
 - **03 (`03_superhot_tactical`)**: Shows live `time_scale` color grading (`0.04x` icy crystalline stillness with glowing crimson danmaku trails -> `1.00x` full warm ossuary color), `TIME SCALE` + 6DoF speed + weapon mass/time-cost HUD, `STAGE PLAYSPACE` radar (`CROUCH WEAVE!`, `HITS TAKEN: 0`), light-blade bolt slice, empty-hand mid-air bolt catch & throw-back, 12-round `vesper_bellows` cylinder HUD, 2-handed `mourning_oar` Pinwheel Shield & `0.0 HP DMG` Guard Sweep, and `dolmen_oracle` braced 3-enemy pierce.
 
+### Rendered previews and handoff specifications (iterations 04–06)
+
+Iterations 04–06 ship with self-contained `VIDEO_HANDOFF.md` specifications for a dedicated video-rendering agent, including exact C++20 `sim.hpp` API calls, verified PSX MD3 enemy and `kRoster24` MD3 weapon asset paths, 20.0-second beat-by-beat choreography, HUD/radar/overlay specs, the *Nocte Tacita* WAV path, references to `01_blood_and_brass_v2/render_demo_native.cpp` & `render_demo.py`, and exact `ffmpeg` / `ffprobe` / contact-sheet commands:
+
+| Iteration | Preview and contact sheet | Video Handoff Spec | Key Visual Overlays & Beats |
+|---|---|---|---|
+| **04 — Surgical Ossuary** | [Video](04_anatomical_dismemberment/demo_preview.mp4) · [Contact sheet](04_anatomical_dismemberment/demo_frames.jpg) | [04_anatomical_dismemberment/VIDEO_HANDOFF.md](04_anatomical_dismemberment/VIDEO_HANDOFF.md) | Live 4-zone Anatomy Diagram (`HeadBell`, `WeaponArm`, `LegsStilts`, `CoreSeal`), 3D cutting-plane guide arc, `+FLANK SEVER 1.5x`, crouch hamstring cripple → grounded `+COUP DE GRACE`, `A`/`X` ammo & `B`/`Y` round-preserving cylinder HUD, `Aether` seam reveal → `+CORE RUPTURE` |
+| **05 — Arcane Gun-Fu** | [Video](05_dual_grimoire_gunfu/demo_preview.mp4) · [Contact sheet](05_dual_grimoire_gunfu/demo_frames.jpg) | [05_dual_grimoire_gunfu/VIDEO_HANDOFF.md](05_dual_grimoire_gunfu/VIDEO_HANDOFF.md) | Glowing 3D `STAGE` Floor Ward Circle (`+25%` inside vs. step-out `+EVADE`), 3D free-hand rune ribbons (`Ignis`, `Vespera`, `Fulmen`, `Sanguis`), 4 Ammo×Rune detonations (`CorrosiveNova`, `ChainLightning`, `StasisShatter`, `IchorSiphon`), tracked Chest/Hip sling swaps (`B`/`Y`) → 2H Polearm & Lever Rifle finishers |
+| **06 — Iron Vanguard Phalanx** | [Video](06_iron_vanguard_phalanx/demo_preview.mp4) · [Contact sheet](06_iron_vanguard_phalanx/demo_frames.jpg) | [06_iron_vanguard_phalanx/VIDEO_HANDOFF.md](06_iron_vanguard_phalanx/VIDEO_HANDOFF.md) | 180-degree Phalanx Compass (`LEAD`, `L-FLANK`, `R-FLANK`), 3D diegetic Guard-Rail ribbons (`<= 35°` `rail_lock` → `parry_clang`), `1.35 s` Interrupt-Swap countdown bar, physical HMD yaw `+PIVOT GUARD`, sidestep/crouch Pincer Evade, and `0 HP` 3-enemy `+PHALANX SHATTER` |
+
 ---
 
 ## Run Instructions
 
-Run the full 4-target build and verification suite from the repository root:
+Run the full **8-target** build and verification suite from the repository root:
 
 ```bash
 ./prototypes/combat_iterations/run_all_checks.sh
@@ -81,10 +116,12 @@ CXX=clang++ IRON_INCLUDE=/home/blux/de-xr/Iron-Soldier-XR/include ./prototypes/c
 
 ```text
 prototypes/combat_iterations/
-├── README.md                          # This comparison matrix, demo videos & verification summary
-├── run_all_checks.sh                  # Builds & runs all 4 C++20 checks (-Wall -Wextra -Werror)
+├── README.md                          # 6-way comparison matrix, Quest 3 controls, metrics & handoffs
+├── run_all_checks.sh                  # Builds & runs all 8 C++20 checks (-Wall -Wextra -Werror)
 ├── roster_24.hpp                      # Shared kRoster24, SixDoFRig, PlayspaceLocomotion
 ├── check_roster.cpp                   # Shared core verification harness
+├── quest3_controls.hpp                # Standard Meta Quest 3 Touch Plus 6DoF controls, tracking & haptics
+├── check_quest3.cpp                   # Quest 3 Touch Plus verification harness
 ├── 01_blood_and_brass_v2/
 │   ├── DESIGN.md
 │   ├── sim.hpp
@@ -101,10 +138,37 @@ prototypes/combat_iterations/
 │   ├── render_demo.py
 │   ├── demo_preview.mp4
 │   └── demo_frames.jpg
-└── 03_superhot_tactical/
+├── 03_superhot_tactical/
+│   ├── DESIGN.md
+│   ├── sim.hpp
+│   ├── check_sim.cpp
+│   ├── render_demo_native.cpp
+│   ├── render_demo.py
+│   ├── demo_preview.mp4
+│   └── demo_frames.jpg
+├── 04_anatomical_dismemberment/
+│   ├── DESIGN.md
+│   ├── sim.hpp
+│   ├── check_sim.cpp
+│   ├── VIDEO_HANDOFF.md
+│   ├── render_demo_native.cpp
+│   ├── render_demo.py
+│   ├── demo_preview.mp4
+│   └── demo_frames.jpg
+├── 05_dual_grimoire_gunfu/
+│   ├── DESIGN.md
+│   ├── sim.hpp
+│   ├── check_sim.cpp
+│   ├── VIDEO_HANDOFF.md
+│   ├── render_demo_native.cpp
+│   ├── render_demo.py
+│   ├── demo_preview.mp4
+│   └── demo_frames.jpg
+└── 06_iron_vanguard_phalanx/
     ├── DESIGN.md
     ├── sim.hpp
     ├── check_sim.cpp
+    ├── VIDEO_HANDOFF.md
     ├── render_demo_native.cpp
     ├── render_demo.py
     ├── demo_preview.mp4

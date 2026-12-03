@@ -12,9 +12,13 @@ trap 'rm -rf "${TMP_DIR}"' EXIT
 
 TESTS=(
   "roster_24:${ITER_DIR}/check_roster.cpp"
+  "quest3_controls:${ITER_DIR}/check_quest3.cpp"
   "iter01_blood_and_brass_v2:${ITER_DIR}/01_blood_and_brass_v2/check_sim.cpp"
   "iter02_sekiro_posture_duel:${ITER_DIR}/02_sekiro_posture_duel/check_sim.cpp"
   "iter03_superhot_tactical:${ITER_DIR}/03_superhot_tactical/check_sim.cpp"
+  "iter04_anatomical_dismemberment:${ITER_DIR}/04_anatomical_dismemberment/check_sim.cpp"
+  "iter05_dual_grimoire_gunfu:${ITER_DIR}/05_dual_grimoire_gunfu/check_sim.cpp"
+  "iter06_iron_vanguard_phalanx:${ITER_DIR}/06_iron_vanguard_phalanx/check_sim.cpp"
 )
 
 echo "=== Vesper Ossuary Combat Iterations Verification Suite ==="
