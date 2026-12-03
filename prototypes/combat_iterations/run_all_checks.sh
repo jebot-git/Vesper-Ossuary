@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ITER_DIR="${ROOT_DIR}/prototypes/combat_iterations"
+IRON_INCLUDE="${IRON_INCLUDE:-/home/blux/de-xr/Iron-Soldier-XR/include}"
+CXX="${CXX:-c++}"
+CXXFLAGS=(-std=c++20 -O2 -Wall -Wextra -Werror -I "${ROOT_DIR}/native" -I "${IRON_INCLUDE}")
+
+TMP_DIR="$(mktemp -d /tmp/vesper_combat_iterations.XXXXXX)"
+trap 'rm -rf "${TMP_DIR}"' EXIT
+
+TESTS=(
+  "roster_24:${ITER_DIR}/check_roster.cpp"
+  "iter01_blood_and_brass_v2:${ITER_DIR}/01_blood_and_brass_v2/check_sim.cpp"
+  "iter02_sekiro_posture_duel:${ITER_DIR}/02_sekiro_posture_duel/check_sim.cpp"
+  "iter03_superhot_tactical:${ITER_DIR}/03_superhot_tactical/check_sim.cpp"
+)
+
+echo "=== Vesper Ossuary Combat Iterations Verification Suite ==="
+echo "Compiler: ${CXX} ${CXXFLAGS[*]}"
+echo
+
+passed=0
+total="${#TESTS[@]}"
+
+for entry in "${TESTS[@]}"; do
+  name="${entry%%:*}"
+  src="${entry#*:}"
+  bin="${TMP_DIR}/${name}"
+  echo "[BUILD] ${name} (${src#${ROOT_DIR}/})"
+  "${CXX}" "${CXXFLAGS[@]}" "${src}" -o "${bin}"
+  echo "[RUN]   ${name}"
+  (cd "${ROOT_DIR}" && "${bin}")
+  passed=$((passed + 1))
+  echo
+done
+
+echo "=== RESULT: ${passed}/${total} PASS (0 warnings) ==="
