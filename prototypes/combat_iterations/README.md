@@ -47,6 +47,22 @@ All 4 C++20 targets compile with `c++ -std=c++20 -O2 -Wall -Wextra -Werror` (**0
 
 ---
 
+## Demo Videos
+
+Each iteration includes a reproducible 20-second synthetic 3D gameplay preview (`1280x720`, `30 fps`, H.264 `yuv420p` + muxed stereo AAC) driven by its real C++20 `sim.hpp` and rendered with real PSX MD3 enemies, CC0 Infirmary Relic MD3 weapons, and live `STAGE` playspace radar, plus a 3x2 contact sheet (`demo_frames.jpg`).
+
+| Iteration | Preview MP4 | Contact Sheet | Verified `ffprobe` Specs | Size | Render Command |
+|---|---|---|---|---|---|
+| **01 — Blood & Brass v2** | [demo_preview.mp4](01_blood_and_brass_v2/demo_preview.mp4) | [demo_frames.jpg](01_blood_and_brass_v2/demo_frames.jpg) | `h264` (`yuv420p`), `1280x720`, `30 fps` (`600` frames), `20.000s`, stereo `aac` (`32000 Hz`, 2 ch, `~167 kbps`) | `19,771,401 B` (`18.9 MiB`) | `python3 prototypes/combat_iterations/01_blood_and_brass_v2/render_demo.py` |
+| **02 — Posture Duel** | [demo_preview.mp4](02_sekiro_posture_duel/demo_preview.mp4) | [demo_frames.jpg](02_sekiro_posture_duel/demo_frames.jpg) | `h264` (`yuv420p`), `1280x720`, `30 fps` (`600` frames), `20.000s`, stereo `aac` (`32000 Hz`, 2 ch, `~164 kbps`) | `13,989,971 B` (`13.3 MiB`) | `python3 prototypes/combat_iterations/02_sekiro_posture_duel/render_demo.py` |
+| **03 — Stillness & Glass** | [demo_preview.mp4](03_superhot_tactical/demo_preview.mp4) | [demo_frames.jpg](03_superhot_tactical/demo_frames.jpg) | `h264` (`yuv420p`), `1280x720`, `30 fps` (`600` frames), `20.000s`, stereo `aac` (`32000 Hz`, 2 ch, `~162 kbps`) | `9,140,013 B` (`8.7 MiB`) | `python3 prototypes/combat_iterations/03_superhot_tactical/render_demo.py` |
+
+- **01 (`01_blood_and_brass_v2`)**: Shows `STAGE PLAYSPACE RADAR`, Style Rank climbing `B -> S -> SS -> SSS -> ULTRAKILL`, per-weapon Freshness bars, Blood-is-Fuel vs. Hard Damage clear, `+PARRY`, `+PROJECTILE BOOST`, 3-coin `+RICOSHOT`, 3-mode Polearm (`+GUARD SHATTER` at `0 HP`), and Lever Rifle `+LEVER SNAP` / `+RAILCOIN`.
+- **02 (`02_sekiro_posture_duel`)**: Shows top Enemy Posture Bar (`33% -> 80% -> POSTURE BROKEN! -> 100%`), bottom Player Posture + HP + 6DoF rail angle, `STAGE FLOOR RADAR` with crouch/height telemetry, Perfect Deflect (`0 HP` chip), Perilous Sweep crouch & Mikiri Counter, Pistol Parry-Interrupt, Polearm Pinwheel Spin Deflect, Lever Rifle Armor Shatter, and axial-thrust Visceral Deathblow (`75 ms` hitstop).
+- **03 (`03_superhot_tactical`)**: Shows live `time_scale` color grading (`0.04x` icy crystalline stillness with glowing crimson danmaku trails -> `1.00x` full warm ossuary color), `TIME SCALE` + 6DoF speed + weapon mass/time-cost HUD, `STAGE PLAYSPACE` radar (`CROUCH WEAVE!`, `HITS TAKEN: 0`), light-blade bolt slice, empty-hand mid-air bolt catch & throw-back, 12-round `vesper_bellows` cylinder HUD, 2-handed `mourning_oar` Pinwheel Shield & `0.0 HP DMG` Guard Sweep, and `dolmen_oracle` braced 3-enemy pierce.
+
+---
+
 ## Run Instructions
 
 Run the full 4-target build and verification suite from the repository root:
@@ -65,20 +81,32 @@ CXX=clang++ IRON_INCLUDE=/home/blux/de-xr/Iron-Soldier-XR/include ./prototypes/c
 
 ```text
 prototypes/combat_iterations/
-├── README.md                          # This comparison matrix & verification summary
+├── README.md                          # This comparison matrix, demo videos & verification summary
 ├── run_all_checks.sh                  # Builds & runs all 4 C++20 checks (-Wall -Wextra -Werror)
 ├── roster_24.hpp                      # Shared kRoster24, SixDoFRig, PlayspaceLocomotion
 ├── check_roster.cpp                   # Shared core verification harness
 ├── 01_blood_and_brass_v2/
 │   ├── DESIGN.md
 │   ├── sim.hpp
-│   └── check_sim.cpp
+│   ├── check_sim.cpp
+│   ├── render_demo_native.cpp
+│   ├── render_demo.py
+│   ├── demo_preview.mp4
+│   └── demo_frames.jpg
 ├── 02_sekiro_posture_duel/
 │   ├── DESIGN.md
 │   ├── sim.hpp
-│   └── check_sim.cpp
+│   ├── check_sim.cpp
+│   ├── render_demo_native.cpp
+│   ├── render_demo.py
+│   ├── demo_preview.mp4
+│   └── demo_frames.jpg
 └── 03_superhot_tactical/
     ├── DESIGN.md
     ├── sim.hpp
-    └── check_sim.cpp
+    ├── check_sim.cpp
+    ├── render_demo_native.cpp
+    ├── render_demo.py
+    ├── demo_preview.mp4
+    └── demo_frames.jpg
 ```
