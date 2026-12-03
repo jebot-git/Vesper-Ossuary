@@ -25,6 +25,7 @@ TESTS=(
   "iter10_physics_momentum_duel:${ITER_DIR}/10_physics_momentum_duel/check_sim.cpp"
   "iter11_monster_hunt_weakpoint:${ITER_DIR}/11_monster_hunt_weakpoint/check_sim.cpp"
   "iter12_vesper_grand_synthesis:${ITER_DIR}/12_vesper_grand_synthesis/check_sim.cpp"
+  "iter13_sairento_hellsweeper_acrobatics:${ITER_DIR}/13_sairento_hellsweeper_acrobatics/check_sim.cpp"
 )
 
 echo "=== Vesper Ossuary Combat Iterations Verification Suite ==="
