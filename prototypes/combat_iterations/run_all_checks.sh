@@ -22,6 +22,9 @@ TESTS=(
   "iter07_arkham_fall_crawler:${ITER_DIR}/07_arkham_fall_crawler/check_sim.cpp"
   "iter08_tactical_fps_ossuary:${ITER_DIR}/08_tactical_fps_ossuary/check_sim.cpp"
   "iter09_character_action_spectacle:${ITER_DIR}/09_character_action_spectacle/check_sim.cpp"
+  "iter10_physics_momentum_duel:${ITER_DIR}/10_physics_momentum_duel/check_sim.cpp"
+  "iter11_monster_hunt_weakpoint:${ITER_DIR}/11_monster_hunt_weakpoint/check_sim.cpp"
+  "iter12_vesper_grand_synthesis:${ITER_DIR}/12_vesper_grand_synthesis/check_sim.cpp"
 )
 
 echo "=== Vesper Ossuary Combat Iterations Verification Suite ==="

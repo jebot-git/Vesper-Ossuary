@@ -1,12 +1,12 @@
 # Vesper Ossuary — 6DoF Room-Scale Combat Iterations
 
-Nine standalone C++20 VR combat prototypes built on a shared 24-weapon CC0 Infirmary Relic foundation (`roster_24.hpp`) and Meta Quest 3 Touch Plus control layer (`quest3_controls.hpp`), exploring nine distinct combat philosophies while strictly enforcing Vesper Ossuary's physical VR design pillars.
+Twelve standalone C++20 VR combat prototypes built on a shared 24-weapon CC0 Infirmary Relic foundation (`roster_24.hpp`) and Meta Quest 3 Touch Plus control layer (`quest3_controls.hpp`), exploring twelve distinct combat philosophies while strictly enforcing Vesper Ossuary's physical VR design pillars.
 
-## Shared Hard Design Points (Verified Across All 9 Iterations)
+## Shared Hard Design Points (Verified Across All 12 Iterations)
 
 1. **True 6DoF Physical Controls (`SixDoFRig` & `quest3::Quest3Rig`)**:
-   - Every attack, parry, coin toss, cylinder flick, holster draw/stow, polearm spin, lever cycle, anatomical plane cut, 3D rune trace, guard-rail alignment, 6DoF iron-sight aim, and upward air-launcher is driven by tracked 6DoF hand poses (`hands::Pose`), linear/angular velocities, and native gesture recognizers (`PolearmSpin`, `RifleLeverGesture`, `pistol::headSlot/loadSlot`).
-   - **Standard Meta Quest 3 Touch Plus Layer (`quest3_controls.hpp`, Iterations 04–09)**:
+   - Every attack, parry, coin toss, cylinder flick, holster draw/stow, polearm spin, lever cycle, anatomical plane cut, 3D rune trace, guard-rail alignment, 6DoF iron-sight aim, upward air-launcher, blade-bind disengage, and charged slash is driven by tracked 6DoF hand poses (`hands::Pose`), linear/angular velocities, and native gesture recognizers (`PolearmSpin`, `RifleLeverGesture`, `pistol::headSlot/loadSlot`).
+   - **Standard Meta Quest 3 Touch Plus Layer (`quest3_controls.hpp`, Iterations 04–12)**:
      - Models analog `trigger` / `grip` (`0..1`), face buttons (`A`/`X` = `btn_primary`, `B`/`Y` = `btn_secondary`), capacitive touch flags, and stateless/stateful press/release edge helpers (`TouchPlusInput` / `TouchPlusState`).
      - Enforces Quest 3 inside-out optical tracking (`TrackingVolume`: `150° H × 120° V`, `1.60 m` max range, `0.35 s` IMU-only grace window behind head/back) and ergonomic tracked chest/hip sling mounts (`Q3HolsterSlot`: `LeftHip`, `RightHip`, `ChestLeft`, `ChestRight`).
      - Emits structured Touch Plus LRA haptics (`HapticQueue`: `parry_clang`, `rail_lock`, `lever_snap`, `cylinder_click`, `rune_stroke`, `rune_complete`, `limb_sever`, `brace_snap`, `holster_swap`).
@@ -25,7 +25,7 @@ Nine standalone C++20 VR combat prototypes built on a shared 24-weapon CC0 Infir
 
 ---
 
-## 9-Way Architectural Comparison Matrix
+## 12-Way Architectural Comparison Matrix
 
 ### Wave 1 — Iterations 01–03 (`SixDoFRig` Core)
 
@@ -63,11 +63,23 @@ Nine standalone C++20 VR combat prototypes built on a shared 24-weapon CC0 Infir
 | **24-Weapon Differentiation** | All 24 weapons across 6 Swords, 6 Pistols (`4..12` + bolt-catch Riposte), 6 strictly 2H 3-mode Polearms (`0 HP` sweep / projectile spin), 6 braced Lever Rifles | 24 distinct ballistic & CQB profiles (recoil, sight, pierce, `4..12` cylinders, CQB Sword rush slash/deflect, 2H Polearm `0 HP` knockback sweep & pinwheel ballistic shield) | All 24 weapons integrated into Style scoring, `+SWITCH CANCEL` decay reset, Sword/Polearm launchers, Pistol air-juggles, 2H 3-mode Polearms & braced Lever Rifle Royal Releases |
 | **Video Handoff Spec** | [VIDEO_HANDOFF.md](07_arkham_fall_crawler/VIDEO_HANDOFF.md) | [VIDEO_HANDOFF.md](08_tactical_fps_ossuary/VIDEO_HANDOFF.md) | [VIDEO_HANDOFF.md](09_character_action_spectacle/VIDEO_HANDOFF.md) |
 
+### Wave 4 — Iterations 10–12 (`quest3::Quest3Rig` Physics, Boss Hunt & Grand Synthesis)
+
+| Dimension | Iteration 10 — Sovereign Momentum (`10_physics_momentum_duel/`) | Iteration 11 — Reliquary Colossus (`11_monster_hunt_weakpoint/`) | Iteration 12 — Vesper Grand Synthesis (`12_vesper_grand_synthesis/`) |
+|---|---|---|---|
+| **Core Combat Fantasy** | *Blade & Sorcery* × *Hellish Quart* 6DoF physical weight, blade-on-blade binding & shaft leverage dueling | *Monster Hunter* × *Bloodborne* multi-phase colossus part-breaking, 3-tier charged slashes & weak-point hunt | Production-candidate Vesper Ossuary hybrid uniting Guard Rails, Focus Window, Blood-is-Fuel, 3D Runes & Weak-Point Finishers |
+| **Namespace** | `vesper::vr::combat_iter::iter10` | `vesper::vr::combat_iter::iter11` | `vesper::vr::combat_iter::iter12` |
+| **Primary Resource / Loop** | `mass_kg` × `length_m` × 6DoF tip speed + `+STEP MOMENTUM`; Blade-on-Blade Bind (`<= 35°`) → wind-around **Bind Riposte** (`1.85x`, `55 ms` hitstop); 2H Polearm `brace_distance_m` torque-vs-reach | 4 breakable boss parts (`CenserCrown`, `LeftGauntlet`, `RightGauntlet`, `LanternHeart`); outer plate break → **Toppled Stagger** (`4.5 s`, `2.25x` `LanternHeart` crit); Phase 2 (`<= 55%` HP or `>= 2` breaks); `Lv1..Lv3` **True Charged Slash** (`2.4x` part break) | Amber `BLOCK` rails (`<= 42°`) + Perfect Parry (`<= 110 ms`, `60 ms` hitstop), close-range (`<= 2.4 m`) Blood-is-Fuel + `D..SSS` Flow (`+ARSENAL SWITCH`), `0.30x` **Focus Window** (`1.8 s`), `Ignis`/`Vespera` 3D Runes & **Weak-Point Finishers** |
+| **Quest 3 Touch Plus Controls** | `bind_grind`, `step_impact` & `parry_clang` haptics; wrist-rotation (`>= 32°`) bind disengage; `A/X` 5-ammo cycle; `B/Y` round-preserving cylinder latch & Chest-Hip sling swap; `TrackingVolume` + `0.35 s` IMU grace | Hold `Trigger` during gripped Sword or 2H-braced Polearm wind-up for `Lv1/Lv2/Lv3` (`charge_tier` haptics at `0.35s/0.75s/1.20s`); `A/X` 5-ammo cycle (`Heavy` plate-break); `B/Y` cylinder latch & Chest-Hip holsters | `rail_lock` & `parry_clang` haptics; empty-hand `Trigger`-held 3D `Ignis`/`Vespera` runes (`rune_complete`); `A/X` 5-ammo cycle; `B/Y` round-preserving cylinder latch & Chest-Hip `+ARSENAL SWITCH`; `limb_sever` finishers |
+| **Playspace Footwork Role** | Physical forward step inside `clearWalkingRoom` adds `+STEP MOMENTUM`; lateral sidestep (`>= 16 cm`) disengages blade binds; physical crouch (`<= 1.15 m`) evades high swings; `frameChange()` invariant | Physical crouch (`<= 1.15 m`) ducks boss Horizontal Sweeps (`0` dmg); physical sidestep (`>= 16 cm`) exits Floor Slam Zones; `clearWalkingRoom` & `frameChange()` invariant | Last-second physical sidestep (`>= 16 cm`) or crouch (`<= 1.15 m`) within `140 ms` triggers `0.30x` **Focus Window** (`1.8 s`); physical close-in (`<= 2.4 m`) enables Blood-is-Fuel; `frameChange()` invariant |
+| **24-Weapon Differentiation** | All 24 weapons scale momentum from real `mass_kg`/`length_m` (6 Swords w/ oscillation rejection & binds, 6 Pistols `4..12` + 0-cost Riposte, 6 2H 3-mode Polearms w/ leverage, 6 braced Lever Rifles) | All 24 weapons across 6 Swords (charged slashes/thrusts), 6 Pistols (`4..12` + lantern-volley Free Riposte), 6 strictly 2H 3-mode Polearms (`0 HP` plate-shatter sweep / projectile spin), 6 braced Lever Rifles | All 24 weapons feed `D..SSS` Flow & `+ARSENAL SWITCH` with class-specific Weak-Point Finishers: Sword axial thrust (`>= 9.5 cm`), Pistol `0`-cost Ivory Riposte, 2H Polearm fluid cut, braced Lever Rifle Choir Lance |
+| **Video Handoff Spec** | [VIDEO_HANDOFF.md](10_physics_momentum_duel/VIDEO_HANDOFF.md) | [VIDEO_HANDOFF.md](11_monster_hunt_weakpoint/VIDEO_HANDOFF.md) | [VIDEO_HANDOFF.md](12_vesper_grand_synthesis/VIDEO_HANDOFF.md) |
+
 ---
 
 ## Verified Metrics (`run_all_checks.sh`)
 
-All **11** C++20 targets compile with `c++ -std=c++20 -O2 -Wall -Wextra -Werror` (**0 warnings**) and pass cleanly:
+All **14** C++20 targets compile with `c++ -std=c++20 -O2 -Wall -Wextra -Werror` (**0 warnings**) and pass cleanly:
 
 | Suite Target | Source | Result | Verified Key Metrics |
 |---|---|---|---|
@@ -82,6 +94,9 @@ All **11** C++20 targets compile with `c++ -std=c++20 -O2 -Wall -Wextra -Werror`
 | **Iter 07 — Arkham Fall Crawler** | `07_arkham_fall_crawler/check_sim.cpp` | **PASS** | `8/8` test suites, `24/24` weapons (`6/6/6/6`, caps `4/5/6/8/10/12`), 4 amber Guard Rails (`<= 42°` `HOLD`/`PARRY`), 4-mark Signed Counter (`CUT <= 49°` + `THRUST >= 9.5 cm`), Dual-Wield & 2H Dual-Counter, `>= 5x` Takedown, `A+B`/`X+Y` Relic Surge, `>= 16 cm` teal clearance dodge, strict 4-weapon rules, `frameChange()` invariant |
 | **Iter 08 — Tactical FPS Ossuary** | `08_tactical_fps_ossuary/check_sim.cpp` | **PASS** | `9/9` test suites, `24/24` roster weapons, 6DoF iron-sight alignment (`<= 4.5°` = `2.0x` Weak-Point Crit), 2H foregrip brace (`0.35x` recoil) + piercing Choir Lance, `4/5/6/8/10/12` cylinder reload (`B/Y`, flick, hip pouch), Lever Rifle `RifleLeverGesture` + release gate + `+QUICK CYCLE`, 5 `vesper::Ammo`, Interception-Reload -> Free Ivory Riposte, jamb/crouch cover + `+PEEK CRIT`, CQB Sword & 2H 3-mode Polearm, `frameChange()` invariant |
 | **Iter 09 — Stylish Action** | `09_character_action_spectacle/check_sim.cpp` | **PASS** | `348 checks`, `24/24` roster weapons, Bayonetta Witch Time (`<= 140 ms` sidestep/crouch -> `0.22x` slow-mo, `0` dmg), DMC Style `D..SSS`, Launchers + Pistol Air-Juggles, Royal Guard (`<= 100 ms`, `4` pips) & Royal Release, Exceed (`1.45x`), Ossuary Ascension (`A+B`/`X+Y`), `+SWITCH CANCEL`, strict 4-weapon rules, `frameChange()` invariant |
+| **Iter 10 — Sovereign Momentum** | `10_physics_momentum_duel/check_sim.cpp` | **PASS** | `8/8` test suites, `24/24` roster weapons, 6DoF `mass_kg`/`length_m` momentum & `+STEP MOMENTUM`, Blade-on-Blade Bind (`<= 35°`, `bind_grind`) → Wind-Around Riposte (`1.85x`, `55 ms` hitstop), 2H Polearm `brace_distance_m` leverage & strict 3 modes, `4/5/6/8/10/12` Pistols + 0-cost Riposte, braced Lever Rifles + release gate, `frameChange()` invariant |
+| **Iter 11 — Reliquary Colossus** | `11_monster_hunt_weakpoint/check_sim.cpp` | **PASS** | `8/8` test suites, `24/24` roster weapons, 4 breakable boss parts (`CenserCrown`, `LeftGauntlet`, `RightGauntlet`, `LanternHeart`), Toppled Stagger (`2.25x` crit) & Phase 2, 3-Tier True Charged Slash (`Lv1..Lv3`, `3x charge_tier` haptics, `2.4x` part-break), crouch sweep-duck & sidestep slam-evade, strict 4-weapon rules, `frameChange()` invariant |
+| **Iter 12 — Vesper Grand Synthesis** | `12_vesper_grand_synthesis/check_sim.cpp` | **PASS** | `369 checks`, `24/24` roster weapons, amber `BLOCK` rails (`<= 42°`) + Perfect Parry (`<= 110 ms`, `60 ms` hitstop), close-range Blood-is-Fuel + `D..SSS` Flow & `+ARSENAL SWITCH`, `0.30x` Focus Window (`<= 140 ms` evade) + 3D `Ignis`/`Vespera` Runes, 4-class Weak-Point Finishers, strict 4-weapon rules, `frameChange()` invariant |
 
 ---
 
@@ -101,9 +116,9 @@ Each rendered iteration includes a reproducible 20-second synthetic 3D gameplay 
 - **02 (`02_sekiro_posture_duel`)**: Shows top Enemy Posture Bar (`33% -> 80% -> POSTURE BROKEN! -> 100%`), bottom Player Posture + HP + 6DoF rail angle, `STAGE FLOOR RADAR` with crouch/height telemetry, Perfect Deflect (`0 HP` chip), Perilous Sweep crouch & Mikiri Counter, Pistol Parry-Interrupt, Polearm Pinwheel Spin Deflect, Lever Rifle Armor Shatter, and axial-thrust Visceral Deathblow (`75 ms` hitstop).
 - **03 (`03_superhot_tactical`)**: Shows live `time_scale` color grading (`0.04x` icy crystalline stillness with glowing crimson danmaku trails -> `1.00x` full warm ossuary color), `TIME SCALE` + 6DoF speed + weapon mass/time-cost HUD, `STAGE PLAYSPACE` radar (`CROUCH WEAVE!`, `HITS TAKEN: 0`), light-blade bolt slice, empty-hand mid-air bolt catch & throw-back, 12-round `vesper_bellows` cylinder HUD, 2-handed `mourning_oar` Pinwheel Shield & `0.0 HP DMG` Guard Sweep, and `dolmen_oracle` braced 3-enemy pierce.
 
-### Rendered previews and handoff specifications (iterations 04–09)
+### Rendered previews and handoff specifications (iterations 04–12)
 
-Iterations 04–09 ship with self-contained `VIDEO_HANDOFF.md` specifications for a dedicated video-rendering agent, including exact C++20 `sim.hpp` API calls, verified PSX MD3 enemy and `kRoster24` MD3 weapon asset paths, 20.0-second beat-by-beat choreography, HUD/radar/overlay specs, the *Nocte Tacita* WAV path, references to `01_blood_and_brass_v2/render_demo_native.cpp` & `render_demo.py`, and exact `ffmpeg` / `ffprobe` / contact-sheet commands:
+Iterations 04–12 ship with self-contained `VIDEO_HANDOFF.md` specifications for a dedicated video-rendering agent, including exact C++20 `sim.hpp` API calls, verified PSX MD3 enemy and `kRoster24` MD3 weapon asset paths, 20.0-second beat-by-beat choreography, HUD/radar/overlay specs, the *Nocte Tacita* WAV path, references to `01_blood_and_brass_v2/render_demo_native.cpp` & `render_demo.py`, and exact `ffmpeg` / `ffprobe` / contact-sheet commands:
 
 | Iteration | Preview and contact sheet | Video Handoff Spec | Key Visual Overlays & Beats |
 |---|---|---|---|
@@ -113,12 +128,15 @@ Iterations 04–09 ship with self-contained `VIDEO_HANDOFF.md` specifications fo
 | **07 — Arkham Fall Crawler** | [Video](07_arkham_fall_crawler/demo_preview.mp4) · [Contact sheet](07_arkham_fall_crawler/demo_frames.jpg) | [07_arkham_fall_crawler/VIDEO_HANDOFF.md](07_arkham_fall_crawler/VIDEO_HANDOFF.md) | 3D Amber `BLOCK` Rail ribbons (`<= 42°` `HOLD` → `PARRY`), 3D Signed Counter `CUT` chevrons & nested `THRUST` arches, Freeflow `COMBO xN` + `TAKEDOWN READY` (`>= 5x`) + `RELIC SURGE` bar, teal-clearance STAGE radar, Dual-Counter & strict 4-weapon showcase |
 | **08 — Tactical FPS Ossuary** | [Video](08_tactical_fps_ossuary/demo_preview.mp4) · [Contact sheet](08_tactical_fps_ossuary/demo_frames.jpg) | [08_tactical_fps_ossuary/VIDEO_HANDOFF.md](08_tactical_fps_ossuary/VIDEO_HANDOFF.md) | World-projected 6DoF Iron-Sight Reticle (`<= 4.5°` `2.0x WP LOCK`, `0.35x` braced recoil ring), weapon-side `P H C B A` ammo glyphs & radial cylinder/release-gate LED, STAGE Cover-Peek radar (`COVER: JAMB/CROUCH` vs. `+PEEK CRIT`), Interception-Reload → Ivory Riposte & Choir Lance pierce |
 | **09 — Stylish Action** | [Video](09_character_action_spectacle/demo_preview.mp4) · [Contact sheet](09_character_action_spectacle/demo_frames.jpg) | [09_character_action_spectacle/VIDEO_HANDOFF.md](09_character_action_spectacle/VIDEO_HANDOFF.md) | Top-right DMC Stylish Rank crest (`D..SSS`), violet-gold Witch Time screen tint & `0.22x` clock bar, `4`-pip Royal Charge + `3`-notch Exceed + Ossuary Ascension cluster, airborne Pistol Air-Juggle, `+SWITCH CANCEL`, and STAGE `16 cm` / crouch radar |
+| **10 — Sovereign Momentum** | [Video](10_physics_momentum_duel/demo_preview.mp4) · [Contact sheet](10_physics_momentum_duel/demo_frames.jpg) | [10_physics_momentum_duel/VIDEO_HANDOFF.md](10_physics_momentum_duel/VIDEO_HANDOFF.md) | Momentum & Kinetic Energy arc meter (`+STEP MOMENTUM`), 3D Blade-on-Blade Bind clash sparks & wind-around arrow (`<= 35°` → `1.85x` Bind Riposte), 2H Polearm leverage grip-span bar, and STAGE forward-step / sidestep radar |
+| **11 — Reliquary Colossus** | [Video](11_monster_hunt_weakpoint/demo_preview.mp4) · [Contact sheet](11_monster_hunt_weakpoint/demo_frames.jpg) | [11_monster_hunt_weakpoint/VIDEO_HANDOFF.md](11_monster_hunt_weakpoint/VIDEO_HANDOFF.md) | 4-part Boss Integrity HUD (`CenserCrown`, `LeftGauntlet`, `RightGauntlet`, `LanternHeart`), `TOPPLED! 2.25x CRIT` banner, 3-Tier True Charged Slash gauge (`Lv1..Lv3`, `2.4x`), Phase 2 enraged lantern glow, and STAGE crouch/slam-zone radar |
+| **12 — Vesper Grand Synthesis** | [Video](12_vesper_grand_synthesis/demo_preview.mp4) · [Contact sheet](12_vesper_grand_synthesis/demo_frames.jpg) | [12_vesper_grand_synthesis/VIDEO_HANDOFF.md](12_vesper_grand_synthesis/VIDEO_HANDOFF.md) | Amber `BLOCK` rail ribbon (`<= 42°`) + `60 ms` Parry flash, `D..SSS` Flow Rank & Blood-is-Fuel proximity ring (`<= 2.4 m`), `0.30x` Focus Window vignette + 3D `Ignis`/`Vespera` rune trails, Weak-Point lock diamond, and STAGE radar |
 
 ---
 
 ## Run Instructions
 
-Run the full **11-target** build and verification suite from the repository root:
+Run the full **14-target** build and verification suite from the repository root:
 
 ```bash
 ./prototypes/combat_iterations/run_all_checks.sh
@@ -134,8 +152,8 @@ CXX=clang++ IRON_INCLUDE=/home/blux/de-xr/Iron-Soldier-XR/include ./prototypes/c
 
 ```text
 prototypes/combat_iterations/
-├── README.md                          # 9-way comparison matrix, Quest 3 controls, metrics & handoffs
-├── run_all_checks.sh                  # Builds & runs all 11 C++20 checks (-Wall -Wextra -Werror)
+├── README.md                          # 12-way comparison matrix, Quest 3 controls, metrics & handoffs
+├── run_all_checks.sh                  # Builds & runs all 14 C++20 checks (-Wall -Wextra -Werror)
 ├── roster_24.hpp                      # Shared kRoster24, SixDoFRig, PlayspaceLocomotion
 ├── check_roster.cpp                   # Shared core verification harness
 ├── quest3_controls.hpp                # Standard Meta Quest 3 Touch Plus 6DoF controls, tracking & haptics
@@ -209,7 +227,34 @@ prototypes/combat_iterations/
 │   ├── render_demo.py
 │   ├── demo_preview.mp4
 │   └── demo_frames.jpg
-└── 09_character_action_spectacle/
+├── 09_character_action_spectacle/
+│   ├── DESIGN.md
+│   ├── sim.hpp
+│   ├── check_sim.cpp
+│   ├── VIDEO_HANDOFF.md
+│   ├── render_demo_native.cpp
+│   ├── render_demo.py
+│   ├── demo_preview.mp4
+│   └── demo_frames.jpg
+├── 10_physics_momentum_duel/
+│   ├── DESIGN.md
+│   ├── sim.hpp
+│   ├── check_sim.cpp
+│   ├── VIDEO_HANDOFF.md
+│   ├── render_demo_native.cpp
+│   ├── render_demo.py
+│   ├── demo_preview.mp4
+│   └── demo_frames.jpg
+├── 11_monster_hunt_weakpoint/
+│   ├── DESIGN.md
+│   ├── sim.hpp
+│   ├── check_sim.cpp
+│   ├── VIDEO_HANDOFF.md
+│   ├── render_demo_native.cpp
+│   ├── render_demo.py
+│   ├── demo_preview.mp4
+│   └── demo_frames.jpg
+└── 12_vesper_grand_synthesis/
     ├── DESIGN.md
     ├── sim.hpp
     ├── check_sim.cpp
