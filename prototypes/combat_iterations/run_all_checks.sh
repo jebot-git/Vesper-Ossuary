@@ -19,6 +19,9 @@ TESTS=(
   "iter04_anatomical_dismemberment:${ITER_DIR}/04_anatomical_dismemberment/check_sim.cpp"
   "iter05_dual_grimoire_gunfu:${ITER_DIR}/05_dual_grimoire_gunfu/check_sim.cpp"
   "iter06_iron_vanguard_phalanx:${ITER_DIR}/06_iron_vanguard_phalanx/check_sim.cpp"
+  "iter07_arkham_fall_crawler:${ITER_DIR}/07_arkham_fall_crawler/check_sim.cpp"
+  "iter08_tactical_fps_ossuary:${ITER_DIR}/08_tactical_fps_ossuary/check_sim.cpp"
+  "iter09_character_action_spectacle:${ITER_DIR}/09_character_action_spectacle/check_sim.cpp"
 )
 
 echo "=== Vesper Ossuary Combat Iterations Verification Suite ==="

@@ -432,7 +432,7 @@ struct LightEnv {
     Color3 fogCol = hexColor(0x090b10);
     float fogDensity = 0.056f;
     std::array<Vec3f, 4> candles;
-    std::array<float, 4> candleIntensity;
+    std::array<float, 4> candleIntensity{};
 };
 
 struct Framebuffer {
