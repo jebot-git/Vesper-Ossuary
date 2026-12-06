@@ -186,6 +186,12 @@ inline void emitStreetFloors(WorldBuilder& w, const CityDistrict& d, const CityP
                         w.tiledQuad({r.maxX, yBot, zRiser}, {r.minX, yBot, zRiser},
                                     {r.minX, yTop, zRiser}, {r.maxX, yTop, zRiser}, pal.lowerStone, 0.9f);
                     }
+                    // Seal each discrete stair tread's outer left/right step cheek down into the skirt.
+                    const float yBase = yBot - 0.12f;
+                    w.tiledQuad({r.minX, yBase, z0}, {r.minX, yBase, z1},
+                                {r.minX, yTop, z1}, {r.minX, yTop, z0}, pal.lowerStone, 0.9f);
+                    w.tiledQuad({r.maxX, yBase, z1}, {r.maxX, yBase, z0},
+                                {r.maxX, yTop, z0}, {r.maxX, yTop, z1}, pal.lowerStone, 0.9f);
                 }
                 const float yMinZ = r.height(0.f, r.minZ), yMaxZ = r.height(0.f, r.maxZ);
                 w.tiledQuad({r.minX, -4.6f, r.minZ}, {r.minX, -4.6f, r.maxZ},
@@ -211,6 +217,12 @@ inline void emitStreetFloors(WorldBuilder& w, const CityDistrict& d, const CityP
                         w.tiledQuad({xRiser, yBot, r.minZ}, {xRiser, yBot, r.maxZ},
                                     {xRiser, yTop, r.maxZ}, {xRiser, yTop, r.minZ}, pal.lowerStone, 0.9f);
                     }
+                    // Seal each discrete stair tread's outer side cheek down into the skirt.
+                    const float yBase = yBot - 0.12f;
+                    w.tiledQuad({x0, yBase, r.minZ}, {x1, yBase, r.minZ},
+                                {x1, yTop, r.minZ}, {x0, yTop, r.minZ}, pal.lowerStone, 0.9f);
+                    w.tiledQuad({x1, yBase, r.maxZ}, {x0, yBase, r.maxZ},
+                                {x0, yTop, r.maxZ}, {x1, yTop, r.maxZ}, pal.lowerStone, 0.9f);
                 }
                 const float yMinX = r.height(r.minX, 0.f), yMaxX = r.height(r.maxX, 0.f);
                 w.tiledQuad({r.minX, -4.6f, r.minZ}, {r.maxX, -4.6f, r.minZ},
@@ -254,10 +266,11 @@ inline void emitStreetFloors(WorldBuilder& w, const CityDistrict& d, const CityP
     }
 
     // Crisp 8 cm raised granite kerb risers separating the walkable street from
-    // decorative outer sidewalks, plaza fountain courts, and forecourt aprons.
+    // decorative outer sidewalks, plaza fountain courts, and forecourt aprons
+    // (overlapping 2 cm below cobbles & 6 mm into sidewalk tops for zero grazing cracks).
     for (const auto& ce : d.curbEdges) {
-        const float ch = 0.08f;
-        w.tiledQuad(ce.a, ce.b, ce.b + up * ch, ce.a + up * ch, pal.parapetCap, 0.85f);
+        w.tiledQuad(ce.a - up * 0.02f, ce.b - up * 0.02f,
+                    ce.b + up * 0.086f, ce.a + up * 0.086f, pal.parapetCap, 0.85f);
     }
 
     // Cistern Plaza sculpted octagonal stone fountain dais on the raised fountain court.
@@ -293,40 +306,157 @@ inline void emitStreetFloors(WorldBuilder& w, const CityDistrict& d, const CityP
     }
 }
 
+inline float sharedGateClearance(const CityLayout& layout, int fromIdx, int toIdx) noexcept {
+    const float a = layout.district(fromIdx).archClearance;
+    if (toIdx < 0 || toIdx >= cityDistrictCount) return a;
+    return std::min(a, layout.district(toIdx).archClearance);
+}
+
+inline bool pointTouchesOpenGate(const CityDistrict& d, Vec3 pt) noexcept {
+    auto check = [&](const Gate& g, bool isEntry) -> bool {
+        if (g.destination < 0) return false;
+        const Vec3 out = iron::unit(isEntry ? (g.forward * -1.f) : g.forward, {0, 0, -1});
+        const Vec3 right{-out.z, 0.f, out.x};
+        for (float s : {-1.f, 1.f}) {
+            const Vec3 jamb = g.center + right * (s * g.halfWidth);
+            if (std::hypot(pt.x - jamb.x, pt.z - jamb.z) < 0.035f) return true;
+        }
+        return false;
+    };
+    if (check(d.room.entry, true) || check(d.room.exit, false)) return true;
+    return d.room.branch && check(*d.room.branch, false);
+}
+
+// Emit a solid 6-sided 3D sloped stone coping beam along a parapet run (zero paper-thin slits!).
+inline void emitSolidCopingBeam(WorldBuilder& w, Vec3 a0, Vec3 b0, Vec3 inward, Vec3 outward,
+                                float yBotOff, float yTopOff, float inOverhang, float outExtent, Paint cap) {
+    const Vec3 aInBot  = a0 + inward * inOverhang + up * yBotOff;
+    const Vec3 bInBot  = b0 + inward * inOverhang + up * yBotOff;
+    const Vec3 aInTop  = a0 + inward * inOverhang + up * yTopOff;
+    const Vec3 bInTop  = b0 + inward * inOverhang + up * yTopOff;
+    const Vec3 aOutBot = a0 + outward * outExtent + up * yBotOff;
+    const Vec3 bOutBot = b0 + outward * outExtent + up * yBotOff;
+    const Vec3 aOutTop = a0 + outward * outExtent + up * yTopOff;
+    const Vec3 bOutTop = b0 + outward * outExtent + up * yTopOff;
+    // Top, underside soffit, inner fascia, outer fascia, and both end caps.
+    w.tiledQuad(aInTop, bInTop, bOutTop, aOutTop, cap, 0.85f);
+    w.tiledQuad(bInBot, aInBot, aOutBot, bOutBot, cap, 0.85f);
+    w.tiledQuad(aInBot, bInBot, bInTop, aInTop, cap, 0.85f);
+    w.tiledQuad(bOutBot, aOutBot, aOutTop, bOutTop, cap, 0.85f);
+    w.tiledQuad(aOutBot, aInBot, aInTop, aOutTop, cap, 0.85f);
+    w.tiledQuad(bInBot, bOutBot, bOutTop, bInTop, cap, 0.85f);
+}
+
 // Emit a rich multi-story gothic street facade (plinth, ashlar ground story,
 // shop/cathedral windows, overhanging timbered upper story, slate gable eave)
 // along a solid visual WallEdge.
-inline void emitStreetFacade(WorldBuilder& w, const CityDistrict& d, const WallEdge& edge,
+inline void emitStreetFacade(WorldBuilder& w, const CityLayout& layout, const CityDistrict& d,
+                             const WallEdge& edge, const std::vector<WallEdge>& allEdges,
                              const CityPalette& pal, uint32_t seed, int edgeIdx, bool addLights) {
     const Vec3 ab = edge.b - edge.a;
     const float len = std::hypot(ab.x, ab.z);
-    if (len < 0.06f) return;
+    if (len < 0.04f) return;
     const Vec3 along{ab.x / len, 0.f, ab.z / len};
     const Vec3 inward = iron::unit({-(edge.b.z - edge.a.z), 0.f, edge.b.x - edge.a.x});
     const Vec3 outward = inward * -1.f;
 
-    // On Mourning Viaduct, emit low open carved gothic stone parapets (0.80 m) so the
-    // 360-degree misty rooftop skyline dominates both sides of the widened bridge deck!
+    // On Mourning Viaduct:
+    //  - The West portal-side wall linking G23 and G34 rises as a unified gothic gatehouse wall
+    //    flush with both stone archways (zero awkward narrow sky slot between the two towers!).
+    //  - The East, North, and South overlook flanks remain low 0.80 m carved stone parapets with
+    //    solid 6-sided 3D coping slabs and unified monolithic corner piers overlooking the 360-deg skyline!
     if (d.kind == DistrictKind::MourningViaduct) {
+        const Vec3 westPortalInward = d.canonicalDirToWorld(1.f, 0.f);
+        const bool isWestGatehouseWall = iron::dot(inward, westPortalInward) > 0.9f;
+        const float thick = 0.22f;
+
+        if (isWestGatehouseWall) {
+            const float cEntry = sharedGateClearance(layout, d.index, d.room.entry.destination);
+            const float cExit  = sharedGateClearance(layout, d.index, d.room.exit.destination);
+            const float gateTop = std::max(cEntry, cExit) + 1.05f;
+            const float baseY = std::min(edge.a.y, edge.b.y) - 0.25f;
+            const float extA = pointTouchesOpenGate(d, edge.a) ? 0.05f : 0.02f;
+            const float extB = pointTouchesOpenGate(d, edge.b) ? 0.05f : 0.02f;
+            const Vec3 a0{edge.a.x - along.x * extA, baseY, edge.a.z - along.z * extA};
+            const Vec3 b0{edge.b.x + along.x * extB, baseY, edge.b.z + along.z * extB};
+            const Vec3 aTop{a0.x, gateTop, a0.z}, bTop{b0.x, gateTop, b0.z};
+            const Vec3 aOut = a0 + outward * thick, bOut = b0 + outward * thick;
+            const Vec3 aOutTop = aTop + outward * thick, bOutTop = bTop + outward * thick;
+            // Inner & outer ashlar faces + end caps + solid 3D coping cap.
+            w.tiledQuad(a0, b0, bTop, aTop, pal.lowerStone, 1.15f);
+            w.tiledQuad(bOut, aOut, aOutTop, bOutTop, pal.lowerStone, 1.15f);
+            w.tiledQuad(aOut, a0, aTop, aOutTop, pal.lowerStone, 1.15f);
+            w.tiledQuad(b0, bOut, bOutTop, bTop, pal.lowerStone, 1.15f);
+            // Moulded mid-height string-course & solid 3D parapet crest coping.
+            emitSolidCopingBeam(w, {a0.x, 0.f, a0.z}, {b0.x, 0.f, b0.z}, inward, outward,
+                                2.10f, 2.20f, 0.03f, thick + 0.03f, pal.parapetCap);
+            emitSolidCopingBeam(w, {a0.x, 0.f, a0.z}, {b0.x, 0.f, b0.z}, inward, outward,
+                                gateTop - 0.02f, gateTop + 0.09f, 0.04f, thick + 0.04f, pal.parapetCap);
+            // Recessed arched gothic lancet window centered on the gatehouse wall if wide enough.
+            if (len >= 0.72f) {
+                const Vec3 mid{(edge.a.x + edge.b.x) * 0.5f, std::max(edge.a.y, edge.b.y) + 1.08f,
+                               (edge.a.z + edge.b.z) * 0.5f};
+                w.window(mid + inward * 0.055f, along, inward, std::min(0.46f, len * 0.42f), 1.10f,
+                         pal.curb, pal.windowGlow, false);
+            }
+            return;
+        }
+
         const float paraH = 0.80f;
-        const float thick = 0.20f;
-        const Vec3 a0 = edge.a, b0 = edge.b;
+        const bool aGate = pointTouchesOpenGate(d, edge.a);
+        const bool bGate = pointTouchesOpenGate(d, edge.b);
+        auto hasPerpNeighbor = [&](Vec3 pt) -> bool {
+            for (const auto& o : allEdges) {
+                if (&o == &edge) continue;
+                const Vec3 od = o.b - o.a;
+                const float olen = std::hypot(od.x, od.z);
+                if (olen < 0.04f) continue;
+                const Vec3 oAlong{od.x / olen, 0.f, od.z / olen};
+                if (std::abs(iron::dot(along, oAlong)) > 0.2f) continue;
+                if (std::hypot(pt.x - o.a.x, pt.z - o.a.z) < 0.02f ||
+                    std::hypot(pt.x - o.b.x, pt.z - o.b.z) < 0.02f) return true;
+            }
+            return false;
+        };
+        const bool aCorner = !aGate && hasPerpNeighbor(edge.a);
+        const bool bCorner = !bGate && hasPerpNeighbor(edge.b);
+        const float extA = aGate ? 0.06f : (aCorner ? thick * 0.5f : 0.01f);
+        const float extB = bGate ? 0.06f : (bCorner ? thick * 0.5f : 0.01f);
+        const float slope = (edge.b.y - edge.a.y) / len;
+        const Vec3 a0{edge.a.x - along.x * extA, edge.a.y - slope * extA, edge.a.z - along.z * extA};
+        const Vec3 b0{edge.b.x + along.x * extB, edge.b.y + slope * extB, edge.b.z + along.z * extB};
+        const Vec3 aBot = a0 - up * 0.25f, bBot = b0 - up * 0.25f;
         const Vec3 aTop = a0 + up * paraH, bTop = b0 + up * paraH;
-        const Vec3 aOut = a0 + outward * thick, bOut = b0 + outward * thick;
+        const Vec3 aOutBot = aBot + outward * thick, bOutBot = bBot + outward * thick;
         const Vec3 aOutTop = aTop + outward * thick, bOutTop = bTop + outward * thick;
-        w.tiledQuad(a0, b0, bTop, aTop, pal.lowerStone, 1.0f);
-        w.tiledQuad(bOut, aOut, aOutTop, bOutTop, pal.lowerStone, 1.0f);
-        w.tiledQuad(aTop - inward * 0.03f, bTop - inward * 0.03f,
-                    bOutTop + outward * 0.03f, aOutTop + outward * 0.03f, pal.parapetCap, 0.85f);
+
+        // Solid parapet wall inner, outer, bottom, and end-cap faces.
+        w.tiledQuad(aBot, bBot, bTop, aTop, pal.lowerStone, 1.0f);
+        w.tiledQuad(bOutBot, aOutBot, aOutTop, bOutTop, pal.lowerStone, 1.0f);
+        w.tiledQuad(aOutBot, aBot, aTop, aOutTop, pal.lowerStone, 1.0f);
+        w.tiledQuad(bBot, bOutBot, bOutTop, bTop, pal.lowerStone, 1.0f);
+        // Solid 6-sided 3D coping stone slab (fixed +inward overhang, zero slot under coping!).
+        emitSolidCopingBeam(w, a0, b0, inward, outward, paraH - 0.015f, paraH + 0.055f,
+                            0.025f, thick + 0.030f, pal.parapetCap);
+
+        // Intermediate buttress piers along long parapet runs (corner piers are emitted once
+        // monolithically at exact corner intersections in buildDistrictSolid; zero double caps!).
         const int piers = std::max(1, int(std::floor(len / 1.15f)));
-        for (int i = 0; i <= piers; ++i) {
+        for (int i = 1; i < piers; ++i) {
             const float t = float(i) / float(piers);
-            const Vec3 p = a0 + (b0 - a0) * t + outward * (thick * 0.5f);
-            w.block(p + up * (paraH * 0.55f), {0.13f, paraH * 0.56f, 0.13f}, pal.lowerStone, 0.9f);
-            w.block(p + up * (paraH + 0.12f), {0.16f, 0.05f, 0.16f}, pal.parapetCap, 0.7f);
+            const Vec3 p = edge.a + (edge.b - edge.a) * t + outward * (thick * 0.5f);
+            const float shaftBot = p.y - 0.35f;
+            const float shaftTop = p.y + paraH + 0.10f;
+            w.block({p.x, 0.5f * (shaftBot + shaftTop), p.z},
+                    {0.13f, 0.5f * (shaftTop - shaftBot), 0.13f}, pal.lowerStone, 0.9f);
+            w.block(p + up * (paraH + 0.13f), {0.16f, 0.05f, 0.16f}, pal.parapetCap, 0.7f);
             if (addLights && i == piers / 2 && len > 0.75f && (edgeIdx % 2 == 0)) {
                 w.lantern(p + up * (paraH + 0.18f), FixtureKind::Gas, 0.68f, true);
             }
+        }
+        if (addLights && piers == 1 && len > 0.75f && (edgeIdx % 2 == 0)) {
+            const Vec3 p = (edge.a + edge.b) * 0.5f + outward * (thick * 0.5f);
+            w.lantern(p + up * (paraH + 0.06f), FixtureKind::Gas, 0.68f, true);
         }
         return;
     }
@@ -351,15 +481,16 @@ inline void emitStreetFacade(WorldBuilder& w, const CityDistrict& d, const WallE
     const Vec3 jetty = inward * overhang;
 
     // On the Ossuary Gate Forecourt outer facade, leave the central monumental
-    // dungeon portal completely open along ANY axis (+X/-X/+Z/-Z)!
+    // dungeon portal completely open along ANY axis (+X/-X/+Z/-Z), overlapping 2 cm
+    // behind the stone arch surround & watchtowers for zero flank seam!
     if (suppressPortalWall) {
-        const float portalCut = d.ossuaryPortalHalfWidth + 0.02f;
+        const float portalCut = std::max(0.10f, d.ossuaryPortalHalfWidth - 0.02f);
         const float centerAlong = iron::dot(d.ossuaryPortalCenter - aBase, along);
         auto emitFlank = [&](float t0, float t1) {
             if (t1 - t0 < 0.06f) return;
             const Vec3 p0 = aBase + along * t0;
             const Vec3 p1 = aBase + along * t1;
-            w.tiledQuad(p0, p1, p1 + up * 0.42f, p0 + up * 0.42f, pal.curb, 1.0f);
+            w.tiledQuad(p0 - up * 0.05f, p1 - up * 0.05f, p1 + up * 0.42f, p0 + up * 0.42f, pal.curb, 1.0f);
             w.tiledQuad(p0 + up * 0.42f, p1 + up * 0.42f, p1 + up * wallH, p0 + up * wallH, pal.lowerStone, 1.35f);
             w.tiledQuad(p0 + up * wallH + inward * 0.16f, p1 + up * wallH + inward * 0.16f,
                         p1 + up * (wallH + 1.4f) + outward * wallDepth, p0 + up * (wallH + 1.4f) + outward * wallDepth,
@@ -370,10 +501,10 @@ inline void emitStreetFacade(WorldBuilder& w, const CityDistrict& d, const WallE
         return;
     }
 
-    // Ground floor ashlar masonry + raised granite plinth course.
+    // Ground floor ashlar masonry + raised granite plinth course (extended 5 cm below floor/curb for watertight base).
     const Vec3 aPlinth = aBase + up * 0.42f;
     const Vec3 bPlinth = bBase + up * 0.42f;
-    w.tiledQuad(aBase, bBase, bPlinth, aPlinth, pal.curb, 1.0f);
+    w.tiledQuad(aBase - up * 0.05f, bBase - up * 0.05f, bPlinth, aPlinth, pal.curb, 1.0f);
     w.tiledQuad(aPlinth, bPlinth, bMid, aMid, pal.lowerStone, 1.35f);
 
     // Upper overhanging timbered / ashlar story (inset cleanly from L-corners to prevent Z-fighting).
@@ -478,61 +609,176 @@ inline void emitStreetFacade(WorldBuilder& w, const CityDistrict& d, const WallE
     }
 }
 
-// Emit a solid pointed gothic stone street archway framing every open Gate so
-// the portal scissor aligns flush with real masonry piers and spandrels.
-inline void emitStreetArchway(WorldBuilder& w, const CityDistrict& d, const Gate& gate, bool isEntry,
+// Emit a solid pointed gothic stone street archway framing every open Gate strictly
+// on the CURRENT DISTRICT'S side of the portal plane (depth in [-depthThick, +0.002 m])
+// so vistaPass==1 NEVER discards piers, capitals, or intrados soffits, and both sides of
+// every reciprocal portal share the exact same arch clearance & profile seamlessly at z=0.
+inline void emitStreetArchway(WorldBuilder& w, const CityLayout& layout, const CityDistrict& d,
+                              const Gate& gate, bool isEntry, const std::vector<WallEdge>& facadeEdges,
                               const CityPalette& pal, bool addLight) {
     if (gate.destination < 0) return;
     const Vec3 out = iron::unit(isEntry ? (gate.forward * -1.f) : gate.forward, {0, 0, -1});
     const Vec3 right{-out.z, 0.f, out.x};
     const bool alongX = std::abs(out.x) > 0.5f;
     const float hw = gate.halfWidth;
-    const float clearH = d.archClearance;
+    const float clearH = sharedGateClearance(layout, d.index, gate.destination);
     const float spring = clearH * 0.74f;
     const float rise = clearH - spring;
-    const float wallTop = std::max(clearH + 1.15f, (d.kind == DistrictKind::MourningViaduct) ? (clearH + 0.90f) : (clearH + 1.55f));
-    const float depthThick = 0.20f;
+    const bool isViaduct = (d.kind == DistrictKind::MourningViaduct);
+    const float wallTop = isViaduct ? (clearH + 1.05f) : std::max(d.facadeHeight, clearH + 1.55f);
+    // Depth stays strictly in [-depthThick, +0.002f] (< 0.003f vista discard plane):
+    // 0.052 m on each side forms a solid 0.104 m double-sided stone archway across z=0
+    // while fitting cleanly inside tight 1.40x2.20 m corners with zero perpendicular poke-through!
+    const float depthThick = 0.052f;
+    const float zFront = -depthThick;
+    const float zBack  = 0.0015f;
     const Vec3 c = gate.center;
 
-    // Front and rear pointed arch faces with solid spandrels above the arch curve.
-    w.arch(c - out * 0.01f, right, hw * 2.f, spring, rise, 0.10f, pal.curb, true, wallTop, &pal.lowerStone, 1.10f);
-    w.arch(c + out * depthThick, right, hw * 2.f, spring, rise, 0.10f, pal.curb, true, wallTop, &pal.lowerStone, 1.10f);
+    // Measure available continuous wall length outward from each jamb so piers fit tight
+    // L-corners flush to the perpendicular wall without poking past into an adjacent gate.
+    auto availWall = [&](float s) -> float {
+        const Vec3 jamb = c + right * (s * hw);
+        const Vec3 dir = right * s;
+        float best = 0.f;
+        for (const auto& e : facadeEdges) {
+            const Vec3 eb = e.b - e.a;
+            const float elen = std::hypot(eb.x, eb.z);
+            if (elen < 0.01f) continue;
+            const Vec3 eDir{eb.x / elen, 0.f, eb.z / elen};
+            if (std::abs(iron::dot(eDir, dir)) < 0.95f) continue;
+            if (std::hypot(e.a.x - jamb.x, e.a.z - jamb.z) < 0.025f && iron::dot(eDir, dir) > 0.95f)
+                best = std::max(best, elen);
+            else if (std::hypot(e.b.x - jamb.x, e.b.z - jamb.z) < 0.025f && iron::dot(eDir, dir) < -0.95f)
+                best = std::max(best, elen);
+        }
+        return best;
+    };
+    const float leftW  = isViaduct ? std::clamp(availWall(-1.f), 0.12f, 0.22f)
+                                   : std::clamp(availWall(-1.f), 0.03f, 0.14f);
+    const float rightW = isViaduct ? std::clamp(availWall(1.f),  0.12f, 0.22f)
+                                   : std::clamp(availWall(1.f),  0.03f, 0.14f);
+    const float rim = isViaduct ? 0.10f : std::min(0.09f, std::max(0.03f, std::min(leftW, rightW)));
 
-    const float pierR = 0.07f;
-    const Vec3 pierHalf = alongX ? Vec3{depthThick * 0.54f, wallTop * 0.5f, pierR}
-                                 : Vec3{pierR, wallTop * 0.5f, depthThick * 0.54f};
-    const Vec3 capHalf  = alongX ? Vec3{depthThick * 0.62f, 0.06f, pierR + 0.025f}
-                                 : Vec3{pierR + 0.025f, 0.06f, depthThick * 0.62f};
-    const Vec3 topHalf  = alongX ? Vec3{depthThick * 0.64f, 0.10f, pierR + 0.03f}
-                                 : Vec3{pierR + 0.03f, 0.10f, depthThick * 0.64f};
+    // Front (inward) and back (portal-plane flush) pointed arch faces with full-height spandrels.
+    w.arch(c + out * zFront, right, hw * 2.f, spring, rise, rim, pal.curb, true, wallTop, &pal.lowerStone, 1.10f);
+    w.arch(c + out * zBack,  right, hw * 2.f, spring, rise, rim, pal.curb, true, wallTop, &pal.lowerStone, 1.10f);
+
+    // Solid flanking stone jamb piers & capitals strictly inside [-depthThick - 0.006, +0.002f].
+    const float zMid = 0.5f * (zFront - 0.006f + zBack);
+    const float zHalf = 0.5f * (zBack - (zFront - 0.006f));
+    const float pierBot = -0.06f;
+    const float pierH = wallTop - pierBot;
     for (float s : {-1.f, 1.f}) {
-        const Vec3 pierBase = c + right * (s * (hw + pierR)) + out * (depthThick * 0.5f);
-        w.block(pierBase + up * (wallTop * 0.5f), pierHalf, pal.lowerStone, 1.0f);
+        const float wSide = (s < 0.f) ? leftW : rightW;
+        const float halfW = 0.5f * wSide;
+        const Vec3 pierBase = c + right * (s * (hw + halfW)) + out * zMid;
+        const Vec3 pierHalf = alongX ? Vec3{zHalf, pierH * 0.5f, halfW}
+                                     : Vec3{halfW, pierH * 0.5f, zHalf};
+        w.block(pierBase + up * (pierBot + pierH * 0.5f), pierHalf, pal.lowerStone, 1.0f);
+        // Moulded spring abacus capital & crest coping capped flush to corner width (zero overhang into sky!).
+        const float capW = std::min(halfW + 0.015f, wSide * 0.55f);
+        const Vec3 capHalf = alongX ? Vec3{zHalf + 0.012f, 0.055f, capW}
+                                    : Vec3{capW, 0.055f, zHalf + 0.012f};
         w.block(pierBase + up * spring, capHalf, pal.parapetCap, 0.8f);
-        w.block(pierBase + up * (wallTop + 0.12f), topHalf, pal.parapetCap, 0.8f);
+        if (isViaduct) {
+            const Vec3 topHalf = alongX ? Vec3{zHalf + 0.025f, 0.08f, capW + 0.01f}
+                                        : Vec3{capW + 0.01f, 0.08f, zHalf + 0.025f};
+            w.block(pierBase + up * (wallTop + 0.06f), topHalf, pal.parapetCap, 0.8f);
+        }
     }
 
-    // Intrados soffit lining the inside curve of the stone arch.
+    // Continuous vertical inner jamb reveals (y in [-0.04, spring]) + curved intrados soffit
+    // spanning from zFront to zBack so grazing doorway views NEVER see any open jamb slit!
+    for (float s : {-1.f, 1.f}) {
+        const Vec3 jF = c + right * (s * hw) + out * zFront;
+        const Vec3 jB = c + right * (s * hw) + out * zBack;
+        if (s < 0.f) {
+            w.tiledQuad(jF - up * 0.04f, jB - up * 0.04f, jB + up * spring, jF + up * spring, pal.curb, 0.85f);
+        } else {
+            w.tiledQuad(jB - up * 0.04f, jF - up * 0.04f, jF + up * spring, jB + up * spring, pal.curb, 0.85f);
+        }
+    }
     for (int i = 0; i < 12; ++i) {
         const float t0 = -1.f + float(i) / 6.f;
         const float t1 = -1.f + float(i + 1) / 6.f;
-        const Vec3 p0 = WorldBuilder::archPoint(c - out * 0.01f, right, hw * 2.f, spring, rise, t0);
-        const Vec3 p1 = WorldBuilder::archPoint(c - out * 0.01f, right, hw * 2.f, spring, rise, t1);
-        const Vec3 q0 = p0 + out * (depthThick + 0.01f);
-        const Vec3 q1 = p1 + out * (depthThick + 0.01f);
+        const Vec3 p0 = WorldBuilder::archPoint(c + out * zFront, right, hw * 2.f, spring, rise, t0);
+        const Vec3 p1 = WorldBuilder::archPoint(c + out * zFront, right, hw * 2.f, spring, rise, t1);
+        const Vec3 q0 = p0 + out * (zBack - zFront);
+        const Vec3 q1 = p1 + out * (zBack - zFront);
         w.tiledQuad(p0, p1, q1, q0, pal.curb, 0.85f);
     }
-    const Vec3 topL = c - right * (hw + pierR * 2.f) + up * wallTop;
-    const Vec3 topR = c + right * (hw + pierR * 2.f) + up * wallTop;
-    w.tiledQuad(topL, topR, topR + out * depthThick, topL + out * depthThick, pal.parapetCap, 1.0f);
+
+    // Solid top stone coping across the archway crown (and slate eave continuation on enclosed facades).
+    const Vec3 topL = c - right * (hw + leftW) + up * wallTop;
+    const Vec3 topR = c + right * (hw + rightW) + up * wallTop;
+    w.tiledQuad(topL + out * zFront, topR + out * zFront, topR + out * zBack, topL + out * zBack, pal.parapetCap, 1.0f);
+    if (!isViaduct) {
+        const Vec3 eaveL = topL + out * (zFront - 0.16f) - up * 0.08f;
+        const Vec3 eaveR = topR + out * (zFront - 0.16f) - up * 0.08f;
+        const Vec3 ridgeL = topL + out * (zBack + 0.01f) + up * 1.40f;
+        const Vec3 ridgeR = topR + out * (zBack + 0.01f) + up * 1.40f;
+        w.tiledQuad(eaveL, eaveR, ridgeR, ridgeL, pal.slateRoof, 1.35f);
+    }
 
     if (addLight) {
-        const Vec3 key = c + up * (clearH - 0.06f) - out * 0.03f;
+        const Vec3 key = c + up * (clearH - 0.06f) + out * (zFront - 0.02f);
         const Vec3 lamp = key - up * 0.22f;
         w.rod(key, lamp + up * 0.06f, 0.015f, pal.darkIron);
         const Paint glow{Lancet, {.98f, .74f, .34f}, true};
         w.shaft(lamp - up * 0.09f, lamp + up * 0.05f, 0.06f, 0.08f, glow, 6);
         w.fixture(FixtureKind::Sconce, lamp, {0, -1, 0});
+    }
+}
+
+// Emit ONE unified monolithic corner pier per perpendicular parapet L-corner on Mourning Viaduct
+// (completely eliminating double-offset stepped corner caps and corner slits!).
+inline void emitViaductCornerPiers(WorldBuilder& w, const CityDistrict& d,
+                                   const std::vector<WallEdge>& edges, const CityPalette& pal) {
+    if (d.kind != DistrictKind::MourningViaduct) return;
+    const float paraH = 0.80f;
+    const float thick = 0.22f;
+    const Vec3 westPortalInward = d.canonicalDirToWorld(1.f, 0.f);
+    struct CornerInfo { Vec3 pt; Vec3 outSum; };
+    std::vector<CornerInfo> corners;
+    for (size_t i = 0; i < edges.size(); ++i) {
+        const auto& e0 = edges[i];
+        const Vec3 d0 = e0.b - e0.a;
+        const float l0 = std::hypot(d0.x, d0.z);
+        if (l0 < 0.04f) continue;
+        const Vec3 in0 = iron::unit({-(e0.b.z - e0.a.z), 0.f, e0.b.x - e0.a.x});
+        if (iron::dot(in0, westPortalInward) > 0.9f) continue;
+        const Vec3 out0 = in0 * -1.f;
+        for (size_t j = i + 1; j < edges.size(); ++j) {
+            const auto& e1 = edges[j];
+            const Vec3 d1 = e1.b - e1.a;
+            const float l1 = std::hypot(d1.x, d1.z);
+            if (l1 < 0.04f) continue;
+            const Vec3 in1 = iron::unit({-(e1.b.z - e1.a.z), 0.f, e1.b.x - e1.a.x});
+            if (iron::dot(in1, westPortalInward) > 0.9f) continue;
+            if (std::abs(iron::dot(in0, in1)) > 0.2f) continue;
+            const Vec3 out1 = in1 * -1.f;
+            for (const Vec3 p0 : {e0.a, e0.b}) {
+                for (const Vec3 p1 : {e1.a, e1.b}) {
+                    if (std::hypot(p0.x - p1.x, p0.z - p1.z) < 0.02f && !pointTouchesOpenGate(d, p0)) {
+                        const Vec3 pt{0.5f * (p0.x + p1.x), std::min(p0.y, p1.y), 0.5f * (p0.z + p1.z)};
+                        bool dup = false;
+                        for (const auto& c : corners) {
+                            if (std::hypot(c.pt.x - pt.x, c.pt.z - pt.z) < 0.05f) { dup = true; break; }
+                        }
+                        if (!dup) corners.push_back({pt, out0 + out1});
+                    }
+                }
+            }
+        }
+    }
+    for (const auto& c : corners) {
+        const Vec3 center = c.pt + c.outSum * (thick * 0.5f);
+        const float botY = c.pt.y - 0.35f;
+        const float topY = c.pt.y + paraH + 0.11f;
+        w.block({center.x, 0.5f * (botY + topY), center.z},
+                {thick * 0.62f, 0.5f * (topY - botY), thick * 0.62f}, pal.lowerStone, 0.9f);
+        w.block({center.x, topY + 0.03f, center.z},
+                {thick * 0.76f, 0.055f, thick * 0.76f}, pal.parapetCap, 0.7f);
     }
 }
 
@@ -641,11 +887,12 @@ inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, con
               c + right * (hw * 0.92f) + up * barY - in * 0.14f, 0.030f, pal.darkIron);
     }
 
-    // Twin monumental flanking stone gatehouse watch-towers with steep slate spires.
+    // Twin monumental flanking stone gatehouse watch-towers with steep slate spires
+    // (seated 4 cm inward to overlap solidly with the stone arch surround & flanking walls).
     const Vec3 towHalf = inAlongX ? Vec3{0.58f, 3.4f, 0.54f} : Vec3{0.54f, 3.4f, 0.58f};
     const Vec3 capHalf = inAlongX ? Vec3{0.66f, 0.18f, 0.62f} : Vec3{0.62f, 0.18f, 0.66f};
     for (float s : {-1.f, 1.f}) {
-        const Vec3 towerBase = c + right * (s * (hw + 0.56f)) - in * 0.26f;
+        const Vec3 towerBase = c + right * (s * (hw + 0.52f)) - in * 0.26f;
         w.block(towerBase + up * 3.4f, towHalf, pal.lowerStone, 1.3f);
         w.block(towerBase + up * 6.95f, capHalf, pal.parapetCap, 0.9f);
         w.shaft(towerBase + up * 7.12f, towerBase + up * 9.75f, 0.66f, 0.04f, pal.slateRoof, 6);
@@ -677,7 +924,8 @@ inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, con
     w.hoop(crown + in * 0.14f, right, up, 0.28f, 0.05f, pal.brassTrim, 12);
 }
 
-inline vr::DungeonArt buildDistrictSolid(const CityDistrict& d, uint32_t seed, OutdoorWeather weather, bool addLights) {
+inline vr::DungeonArt buildDistrictSolid(const CityLayout& layout, const CityDistrict& d,
+                                         uint32_t seed, OutdoorWeather weather, bool addLights) {
     WorldBuilder w;
     const CityPalette pal = paletteFor(d.kind, weather);
 
@@ -685,16 +933,18 @@ inline vr::DungeonArt buildDistrictSolid(const CityDistrict& d, uint32_t seed, O
 
     const auto& facadeEdges = d.visualEdges.empty() ? d.room.edges : d.visualEdges;
     for (size_t i = 0; i < facadeEdges.size(); ++i) {
-        emitStreetFacade(w, d, facadeEdges[i], pal, seed, int(i), addLights);
+        emitStreetFacade(w, layout, d, facadeEdges[i], facadeEdges, pal, seed, int(i), addLights);
     }
+    emitViaductCornerPiers(w, d, facadeEdges, pal);
 
-    // Frame every open street portal with a solid gothic stone archway.
+    // Frame every open street portal with a solid gothic stone archway strictly on the
+    // current district's side of the portal plane with symmetric shared arch clearance.
     // Emit the suspended archway keystone lantern ONLY on exit portals (!isEntry) so
     // reciprocal doorways never double-stack two overlapping lanterns in GateVistas!
-    emitStreetArchway(w, d, d.room.entry, true, pal, false);
-    emitStreetArchway(w, d, d.room.exit, false, pal, addLights);
+    emitStreetArchway(w, layout, d, d.room.entry, true, facadeEdges, pal, false);
+    emitStreetArchway(w, layout, d, d.room.exit, false, facadeEdges, pal, addLights);
     if (d.room.branch) {
-        emitStreetArchway(w, d, *d.room.branch, false, pal, false);
+        emitStreetArchway(w, layout, d, *d.room.branch, false, facadeEdges, pal, false);
     }
 
     // District architectural set-pieces.
@@ -708,10 +958,11 @@ inline vr::DungeonArt buildDistrictSolid(const CityDistrict& d, uint32_t seed, O
 }
 
 // Clip a triangle mesh strictly beyond a portal plane (dot(p - origin, out) >= zMin)
-// and within maxDepth, ensuring zero triangles poke backward into the viewer's street.
+// and within maxDepth, ensuring zero triangles poke backward into the viewer's street
+// while overlapping District A's archway (+0.002 m) by 1 mm for a watertight portal threshold.
 inline void appendClippedBeyond(iron::WorldMesh& dst, const iron::WorldMesh& src,
                                 const PortalTransform& xf, float maxDepth = 12.5f) {
-    constexpr float zMin = 0.004f;
+    constexpr float zMin = 0.0016f;
     for (size_t i = 0; i + 2 < src.size(); i += 3) {
         std::array<iron::WorldVertex, 3> tri;
         float minZ = 1e8f, maxZ = -1e8f;
@@ -784,7 +1035,7 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
     const uint32_t seed = layout.seed();
 
     // 1. Active district's solid street architecture (walkable cobbles + raised sidewalks + facades).
-    auto solid = art_detail::buildDistrictSolid(d, seed, weather, true);
+    auto solid = art_detail::buildDistrictSolid(layout, d, seed, weather, true);
 
     CityArt result{};
     result.weather = weather;
@@ -798,7 +1049,7 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
         const auto xf = layout.portalTransform(districtIndex, gate.destination);
         if (!xf) return;
         const auto& dest = layout.district(gate.destination);
-        auto nextSolid = art_detail::buildDistrictSolid(dest, seed, weather, true);
+        auto nextSolid = art_detail::buildDistrictSolid(layout, dest, seed, weather, true);
 
         const size_t first = result.beyond.size();
         art_detail::appendClippedBeyond(result.beyond, nextSolid.mesh, *xf, 11.5f);
@@ -810,7 +1061,7 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
             const auto xf2 = layout.portalTransform(gate.destination, farGate.destination);
             if (xf2) {
                 const auto& hopDest = layout.district(farGate.destination);
-                auto hopSolid = art_detail::buildDistrictSolid(hopDest, seed, weather, false);
+                auto hopSolid = art_detail::buildDistrictSolid(layout, hopDest, seed, weather, false);
                 art_detail::appendClippedSecondHop(result.beyond, hopSolid.mesh, *xf, *xf2, 11.2f);
             }
             const Vec3 farOut = iron::unit(farEntry ? (farGate.forward * -1.f) : farGate.forward, {0, 0, -1});
@@ -851,11 +1102,12 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
             mappedFixtures.push_back(f);
         }
 
-        const float vistaHeight = d.archClearance + 0.06f;
+        const float sharedClear = art_detail::sharedGateClearance(layout, districtIndex, gate.destination);
+        const float vistaHeight = sharedClear + 0.006f;
         result.vistas.push_back({
             xf->centerA,
             xf->outwardA,
-            xf->halfWidth + 0.02f,
+            xf->halfWidth + 0.003f,
             vistaHeight,
             gate.destination,
             first,

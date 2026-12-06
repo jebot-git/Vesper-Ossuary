@@ -469,26 +469,44 @@ public:
                     return;
                 }
                 if(architecture!=0 && abs(glow-11.)<.5){
-                    // Animated slanting rain streaks (RainyStorm only, brightens on lightning flash).
+                    // Fine high-altitude multi-layer slanting rain needles (RainyStorm only, brightens on lightning flash).
                     if(abs(uWeather.y-1.)>.5)discard;
-                    float lane=uv.x*72.;
-                    float colId=floor(lane);
-                    float h1=fract(sin(colId*127.1+31.7)*43758.5453);
-                    float h2=fract(sin(colId*269.5+18.3)*43758.5453);
-                    float speed=7.5+5.5*h1;
-                    float dropY=fract(uv.y*(3.5+2.5*h2)+mistClock*speed+h1*11.);
-                    float streak=smoothstep(0.,.07,dropY)*(1.-smoothstep(.16,.34,dropY));
-                    float colX=abs(fract(lane)-.5);
-                    float thin=1.-smoothstep(.04,.16,colX);
-                    float alpha=streak*thin*(.30+.48*uWeather.x);
-                    if(alpha<.035)discard;
-                    vec3 rainCol=mix(tint,vec3(.90,.95,1.),clamp(uWeather.x*1.15,0.,1.));
+                    float ringPhase=tint.r*37.;
+                    float lane1=uv.x*56.+ringPhase;
+                    float colId1=floor(lane1);
+                    float h1=fract(sin(colId1*127.1+31.7)*43758.5453);
+                    float h2=fract(sin(colId1*269.5+18.3)*43758.5453);
+                    float yCoord1=uv.y*(18.+10.*h2)+mistClock*(9.5+6.5*h1)+h1*17.3;
+                    float dropY1=fract(yCoord1);
+                    float cellY1=floor(yCoord1);
+                    float gate1=step(.30,fract(sin(colId1*91.7+cellY1*43.3)*43758.5453));
+                    float jitter1=(fract(sin(colId1*53.1+cellY1*19.7)*43758.5453)-.5)*.48;
+                    float streak1=smoothstep(0.,.045,dropY1)*(1.-smoothstep(.18,.44,dropY1));
+                    float thin1=1.-smoothstep(.022,.075,abs(fract(lane1)-.5-jitter1));
+
+                    float lane2=uv.x*92.+ringPhase*1.7+13.7;
+                    float colId2=floor(lane2);
+                    float h3=fract(sin(colId2*193.3+47.1)*43758.5453);
+                    float h4=fract(sin(colId2*311.7+11.9)*43758.5453);
+                    float yCoord2=uv.y*(26.+12.*h4)+mistClock*(12.5+7.5*h3)+h3*29.1;
+                    float dropY2=fract(yCoord2);
+                    float cellY2=floor(yCoord2);
+                    float gate2=step(.38,fract(sin(colId2*71.3+cellY2*59.1)*43758.5453));
+                    float jitter2=(fract(sin(colId2*37.9+cellY2*23.3)*43758.5453)-.5)*.44;
+                    float streak2=smoothstep(0.,.04,dropY2)*(1.-smoothstep(.16,.38,dropY2));
+                    float thin2=1.-smoothstep(.020,.072,abs(fract(lane2)-.5-jitter2));
+
+                    float vFade=smoothstep(0.,.06,uv.y)*smoothstep(1.,.78,uv.y);
+                    float rain=clamp(streak1*thin1*gate1+.52*streak2*thin2*gate2,0.,1.);
+                    float alpha=rain*vFade*(.30+.44*uWeather.x);
+                    if(alpha<.025)discard;
+                    vec3 rainCol=mix(tint,vec3(.86,.93,1.),clamp(.15+uWeather.x*.95,0.,1.));
                     if(uDesaturate>.001){
                         float luma=dot(rainCol,vec3(.2126,.7152,.0722));
                         rainCol=mix(rainCol,vec3(luma),uDesaturate*.45);
                     }
                     vec3 display=pow(clamp(rainCol,0.,1.),vec3(1./2.2));
-                    frag=vec4(display,clamp(alpha,0.,.84));
+                    frag=vec4(display,clamp(alpha,0.,.72));
                     return;
                 }
                 if(architecture!=0 && abs(glow-12.)<.5){

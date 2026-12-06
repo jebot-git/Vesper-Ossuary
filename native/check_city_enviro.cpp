@@ -393,15 +393,28 @@ void verifyWeatherModes(const std::filesystem::path& root) {
             require(!art.beyond.empty(), "Empty beyond vista geometry in district " + std::to_string(idx));
 
             bool hasBolt = false, hasRain = false, hasMist = false;
+            int rainVerts = 0;
+            float maxRainY = -1e9f, minRainY = 1e9f;
             for (const auto& v : art.mesh) {
                 require(std::isfinite(v.position.x) && std::isfinite(v.position.y) && std::isfinite(v.position.z),
                         "Non-finite city art vertex");
                 if (std::abs(v.textured - 10.f) < 0.2f) hasBolt = true;
-                if (std::abs(v.textured - 11.f) < 0.2f) hasRain = true;
+                if (std::abs(v.textured - 11.f) < 0.2f) {
+                    hasRain = true;
+                    ++rainVerts;
+                    maxRainY = std::max(maxRainY, v.position.y);
+                    minRainY = std::min(minRainY, v.position.y);
+                    require(v.u >= 0.f && v.u <= 1.f && v.v >= 0.f && v.v <= 1.f,
+                            "RainyStorm rain curtain UV out of [0,1] in district " + std::to_string(idx));
+                }
                 if (std::abs(v.textured - 12.f) < 0.2f) hasMist = true;
             }
             if (w == OutdoorWeather::RainyStorm) {
-                require(hasBolt && hasRain, "RainyStorm missing 3D lightning bolts or slanted rain curtains");
+                require(hasBolt && hasRain && rainVerts >= 600,
+                        "RainyStorm missing 3D lightning bolts or multi-ring high-density rain curtains");
+                require(maxRainY >= 30.f && minRainY <= -3.f,
+                        "RainyStorm rain curtain starts too low or ends too high (y=" +
+                        std::to_string(minRainY) + ".." + std::to_string(maxRainY) + ") in district " + std::to_string(idx));
             } else if (w == OutdoorWeather::MistyDay) {
                 require(hasMist && !hasBolt && !hasRain, "MistyDay weather overlay mismatch");
             } else {
@@ -525,6 +538,174 @@ void verifyArtAlignmentAndSkyClearance(const std::filesystem::path& root) {
     }
 }
 
+bool segHitsMeshRange(const iron::WorldMesh& mesh, size_t count, Vec3 a, Vec3 b) {
+    const Vec3 d = b - a;
+    for (size_t i = 0; i + 2 < count; i += 3) {
+        const Vec3 p0 = mesh[i].position;
+        const Vec3 e1 = mesh[i + 1].position - p0;
+        const Vec3 e2 = mesh[i + 2].position - p0;
+        const Vec3 h = iron::cross(d, e2);
+        const float det = iron::dot(e1, h);
+        if (std::abs(det) < 1e-7f) continue;
+        const float inv = 1.f / det;
+        const Vec3 s = a - p0;
+        const float u = iron::dot(s, h) * inv;
+        if (u < -1e-4f || u > 1.f + 1e-4f) continue;
+        const Vec3 q = iron::cross(s, e1);
+        const float v = iron::dot(d, q) * inv;
+        if (v < -1e-4f || u + v > 1.f + 1e-4f) continue;
+        const float t = iron::dot(e2, q) * inv;
+        if (t >= -1e-4f && t <= 1.f + 1e-4f) return true;
+    }
+    return false;
+}
+
+void verifySealedCityMasonry(const std::filesystem::path& root) {
+    for (Playspace area : {Playspace{1.40f, 2.20f}, Playspace{2.4f, 2.4f}, Playspace{4.0f, 4.0f}}) {
+        for (uint32_t seed : {42u, 137u, 777u, 999u}) {
+            CityRun run(root, seed, area, OutdoorWeather::MistyDay);
+            const std::string tag = "masonry seed=" + std::to_string(seed) + " area=" +
+                                    std::to_string(area.width) + "x" + std::to_string(area.depth);
+
+            std::array<std::vector<GateVista>, cityDistrictCount> allVistas;
+            for (int idx = 0; idx < cityDistrictCount; ++idx) {
+                run.enterDistrict(idx);
+                const auto& d = run.layout().district(idx);
+                const auto& art = run.art();
+                allVistas[idx] = art.vistas;
+
+                // 1. Every solid visualEdge & L-corner must be watertight (zero gaps along walls,
+                //    parapets, coping slabs, or perpendicular corners).
+                const auto& edges = d.visualEdges.empty() ? d.room.edges : d.visualEdges;
+                const Vec3 westPortalInward = d.canonicalDirToWorld(1.f, 0.f);
+                for (size_t ei = 0; ei < edges.size(); ++ei) {
+                    const auto& e = edges[ei];
+                    const Vec3 ab = e.b - e.a;
+                    const float len = std::hypot(ab.x, ab.z);
+                    if (len < 0.06f) continue;
+                    const Vec3 in = iron::unit({-(e.b.z - e.a.z), 0.f, e.b.x - e.a.x});
+                    const Vec3 mid = (e.a + e.b) * 0.5f;
+                    const bool skipOssuaryOpening =
+                        d.hasOssuaryPortal &&
+                        iron::dot(in, d.ossuaryPortalInward) > 0.9f &&
+                        std::abs(iron::dot(e.a - d.ossuaryPortalCenter, d.ossuaryPortalInward)) < 0.15f;
+                    if (!skipOssuaryOpening) {
+                        const float probeY = mid.y + 0.45f;
+                        require(segHitsMeshRange(art.mesh, art.outdoorSkyStart,
+                                                 {mid.x + in.x * 0.12f, probeY, mid.z + in.z * 0.12f},
+                                                 {mid.x - in.x * 0.28f, probeY, mid.z - in.z * 0.28f}),
+                                tag + " d=" + std::to_string(idx) + ": wall/parapet seam gap at edge " + std::to_string(ei));
+                    }
+                    // On Mourning Viaduct:
+                    //  - Open overlook parapets must have a solid 3D coping cap seated FLUSH across the
+                    //    inner parapet face (zero 3 cm coping slot!).
+                    //  - The West portal-side wall between G23 and G34 must rise continuously as a solid
+                    //    gatehouse wall (zero awkward tall sky slot between the two archways!).
+                    if (d.kind == DistrictKind::MourningViaduct) {
+                        if (iron::dot(in, westPortalInward) > 0.9f) {
+                            require(segHitsMeshRange(art.mesh, art.outdoorSkyStart,
+                                                     {mid.x + in.x * 0.14f, 2.55f, mid.z + in.z * 0.14f},
+                                                     {mid.x - in.x * 0.30f, 2.55f, mid.z - in.z * 0.30f}),
+                                    tag + ": MourningViaduct West gatehouse wall missing upper masonry between archways");
+                        } else {
+                            // Vertical downward ray right over the inner parapet lip (1 cm outward from inner face):
+                            // catches the old `-inward * 0.03f` coping slot bug!
+                            const Vec3 lip = mid - in * 0.01f;
+                            require(segHitsMeshRange(art.mesh, art.outdoorSkyStart,
+                                                     {lip.x, lip.y + 0.95f, lip.z},
+                                                     {lip.x, lip.y + 0.72f, lip.z}),
+                                    tag + ": MourningViaduct parapet coping slot detected at inner wall lip");
+                        }
+                    }
+
+                    // Check every perpendicular L-corner bisector for watertight corner masonry!
+                    for (size_t ej = ei + 1; ej < edges.size(); ++ej) {
+                        const auto& o = edges[ej];
+                        const Vec3 od = o.b - o.a;
+                        if (std::hypot(od.x, od.z) < 0.06f) continue;
+                        const Vec3 inO = iron::unit({-(o.b.z - o.a.z), 0.f, o.b.x - o.a.x});
+                        if (std::abs(iron::dot(in, inO)) > 0.2f) continue;
+                        for (Vec3 p0 : {e.a, e.b}) {
+                            for (Vec3 p1 : {o.a, o.b}) {
+                                if (std::hypot(p0.x - p1.x, p0.z - p1.z) < 0.02f) {
+                                    const Vec3 bis = iron::unit(in + inO);
+                                    const float cy = std::min(p0.y, p1.y) + 0.45f;
+                                    require(segHitsMeshRange(art.mesh, art.outdoorSkyStart,
+                                                             {p0.x + bis.x * 0.14f, cy, p0.z + bis.z * 0.14f},
+                                                             {p0.x - bis.x * 0.32f, cy, p0.z - bis.z * 0.32f}),
+                                            tag + " d=" + std::to_string(idx) + ": open masonry L-corner detected");
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 2. Every open Gate archway must have solid jamb reveals, full-height spandrels
+                //    (zero sky notch above doorways on enclosed districts!), and tight GateVista masks.
+                auto checkArchway = [&](const Gate& g, bool isEntry) {
+                    if (g.destination < 0) return;
+                    const Vec3 out = iron::unit(isEntry ? (g.forward * -1.f) : g.forward, {0, 0, -1});
+                    const Vec3 right{-out.z, 0.f, out.x};
+                    const float sharedClear = art_detail::sharedGateClearance(run.layout(), idx, g.destination);
+                    // Solid spandrel above the arch crown!
+                    const float spandrelY = sharedClear + 0.45f;
+                    require(segHitsMeshRange(art.mesh, art.outdoorSkyStart,
+                                             g.center - out * 0.14f + Vec3{0, spandrelY, 0},
+                                             g.center + out * 0.06f + Vec3{0, spandrelY, 0}),
+                            tag + " d=" + std::to_string(idx) + ": missing archway spandrel masonry above gate");
+                    // Enclosed street districts must extend over-gate masonry cleanly to full facadeHeight!
+                    if (d.kind != DistrictKind::MourningViaduct) {
+                        const float upperY = d.facadeHeight - 0.35f;
+                        require(segHitsMeshRange(art.mesh, art.outdoorSkyStart,
+                                                 g.center - out * 0.14f + Vec3{0, upperY, 0},
+                                                 g.center + out * 0.06f + Vec3{0, upperY, 0}),
+                                tag + " d=" + std::to_string(idx) + ": sky notch above doorway below facadeHeight");
+                    }
+                    // Solid vertical jamb reveal on both left and right sides strictly on viewer side (z in [-0.052, +0.002])!
+                    for (float s : {-1.f, 1.f}) {
+                        const Vec3 insideJamb = g.center + right * (s * (g.halfWidth - 0.04f)) - out * 0.025f + Vec3{0, 1.35f, 0};
+                        const Vec3 outsideJamb = g.center + right * (s * (g.halfWidth + 0.06f)) - out * 0.025f + Vec3{0, 1.35f, 0};
+                        require(segHitsMeshRange(art.mesh, art.outdoorSkyStart, insideJamb, outsideJamb),
+                                tag + " d=" + std::to_string(idx) + ": open archway vertical jamb slit");
+                    }
+                    // Tight GateVista portal mask (<= halfWidth + 0.005 m, preventing 2 cm fog bleed beside jambs!).
+                    bool foundVista = false;
+                    for (const auto& v : art.vistas) {
+                        if (v.destination == g.destination) {
+                            foundVista = true;
+                            require(v.halfWidth <= g.halfWidth + 0.005f,
+                                    tag + " d=" + std::to_string(idx) + ": GateVista mask too wide past stone jamb");
+                            require(std::abs(v.height - (sharedClear + 0.006f)) < 0.002f,
+                                    tag + " d=" + std::to_string(idx) + ": GateVista height mismatches shared arch clearance");
+                        }
+                    }
+                    require(foundVista, tag + " d=" + std::to_string(idx) + ": missing GateVista for open gate");
+                };
+                checkArchway(d.room.entry, true);
+                checkArchway(d.room.exit, false);
+                if (d.room.branch) checkArchway(*d.room.branch, false);
+            }
+
+            // 3. Every reciprocal GateVista pair across districts must have identical height & width!
+            for (int a = 0; a < cityDistrictCount; ++a) {
+                for (const auto& va : allVistas[a]) {
+                    bool matched = false;
+                    for (const auto& vb : allVistas[va.destination]) {
+                        if (vb.destination == a) {
+                            require(std::abs(va.height - vb.height) < 1e-4f &&
+                                    std::abs(va.halfWidth - vb.halfWidth) < 1e-4f,
+                                    tag + ": asymmetric GateVista dimensions between districts " +
+                                    std::to_string(a) + " and " + std::to_string(va.destination));
+                            matched = true;
+                        }
+                    }
+                    require(matched, tag + ": missing reciprocal GateVista");
+                }
+            }
+        }
+    }
+}
+
 } // namespace
 
 int main(int argc, char** argv) try {
@@ -558,8 +739,11 @@ int main(int argc, char** argv) try {
     // Verify world-space architecture alignment (no X mirroring) & sky clearance past GateVistas!
     verifyArtAlignmentAndSkyClearance(root);
 
-    // Verify all 3 weather modes & live lightning strike dynamics.
+    // Verify all 3 weather modes, high-altitude fine rain curtains, & live lightning strike dynamics.
     verifyWeatherModes(root);
+
+    // Verify sealed watertight masonry (parapet coping, L-corners, viaduct gatehouse, archway jambs/spandrels).
+    verifySealedCityMasonry(root);
 
     std::cout << "check_city_enviro PASS: 100% physical 1:1 room-scale playspace folding across "
               << "4 Guardians (incl. 1.40x2.20 m) x 4 seeds, 5 districts forward+reverse on foot, "

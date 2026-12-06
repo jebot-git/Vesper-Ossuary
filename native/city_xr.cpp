@@ -316,21 +316,39 @@ public:
                     return;
                 }
                 if (architecture != 0 && abs(glow - 11.0) < 0.5) {
-                    // Animated slanting storm rain curtains (RainyStorm only).
+                    // Fine high-altitude multi-layer slanting rain needles (RainyStorm only, exact parity with controls_gl.hpp).
                     if (abs(uWeather.y - 1.0) > 0.5) discard;
-                    float lane = uv.x * 72.0;
-                    float colId = floor(lane);
-                    float h1 = fract(sin(colId * 127.1 + 31.7) * 43758.5453);
-                    float h2 = fract(sin(colId * 269.5 + 18.3) * 43758.5453);
-                    float speed = 7.5 + 5.5 * h1;
-                    float dropY = fract(uv.y * (3.5 + 2.5 * h2) + mistClock * speed + h1 * 11.0);
-                    float streak = smoothstep(0.0, 0.07, dropY) * (1.0 - smoothstep(0.16, 0.34, dropY));
-                    float colX = abs(fract(lane) - 0.5);
-                    float thin = 1.0 - smoothstep(0.04, 0.16, colX);
-                    float alpha = streak * thin * (0.30 + 0.48 * uWeather.x);
-                    if (alpha < 0.035) discard;
-                    vec3 rainCol = mix(tint, vec3(0.90, 0.95, 1.0), clamp(uWeather.x * 1.15, 0.0, 1.0));
-                    frag = vec4(pow(clamp(rainCol, 0.0, 1.0), vec3(1.0 / 2.2)), clamp(alpha, 0.0, 0.84));
+                    float ringPhase = tint.r * 37.0;
+                    float lane1 = uv.x * 56.0 + ringPhase;
+                    float colId1 = floor(lane1);
+                    float h1 = fract(sin(colId1 * 127.1 + 31.7) * 43758.5453);
+                    float h2 = fract(sin(colId1 * 269.5 + 18.3) * 43758.5453);
+                    float yCoord1 = uv.y * (18.0 + 10.0 * h2) + mistClock * (9.5 + 6.5 * h1) + h1 * 17.3;
+                    float dropY1 = fract(yCoord1);
+                    float cellY1 = floor(yCoord1);
+                    float gate1 = step(0.30, fract(sin(colId1 * 91.7 + cellY1 * 43.3) * 43758.5453));
+                    float jitter1 = (fract(sin(colId1 * 53.1 + cellY1 * 19.7) * 43758.5453) - 0.5) * 0.48;
+                    float streak1 = smoothstep(0.0, 0.045, dropY1) * (1.0 - smoothstep(0.18, 0.44, dropY1));
+                    float thin1 = 1.0 - smoothstep(0.022, 0.075, abs(fract(lane1) - 0.5 - jitter1));
+
+                    float lane2 = uv.x * 92.0 + ringPhase * 1.7 + 13.7;
+                    float colId2 = floor(lane2);
+                    float h3 = fract(sin(colId2 * 193.3 + 47.1) * 43758.5453);
+                    float h4 = fract(sin(colId2 * 311.7 + 11.9) * 43758.5453);
+                    float yCoord2 = uv.y * (26.0 + 12.0 * h4) + mistClock * (12.5 + 7.5 * h3) + h3 * 29.1;
+                    float dropY2 = fract(yCoord2);
+                    float cellY2 = floor(yCoord2);
+                    float gate2 = step(0.38, fract(sin(colId2 * 71.3 + cellY2 * 59.1) * 43758.5453));
+                    float jitter2 = (fract(sin(colId2 * 37.9 + cellY2 * 23.3) * 43758.5453) - 0.5) * 0.44;
+                    float streak2 = smoothstep(0.0, 0.04, dropY2) * (1.0 - smoothstep(0.16, 0.38, dropY2));
+                    float thin2 = 1.0 - smoothstep(0.020, 0.072, abs(fract(lane2) - 0.5 - jitter2));
+
+                    float vFade = smoothstep(0.0, 0.06, uv.y) * smoothstep(1.0, 0.78, uv.y);
+                    float rain = clamp(streak1 * thin1 * gate1 + 0.52 * streak2 * thin2 * gate2, 0.0, 1.0);
+                    float alpha = rain * vFade * (0.30 + 0.44 * uWeather.x);
+                    if (alpha < 0.025) discard;
+                    vec3 rainCol = mix(tint, vec3(0.86, 0.93, 1.0), clamp(0.15 + uWeather.x * 0.95, 0.0, 1.0));
+                    frag = vec4(pow(clamp(rainCol, 0.0, 1.0), vec3(1.0 / 2.2)), clamp(alpha, 0.0, 0.72));
                     return;
                 }
                 if (architecture != 0 && abs(glow - 12.0) < 0.5) {

@@ -1679,12 +1679,17 @@ int main(int argc,char** argv)try{
             throw std::runtime_error("Weather roofscape audit could not locate outdoor and windowed rooms");
         auto auditSkyMesh=[&](const iron::WorldMesh& sky,size_t start,vr::OutdoorWeather mode,const char* ctx){
             int boltParity0=0,boltParity1=0,rainVerts=0,mistVerts=0,brightSky=0,moonStars=0;
+            float maxRainY=-1e9f,minRainY=1e9f;
             for(size_t i=start;i<sky.size();++i){
                 const auto& v=sky[i];
                 if(std::abs(v.textured-10.f)<.1f){
                     if(v.u<.5f)++boltParity0;else ++boltParity1;
                 }else if(std::abs(v.textured-11.f)<.1f){
                     ++rainVerts;
+                    maxRainY=std::max(maxRainY,v.position.y);
+                    minRainY=std::min(minRainY,v.position.y);
+                    if(v.u<0.f || v.u>1.f || v.v<0.f || v.v>1.f)
+                        throw std::runtime_error(std::string(ctx)+": RainyStorm rain curtain UV out of [0,1]");
                 }else if(std::abs(v.textured-12.f)<.1f){
                     ++mistVerts;
                 }else if(std::abs(v.textured-3.f)<.1f){
@@ -1697,8 +1702,11 @@ int main(int argc,char** argv)try{
             if(mode==vr::OutdoorWeather::RainyStorm){
                 if(boltParity0<48 || boltParity1<48)
                     throw std::runtime_error(std::string(ctx)+": RainyStorm missing alternating forked lightning bolts");
-                if(rainVerts<120)
-                    throw std::runtime_error(std::string(ctx)+": RainyStorm missing slanted rain curtains");
+                if(rainVerts<400)
+                    throw std::runtime_error(std::string(ctx)+": RainyStorm missing high-density multi-ring rain curtains");
+                if(maxRainY<30.f || minRainY>-3.f)
+                    throw std::runtime_error(std::string(ctx)+": RainyStorm rain curtain altitude out of storm canopy bounds (y="+
+                                             std::to_string(minRainY)+".."+std::to_string(maxRainY)+")");
                 if(mistVerts!=0 || moonStars!=0)
                     throw std::runtime_error(std::string(ctx)+": RainyStorm unexpectedly emitted mist veil or moon/stars");
             }else if(mode==vr::OutdoorWeather::MistyDay){

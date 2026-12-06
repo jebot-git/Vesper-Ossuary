@@ -2434,36 +2434,40 @@ inline void roofscape(Workshop& w,float x,float z,int district,
             for(auto p:{a,b,c,a,c,d})w.vertex(p,starPaint,.5f,.5f);
         }
     }else if(isStorm){
-        // Heavy brooding thundercloud strata hanging across the ambiguous storm sky.
-        const Paint cloudDark{Slate,{.11f,.13f,.19f},true};
-        const Paint cloudRim{Slate,{.36f,.41f,.50f},true};
+        // Continuous brooding thundercloud canopy hanging high across the storm sky.
+        const Paint cloudDark{Slate,{.10f,.12f,.17f},true};
+        const Paint cloudRim{Slate,{.18f,.21f,.27f},true};
         for(int band=0;band<2;++band){
-            const float cR=skyR*(band==0?.84f:.74f);
-            const float cY=skyR*(band==0?.27f:.44f);
+            const float cR=skyR*(band==0?.84f:.70f);
+            const float cY=skyR*(band==0?.36f:.56f);
             constexpr int puffs=12;
+            const float halfArc=cR*(pi/float(puffs))*1.18f;
             for(int i=0;i<puffs;++i){
                 const float a=2.f*pi*(float(i)+.35f*band)/puffs;
                 const Vec3 dir{std::cos(a),0,std::sin(a)},side{-dir.z,0,dir.x};
-                const Vec3 center=dir*cR+up*(cY+float((i*5+district+band*3)%4)*1.1f);
-                const float pw=5.2f+float((i+district)%3)*1.6f;
-                const float ph=2.1f+float((i*3+band)%3)*.7f;
-                // Underside cloud rim + darker brooding thunderhead crown.
+                const Vec3 center=dir*cR+up*(cY+float((i*5+district+band*3)%4)*1.0f);
+                const float pw=halfArc+float((i+district)%3)*.9f;
+                const float ph=2.8f+float((i*3+band)%3)*.85f;
+                // Subtle slate cloud underbelly + darker brooding thunderhead crown.
                 const Vec3 bL=center-side*pw,bR=center+side*pw;
-                const Vec3 mL=bL+up*(ph*.45f)+dir*.8f,mR=bR+up*(ph*.45f)+dir*.8f;
-                const Vec3 tL=bL*.88f+up*(ph*1.35f),tR=bR*.88f+up*(ph*1.35f);
+                const Vec3 mL=bL+up*(ph*.42f)+dir*.7f,mR=bR+up*(ph*.42f)+dir*.7f;
+                const Vec3 tL=bL*.82f+up*(ph*1.45f),tR=bR*.82f+up*(ph*1.45f);
                 for(auto p:{bL,bR,mR,bL,mR,mL})w.vertex(p,cloudRim,.5f,.5f);
                 for(auto p:{mL,mR,tR,mL,tR,tL})w.vertex(p,cloudDark,.5f,.5f);
             }
         }
     }else if(isMisty){
         // Soft pearl-grey overcast daylight cloud swells overhead (NO moon, NO stars).
-        const Paint mistCloudHi{Slate,{.82f,.86f,.89f},true};
-        const Paint mistCloudLo{Slate,{.58f,.64f,.70f},true};
-        for(int i=0;i<10;++i){
-            const float a=2.f*pi*(float(i)+.2f)/10.f;
+        const Paint mistCloudHi{Slate,{.72f,.77f,.82f},true};
+        const Paint mistCloudLo{Slate,{.64f,.70f,.76f},true};
+        constexpr int puffs=12;
+        const float cR=skyR*.86f;
+        const float halfArc=cR*(pi/float(puffs))*1.18f;
+        for(int i=0;i<puffs;++i){
+            const float a=2.f*pi*(float(i)+.2f)/float(puffs);
             const Vec3 dir{std::cos(a),0,std::sin(a)},side{-dir.z,0,dir.x};
-            const Vec3 center=dir*(skyR*.86f)+up*(skyR*.34f+float((i*3+district)%3)*1.4f);
-            const float pw=6.2f,ph=2.4f;
+            const Vec3 center=dir*cR+up*(skyR*.38f+float((i*3+district)%3)*1.2f);
+            const float pw=halfArc+.8f,ph=2.8f;
             const Vec3 bL=center-side*pw,bR=center+side*pw;
             const Vec3 tL=bL+up*ph,tR=bR+up*ph;
             for(auto p:{bL,bR,tR,bL,tR,tL})w.vertex(p,(i%2==0)?mistCloudHi:mistCloudLo,.5f,.5f);
@@ -2646,22 +2650,30 @@ inline void roofscape(Workshop& w,float x,float z,int district,
                 cur=nxt;
             }
         }
-        // 5b. Two concentric wind-slanted rain curtains (material tag 11.0),
-        //     strictly outside the walkable room floor (radius >= nearR + 0.6 m).
-        constexpr int rainSegs=24;
-        for(int ring=0;ring<2;++ring){
-            const float r=nearR+(ring==0?.65f:3.4f);
-            const float yBot=-2.8f,yTop=11.8f;
-            const float slant=(ring==0?2.1f:2.7f);
-            const Vec3 rainTint=ring==0?Vec3{.62f,.72f,.84f}:Vec3{.48f,.58f,.72f};
+        // 5b. Three concentric high-altitude wind-slanted rain curtains (material tag 11.0),
+        //     rising well into the overhead storm canopy (yTop >= 34 m) and gently converging
+        //     overhead so looking upward never hits a low cutoff edge, while staying strictly
+        //     outside all walkable rooms/facades near street level (r >= nearR + 0.65 m).
+        //     Each 4-panel span maps u in [0, 1] (~10.4 m physical arc length) so rain streaks
+        //     stay identically fine & slender in both dungeon terraces and wide city plazas.
+        for(int ring=0;ring<3;++ring){
+            const float r=nearR+(ring==0?.65f:ring==1?3.60f:7.40f);
+            const float yBot=-4.2f;
+            const float yTop=std::max(34.0f,skyR*.88f);
+            const float rTop=r*(ring==0?.58f:ring==1?.66f:.74f);
+            const float slant=(yTop-yBot)*(ring==0?.13f:ring==1?.15f:.17f);
+            const Vec3 rainTint=ring==0?Vec3{.64f,.73f,.84f}
+                               :ring==1?Vec3{.52f,.62f,.75f}
+                                       :Vec3{.42f,.52f,.66f};
+            const int rainSegs=std::clamp(int(std::round((2.f*pi*r)/2.6f)),24,64);
             for(int i=0;i<rainSegs;++i){
-                const float a0=2.f*pi*float(i)/rainSegs,a1=2.f*pi*float(i+1)/rainSegs;
+                const float a0=2.f*pi*float(i)/float(rainSegs),a1=2.f*pi*float(i+1)/float(rainSegs);
                 const Vec3 d0{std::cos(a0),0,std::sin(a0)},d1{std::cos(a1),0,std::sin(a1)};
                 const Vec3 t0{-d0.z,0,d0.x},t1{-d1.z,0,d1.x};
                 const Vec3 b0=d0*r+up*yBot,b1=d1*r+up*yBot;
-                const Vec3 top0=d0*r+t0*slant+up*yTop,top1=d1*r+t1*slant+up*yTop;
-                const float u0=float(i)/rainSegs+float(ring)*.37f;
-                const float u1=float(i+1)/rainSegs+float(ring)*.37f;
+                const Vec3 top0=d0*rTop+t0*slant+up*yTop,top1=d1*rTop+t1*slant+up*yTop;
+                const float u0=float(i%4)*.25f;
+                const float u1=float((i%4)+1)*.25f;
                 w.weatherVertex(b0,rainTint,u0,0.f,11.f);
                 w.weatherVertex(b1,rainTint,u1,0.f,11.f);
                 w.weatherVertex(top1,rainTint,u1,1.f,11.f);
