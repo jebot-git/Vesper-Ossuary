@@ -1,7 +1,9 @@
-// Encounter-free, playspace-folded Gothic City & Streets navigation graph.
-// Reuses Vesper Ossuary's room-scale WalkRect/WallEdge/Gate traversal primitives
-// so any physical playspace (2.0x1.5, 2.4x2.4, 4.0x4.0 m) unfolds into five
-// continuous gothic street districts leading to the Ossuary Gate.
+// Encounter-free, 1:1 physical room-scale non-Euclidean Gothic City & Streets
+// navigation graph. Every walkable floor vertex and every gate threshold across
+// all 5 gothic districts fits strictly inside the headset's calibrated Guardian
+// playspace [-W/2, +W/2] x [-D/2, +D/2] (including tight 1.40x2.20 m rooms!),
+// folding continuous streets around clean L-turns, U-turns, and reciprocal
+// portals with zero joystick locomotion, zero scale gain, and zero yaw snaps.
 #pragma once
 
 #include "dungeon_layout.hpp"
@@ -93,8 +95,9 @@ inline float wrapAngle(float radians) noexcept {
 }
 
 // Rigid horizontal portal transform connecting district A's gate to district B's
-// reciprocal gate. Maps B-local geometry into A's frame for seamless vistas,
-// and maps a crossing walker from A into B without pops or mirroring.
+// reciprocal gate. Because all city districts share the exact 1:1 physical STAGE
+// coordinate frame, connected portals sit at identical world positions with
+// opposite outward/inward normals (yawDeltaAtoB == 0, pointBtoA(p) == p).
 struct PortalTransform {
     int fromDistrict = -1;
     int toDistrict = -1;
@@ -134,23 +137,57 @@ struct PortalTransform {
 struct CityDistrict {
     int index = 0;
     DistrictKind kind = DistrictKind::HighStreet;
-    DungeonRoom room{};
-    float streetHalfWidth = 1.6f;
+    DungeonRoom room{};              // Strictly physical walkable geometry inside [-W/2, +W/2] x [-D/2, +D/2]
+    std::vector<WalkRect> visualFloors; // Walkable floors + visual-only raised outer sidewalks/plaza courts
+    std::vector<WallEdge> visualEdges;  // Watertight visual facade boundary for city_art.hpp
+    std::vector<WallEdge> curbEdges;    // Raised kerb dividers between walkable street and decorative sidewalk
+    float streetHalfWidth = 0.65f;
     float facadeHeight = 6.2f;
-    float curbWidth = 0.34f;
-    float archClearance = 2.65f;
+    float curbWidth = 0.14f;
+    float archClearance = 2.60f;
     float turnSign = 1.f;
     float branchSide = 1.f;
-    float virtualHalfX = 2.8f;
-    float virtualHalfZ = 2.9f;
+    bool swapAxes = false;
+    float playHalfU = 0.67f;         // Physical half-span along narrow axis u
+    float playHalfV = 1.07f;         // Physical half-span along long axis v
+    float sidewalkDepth = 0.f;       // Visual-only outer sidewalk/court margin beyond outer non-portal wall
+    float virtualHalfX = 1.2f;       // Physical half-width (hx)
+    float virtualHalfZ = 1.2f;       // Physical half-depth (hz)
     bool hasOssuaryPortal = false;
     Vec3 ossuaryPortalCenter{};
     Vec3 ossuaryPortalInward{0, 0, 1};
-    float ossuaryPortalHalfWidth = 1.15f;
+    float ossuaryPortalHalfWidth = 0.85f;
     Vec3 fountainCenter{};
     bool hasFountainCourt = false;
     Vec3 defaultSpawn{};
     Vec3 defaultLookDir{0, 0, -1};
+
+    // Map canonical district (u, v) to 1:1 physical world/stage (x, z).
+    Vec3 canonicalToWorld(float u, float v, float y = 0.f) const noexcept {
+        const float su = turnSign * u;
+        if (!swapAxes) return {su, y, v};
+        return {-v, y, su};
+    }
+    Vec3 canonicalDirToWorld(float du, float dv) const noexcept {
+        const float sdu = turnSign * du;
+        if (!swapAxes) return {sdu, 0.f, dv};
+        return {-dv, 0.f, sdu};
+    }
+
+    // Check if a point lies on any visual floor (walkable street or raised outer sidewalk/court).
+    bool onVisualFloor(Vec3 p) const noexcept {
+        for (const auto& r : visualFloors) {
+            if (r.contains({p.x, 0.f, p.z})) return true;
+        }
+        return room.walkable(p);
+    }
+    float visualFloorHeight(float x, float z) const noexcept {
+        if (room.walkable({x, 0.f, z})) return room.height(x, z);
+        for (const auto& r : visualFloors) {
+            if (r.contains({x, 0.f, z})) return r.height(x, z);
+        }
+        return room.height(x, z);
+    }
 };
 
 struct CrossingEvent {
@@ -240,10 +277,6 @@ inline std::vector<WallEdge> buildWatertightEdges(
     };
 
     std::vector<WallEdge> raw;
-    // Horizontal edges (constant z = zs[iz], x in [xs[ix], xs[ix+1]]).
-    // Inward normal is {-(b.z-a.z), 0, b.x-a.x}.
-    // If interior is +Z (ownerPos >= 0, ownerNeg < 0): b.x > a.x -> inward +Z.
-    // If interior is -Z (ownerNeg >= 0, ownerPos < 0): b.x < a.x -> inward -Z.
     for (int iz = 0; iz <= nz; ++iz) {
         for (int ix = 0; ix < nx; ++ix) {
             const int ownerPos = cellOwner(ix, iz);
@@ -259,9 +292,6 @@ inline std::vector<WallEdge> buildWatertightEdges(
             if (!coveredByGate(a, b)) raw.push_back({a, b, fl.surface});
         }
     }
-    // Vertical edges (constant x = xs[ix], z in [zs[iz], zs[iz+1]]).
-    // If interior is +X (ownerPos >= 0, ownerNeg < 0): -(b.z - a.z) > 0 => b.z < a.z.
-    // If interior is -X (ownerNeg >= 0, ownerPos < 0): -(b.z - a.z) < 0 => b.z > a.z.
     for (int ix = 0; ix <= nx; ++ix) {
         for (int iz = 0; iz < nz; ++iz) {
             const int ownerPos = cellOwner(ix, iz);
@@ -278,8 +308,6 @@ inline std::vector<WallEdge> buildWatertightEdges(
         }
     }
 
-    // Merge collinear contiguous segments that share the same inward normal,
-    // surface type, and slope so facades span clean architectural runs.
     bool merged = true;
     while (merged) {
         merged = false;
@@ -308,60 +336,99 @@ inline std::vector<WallEdge> buildWatertightEdges(
 class CityLayout {
     uint32_t seed_ = 137u;
     Playspace area_{2.4f, 2.4f};
-    float gainX_ = 1.f;
-    float gainZ_ = 1.f;
-    float vx_ = 2.8f;
-    float vz_ = 2.9f;
+    float margin_ = 0.03f;
+    float hx_ = 1.17f;
+    float hz_ = 1.17f;
+    float hu_ = 1.17f;
+    float hv_ = 1.17f;
+    bool swapAxes_ = false;
+    float chirality_ = 1.f;
     std::array<CityDistrict, cityDistrictCount> districts_{};
 
     int current_ = 0;
     int arrivedFrom_ = -1;
     bool armed_ = false;
+    mutable int jambDeferredGate_ = -1;
     Vec3 feet_{};
     Vec3 stageOffset_{};
-    float stageYaw_ = 0.f;
     std::optional<Vec3> previousStage_;
     uint64_t revision_ = 1;
     uint32_t visitedMask_ = 1u;
     int crossingCount_ = 0;
 
-    static Vec3 rotateY(Vec3 v, float yaw) noexcept {
-        const float c = std::cos(yaw), s = std::sin(yaw);
-        return {c * v.x + s * v.z, v.y, -s * v.x + c * v.z};
+    Vec3 toWorld(float u, float v, float y = 0.f) const noexcept {
+        const float su = chirality_ * u;
+        if (!swapAxes_) return {su, y, v};
+        return {-v, y, su};
+    }
+
+    Vec3 dirToWorld(float du, float dv) const noexcept {
+        const float sdu = chirality_ * du;
+        if (!swapAxes_) return {sdu, 0.f, dv};
+        return {-dv, 0.f, sdu};
+    }
+
+    WalkRect rectToWorld(float u0, float u1, float v0, float v1,
+                         float base = 0.f, float slopeU = 0.f, float slopeV = 0.f,
+                         Surface surf = Surface::Stone) const noexcept {
+        const Vec3 p0 = toWorld(u0, v0);
+        const Vec3 p1 = toWorld(u1, v1);
+        const float minX = std::min(p0.x, p1.x);
+        const float maxX = std::max(p0.x, p1.x);
+        const float minZ = std::min(p0.z, p1.z);
+        const float maxZ = std::max(p0.z, p1.z);
+        const float slopeX = swapAxes_ ? (-slopeV) : (chirality_ * slopeU);
+        const float slopeZ = swapAxes_ ? (chirality_ * slopeU) : slopeV;
+        return {minX, maxX, minZ, maxZ, base, slopeX, slopeZ, surf};
     }
 
     Vec3 boundStage(Vec3 s) const noexcept {
-        const float mx = std::max(0.25f, area_.width * 0.5f - 0.10f);
-        const float mz = std::max(0.25f, area_.depth * 0.5f - 0.10f);
-        return {std::clamp(s.x, -mx, mx), s.y, std::clamp(s.z, -mz, mz)};
+        return {std::clamp(s.x, -hx_, hx_), s.y, std::clamp(s.z, -hz_, hz_)};
     }
 
     void buildAll() {
-        const float px = std::max(0.50f, area_.width * 0.5f - 0.10f);
-        const float pz = std::max(0.42f, area_.depth * 0.5f - 0.10f);
-        const float targetX = std::clamp(2.25f + 0.35f * area_.width, 2.45f, 4.20f);
-        const float targetZ = std::clamp(2.45f + 0.35f * area_.depth, 2.65f, 4.40f);
-        gainX_ = std::max(1.0f, targetX / px);
-        gainZ_ = std::max(1.0f, targetZ / pz);
-        vx_ = px * gainX_;
-        vz_ = pz * gainZ_;
+        // Strict physical Guardian envelope: every walkable vertex and gate
+        // threshold fits strictly inside [-W/2, +W/2] x [-D/2, +D/2] with >= margin_ clearance.
+        margin_ = std::min(0.03f, 0.05f * std::min(area_.width, area_.depth));
+        hx_ = area_.width * 0.5f - margin_;
+        hz_ = area_.depth * 0.5f - margin_;
+        swapAxes_ = (hx_ > hz_);
+        hu_ = swapAxes_ ? hz_ : hx_;
+        hv_ = swapAxes_ ? hx_ : hz_;
+        chirality_ = (cityHash(seed_, 11u) & 1u) ? 1.f : -1.f;
 
-        // Exact shared reciprocal half-widths between connected districts.
-        const float scaleW = std::clamp(std::min(vx_, vz_) / 3.0f, 0.85f, 1.18f);
-        const float w01 = std::clamp(0.88f * scaleW, 0.78f, 1.05f); // High Street <-> Vaulted Alley
-        const float w12 = std::clamp(0.92f * scaleW, 0.82f, 1.10f); // Vaulted Alley <-> Cistern Plaza
-        const float w23 = std::clamp(1.04f * scaleW, 0.90f, 1.24f); // Cistern Plaza <-> Mourning Viaduct
-        const float w34 = std::clamp(1.04f * scaleW, 0.90f, 1.24f); // Mourning Viaduct <-> Ossuary Gate
-        const float w40 = std::clamp(0.90f * scaleW, 0.80f, 1.08f); // Ossuary Gate <-> High Street return
-        const float w02 = std::clamp(0.86f * scaleW, 0.76f, 1.02f); // High Street <-> Cistern Plaza shortcut
+        // Shared canonical portal geometry inside [-hu_, +hu_] x [-hv_, +hv_]:
+        //   G40 (4 -> 0): (0, +vBay),        crossing +u (East)
+        //   G01 (0 -> 1): (+0.5*hu_, 0),     crossing -v (North) -- straight-through spine!
+        //   G12 (1 -> 2): (0, -vBay),        crossing -u (West)
+        //   G23 (2 -> 3): (0, +vBridgeGate), crossing +u (East)
+        //   G34 (3 -> 4): (0, -vBridgeGate), crossing -u (West)
+        // Zero blind inner-corner jogs, zero protruding corner piers, 100% Guardian coverage,
+        // and every doorway sits strictly inside [-hx_, +hx_] x [-hz_, +hz_].
+        const float vBay = 0.5f * hv_;
+        const float wEW = std::clamp(0.5f * hv_ - 0.06f, 0.24f, 0.78f);
 
-        const float branchSide = (cityHash(seed_, 11u) & 1u) ? 1.f : -1.f;
-        const float alleyTurn = (cityHash(seed_, 23u) & 1u) ? 1.f : -1.f;
-        const float hsBranchZ = (cityHash(seed_, 37u) & 1u) ? (0.14f * vz_) : (-0.10f * vz_);
-        const float alleyElbowZ = -0.18f * vz_;
-        const float forecourtBranchZ = 0.30f * vz_;
+        const float uSpine = 0.5f * hu_;
+        const float wNS = std::clamp(0.5f * hu_ - 0.03f, 0.22f, 0.88f);
 
-        auto finalizeDistrict = [&](CityDistrict& d, const std::vector<const Gate*>& gates) {
+        const float maxBridgeW = std::min(wEW, std::max(0.18f, 0.28f * hv_));
+        const float wBridge = std::clamp(maxBridgeW, 0.18f, 0.62f);
+        const float vBridgeGate = hv_ - wBridge - 0.04f;
+        const float vStairBot = std::max(0.18f, vBridgeGate - wBridge - 0.02f);
+        const float vDeck = vStairBot * 0.34f;
+        const float deckY = 0.44f;
+
+        auto finalizeDistrict = [&](CityDistrict& d,
+                                    const std::vector<const Gate*>& gates,
+                                    const std::vector<WalkRect>& extraVisualFloors) {
+            d.turnSign = chirality_;
+            d.branchSide = chirality_;
+            d.swapAxes = swapAxes_;
+            d.playHalfU = hu_;
+            d.playHalfV = hv_;
+            d.virtualHalfX = hx_;
+            d.virtualHalfZ = hz_;
+
             d.room.outdoors = true;
             d.room.safeRoom = true;
             d.room.windowAmbushEligible = false;
@@ -370,6 +437,29 @@ class CityLayout {
             d.room.index = d.index;
             d.room.part = d.index;
             d.room.edges = detail::buildWatertightEdges(d.room.floors, gates);
+
+            // Visual envelope = walkable street floors + raised decorative sidewalks/courts.
+            d.visualFloors = d.room.floors;
+            d.visualFloors.insert(d.visualFloors.end(), extraVisualFloors.begin(), extraVisualFloors.end());
+            d.visualEdges = detail::buildWatertightEdges(d.visualFloors, gates);
+
+            // Extract curb divider edges: walkable edges that border a visual-only sidewalk slab.
+            d.curbEdges.clear();
+            for (const auto& e : d.room.edges) {
+                const Vec3 mid = (e.a + e.b) * 0.5f;
+                const Vec3 in = iron::unit({-(e.b.z - e.a.z), 0.f, e.b.x - e.a.x});
+                const Vec3 probeOut = mid - in * 0.06f;
+                bool touchesSidewalk = false;
+                for (const auto& sv : extraVisualFloors) {
+                    if (sv.contains({probeOut.x, 0.f, probeOut.z}) &&
+                        sv.height(probeOut.x, probeOut.z) > std::min(e.a.y, e.b.y) + 0.02f) {
+                        touchesSidewalk = true;
+                        break;
+                    }
+                }
+                if (touchesSidewalk) d.curbEdges.push_back(e);
+            }
+
             float minX = 1e6f, maxX = -1e6f, minZ = 1e6f, maxZ = -1e6f;
             for (const auto& r : d.room.floors) {
                 minX = std::min(minX, r.minX);
@@ -379,211 +469,223 @@ class CityLayout {
             }
             d.room.navigableBounds = {minX, maxX, minZ, maxZ, 0.f, 0.f, 0.f, Surface::Stone};
             d.room.hasNavigableBounds = true;
-            d.virtualHalfX = vx_;
-            d.virtualHalfZ = vz_;
         };
 
         // ------------------------------------------------------------------
-        // 0. Cobblestone High Street
+        // 0. Cobblestone High Street (Clean straight-through L-avenue: G40 East -> G01 North)
         // ------------------------------------------------------------------
         {
             CityDistrict d{};
             d.index = 0;
             d.kind = DistrictKind::HighStreet;
-            d.branchSide = branchSide;
-            d.turnSign = alleyTurn;
-            const float streetHW = std::clamp(vx_ * 0.58f, std::max(w40, w01) + 0.55f, vx_ - 0.38f);
-            d.streetHalfWidth = streetHW;
-            d.facadeHeight = 6.8f;
-            d.curbWidth = 0.38f;
-            d.archClearance = 2.85f;
-            d.room.halfWidth = streetHW;
-            // Broad cobbled main avenue running +vz -> -vz.
-            d.room.floors.push_back({-streetHW, streetHW, -vz_, vz_, 0.f, 0.f, 0.f, Surface::Stone});
-            // Side wynd spur branching off to Cathedral Cistern Plaza.
-            const float spurHW = w02 + 0.24f;
-            const float spurMinZ = std::max(-vz_ + 0.45f, hsBranchZ - spurHW);
-            const float spurMaxZ = std::min(vz_ - 0.45f, hsBranchZ + spurHW);
-            const float actualBranchZ = 0.5f * (spurMinZ + spurMaxZ);
-            if (branchSide > 0.f) {
-                d.room.floors.push_back({streetHW - 0.20f, vx_, spurMinZ, spurMaxZ, 0.f, 0.f, 0.f, Surface::Stone});
-            } else {
-                d.room.floors.push_back({-vx_, -streetHW + 0.20f, spurMinZ, spurMaxZ, 0.f, 0.f, 0.f, Surface::Stone});
-            }
-            d.room.entry = {{0.f, 0.f, vz_}, {0.f, 0.f, -1.f}, w40, 4, 0};
-            d.room.exit = {{0.f, 0.f, -vz_}, {0.f, 0.f, -1.f}, w01, 1, 0};
-            d.room.branch = Gate{{branchSide * vx_, 0.f, actualBranchZ}, {branchSide, 0.f, 0.f}, w02, 2, 0};
-            d.room.path = {d.room.entry.center, {0.f, 0.f, actualBranchZ}, {0.f, 0.f, 0.f}, d.room.exit.center};
-            d.room.branchPath = {{0.f, 0.f, actualBranchZ}, d.room.branch->center};
-            d.defaultSpawn = {0.f, 0.f, vz_ * 0.62f};
-            d.defaultLookDir = {0.f, 0.f, -1.f};
-            finalizeDistrict(d, {&d.room.entry, &d.room.exit, &*d.room.branch});
+            d.streetHalfWidth = uSpine;
+            d.facadeHeight = 6.6f;
+            d.curbWidth = 0.14f;
+            d.archClearance = 2.75f;
+            d.room.halfWidth = uSpine;
+            const float sw = std::clamp(1.38f - 0.22f * hu_, 0.65f, 1.24f);
+            d.sidewalkDepth = sw;
+
+            // Single clean walkable rectangle [0, +hu_] x [0, +hv_] — zero blind inner jogs!
+            d.room.floors.push_back(rectToWorld(0.f, hu_, 0.f, hv_));
+
+            // Visual-only raised outer sidewalks along non-portal East (+hu) & South (+hv) flanks.
+            std::vector<WalkRect> visualExtra;
+            visualExtra.push_back(rectToWorld(hu_, hu_ + sw, 0.f, hv_ + sw, 0.08f));
+            visualExtra.push_back(rectToWorld(0.f, hu_, hv_, hv_ + sw, 0.08f));
+
+            d.room.entry = {toWorld(0.f, vBay),   dirToWorld(1.f, 0.f),  wEW, 4, 0};
+            d.room.exit  = {toWorld(uSpine, 0.f), dirToWorld(0.f, -1.f), wNS, 1, 0};
+            d.room.path = {
+                d.room.entry.center,
+                toWorld(uSpine, vBay),
+                d.room.exit.center
+            };
+            d.defaultSpawn = toWorld(uSpine, 0.56f * hv_);
+            d.defaultLookDir = dirToWorld(0.f, -1.f);
+            finalizeDistrict(d, {&d.room.entry, &d.room.exit}, visualExtra);
             districts_[0] = std::move(d);
         }
 
         // ------------------------------------------------------------------
-        // 1. Narrow Alleyway & Vaulted Passage (90-degree gothic wynd)
+        // 1. Narrow Alleyway & Vaulted Passage (Clean straight-through L-wynd: G01 North -> G12 West)
         // ------------------------------------------------------------------
         {
             CityDistrict d{};
             d.index = 1;
             d.kind = DistrictKind::VaultedAlley;
-            d.turnSign = alleyTurn;
-            d.branchSide = branchSide;
-            const float alleyHW = std::clamp(std::max(w01, w12) + 0.42f, 1.32f, vx_ * 0.50f);
-            d.streetHalfWidth = alleyHW;
-            d.facadeHeight = 7.4f;
-            d.curbWidth = 0.26f;
-            d.archClearance = 2.55f;
-            d.room.halfWidth = alleyHW;
-            const float zCornerMin = std::max(-vz_ + 0.35f, alleyElbowZ - alleyHW);
-            const float zCornerMax = std::min(vz_ - 0.85f, alleyElbowZ + alleyHW);
-            const float actualElbowZ = 0.5f * (zCornerMin + zCornerMax);
-            // North-south alley leg from entry (+vz) to elbow.
-            d.room.floors.push_back({-alleyHW, alleyHW, zCornerMin, vz_, 0.f, 0.f, 0.f, Surface::Stone});
-            // East-west vaulted leg turning 90 degrees toward Cistern Plaza.
-            if (alleyTurn > 0.f) {
-                d.room.floors.push_back({-alleyHW, vx_, zCornerMin, zCornerMax, 0.f, 0.f, 0.f, Surface::Stone});
-            } else {
-                d.room.floors.push_back({-vx_, alleyHW, zCornerMin, zCornerMax, 0.f, 0.f, 0.f, Surface::Stone});
-            }
-            d.room.entry = {{0.f, 0.f, vz_}, {0.f, 0.f, -1.f}, w01, 0, 0};
-            d.room.exit = {{alleyTurn * vx_, 0.f, actualElbowZ}, {alleyTurn, 0.f, 0.f}, w12, 2, int(alleyTurn)};
-            d.room.path = {d.room.entry.center, {0.f, 0.f, actualElbowZ}, d.room.exit.center};
-            d.defaultSpawn = {0.f, 0.f, vz_ * 0.65f};
-            d.defaultLookDir = {0.f, 0.f, -1.f};
-            finalizeDistrict(d, {&d.room.entry, &d.room.exit});
+            d.streetHalfWidth = uSpine;
+            d.facadeHeight = 7.2f;
+            d.curbWidth = 0.12f;
+            d.archClearance = 2.52f;
+            d.room.halfWidth = uSpine;
+            const float sw = std::clamp(1.12f - 0.18f * hu_, 0.52f, 1.00f);
+            d.sidewalkDepth = sw;
+
+            // Single clean walkable rectangle [0, +hu_] x [-hv_, 0] — unbroken straight vista from D0!
+            d.room.floors.push_back(rectToWorld(0.f, hu_, -hv_, 0.f));
+
+            // Visual-only raised alley kerbs along non-portal East (+hu) & North (-hv) walls.
+            std::vector<WalkRect> visualExtra;
+            visualExtra.push_back(rectToWorld(hu_, hu_ + sw, -hv_ - sw, 0.f, 0.08f));
+            visualExtra.push_back(rectToWorld(0.f, hu_, -hv_ - sw, -hv_, 0.08f));
+
+            d.room.entry = {toWorld(uSpine, 0.f), dirToWorld(0.f, -1.f), wNS, 0, 0};
+            d.room.exit  = {toWorld(0.f, -vBay),  dirToWorld(-1.f, 0.f), wEW, 2, int(chirality_)};
+            d.room.path = {
+                d.room.entry.center,
+                toWorld(uSpine, -vBay),
+                d.room.exit.center
+            };
+            d.defaultSpawn = toWorld(uSpine, -0.18f * hv_);
+            d.defaultLookDir = dirToWorld(0.f, -1.f);
+            finalizeDistrict(d, {&d.room.entry, &d.room.exit}, visualExtra);
             districts_[1] = std::move(d);
         }
 
         // ------------------------------------------------------------------
-        // 2. Cathedral Cistern Plaza
+        // 2. Cathedral Cistern Plaza (Grand open-air cloister & fountain court: G12 West -> G23 East)
         // ------------------------------------------------------------------
         {
             CityDistrict d{};
             d.index = 2;
             d.kind = DistrictKind::CisternPlaza;
-            d.branchSide = branchSide;
-            d.turnSign = alleyTurn;
-            const float plazaX = vx_;
-            const float plazaZ = vz_;
-            d.streetHalfWidth = plazaX;
-            d.facadeHeight = 7.6f;
-            d.curbWidth = 0.42f;
-            d.archClearance = 3.05f;
-            d.room.halfWidth = plazaX;
-            d.room.floors.push_back({-plazaX, plazaX, -plazaZ, plazaZ, 0.f, 0.f, 0.f, Surface::Stone});
-            const float plazaBranchZ = 0.08f * vz_;
-            const float westSide = -branchSide;
-            d.room.entry = {{0.f, 0.f, plazaZ}, {0.f, 0.f, -1.f}, w12, 1, 0};
-            d.room.exit = {{0.f, 0.f, -plazaZ}, {0.f, 0.f, -1.f}, w23, 3, 0};
-            d.room.branch = Gate{{westSide * plazaX, 0.f, plazaBranchZ}, {westSide, 0.f, 0.f}, w02, 0, 0};
-            d.room.path = {d.room.entry.center, {0.f, 0.f, plazaBranchZ}, {0.f, 0.f, -0.35f * plazaZ}, d.room.exit.center};
-            d.room.branchPath = {{0.f, 0.f, plazaBranchZ}, d.room.branch->center};
-            // Offset fountain court so the central thoroughfare & side wynd stay 100% clear.
+            d.streetHalfWidth = hu_ * 0.5f;
+            d.facadeHeight = 7.4f;
+            d.curbWidth = 0.16f;
+            d.archClearance = 2.95f;
+            d.room.halfWidth = hu_ * 0.5f;
+            const float sw = std::clamp(2.05f - 0.22f * hu_, 1.25f, 1.90f);
+            const float endMargin = 0.65f;
+            d.sidewalkDepth = sw;
+
+            // Walkable plaza promenade strictly inside [-hu_, 0] x [-hv_, +hv_].
+            d.room.floors.push_back(rectToWorld(-hu_, 0.f, -hv_, hv_));
+
+            // Visual-only grand Cathedral Fountain Court along the outer West flank!
+            std::vector<WalkRect> visualExtra;
+            visualExtra.push_back(rectToWorld(-hu_ - sw, -hu_, -hv_ - endMargin, hv_ + endMargin, 0.08f));
+            visualExtra.push_back(rectToWorld(-hu_, 0.f, -hv_ - endMargin, -hv_, 0.08f));
+            visualExtra.push_back(rectToWorld(-hu_, 0.f, hv_, hv_ + endMargin, 0.08f));
+
+            d.room.entry = {toWorld(0.f, -vBay),       dirToWorld(-1.f, 0.f), wEW,     1, 0};
+            d.room.exit  = {toWorld(0.f, vBridgeGate), dirToWorld(1.f, 0.f),  wBridge, 3, 0};
+            const float uLane = -0.48f * hu_;
+            d.room.path = {
+                d.room.entry.center,
+                toWorld(uLane, -vBay),
+                toWorld(uLane, 0.f),
+                toWorld(uLane, vBridgeGate),
+                d.room.exit.center
+            };
             d.hasFountainCourt = true;
-            d.fountainCenter = {branchSide * std::min(plazaX - 1.05f, std::max(1.35f, plazaX * 0.56f)), 0.f, -0.18f * plazaZ};
-            d.defaultSpawn = {0.f, 0.f, plazaZ * 0.66f};
-            d.defaultLookDir = iron::unit({branchSide * 0.25f, 0.f, -1.f});
-            finalizeDistrict(d, {&d.room.entry, &d.room.exit, &*d.room.branch});
+            d.fountainCenter = toWorld(-hu_ - sw * 0.54f, 0.f, 0.08f);
+            d.defaultSpawn = toWorld(uLane, -0.58f * hv_);
+            d.defaultLookDir = iron::unit(dirToWorld(-0.78f, 0.58f));
+            finalizeDistrict(d, {&d.room.entry, &d.room.exit}, visualExtra);
             districts_[2] = std::move(d);
         }
 
         // ------------------------------------------------------------------
-        // 3. Mourning Viaduct / Stone Footbridge (elevated parapeted span)
+        // 3. Mourning Viaduct (Elevated stone footbridge spanning the long axis: G23 East -> G34 West)
         // ------------------------------------------------------------------
         {
             CityDistrict d{};
             d.index = 3;
             d.kind = DistrictKind::MourningViaduct;
-            d.branchSide = branchSide;
-            d.turnSign = alleyTurn;
-            const float bridgeHW = std::clamp(vx_ * 0.50f, std::max(w23, w34) + 0.34f, vx_ - 0.45f);
-            d.streetHalfWidth = bridgeHW;
-            d.facadeHeight = 1.02f; // Low carved stone parapet overlooking the skyline!
-            d.curbWidth = 0.24f;
-            d.archClearance = 3.10f;
-            d.room.halfWidth = bridgeHW;
+            d.streetHalfWidth = hu_ * 0.5f;
+            d.facadeHeight = 1.00f; // Low carved stone parapet overlooking the 360-deg skyline!
+            d.curbWidth = 0.12f;
+            d.archClearance = 2.95f;
+            d.room.halfWidth = hu_ * 0.5f;
+            d.sidewalkDepth = 0.f;
 
-            const float zA = vz_;
-            const float zB = 0.64f * vz_;
-            const float zC = 0.28f * vz_;
-            const float zD = -0.28f * vz_;
-            const float zE = -0.64f * vz_;
-            const float zF = -vz_;
-            const float deckY = 0.46f;
-            // South landing (y = 0)
-            d.room.floors.push_back({-bridgeHW, bridgeHW, zB, zA, 0.f, 0.f, 0.f, Surface::Stone});
-            // South ascending stone stair ramp (zB -> zC, y: 0 -> deckY)
-            const float slopeUp = deckY / (zC - zB); // negative since zC < zB
-            const float baseUp = -slopeUp * zB;
-            d.room.floors.push_back({-bridgeHW, bridgeHW, zC, zB, baseUp, 0.f, slopeUp, Surface::Stairs});
-            // Elevated central viaduct span (y = deckY)
-            d.room.floors.push_back({-bridgeHW, bridgeHW, zD, zC, deckY, 0.f, 0.f, Surface::Bridge});
-            // North descending stone stair ramp (zD -> zE, y: deckY -> 0)
-            const float slopeDn = -deckY / (zE - zD); // positive since zE < zD
-            const float baseDn = -slopeDn * zE;
-            d.room.floors.push_back({-bridgeHW, bridgeHW, zE, zD, baseDn, 0.f, slopeDn, Surface::Stairs});
-            // North landing (y = 0)
-            d.room.floors.push_back({-bridgeHW, bridgeHW, zF, zE, 0.f, 0.f, 0.f, Surface::Stone});
+            // Five watertight slabs spanning the full long axis [-hv_, +hv_] inside [0, +hu_]:
+            //   1. South level landing [vStairBot, +hv_] (y = 0)
+            d.room.floors.push_back(rectToWorld(0.f, hu_, vStairBot, hv_, 0.f, 0.f, 0.f, Surface::Stone));
+            //   2. South ascending stair ramp [vDeck, vStairBot] (v decreases -> y: 0 -> deckY)
+            const float slopeUp = deckY / (vDeck - vStairBot); // negative since vDeck < vStairBot
+            const float baseUp = -slopeUp * vStairBot;
+            d.room.floors.push_back(rectToWorld(0.f, hu_, vDeck, vStairBot, baseUp, 0.f, slopeUp, Surface::Stairs));
+            //   3. Elevated central viaduct span [-vDeck, +vDeck] (y = deckY)
+            d.room.floors.push_back(rectToWorld(0.f, hu_, -vDeck, vDeck, deckY, 0.f, 0.f, Surface::Bridge));
+            //   4. North descending stair ramp [-vStairBot, -vDeck] (v decreases -> y: deckY -> 0)
+            const float slopeDn = -deckY / (-vStairBot - (-vDeck)); // positive
+            const float baseDn = -slopeDn * (-vStairBot);
+            d.room.floors.push_back(rectToWorld(0.f, hu_, -vStairBot, -vDeck, baseDn, 0.f, slopeDn, Surface::Stairs));
+            //   5. North level landing [-hv_, -vStairBot] (y = 0)
+            d.room.floors.push_back(rectToWorld(0.f, hu_, -hv_, -vStairBot, 0.f, 0.f, 0.f, Surface::Stone));
 
-            d.room.entry = {{0.f, 0.f, zA}, {0.f, 0.f, -1.f}, w23, 2, 0};
-            d.room.exit = {{0.f, 0.f, zF}, {0.f, 0.f, -1.f}, w34, 4, 0};
+            d.room.entry = {toWorld(0.f, vBridgeGate),  dirToWorld(1.f, 0.f),  wBridge, 2, 0};
+            d.room.exit  = {toWorld(0.f, -vBridgeGate), dirToWorld(-1.f, 0.f), wBridge, 4, 0};
+            const float uLane = 0.48f * hu_;
             d.room.path = {
                 d.room.entry.center,
-                {0.f, 0.f, zB},
-                {0.f, deckY, 0.f},
-                {0.f, 0.f, zE},
+                toWorld(uLane, vBridgeGate),
+                toWorld(uLane, vStairBot),
+                toWorld(uLane, 0.f, deckY),
+                toWorld(uLane, -vStairBot),
+                toWorld(uLane, -vBridgeGate),
                 d.room.exit.center
             };
-            d.defaultSpawn = {0.f, deckY, 0.22f * vz_};
-            d.defaultLookDir = {0.f, 0.f, -1.f};
-            finalizeDistrict(d, {&d.room.entry, &d.room.exit});
+            d.defaultSpawn = toWorld(uLane, 0.12f * vDeck, deckY);
+            d.defaultLookDir = dirToWorld(0.f, -1.f);
+            // Visual-only outer East stone viaduct deck & ramp apron (+0.58 m) so the bridge
+            // opens expansively toward the 360-deg misty city skyline instead of feeling like a narrow trough!
+            const float bridgeApron = std::clamp(0.72f - 0.10f * hu_, 0.48f, 0.64f);
+            d.sidewalkDepth = bridgeApron;
+            std::vector<WalkRect> viaductApron;
+            viaductApron.push_back(rectToWorld(hu_, hu_ + bridgeApron, vStairBot, hv_, 0.f, 0.f, 0.f, Surface::Stone));
+            viaductApron.push_back(rectToWorld(hu_, hu_ + bridgeApron, vDeck, vStairBot, baseUp, 0.f, slopeUp, Surface::Stairs));
+            viaductApron.push_back(rectToWorld(hu_, hu_ + bridgeApron, -vDeck, vDeck, deckY, 0.f, 0.f, Surface::Bridge));
+            viaductApron.push_back(rectToWorld(hu_, hu_ + bridgeApron, -vStairBot, -vDeck, baseDn, 0.f, slopeDn, Surface::Stairs));
+            viaductApron.push_back(rectToWorld(hu_, hu_ + bridgeApron, -hv_, -vStairBot, 0.f, 0.f, 0.f, Surface::Stone));
+            finalizeDistrict(d, {&d.room.entry, &d.room.exit}, viaductApron);
             districts_[3] = std::move(d);
         }
 
         // ------------------------------------------------------------------
-        // 4. Ossuary Gate Forecourt (grand dungeon entrance + side return loop)
+        // 4. Ossuary Gate Forecourt (Grand dungeon entrance + return loop: G34 West -> G40 East)
         // ------------------------------------------------------------------
         {
             CityDistrict d{};
             d.index = 4;
             d.kind = DistrictKind::OssuaryGate;
-            d.branchSide = branchSide;
-            d.turnSign = alleyTurn;
-            const float courtX = std::clamp(vx_ * 0.86f, w34 + 0.85f, vx_);
-            d.streetHalfWidth = courtX;
-            d.facadeHeight = 7.8f;
-            d.curbWidth = 0.44f;
-            d.archClearance = 3.25f;
-            d.room.halfWidth = courtX;
-            d.room.floors.push_back({-courtX, courtX, -vz_, vz_, 0.f, 0.f, 0.f, Surface::Stone});
+            d.streetHalfWidth = hu_ * 0.5f;
+            d.facadeHeight = 7.6f;
+            d.curbWidth = 0.16f;
+            d.archClearance = 3.05f;
+            d.room.halfWidth = hu_ * 0.5f;
+            const float sw = std::clamp(1.75f - 0.22f * hu_, 1.05f, 1.60f);
+            const float endMargin = 0.55f;
+            d.sidewalkDepth = sw;
 
-            // Flanking postern return lane back to High Street.
-            const float retSide = -alleyTurn;
-            const float retHW = w40 + 0.22f;
-            const float retMinZ = std::max(-vz_ + 1.15f, forecourtBranchZ - retHW);
-            const float retMaxZ = std::min(vz_ - 0.45f, forecourtBranchZ + retHW);
-            const float actualRetZ = 0.5f * (retMinZ + retMaxZ);
-            if (courtX < vx_ - 0.02f) {
-                if (retSide > 0.f) {
-                    d.room.floors.push_back({courtX - 0.15f, vx_, retMinZ, retMaxZ, 0.f, 0.f, 0.f, Surface::Stone});
-                } else {
-                    d.room.floors.push_back({-vx_, -courtX + 0.15f, retMinZ, retMaxZ, 0.f, 0.f, 0.f, Surface::Stone});
-                }
-            }
-            d.room.entry = {{0.f, 0.f, vz_}, {0.f, 0.f, -1.f}, w34, 3, 0};
-            d.room.exit = {{0.f, 0.f, -vz_}, {0.f, 0.f, -1.f}, 1.15f, -1, 0}; // Monumental Ossuary Dungeon Portal (focal landmark)
-            d.room.branch = Gate{{retSide * vx_, 0.f, actualRetZ}, {retSide, 0.f, 0.f}, w40, 0, 0};
-            d.room.path = {d.room.entry.center, {0.f, 0.f, actualRetZ}, {0.f, 0.f, -vz_ * 0.55f}};
-            d.room.branchPath = {{0.f, 0.f, actualRetZ}, d.room.branch->center};
+            // Walkable forecourt strictly inside [-hu_, 0] x [-hv_, +hv_].
+            d.room.floors.push_back(rectToWorld(-hu_, 0.f, -hv_, hv_));
+
+            // Visual-only ceremonial forecourt apron framing the Monumental Ossuary Dungeon Portal!
+            std::vector<WalkRect> visualExtra;
+            visualExtra.push_back(rectToWorld(-hu_ - sw, -hu_, -hv_ - endMargin, hv_ + endMargin, 0.08f));
+            visualExtra.push_back(rectToWorld(-hu_, 0.f, -hv_ - endMargin, -hv_, 0.08f));
+            visualExtra.push_back(rectToWorld(-hu_, 0.f, hv_, hv_ + endMargin, 0.08f));
+
+            d.room.entry = {toWorld(0.f, -vBridgeGate), dirToWorld(-1.f, 0.f), wBridge, 3, 0};
+            d.room.exit  = {toWorld(0.f, vBay),         dirToWorld(1.f, 0.f),  wEW,     0, 0};
+            const float uLane = -0.48f * hu_;
+            d.room.path = {
+                d.room.entry.center,
+                toWorld(uLane, -vBridgeGate),
+                toWorld(uLane, 0.f),
+                toWorld(uLane, vBay),
+                d.room.exit.center
+            };
             d.hasOssuaryPortal = true;
-            d.ossuaryPortalCenter = {0.f, 0.f, -vz_};
-            d.ossuaryPortalInward = {0.f, 0.f, 1.f};
-            d.ossuaryPortalHalfWidth = std::min(1.22f, courtX - 0.65f);
-            d.defaultSpawn = {0.f, 0.f, vz_ * 0.62f};
-            d.defaultLookDir = {0.f, 0.f, -1.f};
-            finalizeDistrict(d, {&d.room.entry, &*d.room.branch});
+            d.ossuaryPortalCenter = toWorld(-hu_ - sw, 0.f, 0.08f);
+            d.ossuaryPortalInward = dirToWorld(1.f, 0.f);
+            d.ossuaryPortalHalfWidth = std::clamp(0.72f * hv_, 0.68f, 1.15f);
+            d.defaultSpawn = toWorld(uLane, 0.f);
+            d.defaultLookDir = dirToWorld(-1.f, 0.f);
+            finalizeDistrict(d, {&d.room.entry, &d.room.exit}, visualExtra);
             districts_[4] = std::move(d);
         }
     }
@@ -616,31 +718,101 @@ class CityLayout {
         return out;
     }
 
-    bool crossedGate(const DungeonRoom& room, const GateRef& gr, Vec3 oldPos, Vec3 nextPos, bool armed) const {
+    // Port of DungeonLayout::crossed() with jamb-slide & threshold-hysteresis recovery
+    // so continuous physical walking across every corner/archway never gets stuck or bounces.
+    bool crossedGate(const DungeonRoom& room, const GateRef& gr,
+                     Vec3 oldPos, Vec3 nextPos, Vec3 boundedNext, bool armed) const {
         const Gate& gate = *gr.gate;
         const Vec3 out = gr.outward;
         const Vec3 right{-out.z, 0.f, out.x};
         const float a = iron::dot(oldPos - gate.center, out);
         const float b = iron::dot(nextPos - gate.center, out);
         const float progress = b - a;
-        if (progress <= 1e-5f) return false;
+        const float travelLen = std::hypot(nextPos.x - oldPos.x, nextPos.z - oldPos.z);
+        if (travelLen <= 1e-6f) return false;
+
         if (!armed && gate.destination == arrivedFrom_) {
-            // Require deliberate retreat past hysteresis band before re-entering the gate just arrived from.
-            if (b < 0.14f) return false;
+            // Threshold hysteresis: resting/swaying near the just-crossed doorway never
+            // bounces back; only a deliberate deep retreat (>= 0.14 m) re-enters.
+            const float deepBack = std::max(0.14f, std::min(0.22f, gate.halfWidth * 0.36f));
+            if (b < deepBack || progress <= 1e-5f) return false;
         }
-        if (a < seamTolerance && b >= -seamTolerance) {
+
+        auto throatReachable = [&](Vec3 at) -> bool {
+            const float fOut = iron::dot(feet_ - gate.center, out);
+            const float fLat = std::abs(iron::dot(feet_ - gate.center, right));
+            const float maxBack = std::max(0.45f, travelLen + 0.18f);
+            if (fOut < -maxBack || fLat > gate.halfWidth + 0.35f) return false;
+            if (room.lineOfSight(feet_, at)) return true;
+            const float safeLat = std::clamp(iron::dot(at - gate.center, right),
+                                             -std::max(0.f, gate.halfWidth - 0.02f),
+                                              std::max(0.f, gate.halfWidth - 0.02f));
+            const Vec3 inset = gate.center + right * safeLat - out * 0.02f;
+            if (room.walkable(inset) && room.lineOfSight(feet_, inset)) return true;
+            const Vec3 reached = room.walk(feet_, inset);
+            return std::hypot(reached.x - inset.x, reached.z - inset.z) <= 0.08f;
+        };
+
+        // 1. Standard plane crossing (including slow & diagonal steps).
+        const float jambBand = std::min(0.35f, gate.halfWidth * 0.55f);
+        if (a < seamTolerance && b >= -seamTolerance && progress > 1e-6f) {
             const float t = std::clamp(-a / progress, 0.f, 1.f);
             const Vec3 at = oldPos + (nextPos - oldPos) * t;
             const float lat = std::abs(iron::dot(at - gate.center, right));
-            if (lat <= gate.halfWidth + 0.04f) return true;
+            if (lat <= gate.halfWidth + 0.03f && throatReachable(at)) return true;
         }
-        // Recovery when sliding flush against a doorway jamb while pushing through.
-        if (b >= -seamTolerance && a <= 0.65f) {
-            const float lat = std::abs(iron::dot(nextPos - gate.center, right));
+
+        // Track jamb-shoulder contact so sliding sideways into the opening completes cleanly.
+        if (gate.destination >= 0 && b >= -seamTolerance && b <= 0.95f) {
+            const float latNow = std::abs(iron::dot(nextPos - gate.center, right));
+            if (latNow > gate.halfWidth + seamTolerance && latNow <= gate.halfWidth + jambBand &&
+                std::abs(iron::dot(feet_ - gate.center, right)) <= gate.halfWidth + jambBand &&
+                iron::dot(feet_ - gate.center, out) >= -0.40f) {
+                const Vec3 hitWall = room.walk(feet_, boundedNext);
+                if (std::hypot(nextPos.x - hitWall.x, nextPos.z - hitWall.z) >= 0.005f) {
+                    jambDeferredGate_ = gate.destination;
+                }
+            }
+        }
+        if (gate.destination >= 0 && jambDeferredGate_ == gate.destination && b < -0.12f) {
+            jambDeferredGate_ = -1;
+        }
+
+        // 2. Jamb-slide / clamped-push recovery crossing.
+        if (b >= -seamTolerance && a <= 0.95f) {
+            const float latOld = iron::dot(oldPos - gate.center, right);
+            const float latNext = iron::dot(nextPos - gate.center, right);
             const float fOut = iron::dot(feet_ - gate.center, out);
-            if (lat <= gate.halfWidth + 0.04f && fOut >= -0.45f) return true;
+            const float fLat = std::abs(iron::dot(feet_ - gate.center, right));
+            if (std::abs(latNext) <= gate.halfWidth + 0.03f && fLat <= gate.halfWidth + 0.25f) {
+                const Vec3 walked = room.walk(feet_, boundedNext);
+                const float wOut = iron::dot(walked - gate.center, out);
+                const bool clampedPush = wOut >= -0.35f && wOut <= 0.95f && b >= wOut + 0.005f;
+                const bool movingIntoDoor = progress > 1e-5f || std::abs(latOld) > gate.halfWidth + seamTolerance ||
+                                            (std::abs(latNext) < std::abs(latOld) - 1e-5f && b > 0.005f);
+                const bool jambSlide = gate.destination >= 0 && jambDeferredGate_ == gate.destination &&
+                                       fOut >= -0.35f && fOut <= 0.95f && movingIntoDoor;
+                if ((clampedPush && movingIntoDoor) || jambSlide) {
+                    const Vec3 at = gate.center + right * std::clamp(latNext, -gate.halfWidth, gate.halfWidth);
+                    if (throatReachable(at)) return true;
+                }
+            }
         }
         return false;
+    }
+
+    void updateArming(const DungeonRoom& room) {
+        if (!armed_ && arrivedFrom_ >= 0) {
+            for (const auto& gr : openGatesOf(room)) {
+                if (gr.gate->destination == arrivedFrom_) {
+                    const float band = std::min(0.08f, gr.gate->halfWidth * 0.35f);
+                    if (iron::dot(feet_ - gr.gate->center, gr.inward) >= band) {
+                        armed_ = true;
+                    }
+                    break;
+                }
+            }
+        }
     }
 
 public:
@@ -653,16 +825,18 @@ public:
 
     uint32_t seed() const noexcept { return seed_; }
     Playspace playspace() const noexcept { return area_; }
-    float gainX() const noexcept { return gainX_; }
-    float gainZ() const noexcept { return gainZ_; }
-    float virtualHalfX() const noexcept { return vx_; }
-    float virtualHalfZ() const noexcept { return vz_; }
+    float margin() const noexcept { return margin_; }
+    // Strict 1:1 physical room-scale tracking: zero artificial locomotion gain or yaw snap!
+    static constexpr float gainX() noexcept { return 1.0f; }
+    static constexpr float gainZ() noexcept { return 1.0f; }
+    static constexpr float stageYaw() noexcept { return 0.0f; }
+    float virtualHalfX() const noexcept { return hx_; }
+    float virtualHalfZ() const noexcept { return hz_; }
     int currentIndex() const noexcept { return current_; }
     const CityDistrict& current() const noexcept { return districts_[current_]; }
     const CityDistrict& district(int index) const { return districts_.at(size_t(index)); }
     const std::array<CityDistrict, cityDistrictCount>& districts() const noexcept { return districts_; }
     Vec3 feet() const noexcept { return feet_; }
-    float stageYaw() const noexcept { return stageYaw_; }
     Vec3 stageOffset() const noexcept { return stageOffset_; }
     uint64_t revision() const noexcept { return revision_; }
     uint32_t visitedMask() const noexcept { return visitedMask_; }
@@ -672,16 +846,28 @@ public:
     static constexpr int encounterCount() noexcept { return 0; }
     static constexpr int enemyCount() noexcept { return 0; }
 
+    // Pure 1:1 rigid stage-to-world transform (matching controls_xr.cpp / dungeon_layout.hpp).
     Vec3 stageToWorld(Vec3 stage) const noexcept {
-        const Vec3 scaled{stage.x * gainX_, stage.y, stage.z * gainZ_};
-        const Vec3 rotated = rotateY(scaled, stageYaw_);
-        return {stageOffset_.x + rotated.x, stage.y, stageOffset_.z + rotated.z};
+        return {stageOffset_.x + stage.x, stageOffset_.y + stage.y, stageOffset_.z + stage.z};
     }
 
     hands::Pose stagePoseToWorld(hands::Pose stage) const noexcept {
-        Vec3 p = stageToWorld(stage.p);
-        p.y = current().room.height(p.x, p.z) + stage.p.y;
-        return {p, iron::compose(iron::angles(stageYaw_), stage.q)};
+        return {stageToWorld(stage.p), stage.q};
+    }
+
+    // Choose a starting district whose walkable floor already contains the player's
+    // live physical STAGE position (preferring District 0 when covered) so VR launch
+    // begins with exact zero horizontal offset anywhere inside the Guardian room.
+    int districtContainingStage(Vec3 stageHead, int preferred = 0) const noexcept {
+        const Vec3 bounded = boundStage(stageHead);
+        if (preferred >= 0 && preferred < cityDistrictCount &&
+            districts_[preferred].room.walkable({bounded.x, 0.f, bounded.z})) {
+            return preferred;
+        }
+        for (int i = 0; i < cityDistrictCount; ++i) {
+            if (districts_[i].room.walkable({bounded.x, 0.f, bounded.z})) return i;
+        }
+        return std::clamp(preferred, 0, cityDistrictCount - 1);
     }
 
     std::optional<PortalTransform> portalTransform(int fromIdx, int toIdx) const {
@@ -712,18 +898,23 @@ public:
         return xf;
     }
 
+    void interruptTracking() noexcept {
+        previousStage_.reset();
+        jambDeferredGate_ = -1;
+    }
+
     void enter(int districtIndex) {
         if (districtIndex < 0 || districtIndex >= cityDistrictCount)
             throw std::out_of_range("City district index out of range");
         current_ = districtIndex;
         arrivedFrom_ = -1;
         armed_ = true;
+        jambDeferredGate_ = -1;
         previousStage_.reset();
         const auto& d = districts_[current_];
         feet_ = d.room.closest(d.defaultSpawn);
         feet_.y = d.room.height(feet_.x, feet_.z);
-        stageYaw_ = 0.f;
-        stageOffset_ = {feet_.x, 0.f, feet_.z};
+        stageOffset_ = {0.f, feet_.y, 0.f};
         visitedMask_ |= (1u << uint32_t(current_));
         ++revision_;
     }
@@ -734,46 +925,37 @@ public:
         current_ = districtIndex;
         arrivedFrom_ = -1;
         armed_ = true;
+        jambDeferredGate_ = -1;
         previousStage_.reset();
         const auto& r = districts_[current_].room;
         feet_ = r.closest({worldPos.x, 0.f, worldPos.z});
         feet_.y = r.height(feet_.x, feet_.z);
-        stageYaw_ = 0.f;
-        stageOffset_ = {feet_.x, 0.f, feet_.z};
+        stageOffset_ = {0.f, feet_.y, 0.f};
         visitedMask_ |= (1u << uint32_t(current_));
         ++revision_;
     }
 
-    // Direct world-space navigation step (desktop WASD walkthrough & automated
-    // traversal tests) with smooth corner sliding and seamless portal crossing.
+    // Desktop flat-screen WASD walkthrough step (world space == stage space).
     std::optional<CrossingEvent> stepWorld(Vec3 targetWorld) {
         const auto& room = districts_[current_].room;
         const Vec3 oldPos = feet_;
         const Vec3 desired{targetWorld.x, oldPos.y, targetWorld.z};
+        const Vec3 bounded = boundStage(desired);
 
-        // Re-arm once walker moves >= 0.24 m clear of the gate just arrived through.
-        if (!armed_ && arrivedFrom_ >= 0) {
-            for (const auto& gr : openGatesOf(room)) {
-                if (gr.gate->destination == arrivedFrom_) {
-                    if (iron::dot(oldPos - gr.gate->center, gr.inward) >= 0.24f) armed_ = true;
-                    break;
-                }
-            }
-        }
+        updateArming(room);
 
         for (const auto& gr : openGatesOf(room)) {
-            if (crossedGate(room, gr, oldPos, desired, armed_)) {
+            if (crossedGate(room, gr, oldPos, desired, bounded, armed_)) {
                 const int dest = gr.gate->destination;
                 const auto xf = portalTransform(current_, dest);
                 if (!xf) continue;
                 const Vec3 mapped = xf->pointAtoB(desired);
                 const auto& nextRoom = districts_[dest].room;
-                // Push cleanly inside destination threshold (at least 0.04m past plane).
-                const float intoDepth = std::max(0.04f, iron::dot(mapped - xf->centerB, xf->inwardB));
+                const float intoDepth = std::max(0.03f, iron::dot(mapped - xf->centerB, xf->inwardB));
                 const float lateral = std::clamp(
                     iron::dot(mapped - xf->centerB, xf->rightB),
-                    -std::max(0.f, xf->halfWidth - 0.04f),
-                    std::max(0.f, xf->halfWidth - 0.04f));
+                    -std::max(0.f, xf->halfWidth - 0.02f),
+                     std::max(0.f, xf->halfWidth - 0.02f));
                 Vec3 arrival = xf->centerB + xf->rightB * lateral + xf->inwardB * intoDepth;
                 arrival = nextRoom.closest(arrival);
                 arrival.y = nextRoom.height(arrival.x, arrival.z);
@@ -782,9 +964,9 @@ public:
                 current_ = dest;
                 arrivedFrom_ = prev;
                 armed_ = false;
+                jambDeferredGate_ = -1;
                 feet_ = arrival;
-                stageYaw_ = wrapAngle(stageYaw_ + xf->yawDeltaAtoB);
-                stageOffset_ = {feet_.x, 0.f, feet_.z};
+                stageOffset_ = {0.f, feet_.y, 0.f};
                 visitedMask_ |= (1u << uint32_t(current_));
                 ++crossingCount_;
                 ++revision_;
@@ -792,32 +974,79 @@ public:
             }
         }
 
-        feet_ = room.walk(oldPos, desired);
+        feet_ = room.walk(oldPos, bounded);
         feet_.y = room.height(feet_.x, feet_.z);
+        stageOffset_ = {0.f, feet_.y, 0.f};
         return std::nullopt;
     }
 
-    // Physical VR room-scale step driven by OpenXR stage head coordinates.
+    // 100% physical VR room-scale step driven directly by OpenXR STAGE head coordinates.
+    // Zero artificial gain, zero yaw snap, zero joystick offset: walking in real space
+    // maps 1:1 into the active playspace-folded street and crosses portals seamlessly.
     std::optional<CrossingEvent> stepStage(Vec3 stageHead) {
-        const Vec3 bounded = boundStage(stageHead);
-        if (!previousStage_) {
-            previousStage_ = bounded;
-            // Align stageOffset so current stage position matches current feet.
-            const Vec3 scaled{bounded.x * gainX_, 0.f, bounded.z * gainZ_};
-            const Vec3 rot = rotateY(scaled, stageYaw_);
-            stageOffset_ = {feet_.x - rot.x, 0.f, feet_.z - rot.z};
+        if (!std::isfinite(stageHead.x) || !std::isfinite(stageHead.y) || !std::isfinite(stageHead.z)) {
+            interruptTracking();
             return std::nullopt;
         }
-        const Vec3 deltaStage{bounded.x - previousStage_->x, 0.f, bounded.z - previousStage_->z};
-        previousStage_ = bounded;
-        const Vec3 deltaWorld = rotateY({deltaStage.x * gainX_, 0.f, deltaStage.z * gainZ_}, stageYaw_);
-        const Vec3 target{feet_.x + deltaWorld.x, feet_.y, feet_.z + deltaWorld.z};
-        auto ev = stepWorld(target);
-        // Re-anchor stageOffset_ so stageToWorld(bounded) stays exact after sliding/crossing.
-        const Vec3 scaled{bounded.x * gainX_, 0.f, bounded.z * gainZ_};
-        const Vec3 rot = rotateY(scaled, stageYaw_);
-        stageOffset_ = {feet_.x - rot.x, 0.f, feet_.z - rot.z};
-        return ev;
+        const Vec3 bounded = boundStage(stageHead);
+        const auto& room = districts_[current_].room;
+
+        // Re-anchor cleanly on tracking loss or Guardian recenter jumps (> 0.65 m).
+        if (previousStage_ && std::hypot(stageHead.x - previousStage_->x, stageHead.z - previousStage_->z) > 0.65f) {
+            interruptTracking();
+        }
+
+        std::optional<CrossingEvent> event;
+        if (!previousStage_) {
+            feet_ = room.closest({bounded.x, 0.f, bounded.z});
+            feet_.y = room.height(feet_.x, feet_.z);
+            updateArming(room);
+        } else {
+            const Vec3 rawOld = *previousStage_;
+            const Vec3 rawNext = stageHead;
+            updateArming(room);
+
+            const bool walking = std::hypot(rawNext.x - rawOld.x, rawNext.z - rawOld.z) > 1e-5f;
+            if (walking) {
+                for (const auto& gr : openGatesOf(room)) {
+                    if (crossedGate(room, gr, rawOld, rawNext, bounded, armed_)) {
+                        const int dest = gr.gate->destination;
+                        const auto xf = portalTransform(current_, dest);
+                        if (!xf) continue;
+                        const auto& nextRoom = districts_[dest].room;
+                        Vec3 arrival = nextRoom.closest({bounded.x, 0.f, bounded.z});
+                        arrival.y = nextRoom.height(arrival.x, arrival.z);
+
+                        const int prev = current_;
+                        current_ = dest;
+                        arrivedFrom_ = prev;
+                        armed_ = false;
+                        jambDeferredGate_ = -1;
+                        feet_ = arrival;
+                        visitedMask_ |= (1u << uint32_t(current_));
+                        ++crossingCount_;
+                        ++revision_;
+                        event = CrossingEvent{prev, dest, arrival, xf->inwardB, xf->yawDeltaAtoB};
+                        break;
+                    }
+                }
+            }
+
+            if (!event) {
+                feet_ = room.walk(feet_, {bounded.x, feet_.y, bounded.z});
+                feet_.y = room.height(feet_.x, feet_.z);
+            }
+        }
+
+        previousStage_ = stageHead;
+        // Pure 1:1 rigid stage-to-world offset (exact match to DungeonLayout::stepChart).
+        // When feet_ == stageHead horizontally (normal clear walking), horizontal offset is 0!
+        stageOffset_ = {
+            feet_.x - stageHead.x,
+            feet_.y + std::max(0.f, 0.045f - stageHead.y),
+            feet_.z - stageHead.z
+        };
+        return event;
     }
 };
 

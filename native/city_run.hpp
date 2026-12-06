@@ -1,5 +1,5 @@
-// Encounter-free Gothic City & Streets runtime: owns playspace-folded CityLayout,
-// continuous CityArt, 3-mode weather lighting, and live-animated MD3 street props
+// Encounter-free Gothic City & Streets runtime: owns 1:1 playspace-folded CityLayout,
+// continuous multi-hop CityArt, 3-mode weather lighting, and live-animated MD3 street props
 // loaded from prototypes/psx_city_decor/manifest.json.
 #pragma once
 
@@ -141,20 +141,36 @@ inline float minPathDistXZ(const std::vector<Vec3>& path, Vec3 p) noexcept {
     return best;
 }
 
+inline float yawForWorldDir(Vec3 dir) noexcept {
+    // Engine-space MD3 forward is -Z: yaw = atan2(-dx, -dz).
+    return std::atan2(-dir.x, -dir.z);
+}
+
+// Verify every prop is grounded on a real floor/sidewalk surface and strictly
+// clear of physical walkable aisles (except flat flush drain grates along the gutter)
+// and every open gate throat — even inside a tight 1.40x2.20 m Guardian playspace!
 inline bool isPropClearOfNavigation(const CityDistrict& d, Vec3 pos, float radius,
                                     const std::vector<PlacedCityProp>& existing,
                                     bool allowFlushGround = false) {
     const auto& room = d.room;
-    // Must sit on walkable street floor (not clipped through walls into void).
-    if (!room.walkable({pos.x, 0.f, pos.z})) return false;
-    // Keep props clear of stair slopes on Mourning Viaduct.
-    for (const auto& r : room.floors) {
-        if (r.surface == Surface::Stairs &&
-            pos.x >= r.minX - radius && pos.x <= r.maxX + radius &&
-            pos.z >= r.minZ - radius && pos.z <= r.maxZ + radius) {
-            return false;
+    if (!d.onVisualFloor({pos.x, 0.f, pos.z})) return false;
+
+    // Standing / bulky props sit strictly on the raised visual sidewalks, plaza courts,
+    // or bridge lamp bastions — NEVER inside the physical walkable Guardian lane!
+    if (!allowFlushGround && room.walkable({pos.x, 0.f, pos.z})) return false;
+
+    // Flush storm-drain grates sit on level walkable cobblestones, clear of stair slopes.
+    if (allowFlushGround) {
+        if (!room.walkable({pos.x, 0.f, pos.z})) return false;
+        for (const auto& r : room.floors) {
+            if (r.surface == Surface::Stairs &&
+                pos.x >= r.minX - radius && pos.x <= r.maxX + radius &&
+                pos.z >= r.minZ - radius && pos.z <= r.maxZ + radius) {
+                return false;
+            }
         }
     }
+
     // Keep every open Gate doorway throat & crossing sweep 100% unobstructed.
     auto checkGate = [&](const Gate& g, bool isEntry) -> bool {
         if (g.destination < 0) return true;
@@ -163,27 +179,22 @@ inline bool isPropClearOfNavigation(const CityDistrict& d, Vec3 pos, float radiu
         const Vec3 rel = pos - g.center;
         const float along = iron::dot(rel, out);
         const float lat = std::abs(iron::dot(rel, right));
-        // Gate throat exclusion zone extends 0.95 m into the street across the full gate width + margin.
-        if (along > -(0.95f + radius) && lat < (g.halfWidth + radius + 0.18f)) return false;
+        const float throatDepth = allowFlushGround ? 0.28f : 0.20f;
+        if (along > -(throatDepth + radius) && lat < (g.halfWidth + radius + 0.04f)) return false;
         return true;
     };
     if (!checkGate(room.entry, true)) return false;
     if (!checkGate(room.exit, false)) return false;
     if (room.branch && !checkGate(*room.branch, false)) return false;
 
-    // Keep walkable street centerlines & branch paths wide and clear.
-    const float laneClear = allowFlushGround ? 0.38f
-                          : (d.kind == DistrictKind::VaultedAlley || d.kind == DistrictKind::MourningViaduct) ? 0.52f
-                                                                                                              : 0.64f;
-    if (minPathDistXZ(room.path, pos) < laneClear + (allowFlushGround ? 0.f : radius)) return false;
-    if (!room.branchPath.empty() &&
-        minPathDistXZ(room.branchPath, pos) < laneClear + (allowFlushGround ? 0.f : radius))
-        return false;
+    // Keep walkable street centerlines unobstructed.
+    const float laneClear = allowFlushGround ? 0.15f : 0.32f;
+    if (minPathDistXZ(room.path, pos) < laneClear) return false;
 
     // Keep clear of other placed props.
     for (const auto& other : existing) {
         const float dist = std::hypot(pos.x - other.position.x, pos.z - other.position.z);
-        if (dist < radius + other.footprintRadius + 0.14f) return false;
+        if (dist < std::min(radius, 0.18f) + std::min(other.footprintRadius, 0.18f) + 0.04f) return false;
     }
     return true;
 }
@@ -193,18 +204,17 @@ inline std::vector<PlacedCityProp> placeDistrictProps(
     std::vector<PlacedCityProp> placed;
     if (catalog.empty()) return placed;
 
-    const auto& room = d.room;
-    const float vx = d.virtualHalfX;
-    const float vz = d.virtualHalfZ;
+    const float hu = d.playHalfU;
+    const float hv = d.playHalfV;
+    const float sw = d.sidewalkDepth;
 
-    auto tryPlace = [&](const std::string& id, Vec3 candidate, float yaw, float scale = 1.f) {
+    auto tryPlaceCanonical = [&](const std::string& id, float u, float v, Vec3 faceDir, float scale = 1.f) {
         if (!catalog.has(id)) return;
         const auto& meta = catalog.meta(id);
         const bool isFlushDrain = (id == "iron_drain_grate");
-        const float effRadius = std::min(meta.footprintRadius * scale, isFlushDrain ? 0.18f : 0.44f);
-        // Clamp gently inside walkable surface if close to edge.
-        Vec3 p = room.closest({candidate.x, 0.f, candidate.z});
-        p.y = room.height(p.x, p.z);
+        const float effRadius = std::min(meta.footprintRadius * scale, isFlushDrain ? 0.12f : 0.22f);
+        Vec3 p = d.canonicalToWorld(u, v, 0.f);
+        p.y = d.visualFloorHeight(p.x, p.z);
         if (!isPropClearOfNavigation(d, p, effRadius, placed, isFlushDrain)) return;
         const uint32_t h = cityHash(seed, uint32_t(d.index * 97 + placed.size() * 29 + id.size() * 7));
         placed.push_back({
@@ -212,7 +222,7 @@ inline std::vector<PlacedCityProp> placeDistrictProps(
             meta.role,
             d.index,
             p,
-            yaw,
+            yawForWorldDir(faceDir),
             scale,
             effRadius,
             float(h & 0xfffu) / 4095.f,
@@ -221,85 +231,62 @@ inline std::vector<PlacedCityProp> placeDistrictProps(
         });
     };
 
-    const float s = d.branchSide;
-    const float t = d.turnSign;
-    const float hw = d.streetHalfWidth;
+    const Vec3 dirNegU = d.canonicalDirToWorld(-1.f, 0.f);
+    const Vec3 dirPosU = d.canonicalDirToWorld(1.f, 0.f);
+    const Vec3 dirNegV = d.canonicalDirToWorld(0.f, -1.f);
+    const Vec3 dirPosV = d.canonicalDirToWorld(0.f, 1.f);
 
-    // Engine-space MD3 forward is -Z:
-    //   yaw = -pi/2 faces +X (inward from left curb x < 0)
-    //   yaw = +pi/2 faces -X (inward from right curb x > 0)
     switch (d.kind) {
         case DistrictKind::HighStreet: {
-            const float curbX = std::max(1.18f, hw - 0.30f);
-            // Tall wrought-iron gas streetlamps lining both curbs, lantern arms reaching inward.
-            tryPlace("iron_streetlamp", {-s * curbX, 0.f,  vz * 0.42f}, s > 0 ? -iron::pi * 0.5f : iron::pi * 0.5f);
-            tryPlace("iron_streetlamp", { s * curbX, 0.f, -vz * 0.44f}, s > 0 ?  iron::pi * 0.5f : -iron::pi * 0.5f);
-            // Hanging apothecary guild sign projecting inward from the facade curb.
-            tryPlace("hanging_apothecary_sign", {-s * (hw - 0.24f), 0.f, -vz * 0.38f}, s > 0 ? -iron::pi * 0.5f : iron::pi * 0.5f);
-            // Billowing oxblood infirmary street banner flanking the avenue.
-            tryPlace("oxblood_street_banner", { s * curbX, 0.f, vz * 0.46f}, s > 0 ? iron::pi * 0.5f : -iron::pi * 0.5f);
-            // Plague handcart parked cleanly along the opposite curb from the side branch (well spaced from lamps!).
-            tryPlace("plague_handcart", {-s * (hw - 0.34f), 0.f, 0.f}, 0.08f * s, 0.76f);
-            // Carved stone bollards & iron storm-drain grate along the cobble gutter.
-            tryPlace("cobbled_stone_bollard", {-s * curbX, 0.f, -vz * 0.42f}, s > 0 ? -iron::pi * 0.5f : iron::pi * 0.5f, 0.84f);
-            tryPlace("iron_drain_grate", { s * (curbX - 0.10f), 0.f, -vz * 0.52f}, s > 0 ? iron::pi * 0.5f : -iron::pi * 0.5f, 0.88f);
+            // Raised East sidewalk [+hu, +hu+sw] x [0, +hv+sw] & South sidewalk [0, +hu] x [+hv, +hv+sw].
+            // Seat lamps/signs back along the raised sidewalk so the cobbled avenue breathes wide!
+            tryPlaceCanonical("iron_streetlamp",         hu + sw * 0.62f,     +0.26f * hv, dirNegU, 0.94f);
+            tryPlaceCanonical("hanging_apothecary_sign", hu + sw * 0.78f,     +0.70f * hv, dirNegU, 0.92f);
+            tryPlaceCanonical("plague_handcart",         hu + sw * 0.56f,     +hv + sw * 0.45f, iron::unit(dirNegU + dirNegV), 0.74f);
+            tryPlaceCanonical("oxblood_street_banner",   0.46f * hu,          hv + sw * 0.62f,  dirNegV, 0.92f);
+            tryPlaceCanonical("cobbled_stone_bollard",   hu + 0.22f,          +0.22f * hv, dirNegU, 0.82f);
+            tryPlaceCanonical("iron_streetlamp",         hu + sw * 0.62f,     +hv + 0.14f, dirNegU, 0.92f);
+            tryPlaceCanonical("iron_drain_grate",        hu - 0.08f,          +0.24f * hv, dirNegU, 0.78f);
             break;
         }
         case DistrictKind::VaultedAlley: {
-            const float elbowZ = (room.path.size() >= 2) ? room.path[1].z : -0.18f * vz;
-            const float curbX = std::max(1.06f, hw - 0.22f);
-            // Tucked hooped oak rain barrels & crates in the alley elbow.
-            tryPlace("rain_barrel_cluster", {-t * (hw - 0.28f), 0.f, elbowZ - 0.42f}, t > 0 ? -0.45f : 0.45f, 0.78f);
-            // Hanging apothecary sign projecting inward in the dim cobbled wynd.
-            tryPlace("hanging_apothecary_sign", {-t * (hw - 0.20f), 0.f, vz * 0.32f}, t > 0 ? -iron::pi * 0.5f : iron::pi * 0.5f);
-            // Gas streetlamp illuminating the alley turn.
-            tryPlace("iron_streetlamp", {t * curbX, 0.f, vz * 0.34f}, t > 0 ? iron::pi * 0.5f : -iron::pi * 0.5f, 0.92f);
-            // Recessed culvert iron drain grate in the cobbled gutter.
-            tryPlace("iron_drain_grate", {t * (hw - 0.26f), 0.f, elbowZ + 0.52f}, t > 0 ? iron::pi * 0.5f : -iron::pi * 0.5f, 0.85f);
+            // Raised East alley kerb [+hu, +hu+sw] x [-hv-sw, 0] & North corner alcove.
+            tryPlaceCanonical("rain_barrel_cluster",     hu + sw * 0.54f,     -hv - sw * 0.46f, iron::unit(dirNegU + dirPosV), 0.74f);
+            tryPlaceCanonical("hanging_apothecary_sign", hu + sw * 0.76f,     -0.36f * hv,      dirNegU, 0.90f);
+            tryPlaceCanonical("iron_streetlamp",         hu + sw * 0.62f,     -0.84f * hv,      dirNegU, 0.90f);
+            tryPlaceCanonical("iron_drain_grate",        hu - 0.08f,          -0.26f * hv,      dirNegU, 0.78f);
             break;
         }
         case DistrictKind::CisternPlaza: {
-            // Hero centerpiece: octagonal gothic stone fountain on the sculpted court dais!
-            tryPlace("gothic_stone_fountain", d.fountainCenter, 0.25f, 0.96f);
-            // Wayside gothic reliquary candle shrine on the opposite quadrant facing center.
-            tryPlace("street_reliquary_shrine", {-s * (vx - 0.52f), 0.f, -vz * 0.62f}, s > 0 ? -iron::pi * 0.65f : iron::pi * 0.65f, 0.94f);
-            // Timber market canvas stall tucked along the south-east guildhall wall facing the square.
-            tryPlace("market_canvas_stall", {s * (vx - 0.56f), 0.f, vz * 0.74f}, s > 0 ? iron::pi * 0.35f : -iron::pi * 0.35f, 0.86f);
-            // Gas streetlamps framing opposite flanks of the square.
-            tryPlace("iron_streetlamp", {-s * (vx - 0.42f), 0.f, vz * 0.74f}, s > 0 ? -iron::pi * 0.5f : iron::pi * 0.5f);
-            tryPlace("iron_streetlamp", { s * (vx - 0.40f), 0.f, vz * 0.22f}, s > 0 ?  iron::pi * 0.5f : -iron::pi * 0.5f);
-            // Linked stone bollards & billowing oxblood banner framing the plaza approaches.
-            tryPlace("cobbled_stone_bollard", { s * (vx - 0.48f), 0.f, -vz * 0.80f}, s > 0 ? iron::pi * 0.5f : -iron::pi * 0.5f, 0.90f);
-            tryPlace("oxblood_street_banner", {-s * (vx - 0.42f), 0.f, -vz * 0.84f}, s > 0 ? -iron::pi * 0.5f : iron::pi * 0.5f);
-            tryPlace("iron_drain_grate", {s * (vx * 0.42f), 0.f, vz * 0.36f}, 0.f, 0.88f);
+            // Hero centerpiece: octagonal gothic stone fountain centered in the wide West plaza court!
+            tryPlaceCanonical("gothic_stone_fountain",   -hu - sw * 0.54f,    0.f,              dirPosU, 0.92f);
+            tryPlaceCanonical("street_reliquary_shrine", -hu - sw * 0.64f,    -0.96f * hv,      iron::unit(dirPosU + dirPosV * 0.35f), 0.88f);
+            tryPlaceCanonical("market_canvas_stall",     -hu - sw * 0.62f,    +0.96f * hv,      iron::unit(dirPosU - dirPosV * 0.35f), 0.82f);
+            tryPlaceCanonical("iron_streetlamp",         -hu - sw * 0.32f,    -0.68f * hv,      dirPosU, 0.94f);
+            tryPlaceCanonical("iron_streetlamp",         -hu - sw * 0.32f,    +0.68f * hv,      dirPosU, 0.94f);
+            tryPlaceCanonical("cobbled_stone_bollard",   -hu - 0.22f,         +0.34f * hv,      dirPosU, 0.84f);
+            tryPlaceCanonical("oxblood_street_banner",   -0.55f * hu,         -hv - 0.36f,      dirPosV, 0.92f);
             break;
         }
         case DistrictKind::MourningViaduct: {
-            // Elevated bridge deck: keep stair ramps 100% clear!
-            const float railX = std::max(1.06f, hw - 0.24f);
-            tryPlace("iron_streetlamp", {-railX, 0.f,  0.16f * vz}, -iron::pi * 0.5f, 0.92f);
-            tryPlace("iron_streetlamp", { railX, 0.f, -0.16f * vz},  iron::pi * 0.5f, 0.92f);
-            tryPlace("oxblood_street_banner", {-railX, 0.f, -0.22f * vz}, -iron::pi * 0.5f, 0.92f);
-            tryPlace("cobbled_stone_bollard", { railX, 0.f,  0.22f * vz},  iron::pi * 0.5f, 0.82f);
-            tryPlace("iron_drain_grate", {-railX + 0.14f, 0.f, -0.02f * vz}, -iron::pi * 0.5f, 0.82f);
+            // Elevated East overlook bastion [+hu, +hu+0.46] x [-vDeck, +vDeck] + flush landing drain grate!
+            tryPlaceCanonical("iron_streetlamp",         hu + 0.26f,          0.f,              dirNegU, 0.90f);
+            tryPlaceCanonical("iron_drain_grate",        hu - 0.08f,          +0.72f * hv,      dirNegU, 0.76f);
             break;
         }
         case DistrictKind::OssuaryGate: {
-            const float courtX = d.streetHalfWidth;
-            // Twin angular perched stone gargoyle plinths guarding the Grand Ossuary Portal!
-            const float gargX = std::min(courtX - 0.42f, d.ossuaryPortalHalfWidth + 0.58f);
-            tryPlace("chimney_gargoyle_plinth", {-gargX, 0.f, -vz + 0.58f},  iron::pi - 0.32f, 0.96f);
-            tryPlace("chimney_gargoyle_plinth", { gargX, 0.f, -vz + 0.58f}, -iron::pi + 0.32f, 0.96f);
-            // Ornate wrought-iron spear-railing fence sections framing the forecourt sides.
-            tryPlace("iron_arch_gate", { t * (courtX - 0.34f), 0.f, -vz * 0.18f}, t > 0 ?  iron::pi * 0.5f : -iron::pi * 0.5f, 0.88f);
-            tryPlace("iron_arch_gate", {-t * (courtX - 0.34f), 0.f, -vz * 0.36f}, t > 0 ? -iron::pi * 0.5f :  iron::pi * 0.5f, 0.88f);
-            // Ceremonial oxblood infirmary banners flanking the forecourt approach.
-            tryPlace("oxblood_street_banner", {-gargX + 0.08f, 0.f, vz * 0.10f}, -iron::pi * 0.5f);
-            tryPlace("oxblood_street_banner", { gargX - 0.08f, 0.f, vz * 0.10f},  iron::pi * 0.5f);
-            // Forecourt wayside reliquary shrine, bollards & gas streetlamp.
-            tryPlace("street_reliquary_shrine", { t * (courtX - 0.48f), 0.f, vz * 0.44f}, t > 0 ?  iron::pi * 0.5f : -iron::pi * 0.5f, 0.90f);
-            tryPlace("cobbled_stone_bollard",   { t * (courtX - 0.52f), 0.f, vz * 0.08f}, t > 0 ?  iron::pi * 0.5f : -iron::pi * 0.5f, 0.88f);
-            tryPlace("iron_streetlamp", {-t * (courtX - 0.38f), 0.f, vz * 0.58f}, t > 0 ? -iron::pi * 0.5f : iron::pi * 0.5f);
+            // Grand West ceremonial forecourt apron: leave the entire central portal sightline 100% open!
+            const float gargV = std::min(hv + 0.20f, d.ossuaryPortalHalfWidth + 0.32f);
+            const float gargU = -hu - sw + 0.36f;
+            tryPlaceCanonical("chimney_gargoyle_plinth", gargU,               -gargV,           iron::unit(dirPosU + dirPosV * 0.25f), 0.88f);
+            tryPlaceCanonical("chimney_gargoyle_plinth", gargU,               +gargV,           iron::unit(dirPosU - dirPosV * 0.25f), 0.88f);
+            tryPlaceCanonical("iron_arch_gate",          -hu - sw * 0.42f,    -hv - 0.30f,      dirPosV, 0.80f);
+            tryPlaceCanonical("iron_arch_gate",          -hu - sw * 0.42f,    +hv + 0.30f,      dirNegV, 0.80f);
+            tryPlaceCanonical("oxblood_street_banner",   -hu - sw * 0.36f,    -0.86f * hv,      dirPosU, 0.92f);
+            tryPlaceCanonical("oxblood_street_banner",   -hu - sw * 0.36f,    +0.86f * hv,      dirPosU, 0.92f);
+            tryPlaceCanonical("street_reliquary_shrine", -hu - sw * 0.68f,    +hv + 0.14f,      dirPosU, 0.84f);
+            tryPlaceCanonical("cobbled_stone_bollard",   -hu - 0.22f,         -0.66f * hv,      dirPosU, 0.82f);
+            tryPlaceCanonical("iron_streetlamp",         -hu - sw * 0.42f,    +0.64f * hv,      dirPosU, 0.92f);
             break;
         }
     }
@@ -353,8 +340,8 @@ class CityRun {
             model.place(activePropBatches_, pose, p.frameAt(simTime_), p.scale, false);
         }
 
-        // Also stream adjacent district MD3 props strictly beyond each GateVista plane
-        // so looking down every street shows live swaying lamps/banners/fountains ahead!
+        // Stream adjacent district MD3 props strictly beyond each GateVista plane
+        // so looking through every archway shows live swaying lamps/banners/fountains ahead!
         for (const auto& v : art_.vistas) {
             const auto xf = layout_.portalTransform(cur, v.destination);
             if (!xf) continue;
@@ -364,7 +351,7 @@ class CityRun {
                 if (!catalog_.has(p.id)) continue;
                 const Vec3 mappedPos = xf->pointBtoA(p.position);
                 const float depth = iron::dot(mappedPos - xf->centerA, xf->outwardA);
-                if (depth < 0.08f || depth > 12.5f) continue;
+                if (depth < 0.06f || depth > 12.5f) continue;
                 const float mappedYaw = wrapAngle(p.yaw - xf->yawDeltaAtoB);
                 const auto& model = catalog_.model(p.id);
                 model.place(vp.batches, {mappedPos, iron::angles(mappedYaw)}, p.frameAt(simTime_), p.scale, false);
@@ -425,6 +412,18 @@ public:
         layout_.enter(districtIndex);
         rebuildArt();
         rebuildPropBatches();
+    }
+
+    // Align the active district on VR startup to whichever district's walkable floor
+    // already contains the live headset STAGE coordinates (preferring preferredIdx).
+    void alignToStage(Vec3 stageHead, int preferredIdx = 0) {
+        const int chosen = layout_.districtContainingStage(stageHead, preferredIdx);
+        if (chosen != layout_.currentIndex()) {
+            layout_.enter(chosen);
+            rebuildArt();
+            rebuildPropBatches();
+        }
+        layout_.stepStage(stageHead);
     }
 
     void rebuildCity(uint32_t newSeed, Playspace area, int districtIndex = 0) {

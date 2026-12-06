@@ -900,8 +900,6 @@ struct CityXR {
     XrInstance instance{};
     XrSession session{};
     XrActionSet actionSet{};
-    XrAction moveAction{};
-    XrAction turnAction{};
     XrAction weatherNextAction{};
     XrAction weatherPrevAction{};
     XrAction reseedXAction{};
@@ -916,9 +914,9 @@ struct CityXR {
     bool stageFloor = false;
     bool autoBounds = true;
     bool latchedBounds = false;
+    bool stageAligned = false;
+    bool explicitStartDistrict = false;
     XrTime lastTime = 0;
-    std::optional<Vec3> prevStageHead;
-    float comfortYaw = 0.f;
     bool prevA = false, prevB = false, prevX = false, prevY = false;
     std::vector<XrEventDataReferenceSpaceChangePending> referenceChanges;
 
@@ -951,10 +949,10 @@ struct CityXR {
         return std::nullopt;
     }
 
-    void resetTracking() {
+    void resetTracking(CityRun* run = nullptr) {
         lastTime = 0;
-        prevStageHead.reset();
         prevA = prevB = prevX = prevY = false;
+        if (run) run->layout().interruptTracking();
     }
 
     void open(SDL_Window* window, float fallbackHeight) {
@@ -1038,23 +1036,19 @@ struct CityXR {
         stageFloor = (space.referenceSpaceType == XR_REFERENCE_SPACE_TYPE_STAGE);
         CITY_XR_CALL(xrCreateReferenceSpace(session, &space, &floor));
 
-        // Optional comfort controls: left thumbstick walk, right thumbstick turn,
-        // A/B cycle weather (MistyDay / RainyStorm / MoonlitNight), X/Y roll fresh city seed.
+        // 100% physical room-scale playspace locomotion in VR (zero thumbstick/joystick walk or turn).
+        // Convenience face buttons only: A/B cycle weather, X/Y roll a fresh city seed.
         XrActionSetCreateInfo asi{XR_TYPE_ACTION_SET_CREATE_INFO};
         std::strcpy(asi.actionSetName, "vesper_city");
         std::strcpy(asi.localizedActionSetName, "Vesper City");
         CITY_XR_CALL(xrCreateActionSet(instance, &asi, &actionSet));
 
-        moveAction        = createAction(actionSet, XR_ACTION_TYPE_VECTOR2F_INPUT, "city_move", "Walk");
-        turnAction        = createAction(actionSet, XR_ACTION_TYPE_VECTOR2F_INPUT, "city_turn", "Turn");
         weatherNextAction = createAction(actionSet, XR_ACTION_TYPE_BOOLEAN_INPUT, "city_weather_next", "Next Weather");
         weatherPrevAction = createAction(actionSet, XR_ACTION_TYPE_BOOLEAN_INPUT, "city_weather_prev", "Previous Weather");
         reseedXAction     = createAction(actionSet, XR_ACTION_TYPE_BOOLEAN_INPUT, "city_reseed_x", "Roll City Seed X");
         reseedYAction     = createAction(actionSet, XR_ACTION_TYPE_BOOLEAN_INPUT, "city_reseed_y", "Roll City Seed Y");
 
-        std::array<XrActionSuggestedBinding, 6> bindings{{
-            {moveAction,        makePath(instance, "/user/hand/left/input/thumbstick")},
-            {turnAction,        makePath(instance, "/user/hand/right/input/thumbstick")},
+        std::array<XrActionSuggestedBinding, 4> bindings{{
             {weatherNextAction, makePath(instance, "/user/hand/right/input/a/click")},
             {weatherPrevAction, makePath(instance, "/user/hand/right/input/b/click")},
             {reseedXAction,     makePath(instance, "/user/hand/left/input/x/click")},
@@ -1099,7 +1093,7 @@ struct CityXR {
         for (size_t i = 0; i < eyes.size(); ++i) eyes[i].create(session, viewConfigs[i], format);
     }
 
-    void pollEvents() {
+    void pollEvents(CityRun& run) {
         while (true) {
             XrEventDataBuffer event{XR_TYPE_EVENT_DATA_BUFFER};
             const auto r = xrPollEvent(instance, &event);
@@ -1113,7 +1107,7 @@ struct CityXR {
                 return;
             } else if (event.type == XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED) {
                 state = reinterpret_cast<const XrEventDataSessionStateChanged&>(event).state;
-                if (state != XR_SESSION_STATE_FOCUSED) resetTracking();
+                if (state != XR_SESSION_STATE_FOCUSED) resetTracking(&run);
                 if (state == XR_SESSION_STATE_READY) {
                     XrSessionBeginInfo begin{XR_TYPE_SESSION_BEGIN_INFO};
                     begin.primaryViewConfigurationType = cityStereo;
@@ -1140,16 +1134,6 @@ struct CityXR {
         return false;
     }
 
-    XrVector2f readVec2Action(XrAction action) const {
-        XrActionStateGetInfo info{XR_TYPE_ACTION_STATE_GET_INFO};
-        info.action = action;
-        XrActionStateVector2f st{XR_TYPE_ACTION_STATE_VECTOR2F};
-        if (XR_SUCCEEDED(xrGetActionStateVector2f(session, &info, &st)) && st.isActive) {
-            return st.currentState;
-        }
-        return {0.f, 0.f};
-    }
-
     void maybeSyncPlayspace(CityRun& run) {
         if (!autoBounds) return;
         const auto area = measuredPlayspace();
@@ -1159,11 +1143,11 @@ struct CityXR {
             latchedBounds = true;
             if (std::abs(area->width - cur.width) > 0.02f || std::abs(area->depth - cur.depth) > 0.02f) {
                 run.rebuildCity(run.layout().seed(), *area, run.layout().currentIndex());
-                prevStageHead.reset();
+                stageAligned = false;
             }
             std::ostringstream oss;
             oss << "Vesper City Guardian playspace: " << area->width << " x " << area->depth
-                << " m (seed " << run.layout().seed() << ")";
+                << " m (seed " << run.layout().seed() << ", 1:1 physical room-scale)";
             cityLogInfo(oss.str());
         }
     }
@@ -1189,8 +1173,9 @@ struct CityXR {
 
         while (!referenceChanges.empty() && time >= referenceChanges.front().changeTime) {
             referenceChanges.erase(referenceChanges.begin());
-            resetTracking();
+            resetTracking(&run);
             latchedBounds = false;
+            stageAligned = false;
             maybeSyncPlayspace(run);
         }
 
@@ -1211,17 +1196,12 @@ struct CityXR {
             if (count == 2 && (vs.viewStateFlags & cityViewsValid) == cityViewsValid &&
                 (tracked.locationFlags & cityPoseValid) == cityPoseValid) {
                 const Vec3 stageHead{tracked.pose.position.x, tracked.pose.position.y, tracked.pose.position.z};
-                const iron::Quaternion stageHeadQ{
-                    tracked.pose.orientation.x, tracked.pose.orientation.y,
-                    tracked.pose.orientation.z, tracked.pose.orientation.w
-                };
 
                 if (state == XR_SESSION_STATE_FOCUSED) {
                     if (!latchedBounds) maybeSyncPlayspace(run);
 
                     if (lastTime && (time <= lastTime || time - lastTime > 200000000LL)) {
-                        lastTime = 0;
-                        prevStageHead.reset();
+                        resetTracking(&run);
                     }
                     const float dt = std::clamp(
                         float((lastTime ? (time - lastTime) : fs.predictedDisplayPeriod) * 1.e-9),
@@ -1255,98 +1235,43 @@ struct CityXR {
                             uint32_t nextSeed = dungeon::generateRunSeed();
                             if (nextSeed == run.layout().seed()) nextSeed ^= 0x9e3779b9u;
                             run.rebuildCity(nextSeed, run.layout().playspace(), 0);
-                            comfortYaw = 0.f;
-                            prevStageHead = stageHead;
+                            stageAligned = false;
                             cityLogInfo("Rolled fresh city seed " + std::to_string(run.layout().seed()) +
                                         " | weather=" + outdoorWeatherName(run.weather()));
                         }
                         prevA = btnA; prevB = btnB; prevX = btnX; prevY = btnY;
+                    }
 
-                        // Right thumbstick X: smooth comfort yaw turn.
-                        const auto turnStick = readVec2Action(turnAction);
-                        if (std::abs(turnStick.x) > 0.22f) {
-                            comfortYaw = wrapAngle(comfortYaw - turnStick.x * 1.85f * dt);
-                        }
-
-                        // Physical Guardian room-scale walking with playspace folding + portal crossings.
-                        if (!prevStageHead) {
-                            prevStageHead = stageHead;
-                            run.stepStage(stageHead);
+                    // 100% real physical room-scale walking inside the headset's Guardian bounds.
+                    if (!stageAligned) {
+                        if (!explicitStartDistrict) {
+                            run.alignToStage(stageHead, run.layout().currentIndex());
                         } else {
-                            const Vec3 deltaStage{
-                                stageHead.x - prevStageHead->x, 0.f, stageHead.z - prevStageHead->z
-                            };
-                            prevStageHead = stageHead;
-                            if (iron::length(deltaStage) < 0.75f) {
-                                const float totalYaw = wrapAngle(run.layout().stageYaw() + comfortYaw);
-                                const float gx = run.layout().gainX();
-                                const float gz = run.layout().gainZ();
-                                const Vec3 scaled = (std::abs(comfortYaw) < 1e-4f)
-                                    ? Vec3{deltaStage.x * gx, 0.f, deltaStage.z * gz}
-                                    : Vec3{deltaStage.x * (0.5f * (gx + gz)), 0.f, deltaStage.z * (0.5f * (gx + gz))};
-                                const float c = std::cos(totalYaw), s = std::sin(totalYaw);
-                                const Vec3 deltaWorld{
-                                    c * scaled.x + s * scaled.z, 0.f, -s * scaled.x + c * scaled.z
-                                };
-                                if (auto crossed = run.stepWorld(run.layout().feet() + deltaWorld)) {
-                                    cityLogInfo("Crossed into district " + std::to_string(crossed->toDistrict) +
-                                                ": " + districtName(crossed->toDistrict));
-                                }
-                            }
+                            run.stepStage(stageHead);
                         }
-
-                        // Left thumbstick: optional smooth walk aligned to gaze direction.
-                        const auto moveStick = readVec2Action(moveAction);
-                        if (std::hypot(moveStick.x, moveStick.y) > 0.15f) {
-                            const float totalYaw = wrapAngle(run.layout().stageYaw() + comfortYaw);
-                            const auto worldHeadQ = iron::compose(iron::angles(totalYaw), stageHeadQ);
-                            Vec3 fwd = iron::rotate(worldHeadQ, {0.f, 0.f, -1.f});
-                            fwd.y = 0.f;
-                            fwd = (iron::length(fwd) > 1e-4f) ? iron::unit(fwd) : Vec3{0.f, 0.f, -1.f};
-                            const Vec3 right{-fwd.z, 0.f, fwd.x};
-                            Vec3 moveDir = fwd * moveStick.y + right * moveStick.x;
-                            const float len = iron::length(moveDir);
-                            if (len > 1.f) moveDir = moveDir * (1.f / len);
-                            if (auto crossed = run.stepWorld(run.layout().feet() + moveDir * (2.4f * dt))) {
-                                cityLogInfo("Crossed into district " + std::to_string(crossed->toDistrict) +
-                                            ": " + districtName(crossed->toDistrict));
-                            }
-                        }
+                        stageAligned = true;
+                    } else if (auto crossed = run.stepStage(stageHead)) {
+                        cityLogInfo("Crossed into district " + std::to_string(crossed->toDistrict) +
+                                    ": " + districtName(crossed->toDistrict));
                     }
 
                     run.update(dt);
                 } else {
-                    resetTracking();
+                    resetTracking(&run);
                 }
 
                 // Upload architecture & live-animated MD3 street props once, shared across both eyes.
                 renderer.upload(run);
 
-                const Vec3 feet = run.layout().feet();
-                const float totalYaw = wrapAngle(run.layout().stageYaw() + comfortYaw);
-                const auto yawQ = iron::angles(totalYaw);
-
+                // Pure 1:1 stage-to-world stereo eye transform (matching controls_xr.cpp!).
+                const Vec3 off = run.layout().stageOffset();
                 for (size_t i = 0; i < eyes.size(); ++i) {
-                    // Rigid 1:1 natural-scale IPD transform around tracked head so stereo depth is exact.
-                    const Vec3 eyeOffsetStage{
-                        views[i].pose.position.x - tracked.pose.position.x,
-                        views[i].pose.position.y - tracked.pose.position.y,
-                        views[i].pose.position.z - tracked.pose.position.z
-                    };
-                    const Vec3 eyeOffsetWorld = iron::rotate(yawQ, eyeOffsetStage);
-                    const iron::Quaternion eyeStageQ{
-                        views[i].pose.orientation.x, views[i].pose.orientation.y,
-                        views[i].pose.orientation.z, views[i].pose.orientation.w
-                    };
-                    const auto eyeWorldQ = iron::compose(yawQ, eyeStageQ);
-
                     XrView worldView = views[i];
                     worldView.pose.position = {
-                        feet.x + eyeOffsetWorld.x,
-                        feet.y + tracked.pose.position.y + eyeOffsetWorld.y,
-                        feet.z + eyeOffsetWorld.z
+                        off.x + views[i].pose.position.x,
+                        off.y + views[i].pose.position.y,
+                        off.z + views[i].pose.position.z
                     };
-                    worldView.pose.orientation = {eyeWorldQ.x, eyeWorldQ.y, eyeWorldQ.z, eyeWorldQ.w};
 
                     eyes[i].draw(renderer, run, worldView, i == 0 ? mirror : nullptr);
 
@@ -1359,10 +1284,10 @@ struct CityXR {
                 end.layerCount = 1;
                 end.layers = &header;
             } else {
-                resetTracking();
+                resetTracking(&run);
             }
         } else {
-            resetTracking();
+            resetTracking(&run);
         }
 
         CITY_XR_CALL(xrEndFrame(session, &end));
@@ -1375,8 +1300,6 @@ struct CityXR {
         if (head) xrDestroySpace(head);
         if (floor) xrDestroySpace(floor);
         if (session) xrDestroySession(session);
-        if (moveAction) xrDestroyAction(moveAction);
-        if (turnAction) xrDestroyAction(turnAction);
         if (weatherNextAction) xrDestroyAction(weatherNextAction);
         if (weatherPrevAction) xrDestroyAction(weatherPrevAction);
         if (reseedXAction) xrDestroyAction(reseedXAction);
@@ -1391,6 +1314,7 @@ struct CityOptions {
     std::optional<uint32_t> seed;
     Playspace playspace{2.4f, 2.4f};
     bool explicitPlayspace = false;
+    bool explicitDistrict = false;
     int district = 0;
     std::optional<OutdoorWeather> weather;
     double timeSec = 0.0;
@@ -1450,6 +1374,7 @@ int main(int argc, char** argv) try {
             opt.district = std::stoi(argv[++i]);
             if (opt.district < 0 || opt.district >= cityDistrictCount)
                 throw std::invalid_argument("--district must be 0..4");
+            opt.explicitDistrict = true;
         } else if (arg == "--weather") {
             need(1);
             auto w = parseWeather(argv[++i]);
@@ -1504,6 +1429,7 @@ int main(int argc, char** argv) try {
     if (xrMode) {
         CityXR xr;
         xr.autoBounds = !opt.explicitPlayspace;
+        xr.explicitStartDistrict = opt.explicitDistrict || opt.posXZ.has_value();
         xr.open(win.window, opt.localEyeHeight);
 
         Playspace initialArea = opt.playspace;
@@ -1527,6 +1453,7 @@ int main(int argc, char** argv) try {
             std::ostringstream oss;
             oss << "Vesper City OpenXR started: seed=" << run.layout().seed()
                 << " playspace=" << initialArea.width << "x" << initialArea.depth << "m"
+                << " mode=1:1_physical_roomscale"
                 << " district=" << run.layout().currentIndex() << " (" << districtName(run.layout().currentIndex()) << ")"
                 << " weather=" << outdoorWeatherName(run.weather())
                 << " propsCatalog=" << run.catalog().size()
@@ -1547,7 +1474,7 @@ int main(int argc, char** argv) try {
                 CITY_XR_CALL(xrRequestExitSession(xr.session));
                 exitRequested = true;
             }
-            xr.pollEvents();
+            xr.pollEvents(run);
             if (xr.running && !xr.done) {
                 if (xr.frame(run, renderer, mirror) && limit && --limit == 0) break;
             } else {

@@ -1,5 +1,5 @@
 // Procedural Sega Saturn / PSX gothic city street architecture, continuous
-// GateVista street portals, and 3-mode outdoor weather/skyline builder.
+// multi-hop GateVista street portals, and 3-mode outdoor weather/skyline builder.
 // Reuses Vesper Ossuary's masonry::Workshop, dungeon_detail/emission atlases,
 // and 360-degree roofscape() skyline with zero combat/encounter elements.
 #pragma once
@@ -24,7 +24,7 @@ using vr::OutdoorWeather;
 
 struct CityArt {
     iron::WorldMesh mesh;          // [0..outdoorSkyStart): solid street architecture; [outdoorSkyStart..end): 360 sky/roofscape/weather
-    iron::WorldMesh beyond;        // Adjacent street geometry visible through GateVistas
+    iron::WorldMesh beyond;        // Adjacent multi-hop street geometry visible through GateVistas
     size_t outdoorSkyStart = 0;
     OutdoorWeather weather = OutdoorWeather::MoonlitNight;
     std::vector<DungeonFixture> fixtures;
@@ -162,145 +162,185 @@ inline CityPalette paletteFor(DistrictKind kind, OutdoorWeather weather) noexcep
 }
 
 inline void emitStreetFloors(WorldBuilder& w, const CityDistrict& d, const CityPalette& pal) {
-    for (const auto& r : d.room.floors) {
+    const auto& floorList = d.visualFloors.empty() ? d.room.floors : d.visualFloors;
+    for (const auto& r : floorList) {
         if (r.surface == Surface::Stairs) {
-            // Discrete stone stair steps matching the WalkRect slope cleanly.
-            const int steps = 8;
-            const float dz = (r.maxZ - r.minZ) / float(steps);
-            for (int i = 0; i < steps; ++i) {
-                const float z0 = r.minZ + float(i) * dz;
-                const float z1 = z0 + dz;
-                const float y0 = r.height(0.f, z0);
-                const float y1 = r.height(0.f, z1);
-                const float yTop = std::max(y0, y1);
-                const float yBot = std::min(y0, y1);
-                // Tread
-                w.tiledQuad({r.minX, yTop, z0}, {r.maxX, yTop, z0},
-                            {r.maxX, yTop, z1}, {r.minX, yTop, z1}, pal.curb, 1.1f);
-                // Riser face
-                const float zRiser = (y0 < y1) ? z0 : z1;
-                if (y0 < y1) {
-                    w.tiledQuad({r.minX, yBot, zRiser}, {r.maxX, yBot, zRiser},
-                                {r.maxX, yTop, zRiser}, {r.minX, yTop, zRiser}, pal.lowerStone, 0.9f);
-                } else {
-                    w.tiledQuad({r.maxX, yBot, zRiser}, {r.minX, yBot, zRiser},
-                                {r.minX, yTop, zRiser}, {r.maxX, yTop, zRiser}, pal.lowerStone, 0.9f);
+            const bool slopeAlongX = std::abs(r.slopeX) > std::abs(r.slopeZ);
+            const int steps = 6;
+            if (!slopeAlongX) {
+                const float dz = (r.maxZ - r.minZ) / float(steps);
+                for (int i = 0; i < steps; ++i) {
+                    const float z0 = r.minZ + float(i) * dz;
+                    const float z1 = z0 + dz;
+                    const float y0 = r.height(0.f, z0);
+                    const float y1 = r.height(0.f, z1);
+                    const float yTop = std::max(y0, y1);
+                    const float yBot = std::min(y0, y1);
+                    w.tiledQuad({r.minX, yTop, z0}, {r.maxX, yTop, z0},
+                                {r.maxX, yTop, z1}, {r.minX, yTop, z1}, pal.curb, 1.0f);
+                    const float zRiser = (y0 < y1) ? z0 : z1;
+                    if (y0 < y1) {
+                        w.tiledQuad({r.minX, yBot, zRiser}, {r.maxX, yBot, zRiser},
+                                    {r.maxX, yTop, zRiser}, {r.minX, yTop, zRiser}, pal.lowerStone, 0.9f);
+                    } else {
+                        w.tiledQuad({r.maxX, yBot, zRiser}, {r.minX, yBot, zRiser},
+                                    {r.minX, yTop, zRiser}, {r.maxX, yTop, zRiser}, pal.lowerStone, 0.9f);
+                    }
                 }
+                const float yMinZ = r.height(0.f, r.minZ), yMaxZ = r.height(0.f, r.maxZ);
+                w.tiledQuad({r.minX, -4.6f, r.minZ}, {r.minX, -4.6f, r.maxZ},
+                            {r.minX, yMaxZ, r.maxZ}, {r.minX, yMinZ, r.minZ}, pal.lowerStone, 1.4f);
+                w.tiledQuad({r.maxX, -4.6f, r.maxZ}, {r.maxX, -4.6f, r.minZ},
+                            {r.maxX, yMinZ, r.minZ}, {r.maxX, yMaxZ, r.maxZ}, pal.lowerStone, 1.4f);
+            } else {
+                const float dx = (r.maxX - r.minX) / float(steps);
+                for (int i = 0; i < steps; ++i) {
+                    const float x0 = r.minX + float(i) * dx;
+                    const float x1 = x0 + dx;
+                    const float y0 = r.height(x0, 0.f);
+                    const float y1 = r.height(x1, 0.f);
+                    const float yTop = std::max(y0, y1);
+                    const float yBot = std::min(y0, y1);
+                    w.tiledQuad({x0, yTop, r.minZ}, {x1, yTop, r.minZ},
+                                {x1, yTop, r.maxZ}, {x0, yTop, r.maxZ}, pal.curb, 1.0f);
+                    const float xRiser = (y0 < y1) ? x0 : x1;
+                    if (y0 < y1) {
+                        w.tiledQuad({xRiser, yBot, r.maxZ}, {xRiser, yBot, r.minZ},
+                                    {xRiser, yTop, r.minZ}, {xRiser, yTop, r.maxZ}, pal.lowerStone, 0.9f);
+                    } else {
+                        w.tiledQuad({xRiser, yBot, r.minZ}, {xRiser, yBot, r.maxZ},
+                                    {xRiser, yTop, r.maxZ}, {xRiser, yTop, r.minZ}, pal.lowerStone, 0.9f);
+                    }
+                }
+                const float yMinX = r.height(r.minX, 0.f), yMaxX = r.height(r.maxX, 0.f);
+                w.tiledQuad({r.minX, -4.6f, r.minZ}, {r.maxX, -4.6f, r.minZ},
+                            {r.maxX, yMaxX, r.minZ}, {r.minX, yMinX, r.minZ}, pal.lowerStone, 1.4f);
+                w.tiledQuad({r.maxX, -4.6f, r.maxZ}, {r.minX, -4.6f, r.maxZ},
+                            {r.minX, yMinX, r.maxZ}, {r.maxX, yMaxX, r.maxZ}, pal.lowerStone, 1.4f);
             }
-            // Solid masonry underside apron beneath stairs so side views never gap.
-            const float yMinZ = r.height(0.f, r.minZ), yMaxZ = r.height(0.f, r.maxZ);
-            w.tiledQuad({r.minX, -4.6f, r.minZ}, {r.minX, -4.6f, r.maxZ},
-                        {r.minX, yMaxZ, r.maxZ}, {r.minX, yMinZ, r.minZ}, pal.lowerStone, 1.5f);
-            w.tiledQuad({r.maxX, -4.6f, r.maxZ}, {r.maxX, -4.6f, r.minZ},
-                        {r.maxX, yMinZ, r.minZ}, {r.maxX, yMaxZ, r.maxZ}, pal.lowerStone, 1.5f);
         } else {
             const float y = r.base;
-            const Paint& p = (r.surface == Surface::Bridge) ? pal.curb : pal.cobble;
-            // Subdivide large floors into crisp 1.5m paving bays for Gouraud lighting fidelity.
-            const int sx = std::max(1, int(std::ceil((r.maxX - r.minX) / 1.5f)));
-            const int sz = std::max(1, int(std::ceil((r.maxZ - r.minZ) / 1.5f)));
+            const bool isSidewalk = (r.surface == Surface::Stone && y > 0.04f);
+            const Paint& p = (r.surface == Surface::Bridge || isSidewalk) ? pal.curb : pal.cobble;
+            const int sx = std::max(1, int(std::ceil((r.maxX - r.minX) / 1.15f)));
+            const int sz = std::max(1, int(std::ceil((r.maxZ - r.minZ) / 1.15f)));
             for (int ix = 0; ix < sx; ++ix) {
                 const float x0 = r.minX + (r.maxX - r.minX) * float(ix) / float(sx);
                 const float x1 = r.minX + (r.maxX - r.minX) * float(ix + 1) / float(sx);
                 for (int iz = 0; iz < sz; ++iz) {
                     const float z0 = r.minZ + (r.maxZ - r.minZ) * float(iz) / float(sz);
                     const float z1 = r.minZ + (r.maxZ - r.minZ) * float(iz + 1) / float(sz);
-                    w.tiledQuad({x0, y, z0}, {x1, y, z0}, {x1, y, z1}, {x0, y, z1}, p, 1.25f);
+                    w.tiledQuad({x0, y, z0}, {x1, y, z0}, {x1, y, z1}, {x0, y, z1}, p, 1.15f);
                 }
             }
             if (r.surface == Surface::Bridge) {
-                // Deep viaduct stone masonry deck flank & dramatic arches descending into the city mist.
-                for (float side : {-1.f, 1.f}) {
-                    const float bx = side < 0.f ? r.minX : r.maxX;
-                    const Vec3 a0{bx, y - 0.55f, r.minZ}, a1{bx, y - 0.55f, r.maxZ};
-                    const Vec3 b0{bx, y, r.minZ}, b1{bx, y, r.maxZ};
-                    if (side < 0.f) w.tiledQuad(a0, a1, b1, b0, pal.lowerStone, 1.4f);
-                    else w.tiledQuad(a1, a0, b0, b1, pal.lowerStone, 1.4f);
-                }
-                // Massive underside viaduct piers descending to canal waterline.
-                for (float pz : {r.minZ + 0.15f, r.maxZ - 0.15f}) {
-                    w.block({0.f, -2.5f, pz}, {r.maxX - 0.08f, 2.45f, 0.36f}, pal.lowerStone, 1.5f);
-                }
+                const float cx = 0.5f * (r.minX + r.maxX);
+                const float cz = 0.5f * (r.minZ + r.maxZ);
+                const float halfW = 0.5f * (r.maxX - r.minX);
+                const float halfD = 0.5f * (r.maxZ - r.minZ);
+                // Deep masonry bridge flanks & massive viaduct piers descending into the mist.
+                w.tiledQuad({r.minX, y - 0.55f, r.minZ}, {r.minX, y - 0.55f, r.maxZ},
+                            {r.minX, y, r.maxZ}, {r.minX, y, r.minZ}, pal.lowerStone, 1.4f);
+                w.tiledQuad({r.maxX, y - 0.55f, r.maxZ}, {r.maxX, y - 0.55f, r.minZ},
+                            {r.maxX, y, r.minZ}, {r.maxX, y, r.maxZ}, pal.lowerStone, 1.4f);
+                w.tiledQuad({r.minX, y - 0.55f, r.minZ}, {r.maxX, y - 0.55f, r.minZ},
+                            {r.maxX, y, r.minZ}, {r.minX, y, r.minZ}, pal.lowerStone, 1.4f);
+                w.tiledQuad({r.maxX, y - 0.55f, r.maxZ}, {r.minX, y - 0.55f, r.maxZ},
+                            {r.minX, y, r.maxZ}, {r.maxX, y, r.maxZ}, pal.lowerStone, 1.4f);
+                w.block({cx, -2.5f, cz}, {std::max(0.18f, halfW - 0.05f), 2.45f, std::max(0.18f, halfD - 0.05f)},
+                        pal.lowerStone, 1.5f);
             }
         }
     }
 
-    // Cistern Plaza inlaid stone paving court + low octagonal fountain dais plinth.
+    // Crisp 8 cm raised granite kerb risers separating the walkable street from
+    // decorative outer sidewalks, plaza fountain courts, and forecourt aprons.
+    for (const auto& ce : d.curbEdges) {
+        const float ch = 0.08f;
+        w.tiledQuad(ce.a, ce.b, ce.b + up * ch, ce.a + up * ch, pal.parapetCap, 0.85f);
+    }
+
+    // Cistern Plaza sculpted octagonal stone fountain dais on the raised fountain court.
     if (d.kind == DistrictKind::CisternPlaza && d.hasFountainCourt) {
         const Vec3 fc = d.fountainCenter;
-        const float rOuter = 0.88f;
-        const float rInner = 0.72f;
+        const float yDais = fc.y + 0.015f;
+        const float rOuter = std::min(0.68f, d.sidewalkDepth * 0.44f);
+        const float rInner = rOuter * 0.78f;
         constexpr int sides = 8;
         for (int i = 0; i < sides; ++i) {
             const float a0 = 2.f * pi * float(i) / sides;
             const float a1 = 2.f * pi * float(i + 1) / sides;
-            const Vec3 p0{fc.x + std::cos(a0) * rOuter, 0.015f, fc.z + std::sin(a0) * rOuter};
-            const Vec3 p1{fc.x + std::cos(a1) * rOuter, 0.015f, fc.z + std::sin(a1) * rOuter};
-            const Vec3 q0{fc.x + std::cos(a0) * rInner, 0.015f, fc.z + std::sin(a0) * rInner};
-            const Vec3 q1{fc.x + std::cos(a1) * rInner, 0.015f, fc.z + std::sin(a1) * rInner};
+            const Vec3 p0{fc.x + std::cos(a0) * rOuter, yDais, fc.z + std::sin(a0) * rOuter};
+            const Vec3 p1{fc.x + std::cos(a1) * rOuter, yDais, fc.z + std::sin(a1) * rOuter};
+            const Vec3 q0{fc.x + std::cos(a0) * rInner, yDais, fc.z + std::sin(a0) * rInner};
+            const Vec3 q1{fc.x + std::cos(a1) * rInner, yDais, fc.z + std::sin(a1) * rInner};
             w.quad(p0, p1, q1, q0, pal.parapetCap);
         }
     }
 
-    // Centerline stone cobble runner down High Street & Ossuary Gate Forecourt.
+    // Subtle ashlar stone paving runner down the walkable spine of High Street & Ossuary Gate Forecourt.
     if (d.kind == DistrictKind::HighStreet || d.kind == DistrictKind::OssuaryGate) {
         const Paint runner{Ashlar, d.kind == DistrictKind::OssuaryGate ? Vec3{.46f, .40f, .42f} : Vec3{.48f, .45f, .43f}};
-        w.tiledQuad({-0.55f, 0.008f, -d.virtualHalfZ + 0.08f}, {0.55f, 0.008f, -d.virtualHalfZ + 0.08f},
-                    {0.55f, 0.008f, d.virtualHalfZ - 0.08f}, {-0.55f, 0.008f, d.virtualHalfZ - 0.08f},
-                    runner, 1.35f);
+        const float uMid = (d.kind == DistrictKind::HighStreet) ? (0.48f * d.playHalfU) : (-0.48f * d.playHalfU);
+        const float rw = std::min(0.20f, d.playHalfU * 0.30f);
+        const float v0 = (d.kind == DistrictKind::HighStreet) ? 0.06f : (-d.playHalfV + 0.08f);
+        const float v1 = d.playHalfV - 0.08f;
+        const Vec3 a = d.canonicalToWorld(uMid - rw, v0, 0.008f);
+        const Vec3 b = d.canonicalToWorld(uMid + rw, v0, 0.008f);
+        const Vec3 c = d.canonicalToWorld(uMid + rw, v1, 0.008f);
+        const Vec3 e = d.canonicalToWorld(uMid - rw, v1, 0.008f);
+        w.tiledQuad(a, b, c, e, runner, 1.15f);
     }
 }
 
-// Emit a rich multi-story gothic street facade (curb, ashlar ground story,
+// Emit a rich multi-story gothic street facade (plinth, ashlar ground story,
 // shop/cathedral windows, overhanging timbered upper story, slate gable eave)
-// along a solid WallEdge.
+// along a solid visual WallEdge.
 inline void emitStreetFacade(WorldBuilder& w, const CityDistrict& d, const WallEdge& edge,
                              const CityPalette& pal, uint32_t seed, int edgeIdx, bool addLights) {
     const Vec3 ab = edge.b - edge.a;
     const float len = std::hypot(ab.x, ab.z);
-    if (len < 0.08f) return;
+    if (len < 0.06f) return;
     const Vec3 along{ab.x / len, 0.f, ab.z / len};
     const Vec3 inward = iron::unit({-(edge.b.z - edge.a.z), 0.f, edge.b.x - edge.a.x});
     const Vec3 outward = inward * -1.f;
 
-    // On Mourning Viaduct, emit low open carved gothic stone parapets so the
-    // 360-degree misty rooftop skyline dominates both sides of the bridge!
+    // On Mourning Viaduct, emit low open carved gothic stone parapets (0.80 m) so the
+    // 360-degree misty rooftop skyline dominates both sides of the widened bridge deck!
     if (d.kind == DistrictKind::MourningViaduct) {
-        const float paraH = 0.94f;
-        const float thick = 0.24f;
+        const float paraH = 0.80f;
+        const float thick = 0.20f;
         const Vec3 a0 = edge.a, b0 = edge.b;
         const Vec3 aTop = a0 + up * paraH, bTop = b0 + up * paraH;
         const Vec3 aOut = a0 + outward * thick, bOut = b0 + outward * thick;
         const Vec3 aOutTop = aTop + outward * thick, bOutTop = bTop + outward * thick;
-        // Inner & outer parapet wall faces + wide moulded coping rail.
-        w.tiledQuad(a0, b0, bTop, aTop, pal.lowerStone, 1.1f);
-        w.tiledQuad(bOut, aOut, aOutTop, bOutTop, pal.lowerStone, 1.1f);
-        w.tiledQuad(aTop - inward * 0.04f, bTop - inward * 0.04f,
-                    bOutTop + outward * 0.04f, aOutTop + outward * 0.04f, pal.parapetCap, 0.9f);
-        // Parapet stone balusters / crenellation piers every ~1.4 m.
-        const int piers = std::max(1, int(std::floor(len / 1.45f)));
+        w.tiledQuad(a0, b0, bTop, aTop, pal.lowerStone, 1.0f);
+        w.tiledQuad(bOut, aOut, aOutTop, bOutTop, pal.lowerStone, 1.0f);
+        w.tiledQuad(aTop - inward * 0.03f, bTop - inward * 0.03f,
+                    bOutTop + outward * 0.03f, aOutTop + outward * 0.03f, pal.parapetCap, 0.85f);
+        const int piers = std::max(1, int(std::floor(len / 1.15f)));
         for (int i = 0; i <= piers; ++i) {
             const float t = float(i) / float(piers);
             const Vec3 p = a0 + (b0 - a0) * t + outward * (thick * 0.5f);
-            w.block(p + up * (paraH * 0.56f), {0.16f, paraH * 0.58f, 0.16f}, pal.lowerStone, 0.9f);
-            w.block(p + up * (paraH + 0.16f), {0.20f, 0.07f, 0.20f}, pal.parapetCap, 0.7f);
-            if (addLights && i == piers / 2 && len > 1.8f && (edgeIdx % 2 == 0)) {
-                w.lantern(p + up * (paraH + 0.22f), FixtureKind::Gas, 0.78f, true);
+            w.block(p + up * (paraH * 0.55f), {0.13f, paraH * 0.56f, 0.13f}, pal.lowerStone, 0.9f);
+            w.block(p + up * (paraH + 0.12f), {0.16f, 0.05f, 0.16f}, pal.parapetCap, 0.7f);
+            if (addLights && i == piers / 2 && len > 0.75f && (edgeIdx % 2 == 0)) {
+                w.lantern(p + up * (paraH + 0.18f), FixtureKind::Gas, 0.68f, true);
             }
         }
         return;
     }
 
-    const bool suppressNorthPortalWall = (d.hasOssuaryPortal &&
-                                          std::abs(inward.z - 1.f) < 0.2f &&
-                                          std::abs(edge.a.z - d.ossuaryPortalCenter.z) < 0.15f);
+    const bool suppressPortalWall =
+        d.hasOssuaryPortal &&
+        iron::dot(inward, d.ossuaryPortalInward) > 0.9f &&
+        std::abs(iron::dot(edge.a - d.ossuaryPortalCenter, d.ossuaryPortalInward)) < 0.15f;
 
-    // Grounded sidewalk curb strip projecting slightly inward ONLY if edge is long enough.
     const float baseY = std::min(edge.a.y, edge.b.y);
     const float wallH = d.facadeHeight;
-    const float groundH = 2.85f;
-    const float overhang = (d.kind == DistrictKind::HighStreet || d.kind == DistrictKind::VaultedAlley) ? 0.16f : 0.08f;
-    const float wallDepth = 0.65f;
+    const float groundH = 2.80f;
+    const float overhang = (d.kind == DistrictKind::HighStreet || d.kind == DistrictKind::VaultedAlley) ? 0.14f : 0.08f;
+    const float wallDepth = 0.55f;
 
     const Vec3 aBase{edge.a.x, baseY, edge.a.z};
     const Vec3 bBase{edge.b.x, baseY, edge.b.z};
@@ -310,24 +350,23 @@ inline void emitStreetFacade(WorldBuilder& w, const CityDistrict& d, const WallE
     const Vec3 bTop = bBase + up * wallH;
     const Vec3 jetty = inward * overhang;
 
-    // On the Ossuary Gate Forecourt north wall, leave the central monumental
-    // dungeon portal completely open so the deep recessed gothic vault & iron
-    // portcullis dominate the forecourt unobstructed!
-    if (suppressNorthPortalWall) {
+    // On the Ossuary Gate Forecourt outer facade, leave the central monumental
+    // dungeon portal completely open along ANY axis (+X/-X/+Z/-Z)!
+    if (suppressPortalWall) {
         const float portalCut = d.ossuaryPortalHalfWidth + 0.02f;
-        const float minX = std::min(aBase.x, bBase.x);
-        const float maxX = std::max(aBase.x, bBase.x);
-        auto emitFlank = [&](float x0, float x1) {
-            if (x1 - x0 < 0.06f) return;
-            const Vec3 p0{x0, baseY, aBase.z}, p1{x1, baseY, aBase.z};
+        const float centerAlong = iron::dot(d.ossuaryPortalCenter - aBase, along);
+        auto emitFlank = [&](float t0, float t1) {
+            if (t1 - t0 < 0.06f) return;
+            const Vec3 p0 = aBase + along * t0;
+            const Vec3 p1 = aBase + along * t1;
             w.tiledQuad(p0, p1, p1 + up * 0.42f, p0 + up * 0.42f, pal.curb, 1.0f);
             w.tiledQuad(p0 + up * 0.42f, p1 + up * 0.42f, p1 + up * wallH, p0 + up * wallH, pal.lowerStone, 1.35f);
-            w.tiledQuad(p0 + up * wallH + inward * 0.18f, p1 + up * wallH + inward * 0.18f,
+            w.tiledQuad(p0 + up * wallH + inward * 0.16f, p1 + up * wallH + inward * 0.16f,
                         p1 + up * (wallH + 1.4f) + outward * wallDepth, p0 + up * (wallH + 1.4f) + outward * wallDepth,
                         pal.slateRoof, 1.35f);
         };
-        emitFlank(minX, std::min(maxX, d.ossuaryPortalCenter.x - portalCut));
-        emitFlank(std::max(minX, d.ossuaryPortalCenter.x + portalCut), maxX);
+        emitFlank(0.f, std::min(len, centerAlong - portalCut));
+        emitFlank(std::max(0.f, centerAlong + portalCut), len);
         return;
     }
 
@@ -337,41 +376,30 @@ inline void emitStreetFacade(WorldBuilder& w, const CityDistrict& d, const WallE
     w.tiledQuad(aBase, bBase, bPlinth, aPlinth, pal.curb, 1.0f);
     w.tiledQuad(aPlinth, bPlinth, bMid, aMid, pal.lowerStone, 1.35f);
 
-    // Subtle watertight curbstone apron tucked flush along the wall foot (0.09 m high, 0.13 m out).
-    if (len > 0.65f) {
-        const float cw = 0.13f, ch = 0.09f;
-        const Vec3 cA = aBase + along * 0.02f + inward * cw;
-        const Vec3 cB = bBase - along * 0.02f + inward * cw;
-        w.tiledQuad(cA, cB, cB + up * ch, cA + up * ch, pal.curb, 0.9f);
-        w.tiledQuad(cA + up * ch, cB + up * ch, bBase - along * 0.02f + up * ch, aBase + along * 0.02f + up * ch, pal.curb, 0.9f);
-    }
-
-    // Upper overhanging timbered / ashlar story (inset slightly at endpoints so
-    // perpendicular L-corner facades never coplanar Z-fight!).
+    // Upper overhanging timbered / ashlar story (inset cleanly from L-corners to prevent Z-fighting).
     const float cornerTrim = std::min(0.03f, len * 0.08f);
     const Vec3 aJetBot = aMid + along * cornerTrim + jetty;
     const Vec3 bJetBot = bMid - along * cornerTrim + jetty;
     const Vec3 aJetTop = aTop + along * cornerTrim + jetty;
     const Vec3 bJetTop = bTop - along * cornerTrim + jetty;
-    // Jetty underside soffit + dark oak beam.
     w.tiledQuad(aMid + along * cornerTrim, bMid - along * cornerTrim, bJetBot, aJetBot, pal.timber, 1.0f);
     const Paint& upperWall = (d.kind == DistrictKind::HighStreet) ? pal.upperPlaster : pal.lowerStone;
     w.tiledQuad(aJetBot, bJetBot, bJetTop, aJetTop, upperWall, 1.45f);
-    // Close the recessed upper corner band behind the jetty trim cleanly.
     w.tiledQuad(aMid, bMid, bTop, aTop, pal.lowerStone, 1.45f);
 
     // Dark oak jetty beam & cornice trim.
-    w.rod(aJetBot + up * 0.06f, bJetBot + up * 0.06f, 0.075f, pal.timber);
-    w.rod(aJetTop - up * 0.06f, bJetTop - up * 0.06f, 0.085f, pal.timber);
+    w.rod(aJetBot + up * 0.06f, bJetBot + up * 0.06f, 0.07f, pal.timber);
+    w.rod(aJetTop - up * 0.06f, bJetTop - up * 0.06f, 0.08f, pal.timber);
 
-    // Steeply pitched slate roof overhang (inset cleanly from L-corners to prevent overlap).
-    const float roofH = 1.65f + float(edgeIdx % 2) * 0.25f;
-    const Vec3 eaveA = aJetTop + inward * 0.20f - up * 0.10f;
-    const Vec3 eaveB = bJetTop + inward * 0.20f - up * 0.10f;
+    // Steeply pitched slate roof overhang.
+    const float roofH = 1.60f + float(edgeIdx % 2) * 0.24f;
+    const Vec3 eaveA = aJetTop + inward * 0.18f - up * 0.10f;
+    const Vec3 eaveB = bJetTop + inward * 0.18f - up * 0.10f;
     const Vec3 ridgeA = aTop + along * cornerTrim + outward * (wallDepth * 1.4f) + up * roofH;
     const Vec3 ridgeB = bTop - along * cornerTrim + outward * (wallDepth * 1.4f) + up * roofH;
     w.tiledQuad(eaveA, eaveB, ridgeB, ridgeA, pal.slateRoof, 1.35f);
-    // Side returns inset slightly along the wall & outward so perpendicular L-corner facades never coplanar Z-fight.
+
+    // Side returns inset slightly so perpendicular L-corners never coplanar Z-fight.
     const float retInset = std::min(0.025f, len * 0.05f);
     const Vec3 aRet = aBase + along * retInset + outward * 0.025f;
     const Vec3 bRet = bBase - along * retInset + outward * 0.025f;
@@ -381,77 +409,71 @@ inline void emitStreetFacade(WorldBuilder& w, const CityDistrict& d, const WallE
     w.tiledQuad(bRet, bBack, bBack + up * wallH, bRet + up * wallH, pal.lowerStone, 1.4f);
 
     // Architectural bay division: vertical stone pilasters / timber posts + glowing gothic windows.
-    const int bays = std::max(1, int(std::floor(len / 1.85f)));
+    const int bays = std::max(1, int(std::floor(len / 1.45f)));
     for (int i = 0; i <= bays; ++i) {
         const float t = float(i) / float(bays);
         const Vec3 p = aBase + along * (len * t);
-        // Vertical lower stone pilaster & upper timber framing beam.
-        w.rod(p + inward * 0.03f, p + up * groundH + inward * 0.03f, 0.075f, pal.curb);
-        w.rod(p + up * groundH + jetty + inward * 0.02f, p + up * wallH + jetty + inward * 0.02f, 0.065f, pal.timber);
+        w.rod(p + inward * 0.025f, p + up * groundH + inward * 0.025f, 0.065f, pal.curb);
+        w.rod(p + up * groundH + jetty + inward * 0.02f, p + up * wallH + jetty + inward * 0.02f, 0.058f, pal.timber);
     }
 
     for (int i = 0; i < bays; ++i) {
         const float t = (float(i) + 0.5f) / float(bays);
         const float bayW = len / float(bays);
-        if (bayW < 0.95f) continue;
+        if (bayW < 0.72f) continue;
         const Vec3 mid = aBase + along * (len * t);
 
         const uint32_t h = cityHash(seed, uint32_t(d.index * 131 + edgeIdx * 31 + i * 7));
         const Paint& winCol = (h % 3 == 0) ? pal.windowAlt : pal.windowGlow;
 
-        // Ground-floor glowing shopfront / lancet window (proud of the wall so recessed panes never Z-clip!).
-        const float gw = std::min(0.86f, bayW * 0.48f);
-        const float gh = (d.kind == DistrictKind::CisternPlaza) ? 1.55f : 1.18f;
-        const float sillY = (d.kind == DistrictKind::CisternPlaza) ? 0.82f : 1.05f;
-        const Vec3 winFoot = mid + up * sillY + inward * 0.090f;
-        if (d.kind == DistrictKind::HighStreet && (h % 3 == 1)) {
-            // Gothic timbered shopfront door + mullioned transom window.
-            const float dw = std::min(0.84f, bayW * 0.44f);
-            const Vec3 dFoot = mid + inward * 0.065f;
-            w.arch(dFoot, along, dw, 1.65f, 0.38f, 0.08f, pal.curb);
-            w.quad(dFoot - along * (dw * 0.5f) - inward * 0.03f,
-                   dFoot + along * (dw * 0.5f) - inward * 0.03f,
-                   dFoot + along * (dw * 0.5f) + up * 1.65f - inward * 0.03f,
-                   dFoot - along * (dw * 0.5f) + up * 1.65f - inward * 0.03f, pal.timber);
-            // Glowing leaded fanlight over shop door.
-            w.tri(dFoot - along * (dw * 0.45f) + up * 1.65f,
-                  dFoot + along * (dw * 0.45f) + up * 1.65f,
-                  dFoot + up * 1.98f, winCol);
+        const float gw = std::min(0.78f, bayW * 0.48f);
+        const float gh = (d.kind == DistrictKind::CisternPlaza) ? 1.50f : 1.14f;
+        const float sillY = (d.kind == DistrictKind::CisternPlaza) ? 0.80f : 1.02f;
+        const Vec3 winFoot = mid + up * sillY + inward * 0.080f;
+        if (d.kind == DistrictKind::HighStreet && (h % 3 == 1) && bayW >= 0.95f) {
+            const float dw = std::min(0.76f, bayW * 0.44f);
+            const Vec3 dFoot = mid + inward * 0.055f;
+            w.arch(dFoot, along, dw, 1.62f, 0.36f, 0.075f, pal.curb);
+            w.quad(dFoot - along * (dw * 0.5f) - inward * 0.025f,
+                   dFoot + along * (dw * 0.5f) - inward * 0.025f,
+                   dFoot + along * (dw * 0.5f) + up * 1.62f - inward * 0.025f,
+                   dFoot - along * (dw * 0.5f) + up * 1.62f - inward * 0.025f, pal.timber);
+            w.tri(dFoot - along * (dw * 0.44f) + up * 1.62f,
+                  dFoot + along * (dw * 0.44f) + up * 1.62f,
+                  dFoot + up * 1.94f, winCol);
         } else {
             w.window(winFoot, along, inward, gw, gh, pal.curb, winCol, false);
         }
 
-        // Upper-story overhanging casement / cathedral lancet window.
-        if (wallH > 4.6f) {
-            const float uw = std::min(0.76f, bayW * 0.42f);
-            const float uh = 1.25f;
-            const Vec3 uFoot = mid + up * (groundH + 0.72f) + jetty + inward * 0.090f;
+        if (wallH > 4.5f) {
+            const float uw = std::min(0.70f, bayW * 0.42f);
+            const float uh = 1.22f;
+            const Vec3 uFoot = mid + up * (groundH + 0.68f) + jetty + inward * 0.080f;
             const Paint& uGlow = ((h >> 3) % 4 == 0) ? Paint{Slate, {.18f, .22f, .28f}, true} : winCol;
             w.window(uFoot, along, inward, uw, uh, pal.timber, uGlow, false);
-            // Diagonal half-timber cross-braces on High Street upper facades.
             if (d.kind == DistrictKind::HighStreet) {
-                w.rod(mid - along * (bayW * 0.46f) + up * (groundH + 0.10f) + jetty + inward * 0.03f,
-                      mid - along * (uw * 0.55f) + up * (groundH + 1.15f) + jetty + inward * 0.03f,
-                      0.04f, pal.timber);
-                w.rod(mid + along * (bayW * 0.46f) + up * (groundH + 0.10f) + jetty + inward * 0.03f,
-                      mid + along * (uw * 0.55f) + up * (groundH + 1.15f) + jetty + inward * 0.03f,
-                      0.04f, pal.timber);
+                w.rod(mid - along * (bayW * 0.45f) + up * (groundH + 0.10f) + jetty + inward * 0.025f,
+                      mid - along * (uw * 0.55f) + up * (groundH + 1.12f) + jetty + inward * 0.025f,
+                      0.036f, pal.timber);
+                w.rod(mid + along * (bayW * 0.45f) + up * (groundH + 0.10f) + jetty + inward * 0.025f,
+                      mid + along * (uw * 0.55f) + up * (groundH + 1.12f) + jetty + inward * 0.025f,
+                      0.036f, pal.timber);
             }
         }
 
         // Wall-mounted gothic streetlamp sconce casting real light onto the cobblestones.
-        if (addLights && i == bays / 2 && len > 2.2f && (h % 2 == 0 || edgeIdx < 3)) {
-            const Vec3 mount = mid + up * 2.55f + inward * 0.04f;
-            const Vec3 tip = mount + inward * 0.42f;
-            w.rod(mount, tip, 0.028f, pal.darkIron);
-            w.rod(mount - up * 0.34f, tip - inward * 0.10f, 0.022f, pal.darkIron);
+        if (addLights && i == bays / 2 && len > 1.15f && (h % 2 == 0 || edgeIdx < 3)) {
+            const Vec3 mount = mid + up * 2.52f + inward * 0.04f;
+            const Vec3 tip = mount + inward * 0.34f;
+            w.rod(mount, tip, 0.024f, pal.darkIron);
+            w.rod(mount - up * 0.30f, tip - inward * 0.08f, 0.020f, pal.darkIron);
             const FixtureKind fk = (d.kind == DistrictKind::VaultedAlley || d.kind == DistrictKind::MourningViaduct)
                                        ? FixtureKind::Gas
                                        : FixtureKind::Sconce;
             const Paint glow{Lancet, fk == FixtureKind::Gas ? Vec3{.36f, .92f, .78f} : Vec3{1.f, .76f, .36f}, true};
-            w.shaft(tip - up * 0.28f, tip - up * 0.04f, 0.085f, 0.11f, glow, 6);
-            w.shaft(tip - up * 0.04f, tip + up * 0.07f, 0.14f, 0.02f, pal.darkIron, 6);
-            w.fixture(fk, tip - up * 0.16f, iron::unit(inward - up * 0.65f));
+            w.shaft(tip - up * 0.25f, tip - up * 0.04f, 0.075f, 0.095f, glow, 6);
+            w.shaft(tip - up * 0.04f, tip + up * 0.06f, 0.12f, 0.02f, pal.darkIron, 6);
+            w.fixture(fk, tip - up * 0.14f, iron::unit(inward - up * 0.65f));
         }
     }
 }
@@ -466,202 +488,193 @@ inline void emitStreetArchway(WorldBuilder& w, const CityDistrict& d, const Gate
     const bool alongX = std::abs(out.x) > 0.5f;
     const float hw = gate.halfWidth;
     const float clearH = d.archClearance;
-    const float spring = clearH * 0.72f;
+    const float spring = clearH * 0.74f;
     const float rise = clearH - spring;
-    const float wallTop = std::max(clearH + 1.15f, (d.kind == DistrictKind::MourningViaduct) ? (clearH + 0.95f) : (clearH + 1.65f));
-    const float depthThick = 0.42f;
+    const float wallTop = std::max(clearH + 1.15f, (d.kind == DistrictKind::MourningViaduct) ? (clearH + 0.90f) : (clearH + 1.55f));
+    const float depthThick = 0.20f;
     const Vec3 c = gate.center;
 
     // Front and rear pointed arch faces with solid spandrels above the arch curve.
-    w.arch(c - out * 0.02f, right, hw * 2.f, spring, rise, 0.16f, pal.curb, true, wallTop, &pal.lowerStone, 1.15f);
-    w.arch(c + out * depthThick, right, hw * 2.f, spring, rise, 0.16f, pal.curb, true, wallTop, &pal.lowerStone, 1.15f);
+    w.arch(c - out * 0.01f, right, hw * 2.f, spring, rise, 0.10f, pal.curb, true, wallTop, &pal.lowerStone, 1.10f);
+    w.arch(c + out * depthThick, right, hw * 2.f, spring, rise, 0.10f, pal.curb, true, wallTop, &pal.lowerStone, 1.10f);
 
-    // Thick jamb pillars oriented properly for both ±Z and ±X street portals!
-    const Vec3 pierHalf = alongX ? Vec3{depthThick * 0.54f, wallTop * 0.5f, 0.20f}
-                                 : Vec3{0.20f, wallTop * 0.5f, depthThick * 0.54f};
-    const Vec3 capHalf  = alongX ? Vec3{depthThick * 0.62f, 0.08f, 0.25f}
-                                 : Vec3{0.25f, 0.08f, depthThick * 0.62f};
-    const Vec3 topHalf  = alongX ? Vec3{depthThick * 0.64f, 0.14f, 0.26f}
-                                 : Vec3{0.26f, 0.14f, depthThick * 0.64f};
+    const float pierR = 0.07f;
+    const Vec3 pierHalf = alongX ? Vec3{depthThick * 0.54f, wallTop * 0.5f, pierR}
+                                 : Vec3{pierR, wallTop * 0.5f, depthThick * 0.54f};
+    const Vec3 capHalf  = alongX ? Vec3{depthThick * 0.62f, 0.06f, pierR + 0.025f}
+                                 : Vec3{pierR + 0.025f, 0.06f, depthThick * 0.62f};
+    const Vec3 topHalf  = alongX ? Vec3{depthThick * 0.64f, 0.10f, pierR + 0.03f}
+                                 : Vec3{pierR + 0.03f, 0.10f, depthThick * 0.64f};
     for (float s : {-1.f, 1.f}) {
-        const Vec3 pierBase = c + right * (s * (hw + 0.18f)) + out * (depthThick * 0.5f);
-        w.block(pierBase + up * (wallTop * 0.5f), pierHalf, pal.lowerStone, 1.1f);
-        // Moulded impost capital at springline.
+        const Vec3 pierBase = c + right * (s * (hw + pierR)) + out * (depthThick * 0.5f);
+        w.block(pierBase + up * (wallTop * 0.5f), pierHalf, pal.lowerStone, 1.0f);
         w.block(pierBase + up * spring, capHalf, pal.parapetCap, 0.8f);
-        // Crenellated capstone turret atop pier.
-        w.block(pierBase + up * (wallTop + 0.14f), topHalf, pal.parapetCap, 0.8f);
+        w.block(pierBase + up * (wallTop + 0.12f), topHalf, pal.parapetCap, 0.8f);
     }
 
-    // Intrados soffit lining the inside curve of the stone arch so looking up
-    // while stepping under the arch shows solid carved stonework!
+    // Intrados soffit lining the inside curve of the stone arch.
     for (int i = 0; i < 12; ++i) {
         const float t0 = -1.f + float(i) / 6.f;
         const float t1 = -1.f + float(i + 1) / 6.f;
-        const Vec3 p0 = WorldBuilder::archPoint(c - out * 0.02f, right, hw * 2.f, spring, rise, t0);
-        const Vec3 p1 = WorldBuilder::archPoint(c - out * 0.02f, right, hw * 2.f, spring, rise, t1);
-        const Vec3 q0 = p0 + out * (depthThick + 0.02f);
-        const Vec3 q1 = p1 + out * (depthThick + 0.02f);
-        w.tiledQuad(p0, p1, q1, q0, pal.curb, 0.9f);
+        const Vec3 p0 = WorldBuilder::archPoint(c - out * 0.01f, right, hw * 2.f, spring, rise, t0);
+        const Vec3 p1 = WorldBuilder::archPoint(c - out * 0.01f, right, hw * 2.f, spring, rise, t1);
+        const Vec3 q0 = p0 + out * (depthThick + 0.01f);
+        const Vec3 q1 = p1 + out * (depthThick + 0.01f);
+        w.tiledQuad(p0, p1, q1, q0, pal.curb, 0.85f);
     }
-    // Top coping bridge across the archway crown.
-    const Vec3 topL = c - right * (hw + 0.36f) + up * wallTop;
-    const Vec3 topR = c + right * (hw + 0.36f) + up * wallTop;
+    const Vec3 topL = c - right * (hw + pierR * 2.f) + up * wallTop;
+    const Vec3 topR = c + right * (hw + pierR * 2.f) + up * wallTop;
     w.tiledQuad(topL, topR, topR + out * depthThick, topL + out * depthThick, pal.parapetCap, 1.0f);
 
-    // Suspended wrought-iron archway lantern right under the keystone (above head height).
     if (addLight) {
-        const Vec3 key = c + up * (clearH - 0.08f) - out * 0.04f;
-        const Vec3 lamp = key - up * 0.24f;
-        w.rod(key, lamp + up * 0.06f, 0.016f, pal.darkIron);
+        const Vec3 key = c + up * (clearH - 0.06f) - out * 0.03f;
+        const Vec3 lamp = key - up * 0.22f;
+        w.rod(key, lamp + up * 0.06f, 0.015f, pal.darkIron);
         const Paint glow{Lancet, {.98f, .74f, .34f}, true};
-        w.shaft(lamp - up * 0.10f, lamp + up * 0.06f, 0.065f, 0.085f, glow, 6);
+        w.shaft(lamp - up * 0.09f, lamp + up * 0.05f, 0.06f, 0.08f, glow, 6);
         w.fixture(FixtureKind::Sconce, lamp, {0, -1, 0});
     }
 }
 
-// Overhead stone flying arches and timbered skybridges spanning the Narrow Vaulted Alleyway.
+// Overhead stone flying arches and timbered skybridge spanning the Narrow Vaulted Alleyway.
 inline void emitAlleyOverheadArches(WorldBuilder& w, const CityDistrict& d, const CityPalette& pal) {
-    const float hw = d.streetHalfWidth;
-    const float elbowZ = (d.room.path.size() >= 2) ? d.room.path[1].z : -0.18f * d.virtualHalfZ;
-    // Flying stone buttress arches along the north-south alley leg.
-    for (float frac : {0.22f, 0.58f}) {
-        const float z = elbowZ + (d.virtualHalfZ - elbowZ) * frac;
-        const float spring = 2.65f, rise = 0.72f;
-        w.arch({0.f, 0.f, z - 0.18f}, {1, 0, 0}, hw * 2.f, spring, rise, 0.16f, pal.curb, true, 4.15f, &pal.lowerStone, 1.1f);
-        w.arch({0.f, 0.f, z + 0.18f}, {1, 0, 0}, hw * 2.f, spring, rise, 0.16f, pal.curb, true, 4.15f, &pal.lowerStone, 1.1f);
+    const float hu = d.playHalfU;
+    const float hv = d.playHalfV;
+    const float sw = d.sidewalkDepth;
+    const float spanU = hu + sw;
+    const float uCenter = 0.5f * spanU;
+    const Vec3 axisU = d.canonicalDirToWorld(1.f, 0.f);
+    const Vec3 axisV = d.canonicalDirToWorld(0.f, 1.f);
+    const bool spanAlongX = std::abs(axisU.x) > 0.5f;
+
+    for (float frac : {0.30f, 0.68f}) {
+        const float v = -hv * frac;
+        const Vec3 mid = d.canonicalToWorld(uCenter, v, 0.f);
+        const float spring = 2.55f, rise = 0.68f;
+        w.arch(mid - axisV * 0.14f, axisU, spanU, spring, rise, 0.14f, pal.curb, true, 4.05f, &pal.lowerStone, 1.05f);
+        w.arch(mid + axisV * 0.14f, axisU, spanU, spring, rise, 0.14f, pal.curb, true, 4.05f, &pal.lowerStone, 1.05f);
         for (int i = 0; i < 12; ++i) {
             const float t0 = -1.f + float(i) / 6.f;
             const float t1 = -1.f + float(i + 1) / 6.f;
-            const Vec3 p0 = WorldBuilder::archPoint({0.f, 0.f, z - 0.18f}, {1, 0, 0}, hw * 2.f, spring, rise, t0);
-            const Vec3 p1 = WorldBuilder::archPoint({0.f, 0.f, z - 0.18f}, {1, 0, 0}, hw * 2.f, spring, rise, t1);
-            w.tiledQuad(p0, p1, p1 + Vec3{0, 0, 0.36f}, p0 + Vec3{0, 0, 0.36f}, pal.curb, 0.9f);
+            const Vec3 p0 = WorldBuilder::archPoint(mid - axisV * 0.14f, axisU, spanU, spring, rise, t0);
+            const Vec3 p1 = WorldBuilder::archPoint(mid - axisV * 0.14f, axisU, spanU, spring, rise, t1);
+            w.tiledQuad(p0, p1, p1 + axisV * 0.28f, p0 + axisV * 0.28f, pal.curb, 0.85f);
         }
-        // Timbered enclosed skybridge gallery atop the second flying arch!
-        if (frac > 0.4f) {
-            w.block({0.f, 4.85f, z}, {hw + 0.35f, 0.72f, 0.56f}, pal.upperPlaster, 1.2f);
-            w.block({0.f, 5.65f, z}, {hw + 0.42f, 0.14f, 0.68f}, pal.slateRoof, 1.1f);
-            // Glowing skybridge casement panes on both sides.
-            for (float faceZ : {-0.58f, 0.58f}) {
-                w.quad({-0.28f, 4.55f, z + faceZ}, {0.28f, 4.55f, z + faceZ},
-                       {0.28f, 5.18f, z + faceZ}, {-0.28f, 5.18f, z + faceZ}, pal.windowGlow);
+        // Timbered enclosed skybridge gallery atop the deeper flying arch!
+        if (frac > 0.5f) {
+            const Vec3 boxHalf = spanAlongX ? Vec3{spanU * 0.52f, 0.68f, 0.44f}
+                                            : Vec3{0.44f, 0.68f, spanU * 0.52f};
+            const Vec3 roofHalf = spanAlongX ? Vec3{spanU * 0.56f, 0.12f, 0.52f}
+                                             : Vec3{0.52f, 0.12f, spanU * 0.56f};
+            w.block(mid + up * 4.72f, boxHalf, pal.upperPlaster, 1.2f);
+            w.block(mid + up * 5.48f, roofHalf, pal.slateRoof, 1.1f);
+            for (float sV : {-0.46f, 0.46f}) {
+                const Vec3 wMid = mid + axisV * sV + up * 4.72f;
+                w.quad(wMid - axisU * 0.24f - up * 0.28f, wMid + axisU * 0.24f - up * 0.28f,
+                       wMid + axisU * 0.24f + up * 0.28f, wMid - axisU * 0.24f + up * 0.28f, pal.windowGlow);
             }
         }
     }
-    // Flying arch across the turned east-west alley leg (on true world d.turnSign side!).
-    const float midX = d.turnSign * (hw + (d.virtualHalfX - hw) * 0.52f);
-    const float spring = 2.65f, rise = 0.70f;
-    w.arch({midX - 0.18f, 0.f, elbowZ}, {0, 0, 1}, hw * 2.f, spring, rise, 0.16f, pal.curb, true, 4.05f, &pal.lowerStone, 1.1f);
-    w.arch({midX + 0.18f, 0.f, elbowZ}, {0, 0, 1}, hw * 2.f, spring, rise, 0.16f, pal.curb, true, 4.05f, &pal.lowerStone, 1.1f);
-    for (int i = 0; i < 12; ++i) {
-        const float t0 = -1.f + float(i) / 6.f;
-        const float t1 = -1.f + float(i + 1) / 6.f;
-        const Vec3 p0 = WorldBuilder::archPoint({midX - 0.18f, 0.f, elbowZ}, {0, 0, 1}, hw * 2.f, spring, rise, t0);
-        const Vec3 p1 = WorldBuilder::archPoint({midX - 0.18f, 0.f, elbowZ}, {0, 0, 1}, hw * 2.f, spring, rise, t1);
-        w.tiledQuad(p0, p1, p1 + Vec3{0.36f, 0, 0}, p0 + Vec3{0.36f, 0, 0}, pal.curb, 0.9f);
-    }
 }
 
-// Monumental Vesper Ossuary Dungeon Portal anchoring District 4 (Ossuary Gate Forecourt).
+// Monumental Vesper Ossuary Dungeon Portal anchoring District 4 (Ossuary Gate Forecourt),
+// oriented cleanly along ANY horizontal inward direction (+X, -X, +Z, -Z).
 inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, const CityPalette& pal, bool addLights) {
     if (!d.hasOssuaryPortal) return;
     const Vec3 c = d.ossuaryPortalCenter;
-    const Vec3 in = d.ossuaryPortalInward; // {0, 0, +1}
-    const Vec3 right{1.f, 0.f, 0.f};
+    const Vec3 in = iron::unit(d.ossuaryPortalInward, {0, 0, 1});
+    const Vec3 right{-in.z, 0.f, in.x};
+    const bool inAlongX = std::abs(in.x) > 0.5f;
     const float hw = d.ossuaryPortalHalfWidth;
-    const float spring = 2.55f, rise = 1.25f;
-    const float gateTop = 5.45f;
+    const float spring = 2.48f, rise = 1.15f;
+    const float gateTop = 5.35f;
 
-    // Deep recessed dark stone dungeon portal threshold — fully enclosed floor,
-    // side walls, ceiling vault cap, and tall backing wall so ZERO sky leaks above the arch!
-    const Vec3 back = c - in * 1.95f;
+    const Vec3 back = c - in * 1.85f;
     const Paint voidDark{Slate, {.024f, .028f, .038f}};
     const Paint tunnelStone{Ashlar, {.11f, .11f, .13f}};
     const Paint deepGlow{Lozenge, {.24f, .52f, .48f}, true};
     const float tunnelH = gateTop + 0.15f;
-    // Floor
+
+    // Fully enclosed dark recessed dungeon portal tunnel (zero sky leak above the arch!).
     w.tiledQuad(c - right * hw, c + right * hw, back + right * hw, back - right * hw, pal.cobble, 1.1f);
-    // Tall dark backing wall
     w.tiledQuad(back - right * (hw + 0.25f), back + right * (hw + 0.25f),
                 back + right * (hw + 0.25f) + up * tunnelH, back - right * (hw + 0.25f) + up * tunnelH, voidDark, 1.2f);
-    // Left & right dark tunnel return walls
     w.tiledQuad(c - right * hw, back - right * hw, back - right * hw + up * tunnelH, c - right * hw + up * tunnelH, tunnelStone, 1.2f);
     w.tiledQuad(back + right * hw, c + right * hw, c + right * hw + up * tunnelH, back + right * hw + up * tunnelH, tunnelStone, 1.2f);
-    // Solid dark ceiling vault cap sealing the top of the recessed tunnel completely
     const float capY = spring + rise + 0.12f;
     w.tiledQuad(c - right * (hw + 0.25f) + up * capY, c + right * (hw + 0.25f) + up * capY,
                 back + right * (hw + 0.25f) + up * capY, back - right * (hw + 0.25f) + up * capY, voidDark, 1.2f);
-    // Top coping roof slab sealing the gatehouse wall above the portal crown
     w.tiledQuad(c - right * (hw + 0.45f) + up * gateTop + in * 0.08f,
                 c + right * (hw + 0.45f) + up * gateTop + in * 0.08f,
                 back + right * (hw + 0.45f) + up * gateTop,
                 back - right * (hw + 0.45f) + up * gateTop, pal.parapetCap, 1.1f);
-    // Faint beckoning teal ossuary lantern glow deep inside the dark dungeon portal.
-    w.quad(back - right * 0.24f + up * 1.45f + in * 0.04f,
-           back + right * 0.24f + up * 1.45f + in * 0.04f,
-           back + right * 0.24f + up * 2.25f + in * 0.04f,
-           back - right * 0.24f + up * 2.25f + in * 0.04f, deepGlow);
 
-    // Triple-stepped gothic stone archivolt & gatehouse wall!
-    w.arch(c + in * 0.06f, right, hw * 2.f, spring, rise, 0.22f, pal.parapetCap, true, gateTop, &pal.lowerStone, 1.2f);
-    w.arch(c - in * 0.35f, right, hw * 1.82f, spring - 0.08f, rise - 0.08f, 0.18f, pal.curb, true, gateTop, &pal.lowerStone, 1.2f);
-    // Solid curved intrados stone soffit between outer and inner arch faces.
+    // Faint beckoning teal ossuary lantern glow deep inside the dungeon portal.
+    w.quad(back - right * 0.24f + up * 1.40f + in * 0.04f,
+           back + right * 0.24f + up * 1.40f + in * 0.04f,
+           back + right * 0.24f + up * 2.20f + in * 0.04f,
+           back - right * 0.24f + up * 2.20f + in * 0.04f, deepGlow);
+
+    // Double-stepped gothic stone archivolt & solid intrados soffit.
+    w.arch(c + in * 0.06f, right, hw * 2.f, spring, rise, 0.20f, pal.parapetCap, true, gateTop, &pal.lowerStone, 1.15f);
+    w.arch(c - in * 0.34f, right, hw * 1.82f, spring - 0.08f, rise - 0.08f, 0.16f, pal.curb, true, gateTop, &pal.lowerStone, 1.15f);
     for (int i = 0; i < 12; ++i) {
         const float t0 = -1.f + float(i) / 6.f;
         const float t1 = -1.f + float(i + 1) / 6.f;
         const Vec3 p0 = WorldBuilder::archPoint(c + in * 0.06f, right, hw * 2.f, spring, rise, t0);
         const Vec3 p1 = WorldBuilder::archPoint(c + in * 0.06f, right, hw * 2.f, spring, rise, t1);
-        w.tiledQuad(p0, p1, p1 - in * 0.44f, p0 - in * 0.44f, pal.curb, 0.9f);
+        w.tiledQuad(p0, p1, p1 - in * 0.42f, p0 - in * 0.42f, pal.curb, 0.9f);
     }
 
     // Heavy raised wrought-iron portcullis teeth & lattice hanging in the upper arch.
-    const float portBot = 2.25f;
+    const float portBot = 2.20f;
     for (int i = -4; i <= 4; ++i) {
         const float x = float(i) * (hw * 0.21f);
         const float topY = WorldBuilder::archPoint(c, right, hw * 1.9f, spring, rise, x / hw).y;
         w.rod(c + right * x + up * portBot - in * 0.14f,
-              c + right * x + up * topY - in * 0.14f, 0.028f, pal.darkIron);
-        // Sharp iron spike tip
+              c + right * x + up * topY - in * 0.14f, 0.025f, pal.darkIron);
         w.shaft(c + right * x + up * portBot - in * 0.14f,
-                c + right * x + up * (portBot - 0.20f) - in * 0.14f, 0.032f, 0.0f, pal.darkIron, 4);
+                c + right * x + up * (portBot - 0.18f) - in * 0.14f, 0.030f, 0.0f, pal.darkIron, 4);
     }
-    for (float barY : {portBot + 0.06f, portBot + 0.56f, portBot + 1.06f}) {
+    for (float barY : {portBot + 0.06f, portBot + 0.54f, portBot + 1.02f}) {
         w.rod(c - right * (hw * 0.92f) + up * barY - in * 0.14f,
-              c + right * (hw * 0.92f) + up * barY - in * 0.14f, 0.032f, pal.darkIron);
+              c + right * (hw * 0.92f) + up * barY - in * 0.14f, 0.030f, pal.darkIron);
     }
 
     // Twin monumental flanking stone gatehouse watch-towers with steep slate spires.
+    const Vec3 towHalf = inAlongX ? Vec3{0.58f, 3.4f, 0.54f} : Vec3{0.54f, 3.4f, 0.58f};
+    const Vec3 capHalf = inAlongX ? Vec3{0.66f, 0.18f, 0.62f} : Vec3{0.62f, 0.18f, 0.66f};
     for (float s : {-1.f, 1.f}) {
-        const Vec3 towerBase = c + right * (s * (hw + 0.68f)) - in * 0.28f;
-        w.block(towerBase + up * 3.4f, {0.58f, 3.4f, 0.62f}, pal.lowerStone, 1.3f);
-        w.block(towerBase + up * 6.95f, {0.66f, 0.18f, 0.70f}, pal.parapetCap, 0.9f);
-        // Steep gothic octagonal slate spire + brass finial.
-        w.shaft(towerBase + up * 7.12f, towerBase + up * 9.85f, 0.72f, 0.04f, pal.slateRoof, 6);
-        w.shaft(towerBase + up * 9.85f, towerBase + up * 10.35f, 0.06f, 0.0f, pal.brassTrim, 4);
-        // Tall glowing arrow-slit lancet on tower face.
-        const Vec3 slit = towerBase + in * 0.64f + up * 4.25f;
-        w.quad(slit - right * 0.14f - up * 0.62f, slit + right * 0.14f - up * 0.62f,
-               slit + right * 0.14f + up * 0.62f, slit - right * 0.14f + up * 0.62f, pal.windowGlow);
-        // Oxblood infirmary heraldic banner hung flat on tower masonry.
-        const Vec3 ban = towerBase + in * 0.66f + up * 2.55f;
-        w.quad(ban - right * 0.26f - up * 0.95f, ban + right * 0.26f - up * 0.95f,
-               ban + right * 0.26f + up * 0.65f, ban - right * 0.26f + up * 0.65f, pal.oxblood);
-        w.rod(ban - right * 0.34f + up * 0.66f, ban + right * 0.34f + up * 0.66f, 0.032f, pal.brassTrim);
+        const Vec3 towerBase = c + right * (s * (hw + 0.56f)) - in * 0.26f;
+        w.block(towerBase + up * 3.4f, towHalf, pal.lowerStone, 1.3f);
+        w.block(towerBase + up * 6.95f, capHalf, pal.parapetCap, 0.9f);
+        w.shaft(towerBase + up * 7.12f, towerBase + up * 9.75f, 0.66f, 0.04f, pal.slateRoof, 6);
+        w.shaft(towerBase + up * 9.75f, towerBase + up * 10.25f, 0.055f, 0.0f, pal.brassTrim, 4);
 
-        // Twin glowing bronze sanctuary braziers flanking the Ossuary threshold.
-        const Vec3 braz = c + right * (s * (hw + 0.34f)) + in * 0.42f;
-        w.shaft(braz, braz + up * 0.92f, 0.22f, 0.16f, pal.curb, 6);
-        w.shaft(braz + up * 0.92f, braz + up * 1.16f, 0.15f, 0.26f, pal.darkIron, 6);
+        const Vec3 slit = towerBase + in * 0.60f + up * 4.20f;
+        w.quad(slit - right * 0.13f - up * 0.58f, slit + right * 0.13f - up * 0.58f,
+               slit + right * 0.13f + up * 0.58f, slit - right * 0.13f + up * 0.58f, pal.windowGlow);
+        const Vec3 ban = towerBase + in * 0.62f + up * 2.50f;
+        w.quad(ban - right * 0.24f - up * 0.90f, ban + right * 0.24f - up * 0.90f,
+               ban + right * 0.24f + up * 0.60f, ban - right * 0.24f + up * 0.60f, pal.oxblood);
+        w.rod(ban - right * 0.30f + up * 0.62f, ban + right * 0.30f + up * 0.62f, 0.030f, pal.brassTrim);
+
+        // Twin glowing bronze sanctuary braziers seated on the raised forecourt apron.
+        const Vec3 braz = c + right * (s * (hw + 0.22f)) + in * 0.34f;
+        w.shaft(braz, braz + up * 0.88f, 0.19f, 0.14f, pal.curb, 6);
+        w.shaft(braz + up * 0.88f, braz + up * 1.12f, 0.14f, 0.23f, pal.darkIron, 6);
         const Paint emberGlow{Copper, {1.0f, .44f, .10f}, true};
-        w.shaft(braz + up * 1.12f, braz + up * 1.38f, 0.18f, 0.02f, emberGlow, 6);
+        w.shaft(braz + up * 1.08f, braz + up * 1.34f, 0.16f, 0.02f, emberGlow, 6);
         if (addLights) {
-            w.fixture(FixtureKind::Ember, braz + up * 1.32f, {0, -1, 0});
+            w.fixture(FixtureKind::Ember, braz + up * 1.28f, {0, -1, 0});
         }
     }
 
     // Carved stone reliquary tympanum plaque above the Ossuary Gate crown.
-    const Vec3 crown = c + up * (spring + rise + 0.72f) + in * 0.14f;
-    w.block(crown, {0.95f, 0.42f, 0.14f}, pal.parapetCap, 0.8f);
-    w.hoop(crown + in * 0.16f, right, up, 0.30f, 0.055f, pal.brassTrim, 12);
+    const Vec3 crown = c + up * (spring + rise + 0.68f) + in * 0.12f;
+    const Vec3 plaqueHalf = inAlongX ? Vec3{0.12f, 0.38f, 0.85f} : Vec3{0.85f, 0.38f, 0.12f};
+    w.block(crown, plaqueHalf, pal.parapetCap, 0.8f);
+    w.hoop(crown + in * 0.14f, right, up, 0.28f, 0.05f, pal.brassTrim, 12);
 }
 
 inline vr::DungeonArt buildDistrictSolid(const CityDistrict& d, uint32_t seed, OutdoorWeather weather, bool addLights) {
@@ -670,12 +683,15 @@ inline vr::DungeonArt buildDistrictSolid(const CityDistrict& d, uint32_t seed, O
 
     emitStreetFloors(w, d, pal);
 
-    for (size_t i = 0; i < d.room.edges.size(); ++i) {
-        emitStreetFacade(w, d, d.room.edges[i], pal, seed, int(i), addLights);
+    const auto& facadeEdges = d.visualEdges.empty() ? d.room.edges : d.visualEdges;
+    for (size_t i = 0; i < facadeEdges.size(); ++i) {
+        emitStreetFacade(w, d, facadeEdges[i], pal, seed, int(i), addLights);
     }
 
     // Frame every open street portal with a solid gothic stone archway.
-    emitStreetArchway(w, d, d.room.entry, true, pal, addLights && d.kind != DistrictKind::MourningViaduct);
+    // Emit the suspended archway keystone lantern ONLY on exit portals (!isEntry) so
+    // reciprocal doorways never double-stack two overlapping lanterns in GateVistas!
+    emitStreetArchway(w, d, d.room.entry, true, pal, false);
     emitStreetArchway(w, d, d.room.exit, false, pal, addLights);
     if (d.room.branch) {
         emitStreetArchway(w, d, *d.room.branch, false, pal, false);
@@ -711,7 +727,6 @@ inline void appendClippedBeyond(iron::WorldMesh& dst, const iron::WorldMesh& src
             dst.insert(dst.end(), tri.begin(), tri.end());
             continue;
         }
-        // Clip triangle against plane z = zMin.
         std::array<iron::WorldVertex, 4> poly{};
         int polyN = 0;
         for (int k = 0; k < 3; ++k) {
@@ -736,13 +751,39 @@ inline void appendClippedBeyond(iron::WorldMesh& dst, const iron::WorldMesh& src
     }
 }
 
+// Clip triangles against TWO planes (primary vista plane + 2nd-hop far gate plane)
+// so real 2nd-hop street geometry recedes naturally behind far archways without
+// ever overlapping the 1st-hop district.
+inline void appendClippedSecondHop(iron::WorldMesh& dst, const iron::WorldMesh& src,
+                                   const PortalTransform& xf1, const PortalTransform& xf2,
+                                   float maxDepth = 11.5f) {
+    constexpr float zMin = 0.006f;
+    const Vec3 farOriginA = xf1.pointBtoA(xf2.centerA);
+    const Vec3 farOutA = iron::unit(xf1.vectorBtoA(xf2.outwardA), xf1.outwardA);
+    for (size_t i = 0; i + 2 < src.size(); i += 3) {
+        std::array<iron::WorldVertex, 3> tri;
+        bool allOk = true;
+        for (int k = 0; k < 3; ++k) {
+            tri[k] = src[i + k];
+            tri[k].position = xf1.pointBtoA(xf2.pointBtoA(tri[k].position));
+            const float z1 = iron::dot(tri[k].position - xf1.centerA, xf1.outwardA);
+            const float z2 = iron::dot(tri[k].position - farOriginA, farOutA);
+            if (z1 <= zMin || z1 >= maxDepth || z2 <= zMin) {
+                allOk = false;
+                break;
+            }
+        }
+        if (allOk) dst.insert(dst.end(), tri.begin(), tri.end());
+    }
+}
+
 } // namespace art_detail
 
 inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, OutdoorWeather weather) {
     const auto& d = layout.district(districtIndex);
     const uint32_t seed = layout.seed();
 
-    // 1. Active district's solid street architecture.
+    // 1. Active district's solid street architecture (walkable cobbles + raised sidewalks + facades).
     auto solid = art_detail::buildDistrictSolid(d, seed, weather, true);
 
     CityArt result{};
@@ -751,7 +792,7 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
     result.fixtures = std::move(solid.fixtures);
     result.outdoorSkyStart = result.mesh.size();
 
-    // 2. Continuous street-to-street GateVista portals for every connected gate.
+    // 2. Multi-hop continuous street-to-street GateVista portals for every connected gate.
     auto addVistaFor = [&](const Gate& gate, bool isEntry) {
         if (gate.destination < 0) return;
         const auto xf = layout.portalTransform(districtIndex, gate.destination);
@@ -760,25 +801,32 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
         auto nextSolid = art_detail::buildDistrictSolid(dest, seed, weather, true);
 
         const size_t first = result.beyond.size();
-        art_detail::appendClippedBeyond(result.beyond, nextSolid.mesh, *xf, 10.5f);
+        art_detail::appendClippedBeyond(result.beyond, nextSolid.mesh, *xf, 11.5f);
 
-        // 2nd-hop street continuation past the destination's far open gates so
-        // straight-through sightlines recede cleanly into gothic streets instead of ending abruptly.
+        // 2nd-hop street continuation past the destination's far open gates:
+        // render both real 2nd-hop district geometry AND a deep gothic receding street vista!
         auto extendHop = [&](const Gate& farGate, bool farEntry) {
             if (farGate.destination < 0 || farGate.destination == districtIndex) return;
+            const auto xf2 = layout.portalTransform(gate.destination, farGate.destination);
+            if (xf2) {
+                const auto& hopDest = layout.district(farGate.destination);
+                auto hopSolid = art_detail::buildDistrictSolid(hopDest, seed, weather, false);
+                art_detail::appendClippedSecondHop(result.beyond, hopSolid.mesh, *xf, *xf2, 11.2f);
+            }
             const Vec3 farOut = iron::unit(farEntry ? (farGate.forward * -1.f) : farGate.forward, {0, 0, -1});
             const Vec3 farOriginA = xf->pointBtoA(farGate.center);
             const Vec3 farOutA = iron::unit(xf->vectorBtoA(farOut), xf->outwardA);
-            if (iron::dot(farOriginA - xf->centerA, xf->outwardA) <= 0.10f) return;
+            if (iron::dot(farOriginA - xf->centerA, xf->outwardA) <= 0.08f) return;
             const auto farPal = art_detail::paletteFor(layout.district(farGate.destination).kind, weather);
             vr::masonry::Workshop hop(farOriginA, farOutA);
-            const float hw = farGate.halfWidth + 0.25f;
-            const float run = 3.8f;
-            const float wallH = 5.8f;
+            const float hw = farGate.halfWidth + 0.35f;
+            const float run = 4.6f;
+            const float wallH = 6.2f;
             hop.tiledQuad({-hw, 0, 0}, {hw, 0, 0}, {hw, 0, run}, {-hw, 0, run}, farPal.cobble, 1.3f);
             hop.tiledQuad({-hw, 0, run}, {-hw, 0, 0}, {-hw, wallH, 0}, {-hw, wallH, run}, farPal.lowerStone, 1.4f);
             hop.tiledQuad({hw, 0, 0}, {hw, 0, run}, {hw, wallH, run}, {hw, wallH, 0}, farPal.lowerStone, 1.4f);
-            hop.arch({0, 0, run * 0.55f}, {1, 0, 0}, hw * 1.85f, 2.2f, 0.68f, 0.16f, farPal.curb, true, 4.2f, &farPal.lowerStone, 1.2f);
+            hop.arch({0, 0, run * 0.42f}, {1, 0, 0}, hw * 1.85f, 2.25f, 0.68f, 0.16f, farPal.curb, true, 4.3f, &farPal.lowerStone, 1.2f);
+            hop.arch({0, 0, run * 0.82f}, {1, 0, 0}, hw * 1.85f, 2.25f, 0.68f, 0.16f, farPal.curb, true, 4.3f, &farPal.lowerStone, 1.2f);
             auto hopMesh = hop.take().mesh;
             for (size_t hi = 0; hi + 2 < hopMesh.size(); hi += 3) {
                 float minZ = 1e8f, maxZ = -1e8f;
@@ -803,7 +851,6 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
             mappedFixtures.push_back(f);
         }
 
-        // Vista portal opening matches the stone archway throat cleanly.
         const float vistaHeight = d.archClearance + 0.06f;
         result.vistas.push_back({
             xf->centerA,
@@ -815,7 +862,7 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
             result.beyond.size() - first,
             seed,
             std::move(mappedFixtures),
-            true, // All city districts are outdoor sky-lit streets!
+            true,
             0,
             0
         });
@@ -826,16 +873,16 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
     if (d.room.branch) addVistaFor(*d.room.branch, false);
 
     // 3. Unbroken 360-degree gothic city roofscape skyline + active weather dome
-    //    (MistyDay horizon mist / RainyStorm forked lightning & slanted rain / MoonlitNight moon & stars)
-    //    sized strictly outside ALL GateVista street geometry so roofscape piers and
-    //    parapet rods NEVER intersect an adjacent street vista!
-    float maxVistaRadius = std::hypot(d.virtualHalfX, d.virtualHalfZ) + 1.5f;
-    for (const auto& v : result.beyond) {
-        maxVistaRadius = std::max(maxVistaRadius, std::hypot(v.position.x, v.position.z));
+    //    sized strictly outside ALL solid facades AND ALL GateVista street geometry
+    //    so roofscape piers and parapet rods NEVER intersect any street or vista!
+    float maxSolidRadius = std::hypot(d.virtualHalfX, d.virtualHalfZ) + 2.0f;
+    for (size_t i = 0; i < result.outdoorSkyStart; ++i) {
+        maxSolidRadius = std::max(maxSolidRadius, std::hypot(result.mesh[i].position.x, result.mesh[i].position.z));
     }
-    // roofscape() places its innermost pier ring at nearR = hypot(x,z) + 3.6f (quay wall at nearR - 1.4f).
-    // Ensure quay wall & near piers sit safely outside maxVistaRadius with >= 1.2m buffer.
-    const float desiredBaseR = std::max(14.5f, maxVistaRadius - 1.0f);
+    for (const auto& v : result.beyond) {
+        maxSolidRadius = std::max(maxSolidRadius, std::hypot(v.position.x, v.position.z));
+    }
+    const float desiredBaseR = std::max(14.5f, maxSolidRadius - 0.8f);
     const float skyArg = desiredBaseR * 0.70710678f;
     vr::masonry::Workshop sky({0, 0, 0}, {0, 0, 1});
     vr::masonry::roofscape(sky, skyArg, skyArg, int(districtLightStyle(districtIndex)), weather, seed);
@@ -853,7 +900,6 @@ inline DungeonLighting buildCityLighting(const CityLayout& layout, int districtI
     const OutdoorWeather weather = weatherOverride.value_or(art.weather);
     auto lights = vr::dungeonLighting(style, seed, seconds, 0, weather);
     lights.openSky();
-    // Ensure crisp readable outdoor twilight/mist/storm exposure across all 5 streets.
     if (weather == OutdoorWeather::MistyDay) {
         lights.ambient = {std::max(lights.ambient.x, 0.34f),
                           std::max(lights.ambient.y, 0.37f),
@@ -863,7 +909,6 @@ inline DungeonLighting buildCityLighting(const CityLayout& layout, int districtI
     } else if (weather == OutdoorWeather::RainyStorm) {
         lights.ambient = lights.ambient + Vec3{0.05f, 0.06f, 0.08f};
     } else {
-        // MoonlitNight: rich indigo moonlight so silhouettes, wet cobbles & glowing lamps pop!
         lights.ambient = {std::max(lights.ambient.x, 0.115f),
                           std::max(lights.ambient.y, 0.135f),
                           std::max(lights.ambient.z, 0.195f)};

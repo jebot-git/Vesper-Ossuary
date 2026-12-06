@@ -1,13 +1,16 @@
-// Comprehensive verification suite for the encounter-free Gothic City & Streets
-// navigation prototype across seeds, physical playspaces, all 12 MD3 city props,
-// continuous GateVista portals, and all 3 weather modes.
+// Hard physical-playspace regression suite for the encounter-free Gothic City & Streets
+// navigation prototype across tight and roomy Guardians ({1.40x2.20, 2.0x1.5, 2.4x2.4, 4.0x4.0}),
+// 4 seeds ({42, 137, 777, 999}), 100% physical on-foot VR walking (ZERO joystick offset),
+// all 12 animated MD3 city props, continuous multi-hop GateVista portals, and all 3 weather modes.
 #include "city_run.hpp"
 #include "relic_tga.hpp"
 
 #include <cmath>
 #include <filesystem>
+#include <iomanip>
 #include <iostream>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -22,50 +25,96 @@ void require(bool cond, const std::string& msg) {
     if (!cond) throw std::runtime_error("check_city_enviro FAILED: " + msg);
 }
 
-void walkToTarget(CityRun& run, Vec3 goal, int expectedDest, const std::string& label) {
-    constexpr int maxSteps = 220;
-    constexpr float stepLen = 0.08f;
-    const int startDistrict = run.layout().currentIndex();
-    for (int step = 0; step < maxSteps; ++step) {
-        const Vec3 cur = run.layout().feet();
-        const Vec3 delta{goal.x - cur.x, 0.f, goal.z - cur.z};
-        const float dist = std::hypot(delta.x, delta.z);
-        const Vec3 next = (dist <= stepLen)
-                              ? Vec3{goal.x, cur.y, goal.z}
-                              : Vec3{cur.x + delta.x * (stepLen / dist), cur.y, cur.z + delta.z * (stepLen / dist)};
-        auto ev = run.stepWorld(next);
-        if (ev) {
-            require(ev->fromDistrict == startDistrict, label + ": unexpected fromDistrict");
-            require(ev->toDistrict == expectedDest,
-                    label + ": expected dest " + std::to_string(expectedDest) +
-                    " got " + std::to_string(ev->toDistrict));
-            require(std::isfinite(ev->arrivalWorld.x) && std::isfinite(ev->arrivalWorld.y) &&
-                    std::isfinite(ev->arrivalWorld.z), label + ": non-finite arrival");
-            require(run.layout().current().room.walkable(run.layout().feet()),
-                    label + ": arrival not walkable");
-            return;
+// Physical VR room-scale walker: moves ONLY via real-room STAGE head coordinates
+// strictly inside [-W/2, +W/2] x [-D/2, +D/2] with ZERO joystick offset.
+struct PhysicalWalker {
+    Vec3 stageHead{0.f, 1.62f, 0.f};
+    Playspace area{2.4f, 2.4f};
+    double totalMetres = 0.0;
+    float maxHorizOffset = 0.f;
+
+    void assertInsideGuardian(Vec3 p, const std::string& label) const {
+        const float halfW = area.width * 0.5f;
+        const float halfD = area.depth * 0.5f;
+        require(std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z), label + ": non-finite coord");
+        require(std::abs(p.x) <= halfW + 1e-5f && std::abs(p.z) <= halfD + 1e-5f,
+                label + ": Guardian breach at (" + std::to_string(p.x) + "," + std::to_string(p.z) +
+                ") outside [" + std::to_string(halfW) + " x " + std::to_string(halfD) + "]");
+    }
+
+    void walkTo(CityRun& run, Vec3 goal, int expectedDest, const std::string& label, float* peakY = nullptr) {
+        constexpr int maxSteps = 260;
+        constexpr float stepLen = 0.04f;
+        const int startDistrict = run.layout().currentIndex();
+        assertInsideGuardian(goal, label + " goal");
+
+        for (int step = 0; step < maxSteps; ++step) {
+            const float dx = goal.x - stageHead.x;
+            const float dz = goal.z - stageHead.z;
+            const float dist = std::hypot(dx, dz);
+            const Vec3 next = (dist <= stepLen)
+                                  ? Vec3{goal.x, stageHead.y, goal.z}
+                                  : Vec3{stageHead.x + dx * (stepLen / dist), stageHead.y,
+                                         stageHead.z + dz * (stepLen / dist)};
+            assertInsideGuardian(next, label + " stageStep");
+            totalMetres += std::hypot(next.x - stageHead.x, next.z - stageHead.z);
+            stageHead = next;
+
+            auto ev = run.stepStage(stageHead);
+            const Vec3 feet = run.layout().feet();
+            const Vec3 off = run.layout().stageOffset();
+            assertInsideGuardian(feet, label + " feet");
+            require(run.layout().current().room.walkable(feet), label + ": feet left walkable floor");
+            const float horizOff = std::hypot(off.x, off.z);
+            maxHorizOffset = std::max(maxHorizOffset, horizOff);
+            require(horizOff <= 0.025f,
+                    label + ": non-1:1 horizontal stage offset detected (" + std::to_string(horizOff) + " m)");
+            if (peakY) *peakY = std::max(*peakY, feet.y);
+
+            if (ev) {
+                require(expectedDest >= 0, label + ": unexpected early crossing to district " + std::to_string(ev->toDistrict));
+                require(ev->fromDistrict == startDistrict, label + ": unexpected fromDistrict");
+                require(ev->toDistrict == expectedDest,
+                        label + ": expected dest " + std::to_string(expectedDest) +
+                        " got " + std::to_string(ev->toDistrict));
+                require(std::abs(ev->yawDelta) < 1e-4f, label + ": non-zero VR yaw snap across portal");
+                return;
+            }
+            if (expectedDest < 0 && dist <= stepLen) return;
         }
-        // If we reached an intermediate waypoint without expecting a crossing, stop.
-        if (expectedDest < 0 && dist <= stepLen) return;
+        if (expectedDest >= 0) {
+            throw std::runtime_error("check_city_enviro FAILED: stuck / failed to cross physically in " + label);
+        }
     }
-    if (expectedDest >= 0) {
-        throw std::runtime_error("check_city_enviro FAILED: stuck / failed to cross in " + label);
-    }
-}
 
-void walkPathThroughGate(CityRun& run, const std::vector<Vec3>& path, const Gate& gate,
-                         bool isEntry, int expectedDest, const std::string& label) {
-    for (size_t i = 1; i + 1 < path.size(); ++i) {
-        walkToTarget(run, path[i], -1, label + " waypoint");
+    void walkThroughGate(CityRun& run, const std::vector<Vec3>& path, const Gate& gate,
+                         bool reversePath, int expectedDest, const std::string& label, float* peakY = nullptr) {
+        if (!reversePath) {
+            for (size_t i = 1; i + 1 < path.size(); ++i) {
+                walkTo(run, path[i], -1, label + " wp", peakY);
+            }
+        } else {
+            for (int i = int(path.size()) - 2; i >= 1; --i) {
+                walkTo(run, path[size_t(i)], -1, label + " rev-wp", peakY);
+            }
+        }
+        const Vec3 out = iron::unit(reversePath ? (gate.forward * -1.f) : gate.forward, {0, 0, -1});
+        // Step just 0.06 m past the portal threshold — strictly inside the real Guardian!
+        const Vec3 pushThrough = gate.center + out * 0.06f;
+        walkTo(run, pushThrough, expectedDest, label, peakY);
     }
-    const Vec3 out = iron::unit(isEntry ? (gate.forward * -1.f) : gate.forward, {0, 0, -1});
-    const Vec3 pushThrough = gate.center + out * 0.45f;
-    walkToTarget(run, pushThrough, expectedDest, label);
-}
+};
 
-void verifyGeometryAndReciprocity(const CityLayout& layout, const std::string& tag) {
+void verifyGuardianBoundsAndReciprocity(const CityLayout& layout, const std::string& tag) {
+    const Playspace area = layout.playspace();
+    const float halfW = area.width * 0.5f;
+    const float halfD = area.depth * 0.5f;
+
     require(layout.encounterCount() == 0 && layout.enemyCount() == 0,
             tag + ": non-zero encounter/enemy count");
+    require(std::abs(layout.gainX() - 1.0f) < 1e-6f && std::abs(layout.gainZ() - 1.0f) < 1e-6f,
+            tag + ": artificial scale gain detected (must be exact 1:1 physical metres)");
+    require(std::abs(layout.stageYaw()) < 1e-6f, tag + ": non-zero stageYaw");
 
     for (int i = 0; i < cityDistrictCount; ++i) {
         const auto& d = layout.district(i);
@@ -75,102 +124,166 @@ void verifyGeometryAndReciprocity(const CityLayout& layout, const std::string& t
         require(!r.floors.empty(), tag + ": empty floors");
         require(!r.edges.empty(), tag + ": empty wall edges");
 
-        // Verify every WallEdge has exact inward walkable / outward non-walkable polarity (zero invisible corners).
+        // 1. Assert EVERY walkable floor vertex fits STRICTLY inside [-W/2, +W/2] x [-D/2, +D/2]!
+        for (const auto& fl : r.floors) {
+            require(fl.minX > -halfW && fl.maxX < halfW && fl.minZ > -halfD && fl.maxZ < halfD,
+                    tag + ": walkable floor in district " + std::to_string(i) + " exceeds Guardian [" +
+                    std::to_string(-halfW) + "," + std::to_string(halfW) + "]x[" +
+                    std::to_string(-halfD) + "," + std::to_string(halfD) + "]");
+        }
+
+        // 2. Assert EVERY WallEdge has exact inward walkable / outward non-walkable polarity.
         for (const auto& e : r.edges) {
             const float len = std::hypot(e.b.x - e.a.x, e.b.z - e.a.z);
             require(std::isfinite(len) && len > 1e-3f, tag + ": degenerate wall edge");
             const Vec3 mid = (e.a + e.b) * 0.5f;
             const Vec3 in = iron::unit({-(e.b.z - e.a.z), 0.f, e.b.x - e.a.x});
-            require(r.walkable(mid + in * 0.04f), tag + ": wall edge inward side not walkable in district " + std::to_string(i));
-            require(!r.walkable(mid - in * 0.08f), tag + ": wall edge outward side leaked into walkable floor in district " + std::to_string(i));
+            require(r.walkable(mid + in * 0.03f), tag + ": wall edge inward side not walkable in district " + std::to_string(i));
+            require(!r.walkable(mid - in * 0.06f), tag + ": wall edge outward side leaked into walkable floor in district " + std::to_string(i));
         }
 
-        // Verify strict reciprocal gate widths and portal transforms.
+        // 3. Assert EVERY gate threshold AND both doorway endpoints fit STRICTLY inside [-W/2, +W/2] x [-D/2, +D/2]
+        //    and satisfy strict reciprocal identity portal matching!
         auto checkGate = [&](const Gate& g, bool isEntry) {
             if (g.destination < 0) return;
+            const Vec3 out = iron::unit(isEntry ? (g.forward * -1.f) : g.forward, {0, 0, -1});
+            const Vec3 in = out * -1.f;
+            const Vec3 right{-out.z, 0.f, out.x};
+            for (float s : {-1.f, 0.f, 1.f}) {
+                const Vec3 pt = g.center + right * (s * g.halfWidth);
+                require(pt.x > -halfW && pt.x < halfW && pt.z > -halfD && pt.z < halfD,
+                        tag + ": gate threshold endpoint outside Guardian in district " + std::to_string(i));
+            }
             const auto xf = layout.portalTransform(i, g.destination);
             require(xf.has_value(), tag + ": missing reciprocal portal " + std::to_string(i) + "->" + std::to_string(g.destination));
             const auto rev = layout.portalTransform(g.destination, i);
             require(rev.has_value(), tag + ": missing reverse portal " + std::to_string(g.destination) + "->" + std::to_string(i));
-            require(std::abs(xf->halfWidth - rev->halfWidth) < 1e-4f,
-                    tag + ": non-reciprocal street gate widths");
-            require(std::abs(xf->halfWidth - g.halfWidth) < 1e-4f,
-                    tag + ": portal halfWidth mismatch");
-            // Verify center of gate is walkable right inside the throat.
-            const Vec3 in = iron::unit(isEntry ? g.forward : (g.forward * -1.f), {0, 0, -1});
+            require(std::abs(xf->halfWidth - rev->halfWidth) < 1e-4f, tag + ": non-reciprocal street gate widths");
+            require(std::abs(xf->halfWidth - g.halfWidth) < 1e-4f, tag + ": portal halfWidth mismatch");
+            // Exact physical 1:1 co-location of shared portals (zero teleport / zero yaw snap)!
+            require(iron::length(xf->centerA - xf->centerB) < 1e-4f,
+                    tag + ": shared portal centers not physically co-located in STAGE space");
+            require(std::abs(xf->yawDeltaAtoB) < 1e-4f,
+                    tag + ": non-zero yaw delta between physical STAGE portals");
             require(r.walkable(g.center + in * 0.03f), tag + ": gate throat not walkable");
-            // Round-trip rigid transform test.
-            const Vec3 probe = xf->centerB + xf->inwardB * 1.25f + xf->rightB * 0.35f + Vec3{0, 1.1f, 0};
+            const Vec3 probe = xf->centerB + xf->inwardB * 0.85f + xf->rightB * 0.25f + Vec3{0, 1.1f, 0};
             const Vec3 inA = xf->pointBtoA(probe);
             const Vec3 backB = xf->pointAtoB(inA);
             require(iron::length(backB - probe) < 1e-4f, tag + ": portal transform round-trip drift");
+            require(iron::length(inA - probe) < 1e-4f, tag + ": portal transform deviated from exact identity");
         };
         checkGate(r.entry, true);
         checkGate(r.exit, false);
         if (r.branch) checkGate(*r.branch, false);
     }
+
+    // 4. Verify 100% Guardian floor coverage on VR launch across a dense stage grid.
+    const float hx = layout.virtualHalfX() - 0.02f;
+    const float hz = layout.virtualHalfZ() - 0.02f;
+    for (int ix = -4; ix <= 4; ++ix) {
+        for (int iz = -4; iz <= 4; ++iz) {
+            const Vec3 pt{hx * float(ix) / 4.f, 1.62f, hz * float(iz) / 4.f};
+            const int chosen = layout.districtContainingStage(pt, 0);
+            require(layout.district(chosen).room.walkable({pt.x, 0.f, pt.z}),
+                    tag + ": Guardian startup point not covered by any district");
+        }
+    }
 }
 
-void verifyFullCityTraversal(const std::filesystem::path& root, uint32_t seed, Playspace area) {
-    const std::string tag = "seed=" + std::to_string(seed) + " area=" +
-                            std::to_string(area.width) + "x" + std::to_string(area.depth);
+void verifyPhysicalPlayspaceTraversal(const std::filesystem::path& root, uint32_t seed, Playspace area,
+                                      double& outLoopMetres) {
+    std::ostringstream oss;
+    oss << "seed=" << seed << " area=" << std::fixed << std::setprecision(2) << area.width << "x" << area.depth;
+    const std::string tag = oss.str();
+
     CityRun run(root, seed, area, OutdoorWeather::MoonlitNight);
-    verifyGeometryAndReciprocity(run.layout(), tag);
+    verifyGuardianBoundsAndReciprocity(run.layout(), tag);
 
-    // 1. Walk full 5-district progression loop: 0 -> 1 -> 2 -> 3 -> 4 -> 0!
+    // 1. 100% physical on-foot VR walker loop: HighStreet(0) -> VaultedAlley(1) -> CisternPlaza(2)
+    //    -> MourningViaduct(3) -> OssuaryGate(4) -> HighStreet(0), NEVER leaving [-W/2,+W/2]x[-D/2,+D/2]!
     run.enterDistrict(0);
-    walkPathThroughGate(run, run.layout().district(0).room.path,
-                        run.layout().district(0).room.exit, false, 1, tag + " 0->1");
-    walkPathThroughGate(run, run.layout().district(1).room.path,
-                        run.layout().district(1).room.exit, false, 2, tag + " 1->2");
-    walkPathThroughGate(run, run.layout().district(2).room.path,
-                        run.layout().district(2).room.exit, false, 3, tag + " 2->3");
+    PhysicalWalker walker{};
+    walker.area = area;
+    const Vec3 startPt = run.layout().district(0).defaultSpawn;
+    walker.stageHead = {startPt.x, 1.62f, startPt.z};
+    run.stepStage(walker.stageHead);
 
-    // Verify Mourning Viaduct rises cleanly to elevated bridge deck (y > 0.40m) mid-crossing!
-    float peakViaductY = 0.f;
+    walker.walkThroughGate(run, run.layout().district(0).room.path,
+                           run.layout().district(0).room.exit, false, 1, tag + " phys 0->1");
+
+    // Verify threshold hysteresis: slight 2cm sway right after crossing 0->1 must NOT bounce back to 0!
     {
-        const auto& vPath = run.layout().district(3).room.path;
-        for (size_t i = 1; i + 1 < vPath.size(); ++i) {
-            walkToTarget(run, vPath[i], -1, tag + " viaduct climb");
-            peakViaductY = std::max(peakViaductY, run.layout().feet().y);
+        const Vec3 swayBack = walker.stageHead - run.layout().district(1).room.entry.forward * 0.02f;
+        if (std::abs(swayBack.x) <= area.width * 0.5f && std::abs(swayBack.z) <= area.depth * 0.5f) {
+            auto bounce = run.stepStage(swayBack);
+            require(!bounce.has_value(), tag + ": threshold hysteresis failed (bounced immediately back to 0)");
+            run.stepStage(walker.stageHead);
         }
-        require(peakViaductY >= 0.42f, tag + ": Mourning Viaduct bridge deck did not elevate (" + std::to_string(peakViaductY) + ")");
-        const auto& g = run.layout().district(3).room.exit;
-        walkToTarget(run, g.center + g.forward * 0.45f, 4, tag + " 3->4");
     }
 
-    // Ossuary Gate Forecourt -> return loop via side postern branch back to Cobblestone High Street (4 -> 0).
+    walker.walkThroughGate(run, run.layout().district(1).room.path,
+                           run.layout().district(1).room.exit, false, 2, tag + " phys 1->2");
+    walker.walkThroughGate(run, run.layout().district(2).room.path,
+                           run.layout().district(2).room.exit, false, 3, tag + " phys 2->3");
+
+    float peakViaductY = 0.f;
+    walker.walkThroughGate(run, run.layout().district(3).room.path,
+                           run.layout().district(3).room.exit, false, 4, tag + " phys 3->4", &peakViaductY);
+    require(peakViaductY >= 0.42f,
+            tag + ": Mourning Viaduct bridge deck did not elevate (" + std::to_string(peakViaductY) + ")");
+
+    require(run.layout().district(4).hasOssuaryPortal, tag + ": Ossuary Gate Forecourt missing grand dungeon portal");
+    walker.walkThroughGate(run, run.layout().district(4).room.path,
+                           run.layout().district(4).room.exit, false, 0, tag + " phys 4->0");
+
+    require(run.layout().visitedMask() == 0x1fu, tag + ": did not visit all 5 districts on foot");
+    require(run.layout().crossingCount() == 5, tag + ": expected 5 physical portal crossings on forward loop");
+    outLoopMetres = walker.totalMetres;
+
+    // 2. Verify FULL REVERSE physical loop on foot: 0 -> 4 -> 3 -> 2 -> 1 -> 0!
+    walker.walkTo(run, run.layout().district(0).room.path[1], -1, tag + " rev-prep");
+    walker.walkThroughGate(run, run.layout().district(0).room.path,
+                           run.layout().district(0).room.entry, true, 4, tag + " phys rev 0->4");
+    walker.walkThroughGate(run, run.layout().district(4).room.path,
+                           run.layout().district(4).room.entry, true, 3, tag + " phys rev 4->3");
+    float revPeakY = 0.f;
+    walker.walkThroughGate(run, run.layout().district(3).room.path,
+                           run.layout().district(3).room.entry, true, 2, tag + " phys rev 3->2", &revPeakY);
+    require(revPeakY >= 0.42f, tag + ": Reverse Mourning Viaduct crossing did not elevate");
+    walker.walkThroughGate(run, run.layout().district(2).room.path,
+                           run.layout().district(2).room.entry, true, 1, tag + " phys rev 2->1");
+    walker.walkThroughGate(run, run.layout().district(1).room.path,
+                           run.layout().district(1).room.entry, true, 0, tag + " phys rev 1->0");
+    require(run.layout().crossingCount() == 10, tag + ": expected 10 total crossings after forward+reverse loops");
+
+    // 3. Verify jamb-slide recovery on G23 (District 2 -> District 3): graze slightly
+    //    off-center past the stone jamb, then slide sideways into the opening.
     {
-        const auto& d4 = run.layout().district(4);
-        require(d4.hasOssuaryPortal, tag + ": Ossuary Gate Forecourt missing grand dungeon portal");
-        require(d4.room.branch.has_value(), tag + ": Ossuary Gate Forecourt missing return branch");
-        walkPathThroughGate(run, d4.room.branchPath, *d4.room.branch, false, 0, tag + " 4->0");
+        run.enterDistrict(2);
+        const auto& g = run.layout().district(2).room.exit;
+        const Vec3 out = g.forward;
+        const Vec3 right{-out.z, 0.f, out.x};
+        bool tested = false;
+        for (float s : {-1.f, 1.f}) {
+            const float grazeLat = s * (g.halfWidth + 0.06f);
+            const Vec3 approach = g.center - out * 0.10f + right * grazeLat;
+            const Vec3 graze    = g.center + out * 0.04f + right * grazeLat;
+            const Vec3 slideIn  = g.center + out * 0.05f + right * (s * g.halfWidth * 0.5f);
+            if (run.layout().district(2).room.walkable({approach.x, 0.f, approach.z}) &&
+                std::abs(graze.x) <= area.width * 0.5f && std::abs(graze.z) <= area.depth * 0.5f) {
+                run.stepStage({approach.x, 1.62f, approach.z});
+                run.stepStage({graze.x, 1.62f, graze.z});
+                auto ev = run.stepStage({slideIn.x, 1.62f, slideIn.z});
+                require(ev.has_value() && ev->toDistrict == 3, tag + ": jamb-slide recovery failed");
+                tested = true;
+                break;
+            }
+        }
+        require(tested, tag + ": could not exercise jamb-slide recovery");
     }
 
-    // All 5 districts visited!
-    require(run.layout().visitedMask() == 0x1fu, tag + ": did not visit all 5 districts");
-
-    // 2. Verify side-wynd shortcut 0 <-> 2 in both directions!
-    {
-        const auto& d0 = run.layout().district(0);
-        walkPathThroughGate(run, d0.room.branchPath, *d0.room.branch, false, 2, tag + " 0->2 branch");
-        // Walk into plaza center then return back through branch 2 -> 0.
-        walkToTarget(run, {0.f, 0.f, 0.f}, -1, tag + " plaza center");
-        const auto& d2 = run.layout().district(2);
-        walkPathThroughGate(run, d2.room.branchPath, *d2.room.branch, false, 0, tag + " 2->0 return");
-    }
-
-    // 3. Verify physical VR room-scale stepStage() stays finite and smoothly slides inside bounds.
-    run.enterDistrict(0);
-    for (int k = 0; k <= 20; ++k) {
-        const float z = 0.35f - 0.03f * float(k);
-        run.stepStage({0.12f * std::sin(float(k) * 0.3f), 0.f, z});
-        const Vec3 f = run.layout().feet();
-        require(std::isfinite(f.x) && std::isfinite(f.y) && std::isfinite(f.z), tag + ": non-finite stage step");
-        require(run.layout().current().room.walkable(f), tag + ": stage step left walkable floor");
-    }
-
-    // 4. Verify every placed MD3 prop across all 5 districts is grounded and strictly clear of navigation!
+    // 4. Verify EVERY placed MD3 prop across all 5 districts is grounded, ALL 12 unique props appear,
+    //    and ZERO props ever obstruct the physical walkable aisle or any gate throat (even at 1.40x2.20 m)!
     std::set<std::string> placedIds;
     for (int i = 0; i < cityDistrictCount; ++i) {
         const auto& d = run.layout().district(i);
@@ -178,11 +291,16 @@ void verifyFullCityTraversal(const std::filesystem::path& root, uint32_t seed, P
         require(!props.empty(), tag + ": district " + std::to_string(i) + " has zero placed MD3 props");
         for (const auto& p : props) {
             placedIds.insert(p.id);
-            require(d.room.walkable({p.position.x, 0.f, p.position.z}),
-                    tag + ": prop " + p.id + " outside walkable floor");
-            const float floorY = d.room.height(p.position.x, p.position.z);
-            require(std::abs(p.position.y - floorY) < 1e-3f,
-                    tag + ": prop " + p.id + " not grounded on floorY");
+            require(d.onVisualFloor({p.position.x, 0.f, p.position.z}),
+                    tag + ": prop " + p.id + " outside visual floor/sidewalk");
+            const float expectedY = d.visualFloorHeight(p.position.x, p.position.z);
+            require(std::abs(p.position.y - expectedY) < 1e-3f,
+                    tag + ": prop " + p.id + " not grounded on floor/sidewalk height");
+            const bool isFlushDrain = (p.id == "iron_drain_grate");
+            if (!isFlushDrain) {
+                require(!d.room.walkable({p.position.x, 0.f, p.position.z}),
+                        tag + ": standing prop " + p.id + " intrudes into physical walkable aisle in district " + std::to_string(i));
+            }
             // Verify clear of every open gate throat!
             auto checkThroat = [&](const Gate& g, bool isEntry) {
                 if (g.destination < 0) return;
@@ -191,7 +309,7 @@ void verifyFullCityTraversal(const std::filesystem::path& root, uint32_t seed, P
                 const Vec3 rel = p.position - g.center;
                 const float along = iron::dot(rel, out);
                 const float lat = std::abs(iron::dot(rel, right));
-                require(!(along > -0.75f && lat < g.halfWidth + 0.08f),
+                require(!(along > -0.35f && lat < g.halfWidth + 0.06f),
                         tag + ": prop " + p.id + " intrudes on gate throat in district " + std::to_string(i));
             };
             checkThroat(d.room.entry, true);
@@ -199,7 +317,7 @@ void verifyFullCityTraversal(const std::filesystem::path& root, uint32_t seed, P
             if (d.room.branch) checkThroat(*d.room.branch, false);
             // Verify clear of walking centerline!
             const float pathDist = prop_detail::minPathDistXZ(d.room.path, p.position);
-            require(pathDist >= 0.36f,
+            require(pathDist >= (isFlushDrain ? 0.15f : 0.32f),
                     tag + ": prop " + p.id + " too close to street centerline (" + std::to_string(pathDist) + " m)");
         }
     }
@@ -233,7 +351,7 @@ void verifyMd3Catalog(const std::filesystem::path& root) {
         const auto img = decodeRelicTga(skinPath);
         require(img.width > 0 && img.height > 0 && !img.pixels.empty(), "Invalid TGA skin for " + id);
 
-        RelicBatches b0, b1;
+        RelicBatches b0;
         model.place(b0, {{0, 0, 0}, {}}, 0.f, 1.f, false);
         require(!b0.meshes.empty(), "Empty mesh batch for " + id);
         for (const auto& [_, mesh] : b0.meshes) {
@@ -265,7 +383,7 @@ void verifyMd3Catalog(const std::filesystem::path& root) {
 void verifyWeatherModes(const std::filesystem::path& root) {
     constexpr uint32_t seed = 137u;
     for (OutdoorWeather w : {OutdoorWeather::MistyDay, OutdoorWeather::RainyStorm, OutdoorWeather::MoonlitNight}) {
-        CityRun run(root, seed, {2.4f, 2.4f}, w);
+        CityRun run(root, seed, {1.40f, 2.20f}, w);
         for (int idx = 0; idx < cityDistrictCount; ++idx) {
             run.enterDistrict(idx);
             const auto& art = run.art();
@@ -312,87 +430,97 @@ void verifyWeatherModes(const std::filesystem::path& root) {
 }
 
 void verifyArtAlignmentAndSkyClearance(const std::filesystem::path& root) {
-    for (uint32_t seed : {42u, 137u, 777u}) {
-        CityRun run(root, seed, {2.4f, 2.4f}, OutdoorWeather::MoonlitNight);
-        const std::string tag = "art seed=" + std::to_string(seed);
+    for (Playspace area : {Playspace{1.40f, 2.20f}, Playspace{2.0f, 1.5f}, Playspace{2.4f, 2.4f}, Playspace{4.0f, 4.0f}}) {
+        for (uint32_t seed : {42u, 137u, 777u, 999u}) {
+            CityRun run(root, seed, area, OutdoorWeather::MoonlitNight);
+            const std::string tag = "art seed=" + std::to_string(seed) + " area=" +
+                                    std::to_string(area.width) + "x" + std::to_string(area.depth);
 
-        // 1. HighStreet side-wynd spur architecture must match d.branchSide (no X mirroring).
-        {
-            run.enterDistrict(0);
-            const auto& d = run.layout().district(0);
-            const auto& art = run.art();
-            int rightSide = 0, wrongSide = 0;
-            for (size_t i = 0; i < art.outdoorSkyStart; ++i) {
-                const Vec3 p = art.mesh[i].position;
-                if (p.y < 0.005f && std::abs(p.x) > d.streetHalfWidth + 0.72f) {
-                    if (p.x * d.branchSide > 0.f) ++rightSide;
-                    else ++wrongSide;
+            // 1. HighStreet raised outer sidewalk must sit on canonical +u side (no X mirroring).
+            {
+                run.enterDistrict(0);
+                const auto& d = run.layout().district(0);
+                const auto& art = run.art();
+                const Vec3 posU = d.canonicalDirToWorld(1.f, 0.f);
+                int rightSide = 0, wrongSide = 0;
+                for (size_t i = 0; i < art.outdoorSkyStart; ++i) {
+                    const Vec3 p = art.mesh[i].position;
+                    if (std::abs(p.y - 0.08f) < 0.005f) {
+                        const float proj = iron::dot({p.x, 0.f, p.z}, posU);
+                        if (proj > d.playHalfU + 0.05f) ++rightSide;
+                        else if (proj < -d.playHalfU - 0.05f) ++wrongSide;
+                    }
                 }
+                require(rightSide > 0 && wrongSide == 0,
+                        tag + ": HighStreet raised sidewalk architecture mirrored on X");
             }
-            require(rightSide > 0 && wrongSide == 0,
-                    tag + ": HighStreet side-wynd floor architecture mirrored on X");
-        }
 
-        // 2. VaultedAlley turned east-west leg architecture must match d.turnSign (no X mirroring).
-        {
-            run.enterDistrict(1);
-            const auto& d = run.layout().district(1);
-            const auto& art = run.art();
-            int rightSide = 0, wrongSide = 0;
-            for (size_t i = 0; i < art.outdoorSkyStart; ++i) {
-                const Vec3 p = art.mesh[i].position;
-                if (p.y < 0.005f && std::abs(p.x) > d.streetHalfWidth + 0.72f) {
-                    if (p.x * d.turnSign > 0.f) ++rightSide;
-                    else ++wrongSide;
+            // 2. CisternPlaza stone fountain dais must center on d.fountainCenter (matching MD3 fountain!).
+            {
+                run.enterDistrict(2);
+                const auto& d = run.layout().district(2);
+                const auto& art = run.art();
+                double sumX = 0.0, sumZ = 0.0;
+                int daisVerts = 0;
+                const float daisY = d.fountainCenter.y + 0.015f;
+                for (size_t i = 0; i < art.outdoorSkyStart; ++i) {
+                    const Vec3 p = art.mesh[i].position;
+                    if (std::abs(p.y - daisY) < 0.004f) {
+                        sumX += p.x;
+                        sumZ += p.z;
+                        ++daisVerts;
+                    }
                 }
+                require(daisVerts >= 24, tag + ": CisternPlaza fountain dais vertices missing");
+                const float avgX = float(sumX / double(daisVerts));
+                const float avgZ = float(sumZ / double(daisVerts));
+                require(std::hypot(avgX - d.fountainCenter.x, avgZ - d.fountainCenter.z) < 0.05f,
+                        tag + ": CisternPlaza fountain dais misaligned with fountainCenter (X mirror bug)");
             }
-            require(rightSide > 0 && wrongSide == 0,
-                    tag + ": VaultedAlley turned corridor architecture mirrored on X");
-        }
 
-        // 3. CisternPlaza stone fountain dais must center on d.fountainCenter (matching MD3 fountain!).
-        {
-            run.enterDistrict(2);
-            const auto& d = run.layout().district(2);
-            const auto& art = run.art();
-            double sumX = 0.0, sumZ = 0.0;
-            int daisVerts = 0;
-            for (size_t i = 0; i < art.outdoorSkyStart; ++i) {
-                const Vec3 p = art.mesh[i].position;
-                if (p.y > 0.010f && p.y < 0.020f) {
-                    sumX += p.x;
-                    sumZ += p.z;
-                    ++daisVerts;
+            // 3. OssuaryGate recessed dungeon portal tunnel must sit strictly behind d.ossuaryPortalCenter!
+            {
+                run.enterDistrict(4);
+                const auto& d = run.layout().district(4);
+                const auto& art = run.art();
+                int deepPortalVerts = 0;
+                int deepGlowVerts = 0;
+                for (size_t i = 0; i < art.outdoorSkyStart; ++i) {
+                    const Vec3 p = art.mesh[i].position;
+                    const float behind = iron::dot(p - d.ossuaryPortalCenter, d.ossuaryPortalInward * -1.f);
+                    if (behind > 1.70f && behind < 2.05f && p.y >= 0.f && p.y <= 6.0f) {
+                        ++deepPortalVerts;
+                        if (p.y > 1.2f && p.y < 2.5f) ++deepGlowVerts;
+                    }
                 }
+                require(deepPortalVerts >= 18 && deepGlowVerts >= 6,
+                        tag + ": OssuaryGate recessed dungeon portal misaligned or mirrored");
             }
-            require(daisVerts >= 24, tag + ": CisternPlaza fountain dais vertices missing");
-            const float avgX = float(sumX / double(daisVerts));
-            const float avgZ = float(sumZ / double(daisVerts));
-            require(std::hypot(avgX - d.fountainCenter.x, avgZ - d.fountainCenter.z) < 0.05f,
-                    tag + ": CisternPlaza fountain dais misaligned with fountainCenter (X mirror bug)");
-        }
 
-        // 4. Verify roofscape() near piers/parapet rods stay strictly outside ALL GateVista street geometry!
-        for (int idx = 0; idx < cityDistrictCount; ++idx) {
-            run.enterDistrict(idx);
-            const auto& art = run.art();
-            float maxBeyondR = 0.f;
-            for (const auto& v : art.beyond) {
-                maxBeyondR = std::max(maxBeyondR, std::hypot(v.position.x, v.position.z));
+            // 4. Verify roofscape() near piers/parapet rods stay strictly outside ALL street & GateVista geometry!
+            for (int idx = 0; idx < cityDistrictCount; ++idx) {
+                run.enterDistrict(idx);
+                const auto& art = run.art();
+                float maxSolidR = 0.f;
+                for (size_t i = 0; i < art.outdoorSkyStart; ++i) {
+                    maxSolidR = std::max(maxSolidR, std::hypot(art.mesh[i].position.x, art.mesh[i].position.z));
+                }
+                for (const auto& v : art.beyond) {
+                    maxSolidR = std::max(maxSolidR, std::hypot(v.position.x, v.position.z));
+                }
+                float minRoofPierR = 1e6f;
+                for (size_t i = art.outdoorSkyStart; i < art.mesh.size(); ++i) {
+                    const auto& v = art.mesh[i];
+                    if (v.textured >= 9.5f && v.textured <= 12.5f) continue;
+                    if (v.position.y < -0.5f || v.position.y > 8.0f) continue;
+                    const float r = std::hypot(v.position.x, v.position.z);
+                    if (r > 0.1f) minRoofPierR = std::min(minRoofPierR, r);
+                }
+                require(minRoofPierR > maxSolidR + 0.35f,
+                        tag + " district=" + std::to_string(idx) +
+                        ": roofscape near pier (r=" + std::to_string(minRoofPierR) +
+                        ") intrudes into street/GateVista (maxR=" + std::to_string(maxSolidR) + ")");
             }
-            float minRoofPierR = 1e6f;
-            for (size_t i = art.outdoorSkyStart; i < art.mesh.size(); ++i) {
-                const auto& v = art.mesh[i];
-                // Ignore weather overlays & high sky dome zenith/waterline below street.
-                if (v.textured >= 9.5f && v.textured <= 12.5f) continue;
-                if (v.position.y < -0.5f || v.position.y > 8.0f) continue;
-                const float r = std::hypot(v.position.x, v.position.z);
-                if (r > 0.1f) minRoofPierR = std::min(minRoofPierR, r);
-            }
-            require(minRoofPierR > maxBeyondR + 0.4f,
-                    tag + " district=" + std::to_string(idx) +
-                    ": roofscape near pier (r=" + std::to_string(minRoofPierR) +
-                    ") intrudes into GateVista (maxR=" + std::to_string(maxBeyondR) + ")");
         }
     }
 }
@@ -403,20 +531,28 @@ int main(int argc, char** argv) try {
     const std::filesystem::path root = (argc >= 2) ? std::filesystem::path(argv[1]) : std::filesystem::current_path();
 
     // Verify unseeded runs randomize cleanly via generateRunSeed().
-    const CityLayout randA(0u, {2.4f, 2.4f});
-    const CityLayout randB(0u, {2.4f, 2.4f});
+    const CityLayout randA(0u, {1.40f, 2.20f});
+    const CityLayout randB(0u, {1.40f, 2.20f});
     require(randA.seed() != 0u && randB.seed() != 0u && randA.seed() != randB.seed(),
             "Unseeded CityLayout runs must generate distinct non-zero seeds");
 
     // Verify all 12 MD3 city props + TGA skins.
     verifyMd3Catalog(root);
 
-    // Verify full traversal, reciprocity, zero encounters, and prop clearances
-    // across all 3 seeds and all 3 playspace sizes!
-    for (uint32_t seed : {42u, 137u, 777u}) {
-        for (Playspace area : {Playspace{2.0f, 1.5f}, Playspace{2.4f, 2.4f}, Playspace{4.0f, 4.0f}}) {
-            verifyFullCityTraversal(root, seed, area);
+    // Hard physical-playspace regression across ALL 4 Guardian sizes x ALL 4 seeds!
+    const std::array<Playspace, 4> playspaces{{
+        {1.40f, 2.20f}, {2.0f, 1.5f}, {2.4f, 2.4f}, {4.0f, 4.0f}
+    }};
+    const std::array<uint32_t, 4> seeds{{42u, 137u, 777u, 999u}};
+
+    for (Playspace area : playspaces) {
+        double loopMetres = 0.0;
+        for (uint32_t seed : seeds) {
+            verifyPhysicalPlayspaceTraversal(root, seed, area, loopMetres);
         }
+        std::cout << "  [OK] playspace " << std::fixed << std::setprecision(2)
+                  << area.width << "x" << area.depth << " m (4 seeds): "
+                  << "1:1 physical loop=" << loopMetres << " m, 0 Guardian breaches, 12/12 MD3 props clear\n";
     }
 
     // Verify world-space architecture alignment (no X mirroring) & sky clearance past GateVistas!
@@ -425,8 +561,9 @@ int main(int argc, char** argv) try {
     // Verify all 3 weather modes & live lightning strike dynamics.
     verifyWeatherModes(root);
 
-    std::cout << "check_city_enviro PASS: 5 gothic street districts, 3 seeds x 3 playspaces, "
-              << "12 MD3 city props grounded & clear, 3 weather modes + lightning, 0 encounters.\n";
+    std::cout << "check_city_enviro PASS: 100% physical 1:1 room-scale playspace folding across "
+              << "4 Guardians (incl. 1.40x2.20 m) x 4 seeds, 5 districts forward+reverse on foot, "
+              << "12/12 MD3 props grounded & aisle-clear, 3 weather modes + lightning, 0 encounters.\n";
     return 0;
 } catch (const std::exception& e) {
     std::cerr << e.what() << "\n";
