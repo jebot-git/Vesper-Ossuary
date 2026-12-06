@@ -36,6 +36,9 @@ if(VESPER_BUILD_CONTROLS_XR)
         target_link_libraries(${host} PRIVATE vesper_audio SDL2::SDL2 OpenGL::GL OpenGL::EGL
                               OpenGL::GLX X11::X11 PNG::PNG)
     endforeach()
+    add_executable(city_xr native/city_xr.cpp)
+    target_link_libraries(city_xr PRIVATE vesper_player SDL2::SDL2 OpenGL::GL OpenGL::EGL
+                          OpenGL::GLX X11::X11 PNG::PNG)
 endif()
 
 include(CTest)
@@ -51,6 +54,7 @@ if(BUILD_TESTING)
         set_tests_properties(dungeon_audio PROPERTIES ENVIRONMENT "SDL_AUDIODRIVER=dummy")
     endif()
     player_test(dungeon_run "${CMAKE_CURRENT_SOURCE_DIR}")
+    player_test(city_enviro "${CMAKE_CURRENT_SOURCE_DIR}")
     player_test(weapon_motion "${CMAKE_CURRENT_SOURCE_DIR}")
     player_test(physical_room)
     player_test(dungeon_layout)

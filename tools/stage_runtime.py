@@ -165,6 +165,26 @@ def stage(destination, engine):
         target = destination / decor_pack / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(source, target)
+    # Stage the 12 Saturn/PSX gothic city-street MD3 decorations when present.
+    city_decor_pack = Path("prototypes/psx_city_decor")
+    city_decor_manifest = ROOT / city_decor_pack / "manifest.json"
+    if city_decor_manifest.is_file():
+        city_data = json.loads(city_decor_manifest.read_text())
+        city_entries = city_data.get("entries", city_data.get("decorations", []))
+        city_files = {Path("manifest.json")}
+        for entry in city_entries:
+            city_files.add(Path(entry["model"]))
+            skins = entry.get("skins", [entry["skin"]] if "skin" in entry else [])
+            if not skins:
+                raise ValueError(f"Missing PSX city decoration skin: {entry['model']}")
+            city_files.update(Path(skin) for skin in skins)
+        for relative in sorted(city_files):
+            source = (ROOT / city_decor_pack / relative).resolve()
+            if relative.is_absolute() or not source.is_relative_to((ROOT / city_decor_pack).resolve()) or not source.is_file():
+                raise ValueError(f"Invalid PSX city decoration asset: {relative}")
+            target = destination / city_decor_pack / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            copy2(source, target)
     licenses = destination / "licenses"
     licenses.mkdir(exist_ok=True)
     for name in ("jplspatial", "libmysofa", "zlib", "json"):
