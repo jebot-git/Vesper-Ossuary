@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 2.05,
   "model": "models/kiru_sentinel.md3",
-  "skin": "skins/kiru_sentinel_ba20d6d319e4.tga",
+  "skin": "skins/kiru_sentinel_981968aa9deb.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.05
     ]
   },
-  "byte_size": 243428,
+  "byte_size": 425540,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 250,
     "vertices": 750,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "f1de705fdde69e54aa61a8ff7707f5b0f2fc6ac199550218bc9fe482e0c02bd6"
+  "md3_sha256": "1d659fd174ff305c6d3626b68b81bf8123a415db133669b3e2223fb4237bf03e"
 }

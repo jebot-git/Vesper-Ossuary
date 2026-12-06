@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 0.95,
   "model": "models/briar_crawler.md3",
-  "skin": "skins/briar_crawler_a341e77f30bc.tga",
+  "skin": "skins/briar_crawler_31c6a185a830.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       0.95
     ]
   },
-  "byte_size": 328028,
+  "byte_size": 573308,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 344,
     "vertices": 1032,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "d7d55cb6412646945baf849d95e8b15d3556f5592dc3d5913b1c64e8ab88f549"
+  "md3_sha256": "2002ccbee2473caa60c84c1fa8f487c0819a04a55ce1c6fabea6e235a0a96b8a"
 }

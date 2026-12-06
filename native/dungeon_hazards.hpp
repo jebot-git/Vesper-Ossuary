@@ -38,6 +38,28 @@ struct Hazard {
     }
     float cycle(float time)const{return std::fmod(std::max(0.f,time)+phase,4.f)/4.f;}
     float swing(float time)const{return std::sin((time+phase)*1.570796327f);}
+    float bladeSweep()const{return std::max(0.f,halfWidth-.12f);}
+    static constexpr float pendulumPivotY=2.25f;
+    float pendulumLength()const{
+        // True circular arm length: 1.32m on standard corridors, scaling up
+        // in wide halls so the pendulum still sweeps wall-to-wall on one arc.
+        return std::max(1.32f,bladeSweep()/.92f);
+    }
+    float pendulumAnchorY()const{
+        // Anchor cleanly at y = 2.25m on standard passages; rise into the
+        // higher vault crown in wide bays so bob stays at torso height (~0.85m).
+        return std::max(pendulumPivotY,pendulumLength()+.85f);
+    }
+    float pendulumMaxAngle()const{
+        return std::asin(std::clamp(bladeSweep()/pendulumLength(),.28f,.92f));
+    }
+    float pendulumAngle(float time)const{
+        return swing(time)*pendulumMaxAngle();
+    }
+    Vec3 pendulumBobLocal(float time)const{
+        const float a=pendulumAngle(time),L=pendulumLength();
+        return {L*std::sin(a),pendulumAnchorY()-L*std::cos(a),0.f};
+    }
     bool active(float time)const{
         const float t=cycle(time);
         return t>.28f && t<.64f;
@@ -70,19 +92,19 @@ struct HazardState {
                 const float start=time-dt;
                 const auto playerA=from+(to-from)*a;
                 const auto playerB=from+(to-from)*b;
-                const float bladeA=h.swing(start+dt*a)*h.halfWidth*.78f;
-                const float bladeB=h.swing(start+dt*b)*h.halfWidth*.78f;
-                hit=h.crossesBox(playerA-right*bladeA,playerB-right*bladeB,.15f,0,.16f);
+                const float bladeA=h.pendulumBobLocal(start+dt*a).x;
+                const float bladeB=h.pendulumBobLocal(start+dt*b).x;
+                hit=h.crossesBox(playerA-right*bladeA,playerB-right*bladeB,.15f,0,.18f);
             }
             break;
         }
         case HazardKind::FlameJets:
-            if(h.active(time))for(int i=-1;i<=1;++i)
-                hit=hit || h.crossesBox(from,to,.17f,i*h.halfWidth*.65f,.19f);
+            // Wall-to-wall fire curtain across the entire navigable width.
+            if(h.active(time))hit=h.crossesBox(from,to,.17f,0,h.halfWidth);
             break;
         case HazardKind::SpikePress:
-            if(h.active(time))for(int i=-2;i<=2;++i)
-                hit=hit || h.crossesBox(from,to,.13f,i*h.halfWidth*.38f,.14f);
+            // Wall-to-wall spike bed across the entire navigable width.
+            if(h.active(time))hit=h.crossesBox(from,to,.15f,0,h.halfWidth);
             break;
         case HazardKind::NarrowLedge:
             hit=(here||crossed) && (std::abs(h.lateral(to))>.22f || physicalSpeed>.70f);

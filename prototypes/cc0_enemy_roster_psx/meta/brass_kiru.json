@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 2.15,
   "model": "models/brass_kiru.md3",
-  "skin": "skins/brass_kiru_9e22c757dd29.tga",
+  "skin": "skins/brass_kiru_048f8a979851.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.15
     ]
   },
-  "byte_size": 347828,
+  "byte_size": 607892,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 366,
     "vertices": 1098,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "ff01a40d100b6b6dbeaf980b3f735947666e4b8ebb4d732f363acd9b5bcbd5e0"
+  "md3_sha256": "d727dae6c317831ddef31cf408e6ccc3da370af213388dcd3cf88d65ceced04f"
 }

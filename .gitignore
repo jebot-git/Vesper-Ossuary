@@ -1,5 +1,8 @@
 .godot/
 __pycache__/
+.ruff_cache/
 *.blend1
 /build/
+/.tmp/
+quest_rec*
 /audio/rhythm/source/

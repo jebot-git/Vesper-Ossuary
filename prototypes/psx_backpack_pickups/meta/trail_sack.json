@@ -4,7 +4,7 @@
   "category": "backpack",
   "style": "saturn_psx_angular",
   "model": "models/trail_sack.md3",
-  "skin": "skins/trail_sack_c6c25f9879e1.tga",
+  "skin": "skins/trail_sack_3a7cdff51e52.tga",
   "tex_size": 256,
   "frames": 24,
   "fps": 15,
@@ -73,10 +73,10 @@
       0.003
     ]
   },
-  "map_unfold_max_travel_m": 0.2193,
+  "map_unfold_max_travel_m": 0.0,
   "surfaces": 1,
-  "triangles": 588,
-  "vertices": 1764,
+  "triangles": 572,
+  "vertices": 1716,
   "bounds_rest_m": {
     "min": [
       -0.2269,
@@ -86,12 +86,12 @@
     "max": [
       0.034,
       0.2501,
-      0.2091
+      0.194
     ],
     "size": [
       0.2609,
       0.4551,
-      0.5011
+      0.486
     ]
   },
   "bounds_all_m": {
@@ -103,9 +103,9 @@
     "max": [
       0.034,
       0.2514,
-      0.3343
+      0.1994
     ]
   },
-  "byte_size": 380300,
-  "md3_sha256": "3f436c4fd8632499a3b7c2efeb430885cf10888cb1b166f996f50e43d1c48880"
+  "byte_size": 370508,
+  "md3_sha256": "25835a9c85a945ec59a54cfa18f1a9f49a0ed6fd7b8506fa672cedaa128a8ee8"
 }

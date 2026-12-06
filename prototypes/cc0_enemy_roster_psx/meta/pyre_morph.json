@@ -9,9 +9,9 @@
   "floating": true,
   "target_height_m": 1.72,
   "model": "models/pyre_morph.md3",
-  "skin": "skins/pyre_morph_3b68cdf0b774.tga",
+  "skin": "skins/pyre_morph_3a57b89e0787.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.72
     ]
   },
-  "byte_size": 378428,
+  "byte_size": 661340,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 400,
     "vertices": 1200,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "7193aa82e83b783267bc9af2ffe84da25fa620fa1bf1de12dfd11b1a4934551c"
+  "md3_sha256": "8c362d4d8db2fcb14dc3e91e11acc0ce1e0d89ffd5a3a37cfe34097d07b69afd"
 }

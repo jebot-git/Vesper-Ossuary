@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 1.15,
   "model": "models/kennel_hindring.md3",
-  "skin": "skins/kennel_hindring_abede212a0aa.tga",
+  "skin": "skins/kennel_hindring_7f043626e109.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.15
     ]
   },
-  "byte_size": 319028,
+  "byte_size": 557588,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 334,
     "vertices": 1002,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "558f38c16dd33633e1e9d3dff96cb5d09e55bdb94235f1a0f607d65d8077f766"
+  "md3_sha256": "8db119d012b117a414f2fb36088ec2f627ed6f744604cd55abc74227cd53a8b3"
 }

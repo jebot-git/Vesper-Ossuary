@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 2.28,
   "model": "models/viaduct_harvester.md3",
-  "skin": "skins/viaduct_harveste_3885ca3700b6.tga",
+  "skin": "skins/viaduct_harveste_33a3077f68d1.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.28
     ]
   },
-  "byte_size": 342428,
+  "byte_size": 598460,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 360,
     "vertices": 1080,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "65fab62cd91692e72b546ed06b8fbda923540058ed89047b8b9d3007a3823484"
+  "md3_sha256": "4cf6aa64d60998957db213701ad88432a0ccf89e3882e2baa1b0f70c3621de20"
 }

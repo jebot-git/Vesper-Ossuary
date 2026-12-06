@@ -2,6 +2,8 @@
 
 The native dungeon uses the 48 kHz real-sample redesign for combat, enemies, interactions and ambience. Hands, contacts, threats and fixtures have world-space emitters. Six atmospheric beds and their distant architectural responses follow the eight districts' art studies. The glasshouse carries rain on panes, the caisson has a pressure valve, and the meridian galleries carry cable noise. [Sound catalogue and source recordings](../prototypes/sfx_redesign/README.md)
 
+The stereo rhythm soundtrack uses recordings from the Vesper Suno playlist. The beat charts follow the provider timings and the dungeon plays each set from Intro through Advancing to Combat. [Vesper on Suno](https://suno.com/playlist/912bca2d-86a3-41f9-abdf-042423700aad)
+
 [Listen to the 33-second rehearsal](../review/dungeon-sfx.flac). At 0:00, follow stone steps into a pack and phial interaction. At 0:07, listen for the bridle hound and sabre exchange. At 0:16, the Widow’s Oculus signals a volley, followed by an interception and pistol return. At 0:22, the gate, lift and thunder play over the conservatory. This mono edit demonstrates cue identity and timing. In the headset, the same PCM receives head-tracked binaural placement.
 
 ## Banks and playback

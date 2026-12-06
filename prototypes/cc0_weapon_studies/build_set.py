@@ -414,6 +414,30 @@ def mechanism_metal_skin(grade, skins_written, skin_cache, theme_name="infirmary
     return skin_path
 
 
+def rifle_receiver_skin(grade, skins_written, skin_cache, theme_name="infirmary_relic"):
+    """Build a dedicated high-contrast 256x256 TGA skin for rifle loading slots & engraved glyph channels.
+
+    UV v-bands (top-down MD3 UV space):
+      v in [0.00, 0.34]: forged gunmetal receiver cheek plate
+      v in [0.34, 0.56]: bright hammered brass loading-gate bezel & channel trim
+      v in [0.56, 0.74]: deep soot-black recessed cartridge throat interior
+      v in [0.74, 0.88]: brushed spring-steel loading gate spoon with feed chevrons (>>>)
+      v in [0.88, 1.00]: dark etched rune-channel recess floor with brass micro-border trim
+    """
+    tname = texture_author.resolve_theme_name(theme_name)
+    recv_grade = merge_grade(grade)
+    key = ("__rifle_receiver_v1__", tname, json.dumps(recv_grade, sort_keys=True))
+    if key in skin_cache:
+        return skin_cache[key]
+
+    data = texture_author.build_rifle_receiver_skin(tname, grade=recv_grade, size=256)
+    digest = hashlib.sha256(data).hexdigest()[:20]
+    skin_path = f"skins/{digest}.tga"
+    skin_cache[key] = skin_path
+    skins_written[skin_path] = data
+    return skin_path
+
+
 def euler_xyz_matrix(rot_deg):
     rx, ry, rz = [math.radians(float(a)) for a in rot_deg]
     cx, sx = math.cos(rx), math.sin(rx)
@@ -1967,8 +1991,524 @@ def build_pistol_mechanism(slot, base_pts, mech_skin, layout=None):
     return num_frames, extra_surfaces, tags, clips, mechanism, capacity
 
 
-def build_rifle_mechanism(slot, base_pts, mech_skin):
-    """Build articulated under-receiver finger-loop lever and sliding breech bolt + 40-frame animation + tags."""
+# Per-rifle receiver cheek layout in MD3 metres (+X forward, +Y left, +Z up).
+# Each entry centers the engraved bullet-glyph channel bar & recessed brass cartridge loading gate
+# cleanly on the actual metal receiver body (below the sliding bolt and above the lever loop).
+RIFLE_RECEIVER_SPECS = {
+    "abbey_positive": {
+        "x_c": 0.088,
+        "z_glyph": 0.106,
+        "z_load": 0.079,
+        "symmetric": True,
+        "y_cap": 0.044,
+        "z_under": 0.068,
+    },
+    "chimes_of_ice": {
+        "x_c": 0.124,
+        "z_glyph": 0.044,
+        "z_load": 0.018,
+        "symmetric": True,
+        "y_cap": 0.056,
+        "z_under": -0.008,
+    },
+    "comet_brood": {
+        # Asymmetric side-crank gun: stock/receiver spine at y=0, dynamo drum on right (-Y) at y=-0.056
+        # with crank shaft at z in [0.010, 0.031]. Place glyph bar above & loading gate below shaft.
+        "x_c": 0.102,
+        "z_glyph": 0.048,
+        "z_load": -0.014,
+        "symmetric": False,
+        "y_cap_l": 0.024,
+        "y_cap_r": 0.058,
+        "z_under": -0.026,
+    },
+    "dolmen_oracle": {
+        "x_c": 0.082,
+        "z_glyph": 0.032,
+        "z_load": 0.007,
+        "symmetric": True,
+        "y_cap": 0.036,
+        "z_under": -0.024,
+    },
+    "rook_of_frost": {
+        "x_c": 0.078,
+        "z_glyph": 0.018,
+        "z_load": -0.008,
+        "symmetric": True,
+        "y_cap": 0.030,
+        "y_min": 0.0268,
+        "z_under": -0.032,
+    },
+    "triune_obelisk": {
+        "x_c": 0.094,
+        "z_glyph": 0.018,
+        "z_load": -0.008,
+        "symmetric": True,
+        "y_cap": 0.029,
+        "z_under": -0.022,
+    },
+}
+
+
+def _md3_to_native(v):
+    """Convert MD3 weapon metres (+X fwd, +Y left, +Z up) to native engine metres (+X right, +Y up, -Z fwd)."""
+    return [round(float(-v[1]), 5), round(float(v[2]), 5), round(float(-v[0]), 5)]
+
+
+def _make_oriented_quad(p0, p1, p2, p3, out_hint, u_range=(0.05, 0.95), v_range=(0.05, 0.30)):
+    """Build a single CCW outward-facing quad (2 tris) oriented toward out_hint."""
+    pts = [np.asarray(p, dtype=np.float64) for p in (p0, p1, p2, p3)]
+    u0, u1 = u_range
+    v0, v1 = v_range
+    uvs = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]
+    n = np.cross(pts[1] - pts[0], pts[2] - pts[0])
+    if float(np.dot(n, out_hint)) < 0.0:
+        pts = [pts[0], pts[3], pts[2], pts[1]]
+        uvs = [uvs[0], uvs[3], uvs[2], uvs[1]]
+        n = -n
+    nlen = float(np.linalg.norm(n))
+    if nlen < 1e-12:
+        n = np.asarray(out_hint, dtype=np.float64)
+        nlen = max(float(np.linalg.norm(n)), 1e-12)
+    n = n / nlen
+    return (
+        np.asarray(pts, dtype=np.float64),
+        np.asarray([n, n, n, n], dtype=np.float64),
+        np.asarray(uvs, dtype=np.float64),
+        np.asarray([[0, 1, 2], [0, 2, 3]], dtype=np.int32),
+    )
+
+
+def _make_prism_quads(inner_ring, outer_ring, u_range=(0.05, 0.95), v_range=(0.05, 0.30), cap_outer=False, cap_inner=False):
+    """Build watertight frustum/prism connecting 4 inner corners to 4 outer corners."""
+    parts = []
+    center = 0.125 * (sum(inner_ring) + sum(outer_ring))
+    for i in range(4):
+        j = (i + 1) % 4
+        mid = 0.25 * (inner_ring[i] + inner_ring[j] + outer_ring[j] + outer_ring[i])
+        parts.append(
+            _make_oriented_quad(
+                inner_ring[i], inner_ring[j], outer_ring[j], outer_ring[i],
+                mid - center, u_range=u_range, v_range=v_range,
+            )
+        )
+    if cap_outer:
+        mid = 0.25 * sum(outer_ring)
+        parts.append(
+            _make_oriented_quad(
+                outer_ring[0], outer_ring[1], outer_ring[2], outer_ring[3],
+                mid - center, u_range=u_range, v_range=v_range,
+            )
+        )
+    if cap_inner:
+        mid = 0.25 * sum(inner_ring)
+        parts.append(
+            _make_oriented_quad(
+                inner_ring[0], inner_ring[3], inner_ring[2], inner_ring[1],
+                mid - center, u_range=u_range, v_range=v_range,
+            )
+        )
+    return _concat_meshes(parts)
+
+
+def _make_angled_gate_leaf(x0, x1, z0, z1, y_hinge, y_tip, thick, side_sign, v_range=(0.76, 0.86)):
+    """Build watertight inward-angled spring-steel loading gate leaf inside the cartridge slot.
+
+    x0 (rear pushing lip) angles inward toward y_tip; x1 (front hinge) sits near y_hinge.
+    UV u runs from 0 at x0 (rear) to 1 at x1 (front) so etched chevrons point forward (+X).
+    """
+    s = float(side_sign)
+    # Outer face (facing viewer) and inner face (shifted inward by thick)
+    o0 = np.array([x0, s * y_tip, z0], dtype=np.float64)
+    o1 = np.array([x1, s * y_hinge, z0], dtype=np.float64)
+    o2 = np.array([x1, s * y_hinge, z1], dtype=np.float64)
+    o3 = np.array([x0, s * y_tip, z1], dtype=np.float64)
+    i0 = np.array([x0, s * (y_tip - thick), z0], dtype=np.float64)
+    i1 = np.array([x1, s * (y_hinge - thick), z0], dtype=np.float64)
+    i2 = np.array([x1, s * (y_hinge - thick), z1], dtype=np.float64)
+    i3 = np.array([x0, s * (y_tip - thick), z1], dtype=np.float64)
+    out_n = np.array([0.0, s, 0.0], dtype=np.float64)
+    parts = [
+        # Outer visible face: u=0 rear (x0), u=1 front (x1), v=v0 top (z1), v=v1 bottom (z0)
+        _make_oriented_quad(o3, o2, o1, o0, out_n, u_range=(0.04, 0.96), v_range=v_range),
+        _make_oriented_quad(i0, i1, i2, i3, -out_n, u_range=(0.04, 0.96), v_range=(0.58, 0.70)),
+        _make_oriented_quad(o0, o1, i1, i0, np.array([0.0, 0.0, -1.0]), u_range=(0.04, 0.96), v_range=(0.05, 0.25)),
+        _make_oriented_quad(o2, o3, i3, i2, np.array([0.0, 0.0, 1.0]), u_range=(0.04, 0.96), v_range=(0.05, 0.25)),
+        _make_oriented_quad(o3, o0, i0, i3, np.array([-1.0, 0.0, 0.0]), u_range=(0.04, 0.96), v_range=(0.38, 0.52)),
+        _make_oriented_quad(o1, o2, i2, i1, np.array([1.0, 0.0, 0.0]), u_range=(0.04, 0.96), v_range=(0.05, 0.25)),
+    ]
+    return _concat_meshes(parts)
+
+
+def build_rifle_receiver_bay(slot_id, capacity, base_pts, pivot, bolt_c, lev_scale):
+    """Build physically recessed bilateral cartridge loading gates, underside breech feed throat,
+    and engraved bullet-glyph channel housings directly integrated into the rifle receiver.
+
+    Returns (pos, norm, uv, tris, meta) where meta carries exact MD3 and Native model-space
+    coordinates for the loading slot and engraved bullet-glyph channels.
+    """
+    spec = RIFLE_RECEIVER_SPECS.get(slot_id)
+    lo = base_pts.min(axis=0)
+    hi = base_pts.max(axis=0)
+
+    glyph_spacing = 0.0145
+    glyph_slot_w = 0.0110
+    glyph_slot_h = 0.0156
+    rail_h = 0.0028
+    end_rib_w = 0.0044
+    bar_len = capacity * glyph_spacing + (2.0 * end_rib_w - (glyph_spacing - glyph_slot_w))
+    bar_hx = 0.5 * bar_len
+    bar_hz = 0.5 * glyph_slot_h + rail_h  # 0.0106 m
+
+    port_len = 0.044
+    port_h = 0.0145
+    bezel_w = 0.0038
+    bezel_h = 0.0034
+    port_outer_hx = 0.5 * port_len + bezel_w  # 0.0258 m
+    port_outer_hz = 0.5 * port_h + bezel_h    # 0.01065 m
+
+    if spec is not None:
+        x_c = float(spec["x_c"])
+        z_glyph = float(spec["z_glyph"])
+        z_load = float(spec["z_load"])
+        symmetric = bool(spec.get("symmetric", True))
+        z_under_hint = float(spec["z_under"])
+    else:
+        x_c = float(pivot[0]) + 0.002
+        z_glyph = min(float(bolt_c[2]) - 0.020, 0.5 * (float(pivot[2]) + float(bolt_c[2])) + 0.012)
+        z_load = z_glyph - 0.025
+        symmetric = True
+        z_under_hint = float(pivot[2]) + 0.006
+
+    # Measure actual underlying receiver surface half-widths in the exact receiver patch
+    # so our machined cheek plates hug the real mesh tightly with zero burial or poke-through.
+    patch_hx = max(bar_hx, port_outer_hx) + 0.005
+    z_patch_lo = min(z_glyph - bar_hz, z_load - port_outer_hz) - 0.003
+    z_patch_hi = max(z_glyph + bar_hz, z_load + port_outer_hz) + 0.003
+    mask = (
+        (base_pts[:, 0] >= x_c - patch_hx)
+        & (base_pts[:, 0] <= x_c + patch_hx)
+        & (base_pts[:, 2] >= z_patch_lo)
+        & (base_pts[:, 2] <= z_patch_hi)
+    )
+    if np.any(mask):
+        sub = base_pts[mask]
+        if symmetric:
+            y_cap = float(spec.get("y_cap", 0.060)) if spec else 0.060
+            y_min = float(spec.get("y_min", 0.018)) if spec else 0.018
+            ys = np.abs(sub[:, 1])
+            ys_f = ys[ys <= y_cap]
+            # Use max (100th percentile) within y_cap so raw mesh cheeks NEVER poke through the recess!
+            y_meas = float(np.max(ys_f)) if len(ys_f) else float(np.percentile(ys, 95))
+            y_base_r = max(y_min, min(y_cap, y_meas))
+            y_base_l = y_base_r
+        else:
+            y_cap_l = float(spec.get("y_cap_l", 0.030))
+            y_cap_r = float(spec.get("y_cap_r", 0.060))
+            pos_y = sub[sub[:, 1] >= 0.0, 1]
+            neg_y = -sub[sub[:, 1] <= 0.0, 1]
+            pos_f = pos_y[pos_y <= y_cap_l]
+            neg_f = neg_y[neg_y <= y_cap_r]
+            y_base_l = max(0.016, min(y_cap_l, float(np.max(pos_f)) if len(pos_f) else 0.020))
+            y_base_r = max(0.016, min(y_cap_r, float(np.max(neg_f)) if len(neg_f) else 0.054))
+    else:
+        y_base_r = y_base_l = 0.026
+
+    # Band UVs for build_rifle_receiver_skin:
+    V_STEEL = (0.04, 0.30)
+    V_BRASS = (0.37, 0.53)
+    V_THROAT = (0.59, 0.72)
+    V_SPOON = (0.76, 0.86)
+    V_GLYPH_BED = (0.90, 0.985)
+
+    parts = []
+    side_info = {}
+
+    for side_key, side_sign, y_base in (("right", -1.0, y_base_r), ("left", +1.0, y_base_l)):
+        # Depth layering strictly outside y_base so raw CC0 mesh can NEVER poke through:
+        y_inner = max(0.004, y_base - 0.009)     # embedded well inside receiver core (watertight fusion)
+        y_throat_floor = y_base + 0.0014         # deep pitch-black cartridge cavity floor
+        y_glyph_bed = y_base + 0.0022            # recessed dark etched rune-channel floor
+        y_plate_outer = y_base + 0.0064          # machined steel cheek face & divider ribs (+4.2mm walls!)
+        y_bezel_outer = y_plate_outer + 0.0020   # proud gleaming brass loading-gate bezel (+6.8mm total slot depth!)
+        y_glyph_glow = y_glyph_bed + 0.0009      # glowing glyph plane: +0.9mm off bed, -3.3mm recessed inside ribs!
+
+        # 1. Engraved Bullet-Glyph Channel Housing (upper bay, centered at x_c, z_glyph)
+        gx0, gx1 = x_c - bar_hx, x_c + bar_hx
+        gz0, gz1 = z_glyph - bar_hz, z_glyph + bar_hz
+        # Chamfered forged-steel outer skirt anchoring the glyph bar flush into the receiver body
+        bevel = 0.0032
+        inner_g = [
+            np.array([gx0 - bevel, side_sign * y_inner, gz0 - bevel]),
+            np.array([gx1 + bevel, side_sign * y_inner, gz0 - bevel]),
+            np.array([gx1 + bevel, side_sign * y_inner, gz1 + bevel]),
+            np.array([gx0 - bevel, side_sign * y_inner, gz1 + bevel]),
+        ]
+        outer_g = [
+            np.array([gx0, side_sign * y_plate_outer, gz0]),
+            np.array([gx1, side_sign * y_plate_outer, gz0]),
+            np.array([gx1, side_sign * y_plate_outer, gz1]),
+            np.array([gx0, side_sign * y_plate_outer, gz1]),
+        ]
+        parts.append(_make_prism_quads(inner_g, outer_g, v_range=V_STEEL, cap_outer=False, cap_inner=True))
+
+        # Solid recessed dark etched rune-channel backplate at y_glyph_bed
+        bed_thick = y_glyph_bed - y_inner
+        parts.append(
+            _make_box(
+                x_c,
+                side_sign * (y_inner + 0.5 * bed_thick),
+                z_glyph,
+                bar_len - 0.001,
+                bed_thick,
+                glyph_slot_h + 0.001,
+                v_range=V_GLYPH_BED,
+            )
+        )
+
+        # Raised top & bottom forged-steel channel rails (creating 4.2mm carved channel depth)
+        wall_depth = y_plate_outer - y_glyph_bed
+        wall_cy = side_sign * (y_glyph_bed + 0.5 * wall_depth)
+        parts.append(_make_box(x_c, wall_cy, gz1 - 0.5 * rail_h, bar_len, wall_depth, rail_h, v_range=V_STEEL))
+        parts.append(_make_box(x_c, wall_cy, gz0 + 0.5 * rail_h, bar_len, wall_depth, rail_h, v_range=V_STEEL))
+
+        # Gleaming tarnished-brass inner trim strips along top & bottom edges of the rune window
+        trim_h = 0.0012
+        trim_d = wall_depth + 0.0005
+        trim_cy = side_sign * (y_glyph_bed + 0.5 * trim_d)
+        parts.append(_make_box(x_c, trim_cy, z_glyph + 0.5 * glyph_slot_h + 0.5 * trim_h, bar_len - 0.003, trim_d, trim_h, v_range=V_BRASS))
+        parts.append(_make_box(x_c, trim_cy, z_glyph - 0.5 * glyph_slot_h - 0.5 * trim_h, bar_len - 0.003, trim_d, trim_h, v_range=V_BRASS))
+
+        # N + 1 raised forged-steel vertical divider ribs framing each individual glyph slot pocket
+        slot_centers_x = [x_c + (i - 0.5 * (capacity - 1)) * glyph_spacing for i in range(capacity)]
+        # Rear end wall & front end wall
+        parts.append(_make_box(gx0 + 0.5 * end_rib_w, wall_cy, z_glyph, end_rib_w, wall_depth, glyph_slot_h + 0.0004, v_range=V_STEEL))
+        parts.append(_make_box(gx1 - 0.5 * end_rib_w, wall_cy, z_glyph, end_rib_w, wall_depth, glyph_slot_h + 0.0004, v_range=V_STEEL))
+        # Inner dividers between adjacent glyph slots
+        div_w = glyph_spacing - glyph_slot_w  # 0.0035 m
+        for i in range(capacity - 1):
+            dx = 0.5 * (slot_centers_x[i] + slot_centers_x[i + 1])
+            parts.append(_make_box(dx, wall_cy, z_glyph, div_w, wall_depth, glyph_slot_h + 0.0004, v_range=V_STEEL))
+            # Subtle brass pin stud at top of each divider
+            parts.append(_make_box(dx, side_sign * (y_plate_outer + 0.0003), z_glyph + 0.5 * glyph_slot_h + 0.0014, 0.0018, 0.0008, 0.0014, v_range=V_BRASS))
+
+        # 2. Recessed Physical Cartridge Loading Slot / Gate (directly below glyph bar, centered at x_c, z_load)
+        lx0, lx1 = x_c - port_outer_hx, x_c + port_outer_hx
+        lz0, lz1 = z_load - port_outer_hz, z_load + port_outer_hz
+        ax0, ax1 = x_c - 0.5 * port_len, x_c + 0.5 * port_len
+        az0, az1 = z_load - 0.5 * port_h, z_load + 0.5 * port_h
+
+        # Chamfered forged-steel housing collar blending the loading gate solidly into the receiver cheek
+        inner_l = [
+            np.array([lx0 - bevel, side_sign * y_inner, lz0 - bevel]),
+            np.array([lx1 + bevel, side_sign * y_inner, lz0 - bevel]),
+            np.array([lx1 + bevel, side_sign * y_inner, lz1 + bevel]),
+            np.array([lx0 - bevel, side_sign * y_inner, lz1 + bevel]),
+        ]
+        outer_l = [
+            np.array([lx0, side_sign * y_plate_outer, lz0]),
+            np.array([lx1, side_sign * y_plate_outer, lz0]),
+            np.array([lx1, side_sign * y_plate_outer, lz1]),
+            np.array([lx0, side_sign * y_plate_outer, lz1]),
+        ]
+        parts.append(_make_prism_quads(inner_l, outer_l, v_range=V_STEEL, cap_outer=False, cap_inner=True))
+
+        # Deep soot-black recessed interior cartridge throat floor (strictly proud of y_base!)
+        throat_back_thick = y_throat_floor - y_inner
+        parts.append(
+            _make_box(
+                x_c,
+                side_sign * (y_inner + 0.5 * throat_back_thick),
+                z_load,
+                port_len + 0.002,
+                throat_back_thick,
+                port_h + 0.002,
+                v_range=V_THROAT,
+            )
+        )
+
+        # Recessed dark inner throat walls (4 sides around the open aperture from y_throat_floor to y_bezel_outer)
+        cav_d = y_bezel_outer - y_throat_floor
+        cav_cy = side_sign * (y_throat_floor + 0.5 * cav_d)
+        # Inner cavity ceiling/floor/front/rear dark liner strips (0.8mm inset inside brass bezel)
+        parts.append(_make_box(x_c, cav_cy, az1 + 0.0004, port_len, cav_d - 0.0006, 0.0008, v_range=V_THROAT))
+        parts.append(_make_box(x_c, cav_cy, az0 - 0.0004, port_len, cav_d - 0.0006, 0.0008, v_range=V_THROAT))
+        parts.append(_make_box(ax0 - 0.0004, cav_cy, z_load, 0.0008, cav_d - 0.0006, port_h, v_range=V_THROAT))
+        parts.append(_make_box(ax1 + 0.0004, cav_cy, z_load, 0.0008, cav_d - 0.0006, port_h, v_range=V_THROAT))
+
+        # Gleaming hammered-brass outer loading-gate bezel (4 bold frame bars proud of cheek plate!)
+        bez_d = y_bezel_outer - y_throat_floor
+        bez_cy = side_sign * (y_throat_floor + 0.5 * bez_d)
+        parts.append(_make_box(x_c, bez_cy, az1 + 0.5 * bezel_h, port_len + 2.0 * bezel_w, bez_d, bezel_h, v_range=V_BRASS))
+        parts.append(_make_box(x_c, bez_cy, az0 - 0.5 * bezel_h, port_len + 2.0 * bezel_w, bez_d, bezel_h, v_range=V_BRASS))
+        parts.append(_make_box(ax0 - 0.5 * bezel_w, bez_cy, z_load, bezel_w, bez_d, port_h + 0.0006, v_range=V_BRASS))
+        parts.append(_make_box(ax1 + 0.5 * bezel_w, bez_cy, z_load, bezel_w, bez_d, port_h + 0.0006, v_range=V_BRASS))
+
+        # Stepped brass rear thumb-entry lip (guides cartridge nose straight into dark opening!)
+        parts.append(
+            _make_box(
+                ax0 - bezel_w - 0.0025,
+                side_sign * (y_plate_outer + 0.0008),
+                z_load,
+                0.0045,
+                0.0022,
+                0.0090,
+                v_range=V_BRASS,
+            )
+        )
+
+        # Inward-angled brushed spring-steel loading gate spoon occupying front 52% of aperture,
+        # leaving a bold dark 21mm x 14.5mm cartridge mouth wide open on the rear 48%!
+        parts.append(
+            _make_angled_gate_leaf(
+                x0=x_c - 0.001,
+                x1=ax1 - 0.0008,
+                z0=az0 + 0.0012,
+                z1=az1 - 0.0012,
+                y_hinge=y_plate_outer - 0.0004,
+                y_tip=y_throat_floor + 0.0018,
+                thick=0.0014,
+                side_sign=side_sign,
+                v_range=V_SPOON,
+            )
+        )
+
+        # Forged-steel connecting bridge between glyph bar bottom and loading gate top (when adjacent)
+        if gz0 > lz1 - 0.001 and (gz0 - lz1) < 0.012:
+            br_z0, br_z1 = lz1 - 0.0005, gz0 + 0.0005
+            br_d = y_plate_outer - y_inner
+            parts.append(
+                _make_box(
+                    x_c,
+                    side_sign * (y_inner + 0.5 * br_d),
+                    0.5 * (br_z0 + br_z1),
+                    min(bar_len, port_len + 2.0 * bezel_w) - 0.002,
+                    br_d,
+                    max(0.0015, br_z1 - br_z0),
+                    v_range=V_STEEL,
+                )
+            )
+
+        # 4 forged square brass studs anchoring the receiver cheek plate (lean & gothic)
+        for rx in (gx0 + 0.0025, gx1 - 0.0025):
+            for rz in (gz1 - 0.0016, gz0 + 0.0016):
+                parts.append(
+                    _make_box(
+                        rx,
+                        side_sign * (y_plate_outer + 0.0005),
+                        rz,
+                        0.0024,
+                        0.0018,
+                        0.0024,
+                        v_range=V_BRASS,
+                    )
+                )
+
+        side_info[side_key] = {
+            "y_base_md3": round(float(side_sign * y_base), 5),
+            "y_glyph_bed_md3": round(float(side_sign * y_glyph_bed), 5),
+            "y_glyph_glow_md3": round(float(side_sign * y_glyph_glow), 5),
+            "y_plate_outer_md3": round(float(side_sign * y_plate_outer), 5),
+            "y_bezel_outer_md3": round(float(side_sign * y_bezel_outer), 5),
+            "glyph_center_md3": [round(float(x_c), 5), round(float(side_sign * y_glyph_glow), 5), round(float(z_glyph), 5)],
+            "glyph_center_native": _md3_to_native([x_c, side_sign * y_glyph_glow, z_glyph]),
+            "glyph_normal_md3": [0.0, float(side_sign), 0.0],
+            "glyph_normal_native": [float(-side_sign), 0.0, 0.0],
+            "glyph_slot_centers_native": [
+                _md3_to_native([sx, side_sign * y_glyph_glow, z_glyph]) for sx in slot_centers_x
+            ],
+            "load_port_face_md3": [round(float(x_c), 5), round(float(side_sign * y_bezel_outer), 5), round(float(z_load), 5)],
+            "load_port_face_native": _md3_to_native([x_c, side_sign * y_bezel_outer, z_load]),
+        }
+
+    # 3. Underside Breech Cartridge Feed Port (cleanly ahead of lever hinge so 40-frame swing clears it)
+    x_under = max(x_c + 0.016, float(pivot[0]) + 0.036 * lev_scale)
+    # Measure receiver underside Z near x_under so the brass breech port seats flush against the receiver body
+    u_mask = (
+        (base_pts[:, 0] >= x_under - 0.024)
+        & (base_pts[:, 0] <= x_under + 0.024)
+        & (np.abs(base_pts[:, 1]) <= 0.022)
+    )
+    if np.any(u_mask):
+        z_under_meas = float(np.percentile(base_pts[u_mask, 2], 10))
+        z_under = max(z_under_hint - 0.006, min(z_under_hint + 0.018, z_under_meas))
+    else:
+        z_under = z_under_hint
+
+    u_len, u_w = 0.040, 0.0125
+    u_bez = 0.0034
+    u_depth = 0.0052
+    # Embedded top of underside trough -> outer brass rim facing -Z
+    z_u_top = z_under + 0.006
+    z_u_throat = z_under - 0.0012
+    z_u_rim = z_u_throat - u_depth
+    # Dark soot underside feed trough floor
+    parts.append(
+        _make_box(
+            x_under,
+            0.0,
+            0.5 * (z_u_top + z_u_throat),
+            u_len + 0.002,
+            u_w + 0.002,
+            z_u_top - z_u_throat,
+            v_range=V_THROAT,
+        )
+    )
+    # 4 brass bezel bars framing the underside breech throat
+    parts.append(_make_box(x_under, +(0.5 * u_w + 0.5 * u_bez), 0.5 * (z_u_top + z_u_rim), u_len + 2.0 * u_bez, u_bez, z_u_top - z_u_rim, v_range=V_BRASS))
+    parts.append(_make_box(x_under, -(0.5 * u_w + 0.5 * u_bez), 0.5 * (z_u_top + z_u_rim), u_len + 2.0 * u_bez, u_bez, z_u_top - z_u_rim, v_range=V_BRASS))
+    parts.append(_make_box(x_under - 0.5 * u_len - 0.5 * u_bez, 0.0, 0.5 * (z_u_top + z_u_rim), u_bez, u_w, z_u_top - z_u_rim, v_range=V_BRASS))
+    parts.append(_make_box(x_under + 0.5 * u_len + 0.5 * u_bez, 0.0, 0.5 * (z_u_top + z_u_rim), u_bez, u_w, z_u_top - z_u_rim, v_range=V_BRASS))
+    # Brushed steel underside cartridge lifter ramp in front half of underside throat
+    parts.append(
+        _make_box(
+            x_under + 0.008,
+            0.0,
+            z_u_throat - 0.0016,
+            0.019,
+            u_w - 0.0022,
+            0.0016,
+            v_range=V_SPOON,
+        )
+    )
+
+    bay_p, bay_n, bay_uv, bay_t = _concat_meshes(parts)
+    load_center_md3 = np.array([x_c, 0.0, z_load], dtype=np.float64)
+    glyph_r_md3 = np.array([x_c, - (y_base_r + 0.0031), z_glyph], dtype=np.float64)
+    glyph_l_md3 = np.array([x_c, + (y_base_l + 0.0031), z_glyph], dtype=np.float64)
+
+    meta = {
+        "load_center_md3": load_center_md3,
+        "glyph_r_md3": glyph_r_md3,
+        "glyph_l_md3": glyph_l_md3,
+        "loading_slot": {
+            "center_md3": [round(float(v), 5) for v in load_center_md3],
+            "center_native": _md3_to_native(load_center_md3),
+            "right_face_native": side_info["right"]["load_port_face_native"],
+            "left_face_native": side_info["left"]["load_port_face_native"],
+            "underside_native": _md3_to_native([x_under, 0.0, z_u_rim]),
+            "aperture_len_m": port_len,
+            "aperture_height_m": port_h,
+            "recess_depth_m": round(float((y_base_r + 0.0084) - (y_base_r + 0.0014)), 5),
+        },
+        "glyph_channels": {
+            "capacity": capacity,
+            "spacing_m": glyph_spacing,
+            "slot_width_m": glyph_slot_w,
+            "slot_height_m": glyph_slot_h,
+            "recess_depth_m": 0.0042,
+            "right": side_info["right"],
+            "left": side_info["left"],
+        },
+    }
+    return bay_p, bay_n, bay_uv, bay_t, meta
+
+
+def build_rifle_mechanism(slot, base_pts, mech_skin, recv_skin=None):
+    """Build articulated under-receiver finger-loop lever, sliding breech bolt,
+    and physically recessed cartridge loading slot & engraved bullet-glyph receiver bay
+    + 40-frame animation + authoritative tags.
+    """
     slot_id = slot["slot_id"]
     ns_info = NIGHT_STUDY_MAP.get(slot_id)
     capacity = int(slot.get("capacity") or (ns_info[2] if ns_info and ns_info[2] else 5))
@@ -2049,6 +2589,12 @@ def build_rifle_mechanism(slot, base_pts, mech_skin):
     ]
     bolt_p, bolt_n, bolt_uv, bolt_t = _concat_meshes(bolt_parts)
 
+    # 3. Physically integrated receiver cheek plates: recessed cartridge loading gates + underside
+    #    breech throat + carved bullet-glyph channels built directly into the rifle receiver.
+    bay_p, bay_n, bay_uv, bay_t, bay_meta = build_rifle_receiver_bay(
+        slot_id, capacity, base_pts, pivot, bolt_c, lev_scale
+    )
+
     # Bake 40 frames (30 fps):
     #   0      : rest / closed
     #   1..24  : rearm (lever pivots downward/forward 52 deg around +Y along LEVER_REARM_KEYS; bolt slides -X)
@@ -2085,7 +2631,9 @@ def build_rifle_mechanism(slot, base_pts, mech_skin):
         bolt_frames.append(_transform_surface(bolt_p, bolt_n, bolt_c, eye3, np.array([bolt_x, 0.0, 0.0])))
         tag_lev_frames.append((pivot, lev_rot))
 
+    bay_skin = recv_skin if recv_skin is not None else mech_skin
     extra_surfaces = [
+        ("weapon_receiver_bay", bay_skin, bay_uv, bay_t, [(bay_p, bay_n)]),
         ("weapon_lever", mech_skin, lev_uv, lev_t, lev_frames),
         ("weapon_bolt", mech_skin, bolt_uv, bolt_t, bolt_frames),
     ]
@@ -2095,11 +2643,18 @@ def build_rifle_mechanism(slot, base_pts, mech_skin):
         [float(lo[0]) + 0.62 * float(hi[0] - lo[0]), 0.0, float(pivot[2]) + 0.015],
         dtype=np.float64,
     )
+    load_pos = bay_meta["load_center_md3"]
+    glyph_r_pos = bay_meta["glyph_r_md3"]
+    glyph_l_pos = bay_meta["glyph_l_md3"]
     tags = [
         ("tag_grip", [(zero3, eye3)] * num_frames),
         ("tag_muzzle", [(muzzle_pos, eye3)] * num_frames),
         ("tag_lever", tag_lev_frames),
         ("tag_support_grip", [(support_pos, eye3)] * num_frames),
+        ("tag_load_slot", [(load_pos, eye3)] * num_frames),
+        ("tag_glyph_mount", [(glyph_r_pos, eye3)] * num_frames),
+        ("tag_glyph_mount_r", [(glyph_r_pos, eye3)] * num_frames),
+        ("tag_glyph_mount_l", [(glyph_l_pos, eye3)] * num_frames),
     ]
     clips = {
         "rest": {"start": 0, "count": 1},
@@ -2113,6 +2668,8 @@ def build_rifle_mechanism(slot, base_pts, mech_skin):
         "lever_scale": round(float(lev_scale), 4),
         "throw_deg": throw_deg,
         "bolt_travel_m": round(float(bolt_travel), 5),
+        "loading_slot": bay_meta["loading_slot"],
+        "glyph_channels": bay_meta["glyph_channels"],
     }
     return num_frames, extra_surfaces, tags, clips, mechanism, capacity
 
@@ -2373,9 +2930,12 @@ def write_slot(
         mech_skin = mechanism_metal_skin(
             merged_grade, skins_written, skin_cache, theme_name=tex_style["theme"]
         )
+        recv_skin = rifle_receiver_skin(
+            merged_grade, skins_written, skin_cache, theme_name=tex_style["theme"]
+        )
         base_pts = pos_arr.reshape(-1, 3)
         num_frames, extra_surfaces, tags, clips, mechanism, capacity = build_rifle_mechanism(
-            slot, base_pts, mech_skin
+            slot, base_pts, mech_skin, recv_skin=recv_skin
         )
     else:
         base_pts = pos_arr.reshape(-1, 3)

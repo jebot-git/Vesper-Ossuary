@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 2.15,
   "model": "models/furnace_glutton.md3",
-  "skin": "skins/furnace_glutton_e8772b997471.tga",
+  "skin": "skins/furnace_glutton_ad97a5f5a6b1.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.145
     ]
   },
-  "byte_size": 617828,
+  "byte_size": 1079492,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 666,
     "vertices": 1998,
@@ -86,7 +98,7 @@
     "author": "kooow",
     "url": "https://opengameart.org/content/glutton-demon",
     "license": "CC0 1.0",
-    "source_path": "/tmp/vesper_cc0_enemies_cache/glutton-demon/glutton_final_0.blend"
+    "source_path": "glutton-demon/glutton_final_0.blend"
   },
-  "md3_sha256": "63cd571034a7f759bc3fbc7b2dc7852bdb57bbb625b45b216d3cb41908dc745b"
+  "md3_sha256": "7ed16454f2473e341841368f353fed28d129d0f69fb534d6fbb4c19558b0180e"
 }

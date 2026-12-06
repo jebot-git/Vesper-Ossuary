@@ -9,9 +9,9 @@
   "floating": true,
   "target_height_m": 1.45,
   "model": "models/lure_drifter.md3",
-  "skin": "skins/lure_drifter_d416e1f036f1.tga",
+  "skin": "skins/lure_drifter_620bac618017.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.45
     ]
   },
-  "byte_size": 274028,
+  "byte_size": 478988,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 284,
     "vertices": 852,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "d6d8aebbcff38925f4b17370a3bd1303ac78f058befacbde9d3c46799c9dfd5b"
+  "md3_sha256": "cc77143a46e0eb3682bef4e05f67fb4bd3d0a4d25844837bb0be85fd936706f5"
 }

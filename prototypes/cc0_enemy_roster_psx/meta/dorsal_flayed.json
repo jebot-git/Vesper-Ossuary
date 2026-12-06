@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 1.88,
   "model": "models/dorsal_flayed.md3",
-  "skin": "skins/dorsal_flayed_07c9eb3ec47c.tga",
+  "skin": "skins/dorsal_flayed_75fca5490ee5.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.88
     ]
   },
-  "byte_size": 293828,
+  "byte_size": 513572,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 306,
     "vertices": 918,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "577472f620a5d7dfdbb691833756046b2a472c2639d92e30af117260fcc1a5f0"
+  "md3_sha256": "5fa111266d90dc390005f9aed2c9a035b81fde880f827b6a582cd9f5543c0edb"
 }

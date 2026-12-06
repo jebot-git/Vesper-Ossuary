@@ -49,6 +49,10 @@ Stage denizens beside each other at a common scale on the two-metre grid. Vary h
 
 Keep **all assets low-triangle**. Spend geometry on the outer contour, articulation, openings, grips and gameplay-readable weak points. Use UV-mapped textures for stitching, grain, engraving, corrosion, cracks and other surface detail. Preserve the role-specific budgets and shared atlas rules in [AGENTS.md](AGENTS.md). Check the textured asset under actual dungeon lighting from both encounter and hand-held viewing distances.
 
+## Angular modeling
+
+Build visible forms from cut planes, tapered triangular or rectangular beams, wedges and mitred frames. Heads, joints, limbs, eyes and fittings should read as angular shapes from the side as well as the front. Use a painted glint, pupil or crease for small detail. Avoid sphere, cylinder, cone and torus primitives and smoothly revolved or subdivided silhouettes. Preserve hard edges at changes of plane through export and animation. Apply the same rule to visible source-derived meshes while preserving the scale, equipment fit and encounter cues of the original design.
+
 ## Renderer and audio
 
 Use Gouraud shading for dungeon architecture, enemies and items. On arches and ribs, interpolate the response to each fixture between corners and preserve hard masonry edges. Baked occlusion keeps window shadows sharp. Use broad damp highlights for exposed tissue, warm transmission for backlit thin membranes, and painted veins and bruising for close-range anatomy. Use broad lighting gradients to describe the form, painted textures for fine anatomy and wear, and emissive marks for combat information that must remain visible in darkness.

@@ -6,7 +6,7 @@ from shutil import copy2
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
-    "player": "rig.json arm-skins.bin psx-arm-skins.bin psx-doppel-parts.json controls-models.bin weapon-motion.bin field-manual.pdf",
+    "player": "rig.json arm-skins.bin psx-arm-skins.bin psx-doppel-parts.json controls-models.bin weapon-motion.bin",
     "dungeon": "denizen-motion.bin",
     "combat": "anatomy.json attacks.json balance.json player-weapons.json",
     "armour": "catalog.json",
@@ -19,6 +19,39 @@ ASSETS = {
     "audio/foley/sources": "README.md LICENSE-Conner.txt",
 }
 
+# Legacy foley/combat WAVs completely superseded by prototypes/sfx_redesign/
+RETIRED_FOLEY_STEMS = {
+    "armour_equip", "climb", "descent_complete", "exert", "gate",
+    "holster_draw", "holster_seat", "hurt", "inventory_full", "jump",
+    "land", "lift_dock", "lift_start", "pack_close", "pack_open",
+    "stash", "tallow_on", "thunder", "watch_off", "watch_on",
+    "item_mercy_phial_pickup", "item_mercy_phial_drop", "item_salt_purse_drop",
+}
+RETIRED_COMBAT_CONTACT_STEMS = {
+    "counter", "guard", "hit", "intercept", "open", "riposte", "weakpoint",
+}
+
+
+def _retired_legacy_wav(relative: Path) -> bool:
+    parts = relative.parts
+    stem = relative.stem
+    if len(parts) >= 3 and parts[0] == "audio" and parts[1] == "foley":
+        if stem in RETIRED_FOLEY_STEMS:
+            return True
+        if stem.startswith(("district_", "architecture_", "step_")):
+            return True
+    if len(parts) >= 4 and parts[0] == "audio" and parts[1] == "combat":
+        sub = parts[2]
+        if sub == "weapon":
+            return True
+        if sub == "contact" and stem in RETIRED_COMBAT_CONTACT_STEMS:
+            return True
+        if sub == "enemy" and (
+            stem.endswith("-alert") or stem.endswith("-death") or stem.startswith("attack-")
+        ):
+            return True
+    return False
+
 
 def stage(destination, engine):
     assets=dict(ASSETS)
@@ -30,7 +63,10 @@ def stage(destination, engine):
             copy2(source, target)
     for folder in ("combat", "foley"):
         for source in (ROOT / "audio" / folder).rglob("*.wav"):
-            target = destination / source.relative_to(ROOT)
+            rel = source.relative_to(ROOT)
+            if _retired_legacy_wav(rel):
+                continue
+            target = destination / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             copy2(source, target)
     redesign = Path("prototypes/sfx_redesign")
@@ -68,7 +104,7 @@ def stage(destination, engine):
         target = destination / relic / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(source, target)
-    # PSX rhythm enemies and equipment use the same validated MD3/TGA loader.
+    # PSX dungeon enemies and equipment use the same validated MD3/TGA loader.
     pickup_pack = Path("prototypes/psx_backpack_pickups")
     for package, key in ((Path("prototypes/cc0_enemy_roster_psx"), "enemies"),
                          (pickup_pack, "entries"),
@@ -80,6 +116,10 @@ def stage(destination, engine):
             # source manifest is used for a local build.
             retired = set(json.loads("[" + (ROOT / "combat/retired-pickups.inc").read_text() + "]"))
             entries = [e for e in data[key] if e["id"] not in retired]
+            by_id = {e["id"]: e for e in entries}
+            for required_id in ("trail_sack", "bullet_pouch", "grimoire", "parchment_map"):
+                if required_id not in by_id:
+                    raise ValueError(f"Missing required PSX backpack asset in manifest: {required_id}")
             counts = {name: sum(e["category"] == name for e in entries)
                       for name in ("backpack", "pickup", "casket", "round")}
             counts.update(total=len(entries), unique_skins=len({e["skin"] for e in entries}),
@@ -102,18 +142,29 @@ def stage(destination, engine):
             target = destination / package / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             copy2(source, target)
-    # Source recordings are kept separately; ship only the playlist and its
-    # explicitly named runtime WAVs, never private source/download metadata.
-    playlist = ROOT / "audio/rhythm/playlist.json"
-    if playlist.is_file():
-        data = json.loads(playlist.read_text())
-        for relative in ["audio/rhythm/playlist.json", *(track["audio"] for track in data["tracks"] if track.get("audio_present", True))]:
-            source = (ROOT / relative).resolve()
-            if not source.is_relative_to((ROOT / "audio/rhythm").resolve()) or not source.is_file():
-                raise ValueError(f"Invalid rhythm asset: {relative}")
-            target = destination / source.relative_to(ROOT)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            copy2(source, target)
+    # Stage the 16 destructible Saturn/PSX floor decorations (manifest + MD3s + TGA skins).
+    decor_pack = Path("prototypes/psx_decorations")
+    decor_manifest = ROOT / decor_pack / "manifest.json"
+    if not decor_manifest.is_file():
+        raise ValueError(f"Missing PSX decorations manifest: {decor_manifest}")
+    decor_data = json.loads(decor_manifest.read_text())
+    decor_entries = decor_data.get("decorations", decor_data.get("entries", []))
+    if len(decor_entries) != 16:
+        raise ValueError(f"Expected 16 PSX decorations, found {len(decor_entries)}")
+    decor_files = {Path("manifest.json")}
+    for entry in decor_entries:
+        decor_files.add(Path(entry["model"]))
+        skins = entry.get("skins", [entry["skin"]] if "skin" in entry else [])
+        if not skins:
+            raise ValueError(f"Missing PSX decoration skin: {entry['model']}")
+        decor_files.update(Path(skin) for skin in skins)
+    for relative in sorted(decor_files):
+        source = (ROOT / decor_pack / relative).resolve()
+        if relative.is_absolute() or not source.is_relative_to((ROOT / decor_pack).resolve()) or not source.is_file():
+            raise ValueError(f"Invalid PSX decoration asset: {relative}")
+        target = destination / decor_pack / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copy2(source, target)
     licenses = destination / "licenses"
     licenses.mkdir(exist_ok=True)
     for name in ("jplspatial", "libmysofa", "zlib", "json"):

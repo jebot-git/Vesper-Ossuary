@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 0.8,
   "model": "models/silt_slug.md3",
-  "skin": "skins/silt_slug_6a8ea25f4dfd.tga",
+  "skin": "skins/silt_slug_8bdaf565e91b.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       0.8
     ]
   },
-  "byte_size": 238028,
+  "byte_size": 416108,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 244,
     "vertices": 732,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "a0e2444b3cbbde4a89279e8bef31bbc20f0d09794934bebfcba6d6151baf6f78"
+  "md3_sha256": "aedf3ccbed36f936b1c6afc9d7ef2668d8a2ab2dfa58b9a2f529d5942bebf9f3"
 }

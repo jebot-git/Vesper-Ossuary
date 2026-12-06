@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 2.05,
   "model": "models/chasm_crawler.md3",
-  "skin": "skins/chasm_crawler_9780fc9362f4.tga",
+  "skin": "skins/chasm_crawler_a2343e993b02.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.05
     ]
   },
-  "byte_size": 335228,
+  "byte_size": 585884,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 352,
     "vertices": 1056,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "b750e4e86c6af23ceaf7fb7b3cd870d8c6365d7996612c2e7d500d9e442a6ab6"
+  "md3_sha256": "a21a73d6a484061bea93a8e72e0c98fcc3cc61b8a22b789d86551446ef7bf788"
 }

@@ -2,13 +2,13 @@
   "schema_version": 1,
   "style": "saturn_psx_angular",
   "counts": {
-    "total": 19,
-    "backpack": 2,
+    "total": 21,
+    "backpack": 4,
     "pickup": 7,
     "casket": 5,
     "round": 5,
-    "unique_skins": 19,
-    "unique_md3_sha256": 19
+    "unique_skins": 21,
+    "unique_md3_sha256": 21
   },
   "into_the_radius_contract": {
     "design_doc": "DESIGN.md",
@@ -38,7 +38,7 @@
       "category": "backpack",
       "style": "saturn_psx_angular",
       "model": "models/trail_sack.md3",
-      "skin": "skins/trail_sack_c6c25f9879e1.tga",
+      "skin": "skins/trail_sack_3a7cdff51e52.tga",
       "tex_size": 256,
       "frames": 24,
       "fps": 15,
@@ -107,10 +107,10 @@
           0.003
         ]
       },
-      "map_unfold_max_travel_m": 0.2193,
+      "map_unfold_max_travel_m": 0.0,
       "surfaces": 1,
-      "triangles": 588,
-      "vertices": 1764,
+      "triangles": 572,
+      "vertices": 1716,
       "bounds_rest_m": {
         "min": [
           -0.2269,
@@ -120,12 +120,12 @@
         "max": [
           0.034,
           0.2501,
-          0.2091
+          0.194
         ],
         "size": [
           0.2609,
           0.4551,
-          0.5011
+          0.486
         ]
       },
       "bounds_all_m": {
@@ -137,12 +137,11 @@
         "max": [
           0.034,
           0.2514,
-          0.3343
+          0.1994
         ]
       },
-      "byte_size": 380300,
-      "md3_sha256": "3f436c4fd8632499a3b7c2efeb430885cf10888cb1b166f996f50e43d1c48880",
-      "title": "Deep-Ward Trail Sack"
+      "byte_size": 370508,
+      "md3_sha256": "25835a9c85a945ec59a54cfa18f1a9f49a0ed6fd7b8506fa672cedaa128a8ee8"
     },
     {
       "id": "bullet_pouch",
@@ -217,8 +216,258 @@
         ]
       },
       "byte_size": 19492,
-      "md3_sha256": "92c180250b5d82a85eeb67488b3e0b5e34e51ccc169d4384df213a20674296d7",
-      "title": "Five-Pocket Cartridge Belt Purse"
+      "md3_sha256": "92c180250b5d82a85eeb67488b3e0b5e34e51ccc169d4384df213a20674296d7"
+    },
+    {
+      "id": "parchment_map",
+      "name": "Folding Square Vellum Map",
+      "title": "Folding Square Vellum Map",
+      "category": "backpack",
+      "style": "saturn_psx_angular",
+      "model": "models/parchment_map.md3",
+      "skin": "skins/parchment_map.tga",
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "folded": {
+          "start": 0,
+          "count": 1
+        },
+        "unfold": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_map_surface"
+      ],
+      "native_axes": "+X right, +Y up, +Z toward reader (-Z forward)",
+      "square_half_extent_m": 0.15,
+      "folded_area_ratio": 0.25,
+      "native_sockets_f23_m": {
+        "tag_origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tag_map_surface": [
+          0.0,
+          0.15,
+          0.002
+        ]
+      },
+      "native_bounds_folded_f0_m": {
+        "min": [
+          -0.075,
+          -0.0,
+          -0.002
+        ],
+        "max": [
+          0.075,
+          0.15,
+          0.017
+        ],
+        "size": [
+          0.15,
+          0.15,
+          0.019
+        ]
+      },
+      "native_bounds_mid_f11_m": {
+        "min": [
+          -0.15,
+          -0.0,
+          -0.002
+        ],
+        "max": [
+          0.15,
+          0.15,
+          0.007
+        ],
+        "size": [
+          0.3,
+          0.15,
+          0.009
+        ]
+      },
+      "native_bounds_unfolded_f23_m": {
+        "min": [
+          -0.15,
+          0.0,
+          -0.002
+        ],
+        "max": [
+          0.15,
+          0.3,
+          0.002
+        ],
+        "size": [
+          0.3,
+          0.3,
+          0.004
+        ]
+      },
+      "surfaces": 1,
+      "triangles": 192,
+      "vertices": 576,
+      "bounds_rest_m": {
+        "min": [
+          -0.017,
+          -0.075,
+          -0.0
+        ],
+        "max": [
+          0.002,
+          0.075,
+          0.15
+        ],
+        "size": [
+          0.019,
+          0.15,
+          0.15
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.1561,
+          -0.15,
+          -0.0
+        ],
+        "max": [
+          0.002,
+          0.1535,
+          0.3
+        ]
+      },
+      "byte_size": 124508,
+      "md3_sha256": "05b65790fd4daac4173eea26e43704d078b7fca0b405fb9006c48c2550b5ff20"
+    },
+    {
+      "id": "grimoire",
+      "name": "Chained Infirmary Grimoire",
+      "title": "Chained Infirmary Grimoire",
+      "category": "backpack",
+      "style": "saturn_psx_angular",
+      "model": "models/grimoire.md3",
+      "skin": "skins/grimoire.tga",
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "closed": {
+          "start": 0,
+          "count": 1
+        },
+        "open": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_pages",
+        "tag_page_l",
+        "tag_page_r"
+      ],
+      "native_axes": "+X right, +Y up, +Z toward reader (-Z forward)",
+      "native_sockets_f23_m": {
+        "tag_origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tag_grip": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tag_pages": [
+          0.0,
+          0.0,
+          0.008
+        ],
+        "tag_page_l": [
+          -0.0728,
+          0.0,
+          0.008
+        ],
+        "tag_page_r": [
+          0.0728,
+          0.0,
+          0.008
+        ]
+      },
+      "native_bounds_closed_f0_m": {
+        "min": [
+          -0.0767,
+          -0.093,
+          -0.0208
+        ],
+        "max": [
+          0.068,
+          0.076,
+          0.0254
+        ],
+        "size": [
+          0.1447,
+          0.169,
+          0.0462
+        ]
+      },
+      "native_bounds_open_f23_m": {
+        "min": [
+          -0.1385,
+          -0.093,
+          -0.0375
+        ],
+        "max": [
+          0.14,
+          0.076,
+          0.008
+        ],
+        "size": [
+          0.2785,
+          0.169,
+          0.0455
+        ]
+      },
+      "surfaces": 1,
+      "triangles": 558,
+      "vertices": 1674,
+      "bounds_rest_m": {
+        "min": [
+          -0.0254,
+          -0.068,
+          -0.093
+        ],
+        "max": [
+          0.0208,
+          0.0767,
+          0.076
+        ],
+        "size": [
+          0.0462,
+          0.1447,
+          0.169
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.1333,
+          -0.14,
+          -0.093
+        ],
+        "max": [
+          0.0523,
+          0.141,
+          0.076
+        ]
+      },
+      "byte_size": 356564,
+      "md3_sha256": "e75e6ff4056d89d149a6ab66c508b7aaa7ef754986d13ddaf93bd31d1ebc2585"
     },
     {
       "id": "mercy_phial",

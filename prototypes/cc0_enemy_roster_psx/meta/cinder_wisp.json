@@ -9,9 +9,9 @@
   "floating": true,
   "target_height_m": 1.55,
   "model": "models/cinder_wisp.md3",
-  "skin": "skins/cinder_wisp_a9c1bf04d1d0.tga",
+  "skin": "skins/cinder_wisp_4be6cd25865b.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.55
     ]
   },
-  "byte_size": 326228,
+  "byte_size": 570164,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 342,
     "vertices": 1026,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "57c76eade18e68775b7fb8ce2e751e0105614586668c71accb25fcf0d33ac85d"
+  "md3_sha256": "3538a156f7d9e2f310b0f3978ab4f101707a976b3121044b82217e8721f862fc"
 }

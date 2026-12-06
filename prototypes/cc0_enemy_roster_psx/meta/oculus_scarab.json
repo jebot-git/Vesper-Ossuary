@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 0.78,
   "model": "models/oculus_scarab.md3",
-  "skin": "skins/oculus_scarab_df1bf3ced4e1.tga",
+  "skin": "skins/oculus_scarab_1c7baded71af.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       0.78
     ]
   },
-  "byte_size": 313628,
+  "byte_size": 548156,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 328,
     "vertices": 984,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "285d25b2a79c6a31c2aed9b040f2dba767b97254a68a9d5357281ff01b7cacda"
+  "md3_sha256": "973f46529622902553445b553b53e902b62cdf591d413ee4ef47b3af960037b2"
 }

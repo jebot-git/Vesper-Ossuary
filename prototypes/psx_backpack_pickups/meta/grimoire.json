@@ -1,0 +1,125 @@
+{
+  "id": "grimoire",
+  "name": "Chained Infirmary Grimoire",
+  "title": "Chained Infirmary Grimoire",
+  "category": "backpack",
+  "style": "saturn_psx_angular",
+  "model": "models/grimoire.md3",
+  "skin": "skins/grimoire.tga",
+  "tex_size": 256,
+  "frames": 24,
+  "fps": 15,
+  "clips": {
+    "closed": {
+      "start": 0,
+      "count": 1
+    },
+    "open": {
+      "start": 0,
+      "count": 24
+    }
+  },
+  "tags": [
+    "tag_origin",
+    "tag_grip",
+    "tag_pages",
+    "tag_page_l",
+    "tag_page_r"
+  ],
+  "native_axes": "+X right, +Y up, +Z toward reader (-Z forward)",
+  "native_sockets_f23_m": {
+    "tag_origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tag_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tag_pages": [
+      0.0,
+      0.0,
+      0.008
+    ],
+    "tag_page_l": [
+      -0.0728,
+      0.0,
+      0.008
+    ],
+    "tag_page_r": [
+      0.0728,
+      0.0,
+      0.008
+    ]
+  },
+  "native_bounds_closed_f0_m": {
+    "min": [
+      -0.0767,
+      -0.093,
+      -0.0208
+    ],
+    "max": [
+      0.068,
+      0.076,
+      0.0254
+    ],
+    "size": [
+      0.1447,
+      0.169,
+      0.0462
+    ]
+  },
+  "native_bounds_open_f23_m": {
+    "min": [
+      -0.1385,
+      -0.093,
+      -0.0375
+    ],
+    "max": [
+      0.14,
+      0.076,
+      0.008
+    ],
+    "size": [
+      0.2785,
+      0.169,
+      0.0455
+    ]
+  },
+  "surfaces": 1,
+  "triangles": 558,
+  "vertices": 1674,
+  "bounds_rest_m": {
+    "min": [
+      -0.0254,
+      -0.068,
+      -0.093
+    ],
+    "max": [
+      0.0208,
+      0.0767,
+      0.076
+    ],
+    "size": [
+      0.0462,
+      0.1447,
+      0.169
+    ]
+  },
+  "bounds_all_m": {
+    "min": [
+      -0.1333,
+      -0.14,
+      -0.093
+    ],
+    "max": [
+      0.0523,
+      0.141,
+      0.076
+    ]
+  },
+  "byte_size": 356564,
+  "md3_sha256": "e75e6ff4056d89d149a6ab66c508b7aaa7ef754986d13ddaf93bd31d1ebc2585"
+}

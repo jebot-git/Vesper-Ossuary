@@ -70,10 +70,7 @@ public final class DungeonActivity extends SDLActivity {
             }
             String shading = getIntent().getStringExtra("shading");
             if (!"wrap".equals(shading) && !"sheen".equals(shading)) shading = "gouraud";
-            String style = getIntent().getStringExtra("nocte_mode");
-            if (!"standard".equals(style) && !"fury".equals(style)
-                    && !"wallrun".equals(style) && !"chain".equals(style)) style = "corridor";
-            return new String[]{"--dungeon", "--rhythm-combat", "--nocte-mode", style,
+            return new String[]{"--dungeon",
                     "--shading", shading, "--root", new File(getFilesDir(), "game").getAbsolutePath()};
         } catch (IOException error) {
             Log.e("VesperOssuary", "Could not extract game assets", error);

@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 0.85,
   "model": "models/gutter_crawler.md3",
-  "skin": "skins/gutter_crawler_b94028a6446e.tga",
+  "skin": "skins/gutter_crawler_6d440e8b6833.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       0.85
     ]
   },
-  "byte_size": 351428,
+  "byte_size": 614180,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 370,
     "vertices": 1110,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "ce03376bba969d2bae4d548c1cee03b9bf76cf95b67e8ef9314daa46a830c5d8"
+  "md3_sha256": "63e3b978f0b177c931a6179c81f8b6ee63a09a5c3c964627424b0bdf5208f2db"
 }

@@ -7,7 +7,7 @@ namespace vesper::vr {
 struct ReloadGesture {
     enum Stage { Empty, Carry, Seat } stage=Empty;
     bool insert(bool held,Vec3 offset){
-        const bool near=length(offset)<=.105f;
+        const bool near=length(offset)<=.130f;
         if(held){stage=near?Seat:Carry;return false;}
         stage=Empty;return near;
     }
@@ -39,39 +39,89 @@ struct BreechFlick {
         return 0;
     }
 };
-// Body-relative yaw keeps ordinary turns, pitch cocking and wrist roll out
-// of the cylinder gesture. One swift, continuous stroke produces one event.
+// Body-relative yaw and hand-local lateral X translation keep ordinary aiming,
+// forward thrusts and vertical raises out of the cylinder gesture while making
+// sideways wrist/forearm flicks responsive and effortless.
 struct CylinderFlick {
     std::optional<iron::Quaternion> previous,previousWorld;
-    float travel=0,elapsed=0,quiet=0;
+    std::optional<Vec3> previousPos;
+    float travel=0,elapsed=0,latTravel=0,latElapsed=0,quiet=0;
     bool armed=true;
-    int sample(iron::Quaternion relative,iron::Quaternion world,float dt){
+    // One-flick-per-grip-press latch: once a flick toggles the cylinder while
+    // grip is held, ignore further flicks until grip is completely released.
+    bool gripLatched=false;
+    void releaseGrip(){*this={};}
+    int sampleLatched(bool gripHeld,iron::Quaternion relative,iron::Quaternion world,float dt,
+                      std::optional<Vec3> handPos=std::nullopt){
+        if(!gripHeld){*this={};return 0;}
+        if(gripLatched){
+            previous=relative;previousWorld=world;previousPos=handPos;
+            travel=elapsed=latTravel=latElapsed=quiet=0;
+            return 0;
+        }
+        const int dir=sample(relative,world,dt,handPos);
+        if(dir!=0)gripLatched=true;
+        return dir;
+    }
+    int sample(iron::Quaternion relative,iron::Quaternion world,float dt,
+               std::optional<Vec3> handPos=std::nullopt){
         if(dt<=0 || dt>.08f){*this={};return 0;}
-        if(!previous){previous=relative;previousWorld=world;return 0;}
+        if(!previous){previous=relative;previousWorld=world;previousPos=handPos;return 0;}
         const auto step=iron::compose(relative,hands::inverse(*previous));
         const auto physical=iron::compose(world,hands::inverse(*previousWorld));
         previous=relative;
         previousWorld=world;
+        Vec3 localDelta{};
+        float linearSpeed=0.f;
+        if(handPos && previousPos){
+            const Vec3 worldDelta=*handPos-*previousPos;
+            const float dist=length(worldDelta);
+            if(dist>.35f){*this={};return 0;}
+            localDelta=rotate(hands::inverse(world),worldDelta);
+            linearSpeed=dist/dt;
+        }
+        previousPos=handPos;
         const float lateral=std::hypot(step.x,step.z);
         const float angle=2*std::atan2(step.w<0?-step.y:step.y,std::abs(step.w));
         if(std::hypot(angle,2*lateral)>.65f){*this={};return 0;}
         if(!armed){
-            quiet=std::hypot(angle,2*lateral)<.60f*dt?quiet+dt:0;
-            if(quiet>=.13f){armed=true;quiet=0;}
+            const bool rotQuiet=std::hypot(angle,2*lateral)<.60f*dt;
+            const bool posQuiet=linearSpeed<.25f;
+            quiet=(rotQuiet && posQuiet)?quiet+dt:0;
+            if(quiet>=.10f){armed=true;quiet=0;}
             return 0;
         }
+        // 1. Hand-local lateral X translation flick (clear dominance over Y and Z).
+        if(handPos){
+            const float vLat=localDelta.x/dt;
+            const float vOther=std::hypot(localDelta.y,localDelta.z)/dt;
+            if(std::abs(vLat)>=.42f && std::abs(vLat)>=1.65f*vOther){
+                if(latTravel*localDelta.x<0 || latElapsed+dt>.34f)latTravel=latElapsed=0;
+                latTravel+=localDelta.x;
+                latElapsed+=dt;
+                if(std::abs(latTravel)>=.055f){
+                    const int direction=latTravel>0?1:-1;
+                    armed=false;
+                    travel=elapsed=latTravel=latElapsed=0;
+                    return direction;
+                }
+            }else{
+                latTravel=latElapsed=0;
+            }
+        }
+        // 2. Lenient body-relative yaw flick (strict yaw dominance over pitch/roll).
         const float handMotion=2*std::hypot(physical.y,std::hypot(physical.x,physical.z));
-        if(std::abs(angle)<1.55f*dt || std::abs(step.y)<1.50f*lateral || handMotion<1.20f*dt){
+        if(std::abs(angle)<1.22f*dt || std::abs(step.y)<1.60f*lateral || handMotion<.90f*dt){
             travel=elapsed=0;
             return 0;
         }
-        if(travel*angle<0 || elapsed+dt>.24f)travel=elapsed=0;
+        if(travel*angle<0 || elapsed+dt>.34f)travel=elapsed=0;
         travel+=angle;
         elapsed+=dt;
-        if(std::abs(travel)<.27f)return 0;
+        if(std::abs(travel)<.19f)return 0;
         const int direction=travel>0?1:-1;
         armed=false;
-        travel=elapsed=0;
+        travel=elapsed=latTravel=latElapsed=0;
         return direction;
     }
 };

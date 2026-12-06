@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 1.22,
   "model": "models/gale_hound.md3",
-  "skin": "skins/gale_hound_2607be7e9bed.tga",
+  "skin": "skins/gale_hound_f1ea6cc3066c.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.22
     ]
   },
-  "byte_size": 326228,
+  "byte_size": 570164,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 342,
     "vertices": 1026,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "7aad021943407b2625eac8f55ba5c058b899fa2fc06a35d7117d48684f948e4f"
+  "md3_sha256": "73602f97d675893ee3b615d8690eb5535fc670ae50fd6c8ef4866e59ec1c0275"
 }

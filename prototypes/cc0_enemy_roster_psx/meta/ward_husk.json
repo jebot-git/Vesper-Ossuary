@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 1.78,
   "model": "models/ward_husk.md3",
-  "skin": "skins/ward_husk_ccb3a6d39d14.tga",
+  "skin": "skins/ward_husk_eb0367615ff0.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.78
     ]
   },
-  "byte_size": 419828,
+  "byte_size": 733652,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 446,
     "vertices": 1338,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "e6e128221694ed705308414d0ecc58d2edb849258636df32be19304afca5e698"
+  "md3_sha256": "dcc54168bb807f7f92a3d3daec42871282c17f2e3cf9a5b310a3393638bdcd4a"
 }

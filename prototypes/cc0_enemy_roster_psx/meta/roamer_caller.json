@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 2.08,
   "model": "models/roamer_caller.md3",
-  "skin": "skins/roamer_caller_086304478ddf.tga",
+  "skin": "skins/roamer_caller_f495895318a4.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.08
     ]
   },
-  "byte_size": 340628,
+  "byte_size": 595316,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 358,
     "vertices": 1074,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "f7fd2a1127a89ef471b4ec8e4aed9842f01419a5efb7e7af8d76446d62aea8ac"
+  "md3_sha256": "cdab6e79d57a7eab823ad4a7437c01f5e75286652c467c4c0122fdefe95a5e37"
 }

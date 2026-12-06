@@ -107,6 +107,21 @@ int main(int argc,char** argv) try {
         const auto played=ears(mixer,48000);
         require(played[0]>0 && played[1]>0,"Redesigned enemy cue missing or inaudible");
     }
+    // Verify inanimate decoration shatter foley cues (stone/ceramic/wood/metal) are resident and audible.
+    for(const auto& path:{
+            vesper::sfx::environment("arch_04_glaze_kiln_crack"),
+            vesper::sfx::environment("arch_03_orchard_glass"),
+            vesper::sfx::foley("item_glass_phial_drop"),
+            vesper::sfx::foley("item_brass_key_drop"),
+            vesper::sfx::foley("step_wood_1"),
+            vesper::sfx::foley("land"),
+            vesper::sfx::combat("contact_parry_steel")}){
+        mixer.silence();
+        const SoundEvent event{path,{0,0,-1},.88f,SoundPriority::Normal};
+        mixer.update({}, {&event,1}, "", 1);
+        const auto played=ears(mixer,24000);
+        require(played[0]>0 && played[1]>0,"Inanimate decoration shatter foley cue missing or inaudible");
+    }
     {
         std::ifstream psxStream(std::filesystem::path(argv[1])/"prototypes/cc0_enemy_roster_psx/manifest.json");
         require(bool(psxStream),"Missing PSX enemy roster manifest");
@@ -173,6 +188,28 @@ int main(int argc,char** argv) try {
     require(std::all_of(played.begin(),played.end(),[](float v){return v==0;}),"paused music did not silence");
     mixer.music(.4,1.,1.f,true);mixer.mix(played);
     require(std::abs(played[0]-12800.f/32768.f)<.0001f,"music resume did not reseek");
+    mixer.silence();
+    // Verify weather-synchronized rain bed layering and storm-only thunder gating.
+    const std::string thunderCue=vesper::sfx::environment("storm_thunder_crack");
+    const SoundEvent thunderEvent{thunderCue,{0,0,-2.f},1.f,SoundPriority::Normal};
+    mixer.setWeather(OutdoorWeather::MistyDay,true);
+    mixer.update({},{&thunderEvent,1},"",1);
+    const auto mistyThunder=ears(mixer,16000);
+    require(mistyThunder[0]==0 && mistyThunder[1]==0,"MistyDay must suppress thunder and rain bed");
+    mixer.setWeather(OutdoorWeather::MoonlitNight,true);
+    mixer.update({},{&thunderEvent,1},"",2);
+    const auto nightThunder=ears(mixer,16000);
+    require(nightThunder[0]==0 && nightThunder[1]==0,"MoonlitNight must suppress thunder and rain bed");
+    mixer.setWeather(OutdoorWeather::RainyStorm,true);
+    mixer.update({},{},"",3);
+    const auto stormRainOut=ears(mixer,24000);
+    require(stormRainOut[0]>0 && stormRainOut[1]>0,"RainyStorm outdoors must layer rain bed");
+    mixer.silence();
+    mixer.setWeather(OutdoorWeather::RainyStorm,false);
+    mixer.update({},{&thunderEvent,1},"",4);
+    const auto stormThunder=ears(mixer,48000);
+    require(stormThunder[0]>0 && stormThunder[1]>0,"RainyStorm must play synchronized thunder crack");
+    mixer.setWeather(OutdoorWeather::MoonlitNight,false);
     mixer.silence();
 
     DungeonAudio device(argv[1]);

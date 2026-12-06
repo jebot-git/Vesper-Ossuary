@@ -1,19 +1,25 @@
 #EXTM3U
-#EXTINF:246.880,Pro Se Salva (Remix)
-0dd0740b-ba10-4643-ba2f-7690cb9d5c0d.wav
-#EXTINF:180.520,Ante Portas
-a298d373-a591-4f03-8e2a-64d87d04da20.wav
-#EXTINF:247.640,Lower the Ladder
-7ca2a76b-a79f-4f88-8ec3-9f193ee6541e.wav
+#EXTINF:69.720,Nocte Tacita Intro
+ee9c358d-c5e9-44ad-9661-6c518ee03b57.wav
 #EXTINF:189.800,Nocte Tacita Advancing
 694b8e5c-3515-49f2-a540-ea9ee5344647.wav
 #EXTINF:203.200,Nocte Tacita Combat
 a92ed4c9-2d86-4679-a5c9-7db4556a3a1e.wav
-#EXTINF:69.720,Nocte Tacita Intro
-ee9c358d-c5e9-44ad-9661-6c518ee03b57.wav
-#EXTINF:301.200,Ash on My Sleeve
-6320f3d2-33c4-4118-9b3f-df13612e0047.wav
-#EXTINF:243.760,Pro Se Salva
-e75b11aa-3e15-43ee-b177-f2bd63745126.wav
-#EXTINF:183.600,Iron Liturgy
+#EXTINF:157.360,Ante Portas Intro
+4b30c695-6faf-4d6b-873e-079635ddc78e.wav
+#EXTINF:180.520,Ante Portas Advancing
+a298d373-a591-4f03-8e2a-64d87d04da20.wav
+#EXTINF:247.640,Ante Portas Combat
+7ca2a76b-a79f-4f88-8ec3-9f193ee6541e.wav
+#EXTINF:183.600,Pro Se Salva Intro
 aced4b9d-9365-4bfd-b2cc-f6c4867ae94c.wav
+#EXTINF:246.880,Pro Se Salva Advancing
+0dd0740b-ba10-4643-ba2f-7690cb9d5c0d.wav
+#EXTINF:243.760,Pro Se Salva Combat
+e75b11aa-3e15-43ee-b177-f2bd63745126.wav
+#EXTINF:132.080,Ritual of the Organ Intro
+9ef573e2-5dcc-4a56-acb9-1e463446e9cd.wav
+#EXTINF:157.920,Ritual of the Organ Advancing
+8d01b1fe-f73e-48d0-ae4d-a7f63272bc8d.wav
+#EXTINF:182.400,Ritual of the Organ Combat
+487bd1b6-8519-4f18-8782-7a451d859739.wav

@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 1.65,
   "model": "models/slag_toad.md3",
-  "skin": "skins/slag_toad_74b565ccd9cc.tga",
+  "skin": "skins/slag_toad_4a6966b95843.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.65
     ]
   },
-  "byte_size": 266828,
+  "byte_size": 466412,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 276,
     "vertices": 828,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "efb23d9fc6eb2c35fe6abd56327d4b40d48be9a4dc23dcd3b0c869369d3f75c8"
+  "md3_sha256": "3873e9f8d66b1b2c15c78231b83d584f7c4b61801871651f3f19d9109509709e"
 }

@@ -8,13 +8,26 @@
 
 namespace vesper::vr {
 
+// Atmospheric distant fog-of-war curve shared between shader setup and run audits:
+// immediate adjacent rooms (<= startDist) remain crisp and clear, while distant
+// multi-hop corridor views smoothly shroud into dark dungeon mist.
+struct DistantFogConfig {
+    static constexpr float startDist=5.5f;
+    static constexpr float falloffRate=0.22f;
+    static constexpr float maxOpacity=0.78f;
+    static float hazeAt(float dist) noexcept {
+        const float farDist=std::max(0.f,dist-startDist);
+        return farDist>0.f?(1.f-std::exp(-farDist*falloffRate))*maxOpacity:0.f;
+    }
+};
+
 inline constexpr std::array<const char*,8> districtNames{
     "Quarantine Close","Anatomical Theatre","Cinder Pumpworks","Winter Conservatory",
     "Flooded Chancel","Astral Scriptorium","Mourning Viaduct","Inverted Reliquary"
 };
 inline const char* dungeonStyleName(int level) { return districtNames.at(level); }
 
-struct ChestMount {iron::Vec3 latch,inward,along;};
+struct ChestMount {iron::Vec3 latch,inward,along,sill{};};
 struct FoldDoor {iron::Vec3 center,outward;float halfWidth;bool sealed;float height=2.35f;};
 struct LookingGlass {iron::Vec3 center,inward;float halfWidth;};
 // Reachable window apertures and silvered mirrors. Index zero is the mirror;
@@ -24,6 +37,12 @@ struct BreakablePane {
     iron::Vec3 center,inward;
     float halfWidth,halfHeight;
     bool broken;
+    bool isWindow() const noexcept { return index > 0; }
+    iron::Vec3 outward() const noexcept { return inward * -1.f; }
+    float sillY() const noexcept { return center.y - halfHeight; }
+    iron::Vec3 sillCenter() const noexcept { return {center.x, center.y - halfHeight, center.z}; }
+    iron::Vec3 outsidePoint(float offsetMeters = .72f) const noexcept { return sillCenter() + outward() * offsetMeters; }
+    iron::Vec3 insidePoint(float offsetMeters = .85f) const noexcept { return sillCenter() + inward * offsetMeters; }
     std::optional<float> intercept(iron::Vec3 a,iron::Vec3 b)const{
         if(broken)return {};
         const auto travel=b-a;
@@ -46,11 +65,33 @@ struct GateVista {
     uint32_t seed;
     std::vector<DungeonFixture> fixtures;
     bool outdoors=false;
+    size_t electricFirst=0,electricCount=0;
     struct Scissor {int x,y,width,height;};
+    bool portalUnobstructed(const dungeon::DungeonRoom& cell,iron::Vec3 eye)const{
+        const float facing=iron::dot(center-eye,outward);
+        if(facing<=-.045f)return false;
+        const iron::Vec3 sideDir{outward.z,0,-outward.x};
+        const iron::Vec3 eyeFlat{eye.x,0,eye.z};
+        for(float frac:{0.f,-.65f,.65f}){
+            const iron::Vec3 probe=center+sideDir*(halfWidth*frac)-outward*.04f;
+            if(cell.lineOfSight(eyeFlat,{probe.x,0,probe.z}))return true;
+        }
+        return false;
+    }
     std::optional<Scissor> scissor(iron::Vec3 eye,const avp::Matrix& vp,int width,int pixelsHigh)const{
         const float facing=iron::dot(center-eye,outward);
-        if(facing<=.0001f)return {};
-        const iron::Vec3 side{outward.z*halfWidth,0,-outward.x*halfWidth},up{0,height,0};
+        const iron::Vec3 sideDir{outward.z,0,-outward.x};
+        if(facing<=.0001f){
+            // A stereo eye can straddle z=0 by a few centimetres right before
+            // the head center triggers room crossing. Keep the portal open when
+            // the eye is physically inside the open doorway throat.
+            const auto rel=eye-center;
+            if(facing>-.045f && std::abs(iron::dot(rel,sideDir))<halfWidth &&
+               rel.y>=-.015f && rel.y<=height)
+                return Scissor{0,0,width,pixelsHigh};
+            return {};
+        }
+        const iron::Vec3 side=sideDir*halfWidth,up{0,height,0};
         std::array<iron::Vec3,4> clip;
         const std::array points{center-side,center+side,center+side+up,center-side+up};
         for(int i=0;i<4;++i){
@@ -79,7 +120,57 @@ struct GateVista {
         bottom=std::max(-1.f,bottom);top=std::min(1.f,top);
         if(left>=right || bottom>=top)return {};
         const int x=int(std::floor((left+1)*.5f*width)),y=int(std::floor((bottom+1)*.5f*pixelsHigh));
-        return Scissor{x,y,int(std::ceil((right+1)*.5f*width))-x,int(std::ceil((top+1)*.5f*pixelsHigh))-y};
+        return GateVista::Scissor{x,y,int(std::ceil((right+1)*.5f*width))-x,int(std::ceil((top+1)*.5f*pixelsHigh))-y};
+    }
+};
+// Localized exterior view portal behind a broken indoor window: strictly masks
+// the real full-scale 3D roofscape() gothic cityscape to the pointed-arch opening.
+struct WindowPortal {
+    iron::Vec3 sillCenter,outward;
+    float halfWidth,spring,rise,height;
+    float archHeightAt(float u) const noexcept {
+        const float q=.5f+.5f*std::min(1.f,std::abs(u));
+        return spring+rise*std::sqrt(std::max(0.f,1.f-q*q))/.8660254f;
+    }
+    std::optional<GateVista::Scissor> scissor(iron::Vec3 eye,const avp::Matrix& vp,int width,int pixelsHigh) const {
+        const float facing=iron::dot(sillCenter-eye,outward);
+        const iron::Vec3 sideDir{outward.z,0,-outward.x};
+        if(facing<=.0001f){
+            const auto rel=eye-sillCenter;
+            if(facing>-.045f && std::abs(iron::dot(rel,sideDir))<halfWidth &&
+               rel.y>=-.015f && rel.y<=height)
+                return GateVista::Scissor{0,0,width,pixelsHigh};
+            return {};
+        }
+        const iron::Vec3 side=sideDir*(halfWidth+.02f),up{0,height+.02f,0};
+        std::array<iron::Vec3,4> clip;
+        const std::array points{sillCenter-side-iron::Vec3{0,.01f,0},sillCenter+side-iron::Vec3{0,.01f,0},
+                                sillCenter+side+up,sillCenter-side+up};
+        for(int i=0;i<4;++i){
+            const auto p=points[i];
+            auto row=[&](int k){return vp[k]*p.x+vp[k+4]*p.y+vp[k+8]*p.z+vp[k+12];};
+            clip[i]={row(0),row(1),row(3)};
+        }
+        float left=1,right=-1,bottom=1,top=-1;
+        auto include=[&](iron::Vec3 v){
+            const float x=v.x/v.z,y=v.y/v.z;
+            left=std::min(left,x);right=std::max(right,x);
+            bottom=std::min(bottom,y);top=std::max(top,y);
+        };
+        constexpr float front=.0001f;
+        for(int i=0;i<4;++i){
+            const auto a=clip[i],b=clip[(i+1)%4];
+            if(a.z>=front)include(a);
+            if((a.z>=front)!=(b.z>=front)){
+                auto edge=a+(b-a)*((front-a.z)/(b.z-a.z));
+                edge.z=front;include(edge);
+            }
+        }
+        left=std::max(-1.f,left);right=std::min(1.f,right);
+        bottom=std::max(-1.f,bottom);top=std::min(1.f,top);
+        if(left>=right || bottom>=top)return {};
+        const int x=int(std::floor((left+1)*.5f*width)),y=int(std::floor((bottom+1)*.5f*pixelsHigh));
+        return GateVista::Scissor{x,y,int(std::ceil((right+1)*.5f*width))-x,int(std::ceil((top+1)*.5f*pixelsHigh))-y};
     }
 };
 struct InscriptionMount { iron::Vec3 center,inward; float halfWidth; };
@@ -100,9 +191,14 @@ struct DungeonArt {
     std::vector<BreakablePane> panes;
     std::vector<FoldDoor> doors;
     std::vector<GateVista> vistas;
+    std::vector<WindowPortal> windowPortals;
     iron::WorldMesh beyond;
+    iron::WorldMesh electricAir,beyondElectric;
+    iron::WorldMesh windowSky;
     std::optional<ChestMount> chest,secondChest;
     iron::WorldMesh mesh;
+    size_t outdoorSkyStart=0; // When room.outdoors, vertex offset of roofscape() in mesh.
+    OutdoorWeather weather=OutdoorWeather::MoonlitNight;
     std::vector<DungeonFixture> fixtures;
 };
 
@@ -161,11 +257,13 @@ public:
     }
     void addDoor(FoldDoor gate){data.doors.push_back(gate);}
     void setChest(ChestMount mount,bool second){(second?data.secondChest:data.chest)=mount;}
+    const std::optional<ChestMount>& chestMount(bool second)const{return second?data.secondChest:data.chest;}
+    const std::vector<BreakablePane>& panes()const{return data.panes;}
     void addMirror(Vec3 foot,Vec3 inward,float halfWidth){
         const Vec3 axis{inward.z,0,-inward.x};
         const auto center=foot+up*1.25f+inward*.025f;
         const bool broken=brokenGlass&1u;
-        const auto c=center+inward*.002f;
+        const auto c=center+inward*.006f;
         const auto normal=world(center+inward)-world(center);
         data.panes.push_back({0,world(c),normal,halfWidth,.55f,broken});
         quad(center-axis*(halfWidth+.033f)-up*.583f,center+axis*(halfWidth+.033f)-up*.583f,
@@ -175,7 +273,7 @@ public:
              broken?Paint{Slate,{.045f,.038f,.047f}}:silver);
         if(broken){
             for(int side:{-1,1}){
-                auto corner=c+inward*.002f+axis*(side*halfWidth);
+                auto corner=c+inward*.006f+axis*(side*halfWidth);
                 tri(corner-up*.55f,corner-up*.24f,corner-axis*(side*.12f)-up*.55f,silver);
                 tri(corner+up*.55f,corner-axis*(side*.16f)+up*.55f,corner+up*.38f,silver);
             }
@@ -197,6 +295,55 @@ public:
         int tile=int(m.tile);
         data.mesh.push_back({world(p),m.color,((tile%4)*128+6.5f+115*u)/512,
                                       ((tile/4)*128+6.5f+115*v)/512,m.lit?3.f:2.f});
+    }
+    void reliefVertex(Vec3 p,Paint m,float u,float v,bool luminous=false) {
+        int tile=int(m.tile);
+        data.mesh.push_back({world(p),m.color,((tile%4)*128+6.5f+115*u)/512,
+                                      ((tile/4)*128+6.5f+115*v)/512,luminous?7.f:(m.lit?3.f:2.f)});
+    }
+    void reliefQuad(Vec3 a,Vec3 b,Vec3 c,Vec3 d,Paint m,bool luminous=false) {
+        reliefVertex(a,m,0,1,luminous);reliefVertex(b,m,1,1,luminous);reliefVertex(c,m,1,0,luminous);
+        reliefVertex(a,m,0,1,luminous);reliefVertex(c,m,1,0,luminous);reliefVertex(d,m,0,0,luminous);
+    }
+    // Weather-tagged exterior vertex: 10 = dynamic lightning bolt, 11 = slanted storm rain, 12 = misty day horizon veil.
+    void weatherVertex(Vec3 p,Vec3 col,float u,float v,float materialTag) {
+        data.mesh.push_back({world(p),col,u,v,materialTag});
+    }
+    // Delicate airborne electrical micro-arc filament & ionized mote suspended
+    // in gravity-shifted air volumes (stored in data.electricAir, never walls).
+    void electricSpark(Vec3 a,Vec3 b,float r,Vec3 col,float uPhase=.5f){
+        const Vec3 dir=b-a;
+        const float len=length(dir);
+        if(len<1e-4f)return;
+        const Vec3 axis=dir*(1.f/len);
+        const Vec3 ref=std::abs(axis.y)<.9f?up:Vec3{1,0,0};
+        const Vec3 u=iron::unit(cross(axis,ref));
+        const Vec3 v=iron::unit(cross(axis,u));
+        const float pu=std::clamp(uPhase,0.f,1.f);
+        auto push=[&](Vec3 p,float vt){
+            data.electricAir.push_back({world(p),col,pu,std::clamp(vt,0.f,1.f),9.f});
+        };
+        constexpr int sides=3;
+        for(int i=0;i<sides;++i){
+            const float a0=2.f*pi*i/sides,a1=2.f*pi*(i+1)/sides;
+            const Vec3 d0=(u*std::cos(a0)+v*std::sin(a0))*r;
+            const Vec3 d1=(u*std::cos(a1)+v*std::sin(a1))*r;
+            push(a+d0,0.f);push(a+d1,0.f);push(b+d1,1.f);
+            push(a+d0,0.f);push(b+d1,1.f);push(b+d0,1.f);
+        }
+    }
+    void electricMote(Vec3 c,float r,Vec3 col,float uPhase=.5f){
+        const float pu=std::clamp(uPhase,0.f,1.f);
+        auto push=[&](Vec3 p,float vt){
+            data.electricAir.push_back({world(p),col,pu,std::clamp(vt,0.f,1.f),9.f});
+        };
+        const Vec3 top=c+up*(r*1.35f),bot=c-up*(r*1.35f);
+        const std::array<Vec3,4> ring{{c+Vec3{r,0,0},c+Vec3{0,0,r},c+Vec3{-r,0,0},c+Vec3{0,0,-r}}};
+        for(int i=0;i<4;++i){
+            const Vec3& p0=ring[i],p1=ring[(i+1)%4];
+            push(top,1.f);push(p0,.5f);push(p1,.5f);
+            push(bot,0.f);push(p1,.5f);push(p0,.5f);
+        }
     }
     void tri(Vec3 a,Vec3 b,Vec3 c,Paint m) {
         vertex(a,m,0,1);vertex(b,m,1,1);vertex(c,m,.5f,0);
@@ -311,7 +458,7 @@ public:
     }
     static constexpr float windowRim=.085f;
     void window(Vec3 o,Vec3 x,Vec3 inward,float w,float h,Paint frame,Paint glass,bool actualLight,
-                const Paint* masonry=nullptr,float wallTop=0,int paneIndex=-1,float thickness=0,float wallTileM=1.f) {
+                const Paint* masonry=nullptr,float wallTop=0,int paneIndex=-1,float thickness=0,float wallTileM=1.f,int district=0) {
         const float r=w*.5f,spring=h*.64f,rise=h-spring;
         const auto recess=inward*(-(thickness>0?std::min(.06f,thickness*.5f):.06f)),face=o+recess;
         const auto outer=thickness>0?inward*(-thickness):recess;
@@ -335,22 +482,74 @@ public:
             const auto a=face+x*(l*r),b=face+x*(t*r),c=crownR+recess,d=crownL+recess;
             const float u0=(l+1)*.5f,u1=(t+1)*.5f,v0=1-(d.y-face.y)/h,v1=1-(c.y-face.y)/h;
             if(broken){
-                // The perimeter keeps a few pointed slivers caught under the lead.
-                if(i%3==0)tri(d,c,(d+c)*.5f-up*(.055f+.012f*i),glass);
+                // Pointed broken-glass fangs clinging to the upper arch lead & bottom sill.
+                if(i%2==0){
+                    const float fang=.075f+.018f*float((i*5)%4);
+                    const auto tip=(d+c)*.5f-up*fang+inward*.006f;
+                    vertex(d,glass,u0,v0);vertex(c,glass,u1,v1);vertex(tip,glass,.5f*(u0+u1),std::min(1.f,.5f*(v0+v1)+fang/h));
+                }
+                if(i%3==1){
+                    const float tooth=.065f+.022f*float((i*3)%3);
+                    const auto tip=(a+b)*.5f+up*tooth+inward*.005f;
+                    vertex(a,glass,u0,1);vertex(b,glass,u1,1);vertex(tip,glass,.5f*(u0+u1),std::max(0.f,1.f-tooth/h));
+                }
                 continue;
             }
             vertex(a,glass,u0,1);vertex(b,glass,u1,1);vertex(c,glass,u1,v1);
             vertex(a,glass,u0,1);vertex(c,glass,u1,v1);vertex(d,glass,u0,v0);
         }
+        if(broken){
+            (void)district;
+            // Register a localized exterior view portal just behind the outer
+            // jamb reveal so ControlsGL projects the real full-scale 3D
+            // roofscape() gothic cityscape strictly through this pointed arch,
+            // preserving jagged glass fangs, muntin stubs & reveals in front.
+            if(paneIndex>=0){
+                const Vec3 portalSill=world(o+outer-inward*.010f);
+                const Vec3 portalOut=iron::unit(world(o-inward)-world(o));
+                data.windowPortals.push_back({portalSill,portalOut,r,spring,rise,h});
+            }
+            for(int s:{-1,1}){
+                // Side-jamb jagged glass slivers jutting inward into the breach.
+                for(int k=0;k<3;++k){
+                    const float y0=spring*(.16f+.28f*k),y1=y0+.15f;
+                    const float jut=.085f+.025f*float((k+1)%2);
+                    const auto p0=face+x*(s*r)+up*y0,p1=face+x*(s*r)+up*y1;
+                    const auto tip=face+x*(s*(r-jut))+up*(.5f*(y0+y1))+inward*.008f;
+                    const float us=s<0?0.f:1.f,ut=s<0?jut/w:1.f-jut/w;
+                    vertex(p0,glass,us,1.f-y0/h);vertex(p1,glass,us,1.f-y1/h);vertex(tip,glass,ut,1.f-.5f*(y0+y1)/h);
+                }
+            }
+            // Scattered fallen glass shards resting along the window sill ledge.
+            for(int k=0;k<4;++k){
+                const float u=-.62f+.42f*k;
+                const auto p=face+x*(u*r)+up*.020f+inward*.018f;
+                const auto p1=p+x*.052f-inward*.016f,p2=p+x*.018f+inward*.036f+up*.012f;
+                vertex(p,glass,.5f+.5f*u,.92f);vertex(p1,glass,.55f+.5f*u,.96f);vertex(p2,glass,.52f+.5f*u,.88f);
+            }
+        }
         if(thickness<=0)quad(o-x*r,o+x*r,face+x*r,face-x*r,frame);
         for(int s:{-1,1}) {
             auto at=o+x*(s*r);
             quad(at,at+outer,at+outer+up*spring,at+up*spring,frame);
-            rod(face+x*(s*r*.35f)+up*.035f,face+x*(s*r*.35f)+up*(h*.82f),.025f,frame);
+            if(broken){
+                // Splintered muntin stubs anchored cleanly to the sill & upper arch stone.
+                const float archTopY=archPoint(o,x,w,spring,rise,s*.35f).y-o.y;
+                rod(face+x*(s*r*.35f)+up*.020f,face+x*(s*r*.35f)+up*(.14f+.03f*(s>0)),.024f,frame);
+                rod(face+x*(s*r*.35f)+up*(archTopY-.13f),face+x*(s*r*.35f)+up*(archTopY+.015f),.024f,frame);
+            }else{
+                rod(face+x*(s*r*.35f)+up*.035f,face+x*(s*r*.35f)+up*(h*.82f),.025f,frame);
+            }
         }
         const auto sillRail=face+up*.012f;
         rod(sillRail-x*(r+windowRim),sillRail+x*(r+windowRim),.067f,frame);
-        rod(face-x*r+up*spring+inward*.02f,face+x*r+up*spring+inward*.02f,.027f,frame);
+        if(broken){
+            // Snapped transom stubs jutting from left and right jambs.
+            rod(face-x*r+up*spring+inward*.02f,face-x*(r*.62f)+up*(spring-.03f)+inward*.02f,.025f,frame);
+            rod(face+x*(r*.66f)+up*(spring+.02f)+inward*.02f,face+x*r+up*spring+inward*.02f,.025f,frame);
+        }else{
+            rod(face-x*r+up*spring+inward*.02f,face+x*r+up*spring+inward*.02f,.027f,frame);
+        }
         if(actualLight) fixture(FixtureKind::Window,face+up*(h*.56f),iron::unit(inward-up*.22f),broken);
     }
     void fixture(FixtureKind kind,Vec3 p,Vec3 dir,bool broken=false){
@@ -755,23 +954,44 @@ inline void reliquary(Workshop& w,float x,float z,int part) {
 // physical corner reveals another elevation rather than the edge of a set.
 inline void envelope(Workshop& w,float x,float z,int level,int part) {
     if(level==0) {
-        w.panel({-x-1,-.57f,-z-1},across*(2*x+2),depth*(2*z+2),{Brick,{.36f,.34f,.33f}},.8f);
+        w.panel({-x-3,-.57f,-z-3},across*(2*x+6),depth*(2*z+6),{Brick,{.28f,.26f,.26f}},.8f);
+        const int halfBays=std::max(2,int(std::ceil((z+1.5f)/2.2f)));
+        const Paint warmWindow{Lozenge,{.94f,.72f,.36f},true};
         for(int side:{-1,1}) {
-            float wall=side*(x+.52f);
-            for(int bay=-1;bay<=1;++bay) {
-                float cz=bay*2.2f,top=2.68f+.45f*((bay+part+2)%3);
+            float wall=side*(x+.68f);
+            for(int bay=-halfBays;bay<=halfBays;++bay) {
+                float cz=bay*2.2f,top=2.68f+.45f*(((bay+part+8)%3+3)%3);
                 w.panel({wall,-.57f,cz-1.06f},depth*2.12f,up*(top+.57f),soot,1.1f);
+                // Projecting stone buttress pier between bays for crisp 3D relief.
+                w.block({wall-side*.12f,top*.42f,cz-1.08f},{.14f,top*.52f,.14f},stone,.9f);
                 auto door=Vec3{wall-side*.025f,-.55f,cz};
-                w.block(door+up*.79f,{.03f,.79f,.39f},oak);
+                w.block(door+up*.79f,{.05f,.79f,.39f},oak);
                 w.arch(door-across*(side*.08f),depth,.82f,1.20f,.43f,.083f,stone);
-                w.block(door+up*(top+.34f),{.11f,.12f,1.1f},stone);
+                // Upper lit lancet dormer window set into the facade.
+                if((bay+part+8)%2==0){
+                    const Vec3 win{wall-side*.06f,1.88f,cz};
+                    w.block(win,{.05f,.34f,.24f},stone);
+                    w.block(win-across*(side*.045f),{.015f,.28f,.17f},warmWindow);
+                }
+                w.block(door+up*(top+.34f),{.15f,.12f,1.12f},stone);
                 w.tri({wall,top,cz-1.08f},{wall,top,cz+1.08f},{wall,top+1.14f,cz},slate);
-                w.rod({wall-side*.11f,top,cz-1.08f},{wall-side*.11f,top+1.15f,cz},.065f,stone);
+                w.rod({wall-side*.14f,top,cz-1.08f},{wall-side*.14f,top+1.15f,cz},.065f,stone);
                 if(bay==0)w.lantern(door-across*(side*.26f)+depth*.52f,FixtureKind::Sconce,.93f,true);
+            }
+            // Second deeper building row behind the front street wall for real
+            // multi-plane architectural parallax when viewed from Escher flights.
+            const float backWall=side*(x+3.8f);
+            for(int bay=-halfBays;bay<=halfBays;++bay){
+                const float cz=bay*2.5f+.9f;
+                const float h=3.8f+.65f*(((bay*3+part+12)%4+4)%4);
+                w.block({backWall,h*.5f-1.2f,cz},{.95f,h*.5f+1.2f,1.08f},soot,1.4f);
+                w.tri({backWall-side*.96f,h,cz-1.12f},{backWall-side*.96f,h,cz+1.12f},{backWall-side*.96f,h+1.45f,cz},slate);
+                if((bay+part+12)%3==0)
+                    w.block({backWall-side*.98f,h-.85f,cz},{.02f,.36f,.22f},warmWindow);
             }
         }
         for(int side:{-1,1})w.block({side*(x-.15f),-.30f,-z-.36f},{.70f,.27f,.24f},stone);
-        w.panel({-x,-.57f,-z-.55f},across*(2*x),up*2.2f,soot,1.1f);
+        w.panel({-x-1.2f,-.57f,-z-.55f},across*(2*x+2.4f),up*2.8f,soot,1.1f);
         w.arch({0,-.57f,-z-.47f},across,1.12f,1.56f,.67f,.12f,stone);
         return;
     }
@@ -981,6 +1201,42 @@ inline void floorWithThresholds(Workshop& w,const dungeon::DungeonRoom& room,
 inline void paving(Workshop& w,const dungeon::DungeonRoom& room,
                    const std::vector<FloorGateBand>& floorBands={}) {
     auto surface=deck[room.level];
+    float minFloorY=1e8f;
+    for(const auto& f:room.floors)
+        minFloorY=std::min({minFloorY,f.height(f.minX,f.minZ),f.height(f.maxX,f.maxZ)});
+    for(const auto& s:room.sectors)
+        for(const auto& p:s.corners)minFloorY=std::min(minFloorY,p.y);
+    if(!std::isfinite(minFloorY) || minFloorY>1e7f)minFloorY=0.f;
+    // Compute global stair step grids along X and Z so side-by-side stair
+    // WalkRects always share identical tread heights and riser planes.
+    float stairMinX=1e9f,stairMaxX=-1e9f,stairMinZ=1e9f,stairMaxZ=-1e9f;
+    for(const auto& f:room.floors){
+        if(f.surface!=dungeon::Surface::Stairs)continue;
+        if(std::abs(f.slopeX)>.0001f){stairMinX=std::min(stairMinX,f.minX);stairMaxX=std::max(stairMaxX,f.maxX);}
+        if(std::abs(f.slopeZ)>.0001f){stairMinZ=std::min(stairMinZ,f.minZ);stairMaxZ=std::max(stairMaxZ,f.maxZ);}
+    }
+    const int globalStepsX=(stairMaxX>stairMinX+1e-4f)?std::max(1,int(std::ceil((stairMaxX-stairMinX)/.16f))):0;
+    const int globalStepsZ=(stairMaxZ>stairMinZ+1e-4f)?std::max(1,int(std::ceil((stairMaxZ-stairMinZ)/.16f))):0;
+    auto buildStairCuts=[](float lo,float hi,float gLo,float gHi,int gSteps){
+        std::vector<float> cuts{lo};
+        if(gSteps>0 && gHi>gLo+1e-4f){
+            for(int s=1;s<gSteps;++s){
+                const float c=gLo+(gHi-gLo)*float(s)/gSteps;
+                if(c>lo+1e-4f && c<hi-1e-4f)cuts.push_back(c);
+            }
+        }
+        cuts.push_back(hi);
+        return cuts;
+    };
+    auto hasSameSlopeStairAt=[&](Vec3 probe,const dungeon::WalkRect& self){
+        for(const auto& other:room.floors){
+            if(&other==&self || other.surface!=dungeon::Surface::Stairs)continue;
+            if(std::abs(other.slopeX-self.slopeX)>.001f || std::abs(other.slopeZ-self.slopeZ)>.001f)continue;
+            if(other.contains(probe) && std::abs(other.height(probe.x,probe.z)-self.height(probe.x,probe.z))<.02f)
+                return true;
+        }
+        return false;
+    };
     for(auto& floor:room.floors) {
         if(floor.surface==dungeon::Surface::Carrier)continue;
         if(room.platform){
@@ -1018,30 +1274,129 @@ inline void paving(Workshop& w,const dungeon::DungeonRoom& room,
         }
         bool stairs=floor.surface==dungeon::Surface::Stairs;
         bool bridge=floor.surface==dungeon::Surface::Bridge;
-        int nx=std::max(1,int(std::ceil((floor.maxX-floor.minX)/(stairs && std::abs(floor.slopeX)>.0001f?.16f:.78f))));
-        int nz=std::max(1,int(std::ceil((floor.maxZ-floor.minZ)/(stairs && std::abs(floor.slopeZ)>.0001f?.16f:.78f))));
+        const bool alongX=stairs && std::abs(floor.slopeX)>.0001f;
+        const bool alongZ=stairs && !alongX && std::abs(floor.slopeZ)>.0001f;
+        std::vector<float> xCuts,zCuts;
+        if(alongX){
+            xCuts=buildStairCuts(floor.minX,floor.maxX,stairMinX,stairMaxX,globalStepsX);
+        }else{
+            const int n=std::max(1,int(std::ceil((floor.maxX-floor.minX)/.78f)));
+            for(int i=0;i<=n;++i)xCuts.push_back(floor.minX+(floor.maxX-floor.minX)*i/n);
+        }
+        if(alongZ){
+            zCuts=buildStairCuts(floor.minZ,floor.maxZ,stairMinZ,stairMaxZ,globalStepsZ);
+        }else{
+            const int n=std::max(1,int(std::ceil((floor.maxZ-floor.minZ)/.78f)));
+            for(int k=0;k<=n;++k)zCuts.push_back(floor.minZ+(floor.maxZ-floor.minZ)*k/n);
+        }
+        const int nx=int(xCuts.size())-1,nz=int(zCuts.size())-1;
         auto corner=[&](int i,int k) {
-            float x=floor.minX+(floor.maxX-floor.minX)*i/nx;
-            float z=floor.minZ+(floor.maxZ-floor.minZ)*k/nz;
+            const float x=xCuts[i],z=zCuts[k];
             return w.local({x,floor.height(x,z),z});
         };
+        const float y00=floor.height(floor.minX,floor.minZ),y10=floor.height(floor.maxX,floor.minZ);
+        const float y11=floor.height(floor.maxX,floor.maxZ),y01=floor.height(floor.minX,floor.maxZ);
+        const float stairBaseWorldY=std::min({minFloorY,y00,y10,y11,y01})-.42f;
+        const float stairBaseLocalY=w.local({0,stairBaseWorldY,0}).y;
+        const bool exposeMinZ=alongX && !hasSameSlopeStairAt({.5f*(floor.minX+floor.maxX),0,floor.minZ-.01f},floor);
+        const bool exposeMaxZ=alongX && !hasSameSlopeStairAt({.5f*(floor.minX+floor.maxX),0,floor.maxZ+.01f},floor);
+        const bool exposeMinX=alongZ && !hasSameSlopeStairAt({floor.minX-.01f,0,.5f*(floor.minZ+floor.maxZ)},floor);
+        const bool exposeMaxX=alongZ && !hasSameSlopeStairAt({floor.maxX+.01f,0,.5f*(floor.minZ+floor.maxZ)},floor);
         for(int k=0;k<nz;++k)for(int i=0;i<nx;++i){
             Vec3 a=corner(i,k),b=corner(i+1,k),c=corner(i+1,k+1),d=corner(i,k+1);
             Paint p=surface;
             if(bridge && (room.level==1 || room.level==5))p=oak;
-            if(stairs) {
+            if(stairs && (alongX || alongZ)) {
                 // Actual treads and vertical risers follow the collision ramp.
-                // Keep deviation below half a riser for the pressure-plate handoff.
-                float y=(a.y+c.y)*.5f;const float rise=std::abs(a.y-c.y);
-                bool alongX=std::abs(floor.slopeX)>.0001f;
-                bool upperFirst=alongX?b.y<a.y:d.y<a.y;
+                // Keep deviation <= half a riser and seal both lower/upper
+                // risers and stepped side cheeks down to stairBaseLocalY so
+                // zero void holes can ever appear around treads or landings.
+                const float yLo=std::min(a.y,c.y),yHi=std::max(a.y,c.y);
+                const float y=(yLo+yHi)*.5f;
+                const float rise=yHi-yLo;
+                const bool upperFirst=alongX?b.y<a.y:d.y<a.y;
                 a.y=b.y=c.y=d.y=y;
-                auto p0=alongX?(upperFirst?b:a):(upperFirst?d:a);
-                auto p1=alongX?(upperFirst?c:d):(upperFirst?c:b);
-                w.quad(p0,p1,p1-up*rise,p0-up*rise,stone);
+                const auto p0=alongX?(upperFirst?b:a):(upperFirst?d:a);
+                const auto p1=alongX?(upperFirst?c:d):(upperFirst?c:b);
+                const auto q0=alongX?(upperFirst?a:b):(upperFirst?a:d);
+                const auto q1=alongX?(upperFirst?d:c):(upperFirst?b:c);
+                const bool isLowestStep=alongX?(upperFirst?i==nx-1:i==0):(upperFirst?k==nz-1:k==0);
+                const bool isHighestStep=alongX?(upperFirst?i==0:i==nx-1):(upperFirst?k==0:k==nz-1);
+                const float riserBottom=isLowestStep?std::min(y-rise-.015f,stairBaseLocalY):y-rise-.015f;
+                w.quad(p0,p1,{p1.x,riserBottom,p1.z},{p0.x,riserBottom,p0.z},stone);
                 w.rod(p0+up*.002f,p1+up*.002f,.008f,brass);
+                if(isHighestStep){
+                    // Close the upper half-riser meeting the flat upper landing
+                    // and seal the full-depth back face beneath the top tread.
+                    const float topSeal=yHi+.002f;
+                    w.quad(q0,q1,{q1.x,topSeal,q1.z},{q0.x,topSeal,q0.z},stone);
+                    w.quad(q0,q1,{q1.x,stairBaseLocalY,q1.z},{q0.x,stairBaseLocalY,q0.z},stone);
+                    w.rod({q0.x,topSeal,q0.z},{q1.x,topSeal,q1.z},.008f,brass);
+                }
+                // Stepped side cheeks flush to each tread's exact elevation.
+                if(alongX){
+                    if(k==0 && exposeMinZ)
+                        w.tiledQuad({a.x,stairBaseLocalY,a.z},{b.x,stairBaseLocalY,b.z},b,a,stone,.8f);
+                    if(k==nz-1 && exposeMaxZ)
+                        w.tiledQuad({c.x,stairBaseLocalY,c.z},{d.x,stairBaseLocalY,d.z},d,c,stone,.8f);
+                }else if(alongZ){
+                    if(i==0 && exposeMinX)
+                        w.tiledQuad({d.x,stairBaseLocalY,d.z},{a.x,stairBaseLocalY,a.z},a,d,stone,.8f);
+                    if(i==nx-1 && exposeMaxX)
+                        w.tiledQuad({b.x,stairBaseLocalY,b.z},{c.x,stairBaseLocalY,c.z},c,b,stone,.8f);
+                }
             }
             floorWithThresholds(w,room,{a,b,c,d},p,floorBands);
+        }
+        if(stairs && (alongX || alongZ)){
+            // Close the solid stair soffit beneath the flight at stairBaseLocalY
+            // so even steep upward rays from below cannot escape into void.
+            w.tiledQuad(w.local({floor.minX,stairBaseWorldY,floor.minZ}),
+                        w.local({floor.maxX,stairBaseWorldY,floor.minZ}),
+                        w.local({floor.maxX,stairBaseWorldY,floor.maxZ}),
+                        w.local({floor.minX,stairBaseWorldY,floor.maxZ}),stone,.8f);
+        }
+    }
+    // Close any vertical elevation step between adjacent floor slabs (such as
+    // wide ladder landings) so no dark void opens beneath a raised floor.
+    for(size_t i=0;i<room.floors.size();++i){
+        const auto& a=room.floors[i];
+        if(a.surface==dungeon::Surface::Carrier)continue;
+        for(size_t j=i+1;j<room.floors.size();++j){
+            const auto& b=room.floors[j];
+            if(b.surface==dungeon::Surface::Carrier)continue;
+            auto closeStep=[&](Vec3 p0,Vec3 p1,float y0a,float y1a,float y0b,float y1b,Vec3 shift){
+                const float lo0=std::min(y0a,y0b),hi0=std::max(y0a,y0b);
+                const float lo1=std::min(y1a,y1b),hi1=std::max(y1a,y1b);
+                if(std::max(hi0-lo0,hi1-lo1)<=.02f)return;
+                const bool aHigher=(y0a+y1a)>(y0b+y1b);
+                const Vec3 inset=shift*(aHigher?.005f:-.005f);
+                const Vec3 b0=w.local({p0.x+inset.x,lo0,p0.z+inset.z});
+                const Vec3 b1=w.local({p1.x+inset.x,lo1,p1.z+inset.z});
+                const Vec3 t1=w.local({p1.x+inset.x,hi1,p1.z+inset.z});
+                const Vec3 t0=w.local({p0.x+inset.x,hi0,p0.z+inset.z});
+                w.tiledQuad(b0,b1,t1,t0,stone,.8f);
+            };
+            const float z0=std::max(a.minZ,b.minZ),z1=std::min(a.maxZ,b.maxZ);
+            if(z1-z0>.01f){
+                if(std::abs(a.maxX-b.minX)<.01f){
+                    const float x=(a.maxX+b.minX)*.5f;
+                    closeStep({x,0,z0},{x,0,z1},a.height(a.maxX,z0),a.height(a.maxX,z1),b.height(b.minX,z0),b.height(b.minX,z1),{-1,0,0});
+                }else if(std::abs(b.maxX-a.minX)<.01f){
+                    const float x=(b.maxX+a.minX)*.5f;
+                    closeStep({x,0,z0},{x,0,z1},a.height(a.minX,z0),a.height(a.minX,z1),b.height(b.maxX,z0),b.height(b.maxX,z1),{1,0,0});
+                }
+            }
+            const float x0=std::max(a.minX,b.minX),x1=std::min(a.maxX,b.maxX);
+            if(x1-x0>.01f){
+                if(std::abs(a.maxZ-b.minZ)<.01f){
+                    const float z=(a.maxZ+b.minZ)*.5f;
+                    closeStep({x0,0,z},{x1,0,z},a.height(x0,a.maxZ),a.height(x1,a.maxZ),b.height(x0,b.minZ),b.height(x1,b.minZ),{0,0,-1});
+                }else if(std::abs(b.maxZ-a.minZ)<.01f){
+                    const float z=(b.maxZ+a.minZ)*.5f;
+                    closeStep({x0,0,z},{x1,0,z},a.height(x0,a.minZ),a.height(x1,a.minZ),b.height(x0,b.maxZ),b.height(x1,b.maxZ),{0,0,1});
+                }
+            }
         }
     }
     if(const auto& car=room.platform){
@@ -1073,13 +1428,15 @@ inline void paving(Workshop& w,const dungeon::DungeonRoom& room,
         }
     }
     // Finish the exposed edge of the deck below the corridor walls.
+    const float localMinFloorY=w.local({0,minFloorY,0}).y;
     for(const auto& edge:room.edges) {
         if(edge.surface==dungeon::Surface::Carrier)continue;
         auto a=w.local(edge.a),b=w.local(edge.b);
         if(length(a-b)<.025f)continue;
-        const float drop=edge.surface==dungeon::Surface::Bridge?.18f:.38f;
-        w.quad(a,b,b-up*drop,a-up*drop,edge.surface==dungeon::Surface::Bridge?ironwork:stone);
-        w.rod(a+up*.031f,b+up*.031f,.034f,edge.surface==dungeon::Surface::Bridge?brass:stone);
+        const bool isBridge=edge.surface==dungeon::Surface::Bridge;
+        const float bottomY=isBridge?std::min(a.y,b.y)-.18f:std::min(std::min(a.y,b.y)-.38f,localMinFloorY-.38f);
+        w.quad(a,b,{b.x,bottomY,b.z},{a.x,bottomY,a.z},isBridge?ironwork:stone);
+        w.rod(a+up*.031f,b+up*.031f,.034f,isBridge?brass:stone);
         // Each edge is already a full-height wall. Freestanding rails at
         // those same coordinates crossed chest latches and window reveals.
 
@@ -1141,7 +1498,8 @@ inline std::vector<WallBacking> wallBackings(const dungeon::DungeonRoom& room){
 
 // The roof is one height field over the floor union. Shared cell boundaries
 // sample the same eave, ribs and vault, including where a side passage joins.
-inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,Vec3 hi,bool chestOpen=false,bool secondOpen=false,bool hideChest=false,bool hideSecondChest=false) {
+inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,Vec3 hi,bool chestOpen=false,bool secondOpen=false,bool hideChest=false,bool hideSecondChest=false,
+                          const std::vector<masonry::FloorGateBand>& floorBands={},int viewedFrom=-1) {
     constexpr std::array<Paint,8> walls{soot,{Tilework,{.46f,.55f,.49f}},soot,green,
                                         stone,oak,stone,{Marble,{.36f,.28f,.36f}}};
     constexpr std::array<Paint,8> trims{stone,oak,ironwork,green,pale,brass,slate,gilding};
@@ -1150,25 +1508,81 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
     const float rise=std::clamp(room.halfWidth*.84f,.24f,.70f);
     const auto ceiling=room.level==2?ironwork:room.level==5?oak:slate;
 
+    // Check whether an edge lies on any open gate plane of this room (facing
+    // inward from that portal). Such walls must never extrude an outward
+    // backing slab into the neighbouring room's volume or place a window
+    // colliding with the doorway frame.
+    auto onOpenGate=[&](const dungeon::WallEdge& e){
+        const Vec3 worldInward=iron::unit(Vec3{-(e.b.z-e.a.z),0,e.b.x-e.a.x});
+        auto matches=[&](const dungeon::Gate& gate,Vec3 gateInward){
+            if(gate.destination<0)return false;
+            const float za=iron::dot(e.a-gate.center,gateInward);
+            const float zb=iron::dot(e.b-gate.center,gateInward);
+            return std::abs(za)<.005f && std::abs(zb)<.005f && iron::dot(worldInward,gateInward)>.99f;
+        };
+        if(matches(room.entry,room.entry.forward))return true;
+        if(matches(room.exit,room.exit.forward*-1.f))return true;
+        if(room.branch && matches(*room.branch,room.branch->forward*-1.f))return true;
+        if(room.crossroad && matches(*room.crossroad,room.crossroad->forward*-1.f))return true;
+        return false;
+    };
+
     // Only outside-facing walls open onto the larger district. Interior elbow
-    // walls remain opaque along their entire run, even when aisles run parallel.
+    // walls, walls on an open gate plane, and spans whose window aperture
+    // would be sliced by a perpendicular gate jamb/plane remain opaque.
+    auto windowHitsGate=[&](const dungeon::WallEdge& e,float span){
+        const auto mid=(e.a+e.b)*.5f;
+        auto axis=e.b-e.a;axis.y=0;
+        axis=axis*(1.f/std::max(span,1e-5f));
+        const float halfW=std::min(1.36f,span*.63f)*.5f+Workshop::windowRim+.14f;
+        const auto p0=mid-axis*halfW,p1=mid+axis*halfW;
+        auto hits=[&](const dungeon::Gate& gate,Vec3 gateOutward){
+            if(gate.destination<0)return false;
+            const Vec3 right{-gateOutward.z,0,gateOutward.x};
+            const float z0=iron::dot(p0-gate.center,gateOutward);
+            const float z1=iron::dot(p1-gate.center,gateOutward);
+            const float x0=iron::dot(p0-gate.center,right);
+            const float x1=iron::dot(p1-gate.center,right);
+            const float minZ=std::min(std::abs(z0),std::abs(z1));
+            const bool straddles=(z0*z1<=0.f);
+            const float minX=(x0*x1<=0.f)?0.f:std::min(std::abs(x0),std::abs(x1));
+            return (straddles || minZ<.22f) && minX<gate.halfWidth+.32f;
+        };
+        if(hits(room.entry,room.entry.forward*-1.f))return true;
+        if(hits(room.exit,room.exit.forward))return true;
+        if(room.branch && hits(*room.branch,room.branch->forward))return true;
+        if(room.crossroad && hits(*room.crossroad,room.crossroad->forward))return true;
+        return false;
+    };
     std::array<int,2> windows{-1,-1};
-    std::array<float,2> best{.88f,.88f};
+    std::array<float,2> best{.76f,.76f};
     for(size_t i=0;i<room.edges.size();++i) {
         const auto& e=room.edges[i];
+        if(onOpenGate(e))continue;
         const bool alongX=std::abs(e.a.x-e.b.x)>std::abs(e.a.z-e.b.z);
         const float at=alongX?e.a.z:e.a.x;
         if(std::abs(at-(alongX?e.b.z:e.b.x))>.001f)continue;
         if(std::abs(at-(alongX?lo.z:lo.x))>.001f && std::abs(at-(alongX?hi.z:hi.x))>.001f)continue;
         const int axis=alongX?0:1;
         float span=alongX?std::abs(e.a.x-e.b.x):std::abs(e.a.z-e.b.z);
+        if(windowHitsGate(e,span))continue;
         if(span>best[axis]){windows[axis]=static_cast<int>(i);best[axis]=span;}
     }
 
+    auto overlooksDistrict=[&](const dungeon::WallEdge& edge){
+        if(!room.roundGallery || onOpenGate(edge))return false;
+        // Four open bays face the surrounding district. Evaluate the same
+        // directions on the incoming half and its visible continuation.
+        const Vec3 radial=(edge.a+edge.b-room.entry.center-room.exit.center)*.5f;
+        const auto along=edge.b-edge.a;
+        const bool outer=iron::dot(radial,Vec3{-along.z,0,along.x})<0;
+        return outer && std::min(std::abs(radial.x),std::abs(radial.z))>.22f*length(radial);
+    };
     const auto chestEdges=room.roundGallery?room.edges.begin()+std::min(room.edges.size(),2*room.sectors.size()):room.edges.end();
     // A long wall can end at, or run along, an open gate. Reserve the
     // entire recess footprint outside every entry, exit and side doorway.
     auto clearChestWall=[&](const dungeon::WallEdge& edge){
+        if(room.outdoors || overlooksDistrict(edge) || edge.surface==dungeon::Surface::Carrier || onOpenGate(edge))return false;
         auto horizontal=edge.b-edge.a;horizontal.y=0;
         const float span=length(horizontal);
         if(span<.00001f)return false;
@@ -1176,24 +1590,153 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
         const Vec3 normal{-axis.z,0,axis.x};
         const auto centre=(edge.a+edge.b)*.5f;
         const float half=std::min(.325f,span*.39f);
-        // Recess extends .34m behind the wall; account for this and
+        // Require navigable, reachable floor directly in front of the chest
+        // (never over a pit, moving-platform sump, or outside playspace).
+        if(!room.floors.empty() || !room.sectors.empty()){
+            const auto frontPt=centre+normal*.08f,standPt=centre+normal*.24f;
+            if(!room.walkable(frontPt) || !room.walkable(standPt))return false;
+            if(room.hazard && room.hazard->hasPit() &&
+               (room.hazard->inside(frontPt,.14f) || room.hazard->inside(standPt,.14f)))return false;
+            if(room.platform){
+                const auto& car=*room.platform;
+                const float near=car.start.z+car.halfLength+.05f,far=car.end.z-car.halfLength-.05f;
+                const float left=car.start.x-car.halfWidth-.05f,right=car.start.x+car.halfWidth+.05f;
+                auto inSump=[&](Vec3 p){return p.x>=left && p.x<=right && p.z>=far && p.z<=near;};
+                if(inSump(frontPt) || inSump(standPt))return false;
+            }
+            if(!room.path.empty() && !room.reachableFromRoute(standPt))return false;
+            if(!room.inNavigablePlayspace(standPt,.04f) || !room.inNavigablePlayspace(frontPt,.22f) ||
+               !room.inNavigablePlayspace(centre,.28f))return false;
+            if(std::abs(room.height(standPt.x,standPt.z)-centre.y)>.12f)return false;
+            // Reject any chest wall within 0.90m of a ladder or elevation step drop
+            // so no chest ever spawns stranded beside a climb or ledge drop.
+            constexpr float climbClearance=.90f;
+            if(room.obstacle.kind==dungeon::BodyMove::Ladder){
+                const auto& o=room.obstacle;
+                auto nearLadder=[&](Vec3 p){
+                    return std::hypot(p.x-o.center.x,p.z-o.center.z)<climbClearance;
+                };
+                if(nearLadder(centre) || nearLadder(centre-axis*half) || nearLadder(centre+axis*half) ||
+                   nearLadder(frontPt) || nearLadder(standPt))return false;
+            }
+            auto segDist2D=[](Vec3 p,Vec3 s0,Vec3 s1){
+                const float dx=s1.x-s0.x,dz=s1.z-s0.z,len2=dx*dx+dz*dz;
+                const float t=len2>1e-8f?std::clamp(((p.x-s0.x)*dx+(p.z-s0.z)*dz)/len2,0.f,1.f):0.f;
+                return std::hypot(p.x-(s0.x+dx*t),p.z-(s0.z+dz*t));
+            };
+            for(size_t fi=0;fi<room.floors.size();++fi){
+                const auto& fa=room.floors[fi];
+                if(fa.surface==dungeon::Surface::Carrier)continue;
+                for(size_t fj=fi+1;fj<room.floors.size();++fj){
+                    const auto& fb=room.floors[fj];
+                    if(fb.surface==dungeon::Surface::Carrier)continue;
+                    const float z0=std::max(fa.minZ,fb.minZ),z1=std::min(fa.maxZ,fb.maxZ);
+                    if(z1-z0>.01f && (std::abs(fa.maxX-fb.minX)<.01f || std::abs(fb.maxX-fa.minX)<.01f)){
+                        const float sx=std::abs(fa.maxX-fb.minX)<.01f?(fa.maxX+fb.minX)*.5f:(fb.maxX+fa.minX)*.5f;
+                        const float dy0=std::abs(fa.height(sx,z0)-fb.height(sx,z0));
+                        const float dy1=std::abs(fa.height(sx,z1)-fb.height(sx,z1));
+                        if(std::max(dy0,dy1)>.15f){
+                            const Vec3 s0{sx,0,z0},s1{sx,0,z1};
+                            if(segDist2D(centre,s0,s1)<climbClearance || segDist2D(standPt,s0,s1)<climbClearance)return false;
+                        }
+                    }
+                    const float x0=std::max(fa.minX,fb.minX),x1=std::min(fa.maxX,fb.maxX);
+                    if(x1-x0>.01f && (std::abs(fa.maxZ-fb.minZ)<.01f || std::abs(fb.maxZ-fa.minZ)<.01f)){
+                        const float sz=std::abs(fa.maxZ-fb.minZ)<.01f?(fa.maxZ+fb.minZ)*.5f:(fb.maxZ+fa.minZ)*.5f;
+                        const float dy0=std::abs(fa.height(x0,sz)-fb.height(x0,sz));
+                        const float dy1=std::abs(fa.height(x1,sz)-fb.height(x1,sz));
+                        if(std::max(dy0,dy1)>.15f){
+                            const Vec3 s0{x0,0,sz},s1{x1,0,sz};
+                            if(segDist2D(centre,s0,s1)<climbClearance || segDist2D(standPt,s0,s1)<climbClearance)return false;
+                        }
+                    }
+                }
+            }
+        }
+        // Recess extends .38m behind the wall; account for this and
         // the raised chest/latch volume on either side of the wall plane.
-        constexpr float depthHalf=.35f;
-        auto clear=[&](const dungeon::Gate& gate){
-            const Vec3 right{-gate.forward.z,0,gate.forward.x};
+        constexpr float depthHalf=.39f;
+        auto clear=[&](const dungeon::Gate& gate,Vec3 gateOutward){
+            const Vec3 right{-gateOutward.z,0,gateOutward.x};
             const auto delta=centre-gate.center;
-            const float depth=std::abs(iron::dot(delta,gate.forward));
+            const float depth=std::abs(iron::dot(delta,gateOutward));
             const float lateral=std::abs(iron::dot(delta,right));
-            const float depthRadius=half*std::abs(iron::dot(axis,gate.forward))+depthHalf*std::abs(iron::dot(normal,gate.forward));
+            const float depthRadius=half*std::abs(iron::dot(axis,gateOutward))+depthHalf*std::abs(iron::dot(normal,gateOutward));
             const float lateralRadius=half*std::abs(iron::dot(axis,right))+depthHalf*std::abs(iron::dot(normal,right));
-            return depth-depthRadius>=.48f || lateral-lateralRadius>=gate.halfWidth+.20f;
+            if(!(depth-depthRadius>=.48f || lateral-lateralRadius>=gate.halfWidth+.20f))return false;
+            if(gate.destination<0)return true;
+            // Open gates project a shared vista plane whose shader discards
+            // source-room geometry behind the plane (depth > 0.003). Keep
+            // every 0.34m chest recess laterally clear of any vista plane it
+            // would straddle from a viewer standing in front of the wall.
+            const Vec3 recessOut{-normal.x,0,-normal.z};
+            const float frontDepth=iron::dot(delta,gateOutward);
+            const float backDepth=frontDepth+half*std::abs(iron::dot(axis,gateOutward))+
+                                  depthHalf*std::max(0.f,iron::dot(recessOut,gateOutward));
+            const float eyeDepth=frontDepth+std::min(0.f,iron::dot(normal,gateOutward)*1.5f)-
+                                 half*std::abs(iron::dot(axis,gateOutward));
+            if(backDepth>0.f && eyeDepth<0.f){
+                auto hitsVista=[&](Vec3 vCenter,float vHalf){
+                    const float c0=iron::dot(centre-vCenter,right);
+                    const float c1=iron::dot(centre+normal*1.5f-vCenter,right);
+                    const float minLat=(c0*c1<=0.f)?0.f:std::min(std::abs(c0),std::abs(c1));
+                    return minLat-lateralRadius<vHalf;
+                };
+                if(hitsVista(gate.center,std::max(gate.halfWidth+1.f,1.65f)+.25f))return false;
+                for(const auto& band:floorBands){
+                    if(band.destination!=gate.destination)continue;
+                    if(hitsVista(band.center,band.halfWidth+.25f))return false;
+                }
+            }
+            return true;
         };
-        return span>.24f && clear(room.entry) && clear(room.exit) &&
-            (!room.branch || clear(*room.branch)) && (!room.crossroad || clear(*room.crossroad));
+        if(!(span>.24f && clear(room.entry,room.entry.forward*-1.f) && clear(room.exit,room.exit.forward) &&
+             (!room.branch || clear(*room.branch,room.branch->forward)) &&
+             (!room.crossroad || clear(*room.crossroad,room.crossroad->forward))))return false;
+        // Ensure the 0.38m-deep recess behind the wall stays inside solid stone,
+        // never punching through a thin interior wall into an adjacent aisle.
+        const Vec3 outward{-normal.x,0,-normal.z};
+        for(float s:{-half,0.f,half})for(float d:{.05f,.18f,.39f})
+            if(room.walkable(centre+axis*s+outward*d))return false;
+        for(const auto& other:room.edges){
+            auto d=other.b-other.a;d.y=0;
+            const float du=iron::dot(d,axis);
+            if(du>=-1e-5f)continue;
+            const float u0=iron::dot(other.a-centre,axis);
+            const float t0=std::max(0.f,(half-u0)/du),t1=std::min(1.f,(-half-u0)/du);
+            if(t0>=t1-1e-5f)continue;
+            const float gap=std::min(iron::dot(other.a+d*t0-centre,outward),
+                                     iron::dot(other.a+d*t1-centre,outward));
+            if(gap>.0001f && gap-std::min(.18f,.46f*gap)<.40f)return false;
+        }
+        return true;
+    };
+    auto chestEdgeScore=[&](const dungeon::WallEdge& edge){
+        auto horizontal=edge.b-edge.a;horizontal.y=0;
+        const float span=length(horizontal);
+        float marginBonus=0.f;
+        if(room.hasNavigableBounds && span>1e-5f){
+            const auto axis=horizontal*(1.f/span);
+            const Vec3 normal{-axis.z,0,axis.x};
+            const auto stand=(edge.a+edge.b)*.5f+normal*.24f;
+            const auto& nb=room.navigableBounds;
+            const float clearance=std::min({stand.x-nb.minX,nb.maxX-stand.x,stand.z-nb.minZ,nb.maxZ-stand.z});
+            // Prefer walls comfortably inside the physical Guardian boundary
+            // over walls hugging the outer edge, then break ties by wall span.
+            marginBonus=std::clamp(clearance,0.f,1.2f)*4.f;
+        }
+        return span+marginBonus;
     };
     auto chestWall=chestEdges;
-    for(auto edge=room.edges.begin();edge!=chestEdges;++edge)
-        if(clearChestWall(*edge) && (chestWall==chestEdges || length(edge->b-edge->a)>length(chestWall->b-chestWall->a)))chestWall=edge;
+    for(auto edge=room.edges.begin();edge!=chestEdges;++edge){
+        if(!clearChestWall(*edge))continue;
+        auto hSpan=[](const dungeon::WallEdge& e){return std::hypot(e.b.x-e.a.x,e.b.z-e.a.z);};
+        const bool fits=hSpan(*edge)>=.72f;
+        const bool bestFits=chestWall!=chestEdges && hSpan(*chestWall)>=.72f;
+        if(chestWall==chestEdges || (fits && !bestFits) ||
+           (fits==bestFits && chestEdgeScore(*edge)>chestEdgeScore(*chestWall)))
+            chestWall=edge;
+    }
     const dungeon::WallEdge* secondWall=nullptr;
     if(chestRoom(room.index) && room.index<dungeon::DungeonLayout::landmarkCount && chestWall!=chestEdges){
         const auto first=chestWall->a+chestWall->b;
@@ -1204,19 +1747,6 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
             if(separation>best){secondWall=&candidate;best=separation;}
         }
     }
-    auto overlooksDistrict=[&](const dungeon::WallEdge& edge){
-        if(room.escherFlight && !room.roundGallery){
-            const auto tangent=iron::unit(edge.b-edge.a);
-            return std::abs(iron::dot(tangent,room.entry.forward))>.9f;
-        }
-        if(!room.roundGallery)return false;
-        // Four open bays face the surrounding district. Evaluate the same
-        // directions on the incoming half and its visible continuation.
-        const Vec3 radial=(edge.a+edge.b-room.entry.center-room.exit.center)*.5f;
-        const auto along=edge.b-edge.a;
-        const bool outer=iron::dot(radial,Vec3{-along.z,0,along.x})<0;
-        return outer && std::min(std::abs(radial.x),std::abs(radial.z))>.22f*length(radial);
-    };
     struct SconceSite { Vec3 foot, inward; float score; };
     std::optional<SconceSite> sconce,mirrorSite;
     auto nearGate=[&](Vec3 at,const dungeon::Gate& gate){
@@ -1249,6 +1779,29 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
         }
     }
     const auto backing=wallBackings(room);
+    std::vector<bool> edgeOnGate(room.edges.size(),false);
+    for(size_t i=0;i<room.edges.size();++i)edgeOnGate[i]=onOpenGate(room.edges[i]);
+    const dungeon::Gate* viewedGate=nullptr;
+    Vec3 viewedInward{};
+    if(viewedFrom>=0){
+        if(room.entry.destination==viewedFrom && !room.hallEntry && !room.roundEntry){viewedGate=&room.entry;viewedInward=room.entry.forward;}
+        else if(room.exit.destination==viewedFrom && !room.hallExit && !room.roundExit){viewedGate=&room.exit;viewedInward=room.exit.forward*-1.f;}
+        else if(room.branch && room.branch->destination==viewedFrom){viewedGate=&*room.branch;viewedInward=room.branch->forward*-1.f;}
+        else if(room.crossroad && room.crossroad->destination==viewedFrom){viewedGate=&*room.crossroad;viewedInward=room.crossroad->forward*-1.f;}
+    }
+    auto clampCornerToGates=[&](Vec3 p,Vec3 off){
+        auto clampOne=[&](const dungeon::Gate& gate,Vec3 gateOutward){
+            if(gate.destination<0)return;
+            if(iron::dot(p-gate.center,gateOutward)>.005f)return;
+            const float over=iron::dot(p+off-gate.center,gateOutward);
+            if(over>0.f)off=off-gateOutward*over;
+        };
+        clampOne(room.entry,room.entry.forward*-1.f);
+        clampOne(room.exit,room.exit.forward);
+        if(room.branch)clampOne(*room.branch,room.branch->forward);
+        if(room.crossroad)clampOne(*room.crossroad,room.crossroad->forward);
+        return off;
+    };
     // Each swept floor sector contributes a forward right edge and a
     // backward left edge. Unroll their separate rail lengths across the bend.
     std::array<float,2> railLength{},railCursor{};
@@ -1268,9 +1821,25 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
         const float top=w.local({0,spring,0}).y;
         auto point=[&](float t){return a+(b-a)*t;};
         const auto& back=backing[i];
+        // Vista rooms (viewedFrom >= 0) and walls lying on an open gate plane
+        // render as a single clean double-sided surface so no wall backside
+        // ever shows a double-layer slab or protruding 18cm endcap.
+        const bool suppressBacking=(viewedFrom>=0) || edgeOnGate[i];
+        // When a normal side wall meets an onOpenGate wall at a corner, its
+        // clamped outer backing stops flush on the gate plane; seal that
+        // vertical 18cm corner endcap so no hollow wall cavity is ever exposed.
+        bool capFirst=back.openFirst,capLast=back.openLast;
+        if(!suppressBacking && (!capFirst || !capLast)){
+            for(size_t j=0;j<room.edges.size();++j){
+                if(j==i || !edgeOnGate[j])continue;
+                const auto& other=room.edges[j];
+                if(!capFirst && std::hypot(edge.a.x-other.b.x,edge.a.z-other.b.z)<.002f)capFirst=true;
+                if(!capLast && std::hypot(edge.b.x-other.a.x,edge.b.z-other.a.z)<.002f)capLast=true;
+            }
+        }
         auto offset=[&](float t){
-            if(t<=0)return w.local(edge.a+back.first)-a;
-            if(t>=1)return w.local(edge.b+back.last)-b;
+            if(t<=0)return w.local(edge.a+clampCornerToGates(edge.a,back.first))-a;
+            if(t>=1)return w.local(edge.b+clampCornerToGates(edge.b,back.last))-b;
             return inward*(-back.depth);
         };
         if(swept){
@@ -1282,11 +1851,15 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
         // The detailed inner masonry is already present. Finish its outside
         // face, coping and exposed gate ends once per uninterrupted span.
         auto backingPanel=[&](float t0,float t1,Vec3 l,Vec3 r,Vec3 highL,Vec3 highR,bool coping=true){
+            if(suppressBacking)return;
             const auto dl=offset(t0),dr=offset(t1);
-            w.tiledQuad(r+dr,l+dl,highL+dl,highR+dr,masonry,1.f);
-            if(coping)w.tiledQuad(highL,highR,highR+dr,highL+dl,trim,.8f);
-            if(t0==0 && back.openFirst)w.tiledQuad(l,highL,highL+dl,l+dl,trim,.8f);
-            if(t1==1 && back.openLast)w.tiledQuad(r,r+dr,highR+dr,highR,trim,.8f);
+            const float sepL=iron::dot(dl,inward*-1.f),sepR=iron::dot(dr,inward*-1.f);
+            if(std::max(sepL,sepR)>=.006f){
+                w.tiledQuad(r+dr,l+dl,highL+dl,highR+dr,masonry,1.f);
+                if(coping)w.tiledQuad(highL,highR,highR+dr,highL+dl,trim,.8f);
+            }
+            if(t0==0 && capFirst && iron::length(dl)>=.006f)w.tiledQuad(l,highL,highL+dl,l+dl,trim,.8f);
+            if(t1==1 && capLast && iron::length(dr)>=.006f)w.tiledQuad(r,r+dr,highR+dr,highR,trim,.8f);
         };
         auto wall=[&](float t0,float t1,bool windowSill){
             // Seat the whole fitting on an uninterrupted stretch of masonry.
@@ -1300,7 +1873,10 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
                     auto foot=point(t0+(t1-t0)*u);
                     if(nearGate(foot,room.entry) || nearGate(foot,room.exit) ||
                        (room.branch && nearGate(foot,*room.branch)) || (room.crossroad && nearGate(foot,*room.crossroad)))continue;
-                    if(&edge!=scriptWall && !dungeon::DungeonLayout::isAnnex(room.index) && room.index%7==4 && clearance>.21f && (!mirrorSite || clearance>mirrorSite->score))
+                    if(&edge!=scriptWall && !room.safeRoom && !room.outdoors &&
+                       !dungeon::DungeonLayout::isAnnex(room.index) &&
+                       (room.index%7==4 || room.doppelgangerEligible) &&
+                       clearance>.21f && (!mirrorSite || clearance>mirrorSite->score))
                         mirrorSite=SconceSite{foot,inward,clearance};
                     const float score=room.roundGallery?foot.z+.27f*foot.x:clearance;
                     if(!sconce || score>sconce->score)sconce=SconceSite{foot,inward,score};
@@ -1313,22 +1889,90 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
             for(int n=0;n<bays;++n) {
                 Vec3 l=point(t0+(t1-t0)*n/bays),r=point(t0+(t1-t0)*(n+1)/bays);
                 Vec3 beltL=l+up*.78f,beltR=r+up*.78f;
+                // Keep dado, chamfered belt moulding and upper masonry strictly
+                // non-overlapping in Y so any horizontal ray hits one surface.
+                const Vec3 dadoL=beltL-up*.052f,dadoR=beltR-up*.052f;
                 // Below the rail an iron bridge gets a solid riveted parapet.
-                w.tiledQuad(l,r,beltR,beltL,edge.surface==dungeon::Surface::Bridge?ironwork:deck[room.level],.8f);
+                w.tiledQuad(l,r,dadoR,dadoL,edge.surface==dungeon::Surface::Bridge?ironwork:deck[room.level],.8f);
                 const Vec3 left=beltL+inward*.009f,right=beltR+inward*.009f;
                 w.tiledQuad(left-up*.042f,right-up*.042f,right,left,trim,.8f);
-                w.tiledQuad(beltL-up*.052f,beltR-up*.052f,right-up*.042f,left-up*.042f,trim,.8f);
+                w.tiledQuad(dadoL,dadoR,right-up*.042f,left-up*.042f,trim,.8f);
                 w.tiledQuad(left,right,beltR+up*.011f,beltL+up*.011f,trim,.8f);
+                if(n==0)w.quad(dadoL,left-up*.042f,left,beltL+up*.011f,trim);
+                if(n==bays-1)w.quad(right-up*.042f,dadoR,beltR+up*.011f,right,trim);
+                const Vec3 mBaseL=beltL+up*.011f,mBaseR=beltR+up*.011f;
                 auto highL=l,highR=r;
                 highL.y=highR.y=windowSill?std::max(a.y,b.y)+1.00f:top;
-                const int courses=std::max(1,int(std::ceil(std::max(highL.y-beltL.y,highR.y-beltR.y)/1.15f)));
+                const int courses=std::max(1,int(std::ceil(std::max(highL.y-mBaseL.y,highR.y-mBaseR.y)/1.15f)));
                 for(int k=0;k<courses;++k){
                     const float low=float(k)/courses,high=float(k+1)/courses;
-                    w.tiledQuad(beltL+(highL-beltL)*low,beltR+(highR-beltR)*low,
-                           beltR+(highR-beltR)*high,beltL+(highL-beltL)*high,masonry,1.f);
+                    w.tiledQuad(mBaseL+(highL-mBaseL)*low,mBaseR+(highR-mBaseR)*low,
+                           mBaseR+(highR-mBaseR)*high,mBaseL+(highL-mBaseL)*high,masonry,1.f);
                 }
             }
         };
+        if(viewedGate){
+            const float za=iron::dot(edge.a-viewedGate->center,viewedInward);
+            const float zb=iron::dot(edge.b-viewedGate->center,viewedInward);
+            const Vec3 worldInward=iron::unit(Vec3{-(edge.b.z-edge.a.z),0,edge.b.x-edge.a.x});
+            if(std::abs(za)<.005f && std::abs(zb)<.005f && iron::dot(worldInward,viewedInward)>.99f){
+                // When this room is streamed as a vista behind a widened shared
+                // aperture, walls lying on the viewed gate plane (z <= 0.004) and
+                // their outward backings (z < 0) are culled by the vista clip
+                // plane. Emit ONE single flush wall surface 5mm inside the room
+                // (opaque from both sides, matching the room's dado/belt/masonry
+                // elevation with zero protruding moulding or double-layer slab).
+                const Vec3 vistaBack=inward*std::max(.005f,.005f-std::min(za,zb));
+                auto flushFace=[&](Vec3 loL,Vec3 loR,Vec3 hiL,Vec3 hiR){
+                    const float baseY=std::max(loL.y,loR.y);
+                    const float dadoTop=std::min(hiL.y,baseY+.74f);
+                    const float beltTop=std::min(hiL.y,baseY+.78f);
+                    const auto dadoPaint=edge.surface==dungeon::Surface::Bridge?ironwork:deck[room.level];
+                    if(dadoTop>loL.y+1e-4f){
+                        Vec3 dL=loL,dR=loR;dL.y=dR.y=dadoTop;
+                        w.tiledQuad(loR+vistaBack,loL+vistaBack,dL+vistaBack,dR+vistaBack,dadoPaint,.8f);
+                    }
+                    if(beltTop>dadoTop+1e-4f){
+                        Vec3 b0L=loL,b0R=loR,b1L=loL,b1R=loR;
+                        b0L.y=b0R.y=dadoTop;b1L.y=b1R.y=beltTop;
+                        w.tiledQuad(b0R+vistaBack,b0L+vistaBack,b1L+vistaBack,b1R+vistaBack,trim,.8f);
+                    }
+                    if(hiL.y>beltTop+1e-4f){
+                        Vec3 mL=loL,mR=loR;mL.y=mR.y=beltTop;
+                        const int courses=std::max(1,int(std::ceil(std::max(hiL.y-mL.y,hiR.y-mR.y)/1.15f)));
+                        for(int k=0;k<courses;++k){
+                            const float f0=float(k)/courses,f1=float(k+1)/courses;
+                            w.tiledQuad(mR+(hiR-mR)*f0+vistaBack,mL+(hiL-mL)*f0+vistaBack,
+                                        mL+(hiL-mL)*f1+vistaBack,mR+(hiR-mR)*f1+vistaBack,masonry,1.f);
+                        }
+                    }
+                };
+                if(room.outdoors){
+                    auto sillL=a,sillR=b;sillL.y=sillR.y=std::max(a.y,b.y)+1.f;
+                    flushFace(a,b,sillL,sillR);
+                    // Emit a matching 4cm dressed stone coping cap on vista outdoor
+                    // parapets, staying strictly on the vista side (z >= +5mm) so it
+                    // never straddles z=0 or z-fights with indoor solidReturn piers.
+                    const Vec3 capIn=inward*.024f,capOut=inward*0.f,capH=up*.040f;
+                    w.tiledQuad(sillL+vistaBack+capIn,sillR+vistaBack+capIn,
+                                sillR+vistaBack+capIn+capH,sillL+vistaBack+capIn+capH,trim,.8f);
+                    w.tiledQuad(sillR+vistaBack+capOut,sillL+vistaBack+capOut,
+                                sillL+vistaBack+capOut+capH,sillR+vistaBack+capOut+capH,trim,.8f);
+                    w.tiledQuad(sillL+vistaBack+capIn+capH,sillR+vistaBack+capIn+capH,
+                                sillR+vistaBack+capOut+capH,sillL+vistaBack+capOut+capH,trim,.8f);
+                }else if(overlooksDistrict(edge)){
+                    auto sillL=a,sillR=b;sillL.y=sillR.y=std::max(a.y,b.y)+1.f;
+                    auto highL=a,highR=b;highL.y=highR.y=top;
+                    flushFace(a,b,sillL,sillR);
+                    w.tiledQuad(highR-up*.22f+vistaBack,highL-up*.22f+vistaBack,highL+vistaBack,highR+vistaBack,masonry,1.f);
+                }else{
+                    auto capL=a,capR=b;capL.y=capR.y=top;
+                    flushFace(a,b,capL,capR);
+                }
+                w.endWall();
+                continue;
+            }
+        }
         if(&edge==serviceWall){
             // The whole bench sits in a recess. The physical walking boundary
             // remains the front lip of the furniture, clear of the return door.
@@ -1356,22 +2000,32 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
             const float t0=.5f-wide/(2*span),t1=1-t0;
             wall(0,t0,false);wall(t1,1,false);
             auto l=point(t0),r=point(t1),c=point(.5f);
-            auto sill=c+up*.68f,lintel=c+up*1.38f;
-            auto side=axis*(wide*.5f),back=inward*-.34f;
-            backingPanel(t0,t1,l,r,sill-side,sill+side,false);
-            w.tiledQuad(l,r,sill+side,sill-side,masonry,1);
+            auto sill=c+up*.68f,lintel=c+up*1.42f;
+            // Seat the masonry corbel top 8mm below the nominal chest sill so
+            // full-depth PSX chests (+4mm) have 12mm clearance with zero z-fighting.
+            const auto sillTop=sill-up*.008f;
+            auto side=axis*(wide*.5f),back=inward*-.38f;
+            backingPanel(t0,t1,l,r,sillTop-side,sillTop+side,false);
+            w.tiledQuad(l,r,sillTop+side,sillTop-side,masonry,1);
             auto cap=l;cap.y=top;
             backingPanel(t0,t1,lintel-side,lintel+side,cap,cap+axis*((t1-t0)*span));
             w.tiledQuad(lintel-side,lintel+side,cap+axis*((t1-t0)*span),cap,masonry,1);
-            w.quad(sill-side,sill+side,sill+side+back,sill-side+back,stone);
+            // Extend the stone sill 4.5cm forward into a compact corbel nose so
+            // full-depth PSX chests rest solidly on masonry without intruding on narrow aisles.
+            const auto ledge=inward*.045f,drop=up*.045f;
+            w.quad(sillTop-side+ledge,sillTop+side+ledge,sillTop+side+back,sillTop-side+back,stone);
+            w.quad(sillTop-side+ledge-drop,sillTop+side+ledge-drop,sillTop+side+ledge,sillTop-side+ledge,trim);
+            w.quad(sillTop-side-drop,sillTop-side+ledge-drop,sillTop-side+ledge,sillTop-side,trim);
+            w.quad(sillTop+side+ledge-drop,sillTop+side-drop,sillTop+side,sillTop+side+ledge,trim);
+            w.quad(sillTop-side-drop,sillTop+side-drop,sillTop+side+ledge-drop,sillTop-side+ledge-drop,trim);
             // Close the recess with district masonry. The architecture pass
             // renders both faces; a single surface avoids coplanar depth fights.
-            const auto backL=sill-side+back,backR=sill+side+back;
+            const auto backL=sillTop-side+back,backR=sillTop+side+back;
             const auto backTopL=lintel-side+back,backTopR=lintel+side+back;
             w.tiledQuad(backL,backR,backTopR,backTopL,masonry,1.f);
-            w.quad(sill-side,sill-side+back,lintel-side+back,lintel-side,stone);
-            w.quad(sill+side+back,sill+side,lintel+side,lintel+side+back,stone);
-            w.quad(lintel-side,lintel+side,lintel+side+back,lintel-side+back,stone);
+            w.quad(sillTop-side,sillTop-side+back,lintel-side+back,lintel-side,stone);
+            w.quad(sillTop+side+back,sillTop+side,lintel+side,lintel+side+back,stone);
+            w.quad(lintel-side,lintel-side+back,lintel+side+back,lintel+side,stone);
             const bool hidden=(&edge==secondWall)?hideSecondChest:hideChest;
             if(!hidden){
             auto front=sill+up*.024f-inward*.012f,topFront=front+up*.21f;
@@ -1392,24 +2046,107 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
             w.hoop(latch,axis,up,.027f,.008f,opened?ironwork:Paint{Gilt,{.87f,.61f,.16f},true});
             }
             const auto latch=sill+up*(.024f+.21f-.032f);
-            w.setChest({w.world(latch),iron::unit(w.world(c+inward)-w.world(c)),iron::unit(w.world(c+axis)-w.world(c))},&edge==secondWall);
+            w.setChest({w.world(latch),iron::unit(w.world(c+inward)-w.world(c)),iron::unit(w.world(c+axis)-w.world(c)),w.world(sill)},&edge==secondWall);
         }else if(room.outdoors){
             wall(0,1,true);
+            // Continuous 4cm dressed stone coping cap across every outdoor parapet
+            // with mitred corner joins so inner, outer and bevel corners stay 100%
+            // watertight with zero hollow tops. Skip protruding coping on vista edges
+            // coplanar with the viewer's shared z=0 wall plane (prevents z-fighting
+            // against solidReturn piers).
+            if(!(viewedFrom>=0 && edgeOnGate[i])){
+            auto capL=a,capR=b;
+            capL.y=capR.y=std::max(a.y,b.y)+1.0f;
+            const Vec3 capH=up*.040f;
+            auto cornerBisector=[&](bool first,float dist){
+                const Vec3 pt=first?edge.a:edge.b;
+                for(size_t j=0;j<room.edges.size();++j){
+                    if(j==i)continue;
+                    const auto& other=room.edges[j];
+                    const Vec3 oPt=first?other.b:other.a;
+                    if(std::hypot(pt.x-oPt.x,pt.z-oPt.z)>.002f)continue;
+                    const Vec3 oa=w.local(other.a),ob=w.local(other.b);
+                    Vec3 oAxis=ob-oa;oAxis.y=0;
+                    const float oLen=length(oAxis);
+                    if(oLen<1e-5f)continue;
+                    oAxis=oAxis*(1.f/oLen);
+                    const Vec3 oIn{oAxis.z,0,-oAxis.x};
+                    const Vec3 sum=inward+oIn;
+                    const float denom=iron::dot(sum,inward);
+                    if(denom>.25f)return sum*(dist/denom);
+                }
+                return inward*dist;
+            };
+            const Vec3 capInL=cornerBisector(true,.018f);
+            const Vec3 capInR=cornerBisector(false,.018f);
+            const Vec3 rawOutL=suppressBacking?cornerBisector(true,-.018f):(offset(0)+cornerBisector(true,-.012f));
+            const Vec3 rawOutR=suppressBacking?cornerBisector(false,-.018f):(offset(1)+cornerBisector(false,-.012f));
+            const Vec3 dL=iron::dot(rawOutL,inward*-1.f)<.018f?cornerBisector(true,-.018f):rawOutL;
+            const Vec3 dR=iron::dot(rawOutR,inward*-1.f)<.018f?cornerBisector(false,-.018f):rawOutR;
+            auto clearVistaPlane=[&](Vec3 p){
+                if(viewedFrom>=0 && viewedGate){
+                    const Vec3 wp=w.world(p);
+                    const float z=iron::dot(wp-viewedGate->center,viewedInward);
+                    if(z<.008f)return w.local(wp+viewedInward*(.008f-z));
+                }
+                return p;
+            };
+            const Vec3 pInL=clearVistaPlane(capL+capInL),pInR=clearVistaPlane(capR+capInR);
+            const Vec3 pOutL=clearVistaPlane(capL+dL),pOutR=clearVistaPlane(capR+dR);
+            w.tiledQuad(pInL,pInR,pInR+capH,pInL+capH,trim,.8f);
+            w.tiledQuad(pOutR,pOutL,pOutL+capH,pOutR+capH,trim,.8f);
+            w.tiledQuad(pInL+capH,pInR+capH,pOutR+capH,pOutL+capH,trim,.8f);
+            w.tiledQuad(pOutL,pInL,pInL+capH,pOutL+capH,trim,.8f);
+            w.tiledQuad(pInR,pOutR,pOutR+capH,pInR+capH,trim,.8f);
+            // Seal any vertical corner step or micro-sliver at edge.a where two
+            // outdoor parapet edges meet (including 0.38m annex elevation steps).
+            const bool nearViewedPlane=viewedFrom>=0 && viewedGate &&
+                iron::dot(edge.a-viewedGate->center,viewedInward)<.04f;
+            if(!back.openFirst && !nearViewedPlane){
+                const Vec3 cBase{a.x,a.y,a.z};
+                const Vec3 cOut=cornerBisector(true,-.022f);
+                const Vec3 cIn=cornerBisector(true,.016f);
+                const float pillarH=capL.y+0.042f-cBase.y;
+                if(pillarH>.10f){
+                    const Vec3 cMid=cBase+(cIn+cOut)*.5f+up*(pillarH*.5f);
+                    w.block(cMid,{.024f,pillarH*.5f,.024f},trim,.8f);
+                }
+            }
+            }
 
         }else if(overlooksDistrict(edge)){
             wall(0,1,true);
-            // A continuous stone sill and lintel frame a long view from head
-            // height. The solid piers mark the ends of the bay as you walk.
+            // Frame the open district overlook with a moulded stone sill,
+            // gothic colonnade piers and pointed arcade arches instead of a
+            // raw unframed rectangular cutout in the wall.
             auto left=a,right=b;
             left.y=right.y=std::max(a.y,b.y)+1.f;
-            const auto inset=inward*.025f;
-            w.quad(left,right,right+inset,left+inset,trim);
+            const auto inset=inward*.035f;
+            w.quad(left-inset*.5f,right-inset*.5f,right+inset,left+inset,trim);
+            w.quad(left+inset-up*.04f,right+inset-up*.04f,right+inset,left+inset,trim);
             auto highL=a,highR=b;
             highL.y=highR.y=top;
             backingPanel(0,1,highL-up*.22f,highR-up*.22f,highL,highR);
-            w.tiledQuad(highL-up*.22f,highR-up*.22f,highR-up*.22f+offset(1),highL-up*.22f+offset(0),trim,.8f);
+            if(!suppressBacking)w.tiledQuad(highL-up*.22f,highR-up*.22f,highR-up*.22f+offset(1),highL-up*.22f+offset(0),trim,.8f);
             w.tiledQuad(highL-up*.22f,highR-up*.22f,highR,highL,masonry,1.f);
             w.quad(highL-up*.22f,highR-up*.22f,highR-up*.22f+inset,highL-up*.22f+inset,trim);
+            const float openH=(highL.y-.22f)-left.y;
+            if(openH>.45f && span>.55f){
+                const int arcBays=std::max(1,int(std::round(span/1.15f)));
+                const float bayW=span/arcBays;
+                for(int k=0;k<=arcBays;++k){
+                    const auto post=left+axis*(bayW*k);
+                    w.shaft(post,post+up*openH,.045f,.038f,trim,6);
+                    w.shaft(post+up*(openH-.08f),post+up*openH,.065f,.045f,trim,6);
+                }
+                for(int k=0;k<arcBays;++k){
+                    const auto bayMid=left+axis*(bayW*(k+.5f));
+                    const float archW=std::max(.24f,bayW-.10f);
+                    const float rise=std::min(.34f,openH*.34f);
+                    const float archSpring=std::max(.08f,openH-rise-.05f);
+                    w.arch(bayMid+inward*.008f,axis,archW,archSpring,rise,.045f,trim,false);
+                }
+            }
         }else if(static_cast<int>(i)==windows[0] || static_cast<int>(i)==windows[1]){
             const float width=std::min(1.36f,span*.63f);
             const float start=.5f-(width*.5f+Workshop::windowRim)/span,finish=1.f-start;
@@ -1418,7 +2155,7 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
             sill.y=std::max(a.y,b.y)+1.f;
             const float height=std::min(1.55f,top-sill.y-.11f);
             auto glass=room.level==3?fern:room.level==5||room.level==7?night:rose;
-            w.window(sill,axis,inward,width,height,trim,glass,true,&masonry,top-sill.y,static_cast<int>(i)==windows[0]?1:2,back.depth);
+            w.window(sill,axis,inward,width,height,trim,glass,true,&masonry,top-sill.y,static_cast<int>(i)==windows[0]?1:2,suppressBacking?0.f:back.depth,1.f,room.level);
         } else wall(0,1,false);
         w.endWall();
     }
@@ -1453,12 +2190,20 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
         }
     }
     if(room.outdoors && !room.edges.empty()){
-        const auto edge=std::max_element(room.edges.begin(),room.edges.end(),[](const auto& a,const auto& b){
+        const dungeon::WallEdge* lanternEdge=nullptr;
+        auto isChestEdge=[&](const dungeon::WallEdge& e){
+            return chestRoom(room.index) && chestWall!=chestEdges && (&e==&*chestWall || &e==secondWall);
+        };
+        for(const auto& e:room.edges)
+            if(!isChestEdge(e) && (!lanternEdge || length(e.b-e.a)>length(lanternEdge->b-lanternEdge->a)))
+                lanternEdge=&e;
+        if(!lanternEdge)lanternEdge=&*std::max_element(room.edges.begin(),room.edges.end(),[](const auto& a,const auto& b){
             return length(a.b-a.a)<length(b.b-b.a);
         });
-        const auto axis=iron::unit(edge->b-edge->a);
+        const auto axis=iron::unit(lanternEdge->b-lanternEdge->a);
         const auto outward=Vec3{axis.z,0,-axis.x};
-        const auto base=w.local((edge->a+edge->b)*.5f+outward*.21f+up*.90f);
+        const float offset=isChestEdge(*lanternEdge)?.42f:.21f;
+        const auto base=w.local((lanternEdge->a+lanternEdge->b)*.5f+outward*offset+up*.90f);
         w.lantern(base,FixtureKind::Gas,.52f,true);
     }
     if(mirrorSite)w.addMirror(mirrorSite->foot,mirrorSite->inward,std::min(.46f,mirrorSite->score-.04f));
@@ -1477,7 +2222,7 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
 
 // Brass nosing follows the floor itself around an elbow. Its curve starts
 // on the approach so the change of direction reads before reaching the bend.
-inline void elbowInlays(Workshop& w,const dungeon::DungeonRoom& room,const std::vector<Vec3>& path,float roofY){
+inline void elbowInlays(Workshop& w,const dungeon::DungeonRoom& room,const std::vector<Vec3>& path,float){
     if(room.platform || room.carrier || room.obstacle.kind!=dungeon::BodyMove::Walk)return;
     for(size_t i=1;i+1<path.size();++i){
         auto incoming=path[i]-path[i-1],outgoing=path[i+1]-path[i];
@@ -1489,8 +2234,6 @@ inline void elbowInlays(Workshop& w,const dungeon::DungeonRoom& room,const std::
         if(alignment>.88f || alignment<-.98f)continue;
         const auto corner=path[i],start=corner-incoming*lead,end=corner+outgoing*lead;
         Vec3 last=start;
-        const float trimHeight=2.22f+std::max({room.height(start.x,start.z),
-            room.height(corner.x,corner.z),room.height(end.x,end.z)});
         for(int step=1;step<=8;++step){
             const float t=step/8.f,u=1.f-t;
             const auto current=start*(u*u)+corner*(2.f*u*t)+end*(t*t);
@@ -1498,18 +2241,11 @@ inline void elbowInlays(Workshop& w,const dungeon::DungeonRoom& room,const std::
             const auto edge=iron::unit(Vec3{-d.z,0,d.x})*.012f;
             std::array<Vec3,4> corners{last+edge,current+edge,current-edge,last-edge};
             if(std::all_of(corners.begin(),corners.end(),[&](Vec3 p){return room.walkable(p);})){
-                for(auto& p:corners){p.y=room.height(p.x,p.z)+.008f;p=w.local(p);}
-                w.quad(corners[0],corners[1],corners[2],corners[3],brass);
-                // A matching soffit follows the bend above eye level even in
-                // a large open hall where the outer wall is several metres away.
-                if(room.outdoors){last=current;continue;}
-                auto a=last,b=current;
-                a.y=b.y=trimHeight;
-                w.rod(w.local(a),w.local(b),.038f,ironwork);
-                if(step==1 || step==8){
-                    auto foot=step==1?a:b;
-                    auto head=foot;head.y=roofY;
-                    w.rod(w.local(foot),w.local(head),.017f,ironwork);
+                const bool overPit=room.hazard && room.hazard->hasPit() &&
+                    std::any_of(corners.begin(),corners.end(),[&](Vec3 p){return room.hazard->inside(p,.02f);});
+                if(!overPit){
+                    for(auto& p:corners){p.y=room.height(p.x,p.z)+.008f;p=w.local(p);}
+                    w.quad(corners[0],corners[1],corners[2],corners[3],brass);
                 }
             }
             last=current;
@@ -1517,58 +2253,445 @@ inline void elbowInlays(Workshop& w,const dungeon::DungeonRoom& room,const std::
     }
 }
 
-// A ring of roofs beyond the parapet, with a high lantern tower over each
-// district. The sky is one distant gradient and stays open above every aisle.
-inline void roofscape(Workshop& w,float x,float z,int district){
-    const float radius=std::hypot(x,z)+14.f;
-    constexpr int faces=20;
-    const float sky=radius+13.f;
-    for(int i=0;i<faces;++i){
-        const float a=2*pi*i/faces,b=2*pi*(i+1)/faces;
+// Multi-plane 3D outdoor gothic skyline beyond the parapet with three distinct
+// atmospheric modes (MistyDay, RainyStorm with active lightning bolts + slanted
+// rain, and calm MoonlitNight with moon, halo & stars):
+//  Plane 1 (near):  aqueduct piers, flying buttress arches & terrace lanterns
+//  Plane 2 (mid):   angled 3D gabled houses, windows & skybridges
+//  Plane 3 (outer): multi-tiered belfries, cathedral spires & buttress towers
+//  Plane 4 (far):   atmospheric horizon ramparts, distant spires & weather sky
+inline void roofscape(Workshop& w,float x,float z,int district,
+                      OutdoorWeather weather=OutdoorWeather::MoonlitNight,
+                      uint32_t weatherSeed=0){
+    const bool isMisty=(weather==OutdoorWeather::MistyDay);
+    const bool isStorm=(weather==OutdoorWeather::RainyStorm);
+    const bool isNight=(weather==OutdoorWeather::MoonlitNight);
+    const float baseR=std::hypot(x,z);
+    const float nearR=baseR+3.6f;
+    const float midR=baseR+9.8f;
+    const float outerR=baseR+17.2f;
+    const float farR=baseR+25.0f;
+    const float skyR=baseR+31.0f;
+    // Weather-driven sky dome gradient & architectural palettes.
+    const Paint horizon=isMisty?Paint{Slate,{.78f,.82f,.86f},true}
+                       :isStorm?Paint{Slate,{.36f,.40f,.46f},true}
+                               :Paint{Slate,{.22f,.27f,.40f},true};
+    const Paint midSky =isMisty?Paint{Slate,{.63f,.69f,.75f},true}
+                       :isStorm?Paint{Slate,{.18f,.21f,.28f},true}
+                               :Paint{Slate,{.082f,.115f,.215f},true};
+    const Paint zenith =isMisty?Paint{Slate,{.49f,.56f,.64f},true}
+                       :isStorm?Paint{Slate,{.092f,.114f,.168f},true}
+                               :Paint{Slate,{.028f,.044f,.108f},true};
+    const Paint amberPane=isStorm?Paint{Lozenge,{.84f,.62f,.30f},true}:Paint{Lozenge,{.96f,.74f,.36f},true};
+    const Paint tealPane =isStorm?Paint{Lozenge,{.34f,.76f,.70f},true}:Paint{Lozenge,{.38f,.86f,.78f},true};
+    const Paint rosePane =isStorm?Paint{Lancet,{.78f,.38f,.30f},true}:Paint{Lancet,{.88f,.44f,.34f},true};
+    const Paint dayPane{Slate,{.24f,.28f,.34f},true};
+    const Paint mainGlow=isMisty?dayPane:((district==3||district==4)?tealPane:(district==7?rosePane:amberPane));
+    const Paint altGlow =isMisty?dayPane:((district%2)?amberPane:tealPane);
+    // Volumetric front/side shading contrast adapted per weather mode.
+    const Paint midFront=isMisty?Paint{Brick,{.49f,.50f,.53f},true}
+                        :isStorm?Paint{Brick,{.29f,.27f,.30f},true}
+                                :Paint{Brick,{.34f,.27f,.27f},true};
+    const Paint midSide =isMisty?Paint{Brick,{.39f,.42f,.46f},true}
+                        :isStorm?Paint{Brick,{.16f,.17f,.21f},true}
+                                :Paint{Brick,{.17f,.14f,.17f},true};
+    const Paint midStoneFront=isMisty?Paint{Ashlar,{.55f,.57f,.60f},true}
+                             :isStorm?Paint{Ashlar,{.33f,.35f,.40f},true}
+                                     :Paint{Ashlar,{.38f,.38f,.43f},true};
+    const Paint midStoneSide =isMisty?Paint{Ashlar,{.44f,.47f,.51f},true}
+                             :isStorm?Paint{Ashlar,{.19f,.21f,.26f},true}
+                                     :Paint{Ashlar,{.21f,.22f,.27f},true};
+    const Paint midRoof   =isMisty?Paint{Slate,{.40f,.45f,.50f},true}
+                          :isStorm?Paint{Slate,{.17f,.21f,.27f},true}
+                                  :Paint{Slate,{.19f,.23f,.30f},true};
+    const Paint outerFront=isMisty?Paint{Ashlar,{.57f,.61f,.66f},true}
+                          :isStorm?Paint{Ashlar,{.23f,.26f,.33f},true}
+                                  :Paint{Ashlar,{.25f,.27f,.35f},true};
+    const Paint outerSide =isMisty?Paint{Ashlar,{.49f,.54f,.59f},true}
+                          :isStorm?Paint{Ashlar,{.14f,.17f,.23f},true}
+                                  :Paint{Ashlar,{.14f,.16f,.23f},true};
+    const Paint outerRoof =isMisty?Paint{Slate,{.50f,.55f,.61f},true}
+                          :isStorm?Paint{Slate,{.15f,.19f,.26f},true}
+                                  :Paint{Slate,{.15f,.19f,.27f},true};
+    const Paint spireCopper=isMisty?Paint{Copper,{.45f,.57f,.58f},true}
+                           :isStorm?Paint{Copper,{.18f,.33f,.35f},true}
+                                   :Paint{Copper,{.20f,.38f,.36f},true};
+    const Paint farSilhouette=isMisty?Paint{Linen,{.67f,.71f,.75f},true}
+                             :isStorm?Paint{Linen,{.18f,.21f,.28f},true}
+                                     :Paint{Linen,{.12f,.15f,.23f},true};
+    const Paint farSilhouetteDark=isMisty?Paint{Linen,{.61f,.66f,.71f},true}
+                                 :isStorm?Paint{Linen,{.13f,.16f,.22f},true}
+                                         :Paint{Linen,{.085f,.108f,.175f},true};
+    const Paint nearPier=isMisty?Paint{Ashlar,{.54f,.55f,.56f}}
+                        :isStorm?Paint{Ashlar,{.36f,.37f,.40f}}
+                                :Paint{Ashlar,{.40f,.39f,.41f}};
+    const Paint nearTrim=isMisty?Paint{Ashlar,{.64f,.65f,.66f}}
+                        :isStorm?Paint{Ashlar,{.46f,.48f,.51f}}
+                                :Paint{Ashlar,{.50f,.49f,.50f}};
+
+    // Helper: emit a true 3D gabled gothic building with contrasting front/side
+    // facades, overhanging pitched slate roof, and recessed glowing windows.
+    auto building3D=[&](Vec3 centerBase,Vec3 fwd,float halfW,float halfD,float wallH,float roofH,
+                        Paint frontM,Paint sideM,Paint roofM,bool litWindows,int winCols,int winRows,Paint glow){
+        const Vec3 side{-fwd.z,0,fwd.x};
+        const Vec3 W=side*halfW,D=fwd*halfD,H=up*wallH;
+        const Vec3 bFL=centerBase-W-D,bFR=centerBase+W-D,bBL=centerBase-W+D,bBR=centerBase+W+D;
+        const Vec3 tFL=bFL+H,tFR=bFR+H,tBL=bBL+H,tBR=bBR+H;
+        // Four walls: inward-facing front uses moonlit shade; flanks use deeper shadow.
+        w.tiledQuad(bFL,bFR,tFR,tFL,frontM,1.6f);
+        w.tiledQuad(bBR,bBL,tBL,tBR,sideM,1.6f);
+        w.tiledQuad(bFR,bBR,tBR,tFR,sideM,1.6f);
+        w.tiledQuad(bBL,bFL,tFL,tBL,sideM,1.6f);
+        // Projecting cornice eave and pitched gable roof.
+        const Vec3 eaveW=side*(halfW+.18f),eaveD=fwd*(halfD+.16f);
+        const Vec3 eFL=centerBase+H-eaveW-eaveD,eFR=centerBase+H+eaveW-eaveD;
+        const Vec3 eBL=centerBase+H-eaveW+eaveD,eBR=centerBase+H+eaveW+eaveD;
+        const Vec3 rL=centerBase+H-eaveW+up*roofH,rR=centerBase+H+eaveW+up*roofH;
+        w.tiledQuad(eFL,eFR,rR,rL,roofM,1.4f);
+        w.tiledQuad(eBR,eBL,rL,rR,roofM,1.4f);
+        w.tri(tFL,tBL,centerBase+H-W+up*roofH,sideM);
+        w.tri(tFR,tBR,centerBase+H+W+up*roofH,sideM);
+        // Mullioned gothic windows on the inward-facing facade.
+        if(litWindows && winCols>0 && winRows>0){
+            const float winW=std::min(.44f,(halfW*1.35f)/winCols);
+            const float winH=std::min(.78f,(wallH*.42f)/std::max(1,winRows));
+            for(int r=0;r<winRows;++r){
+                const float wy=centerBase.y+wallH-(r+1.f)*(winH+.65f);
+                if(wy<centerBase.y+1.4f)continue;
+                for(int c=0;c<winCols;++c){
+                    const float u=winCols==1?0.f:(-1.f+2.f*float(c)/(winCols-1));
+                    const Vec3 wc=centerBase+side*(u*halfW*.58f)-fwd*(halfD+.03f)+up*(wy-centerBase.y);
+                    const Vec3 hw=side*(winW*.5f),hh=up*(winH*.5f);
+                    w.quad(wc-hw*1.28f-hh*1.16f,wc+hw*1.28f-hh*1.16f,wc+hw*1.28f+hh*1.22f,wc-hw*1.28f+hh*1.22f,sideM);
+                    const Vec3 gf=wc-fwd*.02f;
+                    w.quad(gf-hw-hh,gf+hw-hh,gf+hw+hh,gf-hw+hh,glow);
+                    w.tri(gf-hw+hh,gf+hw+hh,gf+hh*1.45f,glow);
+                }
+            }
+        }
+    };
+
+    // 0. Sky dome, canal, quay and stepped lower street terrain.
+    constexpr int skySegs=24;
+    const float quayR=std::max(baseR+1.2f,nearR-1.4f);
+    const Vec3 foot=up*-7.6f,waterline=up*-6.3f,street=up*-4.7f,upperStreet=up*-3.6f;
+    for(int i=0;i<skySegs;++i){
+        const float a=2*pi*i/skySegs,b=2*pi*(i+1)/skySegs;
         const Vec3 u{std::cos(a),0,std::sin(a)},v{std::cos(b),0,std::sin(b)};
-        const auto crown=up*(sky*1.1f);
-        Paint horizon{Slate,{.24f,.29f,.36f},true},night{Slate,{.065f,.088f,.16f},true};
-        const auto low=u*sky-up*8.f,high=u*sky+up*(sky*.54f);
-        const auto lowB=v*sky-up*8.f,highB=v*sky+up*(sky*.54f);
-        for(auto p:{low,lowB,highB,low,highB,high})
-            w.vertex(p,p.y<0?horizon:night,.5f,.5f);
-        w.tri(high,highB,crown,night);
-        // Street and quay share a boundary all the way around the ward.
-        // Ground reaches the sky skirt, so the blocks sit on a continuous
-        // lower district even when seen beneath a high bridge.
-        const float quay=radius-4.6f;
-        const Vec3 foot=up*-7.6f,waterline=up*-6.3f,street=up*-4.7f;
-        w.tri(waterline,u*quay+waterline,v*quay+waterline,water);
-        w.tiledQuad(u*quay+foot,v*quay+foot,v*quay+street,u*quay+street,stone,2.f);
-        w.tiledQuad(u*quay+street,v*quay+street,v*sky+street,u*sky+street,slate,3.f);
-        const float r=radius+float((district*7+i*11)%5);
-        const int type=(i*7+district)%6;
-        const float h=type==0?4.4f:type==3?.15f:.6f+.44f*((i*7+district*3)%8);
-        const auto forward=iron::unit(u+v),side=Vec3{-forward.z,0,forward.x};
-        const auto top=forward*r+up*h,base=forward*r+street;
-        const auto row=side*(length((u-v)*r)*(.34f+.06f*(i%3)));
-        const auto deep=forward*(1.12f+.3f*(i%4));
-        for(int end:{-1,1}){
-            const auto e=row*float(end),d=deep*float(end);
-            w.tiledQuad(base+e-deep,base+e+deep,top+e+deep,top+e-deep,soot,1.55f);
-            w.tiledQuad(base-row+d,base+row+d,top+row+d,top-row+d,soot,1.55f);
+        const auto crown=up*(skyR*1.08f);
+        const auto lowA=u*skyR-up*8.f,midA=u*skyR+up*(skyR*.22f),hiA=u*skyR+up*(skyR*.58f);
+        const auto lowB=v*skyR-up*8.f,midB=v*skyR+up*(skyR*.22f),hiB=v*skyR+up*(skyR*.58f);
+        for(auto p:{lowA,lowB,midB,lowA,midB,midA})w.vertex(p,p.y<0?horizon:midSky,.5f,.5f);
+        for(auto p:{midA,midB,hiB,midA,hiB,hiA})w.vertex(p,p.y<skyR*.35f?midSky:zenith,.5f,.5f);
+        for(auto p:{hiA,hiB,crown})w.vertex(p,zenith,.5f,.5f);
+        w.tri(waterline,u*quayR+waterline,v*quayR+waterline,water);
+        w.tiledQuad(u*quayR+foot,v*quayR+foot,v*quayR+street,u*quayR+street,stone,2.f);
+        w.tiledQuad(u*quayR+street,v*quayR+street,v*midR+street,u*midR+street,slate,3.f);
+        w.tiledQuad(u*midR+street,v*midR+street,v*midR+upperStreet,u*midR+upperStreet,stone,2.4f);
+        w.tiledQuad(u*midR+upperStreet,v*midR+upperStreet,v*skyR+upperStreet,u*skyR+upperStreet,slate,4.f);
+    }
+
+    // Weather-specific celestial / cloud canopy features:
+    if(isNight){
+        // Pale moon disc + double silvery-blue lunar halo + subtle stars (MoonlitNight ONLY).
+        const float moonAz=float(district)*0.78f+0.55f;
+        const Vec3 moonDir=iron::unit({std::cos(moonAz)*.84f,.48f,std::sin(moonAz)*.84f});
+        const Vec3 moonPos=moonDir*(skyR*.92f);
+        const Vec3 mRight=iron::unit(iron::cross(up,moonDir),across);
+        const Vec3 mUp=iron::unit(iron::cross(moonDir,mRight),up);
+        const Paint moonOuterHalo{Slate,{.24f,.31f,.46f},true};
+        const Paint moonHalo{Slate,{.46f,.54f,.68f},true};
+        const Paint moonCore{Marble,{.94f,.93f,.86f},true};
+        for(int i=0;i<14;++i){
+            const float t0=2*pi*i/14,t1=2*pi*(i+1)/14;
+            const Vec3 d0=mRight*std::cos(t0)+mUp*std::sin(t0);
+            const Vec3 d1=mRight*std::cos(t1)+mUp*std::sin(t1);
+            for(auto p:{moonPos,moonPos+d0*1.45f,moonPos+d1*1.45f})w.vertex(p,moonCore,.5f,.5f);
+            for(auto p:{moonPos+d0*1.45f,moonPos+d1*1.45f,moonPos+d1*2.45f,
+                        moonPos+d0*1.45f,moonPos+d1*2.45f,moonPos+d0*2.45f})w.vertex(p,moonHalo,.5f,.5f);
+            for(auto p:{moonPos+d0*2.45f,moonPos+d1*2.45f,moonPos+d1*3.75f,
+                        moonPos+d0*2.45f,moonPos+d1*3.75f,moonPos+d0*3.75f})w.vertex(p,moonOuterHalo,.5f,.5f);
         }
-        const float pitch=type==3?.56f:1.24f+.27f*(i%5);
-        const auto ridge=top+up*pitch;
-        w.tiledQuad(top-row-deep,top+row-deep,ridge+row,ridge-row,slate,1.28f);
-        w.tiledQuad(top+row+deep,top-row+deep,ridge-row,ridge+row,slate,1.28f);
-        for(int end:{-1,1}){
-            const auto e=row*float(end);
-            w.tri(top+e-deep,top+e+deep,ridge+e,soot);
+        // Subtle deterministic starfield high across the indigo dome.
+        auto starHash=[](uint32_t s){
+            s^=s>>16;s*=0x7feb352du;s^=s>>15;s*=0x846ca68bu;s^=s>>16;
+            return float(s&0xffffu)/65535.f;
+        };
+        const uint32_t starBase=weatherSeed^uint32_t(district*0x9e3779b9u)^0x53544152u;
+        for(int s=0;s<48;++s){
+            const float az=starHash(starBase+uint32_t(s)*13u+1u)*2.f*pi;
+            const float el=.24f+starHash(starBase+uint32_t(s)*13u+2u)*.68f;
+            const float cEl=std::cos(el);
+            const Vec3 sDir{std::cos(az)*cEl,std::sin(el),std::sin(az)*cEl};
+            if(iron::dot(sDir,moonDir)>.955f)continue; // keep clear of lunar halo
+            const Vec3 sPos=sDir*(skyR*.94f);
+            const Vec3 sR=iron::unit(iron::cross(up,sDir),across);
+            const Vec3 sU=iron::unit(iron::cross(sDir,sR),up);
+            const float rad=.11f+.09f*starHash(starBase+uint32_t(s)*13u+3u);
+            const float bright=.68f+.30f*starHash(starBase+uint32_t(s)*13u+4u);
+            const Paint starPaint{Marble,{(s%5==0)?bright*.96f:bright*.86f,bright*.91f,bright},true};
+            const Vec3 a=sPos-sR*rad,b=sPos+sR*rad,c=sPos+sU*rad,d=sPos-sU*rad;
+            for(auto p:{a,b,c,a,c,d})w.vertex(p,starPaint,.5f,.5f);
         }
+    }else if(isStorm){
+        // Heavy brooding thundercloud strata hanging across the ambiguous storm sky.
+        const Paint cloudDark{Slate,{.11f,.13f,.19f},true};
+        const Paint cloudRim{Slate,{.36f,.41f,.50f},true};
+        for(int band=0;band<2;++band){
+            const float cR=skyR*(band==0?.84f:.74f);
+            const float cY=skyR*(band==0?.27f:.44f);
+            constexpr int puffs=12;
+            for(int i=0;i<puffs;++i){
+                const float a=2.f*pi*(float(i)+.35f*band)/puffs;
+                const Vec3 dir{std::cos(a),0,std::sin(a)},side{-dir.z,0,dir.x};
+                const Vec3 center=dir*cR+up*(cY+float((i*5+district+band*3)%4)*1.1f);
+                const float pw=5.2f+float((i+district)%3)*1.6f;
+                const float ph=2.1f+float((i*3+band)%3)*.7f;
+                // Underside cloud rim + darker brooding thunderhead crown.
+                const Vec3 bL=center-side*pw,bR=center+side*pw;
+                const Vec3 mL=bL+up*(ph*.45f)+dir*.8f,mR=bR+up*(ph*.45f)+dir*.8f;
+                const Vec3 tL=bL*.88f+up*(ph*1.35f),tR=bR*.88f+up*(ph*1.35f);
+                for(auto p:{bL,bR,mR,bL,mR,mL})w.vertex(p,cloudRim,.5f,.5f);
+                for(auto p:{mL,mR,tR,mL,tR,tL})w.vertex(p,cloudDark,.5f,.5f);
+            }
+        }
+    }else if(isMisty){
+        // Soft pearl-grey overcast daylight cloud swells overhead (NO moon, NO stars).
+        const Paint mistCloudHi{Slate,{.82f,.86f,.89f},true};
+        const Paint mistCloudLo{Slate,{.58f,.64f,.70f},true};
+        for(int i=0;i<10;++i){
+            const float a=2.f*pi*(float(i)+.2f)/10.f;
+            const Vec3 dir{std::cos(a),0,std::sin(a)},side{-dir.z,0,dir.x};
+            const Vec3 center=dir*(skyR*.86f)+up*(skyR*.34f+float((i*3+district)%3)*1.4f);
+            const float pw=6.2f,ph=2.4f;
+            const Vec3 bL=center-side*pw,bR=center+side*pw;
+            const Vec3 tL=bL+up*ph,tR=bR+up*ph;
+            for(auto p:{bL,bR,tR,bL,tR,tL})w.vertex(p,(i%2==0)?mistCloudHi:mistCloudLo,.5f,.5f);
+        }
+    }
+
+    // 1. Depth Plane 1 (Near): stone aqueduct piers, buttress arches & lanterns.
+    constexpr int nearCount=12;
+    for(int i=0;i<nearCount;++i){
+        const float a=2*pi*(i+.35f)/nearCount;
+        const Vec3 dir{std::cos(a),0,std::sin(a)},tan{-dir.z,0,dir.x};
+        const float r=nearR+((i+district)%2?.9f:0.f);
+        const float pierTop=-.25f+.55f*((i*5+district)%3);
+        const Vec3 pBase=dir*r+street;
+        const float h=pierTop-street.y;
+        // Tapered stone buttress pier with moulded capstone.
+        w.block(pBase+up*(h*.5f),{.52f,h*.5f,.52f},nearPier,1.2f);
+        w.block(dir*r+up*(pierTop+.08f),{.64f,.10f,.64f},nearTrim,.9f);
+        // Connecting arched viaduct parapet to adjacent near pier every other bay.
+        if((i+district)%2==0){
+            const float aNext=2*pi*(i+1.35f)/nearCount;
+            const Vec3 dirN{std::cos(aNext),0,std::sin(aNext)};
+            const float rN=nearR+(((i+1)+district)%2?.9f:0.f);
+            const Vec3 mid=(dir*r+dirN*rN)*.5f;
+            const Vec3 spanVec=dirN*rN-dir*r;
+            const float spanLen=length(spanVec);
+            const Vec3 spanAxis=spanVec*(1.f/std::max(spanLen,.01f));
+            const float archY=pierTop-.85f;
+            w.arch(mid+up*(archY-1.1f),spanAxis,std::max(.8f,spanLen-.95f),.85f,.75f,.18f,nearPier,true,1.85f,&nearPier,1.4f);
+            w.rod(dir*r+up*(pierTop+.12f),dirN*rN+up*(pierTop+.12f),.09f,nearTrim);
+        }
+        // Terrace lantern post (glowing in night/storm, unlit lead-glass during misty day).
+        if((i+district)%3==0){
+            const Vec3 lampFoot=dir*r+up*(pierTop+.18f);
+            w.shaft(lampFoot,lampFoot+up*.72f,.055f,.035f,ironwork,6);
+            w.shaft(lampFoot+up*.72f,lampFoot+up*.98f,.11f,.13f,isMisty?Paint{Slate,{.36f,.40f,.44f}}:altGlow,6);
+            w.shaft(lampFoot+up*.98f,lampFoot+up*1.12f,.16f,.02f,ironwork,6);
+        }
+    }
+
+    // 2. Depth Plane 2 (Midground): angled 3D gothic houses, gables & windows.
+    constexpr int midCount=16;
+    for(int i=0;i<midCount;++i){
+        const float a=2*pi*(i+.5f)/midCount;
+        const float skew=((i%2)?1.f:-1.f)*(.22f+.10f*((i+district)%3));
+        const Vec3 dir{std::cos(a),0,std::sin(a)};
+        const Vec3 bFwd{std::cos(a+skew),0,std::sin(a+skew)};
+        const float r=midR+float((i*5+district*3)%4)*1.05f;
+        const float halfW=1.35f+.35f*((i+district)%3);
+        const float halfD=1.15f+.30f*((i*3+district)%3);
+        const float wallH=5.4f+.85f*((i*7+district*5)%5);
+        const float roofH=1.45f+.35f*((i*3+district)%4);
+        const bool stoneStyle=(i+district)%3==0;
+        const Paint glow=(i%3==0)?altGlow:mainGlow;
+        const bool showWins=isMisty?((i+district)%3==0):isStorm?((i+district)%2==0):((i+district)%4!=3);
+        building3D(dir*r+street,bFwd,halfW,halfD,wallH,roofH,
+                   stoneStyle?midStoneFront:midFront,stoneStyle?midStoneSide:midSide,midRoof,
+                   showWins,2+(i%2),1+(wallH>7.2f?1:0),glow);
+        // Stone chimney stack on alternating midground rooftops.
+        if((i+district)%2==0){
+            const Vec3 side{-bFwd.z,0,bFwd.x};
+            const Vec3 chim=dir*r+side*(halfW*.55f)+up*(street.y+wallH+roofH*.55f);
+            w.shaft(chim-up*.4f,chim+up*1.15f,.24f,.22f,midStoneFront,4);
+            w.shaft(chim+up*1.15f,chim+up*1.32f,.31f,.31f,nearTrim,4);
+        }
+        // High arched skybridge linking pairs of midground houses.
+        if((i+district)%5==1){
+            const float aNext=2*pi*(i+1.5f)/midCount;
+            const Vec3 dirN{std::cos(aNext),0,std::sin(aNext)};
+            const float rN=midR+float(((i+1)*5+district*3)%4)*1.05f;
+            const float bridgeY=1.25f+.55f*((i+district)%3);
+            const Vec3 pA=dir*r+up*bridgeY,pB=dirN*rN+up*bridgeY;
+            w.rod(pA,pB,.14f,midStoneFront);
+            w.rod(pA+up*.38f,pB+up*.38f,.045f,ironwork);
+        }
+    }
+
+    // 3. Depth Plane 3 (Outer Skyline): tall belfries, spires & cathedral wings.
+    constexpr int outerCount=18;
+    for(int i=0;i<outerCount;++i){
+        const float a=2*pi*i/outerCount+.12f;
+        const float skew=((i%2)?-.18f:.18f);
+        const Vec3 dir{std::cos(a),0,std::sin(a)};
+        const Vec3 bFwd{std::cos(a+skew),0,std::sin(a+skew)};
+        const float r=outerR+float((i*7+district*11)%5)*1.05f;
+        const int type=(i*5+district)%6;
+        const float halfW=1.85f+.45f*((i+district)%3);
+        const float halfD=1.65f+.40f*((i*3+district)%3);
+        const float wallH=type==0?11.8f:type==4?9.6f:7.2f+.95f*((i*7+district*3)%5);
+        const float roofH=type==0?1.8f:2.1f+.4f*(i%4);
+        const bool showWins=isMisty?false:isStorm?((i+district)%3==0):((i+district)%3!=2);
+        building3D(dir*r+upperStreet,bFwd,halfW,halfD,wallH,roofH,
+                   outerFront,outerSide,outerRoof,showWins,2,2,mainGlow);
         if(type==0 || type==4){
-            const auto tower=top+up*(type==0?4.6f:2.9f);
-            w.shaft(top,tower,type==0?.87f:.64f,type==0?.74f:.58f,pale,6);
-            w.shaft(tower,tower+up*(type==0?4.3f:2.2f),type==0?1.03f:.79f,0,green,6);
-        }else if(type==2 || type==5){
-            const auto chimney=ridge+row*.57f;
-            w.shaft(chimney-up*.33f,chimney+up*1.07f,.24f,.23f,soot,4);
-            w.shaft(chimney+up*1.07f,chimney+up*1.23f,.31f,.31f,stone,4);
+            // Stepped cathedral belfry + tall verdigris copper spire.
+            const Vec3 baseTop=dir*r+upperStreet+up*(wallH+roofH*.35f);
+            const float belfryH=type==0?4.8f:3.2f;
+            const float spireH=type==0?5.4f:3.1f;
+            w.shaft(baseTop,baseTop+up*belfryH,type==0?1.08f:.82f,type==0?.90f:.70f,outerFront,6);
+            // Belfry slit facing inward (glowing at night/storm, shadowed arch in misty day).
+            const Vec3 slit=baseTop-dir*(type==0?.96f:.74f)+up*(belfryH*.52f);
+            const Vec3 side{-dir.z,0,dir.x};
+            w.quad(slit-side*.20f-up*.65f,slit+side*.20f-up*.65f,slit+side*.20f+up*.65f,slit-side*.20f+up*.65f,mainGlow);
+            w.shaft(baseTop+up*belfryH,baseTop+up*(belfryH+spireH),type==0?1.18f:.92f,0.f,spireCopper,6);
+        }
+    }
+
+    // 4. Depth Plane 4 (Far Horizon): atmospheric 3D citadel ramparts & spires.
+    constexpr int farCount=16;
+    for(int i=0;i<farCount;++i){
+        const float a=2*pi*(i+.25f)/farCount;
+        const Vec3 dir{std::cos(a),0,std::sin(a)},side{-dir.z,0,dir.x};
+        const float r=farR+float((i*11+district*5)%4)*.95f;
+        const float wHalf=2.8f+.65f*(i%3);
+        const float h=9.5f+1.8f*((i*7+district)%5);
+        const Vec3 base=dir*r+upperStreet;
+        auto flatQuad=[&](Vec3 p0,Vec3 p1,Vec3 p2,Vec3 p3,Paint m){
+            for(auto p:{p0,p1,p2,p0,p2,p3})w.vertex(p,m,.5f,.5f);
+        };
+        const Vec3 dBack=dir*2.2f;
+        flatQuad(base-side*wHalf,base+side*wHalf,base+side*wHalf+up*h,base-side*wHalf+up*h,farSilhouette);
+        flatQuad(base+side*wHalf,base+side*wHalf+dBack,base+side*wHalf+dBack+up*h,base+side*wHalf+up*h,farSilhouetteDark);
+        flatQuad(base-side*wHalf+dBack,base-side*wHalf,base-side*wHalf+up*h,base-side*wHalf+dBack+up*h,farSilhouetteDark);
+        if((i+district)%3==0){
+            const Vec3 spireBase=base+up*h;
+            const Vec3 apex=spireBase+up*(4.6f+float(i%3)*1.4f)+dir*.5f;
+            for(auto p:{spireBase-side*1.1f,spireBase+side*1.1f,apex})w.vertex(p,farSilhouette,.5f,.5f);
+            for(auto p:{spireBase+side*1.1f,spireBase+dir*1.4f,apex})w.vertex(p,farSilhouetteDark,.5f,.5f);
+            for(auto p:{spireBase-side*1.1f,apex,spireBase+dir*1.4f})w.vertex(p,farSilhouetteDark,.5f,.5f);
+        }
+    }
+
+    // 5. Dynamic Weather Overlays (emitted at the tail so blending overlays the skyline cleanly).
+    if(isStorm){
+        // 5a. Dramatic 3D jagged forked lightning bolts (material tag 10.0) placed
+        //     around all 4 cardinal quadrants (2 alternating parities per quadrant)
+        //     so every outdoor view and every broken window sees real sky strikes!
+        auto boltRibbon=[&](Vec3 p0,Vec3 p1,Vec3 side,float halfW,Vec3 col,float parityU,float coreV){
+            const Vec3 s=side*halfW;
+            const Vec3 q0=p0-s,q1=p0+s,q2=p1+s,q3=p1-s;
+            w.weatherVertex(q0,col,parityU,coreV,10.f);
+            w.weatherVertex(q1,col,parityU,coreV,10.f);
+            w.weatherVertex(q2,col,parityU,coreV,10.f);
+            w.weatherVertex(q0,col,parityU,coreV,10.f);
+            w.weatherVertex(q2,col,parityU,coreV,10.f);
+            w.weatherVertex(q3,col,parityU,coreV,10.f);
+        };
+        auto stormHash=[](uint32_t s){
+            s^=s>>16;s*=0x7feb352du;s^=s>>15;s*=0x846ca68bu;s^=s>>16;
+            return float(s&0xffffu)/65535.f;
+        };
+        const Vec3 boltCore{.94f,.97f,1.0f};
+        const Vec3 boltHalo{.52f,.74f,1.0f};
+        constexpr int boltCount=8;
+        for(int k=0;k<boltCount;++k){
+            const float parityU=(k%2==0)?.25f:.75f;
+            const float az=2.f*pi*(float(k)+.18f+.14f*stormHash(weatherSeed+uint32_t(k)*23u))/float(boltCount);
+            const Vec3 dir{std::cos(az),0,std::sin(az)},side{-dir.z,0,dir.x};
+            const float r=outerR+3.4f+2.6f*stormHash(weatherSeed+uint32_t(k)*31u+5u);
+            Vec3 cur=dir*r+up*15.8f;
+            const float endY=1.2f+1.4f*stormHash(weatherSeed+uint32_t(k)*37u+7u);
+            constexpr int segs=7;
+            for(int s=1;s<=segs;++s){
+                const float frac=float(s)/float(segs);
+                const float jitter=(stormHash(weatherSeed+uint32_t(k)*97u+uint32_t(s)*13u)*2.f-1.f)*1.35f;
+                const float y=15.8f+(endY-15.8f)*frac;
+                const Vec3 nxt=dir*(r-.15f*s)+side*(jitter*(1.f-.25f*frac))+up*y;
+                boltRibbon(cur,nxt,side,.78f,boltHalo,parityU,.20f);
+                boltRibbon(cur,nxt,side,.21f,boltCore,parityU,.85f);
+                // Forked side branches at mid-altitude.
+                if(s==2 || s==4){
+                    const float bSign=(s==2?1.f:-1.f)*((k%2)?-1.f:1.f);
+                    const Vec3 bMid=nxt+side*(bSign*1.35f)-up*1.55f;
+                    const Vec3 bEnd=bMid+side*(bSign*1.15f)-up*1.85f;
+                    boltRibbon(nxt,bMid,side,.42f,boltHalo,parityU,.20f);
+                    boltRibbon(nxt,bMid,side,.12f,boltCore,parityU,.85f);
+                    boltRibbon(bMid,bEnd,side,.26f,boltHalo,parityU,.20f);
+                    boltRibbon(bMid,bEnd,side,.08f,boltCore,parityU,.85f);
+                }
+                cur=nxt;
+            }
+        }
+        // 5b. Two concentric wind-slanted rain curtains (material tag 11.0),
+        //     strictly outside the walkable room floor (radius >= nearR + 0.6 m).
+        constexpr int rainSegs=24;
+        for(int ring=0;ring<2;++ring){
+            const float r=nearR+(ring==0?.65f:3.4f);
+            const float yBot=-2.8f,yTop=11.8f;
+            const float slant=(ring==0?2.1f:2.7f);
+            const Vec3 rainTint=ring==0?Vec3{.62f,.72f,.84f}:Vec3{.48f,.58f,.72f};
+            for(int i=0;i<rainSegs;++i){
+                const float a0=2.f*pi*float(i)/rainSegs,a1=2.f*pi*float(i+1)/rainSegs;
+                const Vec3 d0{std::cos(a0),0,std::sin(a0)},d1{std::cos(a1),0,std::sin(a1)};
+                const Vec3 t0{-d0.z,0,d0.x},t1{-d1.z,0,d1.x};
+                const Vec3 b0=d0*r+up*yBot,b1=d1*r+up*yBot;
+                const Vec3 top0=d0*r+t0*slant+up*yTop,top1=d1*r+t1*slant+up*yTop;
+                const float u0=float(i)/rainSegs+float(ring)*.37f;
+                const float u1=float(i+1)/rainSegs+float(ring)*.37f;
+                w.weatherVertex(b0,rainTint,u0,0.f,11.f);
+                w.weatherVertex(b1,rainTint,u1,0.f,11.f);
+                w.weatherVertex(top1,rainTint,u1,1.f,11.f);
+                w.weatherVertex(b0,rainTint,u0,0.f,11.f);
+                w.weatherVertex(top1,rainTint,u1,1.f,11.f);
+                w.weatherVertex(top0,rainTint,u0,1.f,11.f);
+            }
+        }
+    }else if(isMisty){
+        // 5c. Atmospheric misty daylight horizon veil rings (material tag 12.0),
+        //     shrouding the lower streets and midground/outer spire bases in soft pale fog.
+        constexpr int mistSegs=24;
+        for(int ring=0;ring<2;++ring){
+            const float r=ring==0?(nearR+2.6f):(midR+4.2f);
+            const float yBot=-5.2f,yTop=ring==0?4.2f:8.6f;
+            const Vec3 mistCol=ring==0?Vec3{.72f,.77f,.81f}:Vec3{.78f,.82f,.86f};
+            for(int i=0;i<mistSegs;++i){
+                const float a0=2.f*pi*float(i)/mistSegs,a1=2.f*pi*float(i+1)/mistSegs;
+                const Vec3 d0{std::cos(a0),0,std::sin(a0)},d1{std::cos(a1),0,std::sin(a1)};
+                const Vec3 b0=d0*r+up*yBot,b1=d1*r+up*yBot;
+                const Vec3 top0=d0*r+up*yTop,top1=d1*r+up*yTop;
+                const float u0=float(i)/mistSegs+float(ring)*.25f;
+                const float u1=float(i+1)/mistSegs+float(ring)*.25f;
+                w.weatherVertex(b0,mistCol,u0,0.f,12.f);
+                w.weatherVertex(b1,mistCol,u1,0.f,12.f);
+                w.weatherVertex(top1,mistCol,u1,1.f,12.f);
+                w.weatherVertex(b0,mistCol,u0,0.f,12.f);
+                w.weatherVertex(top1,mistCol,u1,1.f,12.f);
+                w.weatherVertex(top0,mistCol,u0,1.f,12.f);
+            }
         }
     }
 }
@@ -1644,9 +2767,12 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
             extraHeadroom=std::max(extraHeadroom,room.height(p.x,p.z)-gate.center.y);
         }
     }
-    const bool tornJamb=room.brokenWall || (dungeon::DungeonLayout::isAnnex(gate.destination) &&
-                                              !dungeon::DungeonLayout::blindEnd(gate.destination));
+    const bool tornJamb=!room.outdoors && (room.brokenWall || (dungeon::DungeonLayout::isAnnex(gate.destination) &&
+                                              !dungeon::DungeonLayout::blindEnd(gate.destination)));
     if(tornJamb){
+        const bool flankNeg=!room.walkable(w.world(o-x*(lip+.16f))) && !room.walkable(w.world(o-x*(lip+.30f)));
+        const bool flankPos=!room.walkable(w.world(o+x*(lip+.16f))) && !room.walkable(w.world(o+x*(lip+.30f)));
+        if(!flankNeg || !flankPos)return;
         for(float flank:{-1.f,1.f}){
             const int rows=flank<0?6:4;
             for(int i=0;i<rows;++i){
@@ -1687,39 +2813,111 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
             w.quad(l+top,r+top,r+top+back,l+top+back,slate);
         }
     }
+    // An archway or header MUST ONLY be emitted when physically anchored to
+    // solid non-walkable flanking walls on BOTH sides (never freestanding or
+    // one-sided in open floor).
+    auto solidFlank=[&](float sign){
+        if(!room.walkable(w.world(o+x*(sign*(r+.035f)))))return true;
+        const Vec3 jambW=w.world(o+x*(r*sign));
+        for(const auto& e:room.edges){
+            if(std::hypot(e.a.x-jambW.x,e.a.z-jambW.z)<.06f ||
+               std::hypot(e.b.x-jambW.x,e.b.z-jambW.z)<.06f)return true;
+        }
+        return false;
+    };
+    const bool solidNeg=solidFlank(-1.f);
+    const bool solidPos=solidFlank(1.f);
+    const bool floatingOpen=(gate.destination>=0 && (!solidNeg || !solidPos));
     if(dungeon::DungeonLayout::gravityGate(room.index,gate.destination)){
-        // Receding phosphor ribs turn a quarter revolution into the wall.
-        // Keep the walking aperture empty and the ribs visible at a blackout.
-        const Paint phosphor{Gilt,{.22f,.82f,.78f},true};
-        for(int i=0;i<=9;++i){
-            const float angle=i*iron::pi/18;
-            const auto c=o+up*1.14f+out*(.016f*i-.18f);
-            const float radius=1.f/std::max(std::cos(angle),std::sin(angle));
-            const auto arm=x*((lip+.07f)*radius*std::cos(angle))+up*(1.44f*radius*std::sin(angle));
-            const auto tangent=x*(-.06f*std::sin(angle))+up*(.06f*std::cos(angle));
-            for(float sign:{-1.f,1.f}){
-                const auto v=x*(sign*iron::dot(arm,x))+up*arm.y;
-                w.rod(c+v-tangent,c+v+tangent,.013f,phosphor);
+        // Subtle atmospheric electrical charge suspended in the gravity-gate air
+        // volume: delicate pale-blue/teal micro-arcs and faint ionized motes
+        // hovering strictly clear of jamb walls and floor (zero wall decorations).
+        const Vec3 arcCore{.64f,.92f,1.0f};
+        const Vec3 arcTeal{.28f,.84f,.95f};
+        const float spanLat=std::max(.18f,lip-.18f);
+        auto hashf=[](uint32_t s){
+            s^=s>>16;s*=0x7feb352du;s^=s>>15;s*=0x846ca68bu;s^=s>>16;
+            return float(s&0xffffu)/65535.f;
+        };
+        const uint32_t baseSeed=uint32_t(room.index*73856093u)^uint32_t(gate.destination*19349663u);
+        for(int k=0;k<7;++k){
+            const float fx=(hashf(baseSeed+k*17u+1u)*2.f-1.f)*spanLat;
+            const float fy=.48f+hashf(baseSeed+k*17u+2u)*1.48f;
+            const float fz=-.10f-hashf(baseSeed+k*17u+3u)*.32f;
+            const Vec3 p0=o+x*fx+up*fy+out*fz;
+            if(!room.walkable(w.world(p0)))continue;
+            const float phaseU=hashf(baseSeed+k*17u+4u);
+            w.electricMote(p0,.0085f,(k%2==0)?arcCore:arcTeal,phaseU);
+            // Jagged 3-segment ionized micro-arc drifting upward/diagonally in mid-air.
+            Vec3 cur=p0;
+            for(int seg=0;seg<3;++seg){
+                const float dx=(hashf(baseSeed+k*31u+seg*5u+1u)*2.f-1.f)*.055f;
+                const float dy=.045f+hashf(baseSeed+k*31u+seg*5u+2u)*.065f;
+                const float dz=(hashf(baseSeed+k*31u+seg*5u+3u)*2.f-1.f)*.045f;
+                const Vec3 nxt=cur+x*dx+up*dy+out*dz;
+                w.electricSpark(cur,nxt,.0034f,(seg==1)?arcCore:arcTeal,phaseU);
+                cur=nxt;
+            }
+            w.electricMote(cur,.0065f,arcCore,std::fmod(phaseU+.37f,1.f));
+        }
+    }
+    // Open-air parapet rooms have no roof or full-height enclosing walls; frame
+    // their thresholds with parapet-height stone gate piers anchored to solid
+    // parapet flanks instead of a tall floating arch sticking into open sky.
+    if(room.outdoors){
+        for(int s:{-1,1}){
+            const auto base=o+x*s*(r+.078f);
+            bool crowding=false;
+            for(int i=0;i<8;++i){
+                const float angle=i*pi*.25f;
+                const auto rim=base+Vec3{.09f*std::cos(angle),0,.09f*std::sin(angle)};
+                if(room.walkable(w.world(rim)))crowding=true;
+            }
+            if(crowding || room.walkable(w.world(base)) || room.walkable(w.world(o+x*s*(r+.20f))))continue;
+            w.shaft(base,base+up*1.04f,.075f,.062f,stone,6);
+            w.shaft(base+up*1.04f,base+up*1.14f,.095f,.070f,frame,6);
+            if(next){
+                const auto gem=base+up*1.22f;
+                w.shaft(gem-up*.05f,gem,.015f,.035f,{Gilt,{.98f,.73f,.27f},true},4);
+                w.shaft(gem,gem+up*.05f,.035f,.012f,{Gilt,{.98f,.73f,.27f},true},4);
             }
         }
+        return;
     }
     // The cloister vault and the flat ceiling of a folded bay can meet at
     // different heights. Close the entire gable down to the doorway lintel.
     // A continuous rotunda already has the other half of its vault here.
+    constexpr std::array<Paint,8> wallPaints{soot,{Tilework,{.46f,.55f,.49f}},soot,green,
+                                             stone,oak,stone,{Marble,{.36f,.28f,.36f}}};
+    const auto wallMasonry=wallPaints[room.level];
     const float wallTop=std::max(2.53f,roofY-gate.center.y);
     if(!internal){
+        if(!floatingOpen){
         // Seat the face on the room side so its trim can overlap the adjoining
         // wall in silhouette without sharing the masonry depth plane.
+        // Keep apex (spring + 0.25 = 2.30m) strictly below the 2.32m ceiling
+        // springline so the next room's vault never hangs inside the arch.
         const auto face=o-out*.018f;
         const float spring=2.05f+extraHeadroom;
-        w.arch(face+up*(spring-.01f),x,2*r,.01f,.41f,.055f,frame,true,wallTop-spring+.01f);
+        constexpr float archRise=.25f;
+        w.arch(face+up*(spring-.01f),x,2*r,.01f,archRise,.055f,frame,true,wallTop-spring+.01f,&wallMasonry);
+        // Close the 18mm curved intrados return between the room-side arch face
+        // and the gate plane so oblique upward views show solid arch thickness.
+        for(int i=0;i<12;++i){
+            const float t0=-1.f+i/6.f,t1=-1.f+(i+1)/6.f;
+            const auto a0=Workshop::archPoint(o,x,2*r,spring,archRise,t0);
+            const auto b0=Workshop::archPoint(o,x,2*r,spring,archRise,t1);
+            const auto a1=Workshop::archPoint(face,x,2*r,spring,archRise,t0);
+            const auto b1=Workshop::archPoint(face,x,2*r,spring,archRise,t1);
+            w.quad(a0,b0,b1,a1,frame);
+        }
         // Project alternating voussoirs into the room. Their soffits and
         // top edges show the thickness of the arch at a glancing angle.
         for(int i=0;i<8;++i){
             const float l=-1.f+i*.25f+.012f,h=l+.226f;
-            const auto a=Workshop::archPoint(face,x,2*r,spring,.41f,l);
-            const auto b=Workshop::archPoint(face,x,2*r,spring,.41f,h);
-            const auto upper=[&](Vec3 p,float t){return p+x*(t*.064f)+up*(.087f*(1.f-std::abs(t)));};
+            const auto a=Workshop::archPoint(face,x,2*r,spring,archRise,l);
+            const auto b=Workshop::archPoint(face,x,2*r,spring,archRise,h);
+            const auto upper=[&](Vec3 p,float t){return p+x*(t*.064f)+up*(.072f*(1.f-std::abs(t)));};
             const auto c=upper(b,h),d=upper(a,l);
             const auto relief=out*(-.038f);
             const Paint cutStone=(i==3 || i==4)?frame:stone;
@@ -1732,17 +2930,30 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
         for(int sign:{-1,1}){
             const auto jamb=o+x*(r*sign),front=face+x*(r*sign);
             const auto edge=x*(.055f*sign);
-            // A dogleg may wrap beside the opening. The arch springs from
-            // the ceiling there; side masonry belongs only on solid ground.
-            if(room.walkable(w.world(front+edge*.5f)))continue;
-            w.quad(front,front+up*spring,front+edge+up*spring,front+edge,frame);
+            // Seal the upper spandrel side thickness from gate plane to arch face.
+            if(wallTop>spring){
+                const auto spOuter0=jamb+edge,spOuter1=front+edge;
+                w.quad(spOuter0+up*spring,spOuter1+up*spring,spOuter1+up*wallTop,spOuter0+up*wallTop,frame);
+            }
             w.quad(jamb,front,front+up*spring,jamb+up*spring,frame);
+            w.quad(front,front+up*spring,front+edge+up*spring,front+edge,frame);
         }
-    }else if(!continuous){
-        const auto l=o-x*lip,r=o+x*lip;
-        w.tiledQuad(l+up*2.30f,r+up*2.30f,r+up*wallTop,l+up*wallTop,stone,1.f);
+        }
+    }else if(!continuous && !floatingOpen){
+        // Offset internal hall lintels 12mm into their own chamber to avoid
+        // coplanar overlap with the reciprocal hall, and close soffit + jambs.
+        const auto face=o-out*.012f;
+        const auto l0=o-x*lip,r0=o+x*lip,l1=face-x*lip,r1=face+x*lip;
+        w.tiledQuad(l1+up*2.30f,r1+up*2.30f,r1+up*wallTop,l1+up*wallTop,wallMasonry,1.f);
+        w.quad(l0+up*2.30f,r0+up*2.30f,r1+up*2.30f,l1+up*2.30f,frame);
+        for(int sign:{-1,1}){
+            const auto jamb=o+x*(lip*sign),front=face+x*(lip*sign);
+            const auto edge=x*(.055f*sign);
+            w.quad(jamb,front,front+up*2.30f,jamb+up*2.30f,frame);
+            w.quad(front,front+up*2.30f,front+edge+up*2.30f,front+edge,frame);
+        }
     }
-    for(int s:{-1,1}) {
+    if(!floatingOpen)for(int s:{-1,1}) {
         auto base=o+x*s*(r+.078f);
         // On tiny layouts the neighbouring return path can touch a jamb. Keep
         // the wayfinding arch overhead in that case.
@@ -1753,6 +2964,16 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
             if(room.walkable(w.world(rim)))crowding=true;
         }
         if(crowding || room.walkable(w.world(base)))continue;
+        const Vec3 baseW=w.world(base);
+        bool inChestRecess=false;
+        for(bool sec:{false,true}){
+            if(const auto& cm=w.chestMount(sec)){
+                const Vec3 d=baseW-cm->sill;
+                const float intoWall=-iron::dot(d,cm->inward);
+                if(intoWall>-.08f && intoWall<.44f && std::abs(iron::dot(d,cm->along))<.40f)inChestRecess=true;
+            }
+        }
+        if(inChestRecess)continue;
         w.shaft(base,base+up*(1.94f+extraHeadroom),.065f,.048f,frame,6);
         w.shaft(base+up*(1.86f+extraHeadroom),base+up*(2.04f+extraHeadroom),.085f,.055f,frame,6);
         if(next) {
@@ -1761,10 +2982,10 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
             w.shaft(gem,gem+up*.08f,.042f,.012f,{Gilt,{.98f,.73f,.27f},true},4);
         }
     }
-    if(sidePassage){
+    if(sidePassage && !floatingOpen){
         // A split teal keystone identifies a lateral connection from either side.
-        auto stone=o+up*2.28f;
-        for(int sign:{-1,1})w.rod(stone,stone+up*.13f+x*(sign*.11f),.024f,fern);
+        auto stone=o+up*(2.22f+extraHeadroom)-out*.035f;
+        for(int sign:{-1,1})w.rod(stone,stone+up*.11f+x*(sign*.095f),.022f,fern);
     }
     if(next) {
         // Three small brass chevrons inlaid on the correct approach.
@@ -1775,6 +2996,310 @@ inline void threshold(Workshop& w,const dungeon::DungeonRoom& room,const dungeon
             p.y=w.local({at.x,room.height(at.x,at.z),at.z}).y+.014f;
             w.rod(p-x*.044f-f*.027f,p,.008f,brass);
             w.rod(p+x*.044f-f*.027f,p,.008f,brass);
+        }
+    }
+}
+
+// Carved architectural lintel/keystone relief glyph marking ONLY the 4 special
+// rooms (Smithy, Sewing, Reliquary, NextFloor). All other doorways stay completely
+// unmarked (zero text, zero glyph).
+// Assumes `w` is framed at (gate.center, outward) where +X = viewer right, +Y = up,
+// -Z = toward viewer on the current-room side of the doorway.
+inline void specialRoomDoorwayGlyph(Workshop& w,dungeon::SpecialRoomGlyph glyph,
+                                    float yCenter,float zBase,float halfWidth,
+                                    bool outdoorGatehouse=false){
+    if(glyph==dungeon::SpecialRoomGlyph::None)return;
+    const float s=std::clamp(halfWidth/.48f,.68f,1.05f);
+    const float tabletW=.165f*s;
+    const float tabletH=.136f*s;
+    const float R=.104f*s;
+    const Paint frameStone{Ashlar,{.35f,.32f,.29f}};
+    const Paint recessSlate{Slate,{.075f,.080f,.095f}};
+    const Paint trimBrass{Copper,{.58f,.38f,.16f}};
+    // Carved stone keystone boss anchoring the tablet cleanly to the arch masonry.
+    if(!outdoorGatehouse){
+        const float anchorZ=.5f*(zBase-.018f);
+        const float anchorHalfZ=std::max(.010f,.5f*std::abs(zBase+.018f));
+        w.block({0.f,yCenter+tabletH+.014f*s,anchorZ},{.046f*s,.024f*s,anchorHalfZ},frameStone);
+    }
+    // Outer stone escutcheon tablet + dark carved recess + thin brass inlay frame.
+    w.block({0.f,yCenter,zBase-.008f},{tabletW,tabletH,.008f},frameStone);
+    const float innerW=tabletW-.017f*s,innerH=tabletH-.016f*s;
+    w.block({0.f,yCenter,zBase-.014f},{innerW,innerH,.004f},recessSlate);
+    const float rimZ=zBase-.019f,rimT=.0055f*s;
+    w.block({0.f,yCenter+innerH-rimT,rimZ},{innerW,rimT,.003f},trimBrass);
+    w.block({0.f,yCenter-innerH+rimT,rimZ},{innerW,rimT,.003f},trimBrass);
+    w.block({-innerW+rimT,yCenter,rimZ},{rimT,innerH,.003f},trimBrass);
+    w.block({innerW-rimT,yCenter,rimZ},{rimT,innerH,.003f},trimBrass);
+
+    const float zBack=zBase-.019f;
+    const float zFace=zBase-.031f;
+    auto pt=[&](float gx,float gy,float z)->Vec3{return {gx*R,yCenter+gy*R,z};};
+    auto reliefQuad2D=[&](float x0,float y0,float x1,float y1,float x2,float y2,float x3,float y3,
+                          Paint m,float extraDepth=0.f){
+        const float zf=zFace-extraDepth;
+        const Vec3 b0=pt(x0,y0,zBack),b1=pt(x1,y1,zBack),b2=pt(x2,y2,zBack),b3=pt(x3,y3,zBack);
+        const Vec3 f0=pt(x0,y0,zf),   f1=pt(x1,y1,zf),   f2=pt(x2,y2,zf),   f3=pt(x3,y3,zf);
+        Paint side=m;side.color=m.color*.58f;
+        w.reliefQuad(f0,f1,f2,f3,m,true);
+        w.reliefQuad(b0,b1,f1,f0,side,false);
+        w.reliefQuad(b1,b2,f2,f1,side,false);
+        w.reliefQuad(b2,b3,f3,f2,side,false);
+        w.reliefQuad(b3,b0,f0,f3,side,false);
+    };
+    auto reliefBox=[&](float cx,float cy,float hx,float hy,Paint m,float extraDepth=0.f){
+        reliefQuad2D(cx-hx,cy-hy,cx+hx,cy-hy,cx+hx,cy+hy,cx-hx,cy+hy,m,extraDepth);
+    };
+    auto reliefBar=[&](float x0,float y0,float x1,float y1,float halfT,Paint m,float extraDepth=0.f){
+        const float dx=x1-x0,dy=y1-y0;
+        const float len=std::hypot(dx,dy);
+        if(len<1e-5f)return;
+        const float nx=-dy/len*halfT,ny=dx/len*halfT;
+        reliefQuad2D(x0-nx,y0-ny,x1-nx,y1-ny,x1+nx,y1+ny,x0+nx,y0+ny,m,extraDepth);
+    };
+
+    switch(glyph){
+        case dungeon::SpecialRoomGlyph::Smithy:{
+            // Anvil silhouette + poised forge hammer above.
+            const Paint forgeBrass{Gilt,{.94f,.67f,.26f}};
+            const Paint forgeSteel{Marble,{.88f,.86f,.82f}};
+            reliefBox(-.08f,-.74f,.56f,.11f,forgeBrass);
+            reliefQuad2D(-.36f,-.63f,.20f,-.63f,.14f,-.25f,-.30f,-.25f,forgeBrass);
+            reliefBox(-.14f,-.08f,.50f,.18f,forgeBrass);
+            reliefBox(-.78f,.00f,.15f,.10f,forgeBrass);
+            reliefQuad2D(.35f,-.22f,.98f,.01f,.98f,.09f,.35f,.10f,forgeBrass);
+            reliefBar(-.68f,.34f,.24f,.68f,.068f,forgeBrass);
+            reliefBar(.10f,.88f,.42f,.48f,.115f,forgeSteel,.003f);
+            break;
+        }
+        case dungeon::SpecialRoomGlyph::Sewing:{
+            // Diagonal tailor's needle with hollow eye + flowing crimson thread + stitch dashes.
+            const Paint needleBone{Marble,{.94f,.91f,.84f}};
+            const Paint threadCrimson{Linen,{.90f,.24f,.22f}};
+            reliefQuad2D(-.89f,-.79f,-.43f,-.41f,-.53f,-.31f,-.91f,-.77f,needleBone);
+            reliefBar(-.48f,-.36f,.26f,.38f,.068f,needleBone);
+            reliefBar(.24f,.36f,.35f,.61f,.048f,needleBone);
+            reliefBar(.35f,.61f,.62f,.74f,.048f,needleBone);
+            reliefBar(.24f,.36f,.49f,.47f,.048f,needleBone);
+            reliefBar(.49f,.47f,.62f,.74f,.048f,needleBone);
+            reliefBar(.43f,.55f,.84f,.48f,.056f,threadCrimson,.003f);
+            reliefBar(.84f,.48f,.90f,.10f,.056f,threadCrimson,.003f);
+            reliefBar(.90f,.10f,.48f,-.18f,.056f,threadCrimson,.003f);
+            reliefBar(.48f,-.18f,.24f,-.52f,.056f,threadCrimson,.003f);
+            reliefBar(.24f,-.52f,.64f,-.76f,.056f,threadCrimson,.003f);
+            reliefBar(.64f,-.76f,.96f,-.60f,.056f,threadCrimson,.003f);
+            reliefBar(-.96f,.46f,-.56f,.46f,.052f,threadCrimson);
+            reliefBar(-.96f,.14f,-.56f,.14f,.052f,threadCrimson);
+            reliefBar(-.34f,-.72f,.04f,-.72f,.052f,threadCrimson);
+            break;
+        }
+        case dungeon::SpecialRoomGlyph::Reliquary:{
+            // Pointed gothic shrine niche framing a sacred reliquary cross & lozenge jewel.
+            const Paint relicGold{Gilt,{.96f,.80f,.32f}};
+            const Paint relicBone{Marble,{.94f,.91f,.84f}};
+            reliefBar(-.88f,-.78f,.88f,-.78f,.072f,relicGold);
+            reliefBar(-.76f,-.78f,-.76f,.14f,.068f,relicGold);
+            reliefBar(.76f,-.78f,.76f,.14f,.068f,relicGold);
+            reliefBar(-.76f,.14f,0.f,.84f,.068f,relicGold);
+            reliefBar(.76f,.14f,0.f,.84f,.068f,relicGold);
+            reliefBox(0.f,-.58f,.28f,.08f,relicBone);
+            reliefBar(0.f,-.54f,0.f,.46f,.078f,relicBone);
+            reliefBar(-.44f,.06f,.44f,.06f,.078f,relicBone);
+            reliefQuad2D(0.f,-.14f,.20f,.06f,0.f,.26f,-.20f,.06f,relicGold,.004f);
+            break;
+        }
+        case dungeon::SpecialRoomGlyph::NextFloor:{
+            // Three descending staircase steps + bold downward chevron arrow.
+            const Paint stepStone{Marble,{.92f,.89f,.80f}};
+            const Paint descentTeal{Copper,{.46f,.88f,.82f}};
+            reliefBox(-.72f,.42f,.28f,.085f,stepStone);
+            reliefBox(-.48f,.18f,.075f,.24f,stepStone);
+            reliefBox(-.22f,-.04f,.30f,.085f,stepStone);
+            reliefBox(.04f,-.28f,.075f,.24f,stepStone);
+            reliefBox(.46f,-.50f,.46f,.085f,stepStone);
+            reliefBox(0.f,-.78f,.92f,.065f,stepStone);
+            reliefBar(.48f,.82f,.48f,.10f,.078f,descentTeal,.003f);
+            reliefBar(.12f,.38f,.48f,-.02f,.082f,descentTeal,.003f);
+            reliefBar(.84f,.38f,.48f,-.02f,.082f,descentTeal,.003f);
+            break;
+        }
+        case dungeon::SpecialRoomGlyph::None:
+        default:
+            break;
+    }
+}
+
+// Dressed gothic low stone wall / vaulting ledge matching the room's dado
+// masonry, chamfered stone coping cap, engaged wall-bond pilasters, and
+// forged wrought-iron plinth and coping straps (zero coplanar floor faces).
+inline void drawGothicSill(Workshop& w,const dungeon::DungeonRoom& room){
+    const auto& o=room.obstacle;
+    if(o.kind!=dungeon::BodyMove::Hop || o.rise>0.f || room.brokenWall)return;
+    constexpr std::array<Paint,8> trims{stone,oak,ironwork,green,pale,brass,slate,gilding};
+    const auto dado=deck[room.level];
+    const auto trim=trims[room.level];
+    const Vec3 f=iron::unit({o.forward.x,0,o.forward.z},{0,0,1});
+    const Vec3 r{-f.z,0,f.x};
+    const float hw=o.halfWidth,hd=std::max(.11f,o.halfDepth),H=o.clearance;
+    auto pt=[&](float x,float y,float z){return w.local(o.center+r*x+up*y+f*z);};
+    auto bandQuad=[&](float x0,float x1,float y0,float y1,float z0,float z1,Paint p,float tileM){
+        if(x1<=x0+1e-5f)return;
+        w.tiledQuad(pt(x0,y0,z0),pt(x1,y0,z0),pt(x1,y1,z1),pt(x0,y1,z1),p,tileM);
+    };
+    const float plinthTop=std::min(.080f,H*.16f);
+    const float plinthBevel=std::min(.112f,H*.22f);
+    const float ironTrimBot=std::max(plinthBevel+.02f,H-.082f);
+    const float copingBot=std::max(ironTrimBot+.010f,H-.068f);
+    const float copingFlare=std::max(copingBot+.012f,H-.048f);
+    const float copingChamfer=std::max(copingFlare+.014f,H-.018f);
+    const float plinthZ=hd+.022f,ironZ=hd+.010f,copingZ=hd+.028f,crownZ=hd+.004f;
+    // Front & back elevations (symmetric about z = 0) + end caps.
+    for(float s:{-1.f,1.f}){
+        const float xA=s>0?-hw:hw,xB=s>0?hw:-hw;
+        auto face=[&](float y0,float y1,float z0,float z1,Paint p,float tileM){
+            w.tiledQuad(pt(xA,y0,s*z0),pt(xB,y0,s*z0),pt(xB,y1,s*z1),pt(xA,y1,s*z1),p,tileM);
+        };
+        // 1. Wrought-iron base plinth + chamfered stone plinth ledge.
+        face(.002f,plinthTop,plinthZ,plinthZ,ironwork,.6f);
+        face(plinthTop,plinthBevel,plinthZ,hd,trim,.8f);
+        // 2. Room-matching dressed dado masonry body.
+        face(plinthBevel,ironTrimBot,hd,hd,dado,.8f);
+        // 3. Recessed wrought-iron shadow trim under coping.
+        face(ironTrimBot,copingBot,ironZ,ironZ,ironwork,.6f);
+        // 4. Chamfered stone coping cap (lower flare, vertical fascia, upper bevel).
+        face(copingBot,copingFlare,ironZ,copingZ,trim,.8f);
+        face(copingFlare,copingChamfer,copingZ,copingZ,trim,.8f);
+        face(copingChamfer,H,copingZ,crownZ,trim,.8f);
+    }
+    // End closures at x = ±hw so no open interior is ever visible at oblique angles.
+    for(float side:{-1.f,1.f}){
+        const float ex=side*hw;
+        auto endCap=[&](float y0,float y1,float z0,float z1,Paint p,float tileM){
+            const float a0=side>0?-z0:z0,b0=-a0,a1=side>0?-z1:z1,b1=-a1;
+            w.tiledQuad(pt(ex,y0,a0),pt(ex,y0,b0),pt(ex,y1,b1),pt(ex,y1,a1),p,tileM);
+        };
+        endCap(.002f,plinthTop,plinthZ,plinthZ,ironwork,.6f);
+        endCap(plinthTop,plinthBevel,plinthZ,hd,trim,.8f);
+        endCap(plinthBevel,ironTrimBot,hd,hd,dado,.8f);
+        endCap(ironTrimBot,copingBot,ironZ,ironZ,ironwork,.6f);
+        endCap(copingBot,copingFlare,ironZ,copingZ,trim,.8f);
+        endCap(copingFlare,copingChamfer,copingZ,copingZ,trim,.8f);
+        endCap(copingChamfer,H,copingZ,crownZ,trim,.8f);
+    }
+    // Crown top stone coping slab (world-tiled).
+    w.tiledQuad(pt(-hw,H,-crownZ),pt(hw,H,-crownZ),pt(hw,H,crownZ),pt(-hw,H,crownZ),trim,.7f);
+    // Engaged gothic stone end pilasters bonding both ends into the corridor walls.
+    const float pilW=std::min(.10f,hw*.24f);
+    const float pilZ=hd+.024f,pilTop=copingBot,pilShoulder=std::max(plinthBevel+.02f,pilTop-.022f);
+    for(float side:{-1.f,1.f}){
+        const float x0=side<0?-hw:hw-pilW,x1=side<0?-hw+pilW:hw;
+        for(float s:{-1.f,1.f}){
+            bandQuad(x0,x1,.002f,pilShoulder,s*pilZ,s*pilZ,trim,.8f);
+            bandQuad(x0,x1,pilShoulder,pilTop,s*pilZ,s*ironZ,trim,.8f);
+        }
+        const float innerX=side<0?x1:x0;
+        w.tiledQuad(pt(innerX,.002f,-pilZ),pt(innerX,.002f,pilZ),pt(innerX,pilShoulder,pilZ),pt(innerX,pilShoulder,-pilZ),trim,.8f);
+        w.tiledQuad(pt(innerX,pilShoulder,-pilZ),pt(innerX,pilShoulder,pilZ),pt(innerX,pilTop,ironZ),pt(innerX,pilTop,-ironZ),trim,.8f);
+    }
+    // Forged wrought-iron cramp straps wrapping over the stone coping cap with
+    // subtle brass rivets so the ledge reads crisply in dim lantern light.
+    const float strapHalf=std::min(.015f,hw*.04f);
+    const float strapY=H+.003f,strapZ=copingZ+.003f;
+    for(float frac:{-.50f,0.f,.50f}){
+        const float cx=frac*hw;
+        const float sx0=cx-strapHalf,sx1=cx+strapHalf;
+        w.tiledQuad(pt(sx0,strapY,-crownZ),pt(sx1,strapY,-crownZ),pt(sx1,strapY,crownZ),pt(sx0,strapY,crownZ),ironwork,.5f);
+        for(float s:{-1.f,1.f}){
+            bandQuad(sx0,sx1,copingChamfer,strapY,s*strapZ,s*crownZ,ironwork,.5f);
+            bandQuad(sx0,sx1,copingFlare,copingChamfer,s*strapZ,s*strapZ,ironwork,.5f);
+            const float rivY=.5f*(copingFlare+copingChamfer);
+            w.quad(pt(cx-.007f,rivY-.007f,s*(strapZ+.002f)),pt(cx+.007f,rivY-.007f,s*(strapZ+.002f)),
+                   pt(cx+.007f,rivY+.007f,s*(strapZ+.002f)),pt(cx-.007f,rivY+.007f,s*(strapZ+.002f)),brass);
+        }
+    }
+}
+
+// Subtle atmospheric electrical charge suspended in the air volume of gravity-
+// shifted rooms (Escher flights & non-Street aspects): delicate crackling pale-
+// blue/teal micro-arcs and faint ionized spark motes floating strictly inside
+// the walkable air volume (zero wall chevron strips or painted floor inlays).
+inline void drawGravityMarkings(Workshop& w,const dungeon::DungeonRoom& room,float springY,float){
+    const bool shifted=room.escherFlight || room.aspect!=dungeon::GalleryAspect::Street;
+    if(!shifted || room.outdoors)return;
+    const Vec3 arcCore{.62f,.92f,1.0f};
+    const Vec3 arcCyan{.24f,.82f,.94f};
+    const Vec3 arcPale{.44f,.76f,.98f};
+    const bool inverted=(room.aspect==dungeon::GalleryAspect::Inverted);
+    auto hashf=[](uint32_t s){
+        s^=s>>16;s*=0x7feb352du;s^=s>>15;s*=0x846ca68bu;s^=s>>16;
+        return float(s&0xffffu)/65535.f;
+    };
+    auto clearOfWalls=[&](Vec3 pW,float minDist){
+        if(!room.walkable(pW))return false;
+        for(const auto& e:room.edges){
+            const float dx=e.b.x-e.a.x,dz=e.b.z-e.a.z,len2=dx*dx+dz*dz;
+            const float t=len2>1e-8f?std::clamp(((pW.x-e.a.x)*dx+(pW.z-e.a.z)*dz)/len2,0.f,1.f):0.f;
+            const float dist=std::hypot(pW.x-(e.a.x+dx*t),pW.z-(e.a.z+dz*t));
+            if(dist<minDist)return false;
+        }
+        return true;
+    };
+    const float ceilClear=springY-.22f;
+    uint32_t idxSeed=uint32_t(room.index*2654435761u)^0x454c4543u;
+    for(size_t i=1;i<room.path.size();++i){
+        const Vec3 aW=room.path[i-1],bW=room.path[i];
+        Vec3 delta=bW-aW;delta.y=0;
+        const float len=length(delta);
+        if(len<.22f)continue;
+        const Vec3 fwdW=delta*(1.f/len);
+        const Vec3 latW{-fwdW.z,0,fwdW.x};
+        const float maxLat=std::max(.12f,room.halfWidth-.22f);
+        const int clusters=std::max(2,int(std::ceil(len/.75f)));
+        for(int c=0;c<clusters;++c){
+            const uint32_t s=idxSeed+uint32_t(i*97+c*29);
+            const float t=(float(c)+.25f+.50f*hashf(s+1u))/float(clusters);
+            const float latOff=(hashf(s+2u)*2.f-1.f)*maxLat;
+            const Vec3 baseW=aW+delta*t+latW*latOff;
+            if(!clearOfWalls(baseW,.18f))continue;
+            const float floorY=room.height(baseW.x,baseW.z);
+            const float ySpan=std::max(.50f,std::min(1.65f,ceilClear-floorY-.42f));
+            const float yBase=floorY+.42f+hashf(s+3u)*ySpan;
+            const Vec3 p0=w.local({baseW.x,yBase,baseW.z});
+            const Vec3 fwdL=iron::unit(w.local(baseW+fwdW)-w.local(baseW));
+            const Vec3 latL=iron::unit(w.local(baseW+latW)-w.local(baseW));
+            const float phaseU=hashf(s+4u);
+            // Delicate 3-to-4-segment crackling micro-arc floating in mid-air.
+            const float vSign=inverted?-1.f:1.f;
+            Vec3 cur=p0;
+            w.electricMote(cur,.008f,arcCore,phaseU);
+            const int segs=3+int(s&1u);
+            for(int k=0;k<segs;++k){
+                const float df=(hashf(s+10u+k*4u)*2.f-1.f)*.070f;
+                const float dl=(hashf(s+11u+k*4u)*2.f-1.f)*.070f;
+                const float dy=vSign*(.040f+hashf(s+12u+k*4u)*.065f);
+                const Vec3 cand=cur+fwdL*df+latL*dl+up*dy;
+                const Vec3 candW=w.world(cand);
+                if(!clearOfWalls(candW,.16f) || candW.y<floorY+.30f || candW.y>ceilClear)break;
+                w.electricSpark(cur,cand,.0032f,(k==1)?arcCore:arcCyan,phaseU);
+                // Occasional delicate side fork filament.
+                if(k==1 && (s%3u)==0u){
+                    const Vec3 fork=cand+latL*((hashf(s+30u)>.5f?1.f:-1.f)*.065f)+up*(vSign*.045f);
+                    const Vec3 forkW=w.world(fork);
+                    if(clearOfWalls(forkW,.16f) && forkW.y>=floorY+.30f && forkW.y<=ceilClear)
+                        w.electricSpark(cand,fork,.0024f,arcPale,std::fmod(phaseU+.23f,1.f));
+                }
+                cur=cand;
+            }
+            // Companion faint drifting ionized motes around the micro-arc.
+            for(int m=0;m<2;++m){
+                const float mf=(hashf(s+40u+m*5u)*2.f-1.f)*.24f;
+                const float ml=(hashf(s+41u+m*5u)*2.f-1.f)*.22f;
+                const float my=(hashf(s+42u+m*5u)*2.f-1.f)*.32f;
+                const Vec3 mote=p0+fwdL*mf+latL*ml+up*my;
+                const Vec3 moteW=w.world(mote);
+                if(clearOfWalls(moteW,.16f) && moteW.y>=floorY+.32f && moteW.y<=ceilClear)
+                    w.electricMote(mote,.0065f,(m==0)?arcCyan:arcPale,hashf(s+43u+m*5u));
+            }
         }
     }
 }
@@ -1811,18 +3336,20 @@ inline void drawFoldDoors(const DungeonArt& art,iron::Vec3 eye,iron::WorldMesh& 
             };
             constexpr Vec3 wood{.34f,.17f,.08f},iron{.14f,.16f,.18f},brass{.80f,.50f,.19f};
             panel(.006f,w,0,door.height,.055f,8,wood);
-            panel(w*.07f,w*.92f,.18f,.94f,.052f,8,Vec3{.19f,.083f,.04f});
-            panel(w*.07f,w*.92f,1.21f,2.12f,.052f,8,Vec3{.19f,.083f,.04f});
-            for(float y:{.14f,1.06f,2.13f})panel(.011f,w,y,y+.037f,.047f,1,iron);
-            panel(w*.08f,w*.17f,.99f,1.21f,.041f,3,brass);
+            panel(w*.07f,w*.92f,.18f,.94f,.049f,8,Vec3{.19f,.083f,.04f});
+            panel(w*.07f,w*.92f,1.21f,2.12f,.049f,8,Vec3{.19f,.083f,.04f});
+            for(float y:{.14f,1.06f,2.13f})panel(.011f,w,y,y+.037f,.043f,1,iron);
+            panel(w*.08f,w*.17f,.99f,1.21f,.037f,3,brass);
             panel(w*.104f,w*.15f,1.035f,1.17f,.031f,1,iron);
         }
     }
 }
 
 inline DungeonArt buildDungeonArt(const dungeon::DungeonRoom& room,bool chestOpen=false,bool secondOpen=false,bool interiorOnly=false,int viewedFrom=-1,unsigned brokenGlass=0,
-                                  const std::vector<masonry::FloorGateBand>& floorBands={},bool hideChest=false,bool hideSecondChest=false) {
+                                  const std::vector<masonry::FloorGateBand>& floorBands={},bool hideChest=false,bool hideSecondChest=false,
+                                  uint32_t weatherSeed=0,std::optional<OutdoorWeather> weatherOverride=std::nullopt) {
     using namespace masonry;
+    const OutdoorWeather weather=weatherOverride.value_or(outdoorWeatherFor(room.level,weatherSeed));
     Vec3 lo{1e8f,1e8f,1e8f},hi{-1e8f,-1e8f,-1e8f};
     for(const auto& sector:room.sectors)for(auto p:sector.corners){
         lo={std::min(lo.x,p.x),std::min(lo.y,p.y),std::min(lo.z,p.z)};
@@ -1873,24 +3400,47 @@ inline DungeonArt buildDungeonArt(const dungeon::DungeonRoom& room,bool chestOpe
         w.tiledQuad(lip[0]-drop,lip[1]-drop,lip[2]-drop,lip[3]-drop,slate,.8f);
     }
     paving(w,room,floorBands);
-    corridorShell(w,room,lo,hi,chestOpen,secondOpen,hideChest,hideSecondChest);
-    const float roofY=std::max(hi.y,room.carrier?room.carrier->highY:hi.y)+2.32f+
-                      std::clamp(room.halfWidth*.84f,.24f,.70f);
+    const size_t pavingEnd=w.vertexCount();
+    corridorShell(w,room,lo,hi,chestOpen,secondOpen,hideChest,hideSecondChest,floorBands,viewedFrom);
+    drawGothicSill(w,room);
+    const float springY=std::max(hi.y,room.carrier?room.carrier->highY:hi.y)+2.32f;
+    const float roofY=springY+std::clamp(room.halfWidth*.84f,.24f,.70f);
     elbowInlays(w,room,room.path,roofY);
     elbowInlays(w,room,room.branchPath,roofY);
     elbowInlays(w,room,room.crossroadPath,roofY);
+    drawGravityMarkings(w,room,springY,roofY);
     // The same opening serves both the collision chart and the rendered
-    // approach. Cut its throat through any overlapping district dressings
-    // and near-coincident wall faces after the room has been assembled.
+    // approach. Cut its throat through any overlapping walls or district
+    // dressings after assembly without ever punching holes in floor/stair paving.
     auto openConnections=[&](){
-        auto carve=[&](const dungeon::Gate& gate){
+        auto carve=[&](const dungeon::Gate& gate,bool isEntry){
             if(gate.destination<0)return;
             const float width=gate.halfWidth-.001f;
-            w.clearScenery(0,{-width,.035f,-.23f},{width,2.045f,.23f},&gate);
+            // Clear outward overlapping backings/scenery (up to 0.23m) while
+            // strictly preserving every solid room wall/parapet on the inward
+            // side so no parapet edge is ever carved open into an invisible wall.
+            const Vec3 gFwd=iron::unit(Vec3{gate.forward.x,0,gate.forward.z},{0,0,1});
+            const Vec3 gSide{-gFwd.z,0,gFwd.x};
+            const float inSign=isEntry?1.f:-1.f; // gate.forward points inward on entry, outward on exit/branch/crossroad
+            float inDepth=room.outdoors?.055f:.23f;
+            float outDepth=.23f;
+            for(const auto& e:room.edges){
+                for(float f:{.05f,.25f,.50f,.75f,.95f}){
+                    const Vec3 p=e.a+(e.b-e.a)*f;
+                    const Vec3 d{p.x-gate.center.x,0,p.z-gate.center.z};
+                    if(std::abs(iron::dot(d,gSide))>=width-.004f)continue;
+                    const float z=iron::dot(d,gFwd);
+                    const float zIn=z*inSign;
+                    if(zIn>.012f && zIn<inDepth+.015f)inDepth=std::max(.010f,zIn-.015f);
+                }
+            }
+            const float zMin=isEntry?-outDepth:-inDepth;
+            const float zMax=isEntry?inDepth:outDepth;
+            w.clearScenery(pavingEnd,{-width,.035f,zMin},{width,2.045f,zMax},&gate);
         };
-        carve(room.entry);carve(room.exit);
-        if(room.branch)carve(*room.branch);
-        if(room.crossroad)carve(*room.crossroad);
+        carve(room.entry,true);carve(room.exit,false);
+        if(room.branch)carve(*room.branch,false);
+        if(room.crossroad)carve(*room.crossroad,false);
     };
     if(interiorOnly){
         if(room.entry.destination!=viewedFrom)threshold(w,room,room.entry,roofY,false);
@@ -1899,16 +3449,18 @@ inline DungeonArt buildDungeonArt(const dungeon::DungeonRoom& room,bool chestOpe
         if(room.branch && room.branch->destination!=viewedFrom)threshold(w,room,*room.branch,roofY,true,true);
         openConnections();
         auto shell=w.take();
+        shell.weather=weather;
         if(room.outdoors){
             Workshop sky(center,room.entry.forward*(flip?-1.f:1.f),room.roundGallery,brokenGlass);
-            roofscape(sky,x,z,room.level);
+            roofscape(sky,x,z,room.level,weather,weatherSeed);
             shell.beyond=sky.take().mesh;
         }
         return shell;
     }
     const auto sceneryStart=w.vertexCount();
     if(room.outdoors){
-        roofscape(w,x,z,room.level);
+        // Roofscape is appended at the tail (finished.outdoorSkyStart) after
+        // thresholds so outdoor->outdoor portals share one unbroken sky dome.
     }else{
         w.setVistaAspect(room.aspect);
         // The bottom of the well remains visible through the route railings.
@@ -1927,11 +3479,11 @@ inline DungeonArt buildDungeonArt(const dungeon::DungeonRoom& room,bool chestOpe
             case 6: viaduct(w,x,z,room.part);break;
             case 7: reliquary(w,x,z,room.part);break;
         }
-        // A distant six-sided ashlar enclosure surrounds the district dressing.
+        // A distant six-sided night-stone enclosure surrounds the district dressing.
         // Looking up past a broken roof, or under an inverted gallery, always
-        // reveals a second architectural surface beyond the opening.
-        const auto well=Paint{Ashlar,{.27f,.25f,.28f}};
-        const float rx=x+7.f,rz=z+7.f,ry=std::max(rx,9.f);
+        // reveals a deep architectural backdrop beyond the opening.
+        const auto well=Paint{Ashlar,{.14f,.15f,.20f}};
+        const float rx=x+12.f,rz=z+12.f,ry=std::max(rx,11.f);
         for(float side:{-1.f,1.f}){
             w.tiledQuad({-rx,side*ry,-rz},{rx,side*ry,-rz},{rx,side*ry,rz},{-rx,side*ry,rz},well,2.1f);
             w.tiledQuad({side*rx,-ry,-rz},{side*rx,-ry,rz},{side*rx,ry,rz},{side*rx,ry,-rz},well,1.8f);
@@ -1940,6 +3492,24 @@ inline DungeonArt buildDungeonArt(const dungeon::DungeonRoom& room,bool chestOpe
         w.setVistaAspect(dungeon::GalleryAspect::Street);
     }
     w.clearScenery(sceneryStart,lo-Vec3{.18f,(room.platform || (room.hazard && room.hazard->hasPit()))?1.50f:.08f,.18f},{hi.x+.18f,roofY+.08f,hi.z+.18f});
+    // Chest recesses extend 0.38m behind their wall; clear district scenery
+    // from each recess volume so backdrop panels never clip inside.
+    for(bool second:{false,true}){
+        if(const auto& chest=w.chestMount(second)){
+            const auto sill=chest->latch-up*(.024f+.21f-.032f);
+            const dungeon::Gate recess{sill,chest->inward*-1.f,.33f};
+            w.clearScenery(sceneryStart,{-.35f,-.03f,-.02f},{.35f,.76f,.40f},&recess);
+        }
+    }
+    // Clear any stray indoor district scenery immediately behind broken window
+    // reveals; the localized WindowPortal shader pass clips all deeper indoor
+    // scenery and renders the full-scale 3D roofscape() strictly through the arch.
+    for(const auto& pane:w.panes()){
+        if(!pane.isWindow() || !pane.broken)continue;
+        const dungeon::Gate recess{pane.sillCenter(),pane.outward(),pane.halfWidth+.04f};
+        w.clearScenery(sceneryStart,{-(pane.halfWidth+.04f),-.06f,-.04f},
+                       {pane.halfWidth+.04f,pane.halfHeight*2.f+.10f,.45f},&recess);
+    }
     // District set pieces must also clear each visible adjoining aisle.
     auto clearVista=[&](const dungeon::Gate& gate,Vec3 out,float distance){
         if(distance<=0)return;
@@ -1956,7 +3526,27 @@ inline DungeonArt buildDungeonArt(const dungeon::DungeonRoom& room,bool chestOpe
     if(room.crossroad)threshold(w,room,*room.crossroad,roofY,true,true);
     if(room.branch)threshold(w,room,*room.branch,roofY,true,true);
     openConnections();
-    return w.take();
+    auto finished=w.take();
+    finished.weather=weather;
+    if(room.outdoors){
+        // Re-emit roofscape cleanly at the tail of finished.mesh (after thresholds
+        // and openConnections) so outdoor->outdoor portals can draw Room A's
+        // unbroken 360-degree skyline & weather sky behind Room B's parapets
+        // via standard depth testing with zero rectangular portal seam.
+        finished.outdoorSkyStart=finished.mesh.size();
+        Workshop skyOnly(center,room.entry.forward*(flip?-1.f:1.f),room.roundGallery,brokenGlass);
+        roofscape(skyOnly,x,z,room.level,weather,weatherSeed);
+        auto skyMesh=skyOnly.take().mesh;
+        finished.mesh.insert(finished.mesh.end(),skyMesh.begin(),skyMesh.end());
+    }else if(!finished.windowPortals.empty()){
+        // Build the real full-scale 3D roofscape() gothic cityscape for localized
+        // view-portal rendering behind broken indoor windows (true 10-40 m parallax,
+        // strictly masked to each broken window's pointed-arch aperture).
+        Workshop skyOnly(center,room.entry.forward*(flip?-1.f:1.f),room.roundGallery,brokenGlass);
+        roofscape(skyOnly,x,z,room.level,weather,weatherSeed);
+        finished.windowSky=skyOnly.take().mesh;
+    }
+    return finished;
 }
 
 } // namespace vesper::vr

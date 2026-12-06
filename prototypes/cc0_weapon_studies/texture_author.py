@@ -522,6 +522,91 @@ def build_mechanism_skin(theme_name, grade=None, size=256):
     return pack_tga_topdown(rgb)
 
 
+def build_rifle_receiver_skin(theme_name, grade=None, size=256):
+    """Author a dedicated high-contrast 256x256 TGA skin for rifle loading slots & engraved glyph channels.
+
+    Exact MD3 top-down UV v-bands:
+      v in [0.00, 0.34]: dark forged gunmetal receiver cheek plate with brushed grain & bevel rim
+      v in [0.34, 0.56]: bright hammered brass loading-gate bezel & channel trim (high contrast!)
+      v in [0.56, 0.74]: deep soot-black recessed cartridge throat interior with subtle inner feed ramp glint
+      v in [0.74, 0.88]: brushed polished spring-steel loading gate spoon with dark-etched feed chevrons (>>>)
+      v in [0.88, 1.00]: dark etched rune-channel recess floor with fine brass micro-border trim
+    """
+    tname = resolve_theme_name(theme_name)
+    theme = THEMES[tname]
+    h = max(128, int(size))
+    w = h
+    seed = _seed_int(f"rifle_recv_v1:{tname}:{size}")
+
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    u = xx / float(w)
+    v = yy / float(h)
+
+    # Band 1 [0.00, 0.34]: forged gunmetal receiver cheek plate
+    steel = _steel_patch(h, w, theme, seed + 101) * 0.80
+    # Crisp light bevel near top/bottom of band 1 for machined plate look
+    v1 = np.clip(v / 0.34, 0.0, 1.0)
+    plate_bevel = np.exp(-(((v1 - 0.12) / 0.06) ** 2)) * 0.22 - np.exp(-(((v1 - 0.90) / 0.07) ** 2)) * 0.18
+    band1 = np.clip(steel + plate_bevel[..., None], 0.0, 1.0)
+
+    # Band 2 [0.34, 0.56]: high-contrast bright hammered brass bezel
+    brass = _brass_patch(h, w, theme, seed + 211)
+    v2 = np.clip((v - 0.34) / 0.22, 0.0, 1.0)
+    brass_sheen = np.exp(-(((v2 - 0.30) / 0.18) ** 2)) * 0.24
+    band2 = np.clip(brass * 1.14 + brass_sheen[..., None] * np.asarray(theme["brass_hi"], dtype=np.float32)[None, None, :], 0.0, 1.0)
+
+    # Band 3 [0.56, 0.74]: deep soot-black recessed cartridge throat interior
+    v3 = np.clip((v - 0.56) / 0.18, 0.0, 1.0)
+    throat_noise = _fbm(h, w, base_fy=8, base_fx=8, octaves=3, seed=seed + 307)
+    # Very dark cavity with subtle warm brass feed-ramp reflection along forward/bottom inner edge
+    ramp_glint = np.clip((u - 0.72) / 0.28, 0.0, 1.0) * np.exp(-(((v3 - 0.75) / 0.22) ** 2)) * 0.16
+    band3 = np.full((h, w, 3), (0.024, 0.022, 0.028), dtype=np.float32) + (throat_noise * 0.018)[..., None]
+    band3 += ramp_glint[..., None] * np.asarray(theme["brass_base"], dtype=np.float32)[None, None, :]
+    band3 = np.clip(band3, 0.0, 1.0)
+
+    # Band 4 [0.74, 0.88]: brushed spring-steel loading gate spoon with dark-etched feed chevrons (>>>)
+    v4 = np.clip((v - 0.74) / 0.14, 0.0, 1.0)
+    spoon = _steel_patch(h, w, theme, seed + 409) * 1.12 + 0.06
+    # Subtle metallic highlight down center of spoon
+    spoon_hi = np.exp(-(((v4 - 0.45) / 0.22) ** 2)) * 0.18
+    band4 = np.clip(spoon + spoon_hi[..., None], 0.0, 1.0)
+    # Etched forward feed chevrons pointing toward +u (muzzle / cartridge insertion direction)
+    # Two crisp chevron grooves at u ~ 0.32 and u ~ 0.56
+    dv4 = np.abs(v4 - 0.50)
+    chev_mask = np.zeros((h, w), dtype=np.float32)
+    for uc in (0.34, 0.58):
+        u_line = uc - dv4 * 0.42
+        dist = np.abs(u - u_line)
+        stroke = np.exp(-((dist / 0.026) ** 2)) * (dv4 < 0.34).astype(np.float32)
+        chev_mask = np.maximum(chev_mask, stroke)
+    # Darken chevron grooves & add bright brass inlay micro-edge
+    band4 = _lerp_rgb(band4, (0.06, 0.05, 0.06), np.clip(chev_mask * 0.85, 0.0, 1.0))
+    # Subtle brass rim highlight along top/bottom edges of gate leaf
+    edge4 = np.exp(-(((v4 - 0.08) / 0.06) ** 2)) + np.exp(-(((v4 - 0.92) / 0.06) ** 2))
+    band4 = _lerp_rgb(band4, theme["brass_hi"], np.clip(edge4 * 0.45, 0.0, 1.0))
+
+    # Band 5 [0.88, 1.00]: deep dark etched rune-channel floor with fine brass inset trim
+    v5 = np.clip((v - 0.88) / 0.12, 0.0, 1.0)
+    etch_noise = _fbm(h, w, base_fy=10, base_fx=10, octaves=3, seed=seed + 503)
+    band5 = np.full((h, w, 3), (0.042, 0.045, 0.056), dtype=np.float32) + (etch_noise * 0.025)[..., None]
+    # Thin tarnished-brass etched groove along top/bottom rim of glyph channel
+    trim5 = np.exp(-(((v5 - 0.10) / 0.055) ** 2)) + np.exp(-(((v5 - 0.90) / 0.055) ** 2))
+    band5 = _lerp_rgb(band5, theme["brass_base"], np.clip(trim5 * 0.55, 0.0, 1.0))
+
+    v_col = v[..., None]
+    rgb = np.where(
+        v_col < 0.34,
+        band1,
+        np.where(
+            v_col < 0.56,
+            band2,
+            np.where(v_col < 0.74, band3, np.where(v_col < 0.88, band4, band5)),
+        ),
+    )
+    rgb = _apply_retro_finish(rgb, theme, grade=grade)
+    return pack_tga_topdown(rgb)
+
+
 def blend_authored_detail(rgba_bottomup, theme_name, zone="metal", strength=None, seed_key="blend"):
     """Blend authored theme brushwork/material grain onto a painted sRGB float32 RGBA image (bottom-up).
 

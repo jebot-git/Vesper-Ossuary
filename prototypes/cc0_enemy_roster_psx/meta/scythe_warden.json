@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 2.25,
   "model": "models/scythe_warden.md3",
-  "skin": "skins/scythe_warden_9c7208163403.tga",
+  "skin": "skins/scythe_warden_c9f53c94c858.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.25
     ]
   },
-  "byte_size": 311828,
+  "byte_size": 545012,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 326,
     "vertices": 978,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "63a0f7ea86ee3b0039405757099906ec26dcaf873f8d14a0f5e5f384017a3100"
+  "md3_sha256": "a1cd111e9cdba9aa673044eccdd8c01eb1978427cdc5a1ea1d8115c970ae7835"
 }

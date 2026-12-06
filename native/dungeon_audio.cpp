@@ -128,6 +128,10 @@ DungeonMixer::DungeonMixer(const std::filesystem::path& root){
         const auto detail=samples.find("audio/foley/architecture_"+path.substr(legacyBed.size()));
         if(detail!=samples.end())roomDetails.emplace(path,&detail->second);
     }
+    if(auto rain=samples.find(sfx::environment("bed_03_orchard"));rain!=samples.end())
+        rainBed=&rain->second;
+    else if(auto legacyRain=samples.find("audio/foley/district_3.wav");legacyRain!=samples.end())
+        rainBed=&legacyRain->second;
 }
 
 void DungeonMixer::update(const hands::Pose& listener,std::span<const SoundEvent> events,
@@ -154,6 +158,8 @@ void DungeonMixer::update(const hands::Pose& listener,std::span<const SoundEvent
         }
     }
     for(const auto& event:events){
+        const bool isThunder=event.path.find("thunder")!=std::string::npos;
+        if(isThunder && currentWeather!=OutdoorWeather::RainyStorm) continue;
         const auto it=samples.find(event.path);
         if(it==samples.end()) continue;
         spatial.play(it->second,event.position*unitsPerMetre,event.gain,1,voicePriority(event.priority));
@@ -165,7 +171,7 @@ void DungeonMixer::update(const hands::Pose& listener,std::span<const SoundEvent
 void DungeonMixer::silence(){
     spatial.clear();
     bed={}; previousBed={}; limiterGain=1; currentChamber=-2;
-    musicGain=0;
+    musicGain=0; rainGain=0; rainCursor=0;
     architecture=outgoingArchitecture=nullptr; focusFrames=0; bedFocus=1;
 }
 
@@ -196,8 +202,17 @@ void DungeonMixer::mix(std::span<float> stereo){
         if(source.gain==0) source={};
         return sample;
     };
+    const float rainTarget=(currentWeather==OutdoorWeather::RainyStorm && rainBed && bed.data!=rainBed)
+        ? (weatherOutdoors ? bedGain*.62f : bedGain*.24f) : 0.f;
     for(size_t i=0;i+1<stereo.size();i+=2){
         float room=tick(bed,bedGain)+tick(previousBed,0);
+        if(rainBed){
+            rainGain+=std::clamp(rainTarget-rainGain,-bedSlew,bedSlew);
+            if(rainGain>0.f){
+                room+=(*rainBed)[rainCursor]*rainGain;
+                if(++rainCursor==rainBed->size())rainCursor=0;
+            }
+        }
         if(outgoingArchitecture && previousBed.data && outgoingCursor<outgoingArchitecture->size())
             room+=(*outgoingArchitecture)[outgoingCursor++]*previousBed.gain*.68f;
         if(architecture){
@@ -222,8 +237,13 @@ void DungeonMixer::mix(std::span<float> stereo){
         if(musicGain>0 && frame+1<musicSamples.size()/2){
             const float a=float(musicCursor-frame);
             constexpr float pcmScale=1.f/32768.f;
-            l+=musicGain*pcmScale*(musicSamples[2*frame]*(1-a)+musicSamples[2*frame+2]*a);
-            r+=musicGain*pcmScale*(musicSamples[2*frame+1]*(1-a)+musicSamples[2*frame+3]*a);
+            // Taper the edges without shifting the recording or its beat chart.
+            constexpr double edgeFrames=musicSampleRate*.04;
+            const double toEnd=musicSamples.size()/2-1-musicCursor;
+            const float edge=static_cast<float>(std::min({1.,musicCursor/edgeFrames,toEnd/edgeFrames}));
+            const float gain=musicGain*edge*pcmScale;
+            l+=gain*(musicSamples[2*frame]*(1-a)+musicSamples[2*frame+2]*a);
+            r+=gain*(musicSamples[2*frame+1]*(1-a)+musicSamples[2*frame+3]*a);
             musicCursor+=musicRate*musicSampleRate/sampleRate;
         }
         const float peak=std::max(std::abs(l),std::abs(r));
@@ -267,23 +287,37 @@ void DungeonAudio::update(ControlsScene& scene,const hands::Pose& listener){
     std::vector<int16_t> loaded;
     bool replace=false;
     if(musicLoad.valid() && musicLoad.wait_for(std::chrono::seconds(0))==std::future_status::ready){
-        try { loaded=musicLoad.get(); }
+        queuedMusic.clear();
+        try { queuedMusic=musicLoad.get(); }
         catch(const std::exception& e){std::cerr<<"Rhythm audio unavailable: "<<e.what()<<'\n';}
-        musicPath=pendingMusic;pendingMusic.clear();replace=true;
+        queuedMusicPath.swap(pendingMusic);
+        pendingMusic.clear();
     }
-    if(playback.active && playback.audio!=musicPath && !musicLoad.valid()){
-        const std::filesystem::path relative(playback.audio);
+    if(playback.active && queuedMusicPath==playback.audio){
+        musicPath=std::move(queuedMusicPath);
+        queuedMusicPath.clear();
+        loaded=std::move(queuedMusic);
+        replace=true;
+    }
+    const auto& wanted=playback.audio==musicPath?playback.nextAudio:playback.audio;
+    if(playback.active && !wanted.empty() && wanted!=musicPath && wanted!=queuedMusicPath && !musicLoad.valid()){
+        const std::filesystem::path relative(wanted);
         const auto safe=relative.lexically_normal();
         if(!relative.is_absolute() && safe.parent_path()==std::filesystem::path("audio/rhythm") && safe.extension()==".wav"){
-            pendingMusic=playback.audio;
+            pendingMusic=wanted;
             const auto path=root/safe;
             musicLoad=std::async(std::launch::async,[path]{return loadMusic(path);});
-        }else{
-            musicPath=playback.audio;loaded.clear();replace=true;
+        }else if(wanted==playback.audio){
+            musicPath=wanted;
+            replace=true;
         }
     }
+    const auto* light=scene.lighting();
+    const OutdoorWeather weather=light?light->weather:OutdoorWeather::MoonlitNight;
+    const bool outdoors=light && light->isOpenSky;
     SDL_LockAudioDevice(device);
     mixer->setGain(scene.soundGain());
+    mixer->setWeather(weather,outdoors);
     mixer->update(listener,events,bedPath,scene.chamber());
     if(replace)loaded=mixer->replaceMusic(std::move(loaded));
     mixer->music(playback.position,playback.rate,float(playback.gain),playback.active && playback.audio==musicPath);

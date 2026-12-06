@@ -293,7 +293,7 @@ def paint_trail_sack_atlas() -> np.ndarray:
     brass = _render_psx_tile("tarnished_brass", size=half, seed=107)
     atlas[half:size, 0:half, :3] = np.rint(brass * 255.0).astype(np.uint8)
 
-    # 4. Bottom-Right (128..256, 128..256): Inked Vellum Floor Survey Map
+    # 4. Bottom-Right (128..256, 128..256): Clean aged vellum patch (zero static scribble)
     parch = np.zeros((half, half, 3), dtype=np.float32)
     n_p = _crisp_fbm(half, half, rng, ((4, 4, 0.55), (8, 8, 0.30), (16, 16, 0.15)))
     p_base = np.array([0.84, 0.76, 0.58], dtype=np.float32)
@@ -308,54 +308,6 @@ def paint_trail_sack_atlas() -> np.ndarray:
         p_edge * (1.0 - 2.0 * b_p) + p_base * (2.0 * b_p),
         p_base * (2.0 - 2.0 * b_p) + p_hi * (2.0 * b_p - 1.0),
     )
-
-    # Subtle vertical fold crease down center of survey sheet
-    parch[:, 63:65] *= 0.80
-
-    # Double-ruled sepia cartographer frame
-    ink = (0.19, 0.11, 0.06)
-    ink_faint = (0.45, 0.34, 0.21)
-    _draw_segment(parch, 6, 6, 121, 6, ink, 1.1)
-    _draw_segment(parch, 6, 121, 121, 121, ink, 1.1)
-    _draw_segment(parch, 6, 6, 6, 121, ink, 1.1)
-    _draw_segment(parch, 121, 6, 121, 121, ink, 1.1)
-    # Faint dungeon survey grid
-    for gx in range(22, 116, 18):
-        _draw_segment(parch, gx, 9, gx, 118, ink_faint, 0.6)
-    for gy in range(22, 116, 18):
-        _draw_segment(parch, 9, gy, 118, gy, ink_faint, 0.6)
-
-    # Inked angular dungeon floor routes (main spine, side loops, crossroads)
-    routes = [
-        [(18, 96), (48, 96), (48, 54), (82, 54), (82, 32), (108, 32)],
-        [(30, 32), (30, 74), (96, 74), (96, 102)],
-        [(48, 54), (48, 26), (72, 26), (72, 54)],  # North side loop
-        [(64, 74), (64, 102), (96, 102)],          # South side loop
-        [(82, 54), (108, 54), (108, 84), (96, 84)],
-    ]
-    for poly in routes:
-        for (x0, y0), (x1, y1) in zip(poly, poly[1:]):
-            _draw_segment(parch, x0, y0, x1, y1, ink, 1.9)
-
-    # Inked visited landmark diamonds
-    landmarks = [(18, 96), (48, 54), (30, 32), (72, 26), (96, 102), (108, 32)]
-    for lx, ly in landmarks:
-        _draw_diamond(parch, lx, ly, 4.2, (0.94, 0.88, 0.72), ink)
-        _draw_diamond(parch, lx, ly, 1.8, ink)
-
-    # Compass rose diamond in top-left corner
-    _draw_segment(parch, 18, 12, 18, 28, ink, 1.0)
-    _draw_segment(parch, 12, 20, 24, 20, ink, 1.0)
-    _draw_diamond(parch, 18, 20, 3.0, (0.58, 0.16, 0.14), ink)
-
-    # Bold crimson wax seal marking current player position!
-    seal_x, seal_y = 82.0, 54.0
-    _draw_diamond(parch, seal_x, seal_y, 7.2, (0.78, 0.13, 0.12), (0.32, 0.04, 0.04))
-    _draw_diamond(parch, seal_x - 1.0, seal_y - 1.0, 3.2, (0.98, 0.42, 0.32))
-
-    # Crisp pixel-script legend ticks along bottom hem
-    for bx in range(16, 76, 6):
-        _draw_segment(parch, bx, 113, bx + 3, 113, ink, 0.9)
 
     atlas[half:size, half:size, :3] = np.rint(quantize_rgb555_bayer(parch, 0.055) * 255.0).astype(np.uint8)
     return atlas
@@ -843,36 +795,23 @@ def build_trail_sack(out_dir: Path) -> dict[str, Any]:
         group=2,
     )
 
-    # --- H. Vellum Floor Survey Map Folio (group 1: hinges around MAP_HINGE_POS z=0.191) ---
-    # Exact chamfered parchment silhouette from items.mjs:244
-    map_outline_yz = [
-        (-0.152, 0.193),
-        (+0.150, 0.193),
-        (+0.157, 0.302),
-        (+0.140, 0.328),
-        (-0.147, 0.332),
-    ]
-    b.add_map_folio_slab(
-        outline_yz=map_outline_yz,
-        x_back=0.005,
-        x_front=0.014,
-        front_zone="vellum_map",
-        back_zone="vellum_back",
-        group=1,
-    )
-    # Two leather hinge straps & brass clasps anchoring the survey folio at z=0.193
+    # --- H. Top-collar parchment map anchor straps & brass clasps ---
+    # The enlarged 1:1 square folding parchment map is now a dedicated MD3 asset
+    # (`models/parchment_map.md3` + `skins/parchment_map.tga`) mounted at the top
+    # collar (`tag_map_panel`). Keep the leather anchor loops & brass clasps here
+    # so the folding parchment seats cleanly without any legacy rectangular flap.
     for side in (-1.0, 1.0):
         b.add_box(
-            center=(0.009, side * 0.095, 0.196),
+            center=(0.008, side * 0.072, 0.186),
             size=(0.016, 0.020, 0.016),
             zone="leather",
-            group=1,
+            group=0,
         )
         b.add_box(
-            center=(0.016, side * 0.095, 0.196),
+            center=(0.015, side * 0.072, 0.186),
             size=(0.005, 0.012, 0.010),
             zone="brass",
-            group=1,
+            group=0,
         )
 
     pos_rest, norm_rest, uv, tris, vert_groups = b.finalize_flat_mesh(

@@ -33,4 +33,25 @@ inline Ammo readLoad(std::string_view name){
     for(size_t i=0;i<loads.size();++i)if(name==loads[i].name)return Ammo(i);
     throw std::invalid_argument("Unknown cartridge type");
 }
+// Innate elemental charge per ranged relic (retired separate bullet loadouts).
+inline Ammo gunElement(std::string_view key){
+    // Pistols
+    if(key=="baroness_glass")   return Ammo::Plain;
+    if(key=="condemned_visage") return Ammo::Heavy;
+    if(key=="vesper_bellows")   return Ammo::Cinder;
+    if(key=="pilgrims_compass") return Ammo::Bile;
+    if(key=="borrowed_minute")  return Ammo::Aether;
+    if(key=="sigil_fingers")    return Ammo::Aether;
+    // Rifles
+    if(key=="abbey_positive")   return Ammo::Plain;
+    if(key=="dolmen_oracle")    return Ammo::Heavy;
+    if(key=="triune_obelisk")   return Ammo::Heavy;
+    if(key=="comet_brood")      return Ammo::Cinder;
+    if(key=="rook_of_frost")    return Ammo::Bile;
+    if(key=="chimes_of_ice")    return Ammo::Aether;
+    return Ammo::Plain;
+}
+inline iron::Vec3 gunElementColour(std::string_view key){
+    return loadType(gunElement(key)).colour;
+}
 }

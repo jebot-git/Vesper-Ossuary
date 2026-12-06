@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 1.95,
   "model": "models/theatre_butcher.md3",
-  "skin": "skins/theatre_butcher_a8e4372f2773.tga",
+  "skin": "skins/theatre_butcher_1f8047ccf393.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.95
     ]
   },
-  "byte_size": 266828,
+  "byte_size": 466412,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 276,
     "vertices": 828,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "f71061489d0c6529c4aac9ce4861b7702fb8401bc9afb292f7979ff58dfc7c55"
+  "md3_sha256": "6b032cfd4178b550b72f7377c77792929308eb74dc46603b1134a47aea3c41ee"
 }

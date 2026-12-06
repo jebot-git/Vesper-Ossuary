@@ -121,16 +121,80 @@ void checkSources() {
     require(rejected && budget.count==10,"light array overflow");
 }
 void checkWeather() {
-    const auto leading=dungeonLighting(6,0,17.01);
-    const auto tail=dungeonLighting(6,0,17.15);
-    const auto clear=dungeonLighting(6,0,17.21);
-    require(near(leading.flash,1) && near(tail.flash,.5f) && near(clear.flash,0),"strike timing");
-    require(near(leading.fogDensity,0) && tail.fogDensity<clear.fogDensity,"strike clears viaduct fog");
-    require(leading.ambient.z>clear.ambient.z+.5f,"lightning fill");
-    auto a=leading,b=clear;a.addFixture(FixtureKind::Window,{},{0,0,-1});b.addFixture(FixtureKind::Window,{},{0,0,-1});
-    require(a.sample({0,0,-2}).z>b.sample({0,0,-2}).z*2,"window lightning pool");
-    require(dungeonLighting(7,0,17.01).flash==0,"buried vault weather");
-    require(dungeonLighting(6,17,17.01).flash==0,"seeded storm offset");
+    // 1. Deterministic 3-mode weather selection from (soundscape, seed) and (style, seed).
+    require(outdoorWeatherFor("storm_thunder_crack",42u)==OutdoorWeather::RainyStorm,"explicit storm soundscape");
+    require(outdoorWeatherFor("moon_night",42u)==OutdoorWeather::MoonlitNight,"explicit night soundscape");
+    std::array<int,3> floor0Counts{}, orchardCounts{}, caissonCounts{}, carbonCounts{};
+    for(uint32_t seed=1u;seed<=120u;++seed){
+        const auto w0=outdoorWeatherFor(0u,seed);
+        require(w0==outdoorWeatherFor(0u,seed),"weather selection must be deterministic");
+        ++floor0Counts[static_cast<size_t>(w0)];
+        ++orchardCounts[static_cast<size_t>(outdoorWeatherFor("bed_03_orchard",seed,3u))];
+        ++caissonCounts[static_cast<size_t>(outdoorWeatherFor("bed_01_caisson",seed,4u))];
+        ++carbonCounts[static_cast<size_t>(outdoorWeatherFor("bed_06_carbon",seed,7u))];
+    }
+    require(floor0Counts[0]>15 && floor0Counts[1]>15 && floor0Counts[2]>15,
+            "Floor 0 seeds must naturally produce all 3 weather modes (MistyDay, RainyStorm, MoonlitNight)");
+    require(orchardCounts[static_cast<size_t>(OutdoorWeather::RainyStorm)] >
+            orchardCounts[static_cast<size_t>(OutdoorWeather::MistyDay)] &&
+            orchardCounts[static_cast<size_t>(OutdoorWeather::RainyStorm)] >
+            orchardCounts[static_cast<size_t>(OutdoorWeather::MoonlitNight)],
+            "Rainy orchard soundscape must favor RainyStorm");
+    require(caissonCounts[static_cast<size_t>(OutdoorWeather::MistyDay)] >
+            caissonCounts[static_cast<size_t>(OutdoorWeather::MoonlitNight)],
+            "Misty caisson soundscape must favor MistyDay");
+    require(carbonCounts[static_cast<size_t>(OutdoorWeather::RainyStorm)]==0,
+            "Buried dry carbon vault must never select RainyStorm");
+
+    // 2. Multi-pulse RainyStorm lightning strikes & flash illumination (outdoors + window spill).
+    const double peakT=nextLightningPeakTime(0u,10.0);
+    require(std::abs(peakT-10.04)<.001,"nextLightningPeakTime for seed 0");
+    const auto primary=dungeonLighting(6,0,peakT,-1,OutdoorWeather::RainyStorm);
+    const auto dip=dungeonLighting(6,0,10.17,-1,OutdoorWeather::RainyStorm);
+    const auto restrike=dungeonLighting(6,0,10.22,-1,OutdoorWeather::RainyStorm);
+    const auto tertiary=dungeonLighting(6,0,10.40,-1,OutdoorWeather::RainyStorm);
+    const auto clear=dungeonLighting(6,0,11.00,-1,OutdoorWeather::RainyStorm);
+    require(near(primary.flash,1.f) && dip.flash>.20f && dip.flash<.45f &&
+            restrike.flash>.80f && tertiary.flash>.40f && tertiary.flash<.55f &&
+            near(clear.flash,0.f),"multi-pulse lightning envelope");
+    require(primary.stormStrikeId!=dungeonLighting(6,0,peakT+10.0,-1,OutdoorWeather::RainyStorm).stormStrikeId,
+            "stormStrikeId must advance per storm cycle");
+    require(near(primary.fogDensity,0.f) && restrike.fogDensity<clear.fogDensity,"strike clears storm fog");
+    require(primary.ambient.z>clear.ambient.z+.7f,"lightning ambient fill");
+    auto outStrike=primary,outClear=clear;outStrike.openSky();outClear.openSky();
+    require(outStrike.ambient.z>outClear.ambient.z+1.2f && outStrike.fogColor.z>outClear.fogColor.z+.4f,
+            "outdoor terrace lightning flash surge");
+    auto winStrike=primary,winClear=clear;
+    winStrike.addFixture(DungeonFixture{FixtureKind::Window,{},{0,0,-1},true});
+    winClear.addFixture(DungeonFixture{FixtureKind::Window,{},{0,0,-1},true});
+    require(winStrike.sample({0,0,-2}).z>winClear.sample({0,0,-2}).z*2.5f,"broken-window lightning spill");
+    require(dungeonLighting(7,0,peakT).flash==0,"buried vault weather");
+    require(dungeonLighting(6,17,peakT,-1,OutdoorWeather::RainyStorm).flash==0,"seeded storm offset");
+
+    // 3. MistyDay: strictly 0 lightning, pale overcast daylight sky/mist palette, daylight window spill.
+    for(double t=0.0;t<12.0;t+=.04){
+        const auto m=dungeonLighting(3,42,t,-1,OutdoorWeather::MistyDay);
+        require(m.flash==0.f && m.weather==OutdoorWeather::MistyDay,"MistyDay must never produce lightning");
+    }
+    auto mistyOut=dungeonLighting(0,42,1.0,-1,OutdoorWeather::MistyDay);mistyOut.openSky();
+    auto nightOut=dungeonLighting(0,42,1.0,-1,OutdoorWeather::MoonlitNight);nightOut.openSky();
+    require(mistyOut.fogColor.x>.35f && mistyOut.fogColor.y>.40f && mistyOut.fogColor.z>.45f &&
+            mistyOut.ambient.x>nightOut.ambient.x+.15f && mistyOut.fogDensity>nightOut.fogDensity,
+            "MistyDay outdoor overcast daylight & fog palette");
+    auto mistyWin=dungeonLighting(0,42,1.0,-1,OutdoorWeather::MistyDay);
+    auto nightWin=dungeonLighting(0,42,1.0,-1,OutdoorWeather::MoonlitNight);
+    mistyWin.addFixture(FixtureKind::Window,{},{0,0,-1});
+    nightWin.addFixture(FixtureKind::Window,{},{0,0,-1});
+    require(mistyWin.points[0].color.x>nightWin.points[0].color.x*1.3f,"MistyDay softer neutral-pale window daylight");
+
+    // 4. MoonlitNight: strictly 0 lightning, calm deep indigo night atmosphere.
+    for(double t=0.0;t<12.0;t+=.04){
+        const auto n=dungeonLighting(6,0,t,-1,OutdoorWeather::MoonlitNight);
+        require(n.flash==0.f && n.weather==OutdoorWeather::MoonlitNight,"MoonlitNight must never produce lightning");
+    }
+    require(nightOut.fogColor.z>nightOut.fogColor.x*1.8f && nightOut.fogColor.z<.12f,
+            "MoonlitNight deep nocturnal indigo fog");
+
     std::set<std::string> enemies;
     for(unsigned style=0;style<8;++style)enemies.emplace(dungeonDenizen(style));
     require(enemies.size()==8,"district roster");
@@ -157,7 +221,8 @@ void checkDenizens() {
     require(distant.step(1.4f,6,lantern,eye,chest,false).mode==LightBehaviour::Idle,"memory expiry");
     DungeonAwareness hidden;
     require(hidden.step(.01f,2,salt,eye,chest,false).mode==LightBehaviour::Idle,"opaque wall blocks response");
-    auto quiet=dungeonLighting(6,0,1), strike=dungeonLighting(6,0,17.01);
+    auto quiet=dungeonLighting(6,0,1,-1,OutdoorWeather::RainyStorm),
+         strike=dungeonLighting(6,0,nextLightningPeakTime(0u,10.0),-1,OutdoorWeather::RainyStorm);
     auto before=hidden.step(.01f,6,quiet,{0,1,-3.4f},chest,true);
     auto after=hidden.step(.01f,6,strike,{0,1,-3.4f},chest,true);
     require(before.mode==LightBehaviour::Idle && after.mode==LightBehaviour::Pursue,"weather alters visibility");

@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 2.2,
   "model": "models/gullet_specimen.md3",
-  "skin": "skins/gullet_specimen_dfc3f3850c49.tga",
+  "skin": "skins/gullet_specimen_41963e8199f2.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.2
     ]
   },
-  "byte_size": 400028,
+  "byte_size": 699068,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 424,
     "vertices": 1272,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "e80f4a068e5437acdbcc331566dea31d736beaf5d51dab2965c7a1ccde6a9de5"
+  "md3_sha256": "2caf91877522de80a7356e0b791bd5a7bda7c4e61439db4bd88ee2dfc7a3237b"
 }

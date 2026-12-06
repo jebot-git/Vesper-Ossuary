@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 2.45,
   "model": "models/tusk_colossus.md3",
-  "skin": "skins/tusk_colossus_a9a2fb2b7910.tga",
+  "skin": "skins/tusk_colossus_aacbc3ca46ad.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.45
     ]
   },
-  "byte_size": 304628,
+  "byte_size": 532436,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 318,
     "vertices": 954,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "d23ff8017376e56ac7a6b86d49235b475165e1d7b1498b3bc34c25ba6c64a0f1"
+  "md3_sha256": "3b1a7c8906de509bf80126cfd8f445ba3227629f82e5bacb74bebca63e4ddcaa"
 }

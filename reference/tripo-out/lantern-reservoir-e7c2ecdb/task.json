@@ -1,0 +1,31 @@
+{
+  "task_id": "e7c2ecdb-971b-4390-b419-df8d1d075048",
+  "type": "text_to_model",
+  "status": "success",
+  "input": {
+    "pbr": false,
+    "quad": true,
+    "prompt": "A single pilgrims lantern oil reservoir, squat pear shaped Victorian hammered copper body, three deep vertical flutes and a scalloped bottom, no handle, no chimney, isolated.",
+    "delight": false,
+    "texture": false,
+    "export_uv": true,
+    "face_limit": 250,
+    "model_version": "P2-20260801",
+    "texture_version": "v3.5-20260815",
+    "texture_alignment": "geometry"
+  },
+  "output_fields": [
+    "model_url",
+    "rendered_image_url",
+    "generated_image_url"
+  ],
+  "credits_consumed": 100,
+  "created_at": "2026-11-27T20:40:44.748118Z",
+  "completed_at": "2026-11-27T20:40:57.601662Z",
+  "files": [
+    "model.fbx",
+    "rendered_image.webp",
+    "generated_image.jpeg",
+    "preview.png"
+  ]
+}

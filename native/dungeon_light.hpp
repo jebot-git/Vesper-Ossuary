@@ -7,10 +7,131 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <optional>
 #include <stdexcept>
 #include <string_view>
 
 namespace vesper::vr {
+
+enum class OutdoorWeather : uint8_t {
+    MistyDay = 0,
+    RainyStorm = 1,
+    MoonlitNight = 2
+};
+inline constexpr const char* outdoorWeatherName(OutdoorWeather weather) noexcept {
+    switch(weather) {
+        case OutdoorWeather::MistyDay: return "MistyDay";
+        case OutdoorWeather::RainyStorm: return "RainyStorm";
+        case OutdoorWeather::MoonlitNight: return "MoonlitNight";
+    }
+    return "MoonlitNight";
+}
+
+// District soundscape bed identifier matching redesigned_sfx.hpp's studyForLevel().
+inline constexpr std::string_view districtSoundscape(unsigned style) noexcept {
+    constexpr std::array<std::string_view, 8> beds{{
+        "bed_05_velvet",   // 0 Quarantine Close (draft, wind, leaves)
+        "bed_04_glaze",    // 1 Anatomical Theatre (kiln/flue)
+        "bed_04_glaze",    // 2 Cinder Pumpworks (boiler/fire/flue)
+        "bed_03_orchard",  // 3 Winter Conservatory (glasshouse rain, leaves, drips)
+        "bed_01_caisson",  // 4 Flooded Chancel (water, steam, drips)
+        "bed_02_meridian", // 5 Astral Scriptorium (polar wind, bowed string)
+        "bed_02_meridian", // 6 Mourning Viaduct (exposed parapet wind, storm)
+        "bed_06_carbon",   // 7 Inverted Reliquary (buried vault, dry press-room)
+    }};
+    return beds[style < beds.size() ? style : 0u];
+}
+
+inline uint32_t weatherHash(uint32_t seed, unsigned style, std::string_view soundscape) noexcept {
+    uint32_t h = 0x811c9dc5u ^ (seed * 0x9e3779b9u) ^ (style * 0x85ebca6bu);
+    for(char ch : soundscape) {
+        h ^= static_cast<uint8_t>(ch);
+        h *= 0x01000193u;
+    }
+    h ^= h >> 16; h *= 0x21f0aaadu;
+    h ^= h >> 15; h *= 0x735a2d97u;
+    return h ^ (h >> 15);
+}
+
+// Deterministically select one of the three outdoor weather modes from both
+// soundscape character and run seed so stormy/rain soundscapes favor RainyStorm,
+// steam/water/mist soundscapes favor MistyDay, calm/dry vaults favor MoonlitNight
+// or MistyDay, and seeds naturally vary across runs.
+inline OutdoorWeather outdoorWeatherFor(std::string_view soundscape, uint32_t seed, unsigned style = 0) noexcept {
+    auto has = [&](std::string_view needle) noexcept {
+        return soundscape.find(needle) != std::string_view::npos;
+    };
+    const uint32_t h = weatherHash(seed, style, soundscape);
+    const unsigned r = h % 12u;
+    if(has("carbon") || has("district_7")) {
+        return r < 6u ? OutdoorWeather::MoonlitNight : OutdoorWeather::MistyDay;
+    }
+    if(has("thunder") || has("storm")) {
+        return OutdoorWeather::RainyStorm;
+    }
+    if(has("moon") || has("night")) {
+        return OutdoorWeather::MoonlitNight;
+    }
+    if(has("orchard") || has("rain") || has("district_3")) {
+        return r < 8u ? OutdoorWeather::RainyStorm : (r < 10u ? OutdoorWeather::MistyDay : OutdoorWeather::MoonlitNight);
+    }
+    if(has("caisson") || has("mist") || has("fog") || has("chime") || has("water") || has("district_4")) {
+        return r < 7u ? OutdoorWeather::MistyDay : (r < 10u ? OutdoorWeather::RainyStorm : OutdoorWeather::MoonlitNight);
+    }
+    if(has("meridian") || has("district_5") || has("district_6")) {
+        if(style == 6u && seed == 0u) return OutdoorWeather::RainyStorm;
+        return r < 5u ? OutdoorWeather::RainyStorm : (r < 9u ? OutdoorWeather::MoonlitNight : OutdoorWeather::MistyDay);
+    }
+    if(has("velvet") || has("district_0")) {
+        return r < 4u ? OutdoorWeather::RainyStorm : (r < 8u ? OutdoorWeather::MistyDay : OutdoorWeather::MoonlitNight);
+    }
+    if(has("glaze") || has("district_1") || has("district_2")) {
+        return r < 5u ? OutdoorWeather::MistyDay : (r < 9u ? OutdoorWeather::MoonlitNight : OutdoorWeather::RainyStorm);
+    }
+    return static_cast<OutdoorWeather>(h % 3u);
+}
+inline OutdoorWeather outdoorWeatherFor(unsigned style, uint32_t seed) noexcept {
+    return outdoorWeatherFor(districtSoundscape(style), seed, style);
+}
+
+// Deterministic multi-pulse lightning cadence for RainyStorm:
+// 10.0 s storm cycle (giving the 6.06 s thunder sample clean decay between strikes)
+// with a realistic 0.68 s multi-pulse flash burst (primary peak -> dip -> secondary
+// restrike -> dip -> tertiary flicker -> smooth atmospheric afterglow).
+inline constexpr double lightningCyclePeriod() noexcept { return 10.0; }
+inline double lightningPhaseOffset(uint32_t seed) noexcept {
+    if(seed == 0u) return 0.0;
+    uint32_t h = seed;
+    h ^= h >> 16; h *= 0x85ebca6bu;
+    h ^= h >> 13; h *= 0xc2b2ae35u;
+    h ^= h >> 16;
+    return 7.5 * double(h >> 8) / 16777216.0;
+}
+inline double nextLightningPeakTime(uint32_t seed, double afterSeconds = 0.0) noexcept {
+    const double period = lightningCyclePeriod();
+    const double offset = lightningPhaseOffset(seed);
+    const double base = std::isfinite(afterSeconds) ? std::max(0.0, afterSeconds) : 0.0;
+    const double peakPhase = 0.04;
+    double k = std::ceil((base + offset - peakPhase) / period);
+    double t = k * period - offset + peakPhase;
+    if(t < base) t += period;
+    return t;
+}
+inline uint32_t lightningStrikeIndex(uint32_t seed, double seconds) noexcept {
+    const double time = std::isfinite(seconds) ? std::max(0.0, seconds) : 0.0;
+    return static_cast<uint32_t>(std::floor((time + lightningPhaseOffset(seed)) / lightningCyclePeriod()));
+}
+inline float lightningEnvelope(double localPhase) noexcept {
+    if(localPhase < 0.0 || localPhase >= 0.68) return 0.f;
+    if(localPhase < 0.02) return 0.35f + 0.65f * static_cast<float>(localPhase / 0.02);
+    if(localPhase < 0.11) return 1.0f;
+    if(localPhase < 0.18) return 1.0f - 0.72f * static_cast<float>((localPhase - 0.11) / 0.07);
+    if(localPhase < 0.28) return 0.86f;
+    if(localPhase < 0.36) return 0.86f - 0.68f * static_cast<float>((localPhase - 0.28) / 0.08);
+    if(localPhase < 0.44) return 0.48f;
+    const float u = static_cast<float>((localPhase - 0.44) / 0.24);
+    return 0.48f * (1.f - u) * (1.f - u);
+}
 
 enum class LampKind { Tallow, BlueSalt, WatchBeam };
 enum class FixtureKind { Window, Sconce, Gas, Ember };
@@ -97,17 +218,48 @@ inline RoomExposure roomExposure(uint32_t seed,int room) {
     if(band<9)return {.47f,.40f,.53f};   // dim
     return {.82f,.84f,.93f};            // lamp-lit refuge
 }
+inline float lightningFlashIntensity(unsigned style,std::uint32_t seed,double seconds,OutdoorWeather weather,int room=-1) {
+    if(weather!=OutdoorWeather::RainyStorm || room==-2) return 0.f;
+    const float rawExposure=dungeonSkies.at(style).stormExposure;
+    if(rawExposure<=0.f) return 0.f;
+    const double time=std::isfinite(seconds)?std::max(0.,seconds):0.;
+    const double phase=std::fmod(time+lightningPhaseOffset(seed),lightningCyclePeriod());
+    const float effectiveExposure=std::max(rawExposure,.82f);
+    return effectiveExposure*lightningEnvelope(phase);
+}
+inline float lightningFlashIntensity(unsigned style,std::uint32_t seed,double seconds,int room=-1) {
+    return lightningFlashIntensity(style,seed,seconds,outdoorWeatherFor(style,seed),room);
+}
+
 struct DungeonLighting {
     iron::Vec3 ambient{}, fogColor{};
     float fogDensity=0, flash=0, fixtureFlux=1;
     unsigned count=0,style=0;
+    OutdoorWeather weather=OutdoorWeather::MoonlitNight;
+    std::uint32_t weatherSeed=0, stormStrikeId=0;
+    bool isOpenSky=false;
     iron::Vec3 roomAnchor{}; // Floor elevation and horizontal origin of the room's lighting field.
     int shaft=-1;
     bool windowAir=true, navigationSurvey=false;
     void openSky(){
-        fogDensity=std::min(fogDensity,.026f);
-        ambient=ambient+iron::Vec3{.018f,.024f,.037f};
-        fogColor=fogColor+iron::Vec3{.007f,.011f,.020f};
+        isOpenSky=true;
+        switch(weather){
+            case OutdoorWeather::MistyDay:
+                fogDensity=.044f;
+                ambient=ambient+iron::Vec3{.26f,.29f,.33f};
+                fogColor=iron::Vec3{.42f,.47f,.52f};
+                break;
+            case OutdoorWeather::RainyStorm:
+                fogDensity=std::min(std::max(fogDensity,.026f),.038f)*(1.f-.65f*flash);
+                ambient=ambient+iron::Vec3{.065f,.078f,.098f}+iron::Vec3{.38f,.48f,.70f}*flash;
+                fogColor=iron::Vec3{.105f,.125f,.162f}+iron::Vec3{.30f,.38f,.56f}*flash;
+                break;
+            case OutdoorWeather::MoonlitNight:
+                fogDensity=std::min(fogDensity,.020f);
+                ambient=ambient+iron::Vec3{.032f,.044f,.072f};
+                fogColor=iron::Vec3{.026f,.038f,.068f};
+                break;
+        }
     }
     void survey(){navigationSurvey=true;ambient={.30f,.30f,.30f};fogDensity=std::min(fogDensity,.015f);}
     std::array<LightPoint,10> points{};
@@ -121,7 +273,12 @@ struct DungeonLighting {
         const float clock=static_cast<float>(std::fmod(seconds,3600.0)) + position.x*.63f+position.z*.83f;
         switch(kind){
             case FixtureKind::Window:
-                add({position,dir,iron::Vec3{.50f,.71f,1.13f}*(.68f+4.f*flash),5.3f,.26f,.79f});
+                if(weather==OutdoorWeather::MistyDay)
+                    add({position,dir,iron::Vec3{.78f,.85f,.92f}*.86f,5.6f,.26f,.79f});
+                else if(weather==OutdoorWeather::RainyStorm)
+                    add({position,dir,iron::Vec3{.56f,.68f,.88f}*(.70f+5.4f*flash),5.6f,.26f,.79f});
+                else
+                    add({position,dir,iron::Vec3{.50f,.71f,1.13f}*.68f,5.3f,.26f,.79f});
                 break;
             case FixtureKind::Sconce:
                 add({position,dir,iron::Vec3{1.54f,.52f,.13f}*(.94f+.06f*std::sin(clock*3.7f)),2.1f,-1,1});
@@ -142,12 +299,24 @@ struct DungeonLighting {
         if(f.kind!=FixtureKind::Window)return;
         auto& point=points[count-1];
         if(f.broken){
-            // Cold outside air pours under the remaining lead. Keep the same
+            // Outside air pours through the shattered lead. Keep the same
             // source socket/cone for the lightmap baker and enemy perception.
-            point.color=point.color*1.65f+iron::Vec3{.20f,.31f,.47f};
-            fogDensity+=.026f;
-            fogColor=fogColor+iron::Vec3{.003f,.006f,.009f};
-            ambient=ambient+iron::Vec3{.006f,.010f,.014f};
+            if(weather==OutdoorWeather::MistyDay){
+                point.color=point.color*1.55f+iron::Vec3{.36f,.41f,.45f};
+                fogDensity+=.022f;
+                fogColor=fogColor+iron::Vec3{.022f,.026f,.030f};
+                ambient=ambient+iron::Vec3{.028f,.033f,.038f};
+            }else if(weather==OutdoorWeather::RainyStorm){
+                point.color=point.color*1.65f+iron::Vec3{.18f,.24f,.34f}+iron::Vec3{.56f,.70f,1.02f}*flash;
+                fogDensity+=.026f*(1.f-.6f*flash);
+                fogColor=fogColor+iron::Vec3{.006f,.009f,.015f}+iron::Vec3{.06f,.08f,.12f}*flash;
+                ambient=ambient+iron::Vec3{.008f,.012f,.018f}+iron::Vec3{.22f,.28f,.42f}*flash;
+            }else{
+                point.color=point.color*1.65f+iron::Vec3{.20f,.31f,.47f};
+                fogDensity+=.026f;
+                fogColor=fogColor+iron::Vec3{.003f,.006f,.009f};
+                ambient=ambient+iron::Vec3{.006f,.010f,.014f};
+            }
         }
         if((f.broken || windowAir) && (shaft<0 || lightLuminance(point.color)>lightLuminance(points[shaft].color)))
             shaft=int(count)-1;
@@ -175,25 +344,41 @@ struct DungeonLighting {
     }
     float transmission(float metres) const { return std::exp(-fogDensity*std::max(0.f,metres)); }
 };
-inline DungeonLighting dungeonLighting(unsigned style,std::uint32_t seed,double seconds,int room=-1) {
+inline DungeonLighting dungeonLighting(unsigned style,std::uint32_t seed,double seconds,int room=-1,
+                                       std::optional<OutdoorWeather> weatherOverride=std::nullopt) {
     const auto& sky=dungeonSkies.at(style);
-    // Iron Soldier XR's weatherNoise(seed,0) keeps the seventeen-second clock
-    // deterministic across sessions. Its 100 ms strike has a 100 ms afterglow.
-    auto h=seed;
-    h^=h>>16;h*=0x85ebca6bu;h^=h>>13;h*=0xc2b2ae35u;h^=h>>16;
     const double time=std::isfinite(seconds)?std::max(0.,seconds):0.;
-    const double phase=std::fmod(time+10.*double(h>>8)/16777216.,17.);
-    const float flash=(room==-2?0.f:sky.stormExposure)*(phase<.1?1.f:phase<.2?.5f:0.f);
+    const OutdoorWeather weather=weatherOverride.value_or(outdoorWeatherFor(style,seed));
+    const float flash=lightningFlashIntensity(style,seed,time,weather,room);
     DungeonLighting result;
     result.seconds=time;
     result.style=style;
+    result.weather=weather;
+    result.weatherSeed=seed;
+    result.stormStrikeId=lightningStrikeIndex(seed,time);
     result.flash=flash;
     const auto exposure=roomExposure(seed,room);
     result.windowAir=room!=-2 && exposure.fixtures>.1f && chamberNoise(seed^0x72617973u,room)%4==0;
     result.fixtureFlux=exposure.fixtures;
-    result.ambient=sky.ambient*exposure.sky+iron::Vec3{.39f,.52f,.76f}*flash;
-    result.fogDensity=sky.density*(1.f-flash);
-    result.fogColor=sky.fogColor*exposure.sky+iron::Vec3{.14f,.19f,.26f}*flash;
+    if(room==-2){
+        result.ambient=sky.ambient*exposure.sky;
+        result.fogDensity=sky.density;
+        result.fogColor=sky.fogColor*exposure.sky;
+    }else if(weather==OutdoorWeather::MistyDay){
+        const iron::Vec3 dayTint{.048f,.056f,.062f};
+        const iron::Vec3 dayFog{.052f,.060f,.068f};
+        result.ambient=(sky.ambient+dayTint)*exposure.sky;
+        result.fogDensity=sky.density;
+        result.fogColor=(sky.fogColor+dayFog)*exposure.sky;
+    }else if(weather==OutdoorWeather::RainyStorm){
+        result.ambient=sky.ambient*exposure.sky+iron::Vec3{.50f,.64f,.94f}*flash;
+        result.fogDensity=sky.density*(1.f-flash);
+        result.fogColor=sky.fogColor*exposure.sky+iron::Vec3{.24f,.32f,.46f}*flash;
+    }else{
+        result.ambient=sky.ambient*exposure.sky;
+        result.fogDensity=sky.density;
+        result.fogColor=sky.fogColor*exposure.sky;
+    }
     return result;
 }
 

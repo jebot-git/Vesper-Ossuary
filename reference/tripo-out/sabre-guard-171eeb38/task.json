@@ -1,0 +1,31 @@
+{
+  "task_id": "171eeb38-8dbb-471d-b720-477300bc3c22",
+  "type": "text_to_model",
+  "status": "success",
+  "input": {
+    "pbr": false,
+    "quad": true,
+    "prompt": "A single guard for a gothic sabre, swept asymmetric basket of three broad curved iron bands with large open knuckle clearance, pointed shell cup and central tang opening, isolated, no blade or grip.",
+    "delight": false,
+    "texture": false,
+    "export_uv": true,
+    "face_limit": 350,
+    "model_version": "P2-20260801",
+    "texture_version": "v3.5-20260815",
+    "texture_alignment": "geometry"
+  },
+  "output_fields": [
+    "model_url",
+    "rendered_image_url",
+    "generated_image_url"
+  ],
+  "credits_consumed": 100,
+  "created_at": "2026-11-27T20:40:44.945803Z",
+  "completed_at": "2026-11-27T20:40:58.929682Z",
+  "files": [
+    "model.fbx",
+    "rendered_image.webp",
+    "generated_image.jpeg",
+    "preview.png"
+  ]
+}

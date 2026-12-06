@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 1.92,
   "model": "models/chorus_graft.md3",
-  "skin": "skins/chorus_graft_6e1dafb83db5.tga",
+  "skin": "skins/chorus_graft_763a1a37a38e.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.92
     ]
   },
-  "byte_size": 320828,
+  "byte_size": 560732,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 336,
     "vertices": 1008,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "89945db530689153c77372b1fadc358b255ed9ece3c1be2b13979cdf3a40cc66"
+  "md3_sha256": "c2c991456f6c0190acf0e5395151ae0dc88973663e8725ec31fdbc361eca31ed"
 }

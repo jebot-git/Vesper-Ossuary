@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 1.82,
   "model": "models/parapet_husk.md3",
-  "skin": "skins/parapet_husk_aaca8db5ecca.tga",
+  "skin": "skins/parapet_husk_d3eda7ea2b67.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.82
     ]
   },
-  "byte_size": 335228,
+  "byte_size": 585884,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 352,
     "vertices": 1056,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "22333d0db444859f1f8b72731011b5bfee027a38a6559befab4d08d3d7869845"
+  "md3_sha256": "653d3f4d5d62a105ec46219e88ce75d9eb5611868edfa6b6f738e553d5ed7ceb"
 }

@@ -11,6 +11,9 @@
 #include <unistd.h>
 #include "xr_hand_input.hpp"
 #include "openxr_gl_platform.hpp"
+#ifdef None
+#undef None
+#endif
 #include "controls_gl.hpp"
 #include "dungeon_layout.hpp"
 #include "navigation_recording.hpp"
@@ -22,7 +25,6 @@
 #include "physical_room.hpp"
 #ifndef __ANDROID__
 #include "melee_cue.hpp"
-#include "rhythm_group.hpp"
 #endif
 #include <iostream>
 #include <thread>
@@ -472,7 +474,8 @@ struct RoomXR {
                         activeInput=true; lastTime=time;
                     } else reset(scene);
                 }
-                if(setup)renderer.uploadSingleMesh(setupMesh);else renderer.upload(scene);
+                if(setup)renderer.uploadSingleMesh(setupMesh);
+                else{renderer.setMistDensity(scene.roomMistDensity());renderer.setRoomLightScale(scene.roomLightScale());renderer.upload(scene);}
                 for (size_t i=0;i<eyes.size();++i) {
                     eyes[i].draw(renderer,setup?views[i]:worldEye(scene,views[i]),{},i==0?mirror:nullptr
 #ifdef __ANDROID__
@@ -534,6 +537,8 @@ void dungeonPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& wind
     scene.frame(0,head,input,false);
     for(double t=0;t<seconds;t+=.1)
         scene.frame(float(std::min(.1,seconds-t)),head,input,false);
+    renderer.setMistDensity(scene.roomMistDensity());
+    renderer.setRoomLightScale(scene.roomLightScale());
     renderer.upload(scene);
     renderer.finishLightmap(scene);
     XrView view{XR_TYPE_VIEW};
@@ -548,11 +553,10 @@ void dungeonPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& wind
 // frame is the attacker's tell; every subsequent frame uses normal simulation.
 void combatPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,const fs::path& root,
                    const fs::path& directory,const std::string& subject){
-    const bool volley=subject=="volley",rhythmic=subject=="rhythm" || subject=="rhythm-recovery";
-    if(!volley && !rhythmic && subject!="guard")throw std::invalid_argument("Use --preview-combat guard, volley, rhythm or rhythm-recovery");
+    const bool volley=subject=="volley";
+    if(!volley && subject!="guard")throw std::invalid_argument("Use --preview-combat guard or volley");
     fs::create_directories(directory);
-    scene.setRhythmEnabled(rhythmic);
-    scene.startDungeon(824,2.8f,2.6f,volley?16:19,rhythmic?std::nullopt:std::optional{LampKind::WatchBeam});
+    scene.startDungeon(824,2.8f,2.6f,volley?16:19,std::optional{LampKind::WatchBeam});
     const auto route=scene.physicalRoute();
     hands::Pose head{route.front(),{}};
     head.p.y=1.66f;
@@ -562,12 +566,7 @@ void combatPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& windo
     for(auto& item:kit.at("items"))if(item.at("key")==weapon){
         item["place"]="hand";item["slot"]=1;
     }
-    if(rhythmic)for(auto& item:kit.at("items"))if(item.at("key")=="baroness_glass"){
-        item["place"]="hand";item["slot"]=0;
-    }
-    if(rhythmic)kit["champion"]["witchlight"]=21;
     scene.restore(kit);
-    if(subject=="rhythm-recovery")scene.previewFlankRecovery();
     const auto profiles=Json::parse(std::ifstream(root/"combat/player-weapons.json"));
     const auto& blade=profiles.at("weapons").at("sainted_sabre");
     auto vec=[](const Json& row){return iron::Vec3{row[0],row[1],row[2]};};
@@ -580,56 +579,18 @@ void combatPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& windo
     const auto axis=vec(actors.at("actors").at("warden").at("attack").at("guardAxisByInjuryStage")[0]);
     const auto audio=Json::parse(std::ifstream(root/"audio/combat/index.json"));
     const std::string tell=audio.at("enemies").at(volley?"lamp_medusa":"warden").at("tell");
-    int sample=rhythmic?0:-1,w,h;
-    std::ofstream transport, cameras;
-    if(rhythmic){
-        transport.open(directory/"transport.tsv");
-        cameras.open(directory/"camera.tsv");
-    }
+    int sample=-1,w,h;
     SDL_GL_GetDrawableSize(window.window,&w,&h);
     auto advance=[&]{
-        if(scene.residentPresent() && !(rhythmic && scene.rhythmCombatActive())){
+        if(scene.residentPresent()){
             const auto chart=scene.worldView({head.p,{}});
             auto toward=iron::rotate(hands::inverse(chart.q),scene.residentCenter()-chart.p);
             head.q=iron::angles(std::atan2(-toward.x,-toward.z),
                                 std::clamp(std::atan2(toward.y,std::hypot(toward.x,toward.z)),-.24f,.12f));
         }
-        if(rhythmic && scene.rhythmCombatActive()){
-            // Follow the opponent's height on landing while preserving the
-            // authored pitch and roll throughout airborne maneuvers.
-            const auto basis=scene.worldView({head.p,{}});
-            if(iron::rotate(basis.q,{0,1,0}).y>.99f){
-                auto residents=scene.rhythmFlankCenters();
-                if(scene.residentPresent())residents.push_back(scene.residentCenter());
-                const auto forward=iron::rotate(head.q,{0,0,-1});
-                const auto yaw=std::atan2(-forward.x,-forward.z);
-                const auto gaze=iron::rotate(iron::angles(yaw),{0,0,-1});
-                float best=.3f;
-                for(auto point:residents){
-                    const auto to=iron::rotate(hands::inverse(basis.q),point-basis.p);
-                    const float facing=iron::dot(iron::unit(iron::Vec3{to.x,0,to.z}),gaze);
-                    if(facing<=best)continue;
-                    best=facing;
-                    const auto pitch=std::clamp(std::atan2(to.y,std::hypot(to.x,to.z)),-.72f,.28f);
-                    head.q=iron::angles(yaw,pitch);
-                }
-            }
-        }
         inputs[0].grip=hands::Pose{hands::apply(head,{-.32f,-.38f,-.34f}),head.q};
         inputs[1].grip=hands::Pose{hands::apply(head,{.28f,-.32f,-.36f}),head.q};
-        if(rhythmic && scene.rhythmCombatActive()){
-            const auto flanks=scene.rhythmFlankCenters();
-            if(!flanks.empty()){
-                auto& pistol=*inputs[0].grip;
-                const auto world=scene.worldView(pistol);
-                const auto to=flanks.front()-world.p;
-                const auto aim=hands::align({0,0,-1},iron::unit(to));
-                const auto sight=hands::align({0,0,-1},iron::unit(to-iron::rotate(aim,{0,.139f,0})));
-                pistol.q=iron::compose(hands::inverse(scene.worldView(hands::Pose{}).q),sight);
-                inputs[0].trigger=sample==300;
-            }
-        }
-        if(!volley && !rhythmic && sample>=8){
+        if(!volley && sample>=8){
             const auto alignment=hands::align(iron::unit(tip-heel),melee::Plane(head).direction(axis));
             inputs[1].grip=hands::Pose{melee::guideCenter(head)-iron::rotate(alignment,(heel+tip)*.5f),
                                       iron::compose(alignment,hands::inverse(mount))};
@@ -637,14 +598,9 @@ void combatPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& windo
         scene.frame(1.f/60,head,inputs,false);
         for(const auto& e:scene.takeSounds())if(sample<0 && e.path==tell)sample=0;
         if(sample<0)return;
-        if(rhythmic){
-            const auto pose=scene.worldView(head);
-            cameras<<sample<<'\t'<<pose.p.x<<'\t'<<pose.p.y<<'\t'<<pose.p.z
-                   <<'\t'<<pose.q.x<<'\t'<<pose.q.y<<'\t'<<pose.q.z<<'\t'<<pose.q.w<<'\n';
-            const auto music=scene.rhythmPlayback();
-            transport<<sample<<'\t'<<music.audio<<'\t'<<music.position<<'\t'<<music.gain<<'\n';
-        }
-        if((rhythmic && sample%3==0) || (!rhythmic && sample%4==0 && sample<=144)){
+        if(sample%4==0 && sample<=144){
+            renderer.setMistDensity(scene.roomMistDensity());
+            renderer.setRoomLightScale(scene.roomLightScale());
             renderer.upload(scene);
             renderer.finishLightmap(scene);
             XrView eye{XR_TYPE_VIEW};eye.fov={-.79f,.79f,.64f,-.64f};
@@ -674,20 +630,6 @@ void combatPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& windo
         }
         ++sample;
     };
-    if(rhythmic){
-        const auto leg=route.at(1)-route.front();
-        const auto axis=iron::unit(leg);
-        const float extent=std::min(iron::length(leg)*.75f,.80f);
-        float distance=0;
-        for(int i=0;i<=480;++i){
-            if(!scene.rhythmCombatActive() && i<360)distance=std::min(extent,distance+.43f/60);
-            if(i>390)distance=std::max(0.f,distance-.36f/60);
-            inputs[0].yDown=i==360;
-            head.p=route.front()+axis*distance;head.p.y=1.66f;
-            advance();
-        }
-        return;
-    }
     for(int i=0;i<3;++i)advance();
     // Once the tell starts, hold the tracked viewpoint in place. Continuing
     // the scripted approach walks into the resident during its volley and
@@ -750,7 +692,7 @@ int main(int argc,char** argv) try {
     float height=1.66f;
     bool defineRoom=false;
     int limit=0,chamber=0;
-    uint32_t seed=137;
+    std::optional<uint32_t> explicitSeed;
     double previewSeconds=0;
     float fraction=.035f,pan=0,pitch=-12;
     bool dungeonMode=fs::path(argv[0]).stem()=="dungeon_xr";
@@ -767,25 +709,12 @@ int main(int argc,char** argv) try {
 #ifndef __ANDROID__
     std::string previewModel,previewSpecial,previewCombat;
     float previewModelFrame=0;
-    fs::path roomMapFile,beatmapExport;
+    fs::path roomMapFile;
     bool rearKey=false;
 #endif
-    bool rhythmMode=true;
-    int nocteMode=0;
     for (int i=1;i<argc;++i) {
         std::string arg=argv[i];
-        if(arg=="--classic-combat")rhythmMode=false;
-        else if(arg=="--rhythm-combat")rhythmMode=true;
-        else if(arg=="--nocte-mode" && i+1<argc){
-            const std::string mode=argv[++i];
-            if(mode=="standard")nocteMode=0;
-            else if(mode=="corridor")nocteMode=1;
-            else if(mode=="fury")nocteMode=2;
-            else if(mode=="wallrun")nocteMode=3;
-            else if(mode=="chain")nocteMode=4;
-            else throw std::invalid_argument("Use --nocte-mode standard, corridor, fury, wallrun or chain");
-        }
-        else if(arg=="--dungeon")dungeonMode=true;
+        if(arg=="--dungeon")dungeonMode=true;
         else if(arg=="--navigation-record" && i+1<argc){navigationRecord=argv[++i];dungeonMode=true;}
         else if(arg=="--expand-playspace"){expanded=true;dungeonMode=true;}
         else if(arg=="--lamp" && i+1<argc){
@@ -810,7 +739,6 @@ int main(int argc,char** argv) try {
 #ifndef __ANDROID__
         else if(arg=="--preview-backlight")rearKey=true;
         else if(arg=="--room-map" && i+1<argc){roomMapFile=argv[++i];dungeonMode=true;}
-        else if(arg=="--export-beatmaps" && i+1<argc)beatmapExport=argv[++i];
         else if(arg=="--preview-combat" && i+1<argc)previewCombat=argv[++i];
         else if(arg=="--preview-model" && i+1<argc)previewModel=argv[++i];
         else if(arg=="--model-frame" && i+1<argc){
@@ -818,10 +746,13 @@ int main(int argc,char** argv) try {
             if(!std::isfinite(previewModelFrame) || previewModelFrame<0)throw std::invalid_argument("Invalid model frame");
         }
         else if(arg=="--preview-special" && i+1<argc)previewSpecial=argv[++i];
-#endif
-        else if(arg=="--seed" && i+1<argc)seed=integer(argv[++i],UINT32_MAX);
-        else if(arg=="--define-room"){defineRoom=true;dungeonMode=true;}
         else if(arg=="--chamber" && i+1<argc)chamber=integer(argv[++i],dungeon::DungeonLayout::addressLimit-1);
+#endif
+        else if(arg=="--seed" && i+1<argc){
+            const uint32_t parsed=uint32_t(integer(argv[++i],UINT32_MAX));
+            if(parsed!=0)explicitSeed=parsed;
+        }
+        else if(arg=="--define-room"){defineRoom=true;dungeonMode=true;}
         else if(arg=="--view-fraction" && i+1<argc){
             fraction=std::stof(argv[++i]);if(!(fraction>=0 && fraction<=1))throw std::invalid_argument("View fraction outside [0,1]");
         }
@@ -848,49 +779,15 @@ int main(int argc,char** argv) try {
             if (!std::isfinite(height)||height<.4f||height>2.5f) throw std::runtime_error("Expected LOCAL eye height in metres");
         } else {
 #ifndef __ANDROID__
-            if(arg=="--help")std::cout<<"Mapped dungeon preview: --room-map ROOM.json --preview OUTPUT.png\nModel study: --preview-model ASSET.glb|ASSET.md3 --preview OUTPUT.png [--model-frame N] [--preview-backlight] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen]\nCombat sequence: --preview-combat guard|volley|rhythm|rhythm-recovery --preview DIRECTORY\nSpecial actor: --preview-special mimic|doppelganger --preview OUTPUT.png\n";
+            if(arg=="--help")std::cout<<"Mapped dungeon preview: --room-map ROOM.json --preview OUTPUT.png\nModel study: --preview-model ASSET.glb|ASSET.md3 --preview OUTPUT.png [--model-frame N] [--preview-backlight] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen]\nCombat sequence: --preview-combat guard|volley --preview DIRECTORY\nSpecial actor: --preview-special mimic|doppelganger --preview OUTPUT.png\n";
 #endif
-            std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--rhythm-combat|--classic-combat] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH | --define-room] [--expand-playspace] [--chamber ID] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png] [--frames COUNT]\n";
+            std::cout<<"Usage: controls_xr | dungeon_xr [--dungeon] [--shading gouraud|reference|damp|membrane|paint|wrap|sheen] [--seed N] [--lamp off|amber|salt|beam] [--playspace WIDTH DEPTH | --define-room] [--expand-playspace] [--time SECONDS] [--view-fraction 0..1] [--look-yaw DEGREES] [--look-pitch DEGREES] [--root PATH] [--inventory FILE] [--local-eye-height METRES] [--preview OUTPUT.png [--chamber ID]] [--frames COUNT]\n";
             return arg=="--help"?0:2;
         }
     }
     if(defineRoom && area)throw std::invalid_argument("Choose --define-room or --playspace");
 #ifndef __ANDROID__
-    if(!beatmapExport.empty()){
-        const rhythm::Score score(root);
-        rhythm::Conductor clock(score);
-        const char* actions[]={"rest","block","slash","stab","shot","intercept","counter","riposte"};
-        const char* zones[]={"head","torso","left_limb","right_limb"};
-        fs::create_directories(beatmapExport);
-        int64_t first=0;
-        for(const auto& track:score.tracks){
-            clock.restore({{"audio",track.audio},{"offset",first},{"position",0.}});
-            Json chart={{"title",track.title},{"audio",track.audio},{"seed",seed},{"notes",Json::array()}};
-            for(size_t i=0;i<track.beats.size();++i){
-                const auto beat=first+int64_t(i);
-                const auto music=clock.performanceAt(beat);
-                Json row={{"time_s",track.beats[i]},{"beat",i},{"phrase",music.phrase},
-                          {"phrase_start",music.phraseStart},{"energy",music.energy},{"accent",music.accent}};
-                for(auto [name,kit]:{std::pair{"blade",rhythm::Kit::Blade},{"gun",rhythm::Kit::Gun},{"mixed",rhythm::Kit::Mixed},
-                                     {"polearm",rhythm::Kit::HeavyBlade},{"rifle",rhythm::Kit::HeavyGun}}){
-                    const auto n=clock.challenge(seed,beat,kit);
-                    auto& part=row[name];part["action"]=actions[int(n.action)];
-                    if(n.action==rhythm::Action::Rest)continue;
-                    const int lane=rhythm::flankLane(music,n);
-                    if(lane>=0)part["flank"]=lane?"right":"left";
-                    if(n.action!=rhythm::Action::Block && n.action!=rhythm::Action::Intercept)part["target"]=zones[int(n.zone)];
-                    if(n.action==rhythm::Action::Block || n.action==rhythm::Action::Slash || n.action==rhythm::Action::Counter)
-                        part["direction"]=std::array{"right","up","up_right","up_left","left","down","down_left","down_right"}[n.direction];
-                }
-                chart["notes"].push_back(std::move(row));
-            }
-            std::ofstream file(beatmapExport/(fs::path(track.audio).stem().string()+".json"));
-            file<<chart.dump(1)<<'\n';
-            if(!file)throw std::runtime_error("Could not export track chart");
-            first+=int64_t(track.beats.size());
-        }
-        return 0;
-    }
+    if(chamber!=0 && output.empty())throw std::invalid_argument("--chamber is only available with --preview");
     if(!roomMapFile.empty() && (output.empty() || !previewModel.empty() || defineRoom))throw std::invalid_argument("--room-map requires a dungeon preview");
     const int subjects=int(!previewModel.empty())+int(!previewSpecial.empty())+int(!previewCombat.empty());
     if(subjects && output.empty())throw std::invalid_argument("Preview subject requires --preview OUTPUT.png");
@@ -900,13 +797,13 @@ int main(int argc,char** argv) try {
     window.open(!output.empty());
     ControlsScene scene(root);
     ControlsGL renderer(root,shading);
-    scene.setRhythmEnabled(rhythmMode && dungeonMode && navigationRecord.empty());
-    if(nocteMode)scene.setNocteMode(nocteMode);
+    const bool enableCombat=dungeonMode && navigationRecord.empty();
+    scene.setSurgicalEnabled(enableCombat);
 #ifdef __ANDROID__
     // Mode 2 exercises the two lazy room uploads on the headset GPU even
     // when the unworn headset cannot supply a tracked room or focused frame.
     if(mipAuditMode()=='2'){
-        scene.startDungeon(137,2.f,1.5f,674,startLamp,false);
+        scene.startDungeon(explicitSeed.value_or(dungeon::generateRunSeed()),2.f,1.5f,0,startLamp,false);
         const auto route=scene.physicalRoute();
         const auto dir=iron::unit(route[1]-route[0]);
         const hands::Pose pose{route[0]+dir*.05f+iron::Vec3{0,1.56f,0},
@@ -1019,7 +916,9 @@ int main(int argc,char** argv) try {
                 std::cout<<"Mapped walking area "<<size.width<<" x "<<size.depth<<" m at "
                          <<clear->center.x<<", "<<clear->center.z<<" from "<<map.features.size()<<" features\n";
             }
-            scene.startDungeon(seed,size.width,size.depth,chamber,startLamp,expanded);
+            const uint32_t previewSeed=explicitSeed.value_or(dungeon::generateRunSeed());
+            std::cout<<"Preview dungeon seed "<<previewSeed<<" ("<<size.width<<" x "<<size.depth<<" m)\n";
+            scene.startDungeon(previewSeed,size.width,size.depth,chamber,startLamp,expanded);
             if(!inventoryFile.empty())readSlot(inventoryFile,scene);
             dungeonPreview(scene,renderer,window,output,previewSeconds,fraction,pan,pitch);
         }else preview(scene,renderer,window,output);
@@ -1045,13 +944,15 @@ int main(int argc,char** argv) try {
         else {area.reset();defineRoom=true;}
     }
     auto startScene=[&](float w,float d){
+        const uint32_t runSeed=explicitSeed.value_or(dungeon::generateRunSeed());
+        std::cout<<"Starting dungeon seed "<<runSeed<<" for playspace "<<w<<" x "<<d<<" m"<<std::endl;
         if(recording){
-            scene.startNavigation(seed,w,d,chamber);
+            scene.startNavigation(runSeed,w,d,chamber);
             const char* reference=xr.baseFloor.referenceSpaceType==XR_REFERENCE_SPACE_TYPE_STAGE?"STAGE":
                 xr.baseFloor.referenceSpaceType==XR_REFERENCE_SPACE_TYPE_LOCAL_FLOOR_EXT?"LOCAL_FLOOR":"LOCAL";
-            recording->begin(seed,w,d,reference,xr.definedOrigin.value_or(hands::Pose{}));
+            recording->begin(runSeed,w,d,reference,xr.definedOrigin.value_or(hands::Pose{}));
         }
-        else{scene.startDungeon(seed,w,d,chamber,startLamp,expanded);restore();}
+        else{scene.startDungeon(runSeed,w,d,chamber,startLamp,expanded);restore();}
     };
     xr.autoBounds=dungeonMode && !area && !recording;
     int previousChamber=-1;

@@ -9,9 +9,9 @@
   "floating": true,
   "target_height_m": 2.05,
   "model": "models/coral_archivist.md3",
-  "skin": "skins/coral_archivist_170d6f3a988c.tga",
+  "skin": "skins/coral_archivist_a409017215ab.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.05
     ]
   },
-  "byte_size": 522428,
+  "byte_size": 912860,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 560,
     "vertices": 1680,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "db2bd869f97ded4c566b7ff204a6823a893054cd3b751173d94892060a8a5a38"
+  "md3_sha256": "8ae190f1628ff4bafe2854e0a033b1bc61f45b498380fa26195d1ffbf1ac1c8a"
 }

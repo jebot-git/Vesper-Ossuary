@@ -11,6 +11,11 @@ public:
     explicit DungeonMixer(const std::filesystem::path& root);
     void update(const hands::Pose& listener, std::span<const SoundEvent> events,
                 const std::string& bedPath, int chamber);
+    void setWeather(OutdoorWeather weather, bool outdoors=false) noexcept {
+        currentWeather=weather;
+        weatherOutdoors=outdoors;
+    }
+    OutdoorWeather weather() const noexcept { return currentWeather; }
     void silence();
     std::vector<int16_t> replaceMusic(std::vector<int16_t> stereo);
     void music(double position,double rate,float gain,bool enabled);
@@ -28,10 +33,13 @@ private:
     } bed, previousBed;
     const std::vector<float>* architecture=nullptr;
     const std::vector<float>* outgoingArchitecture=nullptr;
-    size_t architectureCursor=0,outgoingCursor=0;
+    const std::vector<float>* rainBed=nullptr;
+    size_t architectureCursor=0,outgoingCursor=0,rainCursor=0;
     unsigned untilArchitecture=0, focusFrames=0;
     uint32_t roomSequence=1;
-    float bedFocus=1;
+    float bedFocus=1, rainGain=0;
+    OutdoorWeather currentWeather=OutdoorWeather::MoonlitNight;
+    bool weatherOutdoors=false;
     int currentChamber=-2;
     float limiterGain=1,masterGain=1;
     std::vector<int16_t> musicSamples;
@@ -57,5 +65,7 @@ private:
     std::string musicPath;
     std::string pendingMusic;
     std::future<std::vector<int16_t>> musicLoad;
+    std::string queuedMusicPath;
+    std::vector<int16_t> queuedMusic;
 };
 }

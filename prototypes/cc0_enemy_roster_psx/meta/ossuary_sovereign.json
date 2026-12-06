@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 2.42,
   "model": "models/ossuary_sovereign.md3",
-  "skin": "skins/ossuary_sovereig_50b179e34f51.tga",
+  "skin": "skins/ossuary_sovereig_a1a2de24f9f1.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.42
     ]
   },
-  "byte_size": 475628,
+  "byte_size": 831116,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 508,
     "vertices": 1524,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "090f81caa2ebe8fab1247eede71cccb02254d044a509181e273d389299011e60"
+  "md3_sha256": "12b40d0e9071e1b5c828010488d9bee3026c9bc60dd93f29846ebf2e3f5cb44f"
 }

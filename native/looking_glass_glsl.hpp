@@ -15,7 +15,7 @@ void main(){
     float observer=dot(eye-glass.xyz,inward);
     side=dot(world-glass.xyz,inward);
     vec3 reflected=world-2.*side*inward;
-    vec3 p=eye+(reflected-eye)*(observer/max(.001,observer+side));
+    vec3 p=eye+(reflected-eye)*(observer/max(.001,observer+max(side,0.)));
     vec3 d=p-glass.xyz;
     marks=vec2(dot(d,vec3(inward.z,0.,-inward.x)),d.y);
     // Compress reflected depth to a thin layer ahead of the silver backing.

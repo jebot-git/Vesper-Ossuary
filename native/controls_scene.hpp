@@ -3,7 +3,6 @@
 #include "ammunition.hpp"
 #include "pause_menu.hpp"
 #include "dungeon_light.hpp"
-#include "rhythm_game.hpp"
 #include <memory>
 #include <span>
 #include <string_view>
@@ -11,7 +10,23 @@
 namespace vesper::dungeon { class DungeonLayout; }
 namespace vesper::vr {
 enum class SoundPriority { Background, Normal, Foreground };
-struct HostileProjectile {iron::Vec3 position; bool catchable;};
+struct AudioTrackState {
+    std::string audio, nextAudio;
+    double position = 0, rate = 1, gain = 0;
+    bool active = false;
+};
+enum class HostileProjectileStyle : uint8_t {
+    Bile = 0,
+    BloodSplat = 1,
+    Acid = 2,
+    RangedWeapon = 3,
+    Magic = 4,
+};
+struct HostileProjectile {
+    iron::Vec3 position;
+    bool catchable = false;
+    HostileProjectileStyle style = HostileProjectileStyle::Magic;
+};
 struct SoundEvent {std::string path; iron::Vec3 position; float gain=1; SoundPriority priority=SoundPriority::Normal;};
 inline constexpr size_t wardBatch=0,armourBatch=1,flatBatch=2,skinBatch=3,sackBatch=4;
 inline constexpr size_t modelBatch(std::string_view path){
@@ -37,24 +52,118 @@ public:
     bool menuOpen() const;
     bool soundPaused() const;
     bool soundMuted() const;
-    void setRhythmEnabled(bool enabled);
-    void setNocteMode(int mode);
-    int nocteMode() const;
-    rhythm::Playback rhythmPlayback() const;
-    std::vector<iron::Vec3> rhythmFlankCenters() const;
-    bool rhythmCombatActive() const;
+    void setSurgicalEnabled(bool enabled);
+    bool surgicalCombatEnabled() const;
+    bool surgicalEncounterActive() const;
+    float surgicalZoneIntegrity(int slot, int zone) const;
+    bool surgicalZoneSevered(int slot, int zone) const;
+    std::optional<iron::Vec3> surgicalZoneWorldPos(int slot, int zone) const;
+    bool surgicalEnemyDisarmed(int slot = 0) const;
+    bool surgicalEnemyCrippled(int slot = 0) const;
+    bool surgicalEnemyCoreRuptured(int slot = 0) const;
+    size_t surgicalDetachedPartsCount() const;
+    int surgicalSeverCount() const;
+    AudioTrackState rhythmPlayback() const;
+    size_t ejectedBrassCount() const;
     float worldTimeScale() const;
     float worldDesaturate() const;
-    bool phantomWallsLocked() const;
-    float phantomWallAlpha() const;
-    int sentenceActiveAttacker() const;
-    int sentenceComboTarget() const;
-    int sentenceComboHits() const;
-    bool sentenceCueActive() const;
+    bool ladderGripping() const;
+    float ladderLift() const;
+    bool ladderFarSide() const;
+    float gravityWellAngleRad() const;
+    bool gravityWellActive() const;
+    float gravityWorldRollRad() const;
+    iron::Vec3 gravityWorldRollAxis() const;
+    iron::Vec3 gravityWorldRollAnchor() const;
+    bool gravityShiftCueActive() const;
+    size_t roomDecorationCount() const;
+    std::optional<iron::Vec3> roomDecorationCenter(size_t index) const;
+    std::string roomDecorationId(size_t index) const;
+    bool roomDecorationShattered(size_t index) const;
+    float roomDecorationFrame(size_t index) const;
+    float roomCeilingY(iron::Vec3 at) const;
+    std::vector<iron::Vec3> currentRoomGroundLootPositions() const;
+    bool rifleLeverLockedOpen(int hand) const;
+    float rifleLeverProgress(int hand) const;
+    bool rifleTriggerBlocked(int hand) const;
+    std::optional<iron::Vec3> rifleGlyphMountWorld(int hand) const;
+    std::optional<iron::Vec3> rifleLoadPortWorld(int hand) const;
+    std::optional<iron::Vec3> weaponSupportGripWorld(int hand) const;
+    std::optional<iron::Vec3> heldWeaponHiltWorld(int hand) const;
+    std::optional<iron::Vec3> heldWeaponTipWorld(int hand) const;
+    float heldWeaponBladeFlexM(int hand) const;
+    bool mimicActive() const;
+    std::optional<iron::Vec3> mimicCenterWorld() const;
+    int mimicHealth() const;
+    int parryCount() const;
+    int dodgeCount() const;
+    bool bulletTimeActive() const;
+    bool counterOpeningActive(int slot = 0) const;
+    bool attackingLimbTelegraphActive(int slot = -1) const;
+    bool enemyWallAnchored(int slot = 0) const;
+    float enemyDistanceToSolidWall(int slot = 0) const;
+    float jumpVaultLiftM() const;
+    int activeEnemyCount() const;
+    int swarmEnemyCount() const;
+    int pursuingEnemyCount() const;
+    std::vector<iron::Vec3> pursuingEnemyPositions() const;
+    std::optional<iron::Vec3> gateToRoomCenter(int destRoom) const;
+    int visibleVistaEnemyCount() const;
+    std::vector<iron::Vec3> visibleVistaEnemyCenters() const;
+    int aggroedVistaEnemyCount() const;
+    std::optional<int> vistaEnemyHealth(size_t index) const;
+    int rangedShotsFiredCount() const;
+    int activeRangedWindupCount() const;
+    uint32_t dungeonSeed() const;
+    bool allGroundLootInsideNavigablePlayspace() const;
+    bool enemyBurning(int slot = 0) const;
+    int enemyTrapHitsTotal() const;
+    bool enemyCrawling(int slot = 0) const;
+    float enemyCrawlRollRad(int slot = 0) const;
+    float enemyFootY(int slot = 0) const;
+    bool windowBreakInTriggered() const;
+    bool brokenWindowGeometryActive() const;
+    float windowAmbushChanceForCurrentRoom() const;
+    bool triggerWindowBreakInAmbush();
+    bool windowAmbushBreaching() const;
+    std::optional<iron::Vec3> windowAmbushPosition() const;
+    std::optional<iron::Vec3> windowAmbushLandingPosition() const;
+    int heldWeaponDurability(int hand) const;
+    int decorationDropCount() const;
+    bool enemyEngagedWithPlayer(int slot) const;
+    size_t renderedWeakPointMarkerCount(int slot = -1) const;
+    size_t activeDismembermentGuideCount(int slot = -1) const;
+    bool dismembermentGuidesInFov(int slot = 0) const;
+    float dismembermentGuideFovHalfAngleDeg() const;
+    int combatDirectDamageTaken() const;
+    int combatPoisonDamageTaken() const;
+    static void drawThematicEnemyProjectile(iron::WorldMesh& mesh, iron::Vec3 at, iron::Vec3 velocity,
+                                            float diameter, float age, HostileProjectileStyle style,
+                                            bool catchable = false, iron::Vec3 towardViewer = {});
+    static void drawThematicProjectileImpact(iron::WorldMesh& mesh, iron::Vec3 at, iron::Vec3 axis,
+                                             float age, float duration, HostileProjectileStyle style);
+    int activeLanternStateCode() const;
+    int groupLootDropCount() const;
+    bool allEnemiesInsideWalkableRoom() const;
+    float enemyVisualHeightM(int slot = 0) const;
+    std::string enemyArchetypeName(int slot = 0) const;
+    size_t activeCorpseEvaporations() const;
+    size_t visibleCorpseCount() const;
+    float enemyPsxFrame(int slot) const;
+    float enemyTrueRadius(int slot = 0) const;
+    static uint32_t generateRandomSeed(uint32_t avoid = 0);
+    static float roomLightScaleFor(uint32_t seed, int roomIndex, bool outdoors = false);
+    static float roomMistDensityFor(uint32_t seed, int roomIndex, bool outdoors = false);
+    float roomLightScale() const;
+    float roomMistDensity() const;
+    size_t vistaPsxChestCount() const;
+    bool classicChestsSkipped() const;
+    int ammoStock(Ammo type) const;
     // Transient launch override; does not alter the saved graphics preference.
     const ControlsArt& modelArt() const;
     float soundGain() const;
     MenuAction takeMenuAction();
+    std::vector<MenuAction> menuRows() const;
     void menuFeedback(std::string text);
     void finishRoomSetup();
     void startDungeon(uint32_t seed,float width,float depth,int chamber=0,
@@ -63,7 +172,6 @@ public:
     void navigationFrame(float dt,hands::Pose head,const std::array<hands::Input,2>& inputs);
 #ifndef __ANDROID__
     void previewSpecial(std::string_view name);
-    void previewFlankRecovery();
 #endif
     const dungeon::DungeonLayout* navigationLayout() const;
     void resizeDungeon(float width,float depth);
@@ -85,6 +193,13 @@ public:
     const SceneBatches& batches() const;
     const std::map<std::string,iron::WorldMesh>& relicBatches() const;
     const std::map<std::string,std::vector<iron::Vec3>>& relicNormals() const;
+    struct VistaRelicBatch {
+        int destination;
+        std::string skin;
+        const iron::WorldMesh* mesh;
+        const std::vector<iron::Vec3>* normals;
+    };
+    std::vector<VistaRelicBatch> vistaRelicBatches() const;
     Json checkpoint() const;
     void restore(const Json& checkpoint);
     // The spatial interaction fixture observes the same placed targets used for drawing.
@@ -94,13 +209,36 @@ public:
     iron::Vec3 dollHolsterPosition(int hand) const;
     iron::Vec3 ammoPocketPosition(Ammo type) const;
     iron::Vec3 grimoirePosition() const;
+    bool grimoireOpen() const;
+    float grimoireOpenProgress() const;
+    bool usesPsxGrimoire() const;
+    struct ParchmentDisciplineSummary {
+        int rank = 0;
+        int experience = 0;
+        float progress = 0.f;
+        size_t scribbleVerts = 0;
+    };
+    float parchmentUnfoldProgress() const;
+    bool usesPsxParchmentMap() const;
+    float parchmentNextFloorDistanceM() const;
+    size_t parchmentMarginScribbleVerts() const;
+    bool parchmentMarginScribblesWithinBounds() const;
+    std::array<ParchmentDisciplineSummary, 4> parchmentDisciplineProgressSummary() const;
     iron::Vec3 lanternHookPosition() const;
+    std::optional<iron::Vec3> lanternCupPosition() const;
     iron::Vec3 hipPosition(int hand) const;
     iron::Vec3 shoulderPosition(int hand) const;
     iron::Vec3 skinCondition() const;
     int targetHealth() const;
+    int playerHealth() const;
+    int playerMaxHealth() const;
+    bool swarmBannerActive() const;
+    std::string activeHintText() const;
+    size_t activeFlashCount() const;
+    bool doppelgangerActive() const;
     int residentInjury() const;
     std::optional<iron::Vec3> chestLatch() const;
+    std::optional<iron::Vec3> renderedPsxChestLid() const;
     std::vector<HostileProjectile> hostileProjectiles() const;
     bool residentPresent() const;
     iron::Vec3 residentCenter() const;

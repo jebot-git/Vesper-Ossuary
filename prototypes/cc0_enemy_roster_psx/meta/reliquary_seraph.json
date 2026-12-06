@@ -9,9 +9,9 @@
   "floating": true,
   "target_height_m": 2.1,
   "model": "models/reliquary_seraph.md3",
-  "skin": "skins/reliquary_seraph_a49b24deb78e.tga",
+  "skin": "skins/reliquary_seraph_1b70de3e25f0.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       2.1
     ]
   },
-  "byte_size": 475628,
+  "byte_size": 831116,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 508,
     "vertices": 1524,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "34ed2344a10360c2e596d9a190cb3bdbb3211ad607990974dc08a9e7ba2a67e1"
+  "md3_sha256": "fc911938f3a1996ae30672068922677f1a9f260312b6a668fb2574bbd6ec20de"
 }

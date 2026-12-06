@@ -4,11 +4,13 @@
 #include "controls_art.hpp"
 namespace vesper::vr::traversal_art {
 inline void drawHazard(WorldMesh& mesh,const dungeon::Hazard& hazard,const dungeon::HazardState& hazardState){
-        const auto q=hands::align({0,0,1},hazard.forward);
+        // Explicitly orient local +Z along hazard.forward, +Y strictly world-up,
+        // and +X along hazard.right() so traps never flip or drift off-axis.
+        const auto q=iron::angles(std::atan2(hazard.forward.x,hazard.forward.z));
         const Pose frame{hazard.center,q};
         const float swing=hazard.swing(hazardState.time);
         const bool active=hazard.active(hazardState.time);
-        const Vec3 bronze{.35f,.19f,.07f},ironColor{.21f,.23f,.24f},warning{.92f,.35f,.035f};
+        const Vec3 bronze{.35f,.19f,.07f},ironColor{.21f,.23f,.24f},steel{.74f,.78f,.82f},warning{.92f,.35f,.035f};
         const float w=hazard.halfWidth,l=hazard.halfLength;
         auto facet=[&](Vec3 a,Vec3 b,Vec3 c,Vec3 tint){
             for(auto p:{a,b,c})mesh.push_back({hands::apply(frame,p),tint,.16f,.34f,0});
@@ -29,39 +31,95 @@ inline void drawHazard(WorldMesh& mesh,const dungeon::Hazard& hazard,const dunge
             break;
         }
         case dungeon::HazardKind::SwingingBlade: {
-            const float x=swing*w*.78f;
-            rod(mesh,hands::apply(frame,{0,2.45f,0}),hands::apply(frame,{x,1.05f,0}),.025f,ironColor);
-            const Vec3 heel{x-.17f,1.08f,0},toe{x+.17f,1.08f,0};
-            const Vec3 low{x-.15f,.68f,0},high{x+.17f,.83f,0};
-            for(float face:{-.025f,.025f}){
-                const Vec3 ridge{x,.97f,face};
-                facet(heel,toe,ridge,bronze);
-                facet(heel,ridge,low,ironColor);
-                facet(ridge,toe,high,ironColor);
-                facet(low,ridge,high,{.68f,.72f,.77f});
+            // Ceiling-anchored gantry beam + central pivot housing at y = 2.25m,
+            // with a rigid arm and broad crescent axe blade swinging along a true
+            // circular pendulum arc perpendicular to travel (facing +-Z).
+            const float pivotY=hazard.pendulumAnchorY();
+            box(mesh,frame,{0,pivotY+.03f,0},{w,.055f,.085f},ironColor);
+            box(mesh,frame,{0,pivotY-.01f,0},{.11f,.095f,.11f},bronze);
+            const float angle=hazard.pendulumAngle(hazardState.time);
+            const Vec3 pivot{0,pivotY,0};
+            const Vec3 bob=hazard.pendulumBobLocal(hazardState.time);
+            const Vec3 downArm{std::sin(angle),-std::cos(angle),0.f};
+            const Vec3 tang{std::cos(angle),std::sin(angle),0.f};
+            rod(mesh,hands::apply(frame,pivot),hands::apply(frame,bob),.036f,ironColor);
+            // Heavy bronze collar joining the pendulum shaft to the crescent blade.
+            const Vec3 collarTop=bob-downArm*.22f,collarBot=bob+downArm*.04f;
+            rod(mesh,hands::apply(frame,collarTop),hands::apply(frame,collarBot),.058f,bronze);
+            // Broad double-faced crescent guillotine blade oriented perpendicular to travel.
+            const Vec3 backL=bob-downArm*.18f-tang*.26f,backR=bob-downArm*.18f+tang*.26f;
+            const Vec3 tipL=bob+downArm*.22f-tang*.34f,tipR=bob+downArm*.22f+tang*.34f;
+            const Vec3 edgeMid=bob+downArm*.32f;
+            for(float face:{-.032f,.032f}){
+                const Vec3 spine=bob+Vec3{0,0,face};
+                facet(backL,backR,spine,bronze);
+                facet(backL,spine,tipL,ironColor);
+                facet(spine,backR,tipR,ironColor);
+                facet(tipL,spine,edgeMid,steel);
+                facet(spine,tipR,edgeMid,steel);
             }
             break;
         }
-        case dungeon::HazardKind::FlameJets:
-            for(int i=-1;i<=1;++i){
-                const float x=i*w*.65f,beat=std::sin(hazardState.time*14+i*2);
-                box(mesh,frame,{x,.018f,0},{.085f,.018f,.075f},bronze);
-                const float height=active?.73f+.12f*beat:.065f;
-                spire({x,.036f,0},{x+.066f*beat*height,height+.036f,.014f},active?.11f:.039f,{1,.22f,.025f});
-                spire({x,.041f,-.03f},{x-.023f,height*.68f+.04f,-.032f},active?.055f:.019f,{1,.73f,.16f});
+        case dungeon::HazardKind::FlameJets: {
+            // Full wall-to-wall iron/bronze grate + tall roaring flame columns
+            // (~1.75-2.00m high when active) obstructing the passage height.
+            box(mesh,frame,{0,.022f,0},{w,.022f,.13f},ironColor);
+            const float span=std::max(0.f,w-.11f);
+            const int count=std::max(4,int(std::ceil((2.f*w)/.30f)));
+            for(int i=0;i<count;++i){
+                const float u=count>1?(2.f*float(i)/(count-1)-1.f):0.f;
+                const float x=u*span,beat=std::sin(hazardState.time*14+i*2);
+                box(mesh,frame,{x,.048f,0},{.092f,.032f,.095f},bronze);
+                const float height=active?1.84f+.16f*beat:.24f+.04f*beat;
+                const float sway=active?.075f*beat:.015f*beat;
+                spire({x,.075f,0},{x+sway,height+.075f,.018f},active?.21f:.058f,{.98f,.20f,.02f});
+                spire({x,.080f,-.025f},{x-sway*.5f,height*.78f+.080f,-.025f},active?.13f:.034f,{1.f,.56f,.06f});
+                spire({x,.085f,.020f},{x+sway*.3f,height*.52f+.085f,.020f},active?.075f:.020f,{1.f,.88f,.32f});
             }
             break;
-        case dungeon::HazardKind::SpikePress:
-            for(int i=-2;i<=2;++i){
-                const float x=i*w*.38f;
-                box(mesh,frame,{x,.012f,0},{.063f,.012f,.072f},bronze);
-                spire({x,.024f,0},{x,active?.39f:.052f,0},.046f,{.72f,.70f,.58f});
+        }
+        case dungeon::HazardKind::SpikePress: {
+            // Full ceiling-to-floor crushing iron press spanning the passage width:
+            // side guide columns, overhead press housing, slamming spiked platen,
+            // and tall interlocking floor spikes (~1.75-2.25m visual obstruction).
+            box(mesh,frame,{0,.022f,0},{w,.022f,.12f},ironColor);
+            box(mesh,frame,{0,2.22f,0},{w,.065f,.14f},ironColor);
+            for(float side:{-1.f,1.f}){
+                const float railX=side*std::max(.08f,w-.05f);
+                box(mesh,frame,{railX,1.12f,0},{.05f,1.12f,.085f},bronze);
+            }
+            const float platenY=active?1.08f:2.04f;
+            const float platenHalfW=std::max(.12f,w-.07f);
+            box(mesh,frame,{0,platenY,0},{platenHalfW,.075f,.115f},ironColor);
+            // Piston rods connecting ceiling housing to the crushing platen.
+            for(float side:{-.55f,.55f})
+                rod(mesh,hands::apply(frame,{side*platenHalfW,2.20f,0}),hands::apply(frame,{side*platenHalfW,platenY+.06f,0}),.032f,bronze);
+            const float span=std::max(0.f,w-.10f);
+            const int count=std::max(5,int(std::ceil((2.f*w)/.22f)));
+            for(int i=0;i<count;++i){
+                const float u=count>1?(2.f*float(i)/(count-1)-1.f):0.f;
+                const float x=u*span;
+                box(mesh,frame,{x,.034f,0},{.065f,.018f,.080f},bronze);
+                // Rising floor spikes + descending press spikes interlock when active.
+                spire({x,.048f,0},{x,active?1.72f:.14f,0},.062f,steel);
+                spire({x,platenY-.070f,0},{x,active?.16f:1.78f,0},.058f,steel);
             }
             break;
-        case dungeon::HazardKind::NarrowLedge:
+        }
+        case dungeon::HazardKind::NarrowLedge: {
+            // Full-lane crossing bridge deck with underside iron girder,
+            // bright warning kerbs, end abutments, and pit support piers.
             box(mesh,frame,{0,.015f,0},{.22f,.015f,l},bronze);
-            for(float side:{-1.f,1.f})box(mesh,frame,{side*.25f,.04f,0},{.015f,.035f,l},warning);
+            box(mesh,frame,{0,-.045f,0},{.18f,.045f,l},ironColor);
+            for(float side:{-1.f,1.f})box(mesh,frame,{side*.235f,.04f,0},{.015f,.035f,l},warning);
+            for(float end:{-1.f,1.f})box(mesh,frame,{0,-.01f,end*l},{.26f,.035f,.045f},ironColor);
+            box(mesh,frame,{0,-.75f,0},{.08f,.70f,.08f},ironColor);
+            if(l>.85f){
+                for(float end:{-1.f,1.f})
+                    box(mesh,frame,{0,-.75f,end*l*.60f},{.07f,.70f,.07f},ironColor);
+            }
             break;
+        }
         }
     }
 }

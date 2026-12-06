@@ -65,38 +65,14 @@ inline void drawObstacle(WorldMesh& batch,const dungeon::BodyObstacle& o){
             }
             return;
         }
-        const float h=o.clearance;
-        const float d=o.halfDepth, band=h-.024f;
-        auto quad=[&](Vec3 a,Vec3 b,Vec3 c,Vec3 e,Swatch material){
-            const auto first=batch.size();
-            for(auto v:{a,b,c,a,c,e})batch.push_back({hands::apply(frame,v),material.color,0,0,2});
-            mapFaces(batch,first,material);
-        };
-        // The inlay, nosing and plinth partition a single exposed skin.
-        // A bottom cap at floor height or stacked box lids would fight the floor.
-        for(float sign:{-1.f,1.f}){
-            const float x=sign*w,z=sign*d;
-            for(int course=0;course<2;++course){
-                const float low=course?band:0,high=course?h:band;
-                const auto material=course?brass:stone;
-                quad({-w,low,z},{w,low,z},{w,high,z},{-w,high,z},material);
-                quad({x,low,-d},{x,low,d},{x,high,d},{x,high,-d},material);
-            }
-        }
-        auto tread=[&](float left,float right,Swatch material){
-            quad({left,h,-d},{right,h,-d},{right,h,d},{left,h,d},material);
-        };
-        const float stripe=std::min(.023f,w*.055f);
-        float left=-w;
-        for(int i=-2;i<=2;++i){
-            const float x=i*.34f*w;
-            tread(left,x-stripe,brass);
-            tread(x-stripe,x+stripe,ironwork);
-            left=x+stripe;
-        }
-        tread(left,w,brass);
+        // Non-breach jump sills are built directly into the room's architecture
+        // masonry mesh in dungeon_art.hpp (dressed gothic low stone wall with
+        // dado masonry, chamfered stone coping, and wrought-iron trim).
+        return;
     }else if(o.kind==BodyMove::Ladder){
-        block(batch,frame,{0,o.rise*.5f,.003f},{w,o.rise*.5f,.007f},stone);
+        // Vertical masonry step risers are closed seamlessly by dungeon_art.hpp
+        // (paving() / sectors); emit only the iron rails and brass rungs here
+        // so no loose untextured slab protrudes at the base of the ladder.
         const float gripWidth=o.rungHalfWidth();
         const Vec3 lateral=o.rungAxis();
         const auto first=o.rung(0),last=o.rung(o.rungCount()-1);

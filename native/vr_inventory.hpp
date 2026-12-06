@@ -165,6 +165,17 @@ public:
     }
     static constexpr int pouchLimit=120,boxSize=6;
     int stock(Ammo type)const{return pouch.at(size_t(type));}
+    // Rhythm prototype removes starter bullets/cartridge caskets from backpack & waist pouch.
+    void stripStarterBullets(){
+        const std::array oldHands={at(Place::Hand,0),at(Place::Hand,1)};
+        bool erased=false;
+        for(auto it=objects.begin();it!=objects.end();){
+            if(boxLoad(it->second.key).has_value()){it=objects.erase(it);erased=true;}
+            else ++it;
+        }
+        pouch.fill(0);
+        if(erased)syncEquipment(player,objects,oldHands);
+    }
     bool emptyCasket(int hand){
         const auto id=at(Place::Hand,hand);
         if(!id)return false;

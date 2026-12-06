@@ -10,7 +10,7 @@ The rhythm client uses the [PSX district roster](prototypes/cc0_enemy_roster_psx
 
 The native rhythm prototype equips the 24 weapons from the CC0 Infirmary Relic set. It loads the original MD3s and their TGA skins at runtime. Pistols use the authored cylinder, hammer and trigger animations, and rifles use the lever and bolt animations. [Weapon manifest](prototypes/cc0_weapon_studies/sets/set_01_infirmary_relic/manifest.json)
 
-The native dungeon client plays the nine-track Vesper soundtrack. Approach a group to enter beat-timed combat. The score moves you between opponents while your tracked hands aim, guard, strike or cast. Defeat the group or retreat to return to tracked walking. [Track list, beatmaps and controls](audio/rhythm/README.md)
+The native dungeon client plays four Vesper soundtrack sets in Intro → Advancing → Combat order. Approach a group to enter beat-timed combat. The score moves you between opponents while your tracked hands aim, guard, strike or cast. Defeat the group or retreat to return to tracked walking. [Track list, beatmaps and controls](audio/rhythm/README.md)
 
 The illustrated field manual explains how to read inscriptions, treat wounds, use supplies and handle weapons. It includes the full weapon and armour tables. In the headset, open the sack to read the parchment map and inspect the wound marks on the equipment doll. [Download the field manual (PDF)](player/field-manual.pdf)
 

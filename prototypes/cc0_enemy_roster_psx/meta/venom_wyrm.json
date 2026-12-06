@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 1.75,
   "model": "models/venom_wyrm.md3",
-  "skin": "skins/venom_wyrm_35d516774b64.tga",
+  "skin": "skins/venom_wyrm_e5140834cabc.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.75
     ]
   },
-  "byte_size": 401828,
+  "byte_size": 702212,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 426,
     "vertices": 1278,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "443f9222630065f78973a9695efe60858595d49ab828e7b5102db94ef6836e25"
+  "md3_sha256": "6db0d4cbeca2f6d44a082386ec90be09689f503daee72e02ffd190829474c550"
 }

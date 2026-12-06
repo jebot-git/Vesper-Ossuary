@@ -9,9 +9,9 @@
   "floating": false,
   "target_height_m": 1.85,
   "model": "models/crest_stalker.md3",
-  "skin": "skins/crest_stalker_b916bee052e3.tga",
+  "skin": "skins/crest_stalker_8be2f9db5aca.tga",
   "tex_size": 256,
-  "frames": 36,
+  "frames": 64,
   "fps": 15,
   "attack_peak_frame": 20,
   "clips": {
@@ -30,6 +30,18 @@
     "stagger": {
       "start": 25,
       "count": 11
+    },
+    "injured": {
+      "start": 36,
+      "count": 12
+    },
+    "gibbing": {
+      "start": 48,
+      "count": 12
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
     }
   },
   "tags": [
@@ -58,10 +70,10 @@
       1.85
     ]
   },
-  "byte_size": 427028,
+  "byte_size": 746228,
   "validation": {
     "valid": true,
-    "frames": 36,
+    "frames": 64,
     "surfaces": 1,
     "triangles": 454,
     "vertices": 1362,
@@ -88,5 +100,5 @@
     "license": "CC0 1.0",
     "source_path": ""
   },
-  "md3_sha256": "503c77f8f242b192a9c9dd3b68de4b72e363e6bf6615d430cd71cf3435ca5542"
+  "md3_sha256": "ea5fda44ef518409d16027051cc41514eb78ef739ce19d2cbf9c5f5a3686cff4"
 }

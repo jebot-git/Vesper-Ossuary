@@ -45,13 +45,16 @@ from psx_painter import (  # noqa: E402
     save_hashed_tga,
 )
 
-NUM_FRAMES = 36
+NUM_FRAMES = 64
 FPS = 15
 CLIPS = {
     "rest": {"start": 0, "count": 1},
     "idle": {"start": 1, "count": 12},
     "tell_strike": {"start": 13, "count": 12},
     "stagger": {"start": 25, "count": 11},
+    "injured": {"start": 36, "count": 12},
+    "gibbing": {"start": 48, "count": 12},
+    "corpse": {"start": 60, "count": 4},
 }
 ATTACK_PEAK_FRAME = 20
 PSX_MAX_TRIS_HARD = 1200
@@ -62,6 +65,9 @@ FRAME_NAMES = (
     + [f"tell_{i:02d}" for i in range(1, 7)]
     + [f"strike_{i:02d}" for i in range(1, 7)]
     + [f"stagger_{i:02d}" for i in range(1, 12)]
+    + [f"injured_{i:02d}" for i in range(1, 13)]
+    + [f"gibbing_{i:02d}" for i in range(1, 13)]
+    + [f"corpse_{i:02d}" for i in range(1, 5)]
 )
 
 
@@ -75,37 +81,87 @@ def _smoothstep(t: float) -> float:
 
 
 def frame_weights(f: int) -> dict[str, float]:
-    """Canonical 36-frame animation channel weights (15 fps)."""
+    """Canonical 64-frame animation channel weights (15 fps).
+
+    Frames 0..35 are bit-for-bit identical to the legacy 36-frame layout:
+      0      : rest
+      1..12  : idle
+      13..24 : tell_strike (peak f20)
+      25..35 : stagger
+      36..47 : injured (wounded limp/hunch/tremor loop)
+      48..59 : gibbing (angular dismemberment & collapse burst)
+      60..63 : corpse (settled collapsed corpse + scattered gibs on z=0)
+    """
+    base = {
+        "idle_s": 0.0,
+        "idle_c": 0.0,
+        "tell": 0.0,
+        "strike": 0.0,
+        "stagger": 0.0,
+        "injured": 0.0,
+        "injured_s": 0.0,
+        "injured_c": 0.0,
+        "injured_limp": 0.0,
+        "injured_stride": 0.0,
+        "injured_tremble": 0.0,
+        "injured_slash": 0.0,
+        "injured_twitch": 0.0,
+        "gib_t": 0.0,
+        "corpse": 0.0,
+    }
     if f == 0:
-        return {"idle_s": 0.0, "idle_c": 0.0, "tell": 0.0, "strike": 0.0, "stagger": 0.0}
+        return base
     if 1 <= f <= 12:
         phase = (f - 1) / 12.0 * 2.0 * math.pi
-        return {
-            "idle_s": math.sin(phase),
-            "idle_c": 0.5 - 0.5 * math.cos(phase),
-            "tell": 0.0,
-            "strike": 0.0,
-            "stagger": 0.0,
-        }
+        base["idle_s"] = math.sin(phase)
+        base["idle_c"] = 0.5 - 0.5 * math.cos(phase)
+        return base
     if 13 <= f <= 24:
         if f <= 18:
-            t = _smoothstep((f - 12) / 6.0)
-            return {"idle_s": 0.0, "idle_c": 0.0, "tell": t, "strike": 0.0, "stagger": 0.0}
-        if f == 19:
-            return {"idle_s": 0.0, "idle_c": 0.0, "tell": 0.35, "strike": 0.65, "stagger": 0.0}
-        if f == 20:
-            return {"idle_s": 0.0, "idle_c": 0.0, "tell": 0.0, "strike": 1.0, "stagger": 0.0}
-        if f == 21:
-            return {"idle_s": 0.0, "idle_c": 0.0, "tell": 0.0, "strike": 0.78, "stagger": 0.0}
-        rec = _smoothstep((24 - f) / 3.0)
-        return {"idle_s": 0.0, "idle_c": 0.0, "tell": 0.0, "strike": 0.55 * rec, "stagger": 0.0}
-    if f <= 28:
-        st = _smoothstep((f - 24) / 4.0)
-    elif f <= 30:
-        st = 1.0 - 0.12 * (f - 28)
-    else:
-        st = 0.76 * _smoothstep((35 - f) / 5.0)
-    return {"idle_s": 0.0, "idle_c": 0.0, "tell": 0.0, "strike": 0.0, "stagger": st}
+            base["tell"] = _smoothstep((f - 12) / 6.0)
+        elif f == 19:
+            base["tell"] = 0.35
+            base["strike"] = 0.65
+        elif f == 20:
+            base["strike"] = 1.0
+        elif f == 21:
+            base["strike"] = 0.78
+        else:
+            rec = _smoothstep((24 - f) / 3.0)
+            base["strike"] = 0.55 * rec
+        return base
+    if 25 <= f <= 35:
+        if f <= 28:
+            st = _smoothstep((f - 24) / 4.0)
+        elif f <= 30:
+            st = 1.0 - 0.12 * (f - 28)
+        else:
+            st = 0.76 * _smoothstep((35 - f) / 5.0)
+        base["stagger"] = st
+        return base
+    if 36 <= f <= 47:
+        phase = (f - 36) / 12.0 * 2.0 * math.pi
+        base["injured"] = 1.0
+        base["injured_s"] = math.sin(phase)
+        base["injured_c"] = 0.5 - 0.5 * math.cos(phase)
+        # Asymmetric wounded limp drop: sharp dip on crippled step, labored recovery
+        base["injured_limp"] = max(0.0, math.sin(phase - 0.35)) ** 1.5
+        # Asymmetric dragging stride
+        base["injured_stride"] = math.sin(phase) + 0.38 * math.sin(2.0 * phase)
+        # Jagged high-frequency wounded tremor
+        base["injured_tremble"] = 0.72 * math.sin(phase * 3.0 + 0.4) + 0.28 * math.cos(phase * 5.0 - 0.3)
+        # Erratic wounded weapon swing / desperate threat lunge
+        base["injured_slash"] = math.sin(phase - 1.05) ** 3
+        # Sharp periodic neck spasm / head twitch
+        base["injured_twitch"] = math.sin(phase * 2.0 + 0.7) * abs(math.sin(phase * 3.0))
+        return base
+    if 48 <= f <= 59:
+        base["gib_t"] = (f - 48) / 11.0
+        return base
+    # 60..63: corpse (fully settled flat & scattered on z=0)
+    base["gib_t"] = 1.0
+    base["corpse"] = 1.0
+    return base
 
 
 def _rot_matrix_xyz(deg: tuple[float, float, float]) -> np.ndarray:
@@ -1485,8 +1541,114 @@ def _archetype_parts(archetype: str, recipe: dict[str, Any]) -> list[dict[str, A
 
 
 # ---------------------------------------------------------------------------
-# Hierarchical FK Part Transform Evaluator
+# Hierarchical FK Part Transform Evaluator & Gib/Corpse Kinematics
 # ---------------------------------------------------------------------------
+
+def _classify_part_role(part: dict[str, Any]) -> str:
+    """Classify a sculpted part into a semantic anatomical role for injured/gib animation."""
+    pid = str(part.get("id", "")).lower()
+    role = str(part.get("role", "")).lower()
+    parent = part.get("parent")
+    if role == "head" or any(k in pid for k in ("head", "skull", "mask", "helm", "crown", "snout", "face_crest")):
+        return "head"
+    if any(k in pid for k in ("jaw", "mandible", "maw", "beak")):
+        return "jaw"
+    if role == "weapon" or any(
+        k in pid
+        for k in (
+            "weapon",
+            "blade",
+            "cleaver",
+            "scythe",
+            "axe",
+            "spear",
+            "staff",
+            "club",
+            "hook",
+            "sickle",
+            "pipe_barrel",
+            "pipe_cannon",
+            "anchor",
+        )
+    ):
+        return "weapon"
+    if any(
+        k in pid
+        for k in (
+            "arm_r",
+            "arm_upper_r",
+            "arm_aux_r",
+            "morph_arm_r",
+            "right_arm",
+            "shoulder_r",
+            "tendril_r",
+            "forearm_r",
+            "hand_r",
+            "pincer_r",
+            "claw_r",
+            "claw_ur",
+            "pseudopod_r",
+            "fist_r",
+        )
+    ) or (any(k in pid for k in ("arm", "claw", "fist", "pincer", "tendril")) and (pid.endswith("_r") or "_r_" in pid)):
+        return "arm_r"
+    if any(
+        k in pid
+        for k in (
+            "arm_l",
+            "arm_upper_l",
+            "arm_aux_l",
+            "morph_arm_l",
+            "left_arm",
+            "shoulder_l",
+            "tendril_l",
+            "forearm_l",
+            "hand_l",
+            "pincer_l",
+            "claw_l",
+            "claw_ul",
+            "pseudopod_l",
+            "fist_l",
+        )
+    ) or (any(k in pid for k in ("arm", "claw", "fist", "pincer", "tendril")) and (pid.endswith("_l") or "_l_" in pid)):
+        return "arm_l"
+    if any(
+        k in pid for k in ("leg_r", "leg_fr", "leg_br", "leg_rr", "foreleg_r", "hindleg_r", "knee_r", "foot_r", "hind_r")
+    ) or (("leg" in pid or "foot" in pid) and pid.endswith("_r")):
+        return "leg_r"
+    if any(
+        k in pid for k in ("leg_l", "leg_fl", "leg_bl", "leg_rl", "foreleg_l", "hindleg_l", "knee_l", "foot_l", "hind_l")
+    ) or (("leg" in pid or "foot" in pid) and pid.endswith("_l")):
+        return "leg_l"
+    if any(k in pid for k in ("wing", "frill", "fin", "mantle", "halo", "crest")):
+        return "wing"
+    if any(k in pid for k in ("tail", "tendril", "tentacle", "stalk")):
+        return "tail"
+    if not parent:
+        return "root"
+    if any(
+        k in pid
+        for k in (
+            "torso",
+            "chest",
+            "rib",
+            "hunch",
+            "gut",
+            "belly",
+            "chassis",
+            "body",
+            "carapace",
+            "abdomen",
+            "pelvis",
+            "spine",
+            "neck",
+            "haunch",
+            "shoulders",
+        )
+    ):
+        return "torso"
+    return "detail"
+
 
 def _eval_part_transform(part: dict[str, Any], frame_idx: int) -> tuple[np.ndarray, np.ndarray]:
     base_pos = np.asarray(part.get("pos") or [0.0, 0.0, 0.0], dtype=np.float64)
@@ -1513,8 +1675,326 @@ def _eval_part_transform(part: dict[str, Any], frame_idx: int) -> tuple[np.ndarr
     if "stagger_rot" in anim:
         drot += np.asarray(anim["stagger_rot"], dtype=np.float64) * fw["stagger"]
 
+    if fw["injured"] > 0.0:
+        inj = fw["injured"]
+        limp = fw["injured_limp"]
+        stride = fw["injured_stride"]
+        trem = fw["injured_tremble"]
+        slash = fw["injured_slash"]
+        twitch = fw["injured_twitch"]
+        cat = _classify_part_role(part)
+        if cat == "root":
+            # Deep asymmetric limp: sharp hip drop on crippled step + forward crouch (upright, never falling over)
+            drot += np.array(
+                [10.0 + 9.0 * limp, 13.0 + 6.0 * limp, -9.0 * stride + 3.5 * trem], dtype=np.float64
+            ) * inj
+            dpos += np.array(
+                [0.04 * stride, 0.055 * limp - 0.02, -0.07 - 0.05 * limp], dtype=np.float64
+            ) * inj
+        elif cat == "torso":
+            # Hunched spine + asymmetric shoulder dip + twist into erratic wounded swing
+            drot += np.array(
+                [7.0 + 6.0 * limp, 14.0 + 5.5 * limp, 12.0 * slash + 4.5 * trem], dtype=np.float64
+            ) * inj
+        elif cat == "head":
+            # Drooping wounded head + unmistakable erratic neck twitch
+            drot += np.array(
+                [-14.0 + 7.0 * limp, 22.0 + 6.0 * limp, 18.0 * twitch + 8.0 * trem], dtype=np.float64
+            ) * inj
+        elif cat == "jaw":
+            # Gasping/chattering wounded mandible
+            drot += np.array([0.0, 24.0 + 13.0 * limp + 6.5 * trem, 0.0], dtype=np.float64) * inj
+        elif cat == "arm_r":
+            # Drooping, trembling weapon arm that still swings erratically in a desperate threat arc
+            drot += np.array(
+                [-17.0 + 7.5 * trem, 36.0 - 58.0 * slash + 11.0 * trem, -13.0 + 21.0 * slash + 6.0 * trem],
+                dtype=np.float64,
+            ) * inj
+        elif cat == "arm_l":
+            # Crooked off-arm hanging for balance during the limp
+            drot += np.array(
+                [17.0 + 8.0 * limp, 36.0 - 16.0 * stride + 7.0 * trem, 13.0 - 8.0 * slash], dtype=np.float64
+            ) * inj
+        elif cat == "weapon":
+            # Heavy sagging weapon with jagged erratic follow-through whip
+            drot += np.array(
+                [7.0 * trem, 26.0 - 32.0 * slash + 10.0 * trem, 6.0 * slash], dtype=np.float64
+            ) * inj
+        elif cat == "leg_l":
+            # Supporting leg taking a deep labored stride
+            drot += np.array([6.0, 17.0 + 24.0 * stride, 0.0], dtype=np.float64) * inj
+            dpos += np.array([0.04 * stride, 0.0, 0.03 * max(0.0, stride)], dtype=np.float64) * inj
+        elif cat == "leg_r":
+            # Crippled right leg dragging crookedly behind
+            drot += np.array([-14.0 - 6.0 * limp, -24.0 - 11.0 * limp + 4.5 * trem, -12.0], dtype=np.float64) * inj
+            dpos += np.array([-0.08 - 0.045 * limp, -0.025, 0.0], dtype=np.float64) * inj
+        elif cat in ("wing", "tail"):
+            # Sagging, twitching appendages
+            drot += np.array([15.0 + 11.0 * limp, 27.0 + 9.0 * limp, 11.0 * trem], dtype=np.float64) * inj
+
     R = _rot_matrix_xyz(tuple(base_rot + drot))
     return R, base_pos + dpos
+
+
+def _rodrigues(axis: np.ndarray, theta: float) -> np.ndarray:
+    """3x3 rotation matrix around unit axis by theta radians."""
+    ax = np.asarray(axis, dtype=np.float64)
+    n = float(np.linalg.norm(ax))
+    if n < 1e-10 or abs(theta) < 1e-10:
+        return np.eye(3, dtype=np.float64)
+    kx, ky, kz = ax / n
+    K = np.array([[0.0, -kz, ky], [kz, 0.0, -kx], [-ky, kx, 0.0]], dtype=np.float64)
+    return np.eye(3, dtype=np.float64) + math.sin(theta) * K + (1.0 - math.cos(theta)) * (K @ K)
+
+
+def _rot_to_axis_angle(R: np.ndarray) -> tuple[np.ndarray, float]:
+    """Extract (unit_axis, theta_rad) from a 3x3 proper rotation matrix."""
+    tr = max(-1.0, min(1.0, (float(np.trace(R)) - 1.0) * 0.5))
+    theta = math.acos(tr)
+    if theta < 1e-6:
+        return np.array([0.0, 0.0, 1.0], dtype=np.float64), 0.0
+    if abs(math.pi - theta) < 1e-4:
+        diag = np.maximum(0.5 * (np.diag(R) + 1.0), 0.0)
+        ax = np.sqrt(diag)
+        if ax[0] >= ax[1] and ax[0] >= ax[2]:
+            ax[1] = math.copysign(ax[1], R[0, 1])
+            ax[2] = math.copysign(ax[2], R[0, 2])
+        elif ax[1] >= ax[2]:
+            ax[0] = math.copysign(ax[0], R[0, 1])
+            ax[2] = math.copysign(ax[2], R[1, 2])
+        else:
+            ax[0] = math.copysign(ax[0], R[0, 2])
+            ax[1] = math.copysign(ax[1], R[1, 2])
+        n = float(np.linalg.norm(ax))
+        return (ax / n if n > 1e-8 else np.array([0.0, 1.0, 0.0])), theta
+    ax = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]], dtype=np.float64) / (2.0 * math.sin(theta))
+    n = float(np.linalg.norm(ax))
+    return (ax / n if n > 1e-8 else np.array([0.0, 1.0, 0.0])), theta
+
+
+def _pick_flat_rotation(local_verts: np.ndarray, is_torso: bool, yaw_deg: float) -> np.ndarray:
+    """Choose a natural flat resting rotation that minimizes Z height on the floor."""
+    if is_torso:
+        candidates = [
+            (0.0, -88.0, yaw_deg),
+            (0.0, 88.0, yaw_deg),
+            (88.0, 0.0, yaw_deg),
+            (-88.0, 0.0, yaw_deg),
+        ]
+    else:
+        candidates = [
+            (0.0, 0.0, yaw_deg),
+            (90.0, 0.0, yaw_deg),
+            (0.0, 90.0, yaw_deg),
+            (90.0, 90.0, yaw_deg),
+            (0.0, -90.0, yaw_deg),
+        ]
+    best_R = _rot_matrix_xyz(candidates[0])
+    best_h = float("inf")
+    for deg in candidates:
+        R = _rot_matrix_xyz(deg)
+        z = (local_verts @ R.T)[:, 2]
+        h = float(z.max() - z.min())
+        if h < best_h:
+            best_h = h
+            best_R = R
+    return best_R
+
+
+def _make_gib_plan(
+    cluster_id: str,
+    role: str,
+    rest_verts: np.ndarray,
+    standing_h: float,
+    enemy_id: str,
+) -> dict[str, Any]:
+    """Precompute deterministic Saturn/PSX 4-phase dismemberment & corpse kinematics for one cluster.
+
+    Timeline across frames 48..59 (gib_t in [0, 1]) and 60..63 (corpse, gib_t = 1.0):
+      f48..50 (t in [0.00, 0.20]): violent impact jolt + initial fracture separation along joints
+      f51..56 (t in [0.27, 0.73]): high ballistic parabolic arcs + lively 3D tumbling; torso buckles & topples
+      f57..59 (t in [0.82, 1.00]): single crisp floor bounce + clean settle on z = 0.000 m
+      f60..63 (corpse)           : flat, scattered, unmistakable dismembered corpse (< 40% standing height)
+    """
+    rng = np.random.default_rng(_stable_seed(f"{enemy_id}:gib:{cluster_id}"))
+    c0 = rest_verts.mean(axis=0).astype(np.float64)
+    local_v = (rest_verts - c0).astype(np.float64)
+    is_torso = (role == "torso")
+
+    yaw_deg = float(rng.uniform(-45.0, 45.0)) if is_torso else float(rng.uniform(-170.0, 170.0))
+    R_flat = _pick_flat_rotation(local_v, is_torso=is_torso, yaw_deg=yaw_deg)
+    axis, theta = _rot_to_axis_angle(R_flat)
+
+    # Secondary oblique wobble axis (vanishes at u=0 and u=1) for lively 3D mid-air tumbling
+    wobble_axis = rng.normal(size=3)
+    wn = float(np.linalg.norm(wobble_axis))
+    wobble_axis = wobble_axis / wn if wn > 1e-6 else np.array([1.0, 0.0, 0.0], dtype=np.float64)
+
+    # Guarantee corpse height is strictly collapsed (< 40% of standing height, well under 45% cap)
+    flat_z = (local_v @ R_flat.T)[:, 2]
+    flat_h = max(float(flat_z.max() - flat_z.min()), 1e-4)
+    max_corpse_h = max(0.16, 0.39 * standing_h)
+    if flat_h > max_corpse_h:
+        squash_z = max(0.28, max_corpse_h / flat_h)
+    elif is_torso:
+        squash_z = 0.80
+    else:
+        squash_z = 0.92
+
+    h_scale = max(0.68, min(1.30, standing_h / 1.75))
+    if is_torso:
+        # Torso jolts back on impact, buckles at knees, and collapses backward/sideways
+        dx = float(rng.uniform(-0.42, -0.24)) * h_scale
+        dy = float(rng.uniform(-0.20, 0.20)) * h_scale
+        peak_add = 0.02 * standing_h
+        extra_turns = 0
+        wobble_amp = 0.28
+        fracture_kick = np.array([-0.075 * h_scale, float(rng.uniform(-0.04, 0.04)) * h_scale, -0.05 * h_scale])
+        t_hit1 = 0.67
+        t_hit2 = 0.90
+        bounce_frac = 0.16
+    else:
+        # Distinct angular sectors per anatomical role so severed limbs scatter cleanly without clumping
+        radial = np.array([c0[0], c0[1]], dtype=np.float64)
+        r_len = float(np.linalg.norm(radial))
+        if role == "head":
+            ang = float(rng.uniform(-0.55, 0.55))
+            dir_xy = np.array([math.cos(ang), math.sin(ang)], dtype=np.float64)
+            dist = float(rng.uniform(0.75, 1.15)) * h_scale
+            peak_add = float(rng.uniform(0.50, 0.76)) * h_scale
+            extra_turns = 2 if rng.random() > 0.5 else -2
+            wobble_amp = float(rng.uniform(0.85, 1.35))
+        elif role == "weapon":
+            side = -1.0 if c0[1] <= 0.02 else 1.0
+            ang = side * float(rng.uniform(0.65, 1.45))
+            dir_xy = np.array([math.cos(ang), math.sin(ang)], dtype=np.float64)
+            dist = float(rng.uniform(0.88, 1.32)) * h_scale
+            peak_add = float(rng.uniform(0.46, 0.72)) * h_scale
+            extra_turns = 2 if rng.random() > 0.5 else -2
+            wobble_amp = float(rng.uniform(0.75, 1.25))
+        elif role == "arm_l":
+            ang = float(rng.uniform(0.95, 1.85))
+            dir_xy = np.array([math.cos(ang), math.sin(ang)], dtype=np.float64)
+            dist = float(rng.uniform(0.68, 1.08)) * h_scale
+            peak_add = float(rng.uniform(0.40, 0.62)) * h_scale
+            extra_turns = 2 if rng.random() > 0.5 else -2
+            wobble_amp = float(rng.uniform(0.70, 1.15))
+        elif role == "arm_r":
+            ang = float(rng.uniform(-1.85, -0.95))
+            dir_xy = np.array([math.cos(ang), math.sin(ang)], dtype=np.float64)
+            dist = float(rng.uniform(0.68, 1.08)) * h_scale
+            peak_add = float(rng.uniform(0.40, 0.62)) * h_scale
+            extra_turns = 2 if rng.random() > 0.5 else -2
+            wobble_amp = float(rng.uniform(0.70, 1.15))
+        elif role in ("leg_l", "leg_r"):
+            side = 1.0 if role == "leg_l" else -1.0
+            ang = side * float(rng.uniform(1.85, 2.65))
+            dir_xy = np.array([math.cos(ang), math.sin(ang)], dtype=np.float64)
+            dist = float(rng.uniform(0.44, 0.74)) * h_scale
+            peak_add = float(rng.uniform(0.20, 0.34)) * h_scale
+            extra_turns = 1 if rng.random() > 0.5 else -1
+            wobble_amp = float(rng.uniform(0.45, 0.80))
+        else:
+            # Wings, tails, secondary heads, tendrils
+            if r_len > 0.05:
+                base_ang = math.atan2(radial[1], radial[0]) + float(rng.uniform(-0.40, 0.40))
+            else:
+                base_ang = float(rng.uniform(-math.pi, math.pi))
+            dir_xy = np.array([math.cos(base_ang), math.sin(base_ang)], dtype=np.float64)
+            dist = float(rng.uniform(0.58, 1.02)) * h_scale
+            peak_add = float(rng.uniform(0.34, 0.56)) * h_scale
+            extra_turns = 1 if rng.random() > 0.5 else -1
+            wobble_amp = float(rng.uniform(0.55, 1.00))
+        dx = float(dir_xy[0] * dist)
+        dy = float(dir_xy[1] * dist)
+        fracture_kick = np.array([dir_xy[0] * 0.095 * h_scale, dir_xy[1] * 0.095 * h_scale, 0.045 * h_scale])
+        # Land around f56 (t ~ 0.70..0.76), single bounce f57..58, settled by f59 (t = 1.0)
+        t_hit1 = float(rng.uniform(0.70, 0.76))
+        t_hit2 = float(rng.uniform(0.92, 0.97))
+        bounce_frac = 0.28
+
+    return {
+        "id": cluster_id,
+        "role": role,
+        "is_torso": is_torso,
+        "c0": c0,
+        "local_v": local_v,
+        "axis": axis,
+        "theta": theta,
+        "extra_turns": extra_turns,
+        "wobble_axis": wobble_axis,
+        "wobble_amp": wobble_amp,
+        "fracture_kick": fracture_kick,
+        "squash_z": squash_z,
+        "dx": dx,
+        "dy": dy,
+        "peak_add": peak_add,
+        "t_hit1": t_hit1,
+        "t_hit2": t_hit2,
+        "bounce_frac": bounce_frac,
+    }
+
+
+def _eval_gib_cluster(plan: dict[str, Any], gib_t: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Evaluate a gib cluster at gib_t in [0, 1]. Returns (verts_world, center_world, R_world)."""
+    t = max(0.0, min(1.0, float(gib_t)))
+    t_hit1 = plan["t_hit1"]
+    t_hit2 = plan["t_hit2"]
+    is_torso = plan["is_torso"]
+
+    # Immediate impact jolt / fracture kick on f48..50 (t in [0.0, 0.20]) that blends cleanly into flight
+    jolt_env = math.exp(-t * 6.5) * (1.0 - t)
+    u_rot_raw = min(1.0, (t + 0.055 * jolt_env) / max(t_hit2, 1e-4))
+    u_rot = _smoothstep(u_rot_raw)
+    total_angle = plan["theta"] + 2.0 * math.pi * float(plan["extra_turns"])
+    R_main = _rodrigues(plan["axis"], total_angle * u_rot)
+    # 3D tumbling wobble during flight (f51..56) that vanishes smoothly at rest (u=1)
+    R_wob = _rodrigues(plan["wobble_axis"], plan["wobble_amp"] * math.sin(math.pi * u_rot))
+    R = R_main @ R_wob
+
+    # Impact compression / flatten on landing (keeps corpse strictly flat < 40% height)
+    impact_u = _smoothstep((t - t_hit1 * 0.62) / max(1.0 - t_hit1 * 0.62, 1e-4))
+    sz = 1.0 + (plan["squash_z"] - 1.0) * impact_u
+    sxy = 1.0 + 0.24 * (1.0 - sz)
+
+    v_rot = plan["local_v"] @ R.T
+    v_rot[:, 0] *= sxy
+    v_rot[:, 1] *= sxy
+    v_rot[:, 2] *= sz
+
+    # Exact floor contact height so EVERY vertex stays >= 0.000 m
+    z_ground = -float(v_rot[:, 2].min())
+    c0 = plan["c0"]
+    z0 = max(float(c0[2]), z_ground)
+    fk = plan["fracture_kick"]
+
+    # Horizontal ballistic scatter: crisp initial fracture kick (f48..50) + fast arc + slide to rest by t_hit2
+    h_u = min(1.0, t / max(t_hit2, 1e-4))
+    h_prog = 1.0 - (1.0 - h_u) ** 1.65
+    cx = float(c0[0]) + plan["dx"] * h_prog + float(fk[0]) * jolt_env
+    cy = float(c0[1]) + plan["dy"] * h_prog + float(fk[1]) * jolt_env
+
+    # Vertical trajectory:
+    # - Torso: violent impact jolt + knee buckle collapse onto floor at t_hit1 + thud settle
+    # - Severed limbs: sharp fracture pop + high parabolic flight (f51..56) + single crisp bounce (f57..58) + flat settle (f59..63)
+    if t <= t_hit1:
+        u = t / max(t_hit1, 1e-4)
+        if is_torso:
+            # Rapid knee-buckle collapse (gravity drop u^1.8)
+            z_arc = z0 * (1.0 - u ** 1.85) + z_ground * (u ** 1.85) + float(fk[2]) * jolt_env
+        else:
+            z_lin = z0 * (1.0 - u) + z_ground * u
+            z_arc = z_lin + 4.0 * plan["peak_add"] * u * (1.0 - u) + float(fk[2]) * jolt_env
+    elif t <= t_hit2:
+        u = (t - t_hit1) / max(t_hit2 - t_hit1, 1e-4)
+        bounce_h = (0.075 if is_torso else plan["bounce_frac"] * plan["peak_add"])
+        z_arc = z_ground + bounce_h * math.sin(math.pi * u)
+    else:
+        z_arc = z_ground
+
+    cz = max(z_ground, z_arc)
+    center = np.array([cx, cy, cz], dtype=np.float64)
+    return v_rot + center, center, R
 
 
 # ---------------------------------------------------------------------------
@@ -1665,8 +2145,67 @@ def _deform_3d_psx(
         p[:, 2] -= 0.09 * height * stagger * w_upper
         p[:, 1] += 0.06 * height * stagger * np.sin(h * math.pi)
 
+    if fw["injured"] > 0.0:
+        inj = fw["injured"]
+        limp = fw["injured_limp"]
+        stride = fw["injured_stride"]
+        trem = fw["injured_tremble"]
+        slash = fw["injured_slash"]
+        twitch = fw["injured_twitch"]
+        # Deep asymmetric wounded hunch + sharp hip/shoulder drop on crippled step + erratic twist
+        pitch = math.radians(18.0 + 7.5 * limp) * w_body * inj
+        roll = math.radians(12.0 + 8.5 * limp) * w_body * inj
+        yaw = math.radians(-10.0 * stride + 14.0 * slash + 4.5 * trem) * w_upper * inj
+        piv = np.array([0.0, 0.0, z0 + 0.28 * height])
+        rel = p - piv
+        # Pitch around Y (+X forward, +Z up)
+        cp, sp = np.cos(pitch), np.sin(pitch)
+        px = rel[:, 0] * cp + rel[:, 2] * sp
+        pz = -rel[:, 0] * sp + rel[:, 2] * cp
+        rel[:, 0], rel[:, 2] = px, pz
+        # Roll around X (sharp sideways wounded drop)
+        cr, sr = np.cos(roll), np.sin(roll)
+        ry = rel[:, 1] * cr - rel[:, 2] * sr
+        rz = rel[:, 1] * sr + rel[:, 2] * cr
+        rel[:, 1], rel[:, 2] = ry, rz
+        # Yaw twist + tremor
+        cy, sy = np.cos(yaw), np.sin(yaw)
+        rx = rel[:, 0] * cy - rel[:, 1] * sy
+        ry2 = rel[:, 0] * sy + rel[:, 1] * cy
+        rel[:, 0], rel[:, 1] = rx, ry2
+        p = piv + rel
+
+        # Distinct limb & head wounded masks
+        w_head = np.clip((h - 0.70) / 0.24, 0.0, 1.0)
+        w_leg_r = np.clip((-y_norm - 0.12) / 0.55, 0.0, 1.0) * np.clip((0.40 - h) / 0.30, 0.0, 1.0)
+        w_leg_l = np.clip((y_norm - 0.12) / 0.55, 0.0, 1.0) * np.clip((0.40 - h) / 0.30, 0.0, 1.0)
+
+        # Wounded hip sag & lateral lurch
+        p[:, 2] -= (0.055 * height + 0.042 * height * limp) * w_body * inj
+        p[:, 1] += (0.045 * height * limp - 0.015 * height) * w_body * inj
+        # Drooping, trembling weapon arm (right) that still hacks/lunges erratically on slash
+        p[:, 2] -= (0.18 * height - 0.24 * height * slash + 0.03 * height * trem) * w_right * inj
+        p[:, 0] += (-0.04 * height + 0.26 * height * slash + 0.025 * height * trem) * w_right * inj
+        # Crooked off-arm hanging for balance
+        p[:, 2] -= (0.13 * height + 0.04 * height * limp) * w_left * inj
+        p[:, 0] += (0.06 * height - 0.05 * height * stride) * w_left * inj
+        # Crippled right leg dragging behind crookedly; left leg taking labored stride
+        p[:, 0] -= (0.11 * height + 0.05 * height * limp) * w_leg_r * inj
+        p[:, 1] -= 0.04 * height * w_leg_r * inj
+        p[:, 0] += 0.09 * height * stride * w_leg_l * inj
+        p[:, 2] += 0.035 * height * max(0.0, stride) * w_leg_l * inj
+        # Erratic twitching, drooping head
+        p[:, 2] -= (0.08 * height + 0.03 * height * limp) * w_head * inj
+        p[:, 0] += (0.085 * height + 0.025 * height * twitch) * w_head * inj
+        p[:, 1] += (0.055 * height * twitch + 0.028 * height * trem) * w_head * inj
+
     if not floating:
-        p[:, 2] = np.maximum(p[:, 2], np.where(h < 0.08, 0.0, p[:, 2]))
+        if fw["injured"] > 0.0:
+            z_min_cur = float(p[:, 2].min())
+            if z_min_cur < 0.0:
+                p[:, 2] -= z_min_cur
+        else:
+            p[:, 2] = np.maximum(p[:, 2], np.where(h < 0.08, 0.0, p[:, 2]))
 
     top_mask = h >= 0.72
     mid_mask = (h >= 0.45) & (h <= 0.75)
@@ -1866,16 +2405,71 @@ def build_from_cc0_3d_psx(
     zero3 = np.zeros(3, dtype=np.float64)
     tag_head_f, tag_weak_f, tag_weap_f = [], [], []
 
+    # Precompute vertex-region gib clusters on the unrolled triangles for frames 48..63
+    rest_flat = verts_norm[unrolled_v_src].astype(np.float64)
+    rest_lo = rest_flat.min(axis=0)
+    rest_hi = rest_flat.max(axis=0)
+    standing_h = max(float(rest_hi[2] - rest_lo[2]), 1e-4)
+    half_y = max(0.5 * float(rest_hi[1] - rest_lo[1]), 0.12)
+    tri_centers = rest_flat.reshape(n_lt, 3, 3).mean(axis=1)
+    tri_hz = (tri_centers[:, 2] - float(rest_lo[2])) / standing_h
+    tri_hy = tri_centers[:, 1] / half_y
+
+    zone_names = ("head", "arm_l", "arm_r", "leg_l", "leg_r", "torso")
+    zone_tri_indices: dict[str, list[int]] = {z: [] for z in zone_names}
+    for ti in range(n_lt):
+        hz = float(tri_hz[ti])
+        hy = float(tri_hy[ti])
+        if hz >= 0.74:
+            zname = "head"
+        elif hz < 0.34:
+            zname = "leg_l" if hy >= 0.0 else "leg_r"
+        elif hy >= 0.30:
+            zname = "arm_l"
+        elif hy <= -0.30:
+            zname = "arm_r"
+        else:
+            zname = "torso"
+        zone_tri_indices[zname].append(ti)
+
+    gib_plans_3d: list[tuple[np.ndarray, dict[str, Any]]] = []
+    gib_plan_by_zone: dict[str, dict[str, Any]] = {}
+    for zname in zone_names:
+        t_ids = zone_tri_indices[zname]
+        if not t_ids:
+            continue
+        v_idx = np.concatenate([np.arange(ti * 3, ti * 3 + 3, dtype=np.int32) for ti in t_ids])
+        plan = _make_gib_plan(zname, zname, rest_flat[v_idx], standing_h=standing_h, enemy_id=enemy_id)
+        gib_plans_3d.append((v_idx, plan))
+        gib_plan_by_zone[zname] = plan
+
     for f in range(NUM_FRAMES):
-        pos_indexed, head_m, weak_m, weapon_m = _deform_3d_psx(
-            verts_norm, f, attack_style=attack_style, floating=floating
-        )
-        pos_flat = pos_indexed[unrolled_v_src]
-        norm_flat = _compute_flat_normals_unrolled(pos_flat)
-        frames_pn.append((pos_flat, norm_flat))
-        tag_head_f.append((head_m, eye3))
-        tag_weak_f.append((weak_m, eye3))
-        tag_weap_f.append((weapon_m, eye3))
+        if f < 48:
+            pos_indexed, head_m, weak_m, weapon_m = _deform_3d_psx(
+                verts_norm, f, attack_style=attack_style, floating=floating
+            )
+            pos_flat = pos_indexed[unrolled_v_src]
+            norm_flat = _compute_flat_normals_unrolled(pos_flat)
+            frames_pn.append((pos_flat, norm_flat))
+            tag_head_f.append((head_m, eye3))
+            tag_weak_f.append((weak_m, eye3))
+            tag_weap_f.append((weapon_m, eye3))
+        else:
+            gib_t = frame_weights(f)["gib_t"]
+            pos_flat_64 = np.empty_like(rest_flat)
+            zone_centers: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+            for v_idx, plan in gib_plans_3d:
+                vw, center, Rw = _eval_gib_cluster(plan, gib_t)
+                pos_flat_64[v_idx] = vw
+                zone_centers[plan["id"]] = (center, Rw)
+            pos_flat = pos_flat_64.astype(np.float32)
+            norm_flat = _compute_flat_normals_unrolled(pos_flat)
+            frames_pn.append((pos_flat, norm_flat))
+
+            fallback = zone_centers.get("torso") or next(iter(zone_centers.values()))
+            tag_head_f.append(zone_centers.get("head", fallback))
+            tag_weak_f.append(zone_centers.get("torso", fallback))
+            tag_weap_f.append(zone_centers.get("arm_r", fallback))
 
     tags = [
         ("tag_origin", [(zero3, eye3)] * NUM_FRAMES),
@@ -1975,28 +2569,124 @@ def build_from_sculpt_psx(
     zero3 = np.zeros(3, dtype=np.float64)
     tag_head_f, tag_weak_f, tag_weap_f = [], [], []
 
-    for f in range(NUM_FRAMES):
-        xff = eval_world_transforms(f)
-        f_chunks = []
-        for p, v_loc, _, _ in part_meshes:
-            Rw, tw = xff[p["id"]]
-            vw = v_loc @ Rw.T + tw
-            vw_n = np.empty_like(vw)
-            vw_n[:, 0] = (vw[:, 0] - cx) * scale
-            vw_n[:, 1] = (vw[:, 1] - cy) * scale
-            vw_n[:, 2] = (vw[:, 2] - z_floor) * scale + floating_z
-            f_chunks.append(vw_n)
-        pos_f = np.vstack(f_chunks).astype(np.float32)
-        if not floating and f == 0:
-            pos_f[:, 2] -= float(pos_f[:, 2].min())
-        # Pure per-triangle flat-faceted normals
-        norm_f = _compute_flat_normals_unrolled(pos_f)
-        frames_pn.append((pos_f, norm_f))
+    # Precompute rest-pose normalized part vertices & anatomical gib clusters for frames 48..63
+    rest_part_verts: dict[str, np.ndarray] = {}
+    part_v_slices: dict[str, tuple[int, int]] = {}
+    v_cursor = 0
+    for p, v_loc, _, _ in part_meshes:
+        Rw, tw = xf0[p["id"]]
+        vw = v_loc @ Rw.T + tw
+        vw_n = np.empty_like(vw)
+        vw_n[:, 0] = (vw[:, 0] - cx) * scale
+        vw_n[:, 1] = (vw[:, 1] - cy) * scale
+        vw_n[:, 2] = (vw[:, 2] - z_floor) * scale + floating_z
+        rest_part_verts[p["id"]] = vw_n
+        part_v_slices[p["id"]] = (v_cursor, v_cursor + len(vw_n))
+        v_cursor += len(vw_n)
 
-        for tid, bag in ((head_id, tag_head_f), (weak_id, tag_weak_f), (weap_id, tag_weap_f)):
-            Rw, tw = xff[tid]
-            orig = np.array([(tw[0] - cx) * scale, (tw[1] - cy) * scale, (tw[2] - z_floor) * scale + floating_z], dtype=np.float64)
-            bag.append((orig, Rw))
+    rest_norm_all = np.vstack([rest_part_verts[p["id"]] for p, _, _, _ in part_meshes])
+    if not floating:
+        z_shift0 = float(rest_norm_all[:, 2].min())
+        if abs(z_shift0) > 1e-9:
+            for pid in rest_part_verts:
+                rest_part_verts[pid][:, 2] -= z_shift0
+            rest_norm_all[:, 2] -= z_shift0
+    standing_h = max(float(rest_norm_all[:, 2].max() - rest_norm_all[:, 2].min()), 1e-4)
+
+    detach_roles = {"head", "weapon", "arm_l", "arm_r", "leg_l", "leg_r", "wing", "tail"}
+
+    def _cluster_for_part(pid: str) -> tuple[str, str]:
+        p = part_by_id[pid]
+        role = _classify_part_role(p)
+        # Main body root (even if named e.g. 'head_body') stays in the torso collapse cluster
+        if not p.get("parent") and role not in ("leg_l", "leg_r"):
+            return "torso", "torso"
+        # Weapons detach as their own flying angular gibs
+        if role == "weapon":
+            return pid, "weapon"
+        # Walk up parent chain and keep the highest (closest-to-torso) detachable limb/head/tail/wing root
+        # so e.g. skull+jaw and arm+hand tumble together as cohesive, readable chunks
+        cur = pid
+        visited: set[str] = set()
+        best: tuple[str, str] | None = None
+        while cur and cur not in visited:
+            visited.add(cur)
+            cp = part_by_id[cur]
+            crole = _classify_part_role(cp)
+            is_main_root = (not cp.get("parent")) and crole not in ("leg_l", "leg_r")
+            if not is_main_root and crole in detach_roles:
+                best = (cur, crole)
+            cur = cp.get("parent")
+        return best if best is not None else ("torso", "torso")
+
+    part_to_cluster: dict[str, str] = {}
+    cluster_roles: dict[str, str] = {}
+    cluster_parts: dict[str, list[str]] = {}
+    for p, _, _, _ in part_meshes:
+        cid, crole = _cluster_for_part(p["id"])
+        part_to_cluster[p["id"]] = cid
+        cluster_roles[cid] = crole
+        cluster_parts.setdefault(cid, []).append(p["id"])
+
+    gib_plans_sculpt: dict[str, tuple[list[str], dict[str, Any]]] = {}
+    for cid, pids in cluster_parts.items():
+        c_verts = np.vstack([rest_part_verts[pid] for pid in pids])
+        plan = _make_gib_plan(cid, cluster_roles[cid], c_verts, standing_h=standing_h, enemy_id=enemy_id)
+        gib_plans_sculpt[cid] = (pids, plan)
+
+    for f in range(NUM_FRAMES):
+        if f < 48:
+            xff = eval_world_transforms(f)
+            f_chunks = []
+            for p, v_loc, _, _ in part_meshes:
+                Rw, tw = xff[p["id"]]
+                vw = v_loc @ Rw.T + tw
+                vw_n = np.empty_like(vw)
+                vw_n[:, 0] = (vw[:, 0] - cx) * scale
+                vw_n[:, 1] = (vw[:, 1] - cy) * scale
+                vw_n[:, 2] = (vw[:, 2] - z_floor) * scale + floating_z
+                f_chunks.append(vw_n)
+            pos_f = np.vstack(f_chunks).astype(np.float32)
+            z_ground_shift = 0.0
+            if not floating and (f == 0 or 36 <= f <= 47):
+                z_ground_shift = float(pos_f[:, 2].min())
+                pos_f[:, 2] -= z_ground_shift
+            elif floating and 36 <= f <= 47:
+                z_min_cur = float(pos_f[:, 2].min())
+                if z_min_cur < 0.05:
+                    z_ground_shift = z_min_cur - 0.05
+                    pos_f[:, 2] -= z_ground_shift
+            # Pure per-triangle flat-faceted normals
+            norm_f = _compute_flat_normals_unrolled(pos_f)
+            frames_pn.append((pos_f, norm_f))
+
+            for tid, bag in ((head_id, tag_head_f), (weak_id, tag_weak_f), (weap_id, tag_weap_f)):
+                Rw, tw = xff[tid]
+                orig = np.array(
+                    [(tw[0] - cx) * scale, (tw[1] - cy) * scale, (tw[2] - z_floor) * scale + floating_z - z_ground_shift],
+                    dtype=np.float64,
+                )
+                bag.append((orig, Rw))
+        else:
+            gib_t = frame_weights(f)["gib_t"]
+            pos_f_64 = np.empty((v_cursor, 3), dtype=np.float64)
+            cluster_pose: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+            for cid, (pids, plan) in gib_plans_sculpt.items():
+                vw_cluster, center, Rw = _eval_gib_cluster(plan, gib_t)
+                cluster_pose[cid] = (center, Rw)
+                off = 0
+                for pid in pids:
+                    v0, v1 = part_v_slices[pid]
+                    n_v = v1 - v0
+                    pos_f_64[v0:v1] = vw_cluster[off : off + n_v]
+                    off += n_v
+            pos_f = pos_f_64.astype(np.float32)
+            norm_f = _compute_flat_normals_unrolled(pos_f)
+            frames_pn.append((pos_f, norm_f))
+
+            for tid, bag in ((head_id, tag_head_f), (weak_id, tag_weak_f), (weap_id, tag_weap_f)):
+                cid = part_to_cluster[tid]
+                bag.append(cluster_pose[cid])
 
     primary, secondary, bone, accent, pal = _resolve_finishes(recipe)
     skin_rgba = author_psx_atlas(
@@ -2051,6 +2741,7 @@ def build_enemy(
         raise ValueError(f"Enemy '{enemy_id}': unknown build_path '{path_kind}'")
 
     validation = validate_md3(md3_path, base_dir=out_dir, floating=floating, max_total_tris=max_tris_cap)
+    md3_sha256 = hashlib.sha256(md3_path.read_bytes()).hexdigest()
 
     entry = {
         "id": enemy_id,
@@ -2089,6 +2780,7 @@ def build_enemy(
             "license": recipe.get("license", "CC0 1.0"),
             "source_path": recipe.get("source_path", ""),
         },
+        "md3_sha256": md3_sha256,
     }
 
     meta_dir = out_dir / "meta"
@@ -2098,7 +2790,7 @@ def build_enemy(
     print(
         f"[build_psx_enemy] OK {enemy_id} ({path_kind}): "
         f"{summary['triangles']} tris, {summary['surfaces']} surf, "
-        f"h={validation['height_m']:.2f}m, z_min={validation['z_min_m']:.3f}m, tex={tex_size}px -> {md3_path.name}"
+        f"frames={NUM_FRAMES}, h={validation['height_m']:.2f}m, z_min={validation['z_min_m']:.3f}m, tex={tex_size}px -> {md3_path.name}"
     )
     return entry
 
@@ -2110,9 +2802,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         argv = []
     ap = argparse.ArgumentParser(description="Build Sega Saturn / PSX angular low-poly enemy MD3s in Blender 5.4")
     ap.add_argument("--recipe", type=str, help="Single enemy recipe JSON path")
+    ap.add_argument("--recipes-dir", type=str, help="Directory of recipe JSON files (recursively globs *.json)")
     ap.add_argument("--roster", type=str, help="Roster JSON path containing 'enemies' list")
-    ap.add_argument("--enemy-id", type=str, help="Filter to a single enemy id from --roster")
-    ap.add_argument("--batch", type=int, help="Filter to batch number (1, 2, or 3) from --roster")
+    ap.add_argument("--enemy-id", type=str, help="Filter to a single enemy id from --roster or --recipes-dir")
+    ap.add_argument("--batch", type=int, help="Filter to batch number (1, 2, or 3)")
     ap.add_argument("--out-dir", type=str, default=str(THIS_DIR), help="Output root directory")
     ap.add_argument("--source-dir", type=str, default=str(THIS_DIR), help="Base dir for relative source_path")
     ap.add_argument("--tex-size", type=int, default=256, choices=(128, 256), help="PSX TGA texture size (128 or 256)")
@@ -2131,11 +2824,19 @@ def main() -> None:
     if args.recipe:
         doc = json.loads(Path(args.recipe).read_text(encoding="utf-8"))
         recipes = doc["enemies"] if ("enemies" in doc and isinstance(doc["enemies"], list)) else [doc]
+    elif args.recipes_dir:
+        rdir = Path(args.recipes_dir).resolve()
+        for rp in sorted(rdir.rglob("*.json")):
+            doc = json.loads(rp.read_text(encoding="utf-8"))
+            if "enemies" in doc and isinstance(doc["enemies"], list):
+                recipes.extend(doc["enemies"])
+            else:
+                recipes.append(doc)
     elif args.roster:
         doc = json.loads(Path(args.roster).read_text(encoding="utf-8"))
         recipes = list(doc.get("enemies") or [])
     else:
-        raise SystemExit("Provide --recipe <file.json> or --roster <roster.json>")
+        raise SystemExit("Provide --recipe <file.json>, --recipes-dir <dir>, or --roster <roster.json>")
 
     # Dedicated runtime mimic and doppelganger assets are built by the props pack.
     recipes = [r for r in recipes if str(r.get("id")) not in {"special_mimic", "special_doppelganger"}]
