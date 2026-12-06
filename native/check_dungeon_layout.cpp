@@ -21,10 +21,11 @@ void negotiate(DungeonLayout& layout,Vec3& head,Vec3 travel){
         layout.step(head,.02f);head.y+=.11f;return;
     }
     // Stroke from a reachable rung; release and reach again between pulls.
-    for(int stroke=0;stroke<6;++stroke){
+    const int maxStrokes=std::max(14,int(std::ceil(obstacle.rise/.18f))+6);
+    for(int stroke=0;stroke<maxStrokes;++stroke){
         const float y=layout.traversal().lift;
         if(reverse?y<.001f:y>=obstacle.rise-.001f)break;
-        const auto i=int(std::lround((y+1.2f-.3f)/.27f));
+        const auto i=std::clamp(int(std::lround((y+1.2f-.3f)/.27f)),0,std::max(0,obstacle.rungCount()-1));
         const auto rung=obstacle.rung(i);
         std::array<vesper::hands::Input,2> controls{};
         auto stageGrip=iron::rotate(iron::angles(-layout.yaw()),rung-layout.translation());
@@ -63,9 +64,9 @@ void follow(DungeonLayout& layout,int n,bool reverse){
     if(reverse)std::reverse(path.begin(),path.end());
     size_t deckSegment=0;
     Vec3 deckPoint{};
-    if(n==8){
+    if(layout.carrier()){
         const auto* cage=layout.carrier();
-        require(cage!=nullptr,"pump room lacks carrier geometry");
+        require(cage!=nullptr,"elevator room lacks carrier geometry");
         // The cage is in chart space, which can be expanded relative to
         // tracked metres. Invert that mapping before projecting on the path.
         const auto target=layout.stagePath(n).front()+
@@ -80,15 +81,16 @@ void follow(DungeonLayout& layout,int n,bool reverse){
             const float distance=iron::length(offset-delta*t);
             if(distance<best){best=distance;deckSegment=i;deckPoint=path[i-1]+(path[i]-path[i-1])*t;}
         }
-        require(deckSegment && best<.001f,"route misses pump deck centre");
+        require(deckSegment && best<.001f,"route misses elevator deck centre");
     }
     for(size_t i=1;i<path.size();++i){
         if(i==deckSegment){
             sample(layout,path[i-1],deckPoint);
             auto onDeck=deckPoint;onDeck.y=1.66f;
-            for(int frame=0;frame<310;++frame)layout.step(onDeck,1.f/90);
+            const int rideFrames=layout.carrier()?std::max(310,int(std::ceil(layout.carrier()->travelTime*90.f))+45):310;
+            for(int frame=0;frame<rideFrames;++frame)layout.step(onDeck,1.f/90);
             const auto* c=layout.carrier();
-            require(c && !c->moving && c->aboard && (reverse?c->progress==0:c->progress==1),"pump cage failed to dock");
+            require(c && !c->moving && c->aboard && (reverse?c->progress==0:c->progress==1),"elevator failed to dock");
             sample(layout,deckPoint,path[i]);
         }else sample(layout,path[i-1],path[i]);
     }
@@ -232,7 +234,7 @@ void pumpCage(){
     require(lift.index()==8 && lift.carrier()->aboard && lift.carrier()->progress==1.f,"escaped a moving cage");
     require(lift.carrier()->contains(lift.world(outside)),"early dismount entered upper landing");
     samplePath(lift,exitPath,true);samplePath(lift,exitPath);
-    require(lift.index()==9,"could not dismount after a fresh physical step");
+    require(lift.index()==DungeonLayout::bossArenaRoom(2),"could not dismount after a fresh physical step");
 }
 void run(Playspace area,uint32_t seed,bool expanded=false){
     DungeonLayout layout(seed,area,expanded),same(seed,area,expanded);
@@ -240,7 +242,7 @@ void run(Playspace area,uint32_t seed,bool expanded=false){
     std::set<int> styles;
     int folds=0,stairRooms=0,bridges=0;
     for(int i=0;i>=0;i=layout.nextRoom(i)){
-        require(layout.index()==i,"missed forward gate");
+        if(layout.index()!=i)throw std::runtime_error("missed forward gate: expected "+std::to_string(i)+" got "+std::to_string(layout.index())+" area="+std::to_string(area.width)+"x"+std::to_string(area.depth)+" exp="+std::to_string(expanded));
         auto& room=layout.room();styles.insert(room.level);
         auto path=layout.stagePath(i);
         require(path.size()==same.stagePath(i).size(),"bad repeatability");
@@ -265,6 +267,20 @@ void run(Playspace area,uint32_t seed,bool expanded=false){
             require(room.walkable(m+n*.001f) && !room.walkable(m-n*.001f),"edge orientation disagrees with floor");
         }
         auto yaw=layout.yaw();
+        if(room.bossArena){
+            // Sealed Next-Floor Descent Gate must block floor crossing until unlocked.
+            require(layout.bossGateSealed(room.bossFloor),"boss arena exit gate did not start sealed");
+            follow(layout,i,false);
+            require(layout.index()==i && !layout.complete(),"sealed boss gate allowed floor descent");
+            require(layout.unlockBossGate(room.bossFloor),"unlockBossGate failed on sealed arena");
+            require(!layout.bossGateSealed(room.bossFloor),"boss gate stayed sealed after unlock");
+            follow(layout,i,true);
+            // Re-enter from entry side to walk straight out the newly unsealed descent gate.
+            if(layout.index()!=i){
+                layout.enter(i);
+                auto startP=path.front();startP.y=1.66f;layout.step(startP);
+            }
+        }
         follow(layout,i,false);
         if(layout.yaw()!=yaw)++folds;
         auto end=path.back();end.y=1.66f;
@@ -404,10 +420,13 @@ void floorDistance(Playspace area,bool expanded,uint32_t seed,bool report=false)
             for(int next:{layout.nextRoom(id),layout.previousRoom(id),layout.sideDoor(id),layout.crossroadDoor(id)})
                 if(next>=0 && L::district(next)==district && !best.contains(next))queue.emplace(cost+guaranteed,next);
         }
-        double main=0;
+        double main=0,preBoss=0;
         for(int id=L::roomId(district,0);id>=0 && L::district(id)==district;id=layout.nextRoom(id)){
             const auto& path=layout.stagePath(id);
-            for(size_t i=1;i<path.size();++i)main+=iron::length(path[i]-path[i-1]);
+            double seg=0;
+            for(size_t i=1;i<path.size();++i)seg+=iron::length(path[i]-path[i-1]);
+            main+=seg;
+            if(!L::isBossArena(id))preBoss+=seg;
         }
         if(report){
             std::cout<<area.width<<"x"<<area.depth<<","<<expanded<<","<<seed<<","<<district+1<<","
@@ -416,7 +435,8 @@ void floorDistance(Playspace area,bool expanded,uint32_t seed,bool report=false)
         }
         require(best.at(L::roomId(district,9))>=8.0,"compacted floor shortest lower bound collapsed");
         if(area.width>=1.0f && area.width<=2.6f && area.depth>=1.0f && area.depth<=2.6f && !expanded){
-            require(main>=50.0 && main<=80.0,"compacted main-path floor travel drifted outside 50-80 m target");
+            require(preBoss>=50.0 && preBoss<=80.0,"compacted main-path floor travel drifted outside 50-80 m target");
+            require(main>preBoss+.5,"boss arena did not extend floor main path");
         }
     }
 }
@@ -1148,9 +1168,9 @@ void auditCompactFloorsRareSetpiecesAndOutdoorTraps(){
         for(auto area:{Playspace{2.0f,1.5f},Playspace{2.4f,2.4f}}){
             L layout(seed,area,false);
             for(int d=0;d<8;++d){
-                // 1. Main-path floor travel strictly within [50 m, 80 m].
+                // 1. Pre-boss main-path floor travel strictly within [50 m, 80 m].
                 double mainM=0.;
-                for(int id=L::roomId(d,0);id>=0 && L::district(id)==d;id=layout.nextRoom(id)){
+                for(int id=L::roomId(d,0);id>=0 && L::district(id)==d && !L::isBossArena(id);id=layout.nextRoom(id)){
                     const auto& path=layout.stagePath(id);
                     for(size_t i=1;i<path.size();++i)mainM+=iron::length(path[i]-path[i-1]);
                 }
@@ -1367,10 +1387,10 @@ int main(int argc,char** argv) try {
     revision=d.revision();
     require(!d.step(p)&&d.revision()==revision,"stationary frame rebuilt geometry");
 
-    d.enter(23,true);d.setBounds({2.8f,2.1f});
-    require(d.index()==23 && d.complete(),"lost completed checkpoint on resize");
+    d.enter(DungeonLayout::finalRoom,true);d.setBounds({2.8f,2.1f});
+    require(d.index()==DungeonLayout::finalRoom && d.complete(),"lost completed checkpoint on resize");
     bool invalid=false;try{d.enter(11,true);}catch(const std::invalid_argument&){invalid=true;}
-    require(invalid&&d.index()==23&&d.complete(),"accepted impossible checkpoint");
+    require(invalid&&d.index()==DungeonLayout::finalRoom&&d.complete(),"accepted impossible checkpoint");
 
     // Cross the exit plane past a jamb and above its arch, then approach it
     // normally. Neither clipping nor aerial tracking jitter may advance a room.
@@ -1869,18 +1889,25 @@ int main(int argc,char** argv) try {
                             "reliquary missing Reliquary special glyph");
                     ++reliquaryCount;
                     const int exitRoom=DungeonLayout::roomId(d,9);
+                    const int bossRoom=DungeonLayout::bossArenaRoom(d);
                     require(g.specialRoomGlyph(exitRoom)==SpecialRoomGlyph::NextFloor,
-                            "floor descent room missing NextFloor special glyph");
+                            "floor vestibule missing NextFloor special glyph");
+                    require(g.specialRoomGlyph(bossRoom)==SpecialRoomGlyph::NextFloor,
+                            "boss arena missing NextFloor special glyph");
+                    require(g.doorwayGlyph(exitRoom,bossRoom,true)==SpecialRoomGlyph::NextFloor,
+                            "vestibule->boss arena doorway missing NextFloor glyph");
+                    require(g.doorwayGlyph(bossRoom,exitRoom,false)==SpecialRoomGlyph::None,
+                            "boss arena retreat doorway unexpectedly marked NextFloor");
                     ++nextFloorCount;
                     if(d<7){
                         const int nextStart=DungeonLayout::roomId(d+1,0);
-                        require(g.doorwayGlyph(exitRoom,nextStart,true)==SpecialRoomGlyph::NextFloor,
-                                "next-floor descent doorway missing NextFloor glyph");
-                        require(g.doorwayGlyph(nextStart,exitRoom,false)==SpecialRoomGlyph::None,
+                        require(g.doorwayGlyph(bossRoom,nextStart,true)==SpecialRoomGlyph::NextFloor,
+                                "boss arena next-floor descent doorway missing NextFloor glyph");
+                        require(g.doorwayGlyph(nextStart,bossRoom,false)==SpecialRoomGlyph::None,
                                 "ascending doorway to previous floor unexpectedly marked NextFloor");
                     }else{
-                        require(g.doorwayGlyph(exitRoom,-1,true)==SpecialRoomGlyph::NextFloor,
-                                "final floor exit doorway missing NextFloor glyph");
+                        require(g.doorwayGlyph(bossRoom,-1,true)==SpecialRoomGlyph::NextFloor,
+                                "final floor boss arena exit doorway missing NextFloor glyph");
                     }
                     require(g.specialRoomGlyph(DungeonLayout::roomId(d,0))==SpecialRoomGlyph::None,
                             "floor start room unexpectedly got a special glyph");
@@ -1918,6 +1945,258 @@ int main(int argc,char** argv) try {
             }
         }
     }
-    std::cout<<"150 m floor minima, continuous rotunda laps, reciprocal forks and physical playspace checks passed\n";
+    // Dramatic Dungeon Floor Verticality & Soft-Lock-Free Reachability Regression:
+    // Across seeds {42, 137, 777, 999} and playspaces {2.0x1.5, 2.4x2.4, 5.0x5.0},
+    // verify EVERY floor generates spiraling staircases (>= 2.0 m), sloped stone ramps
+    // (>= 1.1 m), taller ladders (>= 2.4 m, two-sided clear), higher one-way drops
+    // (>= 1.6 m, strictly non-climbable back up AND 100% soft-lock-free!), vertical
+    // elevators (>= 2.2 m with smooth eased travel + opposite-landing recall), and
+    // low masonry crawl-under archways.
+    {
+        using L=DungeonLayout;
+        int floorsVerified=0;
+        for(uint32_t seed:{42u,137u,777u,999u}){
+            for(auto area:{Playspace{2.0f,1.5f},Playspace{2.4f,2.4f},Playspace{2.8f,2.6f},Playspace{5.0f,5.0f}}){
+                L layout(seed,area,false);
+                for(int d=0;d<8;++d){
+                    std::vector<int> floorIds;
+                    for(int s=0;s<16;++s)floorIds.push_back(L::roomId(d,s));
+                    floorIds.push_back(L::bossArenaRoom(d));
+                    for(int a=0;a<L::annexesPerFloor;++a)floorIds.push_back(L::annex(d,a));
+                    for(int w:{2*d,2*d+1}){
+                        for(int n=0;n<layout.wingCounts()[w];++n){
+                            const int p=L::passage(w,n);
+                            if(layout.containsRoom(p))floorIds.push_back(p);
+                            const int par=L::parallelRoom(w,n);
+                            if(layout.containsRoom(par))floorIds.push_back(par);
+                        }
+                        for(int g=0;g<2;++g)for(int pt=0;pt<4;++pt){
+                            const int j=L::junctionRoom(w,g,pt);
+                            if(layout.containsRoom(j))floorIds.push_back(j);
+                        }
+                    }
+                    int spirals=0,ramps=0,tallLadders=0,oneWayDrops=0,elevators=0,crawlArches=0;
+                    std::map<int,std::vector<int>> adj;
+                    std::set<int> floorSet(floorIds.begin(),floorIds.end());
+                    for(int id:floorIds){
+                        layout.enter(id);
+                        const auto& r=layout.room();
+                        if(r.spiralStair){
+                            require(r.spiralStair->rise()>=2.0f,"spiral staircase rise below 2.0 m");
+                            require(!r.sectors.empty(),"spiral staircase missing convex sectors");
+                            const float y0=r.height(r.entry.center.x,r.entry.center.z);
+                            const float y1=r.height(r.exit.center.x,r.exit.center.z);
+                            require(std::abs(y1-y0)>=2.0f,"spiral staircase endpoints did not climb >= 2.0 m");
+                            ++spirals;
+                        }
+                        if(r.slopedRamp){
+                            require(r.slopedRamp->rise()>=1.1f,"sloped stone ramp rise below 1.1 m");
+                            const bool hasRampSurf=std::any_of(r.floors.begin(),r.floors.end(),
+                                [](const WalkRect& f){return f.surface==Surface::Ramp;});
+                            require(hasRampSurf,"sloped stone ramp missing Surface::Ramp floor cell");
+                            ++ramps;
+                        }
+                        if(r.obstacle.kind==BodyMove::Ladder){
+                            require(r.obstacle.rise>=2.4f,"tall ladder rise below 2.4 m");
+                            require(r.obstacle.rungCount()>=11,"tall ladder missing scaled rung count");
+                            require(r.ladderClearTwoSided(),"tall ladder failed two-sided latch clearance");
+                            ++tallLadders;
+                        }
+                        if(r.obstacle.kind==BodyMove::Duck){
+                            require(std::abs(r.obstacle.clearance-1.22f)<.02f,"crawl archway clearance drifted");
+                            ++crawlArches;
+                        }
+                        if(r.dropLedge && r.oneWayDrop){
+                            const auto& dl=*r.dropLedge;
+                            require(dl.dropHeight()>=1.6f,"one-way drop height below 1.6 m");
+                            require(dl.side(r.entry.center)<-.30f && dl.side(r.exit.center)>.30f,
+                                    "one-way drop ledge did not separate entry (highY) from exit (lowY)");
+                            require(std::abs(r.entry.center.y-dl.highY)<.05f && std::abs(r.exit.center.y-dl.lowY)<.05f,
+                                    "one-way drop entry/exit elevations disagreed with DropLedge");
+                            const Vec3 upper=r.closest(dl.center-dl.forward*.35f);
+                            const Vec3 lower=r.closest(dl.center+dl.forward*.35f);
+                            require(upper.y-lower.y>=1.6f,"one-way drop ledge elevation delta below 1.6 m");
+                            // Stepping off upper -> lower succeeds cleanly.
+                            const Vec3 dropped=r.walk(upper,lower);
+                            require(dl.side(dropped)>.10f && dropped.y<dl.lowY+.15f,"could not step off one-way drop ledge");
+                            // Trying to walk straight back up from lower -> upper is strictly blocked!
+                            require(r.blocksClimbUp(lower,upper),"one-way drop failed blocksClimbUp check");
+                            const Vec3 blocked=r.walk(lower,upper);
+                            require(dl.side(blocked)>=.04f && blocked.y<dl.lowY+.15f,"walk() allowed climbing back up a one-way drop");
+                            ++oneWayDrops;
+                        }
+                        if(r.carrier){
+                            require(r.carrier->travelSpan()>=2.2f,"vertical elevator travel span below 2.2 m");
+                            ++elevators;
+                        }
+                        // Build directed navigability graph (respecting one-way drops: from a one-way drop
+                        // room's lower exit, entry cannot be reached back through the cliff!).
+                        auto addEdge=[&](int to){
+                            if(to>=0 && floorSet.count(to))adj[id].push_back(to);
+                        };
+                        if(!r.oneWayDrop)addEdge(r.entry.destination);
+                        addEdge(r.exit.destination);
+                        if(r.branch)addEdge(r.branch->destination);
+                        if(r.crossroad)addEdge(r.crossroad->destination);
+                    }
+                    require(spirals>=1,"floor missing >= 2.0 m spiraling stone staircase");
+                    require(ramps>=1,"floor missing >= 1.1 m sloped stone ramp");
+                    require(tallLadders>=2,"floor missing >= 2.4 m taller ladders");
+                    require(oneWayDrops>=1,"floor missing >= 1.6 m one-way drop");
+                    require(elevators>=1,"floor missing >= 2.2 m vertical elevator");
+                    require(crawlArches>=1,"floor missing masonry crawl-under archway");
+
+                    // Directed BFS soft-lock check: every room reachable from floor start
+                    // MUST be able to reach the floor exit (slot 9) AND return to floor start!
+                    const int startId=L::roomId(d,0),exitId=L::roomId(d,9);
+                    auto bfsFrom=[&](int src){
+                        std::set<int> vis{src};
+                        std::vector<int> q{src};
+                        for(size_t qi=0;qi<q.size();++qi){
+                            for(int nb:adj[q[qi]])if(vis.insert(nb).second)q.push_back(nb);
+                        }
+                        return vis;
+                    };
+                    const auto reachable=bfsFrom(startId);
+                    require(reachable.count(exitId)>0,"floor exit unreachable from start under one-way drops");
+                    for(int rid:reachable){
+                        const auto fromR=bfsFrom(rid);
+                        require(fromR.count(exitId)>0,"soft-lock detected: room cannot reach floor exit");
+                        require(fromR.count(startId)>0,"soft-lock detected: room cannot loop back to floor start");
+                    }
+                    ++floorsVerified;
+                }
+                // Verify vertical elevator callCarrier() recall & full smooth eased ride.
+                const int liftRoom=L::passage(1,2);
+                layout.enter(liftRoom);
+                require(layout.carrier()!=nullptr && layout.carrier()->travelSpan()>=2.4f,"floor 0 vertical elevator missing");
+                layout.restoreCarrier(1.f,true,false); // Park empty elevator at upper landing.
+                require(layout.callCarrier(false),"callCarrier(false) failed to recall idle elevator");
+                require(layout.carrier()->moving && !layout.carrier()->targetUpper,"recalled elevator did not start descending");
+                const auto p0=layout.stagePath(liftRoom).front();
+                Vec3 head{p0.x,1.66f,p0.z};
+                for(int f=0;f<450;++f)layout.step(head,1.f/90.f);
+                require(!layout.carrier()->moving && layout.carrier()->progress<=1e-4f,"recalled elevator failed to arrive at lower landing");
+            }
+        }
+        require(floorsVerified==128,"verticality regression audited unexpected floor count");
+    }
+    // Spacious Floor Boss Arena, Environmental Obstacles, Destructible Cover & Sealed Gate Regression:
+    // Across seeds {42, 137, 777, 999} and playspaces {2.0x1.5, 2.4x2.4, 2.8x2.6, 4.0x4.0},
+    // verify all 8 floors end in a spacious vaulted Boss Arena (ceiling >= 4.6 m),
+    // with 4 carved indestructible columns (>= 0.95 m clear flanking aisles + continuous 360-deg loop),
+    // 4-6 destructible cover slots (height 1.15..1.55 m, strictly clear of gates/columns/bossSpawnPoint),
+    // and a Next-Floor Descent Gate that physically blocks crossing while sealed and opens cleanly on unlockBossGate().
+    {
+        using L=DungeonLayout;
+        int arenasVerified=0;
+        for(uint32_t seed:{42u,137u,777u,999u}){
+            for(auto area:{Playspace{2.0f,1.5f},Playspace{2.4f,2.4f},Playspace{2.8f,2.6f},Playspace{4.0f,4.0f}}){
+                L layout(seed,area,false);
+                for(int d=0;d<8;++d){
+                    const int vestibule=L::roomId(d,9);
+                    const int arenaId=L::bossArenaRoom(d);
+                    require(L::isBossArena(arenaId) && L::bossFloor(arenaId)==d && L::district(arenaId)==d,
+                            "boss arena ID/floor classification mismatch");
+                    require(layout.nextRoom(vestibule)==arenaId && layout.previousRoom(arenaId)==vestibule,
+                            "floor vestibule did not link reciprocally to Boss Arena");
+                    const int expectedNext=(d<7)?L::roomId(d+1,0):-1;
+                    require(layout.nextRoom(arenaId)==expectedNext,
+                            "boss arena exit did not target next floor start (or final completion)");
+                    if(expectedNext>=0)
+                        require(layout.previousRoom(expectedNext)==arenaId,"next floor start did not link back to Boss Arena");
+                    require(!L::residentRoom(arenaId),"boss arena unexpectedly flagged as generic residentRoom");
+                    require(layout.bossGateSealed(d),"boss arena descent gate did not start sealed");
+
+                    layout.enter(arenaId);
+                    const auto& room=layout.room();
+                    require(room.bossArena && room.bossFloor==d && room.bossGateSealed,
+                            "DungeonRoom missing bossArena/bossFloor/bossGateSealed metadata");
+                    require(room.ceilingHeight>=4.6f && room.ceilingHeight<=5.8f,
+                            "Boss Arena vaulted ceiling height outside grand 4.6-5.8 m range");
+                    require(!room.floors.empty() && !room.edges.empty(),"Boss Arena missing walkable floor or walls");
+                    float minX=1e9f,maxX=-1e9f,minZ=1e9f,maxZ=-1e9f;
+                    for(const auto& f:room.floors){
+                        minX=std::min(minX,f.minX);maxX=std::max(maxX,f.maxX);
+                        minZ=std::min(minZ,f.minZ);maxZ=std::max(maxZ,f.maxZ);
+                    }
+                    require((maxX-minX)>=8.0f && (maxZ-minZ)>=8.0f,"Boss Arena footprint too cramped (< 8x8 m)");
+                    // 1. Indestructible stone column obstacles & >= 0.95 m clear flanking aisles.
+                    require(room.bossObstacles.size()==4,"Boss Arena missing 4 carved stone column obstacles");
+                    for(const auto& col:room.bossObstacles){
+                        require(!room.walkable(col.center),"stone column center unexpectedly walkable");
+                        require(col.center.x-col.halfWidth-minX>=.95f && maxX-(col.center.x+col.halfWidth)>=.95f &&
+                                col.center.z-col.halfDepth-minZ>=.95f && maxZ-(col.center.z+col.halfDepth)>=.95f,
+                                "stone column pinched outer flanking aisle below 0.95 m");
+                        require(std::hypot(col.center.x-room.entry.center.x,col.center.z-room.entry.center.z)>=room.entry.halfWidth+col.halfWidth+.90f,
+                                "stone column crowded entry doorway");
+                        require(std::hypot(col.center.x-room.exit.center.x,col.center.z-room.exit.center.z)>=room.exit.halfWidth+col.halfWidth+.90f,
+                                "stone column crowded descent exit doorway");
+                    }
+                    // Verify continuous 360-degree flanking loop around the outer ambulatory ring.
+                    const float ringPad=.60f;
+                    const std::array<Vec3,4> ringPts{{
+                        {minX+ringPad,0.f,minZ+ringPad},{maxX-ringPad,0.f,minZ+ringPad},
+                        {maxX-ringPad,0.f,maxZ-ringPad},{minX+ringPad,0.f,maxZ-ringPad}
+                    }};
+                    for(int k=0;k<4;++k){
+                        const Vec3 a=ringPts[k],b=ringPts[(k+1)%4];
+                        require(room.walkable(a) && room.lineOfSight(a,b),
+                                "Boss Arena continuous outer flanking loop obstructed");
+                    }
+                    // 2. Boss spawn point & 4-6 Destructible Cover Slots.
+                    require(room.walkable(room.bossSpawnPoint),"bossSpawnPoint not on walkable floor");
+                    require(std::hypot(room.bossSpawnPoint.x-room.entry.center.x,room.bossSpawnPoint.z-room.entry.center.z)>=2.0f,
+                            "bossSpawnPoint too close to entry doorway");
+                    require(room.bossCoverSlots.size()>=4 && room.bossCoverSlots.size()<=6,
+                            "Boss Arena must expose 4-6 destructible cover slots");
+                    for(const auto& slot:room.bossCoverSlots){
+                        require(slot.height>=1.15f && slot.height<=1.55f,"BossCoverSlot height outside 1.15-1.55 m");
+                        require(slot.halfWidth>=.45f && slot.halfDepth>=.20f,"BossCoverSlot footprint too small");
+                        require(room.walkable(slot.position),"BossCoverSlot center not walkable");
+                        const Vec3 cf{std::sin(slot.yaw),0.f,std::cos(slot.yaw)};
+                        const Vec3 cr{cf.z,0.f,-cf.x};
+                        for(float sx:{-1.f,1.f})for(float sz:{-1.f,1.f}){
+                            const Vec3 corner=slot.position+cr*(sx*slot.halfWidth)+cf*(sz*slot.halfDepth);
+                            require(room.walkable(corner),"BossCoverSlot corner outside walkable floor");
+                        }
+                        require(std::hypot(slot.position.x-room.entry.center.x,slot.position.z-room.entry.center.z)>=room.entry.halfWidth+1.0f,
+                                "BossCoverSlot crowded entry doorway");
+                        require(std::hypot(slot.position.x-room.exit.center.x,slot.position.z-room.exit.center.z)>=room.exit.halfWidth+1.0f,
+                                "BossCoverSlot crowded descent doorway");
+                        require(std::hypot(slot.position.x-room.bossSpawnPoint.x,slot.position.z-room.bossSpawnPoint.z)>=1.35f,
+                                "BossCoverSlot overlapped bossSpawnPoint");
+                    }
+                    // 3. Sealed descent gate blocks crossing; unlockBossGate() bumps revision & opens immediately!
+                    auto path=layout.stagePath(arenaId);
+                    auto startP=path.front();startP.y=1.66f;
+                    layout.step(startP);
+                    follow(layout,arenaId,false);
+                    require(layout.index()==arenaId && !layout.complete(),
+                            "sealed Boss Arena gate failed to block floor descent");
+                    const uint64_t revBefore=layout.revision();
+                    require(layout.unlockBossGate(d),"unlockBossGate returned false on sealed floor");
+                    require(!layout.bossGateSealed(d) && !layout.room().bossGateSealed && layout.revision()>revBefore,
+                            "unlockBossGate did not clear bossGateSealed or bump revision");
+                    require(!layout.unlockBossGate(d),"unlockBossGate was not idempotent");
+                    layout.enter(arenaId);
+                    layout.step(startP);
+                    follow(layout,arenaId,false);
+                    if(d<7)require(layout.index()==expectedNext,"unlocked Boss Arena gate failed to descend to next floor");
+                    else require(layout.complete(),"unlocked final Boss Arena gate failed to complete run");
+                    ++arenasVerified;
+                }
+                // Checkpoint mask round-trip check.
+                require(layout.unlockedBossGateMask()==0xffu,"unlockedBossGateMask mismatch after unlocking all 8 floors");
+                L fresh(seed,area,false);
+                require(fresh.unlockedBossGateMask()==0u,"fresh layout did not start with all boss gates sealed");
+                fresh.restoreUnlockedBossGateMask(0x55u);
+                for(int d=0;d<8;++d)
+                    require(fresh.bossGateSealed(d)==((d%2)!=0),"restoreUnlockedBossGateMask mismatch");
+            }
+        }
+        require(arenasVerified==128,"Boss Arena layout regression audited unexpected arena count");
+    }
+    std::cout<<"150 m floor minima, continuous rotunda laps, reciprocal forks, boss arenas and physical playspace checks passed\n";
     return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

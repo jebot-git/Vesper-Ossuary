@@ -26,6 +26,9 @@ struct BodyObstacle {
         const int pattern=(district+int(seed%3)+(slot==15))%3;
         return std::array{BodyMove::Duck,BodyMove::Hop,BodyMove::Ladder}[pattern];
     }
+    static float ladderRiseFor(unsigned seed,int district,int slot){
+        return 2.60f+.14f*float((unsigned(district)+(seed%3u)+unsigned(slot&3))%5u);
+    }
     static BodyObstacle generate(unsigned seed,int district,int slot,const std::vector<Vec3>& path,float width,size_t legEnd=0){
         const auto kind=moveFor(seed,district,slot);
         if(kind==BodyMove::Walk || path.size()<2)return {};
@@ -35,12 +38,16 @@ struct BodyObstacle {
         const float length=iron::length(leg);
         if(length<.001f)return {};
         const auto center=path[legEnd-1]+leg*.52f;
-        return {kind,center,leg*(1.f/length),width,std::min(length*.14f,.095f),
-            kind==BodyMove::Duck?1.22f:.10f,kind==BodyMove::Ladder?.92f:0.f};
+        const float halfD=kind==BodyMove::Duck?std::clamp(length*.12f,.16f,.20f):std::min(length*.14f,.095f);
+        return {kind,center,leg*(1.f/length),width,halfD,
+            kind==BodyMove::Duck?1.22f:.10f,kind==BodyMove::Ladder?ladderRiseFor(seed,district,slot):0.f};
     }
     float side(Vec3 point)const{return iron::dot(point-center,forward);}
     float rungHalfWidth()const{return std::min(.23f,halfDepth*2.5f);}
-    int rungCount()const{return kind==BodyMove::Ladder?9:0;}
+    int rungCount()const{
+        if(kind!=BodyMove::Ladder)return 0;
+        return std::max(9,int(std::ceil((rise+.32f)/.27f))+1);
+    }
     Vec3 rungAxis()const{return {-forward.z,0,forward.x};}
     Vec3 rung(int i)const{
         return center-forward*.085f+Vec3{0,.30f+.27f*i,0};

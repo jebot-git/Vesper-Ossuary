@@ -1,0 +1,661 @@
+{
+  "title": "Vesper Ossuary \u2014 Floors 1-4 Saturn/PSX Angular Bosses (MD3 v15)",
+  "style": "saturn_psx_angular_boss",
+  "frames": 64,
+  "fps": 15,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "count": 1
+    },
+    "idle": {
+      "start": 1,
+      "count": 12
+    },
+    "stalk": {
+      "start": 13,
+      "count": 12
+    },
+    "strike_heavy": {
+      "start": 25,
+      "count": 12
+    },
+    "phase_enrage": {
+      "start": 37,
+      "count": 10
+    },
+    "stagger": {
+      "start": 47,
+      "count": 7
+    },
+    "sever_recoil": {
+      "start": 54,
+      "count": 6
+    },
+    "corpse": {
+      "start": 60,
+      "count": 4
+    }
+  },
+  "surface_names": [
+    "torso_base",
+    "core_seal",
+    "weapon_arm",
+    "offhand_arm",
+    "head_crown",
+    "legs_lower"
+  ],
+  "tags": [
+    "tag_origin",
+    "tag_center",
+    "tag_head",
+    "tag_weapon",
+    "tag_offhand",
+    "tag_core",
+    "tag_legs",
+    "tag_weakpoint"
+  ],
+  "count": 4,
+  "bosses": [
+    {
+      "id": "boss_floor_01",
+      "name": "Vesper Plague Chirurgeon",
+      "floor": 1,
+      "floor_label": "Floor 1",
+      "district": "Quarantine Close / Infirmary",
+      "style": "saturn_psx_angular_boss",
+      "build_path": "forma_polyhedral_cage",
+      "floating": false,
+      "target_height_m": 3.05,
+      "model": "models/boss_floor_01.md3",
+      "skin": "skins/boss_floor_01.tga",
+      "skins": [
+        "skins/boss_floor_01.tga"
+      ],
+      "tex_size": 256,
+      "frames": 64,
+      "fps": 15,
+      "attack_peak_frame": 31,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "idle": {
+          "start": 1,
+          "count": 12
+        },
+        "stalk": {
+          "start": 13,
+          "count": 12
+        },
+        "strike_heavy": {
+          "start": 25,
+          "count": 12
+        },
+        "phase_enrage": {
+          "start": 37,
+          "count": 10
+        },
+        "stagger": {
+          "start": 47,
+          "count": 7
+        },
+        "sever_recoil": {
+          "start": 54,
+          "count": 6
+        },
+        "corpse": {
+          "start": 60,
+          "count": 4
+        }
+      },
+      "surfaces": 6,
+      "surface_names": [
+        "torso_base",
+        "core_seal",
+        "weapon_arm",
+        "offhand_arm",
+        "head_crown",
+        "legs_lower"
+      ],
+      "surface_triangles": {
+        "torso_base": 390,
+        "core_seal": 96,
+        "weapon_arm": 302,
+        "offhand_arm": 372,
+        "head_crown": 266,
+        "legs_lower": 264
+      },
+      "tags": [
+        "tag_origin",
+        "tag_center",
+        "tag_head",
+        "tag_weapon",
+        "tag_offhand",
+        "tag_core",
+        "tag_legs",
+        "tag_weakpoint"
+      ],
+      "triangles": 1690,
+      "vertices": 5070,
+      "bounds_rest_m": {
+        "min": [
+          -0.5829,
+          -1.0038,
+          0.0
+        ],
+        "max": [
+          1.5939,
+          1.1289,
+          3.05
+        ],
+        "size": [
+          2.1768,
+          2.1327,
+          3.05
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -1.3802,
+          -2.1671,
+          0.0
+        ],
+        "max": [
+          3.6588,
+          2.7671,
+          3.8201
+        ]
+      },
+      "byte_size": 2718772,
+      "forma_preview": "forma_previews/boss_floor_01.png",
+      "forma_parts_watertight": 15,
+      "weak_point": "Pulsing teal quarantine reliquary-heart caged inside its split ribcage",
+      "tell_pose": "Hoists the notched bone-cleaver high over its brass pauldron while swinging its plague censer wide",
+      "strike_pose": "Crushing overhead surgical cleaver slam followed by a sweeping noxious censer arc",
+      "combat_behavior": "Floor 1 Infirmary Warden; heavy cleaver chops shatter cover while censer volleys force angled parries before Stage 3 exposes its ribcage reliquary.",
+      "silhouette_notes": "Towering 3.05 m bell-crowned Plague Chirurgeon echoing Ward Husk & Inkbound Orderly: cracked octagonal brass bell-mitre, split chalky ribcage around a glowing teal core, giant notched bone-cleaver on right arm, swinging octagonal plague censer on left.",
+      "validation": {
+        "valid": true,
+        "frames": 64,
+        "surfaces": 6,
+        "surface_names": [
+          "torso_base",
+          "core_seal",
+          "weapon_arm",
+          "offhand_arm",
+          "head_crown",
+          "legs_lower"
+        ],
+        "triangles": 1690,
+        "vertices": 5070,
+        "height_m": 3.0498,
+        "z_min_m": 0.0,
+        "z_max_m": 3.0498,
+        "tags": [
+          "tag_center",
+          "tag_core",
+          "tag_head",
+          "tag_legs",
+          "tag_offhand",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ],
+        "all_64_frames_verified": true
+      },
+      "md3_sha256": "317a0747023fb648aefab93647955ed4c5b12f4ec21566a8256411bd2949c26f"
+    },
+    {
+      "id": "boss_floor_02",
+      "name": "Sutured Vivisection Colossus",
+      "floor": 2,
+      "floor_label": "Floor 2",
+      "district": "Anatomical Theatre / Specimen Wing",
+      "style": "saturn_psx_angular_boss",
+      "build_path": "forma_polyhedral_cage",
+      "floating": false,
+      "target_height_m": 3.15,
+      "model": "models/boss_floor_02.md3",
+      "skin": "skins/boss_floor_02.tga",
+      "skins": [
+        "skins/boss_floor_02.tga"
+      ],
+      "tex_size": 256,
+      "frames": 64,
+      "fps": 15,
+      "attack_peak_frame": 31,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "idle": {
+          "start": 1,
+          "count": 12
+        },
+        "stalk": {
+          "start": 13,
+          "count": 12
+        },
+        "strike_heavy": {
+          "start": 25,
+          "count": 12
+        },
+        "phase_enrage": {
+          "start": 37,
+          "count": 10
+        },
+        "stagger": {
+          "start": 47,
+          "count": 7
+        },
+        "sever_recoil": {
+          "start": 54,
+          "count": 6
+        },
+        "corpse": {
+          "start": 60,
+          "count": 4
+        }
+      },
+      "surfaces": 6,
+      "surface_names": [
+        "torso_base",
+        "core_seal",
+        "weapon_arm",
+        "offhand_arm",
+        "head_crown",
+        "legs_lower"
+      ],
+      "surface_triangles": {
+        "torso_base": 380,
+        "core_seal": 48,
+        "weapon_arm": 188,
+        "offhand_arm": 132,
+        "head_crown": 180,
+        "legs_lower": 280
+      },
+      "tags": [
+        "tag_origin",
+        "tag_center",
+        "tag_head",
+        "tag_weapon",
+        "tag_offhand",
+        "tag_core",
+        "tag_legs",
+        "tag_weakpoint"
+      ],
+      "triangles": 1208,
+      "vertices": 3624,
+      "bounds_rest_m": {
+        "min": [
+          -0.6396,
+          -1.1278,
+          0.0
+        ],
+        "max": [
+          1.8822,
+          1.1838,
+          3.15
+        ],
+        "size": [
+          2.5218,
+          2.3116,
+          3.15
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -1.4258,
+          -2.9965,
+          0.0
+        ],
+        "max": [
+          3.8038,
+          2.2679,
+          4.043
+        ]
+      },
+      "byte_size": 1961068,
+      "forma_preview": "forma_previews/boss_floor_02.png",
+      "forma_parts_watertight": 16,
+      "weak_point": "Glowing crimson glass specimen-core cylinder suspended inside its flaring surgical ribcage",
+      "tell_pose": "Hunches its sutured tumour-shoulder forward and opens its twin scissor-scythe pincers wide",
+      "strike_pose": "Snapping vertical surgical pincer-scythe shear followed by a raking triple-scalpel claw swipe",
+      "combat_behavior": "Floor 2 Anatomical Theatre Colossus; wide scissor-shears demolish barricades while severing its arms exposes the glowing glass specimen torso core.",
+      "silhouette_notes": "Hunched 3.15 m multi-ribbed Vivisection Colossus echoing Theatre Butcher, Suture Chorus & Gullet Specimen: asymmetric grafted shoulder hump, 5 pairs of flaring external ribs framing a glowing glass specimen cylinder, twin-blade surgical pincer-scythe right arm, triple-scalpel left claw, bolted dual-cranium speculum head.",
+      "validation": {
+        "valid": true,
+        "frames": 64,
+        "surfaces": 6,
+        "surface_names": [
+          "torso_base",
+          "core_seal",
+          "weapon_arm",
+          "offhand_arm",
+          "head_crown",
+          "legs_lower"
+        ],
+        "triangles": 1208,
+        "vertices": 3624,
+        "height_m": 3.1499,
+        "z_min_m": 0.0,
+        "z_max_m": 3.1499,
+        "tags": [
+          "tag_center",
+          "tag_core",
+          "tag_head",
+          "tag_legs",
+          "tag_offhand",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ],
+        "all_64_frames_verified": true
+      },
+      "md3_sha256": "c6a734f5d4c68870a31c04c6f99fe6b84643f1c86eb9b0efaa021ae5291d7d5d"
+    },
+    {
+      "id": "boss_floor_03",
+      "name": "Caisson Boiler Juggernaut",
+      "floor": 3,
+      "floor_label": "Floor 3",
+      "district": "Caisson / Boiler Furnace",
+      "style": "saturn_psx_angular_boss",
+      "build_path": "forma_polyhedral_cage",
+      "floating": false,
+      "target_height_m": 2.9,
+      "model": "models/boss_floor_03.md3",
+      "skin": "skins/boss_floor_03.tga",
+      "skins": [
+        "skins/boss_floor_03.tga"
+      ],
+      "tex_size": 256,
+      "frames": 64,
+      "fps": 15,
+      "attack_peak_frame": 31,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "idle": {
+          "start": 1,
+          "count": 12
+        },
+        "stalk": {
+          "start": 13,
+          "count": 12
+        },
+        "strike_heavy": {
+          "start": 25,
+          "count": 12
+        },
+        "phase_enrage": {
+          "start": 37,
+          "count": 10
+        },
+        "stagger": {
+          "start": 47,
+          "count": 7
+        },
+        "sever_recoil": {
+          "start": 54,
+          "count": 6
+        },
+        "corpse": {
+          "start": 60,
+          "count": 4
+        }
+      },
+      "surfaces": 6,
+      "surface_names": [
+        "torso_base",
+        "core_seal",
+        "weapon_arm",
+        "offhand_arm",
+        "head_crown",
+        "legs_lower"
+      ],
+      "surface_triangles": {
+        "torso_base": 544,
+        "core_seal": 76,
+        "weapon_arm": 206,
+        "offhand_arm": 228,
+        "head_crown": 180,
+        "legs_lower": 152
+      },
+      "tags": [
+        "tag_origin",
+        "tag_center",
+        "tag_head",
+        "tag_weapon",
+        "tag_offhand",
+        "tag_core",
+        "tag_legs",
+        "tag_weakpoint"
+      ],
+      "triangles": 1386,
+      "vertices": 4158,
+      "bounds_rest_m": {
+        "min": [
+          -0.8219,
+          -1.5777,
+          0.0
+        ],
+        "max": [
+          1.3805,
+          1.4396,
+          2.9
+        ],
+        "size": [
+          2.2024,
+          3.0173,
+          2.9
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -1.858,
+          -3.0156,
+          0.0
+        ],
+        "max": [
+          3.5367,
+          2.8719,
+          3.7887
+        ]
+      },
+      "byte_size": 2240884,
+      "forma_preview": "forma_previews/boss_floor_03.png",
+      "forma_parts_watertight": 17,
+      "weak_point": "Incandescent molten furnace firebox blazing behind its heavy iron chest grate",
+      "tell_pose": "Vents slag sparks from its twin boiler stacks while hoisting its pressurized iron piston-hammer overhead",
+      "strike_pose": "Ground-cracking hydraulic pile-driver hammer smash paired with a molten slag-cannon blast",
+      "combat_behavior": "Floor 3 Boiler Juggernaut; hulking iron dreadnought whose piston slams shatter cover and whose slag-cannon fires interceptable ember volleys.",
+      "silhouette_notes": "Broad 2.90 m pressurized cast-iron Boiler Juggernaut echoing Furnace Glutton, Kiru Boiler-Walker & Slag-Pipe Bloater: octagonal riveted boiler chest with barred furnace-grate belly, twin asymmetric smokestacks, massive hydraulic piston-hammer right arm, hexagonal slag-cannon & shield left arm, diving-caisson furnace helm.",
+      "validation": {
+        "valid": true,
+        "frames": 64,
+        "surfaces": 6,
+        "surface_names": [
+          "torso_base",
+          "core_seal",
+          "weapon_arm",
+          "offhand_arm",
+          "head_crown",
+          "legs_lower"
+        ],
+        "triangles": 1386,
+        "vertices": 4158,
+        "height_m": 2.8999,
+        "z_min_m": 0.0,
+        "z_max_m": 2.8999,
+        "tags": [
+          "tag_center",
+          "tag_core",
+          "tag_head",
+          "tag_legs",
+          "tag_offhand",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ],
+        "all_64_frames_verified": true
+      },
+      "md3_sha256": "0fd7116f903d55c7e74bcbb9e9af8f096966dab6ff10902cc8d55a213cf5c777"
+    },
+    {
+      "id": "boss_floor_04",
+      "name": "Frost-Glass Briar Matriarch",
+      "floor": 4,
+      "floor_label": "Floor 4",
+      "district": "Winter Conservatory / Glazed Orchard",
+      "style": "saturn_psx_angular_boss",
+      "build_path": "forma_polyhedral_cage",
+      "floating": false,
+      "target_height_m": 3.3,
+      "model": "models/boss_floor_04.md3",
+      "skin": "skins/boss_floor_04.tga",
+      "skins": [
+        "skins/boss_floor_04.tga"
+      ],
+      "tex_size": 256,
+      "frames": 64,
+      "fps": 15,
+      "attack_peak_frame": 31,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "idle": {
+          "start": 1,
+          "count": 12
+        },
+        "stalk": {
+          "start": 13,
+          "count": 12
+        },
+        "strike_heavy": {
+          "start": 25,
+          "count": 12
+        },
+        "phase_enrage": {
+          "start": 37,
+          "count": 10
+        },
+        "stagger": {
+          "start": 47,
+          "count": 7
+        },
+        "sever_recoil": {
+          "start": 54,
+          "count": 6
+        },
+        "corpse": {
+          "start": 60,
+          "count": 4
+        }
+      },
+      "surfaces": 6,
+      "surface_names": [
+        "torso_base",
+        "core_seal",
+        "weapon_arm",
+        "offhand_arm",
+        "head_crown",
+        "legs_lower"
+      ],
+      "surface_triangles": {
+        "torso_base": 202,
+        "core_seal": 20,
+        "weapon_arm": 276,
+        "offhand_arm": 160,
+        "head_crown": 212,
+        "legs_lower": 192
+      },
+      "tags": [
+        "tag_origin",
+        "tag_center",
+        "tag_head",
+        "tag_weapon",
+        "tag_offhand",
+        "tag_core",
+        "tag_legs",
+        "tag_weakpoint"
+      ],
+      "triangles": 1062,
+      "vertices": 3186,
+      "bounds_rest_m": {
+        "min": [
+          -0.4287,
+          -1.2526,
+          0.0
+        ],
+        "max": [
+          1.5296,
+          1.2526,
+          3.3
+        ],
+        "size": [
+          1.9582,
+          2.5052,
+          3.3
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -1.3971,
+          -2.4572,
+          0.0
+        ],
+        "max": [
+          3.827,
+          2.5381,
+          4.017
+        ]
+      },
+      "byte_size": 1731556,
+      "forma_preview": "forma_previews/boss_floor_04.png",
+      "forma_parts_watertight": 16,
+      "weak_point": "Luminous frost-cyan conservatory prism-heart nestled inside her diamond briar rib-window",
+      "tell_pose": "Draws her jagged stained-glass halberd-crest across her shoulder as her crystalline briar-claw flares",
+      "strike_pose": "Sweeping 2.2 m stained-glass halberd cleave followed by a piercing frost-thorn lance thrust",
+      "combat_behavior": "Floor 4 Winter Conservatory Sovereign; towering razor-sharp reach punishes greedy approaches while shattering her frost-glass limbs unlocks the prism heart.",
+      "silhouette_notes": "Tall 3.30 m Frost-Glass & Bone Briar Matriarch echoing Glasshouse Mantis, Tendril Arachnid & Conservatory Wyrm: 5-spire stained-glass rose-window crown, wasp-waisted glacial-glass corset with briar ribs, 2.2 m jagged stained-glass halberd on right arm, thorny triple-prong crystal claw-buckler on left, tall gothic root-stilt skirt.",
+      "validation": {
+        "valid": true,
+        "frames": 64,
+        "surfaces": 6,
+        "surface_names": [
+          "torso_base",
+          "core_seal",
+          "weapon_arm",
+          "offhand_arm",
+          "head_crown",
+          "legs_lower"
+        ],
+        "triangles": 1062,
+        "vertices": 3186,
+        "height_m": 3.2998,
+        "z_min_m": 0.0,
+        "z_max_m": 3.2998,
+        "tags": [
+          "tag_center",
+          "tag_core",
+          "tag_head",
+          "tag_legs",
+          "tag_offhand",
+          "tag_origin",
+          "tag_weakpoint",
+          "tag_weapon"
+        ],
+        "all_64_frames_verified": true
+      },
+      "md3_sha256": "320fe8010eca0cf7d3fef27b3fef78119a2c0023798256623eb0b086a886be06"
+    }
+  ]
+}

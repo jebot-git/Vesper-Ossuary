@@ -1,0 +1,88 @@
+# Floor 4 Boss: Frost-Glass Briar Matriarch (3.30m tall, facing -Y)
+
+# --- LEGS_LOWER (Tall stately gothic briar-stilt legs & angular root-skirt, z=0) ---
+_l_heel = extrude2d([(-0.15,-0.26),(0.15,-0.26),(0.11,0.18),(-0.11,0.18)], 0.0, 0.15) | move(0.28, -0.02, 0.0)
+_l_stilt = loft([(0.12,[(-0.10,-0.12),(0.10,-0.12),(0.10,0.12),(-0.10,0.12)]), (0.76,[(-0.14,-0.14),(0.14,-0.14),(0.14,0.14),(-0.14,0.14)]), (1.36,[(-0.18,-0.16),(0.18,-0.16),(0.18,0.18),(-0.18,0.18)])], segs=8) | move(0.28, 0.0, 0.0)
+_l_thorn = cone(0.06, 0.01, 0.36, segs=4) | rot(45, 25, 0) | move(0.38, -0.10, 0.80)
+legs_lower__L__secondary = _l_heel | add(_l_stilt) | add(_l_thorn) | mat("briar_leg_l", color=(0.14, 0.19, 0.18), metallic=0.25, roughness=0.65)
+
+_r_heel = extrude2d([(-0.15,-0.26),(0.15,-0.26),(0.11,0.18),(-0.11,0.18)], 0.0, 0.15) | move(-0.28, -0.02, 0.0)
+_r_stilt = loft([(0.12,[(-0.10,-0.12),(0.10,-0.12),(0.10,0.12),(-0.10,0.12)]), (0.76,[(-0.14,-0.14),(0.14,-0.14),(0.14,0.14),(-0.14,0.14)]), (1.36,[(-0.18,-0.16),(0.18,-0.16),(0.18,0.18),(-0.18,0.18)])], segs=8) | move(-0.28, 0.0, 0.0)
+_r_thorn = cone(0.06, 0.01, 0.36, segs=4) | rot(45, -25, 0) | move(-0.38, -0.10, 0.80)
+legs_lower__R__secondary = _r_heel | add(_r_stilt) | add(_r_thorn) | mat("briar_leg_r", color=(0.14, 0.19, 0.18), metallic=0.25, roughness=0.65)
+
+# Flared frost-glass gothic skirt panels anchored at waist & flaring cleanly down to shins
+legs_lower__L__primary = loft([(0.34,[(0.02,-0.24),(0.52,-0.18),(0.54,0.22),(0.02,0.26)]), (1.30,[(0.0,-0.20),(0.34,-0.18),(0.32,0.20),(0.0,0.22)])], segs=8) | mat("glass_skirt_l", color=(0.24, 0.44, 0.50), metallic=0.35, roughness=0.28)
+legs_lower__R__primary = loft([(0.34,[(-0.52,-0.18),(-0.02,-0.24),(-0.02,0.26),(-0.54,0.22)]), (1.30,[(-0.34,-0.18),(0.0,-0.20),(0.0,0.22),(-0.32,0.20)])], segs=8) | mat("glass_skirt_r", color=(0.24, 0.44, 0.50), metallic=0.35, roughness=0.28)
+
+# --- TORSO_BASE (Wasp-waisted frost-glass bodice + flaring stained-glass wing-pauldrons + briar-vine ribs) ---
+_bodice = loft([(1.28,[(-0.34,-0.20),(0.34,-0.20),(0.32,0.22),(-0.32,0.22)]), (1.66,[(-0.22,-0.18),(0.22,-0.18),(0.22,0.20),(-0.22,0.20)]), (2.34,[(-0.50,-0.24),(0.50,-0.24),(0.44,0.28),(-0.44,0.28)])], segs=8)
+_chest_win = box(0.36, 0.34, 0.48) | rot(0, 45, 0) | move(0.0, -0.20, 2.00)
+_wing_l = extrude2d([(0.0,-0.08),(0.68,-0.10),(0.88,0.34),(0.42,0.52),(0.0,0.26)], -0.05, 0.05) | rot(82, 0, -16) | move(0.38, 0.06, 2.22)
+_wing_r = extrude2d([(-0.68,-0.10),(0.0,-0.08),(0.0,0.26),(-0.42,0.52),(-0.88,0.34)], -0.05, 0.05) | rot(82, 0, 16) | move(-0.38, 0.06, 2.22)
+torso_base__primary = _bodice | cut(_chest_win) | add(_wing_l) | add(_wing_r) | mat("frost_glass_bodice", color=(0.26, 0.48, 0.54), metallic=0.4, roughness=0.25)
+
+# Dark briar-thorn corset ribs & sweeping dorsal tendrils (rot BEFORE move!)
+_briar_ribs = box(0.30, 0.06, 0.055) | rot(0, -32, -16) | move(0.18, -0.24, 2.18)
+_briar_ribs = _briar_ribs | add(box(0.30, 0.06, 0.055) | rot(0, 32, -16) | move(0.18, -0.24, 1.82))
+_briar_ribs = _briar_ribs | add(box(0.30, 0.06, 0.055) | rot(0, 32, 16) | move(-0.18, -0.24, 2.18))
+_briar_ribs = _briar_ribs | add(box(0.30, 0.06, 0.055) | rot(0, -32, 16) | move(-0.18, -0.24, 1.82))
+_briar_ribs = _briar_ribs | add(cone(0.065, 0.01, 0.68, segs=4) | rot(-32, 22, 0) | move(0.24, 0.24, 2.34))
+_briar_ribs = _briar_ribs | add(cone(0.065, 0.01, 0.68, segs=4) | rot(-32, -22, 0) | move(-0.24, 0.24, 2.34))
+torso_base__secondary = _briar_ribs | mat("briar_vines", color=(0.15, 0.21, 0.19), metallic=0.2, roughness=0.68)
+
+# --- CORE_SEAL (Prismatic frost-cyan diamond heart-crystal nested in chest window) ---
+_prism_u = cone(0.17, 0.01, 0.25, segs=4, z0=0.0) | move(0.0, -0.20, 2.00)
+_prism_d = cone(0.01, 0.17, 0.25, segs=4, z0=-0.25) | move(0.0, -0.20, 2.00)
+core_seal__weak_accent = _prism_u | add(_prism_d) | mat("prism_heart", color=(0.40, 0.88, 1.0), metallic=0.1, roughness=0.15)
+
+# --- HEAD_CROWN (5-spire frost-glass sunburst halberd-crown + stained-glass halo + narrow bone mask + cyan eyes) ---
+_neck_f = cyl(0.10, 0.18, segs=6, z0=0.0) | move(0.0, 0.0, 2.30)
+_mask = loft([(2.40,[(-0.10,-0.12),(0.10,-0.12),(0.12,0.10),(-0.12,0.10)]), (2.68,[(-0.16,-0.16),(0.16,-0.16),(0.16,0.14),(-0.16,0.14)]), (2.82,[(-0.12,-0.10),(0.12,-0.10),(0.12,0.12),(-0.12,0.12)])], segs=8)
+_spire_c = cone(0.08, 0.01, 0.56, segs=4, z0=0.0) | move(0.0, 0.0, 2.74)
+_spire_l1 = cone(0.065, 0.01, 0.48, segs=4, z0=0.0) | rot(0, 28, 0) | move(0.12, 0.0, 2.76)
+_spire_r1 = cone(0.065, 0.01, 0.48, segs=4, z0=0.0) | rot(0, -28, 0) | move(-0.12, 0.0, 2.76)
+_spire_l2 = cone(0.055, 0.01, 0.40, segs=4, z0=0.0) | rot(0, 58, 0) | move(0.16, 0.0, 2.72)
+_spire_r2 = cone(0.055, 0.01, 0.40, segs=4, z0=0.0) | rot(0, -58, 0) | move(-0.16, 0.0, 2.72)
+head_crown__bone_horn = _neck_f | add(_mask) | add(_spire_c) | add(_spire_l1) | add(_spire_r1) | add(_spire_l2) | add(_spire_r2) | mat("frost_crown_bone", color=(0.84, 0.90, 0.92), metallic=0.15, roughness=0.45)
+
+# Stained-glass fan halo seated directly behind her crown
+head_crown__primary = extrude2d([(-0.24,0.0),(0.24,0.0),(0.40,0.20),(0.0,0.40),(-0.40,0.20)], -0.04, 0.04) | rot(90, 0, 0) | move(0.0, 0.10, 2.70) | mat("stained_halo", color=(0.28, 0.54, 0.62), metallic=0.35, roughness=0.22)
+head_crown__weak_accent = (box(0.05, 0.05, 0.035) | move(-0.06, -0.17, 2.64)) | add(box(0.05, 0.05, 0.035) | move(0.06, -0.17, 2.64)) | mat("glacial_eyes", color=(0.42, 0.92, 1.0), metallic=0.0, roughness=0.15)
+
+# --- WEAPON_ARM (Right -X connected briar-arm wielding towering 2.2m stained-glass halberd-crest) ---
+_r_sh = cyl(0.13, 0.24, segs=6, axis=x) | move(-0.54, 0.0, 2.20)
+_r_uarm = box(0.17, 0.17, 0.68) | rot(10, -14, 0) | move(-0.64, -0.06, 1.92)
+_r_elbow = cyl(0.11, 0.20, segs=6, axis=x) | move(-0.72, -0.14, 1.60)
+_r_farm = box(0.15, 0.15, 0.62) | rot(64, -6, 0) | move(-0.77, -0.36, 1.50)
+_r_hand = box(0.17, 0.20, 0.18) | move(-0.82, -0.62, 1.38)
+# Build entire halberd assembly in local Z-up coordinates around grip (0,0,0), then tilt & place in hand!
+_pole_local = cyl(0.044, 2.15, segs=6, z0=-0.75)
+_butt_spike = cone(0.065, 0.01, 0.26, segs=4) | rot(180, 0, 0) | move(0.0, 0.0, -0.75)
+_halberd_shaft = (_pole_local | add(_butt_spike)) | rot(22, 0, 0) | move(-0.82, -0.62, 1.38)
+weapon_arm__secondary = _r_sh | add(_r_uarm) | add(_r_elbow) | add(_r_farm) | add(_r_hand) | add(_halberd_shaft) | mat("halberd_shaft", color=(0.15, 0.21, 0.19), metallic=0.25, roughness=0.62)
+
+# Jagged stained-glass gothic halberd axe-crest & spearhead tip built in exact same local frame!
+_axe_local = extrude2d([
+  (0.0, 0.62), (0.48, 0.44), (0.64, 0.84), (0.48, 1.24),
+  (0.18, 1.12), (0.0, 1.22), (-0.32, 0.96), (-0.12, 0.78)
+], -0.035, 0.035) | rot(90, 0, -90)
+_tip_local = cone(0.09, 0.01, 0.56, segs=4, z0=1.32)
+weapon_arm__bone_horn = (_axe_local | add(_tip_local)) | rot(22, 0, 0) | move(-0.82, -0.62, 1.38) | mat("halberd_blade", color=(0.82, 0.90, 0.94), metallic=0.45, roughness=0.28)
+weapon_arm__weak_accent = (box(0.09, 0.14, 0.24) | move(0.0, -0.10, 0.90)) | rot(22, 0, 0) | move(-0.82, -0.62, 1.38) | mat("halberd_gem", color=(0.45, 0.92, 1.0), metallic=0.1, roughness=0.15)
+
+# --- OFFHAND_ARM (Left +X connected thorny crystalline briar-claw + frost-glass wing-buckler) ---
+_l_sh = cyl(0.13, 0.24, segs=6, axis=x) | move(0.54, 0.0, 2.20)
+_l_uarm = box(0.17, 0.17, 0.68) | rot(10, 14, 0) | move(0.64, -0.06, 1.92)
+_l_elbow = cyl(0.11, 0.20, segs=6, axis=x) | move(0.72, -0.14, 1.60)
+_l_farm = box(0.15, 0.15, 0.62) | rot(64, 6, 0) | move(0.77, -0.36, 1.50)
+_l_hand = box(0.18, 0.20, 0.18) | move(0.82, -0.62, 1.38)
+offhand_arm__secondary = _l_sh | add(_l_uarm) | add(_l_elbow) | add(_l_farm) | add(_l_hand) | mat("briar_arm_l", color=(0.15, 0.21, 0.19), metallic=0.25, roughness=0.65)
+
+_buckler = extrude2d([(-0.04,-0.32),(0.08,-0.24),(0.14,0.0),(0.08,0.24),(-0.04,0.32)], -0.46, 0.46) | rot(18, 0, 0) | move(0.92, -0.42, 1.50)
+offhand_arm__primary = _buckler | mat("frost_buckler", color=(0.28, 0.52, 0.58), metallic=0.4, roughness=0.22)
+
+_thorn1 = cone(0.052, 0.008, 0.66, segs=4) | rot(106, -12, 0) | move(0.72, -0.70, 1.36)
+_thorn2 = cone(0.058, 0.008, 0.80, segs=4) | rot(100, 0, 0) | move(0.82, -0.72, 1.38)
+_thorn3 = cone(0.052, 0.008, 0.66, segs=4) | rot(106, 12, 0) | move(0.92, -0.70, 1.36)
+offhand_arm__bone_horn = _thorn1 | add(_thorn2) | add(_thorn3) | mat("crystal_claws", color=(0.84, 0.92, 0.95), metallic=0.35, roughness=0.28)

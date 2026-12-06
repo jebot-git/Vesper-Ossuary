@@ -1,0 +1,91 @@
+# Floor 2 Boss: Sutured Vivisection Colossus (3.15m tall, facing -Y)
+
+# --- LEGS_LOWER (Stitched cadaver legs braced in iron surgical calipers, z=0) ---
+_l_foot = box(0.36, 0.50, 0.16) | move(0.38, -0.06, 0.08)
+_l_calf = loft([(0.14,[(-0.16,-0.16),(0.16,-0.16),(0.16,0.18),(-0.16,0.18)]), (0.64,[(-0.19,-0.18),(0.19,-0.18),(0.20,0.20),(-0.20,0.20)]), (1.14,[(-0.22,-0.20),(0.22,-0.20),(0.22,0.22),(-0.22,0.22)])], segs=8) | move(0.38, 0.0, 0.0)
+legs_lower__L__primary = _l_foot | add(_l_calf) | mat("flesh_leg_l", color=(0.48, 0.36, 0.33), metallic=0.0, roughness=0.78)
+
+_r_foot = box(0.36, 0.50, 0.16) | move(-0.38, -0.06, 0.08)
+_r_calf = loft([(0.14,[(-0.16,-0.16),(0.16,-0.16),(0.16,0.18),(-0.16,0.18)]), (0.64,[(-0.19,-0.18),(0.19,-0.18),(0.20,0.20),(-0.20,0.20)]), (1.14,[(-0.22,-0.20),(0.22,-0.20),(0.22,0.22),(-0.22,0.22)])], segs=8) | move(-0.38, 0.0, 0.0)
+legs_lower__R__primary = _r_foot | add(_r_calf) | mat("flesh_leg_r", color=(0.48, 0.36, 0.33), metallic=0.0, roughness=0.78)
+
+legs_lower__L__secondary = (box(0.08, 0.10, 0.96) | move(0.58, 0.0, 0.62)) | add(box(0.46, 0.42, 0.10) | move(0.38, 0.0, 0.62)) | add(box(0.44, 0.40, 0.09) | move(0.38, 0.0, 0.24)) | mat("caliper_l", color=(0.36, 0.40, 0.44), metallic=0.8, roughness=0.4)
+legs_lower__R__secondary = (box(0.08, 0.10, 0.96) | move(-0.58, 0.0, 0.62)) | add(box(0.46, 0.42, 0.10) | move(-0.38, 0.0, 0.62)) | add(box(0.44, 0.40, 0.09) | move(-0.38, 0.0, 0.24)) | mat("caliper_r", color=(0.36, 0.40, 0.44), metallic=0.8, roughness=0.4)
+
+# --- TORSO_BASE (Hunched cadaver torso + asymmetric tumour hump + steel specimen rack + 5 pairs flaring ribs) ---
+_waist = loft([(1.10,[(-0.50,-0.28),(0.50,-0.28),(0.48,0.30),(-0.48,0.30)]), (1.50,[(-0.44,-0.28),(0.44,-0.28),(0.46,0.34),(-0.46,0.34)]), (2.28,[(-0.68,-0.30),(0.68,-0.30),(0.64,0.48),(-0.64,0.48)])], segs=8)
+_vitrine_cut = box(0.54, 0.46, 0.72) | move(0.0, -0.26, 1.88)
+_hump_l = loft([(2.10,[(-0.24,-0.22),(0.38,-0.22),(0.38,0.38),(-0.24,0.38)]), (2.68,[(-0.14,-0.12),(0.28,-0.12),(0.26,0.28),(-0.14,0.28)])], segs=8) | move(0.32, 0.12, 0.0)
+torso_base__primary = _waist | cut(_vitrine_cut) | add(_hump_l) | mat("sutured_flesh", color=(0.49, 0.36, 0.34), metallic=0.0, roughness=0.76)
+
+_frame_top = box(1.42, 0.14, 0.12) | move(0.0, 0.24, 2.50)
+_post_l = box(0.12, 0.14, 0.90) | move(0.64, 0.24, 2.10)
+_post_r = box(0.12, 0.14, 0.90) | move(-0.64, 0.24, 2.10)
+_vitrine_cap_t = cyl(0.28, 0.10, segs=8, z0=0.0) | move(0.0, -0.22, 2.20)
+_vitrine_cap_b = cyl(0.28, 0.10, segs=8, z0=0.0) | move(0.0, -0.22, 1.48)
+torso_base__secondary = _frame_top | add(_post_l) | add(_post_r) | add(_vitrine_cap_t) | add(_vitrine_cap_b) | mat("surgical_steel", color=(0.38, 0.43, 0.48), metallic=0.85, roughness=0.35)
+
+# 5 pairs of flaring external ribs + dorsal vertebral spikes (rot BEFORE move!)
+_ribs = box(0.34, 0.07, 0.06) | rot(0, -16, -28) | move(0.36, -0.34, 2.14)
+_ribs = _ribs | add(box(0.38, 0.07, 0.06) | rot(0, -10, -26) | move(0.38, -0.36, 1.98))
+_ribs = _ribs | add(box(0.38, 0.07, 0.06) | rot(0, -4, -24) | move(0.38, -0.36, 1.82))
+_ribs = _ribs | add(box(0.34, 0.07, 0.06) | rot(0, 4, -22) | move(0.35, -0.34, 1.66))
+_ribs = _ribs | add(box(0.30, 0.07, 0.06) | rot(0, 10, -20) | move(0.31, -0.30, 1.50))
+_ribs = _ribs | add(box(0.34, 0.07, 0.06) | rot(0, 16, 28) | move(-0.36, -0.34, 2.14))
+_ribs = _ribs | add(box(0.38, 0.07, 0.06) | rot(0, 10, 26) | move(-0.38, -0.36, 1.98))
+_ribs = _ribs | add(box(0.38, 0.07, 0.06) | rot(0, 4, 24) | move(-0.38, -0.36, 1.82))
+_ribs = _ribs | add(box(0.34, 0.07, 0.06) | rot(0, -4, 22) | move(-0.35, -0.34, 1.66))
+_ribs = _ribs | add(box(0.30, 0.07, 0.06) | rot(0, -10, 20) | move(-0.31, -0.30, 1.50))
+_ribs = _ribs | add(cone(0.08, 0.015, 0.42, segs=4) | rot(-28, 0, 0) | move(0.0, 0.46, 2.46))
+_ribs = _ribs | add(cone(0.075, 0.015, 0.36, segs=4) | rot(-45, 0, 0) | move(0.0, 0.52, 2.14))
+_ribs = _ribs | add(cone(0.07, 0.015, 0.30, segs=4) | rot(-62, 0, 0) | move(0.0, 0.46, 1.80))
+torso_base__bone_horn = _ribs | mat("specimen_bone", color=(0.86, 0.82, 0.70), metallic=0.0, roughness=0.65)
+
+# --- CORE_SEAL (Octagonal glass specimen jar + pulsing crimson heart crystal inside) ---
+_jar = cyl(0.22, 0.64, segs=8, z0=0.0) | move(0.0, -0.22, 1.56)
+_heart_u = cone(0.17, 0.04, 0.24, segs=6, z0=0.0) | move(0.0, -0.32, 1.88)
+_heart_d = cone(0.04, 0.17, 0.24, segs=6, z0=-0.24) | move(0.0, -0.32, 1.88)
+core_seal__weak_accent = _jar | add(_heart_u) | add(_heart_d) | mat("specimen_core", color=(0.92, 0.18, 0.22), metallic=0.1, roughness=0.2)
+
+# --- HEAD_CROWN (Bolted dual-cranium vivisection head + surgical speculum arch + central lamp) ---
+_neck_col = cyl(0.18, 0.22, segs=6, z0=0.0) | move(0.0, 0.0, 2.24)
+_speculum = (extrude2d([(-0.34,-0.18),(0.34,-0.18),(0.38,0.20),(-0.38,0.20)], 2.40, 2.94) | cut(box(0.52, 0.44, 0.34) | move(0.0, -0.10, 2.66)))
+_crown_spike_l = cone(0.06, 0.01, 0.32, segs=4, z0=0.0) | move(0.24, 0.0, 2.88)
+_crown_spike_r = cone(0.06, 0.01, 0.32, segs=4, z0=0.0) | move(-0.24, 0.0, 2.88)
+_crown_apex = cone(0.075, 0.01, 0.38, segs=4, z0=0.0) | move(0.0, 0.02, 2.86)
+head_crown__secondary = _neck_col | add(_speculum) | add(_crown_spike_l) | add(_crown_spike_r) | add(_crown_apex) | mat("head_speculum", color=(0.38, 0.44, 0.50), metallic=0.85, roughness=0.35)
+
+# Twin fused skulls nested INSIDE the speculum frame (rot BEFORE move!)
+_skull_l = box(0.20, 0.22, 0.28) | rot(0, 8, -10) | move(0.15, -0.10, 2.66)
+_skull_r = box(0.20, 0.22, 0.28) | rot(0, -8, 10) | move(-0.15, -0.10, 2.66)
+_jaw_wide = extrude2d([(-0.26,-0.22),(0.26,-0.22),(0.18,0.06),(-0.18,0.06)], 2.38, 2.52) | move(0.0, -0.06, 0.0)
+head_crown__bone_horn = _skull_l | add(_skull_r) | add(_jaw_wide) | mat("dual_skulls", color=(0.88, 0.83, 0.72), metallic=0.0, roughness=0.65)
+
+head_crown__weak_accent = cyl(0.095, 0.16, segs=6, axis=y) | move(0.0, -0.22, 2.74) | mat("theatre_optic", color=(0.98, 0.24, 0.22), metallic=0.0, roughness=0.18)
+
+# --- WEAPON_ARM (Right -X connected grafted surgical truss arm + giant twin-blade scissor pincer-scythe) ---
+_sh_r = cyl(0.18, 0.28, segs=6, axis=x) | move(-0.68, 0.0, 2.12)
+_arm_r_up = box(0.24, 0.24, 0.68) | rot(10, -16, 0) | move(-0.82, -0.06, 1.82)
+_elbow_r = cyl(0.16, 0.26, segs=6, axis=x) | move(-0.92, -0.14, 1.48)
+_arm_r_lo = box(0.22, 0.22, 0.64) | rot(64, -8, 0) | move(-0.98, -0.40, 1.34)
+_pivot_drum = cyl(0.18, 0.28, segs=6, axis=x) | move(-1.02, -0.70, 1.20)
+weapon_arm__secondary = _sh_r | add(_arm_r_up) | add(_elbow_r) | add(_arm_r_lo) | add(_pivot_drum) | mat("truss_r", color=(0.40, 0.45, 0.50), metallic=0.8, roughness=0.4)
+
+# Twin opposing curved surgical scythe-shear blades bolted directly into _pivot_drum!
+_shear_upper = extrude2d([(0.0,-0.06),(0.72,-0.16),(1.28,-0.02),(1.08,0.18),(0.60,0.12),(0.0,0.12)], -0.04, 0.04) | rot(90, 0, -90) | rot(20, 0, 0) | move(-1.02, -0.74, 1.24)
+_shear_lower = extrude2d([(0.0,-0.12),(0.68,-0.18),(1.22,0.06),(0.96,0.22),(0.52,0.08),(0.0,0.04)], -0.04, 0.04) | rot(90, 0, -90) | rot(62, 0, 0) | move(-1.02, -0.74, 1.14)
+weapon_arm__bone_horn = _shear_upper | add(_shear_lower) | mat("pincer_blades", color=(0.88, 0.84, 0.74), metallic=0.35, roughness=0.45)
+
+# --- OFFHAND_ARM (Left +X connected bloated sutured flesh arm + iron clamps + 3 splayed scalpel-claws) ---
+_sh_l = box(0.32, 0.30, 0.30) | move(0.68, 0.0, 2.08)
+_arm_l_up = box(0.28, 0.26, 0.68) | rot(10, 16, 0) | move(0.84, -0.06, 1.78)
+_arm_l_lo = box(0.24, 0.24, 0.62) | rot(60, 8, 0) | move(0.96, -0.34, 1.34)
+_hand_l = box(0.28, 0.24, 0.22) | move(1.02, -0.62, 1.18)
+offhand_arm__primary = _sh_l | add(_arm_l_up) | add(_arm_l_lo) | add(_hand_l) | mat("flesh_arm_l", color=(0.50, 0.36, 0.34), metallic=0.0, roughness=0.78)
+
+offhand_arm__secondary = (box(0.34, 0.32, 0.14) | move(0.86, -0.10, 1.62)) | add(box(0.32, 0.28, 0.14) | move(1.00, -0.50, 1.24)) | mat("arm_clamps_l", color=(0.38, 0.42, 0.48), metallic=0.82, roughness=0.38)
+
+_claw1 = cone(0.06, 0.008, 0.66, segs=4) | rot(106, -12, 0) | move(0.90, -0.72, 1.16)
+_claw2 = cone(0.068, 0.008, 0.76, segs=4) | rot(100, 0, 0) | move(1.02, -0.74, 1.18)
+_claw3 = cone(0.06, 0.008, 0.66, segs=4) | rot(106, 12, 0) | move(1.14, -0.72, 1.16)
+offhand_arm__bone_horn = _claw1 | add(_claw2) | add(_claw3) | mat("scalpel_claws", color=(0.88, 0.84, 0.74), metallic=0.3, roughness=0.45)

@@ -29,7 +29,8 @@ enum class HitZone : uint8_t {
     WeaponArm = 1,
     LegsStilts = 2,
     CoreSeal = 3,
-    Count = 4,
+    OffhandArm = 4,
+    Count = 5,
 };
 
 inline constexpr std::string_view hitZoneName(HitZone z) noexcept {
@@ -38,9 +39,50 @@ inline constexpr std::string_view hitZoneName(HitZone z) noexcept {
         case HitZone::WeaponArm:  return "weapon_arm";
         case HitZone::LegsStilts: return "legs_stilts";
         case HitZone::CoreSeal:   return "core_seal";
+        case HitZone::OffhandArm: return "offhand_arm";
         case HitZone::Count:      return "count";
     }
     return "unknown";
+}
+
+enum class BossStage : uint8_t {
+    None = 0,
+    Stage1 = 1, // 100%-66% HP, intact
+    Stage2 = 2, // 66%-33% HP OR >= 1 major limb severed
+    Stage3 = 3, // < 33% HP OR >= 2 limbs severed (Core Seal splits open!)
+};
+
+inline constexpr std::string_view bossStageName(BossStage s) noexcept {
+    switch (s) {
+        case BossStage::None:   return "none";
+        case BossStage::Stage1: return "stage_1";
+        case BossStage::Stage2: return "stage_2";
+        case BossStage::Stage3: return "stage_3";
+    }
+    return "none";
+}
+
+enum class BossMoveKind : uint8_t {
+    PrimarySweep = 0,  // Heavy telegraphed primary weapon sweep
+    OverheadSlam = 1,  // Cover-crushing overhead slam
+    RangedVolley = 2,  // Floor-themed low-volume dangerous projectile
+    OffhandCleave = 3, // Desperate offhand cleave (after weapon_arm severed)
+    ChargeRush = 4,    // Cover-crushing gap-closing charge
+    LowLungeDrag = 5,  // Frantic low lunging drag (after legs_lower severed)
+    Stage3Combo = 6,   // High-stakes multi-beat Stage 3 combo slam/lunge
+};
+
+inline constexpr std::string_view bossMoveName(BossMoveKind m) noexcept {
+    switch (m) {
+        case BossMoveKind::PrimarySweep:  return "primary_sweep";
+        case BossMoveKind::OverheadSlam:  return "overhead_slam";
+        case BossMoveKind::RangedVolley:  return "ranged_volley";
+        case BossMoveKind::OffhandCleave: return "offhand_cleave";
+        case BossMoveKind::ChargeRush:    return "charge_rush";
+        case BossMoveKind::LowLungeDrag:  return "low_lunge_drag";
+        case BossMoveKind::Stage3Combo:   return "stage3_combo";
+    }
+    return "primary_sweep";
 }
 
 enum class PhysiologyStage : uint8_t {
@@ -406,6 +448,7 @@ struct ZoneState {
     bool bile_softened = false;
     bool cauterized = false;
     bool seam_revealed = false;
+    bool enabled = true;
 
     float integrityFraction() const noexcept {
         return max_integrity > 0.f ? std::clamp(integrity / max_integrity, 0.f, 1.f) : 0.f;
@@ -428,6 +471,7 @@ struct AnatomyState {
 
     bool guard_broken = false;
     bool primary_tell_disarmed = false;
+    bool offhand_disarmed = false;
     bool legs_crippled = false;
     bool grounded_coup_de_grace_open = false;
     bool core_ruptured = false;
@@ -439,6 +483,14 @@ struct AnatomyState {
     float poise_cooldown_s = 0.f;
     float parry_counter_timer_s = 0.f;
     int detached_parts = 0;
+
+    // Floor Boss multistage combat state
+    bool is_boss = false;
+    int boss_floor = -1; // 0..7
+    BossStage boss_stage = BossStage::None;
+    float phase_enrage_timer_s = 0.f;
+    float sever_recoil_timer_s = 0.f;
+    float boss_torso_min_y_m = 0.f;
 
     // Wall & ceiling crawling state (Req 4)
     CrawlSurface crawl_surface = CrawlSurface::Floor;
@@ -468,7 +520,12 @@ struct AnatomyState {
         facing_yaw = yaw;
         archetype = arch;
         is_swarmer = swarmer;
-        height_m = std::clamp(enemy_height, 1.25f, 3.20f);
+        is_boss = false;
+        boss_floor = -1;
+        boss_stage = BossStage::None;
+        phase_enrage_timer_s = 0.f;
+        sever_recoil_timer_s = 0.f;
+        height_m = std::clamp(enemy_height, 1.25f, 3.45f);
         if (is_swarmer) {
             // Individual swarmers sit in the crisp 26-38 HP band so 1-2 solid melee
             // slashes or 1 bullet cleanly dismembers and kills each swarmer.
@@ -483,6 +540,7 @@ struct AnatomyState {
         guard = max_guard;
         guard_broken = false;
         primary_tell_disarmed = false;
+        offhand_disarmed = false;
         legs_crippled = false;
         grounded_coup_de_grace_open = false;
         core_ruptured = false;
@@ -517,21 +575,165 @@ struct AnatomyState {
         const float swarmRadBoost = is_swarmer ? 0.08f : 0.f;
         zones[static_cast<size_t>(HitZone::HeadBell)] = ZoneState{
             HitZone::HeadBell, 44.f * hpScale, 44.f * hpScale, is_swarmer ? 0.10f : 0.24f,
-            {0.00f, 1.62f, 0.04f}, 0.26f + swarmRadBoost, {0.f, 1.f, 0.f}, false, false, false, false
+            {0.00f, 1.62f, 0.04f}, 0.26f + swarmRadBoost, {0.f, 1.f, 0.f}, false, false, false, false, true
         };
         zones[static_cast<size_t>(HitZone::WeaponArm)] = ZoneState{
             HitZone::WeaponArm, 48.f * hpScale, 48.f * hpScale, is_swarmer ? 0.10f : 0.26f,
             {0.40f, 1.16f, 0.14f}, 0.27f + swarmRadBoost, iron::unit({0.70f, 0.70f, 0.f}, {0.f, 1.f, 0.f}),
-            false, false, false, false
+            false, false, false, false, true
         };
         zones[static_cast<size_t>(HitZone::LegsStilts)] = ZoneState{
             HitZone::LegsStilts, 46.f * hpScale, 46.f * hpScale, is_swarmer ? 0.08f : 0.20f,
-            {0.00f, 0.45f, 0.02f}, 0.30f + swarmRadBoost, {0.f, 1.f, 0.f}, false, false, false, false
+            {0.00f, 0.45f, 0.02f}, 0.30f + swarmRadBoost, {0.f, 1.f, 0.f}, false, false, false, false, true
         };
         zones[static_cast<size_t>(HitZone::CoreSeal)] = ZoneState{
             HitZone::CoreSeal, 68.f * hpScale, 68.f * hpScale, is_swarmer ? 0.22f : 0.58f,
-            {0.00f, 1.10f, 0.10f}, 0.26f + swarmRadBoost, {1.f, 0.f, 0.f}, false, false, false, false
+            {0.00f, 1.10f, 0.10f}, 0.26f + swarmRadBoost, {1.f, 0.f, 0.f}, false, false, false, false, true
         };
+        // OffhandArm is disabled on standard enemies (enabled on multi-surface Floor Bosses).
+        zones[static_cast<size_t>(HitZone::OffhandArm)] = ZoneState{
+            HitZone::OffhandArm, 0.f, 0.f, 0.f,
+            {-0.40f, 1.16f, 0.12f}, 0.24f, iron::unit({-0.70f, 0.70f, 0.f}, {0.f, 1.f, 0.f}),
+            false, false, false, false, false
+        };
+    }
+
+    static float bossMaxHpForFloor(int floor) noexcept {
+        const int f = std::clamp(floor, 0, 7);
+        // Smooth ~260 HP on Floor 1 scaling up to ~420 HP on Floor 8.
+        return std::round(260.f + float(f) * (160.f / 7.f));
+    }
+
+    void resetBoss(Vec3 world_foot, float yaw, int floor, float boss_height = 3.00f) noexcept {
+        const int f = std::clamp(floor, 0, 7);
+        const float scaledHp = bossMaxHpForFloor(f);
+        ArchetypeStats bossArch{EnemyArchetype::Brute, 0.94f + float(f) * 0.02f, 1.0f,
+                                1.32f + float(f) * 0.03f, 1.85f, 3.60f, true,
+                                std::clamp(boss_height, 2.65f, 3.45f)};
+        reset(world_foot, yaw, scaledHp, bossArch.targetHeightM, bossArch, false);
+        is_boss = true;
+        boss_floor = f;
+        boss_stage = BossStage::Stage1;
+        phase_enrage_timer_s = 0.f;
+        sever_recoil_timer_s = 0.f;
+        max_hp = scaledHp;
+        hp = scaledHp;
+
+        // Sturdy boss limbs scaled to floor (severable with deliberate targeted strikes
+        // while armored CoreSeal stays sealed until limbs are severed or Stage 3 is reached).
+        const float limbScale = std::clamp(scaledHp / 260.f, 1.0f, 1.62f);
+        zones[static_cast<size_t>(HitZone::HeadBell)] = ZoneState{
+            HitZone::HeadBell, 76.f * limbScale, 76.f * limbScale, 0.28f,
+            {0.00f, 1.56f, 0.06f}, 0.30f, {0.f, 1.f, 0.f}, false, false, false, false, true
+        };
+        zones[static_cast<size_t>(HitZone::WeaponArm)] = ZoneState{
+            HitZone::WeaponArm, 82.f * limbScale, 82.f * limbScale, 0.30f,
+            {0.48f, 1.12f, 0.16f}, 0.32f, iron::unit({0.70f, 0.70f, 0.f}, {0.f, 1.f, 0.f}),
+            false, false, false, false, true
+        };
+        zones[static_cast<size_t>(HitZone::LegsStilts)] = ZoneState{
+            HitZone::LegsStilts, 80.f * limbScale, 80.f * limbScale, 0.24f,
+            {0.00f, 0.42f, 0.02f}, 0.36f, {0.f, 1.f, 0.f}, false, false, false, false, true
+        };
+        zones[static_cast<size_t>(HitZone::CoreSeal)] = ZoneState{
+            HitZone::CoreSeal, 108.f * limbScale, 108.f * limbScale, 0.68f,
+            {0.00f, 1.04f, 0.14f}, 0.30f, {1.f, 0.f, 0.f}, false, false, false, false, true
+        };
+        zones[static_cast<size_t>(HitZone::OffhandArm)] = ZoneState{
+            HitZone::OffhandArm, 74.f * limbScale, 74.f * limbScale, 0.26f,
+            {-0.48f, 1.12f, 0.14f}, 0.31f, iron::unit({-0.70f, 0.70f, 0.f}, {0.f, 1.f, 0.f}),
+            false, false, false, false, true
+        };
+    }
+
+    BossStage computeBossStage() const noexcept {
+        if (!is_boss) return BossStage::None;
+        const float ratio = hp / std::max(1.f, max_hp);
+        if (ratio < 0.33f || detached_parts >= 2) return BossStage::Stage3;
+        if (ratio < 0.66f || detached_parts >= 1) return BossStage::Stage2;
+        return BossStage::Stage1;
+    }
+
+    // Monotonically escalates boss stage (Stage1 -> Stage2 -> Stage3).
+    // Returns true on a genuine stage shift so runtime can fire roar/stagger VFX.
+    bool updateBossStage() noexcept {
+        if (!is_boss || !alive()) return false;
+        const BossStage target = computeBossStage();
+        if (static_cast<uint8_t>(target) <= static_cast<uint8_t>(boss_stage)) return false;
+        boss_stage = target;
+        phase_enrage_timer_s = std::max(phase_enrage_timer_s, 1.05f);
+        if (boss_stage == BossStage::Stage3) {
+            auto& core = zone(HitZone::CoreSeal);
+            core.seam_revealed = true;
+            core.armor_plating = std::min(core.armor_plating, 0.14f);
+        }
+        return true;
+    }
+
+    // 6-bit MD3 surface visibility mask aligned with BossSurfaceBit in psx_assets.hpp:
+    //   bit 0: torso_base  (always visible)
+    //   bit 1: core_seal   (always visible; glows when exposed!)
+    //   bit 2: weapon_arm  (hidden when WeaponArm severed)
+    //   bit 3: offhand_arm (hidden when OffhandArm severed)
+    //   bit 4: head_crown  (hidden when HeadBell severed)
+    //   bit 5: legs_lower  (hidden when LegsStilts severed)
+    uint32_t bossSurfaceMask() const noexcept {
+        uint32_t mask = (1u << 0) | (1u << 1);
+        if (!zone(HitZone::WeaponArm).severed)  mask |= (1u << 2);
+        if (!zone(HitZone::OffhandArm).severed) mask |= (1u << 3);
+        if (!zone(HitZone::HeadBell).severed)   mask |= (1u << 4);
+        if (!zone(HitZone::LegsStilts).severed) mask |= (1u << 5);
+        return mask;
+    }
+
+    float bossPostureDropM() const noexcept {
+        if (!is_boss || !legs_crippled) return 0.f;
+        return (boss_torso_min_y_m > 0.05f) ? boss_torso_min_y_m : (height_m * 0.28f);
+    }
+
+    // Dynamic multistage & limb-loss-mutated boss moveset selector.
+    BossMoveKind chooseBossMove(uint32_t attackSerial, float distToPlayerM) const noexcept {
+        if (!is_boss) return BossMoveKind::PrimarySweep;
+        const BossStage st = (boss_stage == BossStage::None) ? computeBossStage() : boss_stage;
+
+        // Legs severed -> frantic low lunging drags & cover-crushing slams!
+        if (legs_crippled) {
+            if (st == BossStage::Stage3 && (attackSerial % 3u == 2u)) return BossMoveKind::Stage3Combo;
+            if (distToPlayerM > 3.6f && !bell_shattered && (attackSerial % 3u == 1u)) return BossMoveKind::RangedVolley;
+            return (attackSerial % 2u == 0u) ? BossMoveKind::LowLungeDrag : BossMoveKind::OverheadSlam;
+        }
+
+        // Stage 3 (< 33% HP OR >= 2 limbs severed): accelerates into multi-beat combos & charges!
+        if (st == BossStage::Stage3) {
+            if (distToPlayerM > 4.2f && (attackSerial % 3u == 2u)) return BossMoveKind::ChargeRush;
+            if (primary_tell_disarmed && !offhand_disarmed && (attackSerial % 3u == 1u)) return BossMoveKind::OffhandCleave;
+            return (attackSerial % 2u == 0u) ? BossMoveKind::Stage3Combo : BossMoveKind::OverheadSlam;
+        }
+
+        // Stage 2 (66%-33% HP OR >= 1 limb severed): limb loss visibly mutates moveset!
+        if (st == BossStage::Stage2) {
+            if (primary_tell_disarmed) {
+                // Lost weapon_arm -> desperate offhand cleaves & cover-crushing charges!
+                if (!offhand_disarmed && (attackSerial % 2u == 0u)) return BossMoveKind::OffhandCleave;
+                return BossMoveKind::ChargeRush;
+            }
+            if (bell_shattered) {
+                // Lost head_crown -> disrupted ranged aim, heavier melee slams & charges!
+                if (distToPlayerM > 3.4f && (attackSerial % 3u == 2u)) return BossMoveKind::RangedVolley;
+                return (attackSerial % 2u == 0u) ? BossMoveKind::OverheadSlam : BossMoveKind::ChargeRush;
+            }
+            if (distToPlayerM > 3.6f && (attackSerial % 3u == 1u)) return BossMoveKind::RangedVolley;
+            if (attackSerial % 3u == 0u) return BossMoveKind::OverheadSlam;
+            if (attackSerial % 3u == 1u) return BossMoveKind::ChargeRush;
+            return BossMoveKind::PrimarySweep;
+        }
+
+        // Stage 1 (100%-66% HP, intact): heavy telegraphed primary sweeps, overhead slams,
+        // and low-volume floor-themed ranged projectiles (fires ranged when player takes mid/far cover).
+        if (distToPlayerM >= 2.85f && (attackSerial % 2u == 0u)) return BossMoveKind::RangedVolley;
+        if (attackSerial % 3u == 1u) return BossMoveKind::OverheadSlam;
+        if (attackSerial % 3u == 2u) return BossMoveKind::RangedVolley;
+        return BossMoveKind::PrimarySweep;
     }
 
     bool alive() const noexcept { return active && hp > 0.f && !core_ruptured; }
@@ -620,14 +822,16 @@ struct AnatomyState {
     Vec3 zoneWorldPos(HitZone z) const noexcept {
         const float s = heightScale();
         Vec3 local = zone(z).local_offset * s;
-        if (grounded_coup_de_grace_open && z != HitZone::LegsStilts && !isWallOrCeilingCrawling()) {
+        if (is_boss && legs_crippled && z != HitZone::LegsStilts && !isWallOrCeilingCrawling()) {
+            local.y = std::max(0.38f, local.y - bossPostureDropM());
+        } else if (grounded_coup_de_grace_open && z != HitZone::LegsStilts && !isWallOrCeilingCrawling()) {
             local.y = std::max(0.32f * s, local.y - 0.50f * s);
         }
         return foot + iron::rotate(orientation(), local);
     }
 
     float zoneWorldRadius(HitZone z) const noexcept {
-        return zone(z).radius_m * std::clamp(heightScale(), 0.75f, 1.45f);
+        return zone(z).radius_m * std::clamp(heightScale(), 0.75f, is_boss ? 1.85f : 1.45f);
     }
 
     Vec3 zonePlaneNormalWorld(HitZone z) const noexcept {
@@ -636,6 +840,10 @@ struct AnatomyState {
 
     bool coreSealExposed() const noexcept {
         const auto& cs = zone(HitZone::CoreSeal);
+        if (is_boss) {
+            return cs.seam_revealed || cs.bile_softened || boss_stage == BossStage::Stage3 ||
+                   detached_parts >= 2 || (hp < max_hp * 0.33f);
+        }
         return cs.seam_revealed || cs.bile_softened || grounded_coup_de_grace_open ||
                guard_broken || parry_counter_timer_s > 0.f || detached_parts >= 2 ||
                (hp <= max_hp * 0.45f);
@@ -726,7 +934,7 @@ inline bool isEnemyInDirectFovCone(const AnatomyState& enemy, Vec3 headPos, Vec3
     }
     for (size_t zi = 0; zi < static_cast<size_t>(HitZone::Count); ++zi) {
         const auto z = static_cast<HitZone>(zi);
-        if (enemy.zone(z).severed) continue;
+        if (!enemy.zone(z).enabled || enemy.zone(z).severed) continue;
         if (isPointInDirectFovCone(headPos, fwd, enemy.zoneWorldPos(z), halfAngleDeg)) return true;
     }
     return false;
@@ -802,8 +1010,11 @@ struct SurgicalHitResult {
     bool triggeredSever = false;
     bool triggeredRupture = false;
     bool disarmedPrimary = false;
+    bool disarmedOffhand = false;
     bool crippledLegs = false;
     bool shatteredBell = false;
+    bool bossStageShifted = false;
+    BossStage newBossStage = BossStage::None;
     bool triggeredCrawlFall = false;
     float fallDamage = 0.f;
     bool enemyKilled = false;
@@ -951,6 +1162,7 @@ struct SurgicalEncounter {
         const float wideZoneBonus = std::max(0.f, clampedBodyRad - 0.36f) * 0.55f;
         for (size_t i = 0; i < static_cast<size_t>(HitZone::Count); ++i) {
             const auto z = static_cast<HitZone>(i);
+            if (!enemy.zone(z).enabled) continue;
             const Vec3 zp = enemy.zoneWorldPos(z);
             const float d = distancePointToSegment(zp, segA, segB);
             if (d < bestDist) {
@@ -1007,6 +1219,24 @@ struct SurgicalEncounter {
         slots[static_cast<size_t>(slot)].reset(foot, yaw, maxHp, heightM, arch, swarmer);
     }
 
+    void resetBossSlot(int slot, Vec3 foot, float yaw, int floor, float heightM = 3.00f) noexcept {
+        if (slot < 0 || slot >= static_cast<int>(kMaxSlots)) return;
+        slots[static_cast<size_t>(slot)].resetBoss(foot, yaw, floor, heightM);
+    }
+
+    void syncBossPose(int slot, Vec3 foot, float yaw, int floor, float heightM = 3.00f) noexcept {
+        if (slot < 0 || slot >= static_cast<int>(kMaxSlots)) return;
+        auto& s = slots[static_cast<size_t>(slot)];
+        const int f = std::clamp(floor, 0, 7);
+        if (!s.active || !s.is_boss || s.boss_floor != f) {
+            s.resetBoss(foot, yaw, f, heightM);
+        }
+        s.foot = foot;
+        s.crawl_floor_y = foot.y;
+        s.facing_yaw = yaw;
+        s.height_m = std::clamp(heightM, 2.65f, 3.45f);
+    }
+
     void syncSlotPose(int slot, Vec3 foot, float yaw, float currentHp, float maxHp,
                       float heightM = 1.80f, std::optional<ArchetypeStats> arch = std::nullopt,
                       bool swarmer = false) noexcept {
@@ -1030,7 +1260,7 @@ struct SurgicalEncounter {
             s.foot.y = s.crawl_floor_y + s.crawl_elevation_m;
         }
         s.facing_yaw = yaw;
-        s.height_m = std::clamp(heightM, 1.25f, 3.20f);
+        s.height_m = std::clamp(heightM, 1.25f, 3.45f);
         if (currentHp <= 0.f) {
             s.hp = 0.f;
         } else if (!s.core_ruptured) {
@@ -1110,6 +1340,7 @@ struct SurgicalEncounter {
         HitZone best = preferred;
         for (size_t i = 0; i < static_cast<size_t>(HitZone::Count); ++i) {
             const auto z = static_cast<HitZone>(i);
+            if (!enemy.zone(z).enabled) continue;
             const Vec3 zp = enemy.zoneWorldPos(z);
             float t = 0.5f;
             if (segLen2 > 1e-6f) {
@@ -1137,6 +1368,7 @@ struct SurgicalEncounter {
         HitZone best = (playerEyeHeightM <= kCrouchMaxEyeY) ? HitZone::LegsStilts : HitZone::CoreSeal;
         for (size_t i = 0; i < static_cast<size_t>(HitZone::Count); ++i) {
             const auto z = static_cast<HitZone>(i);
+            if (!enemy.zone(z).enabled) continue;
             const Vec3 zp = enemy.zoneWorldPos(z);
             const float t = iron::dot(zp - rayA, dir);
             if (t < -0.45f) continue;
@@ -1223,11 +1455,12 @@ struct SurgicalEncounter {
         const float effArmor = std::max(0.f, zs.armor_plating * (1.f - in.profile.armor_pierce));
         const bool coreExposedNow = enemy.coreSealExposed();
         const bool heavyRiflePiercer = in.isRanged && in.profile.armor_pierce >= 0.55f;
-        const float sealedCoreRatio = enemy.is_swarmer ? 0.88f : (heavyRiflePiercer ? 0.84f : kSealedCoreHpRatio);
-        const float limbRatio = enemy.is_swarmer ? 1.05f : (heavyRiflePiercer ? 0.92f : kLimbHpRatio);
+        const float sealedCoreRatio = enemy.is_swarmer ? 0.88f : (enemy.is_boss ? 0.34f : (heavyRiflePiercer ? 0.84f : kSealedCoreHpRatio));
+        const float limbRatio = enemy.is_swarmer ? 1.05f : (enemy.is_boss ? 0.46f : (heavyRiflePiercer ? 0.92f : kLimbHpRatio));
+        const float exposedCoreRatio = enemy.is_boss ? 1.65f : kExposedCoreHpRatio;
         const float zoneHpRatio = (in.zone == HitZone::CoreSeal)
-            ? (coreExposedNow ? kExposedCoreHpRatio : sealedCoreRatio)
-            : (zs.severed ? (enemy.is_swarmer ? 0.95f : kSeveredLimbHpRatio) : limbRatio);
+            ? (coreExposedNow ? exposedCoreRatio : sealedCoreRatio)
+            : (zs.severed ? (enemy.is_swarmer ? 0.95f : (enemy.is_boss ? 0.40f : kSeveredLimbHpRatio)) : limbRatio);
         const float finalHp = in.baseHpDamage * hpMult * zoneHpRatio * (1.f - effArmor * 0.5f);
         const float finalSever = in.baseSeverDamage * severMult * (1.f - effArmor);
 
@@ -1250,7 +1483,13 @@ struct SurgicalEncounter {
         const Vec3 planeN = enemy.zonePlaneNormalWorld(in.zone);
 
         // 1. Grounded coup-de-grace instant execution on crippled enemy!
-        if (enemy.grounded_coup_de_grace_open &&
+        //    (On Floor Bosses, grounded coup-de-grace executes only once Stage 3 / low HP < 22%
+        //     or CoreSeal integrity is broken, so severing legs opens the posture & deals massive
+        //     damage instead of trivially 1-shotting a full-HP boss.)
+        const bool bossCanExecute = !enemy.is_boss ||
+            (enemy.boss_stage == BossStage::Stage3 &&
+             (enemy.hp <= enemy.max_hp * 0.22f || enemy.zone(HitZone::CoreSeal).integrity <= 0.f));
+        if (enemy.grounded_coup_de_grace_open && bossCanExecute &&
             (in.isThrust || in.zone == HitZone::CoreSeal || in.zone == HitZone::HeadBell)) {
             enemy.core_ruptured = true;
             enemy.hp = 0.f;
@@ -1267,6 +1506,7 @@ struct SurgicalEncounter {
             spawnSeverVfx(enemy, HitZone::CoreSeal, zonePos, planeN, in.cutDir, true);
         } else if (in.zone == HitZone::CoreSeal &&
                    enemy.coreSealExposed() &&
+                   bossCanExecute &&
                    (in.isThrust || in.profile.armor_pierce >= 0.45f || zs.seam_revealed || zs.integrity <= 0.f ||
                     enemy.detached_parts >= 2)) {
             // 2. Piercing exposed CoreSeal triggers immediate lethal rupture!
@@ -1283,7 +1523,8 @@ struct SurgicalEncounter {
             totalSevers += 1;
             fluidDropsActive = std::min(kFluidDropBudget, fluidDropsActive + 24);
             spawnSeverVfx(enemy, HitZone::CoreSeal, zonePos, planeN, in.cutDir, true);
-        } else if (!zs.severed && zs.integrity <= 0.f) {
+        } else if (!zs.severed && zs.enabled && zs.integrity <= 0.f &&
+                   !(enemy.is_boss && in.zone == HitZone::CoreSeal && !enemy.coreSealExposed())) {
             // 3. Anatomical limb / bell sever with functional enemy degradation!
             zs.severed = true;
             out.triggeredSever = true;
@@ -1291,10 +1532,14 @@ struct SurgicalEncounter {
             enemy.detached_parts += 1;
             totalSevers += 1;
             if (flank) totalFlankSevers += 1;
+            if (enemy.is_boss) {
+                enemy.sever_recoil_timer_s = std::max(enemy.sever_recoil_timer_s, 0.55f);
+            }
             // Arterial shock burst weakens the enemy visibly while leaving >=1 HP
             // for a deliberate surgical finish unless raw HP was already depleted.
             if (enemy.hp > 1.f) {
-                const float burst = enemy.max_hp * kSeverHpBurstFraction;
+                const float burstFrac = enemy.is_boss ? 0.06f : kSeverHpBurstFraction;
+                const float burst = enemy.max_hp * burstFrac;
                 const float nextHp = std::max(1.f, enemy.hp - burst);
                 out.hpDamage += (enemy.hp - nextHp);
                 enemy.hp = nextHp;
@@ -1318,9 +1563,15 @@ struct SurgicalEncounter {
                     out.disarmedPrimary = true;
                     out.tag = "+DISARM SEVER";
                     break;
+                case HitZone::OffhandArm:
+                    enemy.offhand_disarmed = true;
+                    enemy.tryApplyStagger(kWeaponArmStaggerS * 0.90f, !hadPoiseBeforeHit, 2.6f);
+                    out.disarmedOffhand = true;
+                    out.tag = "+OFFHAND SEVER";
+                    break;
                 case HitZone::LegsStilts:
                     enemy.legs_crippled = true;
-                    enemy.advance_speed_mps = enemy.base_advance_speed_mps * 0.50f;
+                    enemy.advance_speed_mps = enemy.base_advance_speed_mps * (enemy.is_boss ? 0.62f : 0.50f);
                     enemy.grounded_coup_de_grace_open = true;
                     enemy.tryApplyStagger(kLegsCrippleStaggerS, !hadPoiseBeforeHit, 2.6f);
                     out.crippledLegs = true;
@@ -1334,6 +1585,15 @@ struct SurgicalEncounter {
             out.tag = "+FLANK SEVER";
         } else if (crouchLeg) {
             out.tag = "+LOW SEVER";
+        }
+
+        // Boss multistage progression escalation (Stage 1 -> Stage 2 -> Stage 3)
+        if (enemy.is_boss && enemy.alive()) {
+            if (enemy.updateBossStage()) {
+                out.bossStageShifted = true;
+                out.newBossStage = enemy.boss_stage;
+                enemy.tryApplyStagger(0.95f, true, 2.2f);
+            }
         }
 
         // 4. Wall/ceiling crawler detachment on crippling injury (LegsStilts severed or HeadBell staggered/shattered).
@@ -1430,6 +1690,8 @@ struct SurgicalEncounter {
             if (e.stagger_timer_s > 0.f) e.stagger_timer_s = std::max(0.f, e.stagger_timer_s - dt);
             if (e.poise_cooldown_s > 0.f) e.poise_cooldown_s = std::max(0.f, e.poise_cooldown_s - dt);
             if (e.parry_counter_timer_s > 0.f) e.parry_counter_timer_s = std::max(0.f, e.parry_counter_timer_s - dt);
+            if (e.phase_enrage_timer_s > 0.f) e.phase_enrage_timer_s = std::max(0.f, e.phase_enrage_timer_s - dt);
+            if (e.sever_recoil_timer_s > 0.f) e.sever_recoil_timer_s = std::max(0.f, e.sever_recoil_timer_s - dt);
             if (e.engagement_timer_s > 0.f) {
                 e.engagement_timer_s = std::max(0.f, e.engagement_timer_s - dt);
                 if (e.engagement_timer_s <= 0.f && !e.struck_by_player &&
@@ -1454,6 +1716,7 @@ struct SurgicalEncounter {
                 dotDamage[i] += (e.hp - nextHp);
                 e.hp = nextHp;
             }
+            if (e.is_boss) e.updateBossStage();
         }
         for (auto it = detachedParts.begin(); it != detachedParts.end();) {
             it->age += dt;
@@ -1551,6 +1814,12 @@ inline EnemyProjectileStyle classifyEnemyProjectile(std::string_view primaryId,
                                                     std::string_view damageTypeName = {}) noexcept {
     auto matchId = [](std::string_view id) noexcept -> std::optional<EnemyProjectileStyle> {
         if (id.empty()) return std::nullopt;
+        // 0. Floor Bosses (boss_floor_01..08): distinct floor-matched low-volume dangerous projectiles!
+        if (id == "boss_floor_01" || id == "boss_floor_05") return EnemyProjectileStyle::Bile;
+        if (id == "boss_floor_02" || id == "boss_floor_07") return EnemyProjectileStyle::BloodSplat;
+        if (id == "boss_floor_03")                          return EnemyProjectileStyle::Acid;
+        if (id == "boss_floor_04" || id == "boss_floor_06") return EnemyProjectileStyle::RangedWeapon;
+        if (id == "boss_floor_08")                          return EnemyProjectileStyle::Magic;
         // 1. BloodSplat: hounds, beasts, stalkers, flayed/bloody corpses & surgical flesh foes
         //    (hound/beast/wolf/stalker & bloody zombie/corpse types NEVER emit Magic or RangedWeapon!)
         if (id == "dorsal_flayed" || id == "theatre_butcher" || id == "chorus_graft" ||

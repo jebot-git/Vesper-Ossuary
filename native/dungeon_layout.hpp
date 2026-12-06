@@ -60,11 +60,19 @@ struct Playspace {
         return std::isfinite(width)&&std::isfinite(depth)&&width>=.60f&&depth>=.60f&&width<=64.f&&depth<=64.f;
     }
 };
-enum class Surface { Stone, Stairs, Bridge, Carrier };
+enum class Surface { Stone, Stairs, Bridge, Carrier, Ramp };
 struct Carrier {
     Vec3 center{},incoming{},outgoing{};
     float halfWidth=0,lowY=0,highY=2.4f,deckY=0,progress=0;
     bool moving=false,aboard=false,targetUpper=false;
+    float travelTime=3.0f,easedProgress=0.f;
+    bool callRequested=false;
+    static float ease(float t){
+        t=std::clamp(t,0.f,1.f);
+        const float s=t*t*(3.f-2.f*t);
+        return .5f*s+.5f*t;
+    }
+    float travelSpan() const { return highY-lowY; }
     bool contains(Vec3 p,float margin=0) const {
         return std::abs(p.x-center.x)<=halfWidth+margin+seamTolerance && std::abs(p.z-center.z)<=halfWidth+margin+seamTolerance;
     }
@@ -73,6 +81,60 @@ struct Carrier {
         return {std::clamp(p.x,center.x-halfWidth,center.x+halfWidth),deckY,
                 std::clamp(p.z,center.z-halfWidth,center.z+halfWidth)};
     }
+    Vec3 callPost(bool upper) const {
+        const Vec3 dir=upper?outgoing:(incoming*-1.f);
+        const Vec3 side{-dir.z,0,dir.x};
+        return center+dir*(halfWidth+.28f)+side*(halfWidth*.78f)+Vec3{0,upper?highY:lowY,0};
+    }
+    void requestCall(bool toUpper) {
+        targetUpper=toUpper;
+        callRequested=true;
+        const bool already=toUpper?(progress>=1.f-1e-4f):(progress<=1e-4f);
+        if(!already)moving=true;
+    }
+};
+struct SpiralStair {
+    Vec3 center{};
+    float innerRadius=.48f,outerRadius=1.80f;
+    float lowY=0.f,highY=2.65f;
+    float startAngle=0.f,sweepAngle=iron::pi;
+    float marginFrac=.04f; // Flat level vestibule margin at both ends of sweep.
+    int stepCount=16;
+    bool descending=false;
+    float rise() const { return std::abs(highY-lowY); }
+    float rawAngleFrac(float x,float z) const {
+        const float ang=std::atan2(z-center.z,x-center.x);
+        const float dir=sweepAngle>=0.f?1.f:-1.f;
+        const float span=std::max(.05f,std::abs(sweepAngle));
+        const float mid=span*.5f;
+        float d=(ang-startAngle)*dir;
+        while(d-mid>iron::pi)d-=2.f*iron::pi;
+        while(d-mid<-iron::pi)d+=2.f*iron::pi;
+        return d/span;
+    }
+    float progressAt(float x,float z) const {
+        const float u=rawAngleFrac(x,z);
+        const float lo=marginFrac,hi=1.f-marginFrac;
+        return std::clamp((u-lo)/std::max(.05f,hi-lo),0.f,1.f);
+    }
+    float heightAt(float x,float z) const {
+        const float t=progressAt(x,z);
+        return descending?(highY-(highY-lowY)*t):(lowY+(highY-lowY)*t);
+    }
+};
+struct SlopedRamp {
+    Vec3 start{},end{},forward{};
+    float halfWidth=0.f,lowY=0.f,highY=1.60f;
+    bool descending=false;
+    float rise() const { return std::abs(highY-lowY); }
+};
+struct DropLedge {
+    Vec3 center{},forward{};
+    float halfWidth=0.f,lowY=0.f,highY=2.20f;
+    bool oneWay=true;
+    float dropHeight() const { return highY-lowY; }
+    float side(Vec3 p) const { return iron::dot({p.x-center.x,0.f,p.z-center.z},forward); }
+    bool onUpperLedge(Vec3 p) const { return side(p)<0.f; }
 };
 // The tracked chord between the two branch doors drives the crossing.
 struct MovingPlatform {
@@ -125,6 +187,28 @@ enum class Service { Vacant, Smithy, Sewing, Dining };
 #undef None
 #endif
 enum class SpecialRoomGlyph : uint8_t { None = 0, Smithy = 1, Sewing = 2, Reliquary = 3, NextFloor = 4 };
+enum class BossCoverMaterial : uint8_t {
+    StonePlinth = 0,
+    IronBarricade = 1,
+    TimberReliquary = 2,
+    BoneOssuary = 3
+};
+struct BossCoverSlot {
+    int index=0;
+    Vec3 position{};
+    float yaw=0.f;
+    float halfWidth=.62f;
+    float halfDepth=.30f;
+    float height=1.32f;
+    uint8_t materialKind=0;
+};
+struct BossObstaclePillar {
+    int index=0;
+    Vec3 center{};
+    float halfWidth=.38f;
+    float halfDepth=.38f;
+    float height=4.40f;
+};
 struct DungeonRoom {
     Service service=Service::Vacant;
     SpecialRoomGlyph specialGlyph=SpecialRoomGlyph::None;
@@ -143,11 +227,23 @@ struct DungeonRoom {
     std::optional<Vec3> hangingVotive;
     bool escherFlight=false,outdoors=false,brokenWall=false;
     bool safeRoom=false,windowAmbushEligible=false,doppelgangerEligible=false;
+    // Spacious Floor Boss Arena metadata (populated when bossArena == true).
+    bool bossArena=false;
+    int bossFloor=-1;
+    bool bossGateSealed=false;
+    float ceilingHeight=2.65f;
+    Vec3 bossSpawnPoint{};
+    std::vector<BossObstaclePillar> bossObstacles;
+    std::vector<BossCoverSlot> bossCoverSlots;
     Gate entry{},exit{};
     std::optional<Gate> branch,crossroad;
     std::vector<Vec3> branchPath,crossroadPath,patrolPosts;
     std::optional<Carrier> carrier;
     std::optional<MovingPlatform> platform;
+    std::optional<SpiralStair> spiralStair;
+    std::optional<SlopedRamp> slopedRamp;
+    std::optional<DropLedge> dropLedge;
+    bool oneWayDrop=false;
     std::vector<WalkRect> floors;
     std::vector<FloorSector> sectors;
     std::vector<WallEdge> edges;
@@ -207,10 +303,11 @@ struct DungeonRoom {
     Vec3 closest(Vec3 p) const {
         Vec3 best=p;float distance=std::numeric_limits<float>::infinity();
         for(const auto& sector:sectors){
-            if(sector.contains(p))return {p.x,sector.corners[0].y,p.z};
+            if(sector.contains(p))return {p.x,spiralStair?spiralStair->heightAt(p.x,p.z):sector.corners[0].y,p.z};
             for(int i=0;i<4;++i){
                 auto a=sector.corners[i],edge=sector.corners[(i+1)%4]-a;
                 auto q=a+edge*std::clamp(iron::dot(p-a,edge)/iron::dot(edge,edge),0.f,1.f);
+                if(spiralStair)q.y=spiralStair->heightAt(q.x,q.z);
                 const float gap=(q.x-p.x)*(q.x-p.x)+(q.z-p.z)*(q.z-p.z);
                 if(gap<distance){best=q;distance=gap;}
             }
@@ -223,12 +320,22 @@ struct DungeonRoom {
         return best;
     }
     float height(float x,float z) const {
-        if(!sectors.empty())return closest({x,0,z}).y;
+        if(!sectors.empty()){
+            if(spiralStair){
+                const auto c=closest({x,0,z});
+                return spiralStair->heightAt(c.x,c.z);
+            }
+            return closest({x,0,z}).y;
+        }
         if(carrier && carrier->contains({x,0,z}))return carrier->deckY;
         if(platform && platform->stairWheel && std::abs(x-platform->center.x)<=platform->halfWidth+seamTolerance &&
            std::abs(z-platform->center.z)<=platform->halfLength+seamTolerance)return platform->center.y;
         for(const auto& r:floors) if(r.contains({x,0,z}))return r.height(x,z);
         return closest({x,0,z}).y;
+    }
+    bool blocksClimbUp(Vec3 from,Vec3 to) const {
+        if(!dropLedge || !dropLedge->oneWay)return false;
+        return height(to.x,to.z)-height(from.x,from.z)>.65f;
     }
     // Liang-Barsky clipping against the floor cells. The union must cover the
     // entire sightline; endpoints on separate arms of a U cannot see through stone.
@@ -258,8 +365,16 @@ struct DungeonRoom {
     }
     bool lineOfSight(Vec3 a,Vec3 b) const {return traversableFraction(a,b)>=.999999f;}
     Vec3 walk(Vec3 from,Vec3 to) const {
+        if(dropLedge && dropLedge->oneWay && height(from.x,from.z)<dropLedge->highY-.50f){
+            const float sTo=dropLedge->side(to);
+            if(sTo<.06f)to=to+dropLedge->forward*(.06f-sTo);
+        }
         float t=traversableFraction(from,to);
-        if(t>=1)return closest(to);
+        if(t>=1){
+            Vec3 dest=closest(to);
+            if(blocksClimbUp(from,dest))return closest(from);
+            return dest;
+        }
         Vec3 hit=closest(from+(to-from)*t);
         auto slide=[&](Vec3 end){return hit+(end-hit)*traversableFraction(hit,end);};
         Vec3 alongX=slide({to.x,hit.y,hit.z}),alongZ=slide({hit.x,hit.y,to.z});
@@ -295,7 +410,13 @@ struct DungeonRoom {
                 if(cleared)break;
             }
         }
-        return closest(best);
+        Vec3 out=closest(best);
+        if(blocksClimbUp(from,out)){
+            const float sOut=dropLedge->side(out);
+            if(sOut<.06f)out=closest(out+dropLedge->forward*(.06f-sOut));
+            if(blocksClimbUp(from,out))return closest(from);
+        }
+        return out;
     }
     // Verify a ladder has unobstructed two-sided navigable floor clearance (not
     // walled-off, diagonal on rectangular slabs, or pinched against a corner).
@@ -472,7 +593,7 @@ class DungeonLayout {
 public:
     // Keep the original arrival, resident and landmark identifiers in the first
     // 24 slots so that saved loose equipment and denizen wounds stay associated.
-    static constexpr int roomsPerDistrict=16,landmarkCount=8*roomsPerDistrict,finalRoom=23;
+    static constexpr int roomsPerDistrict=16,landmarkCount=8*roomsPerDistrict;
     static constexpr int maxPasses=192,roomIdLimit=landmarkCount+16*maxPasses;
     // The second 3,200-ID bank is already used by paired residents in legacy saves.
     static constexpr int annexBase=2*roomIdLimit,annexesPerFloor=5;
@@ -483,9 +604,16 @@ public:
     // paired-resident and annex banks. Each street belongs to one walking wing.
     static constexpr int junctionBase=annexBase+8*annexesPerFloor;
     static constexpr int parallelBase=junctionBase+16*maxPasses;
-    static constexpr int addressLimit=parallelBase+16*maxPasses;
+    // Dedicated spacious Boss Arena bank at the end of every floor (0..7).
+    static constexpr int bossArenaBase=parallelBase+16*maxPasses;
+    static constexpr int bossArenaCount=8;
+    static constexpr int addressLimit=bossArenaBase+bossArenaCount;
+    static constexpr int finalRoom=bossArenaBase+7;
+    static constexpr int bossArenaRoom(int floor){return bossArenaBase+floor;}
+    static constexpr bool isBossArena(int id){return id>=bossArenaBase && id<bossArenaBase+bossArenaCount;}
+    static constexpr int bossFloor(int id){return isBossArena(id)?(id-bossArenaBase):-1;}
     static constexpr bool junction(int id){return id>=junctionBase && id<parallelBase;}
-    static constexpr bool parallel(int id){return id>=parallelBase && id<addressLimit;}
+    static constexpr bool parallel(int id){return id>=parallelBase && id<bossArenaBase;}
     static constexpr int junctionRoom(int wing,int group,int port){return junctionBase+(group*16+wing)*4+port;}
     static constexpr int parallelRoom(int wing,int n){return parallelBase+16*n+wing;}
     static constexpr int primaryPassage(int id){
@@ -511,7 +639,7 @@ public:
     static constexpr bool blindEnd(int id){return isAnnex(id) && (id-annexBase)%annexesPerFloor!=0;}
     static constexpr bool gallery(int id){return id>=landmarkCount && id<roomIdLimit;}
     using WingCounts=std::array<int,16>;
-    static constexpr int district(int id){id=primaryPassage(id);return isAnnex(id)?(id-annexBase)/annexesPerFloor:id>=landmarkCount?((id-landmarkCount)%16)/2:id<24?id/3:(id-24)/13;}
+    static constexpr int district(int id){if(isBossArena(id))return id-bossArenaBase;id=primaryPassage(id);return isAnnex(id)?(id-annexBase)/annexesPerFloor:id>=landmarkCount?((id-landmarkCount)%16)/2:id<24?id/3:(id-24)/13;}
     static constexpr int passage(int wing,int ordinal){return landmarkCount+16*ordinal+wing;}
     static constexpr int ordinal(int id){return (id-landmarkCount)/16;}
     static constexpr int roomId(int level,int slot){
@@ -519,7 +647,7 @@ public:
         return 24+level*13+slot-(slot>9?3:slot>5?2:1);
     }
     static constexpr int slot(int id){
-        if(junction(id) || isAnnex(id))return -1;
+        if(junction(id) || isAnnex(id) || isBossArena(id))return -1;
         id=primaryPassage(id);
         if(id>=landmarkCount)return 16+ordinal(id);
         if(id<24)return id%3==0?0:id%3==1?5:9;
@@ -543,7 +671,7 @@ public:
         return hallId(id);
     }
     static constexpr bool isOutdoors(int id){
-        if(id<0)return false;
+        if(id<0 || isBossArena(id))return false;
         if(isAnnex(id) && !blindEnd(id))return true;
         const int source=primaryPassage(id);
         const int streetBeat=gallery(source)?ordinal(source)%16:-1;
@@ -557,11 +685,11 @@ public:
         return slot(id)==2 || slot(id)==10 || slot(id)==13;
     }
     static constexpr bool isSafeStart(int id){
-        if(id<0 || junction(id) || isAnnex(id) || gallery(primaryPassage(id)))return false;
+        if(id<0 || junction(id) || isAnnex(id) || isBossArena(id) || gallery(primaryPassage(id)))return false;
         return id==0 || slot(id)==0;
     }
     static constexpr bool residentRoom(int id){
-        if(id<=0 || isSafeStart(id))return false;
+        if(id<=0 || isSafeStart(id) || isBossArena(id))return false;
         if(junction(id))return (id-junctionBase)%2==0;
         id=primaryPassage(id);
         if(isAnnex(id))return false;
@@ -573,7 +701,8 @@ public:
     std::pair<int,int> floorStation(int id)const{
         const int d=district(id);
         const int first=(counts[2*d]+15)/16,last=(counts[2*d+1]+15)/16;
-        const int total=10+first+last;
+        const int total=11+first+last;
+        if(isBossArena(id))return {total,total};
         if(parallel(id) || junction(id))return floorStation(primaryPassage(id));
         if(isAnnex(id))return floorStation(annexParent.at(id));
         if(gallery(id)){
@@ -582,11 +711,12 @@ public:
         }
         const int n=slot(id);
         if(n==0)return {1,total};
-        if(n==9)return {total,total};
+        if(n==9)return {total-1,total};
         constexpr int equivalent[]{1,2,3,6,7,8};
         return {first+1+(n>=10?equivalent[n-10]:n),total};
     }
     int nextRoom(int id)const{
+        if(isBossArena(id)){const int d=id-bossArenaBase;return d==7?-1:roomId(d+1,0);}
         if(auto it=streetNext.find(id);it!=streetNext.end())return it->second;
         if(isAnnex(id))return blindEnd(id)?-1:annexExit.at(id);
         if(id>=landmarkCount){
@@ -595,17 +725,18 @@ public:
         }
         const int n=slot(id),d=district(id);
         if(n==0 || n==8)return passage(2*d+(n==8),0);
-        if(n==9)return d==7?-1:roomId(d+1,0);
+        if(n==9)return bossArenaRoom(d);
         if(n==12 || n==15)return roomId(d,n==12?3:8);
         return roomId(d,n+1);
     }
     int previousRoom(int id)const{
+        if(isBossArena(id))return roomId(id-bossArenaBase,9);
         if(auto it=streetBack.find(id);it!=streetBack.end())return it->second;
         if(isAnnex(id))return annexParent.at(id);
         if(id>=landmarkCount)return ordinal(id)?id-16:roomId(district(id),(id-landmarkCount)%2?8:0);
         const int n=slot(id),d=district(id);
         if(n==1 || n==9){const int wing=2*d+(n==9);return passage(wing,counts[wing]-1);}
-        if(n==0)return d?roomId(d-1,9):-1;
+        if(n==0)return d?bossArenaRoom(d-1):-1;
         if(n==10 || n==13)return roomId(d,n==10?1:6);
         return roomId(d,n-1);
     }
@@ -616,6 +747,7 @@ public:
     }
     static SpecialRoomGlyph specialRoomGlyphFor(uint32_t seed,int roomIndex){
         if(roomIndex<0)return SpecialRoomGlyph::None;
+        if(isBossArena(roomIndex))return SpecialRoomGlyph::NextFloor;
         if(isAnnex(roomIndex)){
             if(roomIndex==reliquary(district(roomIndex)))return SpecialRoomGlyph::Reliquary;
             const auto svc=serviceFor(seed,roomIndex);
@@ -637,8 +769,46 @@ public:
             const int fromFloor=district(fromRoom),destFloor=district(destRoom);
             if(destFloor>fromFloor)return SpecialRoomGlyph::NextFloor;
             if(destFloor<fromFloor)return SpecialRoomGlyph::None;
+            if(isBossArena(fromRoom) && destRoom==roomId(fromFloor,9))return SpecialRoomGlyph::None;
         }
         return specialRoomGlyph(destRoom);
+    }
+    bool bossGateSealed(int floor) const {
+        if(floor<0 || floor>=bossArenaCount)return false;
+        return !unlockedBossGates[size_t(floor)];
+    }
+    bool bossGateSealed() const {
+        return active.bossArena && bossGateSealed(active.bossFloor);
+    }
+    bool unlockBossGate(int floor){
+        if(floor<0 || floor>=bossArenaCount)return false;
+        if(unlockedBossGates[size_t(floor)])return false;
+        unlockedBossGates[size_t(floor)]=true;
+        if(active.bossArena && active.bossFloor==floor)active.bossGateSealed=false;
+        ++version;
+        return true;
+    }
+    void setBossGateUnlocked(int floor,bool unlocked){
+        if(floor<0 || floor>=bossArenaCount)return;
+        if(unlockedBossGates[size_t(floor)]==unlocked)return;
+        unlockedBossGates[size_t(floor)]=unlocked;
+        if(active.bossArena && active.bossFloor==floor)active.bossGateSealed=!unlocked;
+        ++version;
+    }
+    uint8_t unlockedBossGateMask() const {
+        uint8_t mask=0;
+        for(int f=0;f<bossArenaCount;++f)if(unlockedBossGates[size_t(f)])mask|=uint8_t(1u<<f);
+        return mask;
+    }
+    void restoreUnlockedBossGateMask(uint8_t mask){
+        bool changed=false;
+        for(int f=0;f<bossArenaCount;++f){
+            const bool u=(mask&(1u<<f))!=0;
+            if(unlockedBossGates[size_t(f)]!=u){unlockedBossGates[size_t(f)]=u;changed=true;}
+        }
+        if(active.bossArena && active.bossFloor>=0 && active.bossFloor<bossArenaCount)
+            active.bossGateSealed=!unlockedBossGates[size_t(active.bossFloor)];
+        if(changed)++version;
     }
     uint32_t seed() const {return key;}
     explicit DungeonLayout(uint32_t seed,Playspace bounds={},bool expand=false):key(seed),expanded(expand){setBounds(bounds);}
@@ -667,13 +837,14 @@ public:
             else path.push_back((a+b)*.5f);
             path.push_back(b);
         }
-        generateWings();generateAnnexes();generateStreets();shapeWalkingAisles();
+        generateWings();generateAnnexes();generateStreets();generateBossArenas();shapeWalkingAisles();
         for(int d=0;d<8;++d)for(int slot:{2,10,13}){
             auto& route=routes[roomId(d,slot)];
             const auto a=route.front(),b=route.back(),chord=b-a;
             route={a,a+chord*.20f,a+chord*.5f,a+chord*.80f,b};
         }
         alignSeams();
+        shapeSpiralTurrets();
         removeCusps();
         erasePathLoops();repairRetracedAisles();
         load(current);
@@ -739,14 +910,56 @@ public:
     int index() const{return current;}
     bool complete() const{return finished;}
     uint64_t revision() const{return version;}
+    static constexpr bool isSpiralStairRoom(int id){
+        if(junction(id) || isAnnex(id) || parallel(id) || !gallery(id))return false;
+        const int wing=(id-landmarkCount)%16;
+        return (wing%2)==0 && ordinal(id)==3;
+    }
+    static constexpr bool isElevatorRoom(int id){
+        if(id==8)return true;
+        if(junction(id) || isAnnex(id) || parallel(id) || !gallery(id))return false;
+        const int wing=(id-landmarkCount)%16;
+        return (wing%2)==1 && ordinal(id)==2;
+    }
+    static constexpr bool isOneWayDropRoom(int id){
+        if(!junction(id))return false;
+        const int block=(id-junctionBase)/4,port=(id-junctionBase)%4;
+        const int group=block/16,wing=block%16;
+        return group==0 && (wing%2)==0 && port==2;
+    }
+    bool isSlopedRampRoom(int id) const {
+        if(junction(id) || isAnnex(id) || parallel(id) || !gallery(id))return false;
+        const int wing=(id-landmarkCount)%16;
+        if((wing%2)==0 && ordinal(id)==4 && cloisters[wing])return true;
+        if((wing%2)==1 && ordinal(id)==4 && !cloisters[wing-1] && cloisters[wing])return true;
+        // Fallback when both wings of a district are circular (e.g. 2.8x2.6 m playspace):
+        // the secondary wing's straight unbranched exit adapter becomes the sloped stone ramp.
+        if((wing%2)==1 && !cloisters[wing-1] && !cloisters[wing] && counts[wing]>=2 && ordinal(id)==counts[wing]-1)return true;
+        return false;
+    }
+    bool isCrawlArchBeat(int id) const {
+        if(junction(id) || isAnnex(id) || parallel(id) || !gallery(id))return false;
+        const int wing=(id-landmarkCount)%16;
+        if((wing%2)==1 && ordinal(id)==1 && cloisters[wing])return true;
+        if((wing%2)==1 && ordinal(id)==0 && !cloisters[wing])return true;
+        return false;
+    }
     const Carrier* carrier() const{return active.carrier?&*active.carrier:nullptr;}
+    bool callCarrier(bool toUpper){
+        if(!active.carrier)return false;
+        auto& c=*active.carrier;
+        if(c.aboard && c.moving)return false;
+        c.requestCall(toUpper);
+        return true;
+    }
     void restoreCarrier(float progress,bool targetUpper,bool aboard) {
         if(!active.carrier||!std::isfinite(progress)||progress<0||progress>1)
             throw std::invalid_argument("Invalid pump cage checkpoint");
         auto& c=*active.carrier;
-        c.progress=progress;c.targetUpper=targetUpper;c.aboard=aboard;
+        c.progress=progress;c.easedProgress=Carrier::ease(progress);
+        c.targetUpper=targetUpper;c.aboard=aboard;c.callRequested=false;
         c.moving=targetUpper?progress<1.f:progress>0.f;
-        c.deckY=c.lowY+(c.highY-c.lowY)*progress;
+        c.deckY=c.lowY+(c.highY-c.lowY)*c.easedProgress;
         cabinArmed=!aboard;dockDelay=0;restoredCar=true;
         updateDeck(c);
     }
@@ -953,8 +1166,10 @@ private:
             const Vec3 trackedDelta{stageHead.x-previous->x,0,stageHead.z-previous->z};
             const bool walking=iron::length(trackedDelta)>.00001f;
             if(!allowCrossing && walking)crossingDeferred=true;
-            const bool forward=allowCrossing&&walking&&body.allowsExit(active.obstacle)&&floorExit&&crossed(active.exit,sweepFrom,sweepTo,1,stageHead.y,canAdvance,next);
-            const bool reverse=allowCrossing&&walking&&body.allowsEntry(active.obstacle)&&floorEntry&&crossed(active.entry,sweepFrom,sweepTo,-1,stageHead.y,canRetreat,next);
+            const bool oneWayBlocksEntry=active.oneWayDrop && active.dropLedge && !active.dropLedge->onUpperLedge(feet);
+            const bool bossBlocksExit=active.bossArena && bossGateSealed(active.bossFloor);
+            const bool forward=!bossBlocksExit&&allowCrossing&&walking&&body.allowsExit(active.obstacle)&&floorExit&&crossed(active.exit,sweepFrom,sweepTo,1,stageHead.y,canAdvance,next);
+            const bool reverse=!oneWayBlocksEntry&&allowCrossing&&walking&&body.allowsEntry(active.obstacle)&&floorEntry&&crossed(active.entry,sweepFrom,sweepTo,-1,stageHead.y,canRetreat,next);
             const bool branch=allowCrossing && walking && active.branch && crossed(*active.branch,rawOld,rawNext,1,stageHead.y,canBranch,next);
             const bool cross=allowCrossing && walking && active.crossroad && crossed(*active.crossroad,rawOld,rawNext,1,stageHead.y,canCrossroad,next);
             const int target=cross?active.crossroad->destination:forward?nextRoom(current):reverse?previousRoom(current):branch?active.branch->destination:-1;
@@ -1038,6 +1253,7 @@ private:
     std::map<int,std::vector<Vec3>> crossPaths;
     std::map<int,int> crossLinks,extraSides,annexParent,annexExit,streetNext,streetBack;
     bool canCrossroad=false;
+    std::array<bool,bossArenaCount> unlockedBossGates{};
     DungeonRoom active;
     BodyTraversal body;
 
@@ -1148,7 +1364,8 @@ private:
             if(lat<=gate.halfWidth+seamTolerance && throatReachable(at))
                 return true;
         }
-        if(gate.destination>=0 && b>=-seamTolerance && b<=1.45f){
+        const float maxOver=std::max(1.45f,.55f*std::max(gainX*routeGainX,gainZ*routeGainZ));
+        if(gate.destination>=0 && b>=-seamTolerance && b<=maxOver){
             const float latNow=std::abs(iron::dot(next-gate.center,side));
             if(latNow>gate.halfWidth+seamTolerance && latNow<=gate.halfWidth+jambBand &&
                std::abs(iron::dot(feet-gate.center,side))<=gate.halfWidth+jambBand &&
@@ -1166,7 +1383,7 @@ private:
         //    Require `feet` itself to be seated right at this doorway throat so a
         //    folded interior corridor arm passing behind the gate plane can never
         //    falsely trigger a transition.
-        if(b>=-seamTolerance && a<=1.45f){
+        if(b>=-seamTolerance && a<=maxOver){
             const float latOld=iron::dot(old-gate.center,side);
             const float latNext=iron::dot(next-gate.center,side);
             const float fOut=iron::dot(feet-gate.center,out);
@@ -1174,13 +1391,13 @@ private:
             if(std::abs(latNext)<=gate.halfWidth+seamTolerance && fLat<=gate.halfWidth+.25f){
                 const Vec3 walked=active.walk(feet,boundedNext.value_or(next));
                 const float wOut=iron::dot(walked-gate.center,out);
-                const bool clampedPush=wOut>=-.35f && wOut<=1.45f && b>=wOut+.005f;
+                const bool clampedPush=wOut>=-.35f && wOut<=maxOver && b>=wOut+.005f;
                 const bool deferredPush=(crossingDeferred || !armed) && progress>1e-5f && progress>=travelLen*.25f &&
-                    fOut>=-.35f && fOut<=1.45f;
+                    fOut>=-.35f && fOut<=maxOver;
                 const bool movingIntoDoor=progress>1e-5f || std::abs(latOld)>gate.halfWidth+seamTolerance ||
                     (std::abs(latNext)<std::abs(latOld)-1e-5f && b>.005f);
                 const bool jambSlide=gate.destination>=0 && jambDeferredGate==gate.destination &&
-                    fOut>=-.35f && fOut<=1.45f && movingIntoDoor;
+                    fOut>=-.35f && fOut<=maxOver && movingIntoDoor;
                 const bool clampedSlide=clampedPush && movingIntoDoor;
                 if(deferredPush || jambSlide || clampedSlide){
                     const Vec3 at=gate.center+side*std::clamp(latNext,-gate.halfWidth,gate.halfWidth);
@@ -1214,11 +1431,11 @@ private:
         const int crossSide=unusedCrossSide[branchFlip][patternIdx];
         const auto& pattern=patterns[patternIdx];
         std::array<int,4> unusedGate;
-        auto port=[&](int side){
+        auto port=[&](int side,int floor){
             const float x=(visual.width*.5f-margin)/gainX;
             const float z=(visual.depth*.5f-margin)/gainZ;
             const std::array<Vec3,4> points{{{0,0,-z},{x,0,0},{0,0,z},{-x,0,0}}};
-            return points[(side+rotation)%4];
+            return points[(side+rotation+2*floor)%4];
         };
         auto mainGate=[&](int n){
             return pattern[(n+phase)%4];
@@ -1229,7 +1446,8 @@ private:
             return side;
         };
         for(int id=0;id<landmarkCount;++id){
-            int local=slot(id),base=district(id)*10;
+            const int d=district(id);
+            int local=slot(id),base=d*10;
             int entry,exit,side=-1;
             if(local<10){
                 entry=mainGate(base+local);exit=mainGate(base+local+1);
@@ -1246,9 +1464,9 @@ private:
                 entry=gates[section];exit=gates[section+1];
                 if(sideDoor(id)>=0)side=crossSide;
             }
-            routes[id]={port(entry),{},port(exit)};
+            routes[id]={port(entry,d),{},port(exit,d)};
             spurs[id].clear();
-            if(side>=0)spurs[id]={{},port(side)};
+            if(side>=0)spurs[id]={{},port(side,d)};
         }
         // Match the fourth mouth of two junctions at the same tracked position.
         for(int d=0;d<8;++d){
@@ -1260,7 +1478,7 @@ private:
                 if(unusedGate[gate]<0){unusedGate[gate]=id;continue;}
                 const int other=unusedGate[gate];unusedGate[gate]=-1;
                 crossLinks[id]=other;crossLinks[other]=id;
-                crossPaths[id]=crossPaths[other]={{},port(gate)};
+                crossPaths[id]=crossPaths[other]={{},port(gate,d)};
             }
         }
     }
@@ -1287,7 +1505,7 @@ private:
             const int n=slot(id),d=district(id);
             const unsigned bits=mix(key+0x9e3779b9u*unsigned(id+1));
             auto& path=routes[id];auto& spur=spurs[id];path.clear();spur.clear();
-            int rotation=int(mix(key)&3u)+(d>2?1:0);
+            int rotation=int(mix(key)&3u)+(d>2?(mirror?3:1):0)+2*d;
             auto point=[&](float u,float v){
                 if(mirror)u=-u;
                 for(int i=0;i<(rotation%4);++i){const float old=u;u=-v;v=old;}
@@ -1308,9 +1526,9 @@ private:
                 path.push_back(point(-sign,0));
                 path.push_back(point(-sign,sign*reach));
                 if(id==8){
-                    // The level's pump cage turns exactly one corner. Use the
-                    // full rectangle so the next district can leave the dock.
-                    path.back()=point(1,-1);path.push_back(point(0,-1));
+                    // The level's pump cage turns one clean axial corner and aligns
+                    // directly with floor 2's Boss Arena nave.
+                    path.back()=point(0,0);path.push_back(point(0,-1));
                     continue;
                 }
                 if(branchRoom(id)>=0){
@@ -1664,6 +1882,16 @@ private:
             }
         }
     }
+    void generateBossArenas(){
+        if(int(routes.size())<addressLimit){routes.resize(addressLimit);spurs.resize(addressLimit);}
+        for(int d=0;d<bossArenaCount;++d){
+            const int id=bossArenaRoom(d);
+            const Vec3 pIn=routes[roomId(d,9)].back();
+            const Vec3 pOut=(d<bossArenaCount-1)?routes[roomId(d+1,0)].front():Vec3{-pIn.x,0.f,-pIn.z};
+            routes[id]={pIn,Vec3{0.f,0.f,0.f},pOut};
+            spurs[id].clear();
+        }
+    }
     void shapeWalkingAisles(){
         // Turn inward around a pier, then return to the original aisle.
         // Both ends keep their shared physical position and approach tangent.
@@ -1675,6 +1903,7 @@ private:
             for(int n=3;beveledCorners[wing] && n+2<counts[wing];++n){
                 const int a=passage(wing,n),b=passage(wing,n+1);
                 auto plain=[&](int id){
+                    if(isSpiralStairRoom(id) || isSlopedRampRoom(id) || isElevatorRoom(id) || isCrawlArchBeat(id))return false;
                     const int beat=ordinal(primaryPassage(id))%16;
                     const bool bevelBeat=(!residentRoom(id)) || beat==3 || beat==4;
                     return containsRoom(id) && routes[id].size()==2 && bevelBeat && !isOutdoors(id) &&
@@ -1874,13 +2103,77 @@ private:
                 }
                 // Keep the original departure direction, moved far enough
                 // inside the tracked rectangle to walk through the seam.
-                Vec3 direction=std::abs(av.x)>std::abs(av.z)?Vec3{av.x>=0?1.f:-1.f,0,0}:Vec3{0,0,av.z>=0?1.f:-1.f};
+                // Give Boss Arenas a straight axial nave into/out of both portals.
+                const Vec3 prefDir=isBossArena(other)?(bv*-1.f):av;
+                Vec3 direction=std::abs(prefDir.x)>std::abs(prefDir.z)?Vec3{prefDir.x>=0?1.f:-1.f,0,0}:Vec3{0,0,prefDir.z>=0?1.f:-1.f};
                 auto gate=(point(*a)+point(*b))*.5f;
                 gate.x=std::clamp(gate.x,-bx+landing,bx-landing);
                 gate.z=std::clamp(gate.z,-bz+landing,bz-landing);
                 place(*a,gate,gate-direction*landing);
                 place(*b,gate,gate+direction*landing);
             }
+        }
+    }
+    // Shape primary-wing spiral staircase turrets (ordinal 3) AFTER alignSeams()
+    // so both reciprocal doorway endpoints and inward seam leads stay 100% locked,
+    // with zero acute hairpins on any rectangular or square playspace.
+    void shapeSpiralTurrets(){
+        const float bx=area.width*.5f-margin/gainX,bz=area.depth*.5f-margin/gainZ;
+        for(int wing=0;wing<16;wing+=2){
+            if(!cloisters[wing] || counts[wing]<=4)continue;
+            const int id=passage(wing,3);
+            if(!containsRoom(id) || sideDoor(id)>=0 || crossroadDoor(id)>=0)continue;
+            auto& route=routes[id];
+            if(route.size()<2)continue;
+            const Vec3 p0=route.front(),pLast=route.back();
+            const Vec3 p1=route.size()>=3?route[1]:p0;
+            const Vec3 pPrev=route.size()>=4?route[route.size()-2]:pLast;
+            const Vec3 span=pLast-p0;
+            const bool alongX=std::abs(span.x)>std::abs(span.z);
+            const float gAlong=alongX?gainX:gainZ,gPerp=alongX?gainZ:gainX;
+            const Vec3 T=alongX?Vec3{span.x>=0?1.f:-1.f,0,0}:Vec3{0,0,span.z>=0?1.f:-1.f};
+            const float edge=alongX?p0.z:p0.x;
+            const Vec3 N=alongX?Vec3{0,0,edge>0?-1.f:1.f}:Vec3{edge>0?-1.f:1.f,0,0};
+            // Place the baseline at the outer-most perpendicular coordinate of p1/pPrev
+            // so neither seam lead ever makes an acute (>90 deg) hairpin back toward the edge.
+            const float vBase=std::min(iron::dot(p1,N),iron::dot(pPrev,N));
+            const float u0=iron::dot(p1,T),u1=iron::dot(pPrev,T);
+            const float uSpan=u1-u0;
+            if(uSpan<=.15f)continue;
+            const float lVis=uSpan*gAlong;
+            const float limPerp=alongX?bz:bx;
+            const float availStage=std::max(0.f,limPerp-vBase-.04f);
+            const float availVis=availStage*gPerp;
+            const float halfCore=std::min(.30f*lVis,availVis*.90f);
+            if(halfCore<=.08f)continue;
+            const float r1Vis=.45f*halfCore,rTurretVis=.55f*halfCore;
+            const float uMid=.5f*(u0+u1);
+            auto pt=[&](float uVis,float vVis){
+                return T*(uMid+uVis/gAlong)+N*(vBase+vVis/gPerp);
+            };
+            std::vector<Vec3> curve;
+            auto append=[&](Vec3 q){if(curve.empty() || iron::length(q-curve.back())>.025f)curve.push_back(q);};
+            append(p0);
+            if(route.size()>=3)append(p1);
+            if(std::abs(iron::dot(p1,N)-vBase)>.03f)append(T*u0+N*vBase);
+            append(pt(-(r1Vis+rTurretVis),0.f));
+            for(int k=1;k<=4;++k){
+                const float ang=-iron::pi*.5f+iron::pi*.5f*float(k)/4.f;
+                append(pt(-(r1Vis+rTurretVis)+r1Vis*std::cos(ang),r1Vis+r1Vis*std::sin(ang)));
+            }
+            for(int k=1;k<=16;++k){
+                const float ang=iron::pi-iron::pi*float(k)/16.f;
+                append(pt(rTurretVis*std::cos(ang),r1Vis+rTurretVis*std::sin(ang)));
+            }
+            for(int k=1;k<=4;++k){
+                const float ang=iron::pi+iron::pi*.5f*float(k)/4.f;
+                append(pt((r1Vis+rTurretVis)+r1Vis*std::cos(ang),r1Vis+r1Vis*std::sin(ang)));
+            }
+            if(std::abs(iron::dot(pPrev,N)-vBase)>.03f)append(T*u1+N*vBase);
+            if(route.size()>=4 && iron::length(pPrev-curve.back())>.025f)curve.push_back(pPrev);
+            if(iron::length(pLast-curve.back())>.002f)curve.push_back(pLast);
+            else curve.back()=pLast;
+            route=std::move(curve);
         }
     }
     void removeCusps(){
@@ -2008,6 +2301,73 @@ private:
             routeGainX=std::max(routeGainX,gs);
             routeGainZ=std::max(routeGainZ,gs);
         }
+        if(isSpiralStairRoom(i)){
+            const int wing=(source-landmarkCount)%16;
+            const float rawH=galleryWidths[wing]*galleryScale(wing);
+            const float hRoom=cloisters[wing]?std::min(.80f,rawH):rawH;
+            const auto& track=routes[i];
+            if(track.size()>4){
+                const Vec3 a=track.front(),b=track.back();
+                const Vec3 aVis{a.x*gainX,0,a.z*gainZ},bVis{b.x*gainX,0,b.z*gainZ};
+                const Vec3 chord=bVis-aVis;
+                const float cLen=iron::length(chord);
+                const Vec3 T=cLen>1e-4f?chord*(1.f/cLen):Vec3{1,0,0};
+                const Vec3 N{-T.z,0,T.x};
+                float maxPerp=0.f;
+                for(const auto& p:track){
+                    const Vec3 pVis{p.x*gainX,0,p.z*gainZ};
+                    maxPerp=std::max(maxPerp,std::abs(iron::dot(pVis-aVis,N)));
+                }
+                if(maxPerp>.05f){
+                    float needed=cloisters[wing]
+                        ?std::max((hRoom*1.28f)/(.45f*maxPerp),(hRoom+.54f)/(.55f*maxPerp))
+                        :(hRoom+.54f)/maxPerp;
+                    // Guarantee EVERY mitred sector along the spiral polyline stays
+                    // strictly convex regardless of seam-lead length or playspace aspect.
+                    auto vis=[&](Vec3 p){return Vec3{p.x*gainX,0,p.z*gainZ};};
+                    std::vector<float> tanHalf(track.size(),0.f);
+                    for(size_t k=1;k+1<track.size();++k){
+                        const Vec3 d0=iron::unit(vis(track[k])-vis(track[k-1]));
+                        const Vec3 d1=iron::unit(vis(track[k+1])-vis(track[k]));
+                        const float c=std::clamp(iron::dot(d0,d1),-.95f,1.f);
+                        const float half=std::acos(c)*.5f;
+                        tanHalf[k]=std::tan(half);
+                    }
+                    for(size_t k=1;k<track.size();++k){
+                        const float segLen=iron::length(vis(track[k])-vis(track[k-1]));
+                        const float mitreNeed=hRoom*(tanHalf[k-1]+tanHalf[k]);
+                        if(segLen>.005f && mitreNeed>.001f){
+                            needed=std::max(needed,(mitreNeed*1.18f)/segLen);
+                        }
+                    }
+                    routeGainX=routeGainZ=std::max({routeGainX,routeGainZ,needed});
+                }
+            }
+        }
+        if(isSlopedRampRoom(i)){
+            const auto& track=routes[i];
+            const Vec3 delta=track.back()-track.front();
+            const float spanX=std::abs(delta.x)*gainX,spanZ=std::abs(delta.z)*gainZ;
+            const float minRampSpan=5.6f;
+            if(spanX>=spanZ && spanX>.01f)routeGainX=std::max(routeGainX,minRampSpan/spanX);
+            else if(spanZ>.01f)routeGainZ=std::max(routeGainZ,minRampSpan/spanZ);
+        }
+        if(isElevatorRoom(i)){
+            const auto& track=routes[i];
+            size_t bestLeg=1;float bestSpan=0.f;
+            for(size_t k=1;k<track.size();++k){
+                const Vec3 d=track[k]-track[k-1];
+                if(i==8 && std::min(std::abs(d.x),std::abs(d.z))>=.01f)continue;
+                const float s=std::hypot(d.x*gainX,d.z*gainZ);
+                if(s>bestSpan){bestSpan=s;bestLeg=k;}
+            }
+            const Vec3 d=track[bestLeg]-track[bestLeg-1];
+            const float minShaftRun=(i==8)?std::max(2.6f,width*4.4f):4.8f;
+            if(std::abs(d.x)>=std::abs(d.z) && std::abs(d.x)*gainX>.01f)
+                routeGainX=std::max(routeGainX,minShaftRun/(std::abs(d.x)*gainX));
+            else if(std::abs(d.z)*gainZ>.01f)
+                routeGainZ=std::max(routeGainZ,minShaftRun/(std::abs(d.z)*gainZ));
+        }
         if(junction(i)){
             routeGainX=std::max(routeGainX,8.f/(visual.width-2*margin));
             routeGainZ=std::max(routeGainZ,8.f/(visual.depth-2*margin));
@@ -2024,8 +2384,8 @@ private:
 
             if(spanX>=spanZ && spanX>.001f)routeGainX=std::max(routeGainX,residentAisleLength/spanX);
             else if(spanZ>.001f)routeGainZ=std::max(routeGainZ,residentAisleLength/spanZ);
-            if(!junction(i) && gallery(source) && !cloisters[(source-landmarkCount)%16] && routes[i].size()>3){
-                // Preserve the bend radius and the inner wall of a swept gallery.
+            if(isSpiralStairRoom(i) || (!junction(i) && gallery(source) && !cloisters[(source-landmarkCount)%16] && routes[i].size()>3)){
+                // Preserve the bend radius and the inner wall of a swept gallery or spiral turret.
                 routeGainX=routeGainZ=std::max(routeGainX,routeGainZ);
             }
         }
@@ -2034,6 +2394,13 @@ private:
         if(grandBay(i)){
             routeGainX=std::max(routeGainX,4.8f/(visual.width-2*margin));
             routeGainZ=std::max(routeGainZ,4.8f/(visual.depth-2*margin));
+        }
+        if(isBossArena(i)){
+            // Map the full calibrated playspace onto a grand vaulted arena (~11.6 m span)
+            // so flanking aisles, stone columns, destructible cover and towering floor bosses
+            // stay continuously navigable across all playspaces (2.0x1.5 through 4.0x4.0+).
+            routeGainX=std::max(routeGainX,11.6f/std::max(.1f,visual.width-2*margin));
+            routeGainZ=std::max(routeGainZ,11.6f/std::max(.1f,visual.depth-2*margin));
         }
         if(!movingBay())if(auto limit=trackedGateLimit.find(i);limit!=trackedGateLimit.end()){
             // Keep a real aperture in metres while opening up close tracked
@@ -2092,7 +2459,8 @@ private:
             // A fresh stage origin can place the player at either dry landing.
             // Place the empty cage at that landing for the first boarding.
             c.progress=c.upperLanding(feet)?1.f:0.f;
-            c.targetUpper=c.progress==1.f;c.deckY=c.progress*c.highY;
+            c.easedProgress=Carrier::ease(c.progress);
+            c.targetUpper=c.progress==1.f;c.deckY=c.lowY+(c.highY-c.lowY)*c.easedProgress;
         }
         restoredCar=false;
         // The solid deck is the sole connection between two vertically offset
@@ -2117,10 +2485,16 @@ private:
             // threshold until it reaches the requested landing.
             bool landingUpper=wasUpper;
             auto axis=landingUpper?c.outgoing:c.incoming*-1.f;
+            // Automatic recall if player approaches the shaft from the opposite landing.
+            const float distToShaft=iron::dot(feet-c.center,axis)-c.halfWidth;
+            const bool dockedHere=!c.moving && (landingUpper?c.progress>=1.f-1e-4f:c.progress<=1e-4f);
+            if(!dockedHere && !c.moving && distToShaft>=0.f && distToShaft<.95f){
+                c.requestCall(landingUpper);
+            }
             if(c.contains(feet)||(!acquiring && c.upperLanding(feet)!=wasUpper)){
                 const bool here=!c.moving && (landingUpper?c.progress==1.f:c.progress==0.f);
                 if(!here){
-                    if(!c.moving){c.targetUpper=landingUpper;c.moving=true;}
+                    if(!c.moving){c.targetUpper=landingUpper;c.moving=true;c.callRequested=true;}
                     feet=c.clampToDeck(feet)+axis*(.008f+c.halfWidth-
                         iron::dot(c.clampToDeck(feet)-c.center,axis));
                     feet.y=landingUpper?c.highY:c.lowY;
@@ -2129,7 +2503,7 @@ private:
                     feet=c.clampToDeck(feet);
                     dockDelay+=dt;
                     if(dockDelay>=.20f){
-                        c.aboard=true;c.targetUpper=!landingUpper;c.moving=true;
+                        c.aboard=true;c.targetUpper=!landingUpper;c.moving=true;c.callRequested=false;
                         cabinArmed=true;dockDelay=0;
                     }
                 }else{
@@ -2138,11 +2512,12 @@ private:
             }else dockDelay=0;
         }
         if(c.moving && dt>0){
-            // A complete 2.4 m pump stroke lasts three seconds.
-            c.progress=std::clamp(c.progress+(c.targetUpper?dt:-dt)/3.f,0.f,1.f);
-            if(c.progress==0.f||c.progress==1.f)c.moving=false;
+            const float dur=std::max(1.5f,c.travelTime);
+            c.progress=std::clamp(c.progress+(c.targetUpper?dt:-dt)/dur,0.f,1.f);
+            if(c.progress==0.f||c.progress==1.f){c.moving=false;c.callRequested=false;}
         }
-        c.deckY=c.lowY+(c.highY-c.lowY)*c.progress;
+        c.easedProgress=Carrier::ease(c.progress);
+        c.deckY=c.lowY+(c.highY-c.lowY)*c.easedProgress;
         updateDeck(c);
         if(c.aboard||c.contains(feet))feet.y=c.deckY;
         else feet.y=c.upperLanding(feet)?c.highY:c.lowY;
@@ -2150,6 +2525,9 @@ private:
     void build(std::optional<Vec3> arrival){
         auto previousCar=arrival?active.carrier:std::nullopt;
         active={};active.service=serviceFor(key,current);active.specialGlyph=specialRoomGlyph(current);active.index=current;active.level=district(current);active.part=part(current);
+        active.bossArena=isBossArena(current);
+        active.bossFloor=bossFloor(current);
+        active.bossGateSealed=active.bossArena && bossGateSealed(active.bossFloor);
         const int source=primaryPassage(current);
         active.safeRoom=isSafeStart(current);
         active.brokenWall=isAnnex(current) && !blindEnd(current);
@@ -2162,24 +2540,30 @@ private:
         // so both setpieces stay memorable without firing constantly.
         const bool isLandmarkAmbush=current<landmarkCount &&
             (slot(current)==3 || slot(current)==7 || slot(current)==12);
-        const bool isGalleryAmbush=gallery(current) && !parallel(current) && streetBeat==2;
-        active.windowAmbushEligible=!active.safeRoom && !active.outdoors && !isAnnex(current) &&
-            !platformRoom(current) && current!=8 &&
+        const bool isGalleryAmbush=gallery(current) && !parallel(current) && streetBeat==2 && !isElevatorRoom(current);
+        active.windowAmbushEligible=!active.bossArena && !active.safeRoom && !active.outdoors && !isAnnex(current) &&
+            !platformRoom(current) && !isElevatorRoom(current) && !isSpiralStairRoom(current) && !isOneWayDropRoom(current) &&
             (isLandmarkAmbush || isGalleryAmbush);
         // Keep 1-3 doppelganger-eligible mirror rooms per compacted floor
         // (port-1 merge junctions + occasional quiet gallery chamber),
         // keeping chamber 0 safe and chamber 11 controlled purely by falseGlassRoll.
         const bool isDoppelJunction=junction(current) && (((current-junctionBase)%4)==1);
         const bool isQuietGallery=gallery(current) && !parallel(current) && streetBeat==14;
-        active.doppelgangerEligible=!active.safeRoom && !active.outdoors && !isAnnex(current) &&
+        active.doppelgangerEligible=!active.bossArena && !active.safeRoom && !active.outdoors && !isAnnex(current) &&
             !residentRoom(current) && !platformRoom(current) && current!=11 &&
             (isDoppelJunction || isQuietGallery);
         const int wing=gallery(source) && !junction(current)?(source-landmarkCount)%16:-1;
         auto roomHalfWidth=[&](int id){
             if(id<0)return width;
+            if(isBossArena(id))return std::max(width,.92f);
             const int src=primaryPassage(id);
             const int w=gallery(src) && !junction(id)?(src-landmarkCount)%16:-1;
-            return junction(id)?1.20f:w>=0?galleryWidths[w]*galleryScale(w):width;
+            if(junction(id))return 1.20f;
+            if(w>=0){
+                const float gw=galleryWidths[w]*galleryScale(w);
+                return (isSpiralStairRoom(id) && cloisters[w])?std::min(.80f,gw):gw;
+            }
+            return width;
         };
         auto gateHalfWidth=[&](int dest){
             const float own=roomHalfWidth(current);
@@ -2197,6 +2581,14 @@ private:
         active.hallEntry=!junction(current) && !junction(previousRoom(current)) && sameHall(current,previousRoom(current));
         active.hallExit=!junction(current) && !junction(nextRoom(current)) && sameHall(current,nextRoom(current));
         const float h=active.halfWidth=roomHalfWidth(current);
+        if(active.bossArena){
+            const int f=active.bossFloor;
+            const float springOff=4.15f+.08f*float(f%5);
+            const float vaultRise=.85f+.06f*float((f+2)%4);
+            active.ceilingHeight=springOff+vaultRise; // 5.00..5.50 m tall vaulted cathedral hall
+        }else{
+            active.ceilingHeight=2.32f+std::clamp(h*.84f,.24f,.70f);
+        }
         for(auto stage:routes[current])active.path.push_back(chart(stage));
         auto& path=active.path;
         active.entry={path.front(),iron::unit(path[1]-path.front()),gateHalfWidth(previousRoom(current)),previousRoom(current)};
@@ -2285,26 +2677,78 @@ private:
                 }
             }
         }
-        const bool shapedAisle=wing>=0 && cloisters[wing] && ordinal(source)>0 &&
-            ordinal(source)+1<counts[wing] && path.size()>2;
         // Junction geometry needs the union of all aisles. A newly bent main
         // path alone is insufficient to classify this chamber as an unbranched sweep.
         const bool hasSideAisle=!spurs[current].empty() || crossroadDoor(current)>=0;
-        if(wing>=0 && !hasSideAisle && ((!cloisters[wing] && path.size()>3) || shapedAisle)){
+        const bool spiralRoom=isSpiralStairRoom(current) && !hasSideAisle && path.size()>4;
+        const bool shapedAisle=wing>=0 && cloisters[wing] && ordinal(source)>0 &&
+            ordinal(source)+1<counts[wing] && path.size()>2;
+        if(wing>=0 && !hasSideAisle && !isElevatorRoom(current) && !isSlopedRampRoom(current) &&
+           (spiralRoom || (!cloisters[wing] && path.size()>3) || shapedAisle)){
             const auto axis=iron::unit(path.back()-path.front());
-            const bool arc=!shapedAisle && std::abs(iron::dot(active.entry.forward,axis))<.35f;
+            const bool arc=!spiralRoom && !shapedAisle && std::abs(iron::dot(active.entry.forward,axis))<.35f;
             active.roundGallery=arc;
             active.roundEntry=arc && ordinal(source)>1 && !junction(previousRoom(current));
             active.roundExit=arc && ordinal(source)+2<counts[wing] && !junction(nextRoom(current));
             const auto mid=path.size()/2;
-            if(beat==2 || beat==5 || beat==7){
+            if(spiralRoom){
+                // Derive the exact circular turret parameters in world space so
+                // central newel column, radial wedge treads and heightAt() match 1:1.
+                const Vec3 a=path.front(),b=path.back(),chord=b-a;
+                const float cLen=iron::length(chord);
+                const Vec3 T=cLen>1e-4f?chord*(1.f/cLen):Vec3{1,0,0};
+                Vec3 N{-T.z,0,T.x};
+                float bestSigned=0.f;
+                Vec3 apex=path[mid];
+                for(const auto& p:path){
+                    const float s=iron::dot(p-a,N);
+                    if(std::abs(s)>std::abs(bestSigned)){bestSigned=s;apex=p;}
+                }
+                if(bestSigned<0.f){N=N*-1.f;bestSigned=-bestSigned;}
+                float minS=1e9f,maxS=-1e9f;
+                for(const auto& p:path){
+                    const float s=iron::dot(p-a,N);
+                    minS=std::min(minS,s);maxS=std::max(maxS,s);
+                }
+                const float totalSpan=maxS-minS;
+                if(totalSpan>.20f){
+                    const Vec3 midAB=(a+b)*.5f;
+                    const float rW=cloisters[wing]?(.55f*totalSpan):bestSigned;
+                    // Derive turret center directly from the exact 90-degree arc apex
+                    // so innerRadius/outerRadius match the circular strip to < 0.1 mm.
+                    const Vec3 cTurret=cloisters[wing]?(apex-N*rW):midAB;
+                    const Vec3 pStart=cloisters[wing]?(cTurret-T*rW):a;
+                    const float startAng=std::atan2(pStart.z-cTurret.z,pStart.x-cTurret.x);
+                    const float midAng=std::atan2(apex.z-cTurret.z,apex.x-cTurret.x);
+                    float dAng=midAng-startAng;
+                    while(dAng>iron::pi)dAng-=2.f*iron::pi;
+                    while(dAng<-iron::pi)dAng+=2.f*iron::pi;
+                    const float dir=dAng>=0.f?1.f:-1.f;
+                    const float riseH=2.40f+.12f*float((unsigned(active.level)+(key%5u))%6u);
+                    SpiralStair sp;
+                    sp.center={cTurret.x,0.f,cTurret.z};
+                    sp.innerRadius=std::max(.34f,rW-h);
+                    sp.outerRadius=rW+h;
+                    sp.lowY=0.f;
+                    sp.highY=riseH;
+                    sp.startAngle=startAng;
+                    sp.sweepAngle=dir*iron::pi;
+                    sp.stepCount=16;
+                    sp.descending=false;
+                    active.spiralStair=sp;
+                }
+            }else if(beat==2 || beat==5 || beat==7){
                 const auto prevDir=iron::unit(path[mid]-path[mid-1]);
                 const auto nextDir=iron::unit(path[mid+1]-path[mid]);
                 const auto f=iron::unit(path[mid+1]-path[mid-1]);
                 const bool straightMid=iron::dot(prevDir,nextDir)>.995f &&
                     length(path[mid]-path[mid-1])>=.70f && length(path[mid+1]-path[mid])>=.70f;
                 if(beat==5 && straightMid){
-                    active.obstacle={BodyMove::Ladder,path[mid],f,h,.06f,.10f,.92f};
+                    const float riseL=BodyObstacle::ladderRiseFor(key,active.level,slot(current));
+                    active.obstacle={BodyMove::Ladder,path[mid],f,h,.06f,.10f,riseL};
+                }else if(isCrawlArchBeat(current) && !arc && !active.escherFlight && !active.outdoors && straightMid &&
+                         length(path[mid]-path.front())>=.85f && length(path[mid]-path.back())>=.85f){
+                    active.obstacle={BodyMove::Duck,path[mid],f,h,.18f,1.22f,0.f};
                 }else if(beat!=5 && !arc && !active.escherFlight && !active.outdoors && straightMid &&
                          length(path[mid]-path.front())>=.85f && length(path[mid]-path.back())>=.85f){
                     // Low masonry vault wall (~0.62m high) on a clear straight single-aisle span.
@@ -2320,8 +2764,16 @@ private:
                 const Vec3 side=Vec3{-direction.z,0,direction.x}*scale;
                 auto left=path[i]+side,right=path[i]-side;
                 if(i){
-                    const float y=(active.obstacle.kind==BodyMove::Ladder && i>mid)?.92f:active.escherFlight?1.12f*float(i-1)/(path.size()-2):0;
-                    lastLeft.y=lastRight.y=left.y=right.y=y;
+                    if(active.spiralStair){
+                        const auto& sp=*active.spiralStair;
+                        lastLeft.y=sp.heightAt(lastLeft.x,lastLeft.z);
+                        lastRight.y=sp.heightAt(lastRight.x,lastRight.z);
+                        left.y=sp.heightAt(left.x,left.z);
+                        right.y=sp.heightAt(right.x,right.z);
+                    }else{
+                        const float y=(active.obstacle.kind==BodyMove::Ladder && i>mid)?active.obstacle.rise:active.escherFlight?1.12f*float(i-1)/(path.size()-2):0;
+                        lastLeft.y=lastRight.y=left.y=right.y=y;
+                    }
                     active.sectors.push_back({{lastRight,right,left,lastLeft}});
                     active.edges.push_back({lastRight,right,Surface::Stone});
                     active.edges.push_back({left,lastLeft,Surface::Stone});
@@ -2343,8 +2795,9 @@ private:
             }
             if(validStrip){
                 for(auto& p:path)p.y=active.height(p.x,p.z);
+                active.entry.center.y=path.front().y;
                 active.exit.center.y=path.back().y;
-                if(active.escherFlight || active.obstacle.kind==BodyMove::Ladder)active.roundEntry=active.roundExit=false;
+                if(active.escherFlight || active.obstacle.kind==BodyMove::Ladder || active.spiralStair)active.roundEntry=active.roundExit=false;
                 // Seal end-wall shoulders whenever a swept sector corridor meets a
                 // narrower doorway (e.g. 1.51m gallery meeting a 1.20m junction).
                 auto capEndCheeks=[&](const Gate& g,Vec3 inwardDir,float y){
@@ -2363,6 +2816,7 @@ private:
             }
             active.sectors.clear();active.edges.clear();
             active.obstacle={};
+            active.spiralStair.reset();
             active.roundGallery=active.roundEntry=active.roundExit=false;
         }
         for(auto point:spurs[current])active.branchPath.push_back(chart(point));
@@ -2377,22 +2831,84 @@ private:
             const int dest=crossroadDoor(current);
             active.crossroad=Gate{arm.back(),iron::unit(arm.back()-arm[arm.size()-2]),gateHalfWidth(dest),dest};
         }
-        if(current==8){
+        if(isElevatorRoom(current)){
             // Fit the cage to a real straight section with dry floor on both
-            // sides. The first interior vertex may now be a short seam lead.
-            size_t leg=1;
-            for(size_t i=2;i<path.size();++i)
-                if(length(path[i]-path[i-1])>length(path[leg]-path[leg-1]))leg=i;
+            // sides. The first/last interior vertices may be short seam leads.
+            size_t leg=0;float bestLegLen=-1.f;
+            if(current==8){
+                for(size_t i=1;i<path.size();++i){
+                    const Vec3 d=path[i]-path[i-1];
+                    const float l=length(d);
+                    const bool axial=std::min(std::abs(d.x),std::abs(d.z))<.01f;
+                    if(axial && l>bestLegLen){bestLegLen=l;leg=i;}
+                }
+            }
+            if(leg==0){
+                leg=1;
+                for(size_t i=2;i<path.size();++i)
+                    if(length(path[i]-path[i-1])>length(path[leg]-path[leg-1]))leg=i;
+            }
             const auto axis=iron::unit(path[leg]-path[leg-1]);
-            const float cageHalf=std::min(h,length(path[leg]-path[leg-1])*.30f);
-            active.carrier=previousCar.value_or(Carrier{(path[leg]+path[leg-1])*.5f,axis,axis,cageHalf});
+            const float legLen=length(path[leg]-path[leg-1]);
+            Vec3 carCenter=(path[leg]+path[leg-1])*.5f;
+            float cageHalf=current==8?std::min(h,legLen*.25f):std::min({h,1.05f,legLen*.26f});
+            if(current==8){
+                // Keep both entry (lower) and exit (upper) landings strictly outside
+                // the cage footprint so upperLanding(exit) & elevator docking always hold.
+                const float exitAlong=iron::dot(path.back()-carCenter,axis);
+                const float entryAlong=iron::dot(carCenter-path.front(),axis);
+                const float minClear=std::min(exitAlong,entryAlong);
+                if(minClear>0.f)cageHalf=std::min(cageHalf,std::max(.14f,minClear-.06f));
+            }
+            Carrier car{carCenter,axis,axis,cageHalf};
+            if(current==8){
+                car.highY=2.40f;
+                car.travelTime=3.0f;
+            }else{
+                car.highY=2.65f+.14f*float((unsigned(active.level)+(key%5u))%6u);
+                car.travelTime=std::clamp(car.highY/.85f,3.0f,4.1f);
+            }
+            active.carrier=previousCar.value_or(car);
         }
-        if(active.obstacle.kind==BodyMove::Walk && !active.safeRoom){
+        if(isOneWayDropRoom(current) && !active.carrier && !active.platform){
+            // Place a dramatic sheer one-way stone drop-off ledge across the longest
+            // main axis of detour junction rooms so entry is ALWAYS strictly on the
+            // upper ledge (side < 0, highY) and exit (+ crossroad if present) are
+            // ALWAYS strictly on the lower chamber floor (side > 0, lowY), even when
+            // alignSeams() folds a short entry lead on rectangular/circular playspaces.
+            size_t bestLeg=1;float bestLen=0.f;
+            for(size_t i=1;i<path.size();++i){
+                Vec3 d=path[i]-path[i-1];d.y=0;
+                const float l=length(d);
+                if(l>bestLen && std::min(std::abs(d.x),std::abs(d.z))<.01f){bestLen=l;bestLeg=i;}
+            }
+            Vec3 fwd=bestLen>.1f?iron::unit(Vec3{path[bestLeg].x-path[bestLeg-1].x,0,path[bestLeg].z-path[bestLeg-1].z},{1,0,0})
+                                :iron::unit({active.entry.forward.x,0,active.entry.forward.z},{1,0,0});
+            float sEntry=iron::dot(active.entry.center,fwd);
+            float sExit=iron::dot(active.exit.center,fwd);
+            if(sEntry>sExit){fwd=fwd*-1.f;sEntry=-sEntry;sExit=-sExit;}
+            float sLowerMin=sExit;
+            if(active.crossroad){
+                const float sCross=iron::dot(active.crossroad->center,fwd);
+                if(sCross>sEntry+.75f)sLowerMin=std::min(sLowerMin,sCross);
+            }
+            const float span=sLowerMin-sEntry;
+            if(span>.70f){
+                const float lipS=sEntry+std::clamp(span*.45f,std::min(.85f,span*.45f),std::max(.35f,span-.85f));
+                const Vec3 legA=path[bestLeg-1];
+                const Vec3 lipCenter=legA+fwd*(lipS-iron::dot(legA,fwd));
+                const float dropH=1.95f+.12f*float((unsigned(active.level)+(key%5u))%6u);
+                active.dropLedge=DropLedge{lipCenter,fwd,h,0.f,dropH,true};
+                active.oneWayDrop=true;
+            }
+        }
+        if(active.obstacle.kind==BodyMove::Walk && !active.bossArena && !active.safeRoom && !active.carrier && !active.dropLedge){
             size_t legEnd=path.size()-1;
             const auto& tracked=routes[current];
-            const bool extraJumpBeat=(!active.outdoors && !active.escherFlight && !active.platform && !active.carrier &&
+            const bool crawlBeat=(!active.outdoors && !active.escherFlight && !active.platform && isCrawlArchBeat(current));
+            const bool extraJumpBeat=(!crawlBeat && !active.outdoors && !active.escherFlight && !active.platform &&
                                       (wing>=0 && beat==1 && (wing%2)==1));
-            const auto move=extraJumpBeat?BodyMove::Hop:BodyObstacle::moveFor(key,active.level,slot(current));
+            const auto move=crawlBeat?BodyMove::Duck:extraJumpBeat?BodyMove::Hop:BodyObstacle::moveFor(key,active.level,slot(current));
             bool foundLadderLeg=true;
             if(move==BodyMove::Ladder){
                 // Keep the exit leg whenever it is axis-aligned and meets the
@@ -2423,6 +2939,8 @@ private:
             }
             active.obstacle=(move==BodyMove::Ladder && !foundLadderLeg)
                 ?BodyObstacle{}
+                :crawlBeat
+                ?BodyObstacle{BodyMove::Duck,(path.front()+path.back())*.5f,iron::unit(path.back()-path.front()),h,.18f,1.22f,0.f}
                 :extraJumpBeat
                 ?BodyObstacle{BodyMove::Hop,path.front(),iron::unit(path.back()-path.front()),h,.12f,.62f,0.f}
                 :BodyObstacle::generate(key,active.level,slot(current),path,h,legEnd);
@@ -2526,7 +3044,8 @@ private:
             if(active.crossroad)trim(*active.crossroad,active.crossroad->forward);
         };
         if(wing>=0 && cloisters[wing] && ordinal(source)>0 && ordinal(source)+1<counts[wing] &&
-           active.obstacle.kind==BodyMove::Walk && !active.escherFlight){
+           active.obstacle.kind==BodyMove::Walk && !active.escherFlight && !active.carrier &&
+           !isSlopedRampRoom(current) && !isCrawlArchBeat(current)){
             // Open the inner wall into a recessed, naturally proportioned watch
             // bay strictly inside the room's gate planes (never spilling past
             // doorways or stretching unboundedly on huge playspaces).
@@ -2579,6 +3098,38 @@ private:
                               std::clamp(p1.z,z0+.30f,std::max(z0+.30f,z1-.30f))};
                 active.patrolPosts.push_back(c0);
                 active.patrolPosts.push_back(c1);
+            }
+        }
+        if(active.bossArena){
+            // Spacious continuous vaulted cathedral hall spanning the full mapped
+            // playspace, clipped cleanly flush to both entry and descent exit gates
+            // (including floor 8's final descent archway where destination < 0).
+            auto a=chart(bound({-area.width,0,-area.depth})),b=chart(bound({area.width,0,area.depth}));
+            float x0=std::min(a.x,b.x),x1=std::max(a.x,b.x),z0=std::min(a.z,b.z),z1=std::max(a.z,b.z);
+            auto clipBossGate=[&](const Gate& gate,Vec3 out){
+                if(out.x>.9f)x1=std::min(x1,gate.center.x);
+                if(out.x<-.9f)x0=std::max(x0,gate.center.x);
+                if(out.z>.9f)z1=std::min(z1,gate.center.z);
+                if(out.z<-.9f)z0=std::max(z0,gate.center.z);
+            };
+            clipBossGate(active.entry,active.entry.forward*-1.f);
+            clipBossGate(active.exit,active.exit.forward);
+            float px0=1e9f,px1=-1e9f,pz0=1e9f,pz1=-1e9f;
+            for(const auto& p:path){
+                px0=std::min(px0,p.x);px1=std::max(px1,p.x);
+                pz0=std::min(pz0,p.z);pz1=std::max(pz1,p.z);
+            }
+            const float cxG=.5f*(x0+x1),czG=.5f*(z0+z1);
+            const float maxHalf=6.2f;
+            x0=std::max(x0,std::min(px0-1.5f,cxG-maxHalf));
+            x1=std::min(x1,std::max(px1+1.5f,cxG+maxHalf));
+            z0=std::max(z0,std::min(pz0-1.5f,czG-maxHalf));
+            z1=std::min(z1,std::max(pz1+1.5f,czG+maxHalf));
+            clipBossGate(active.entry,active.entry.forward*-1.f);
+            clipBossGate(active.exit,active.exit.forward);
+            if(x1-x0>2.f*h && z1-z0>2.f*h){
+                mask.clear();
+                tile(x0,x1,z0,z1);
             }
         }
         if(grandBay(current) && !trackedGateLimit.contains(current) && active.obstacle.kind==BodyMove::Walk){
@@ -2761,10 +3312,57 @@ private:
                 }
             }
         };
-        reserveShoulders(active.entry,active.entry.forward,&path,true);
-        reserveShoulders(active.exit,active.exit.forward*-1.f,&path,false);
-        if(active.branch)reserveShoulders(*active.branch,active.branch->forward*-1.f,&active.branchPath,false);
-        if(active.crossroad)reserveShoulders(*active.crossroad,active.crossroad->forward*-1.f,&active.crossroadPath,false);
+        if(!active.bossArena){
+            reserveShoulders(active.entry,active.entry.forward,&path,true);
+            reserveShoulders(active.exit,active.exit.forward*-1.f,&path,false);
+            if(active.branch)reserveShoulders(*active.branch,active.branch->forward*-1.f,&active.branchPath,false);
+            if(active.crossroad)reserveShoulders(*active.crossroad,active.crossroad->forward*-1.f,&active.crossroadPath,false);
+        }else{
+            // Carve 4 indestructible carved gothic stone columns symmetrically in the
+            // Boss Arena's diagonal quadrants, leaving >= 1.05 m outer flanking lanes
+            // and a wide unobstructed central nave + doorway throats.
+            const float cx=.5f*(left+right),cz=.5f*(nearZ+farZ);
+            const float hx=.5f*(right-left),hz=.5f*(farZ-nearZ);
+            const float colR=.38f;
+            const float springH=std::max(4.10f,active.ceilingHeight-.95f);
+            auto distToPath=[&](Vec3 p){
+                float best=1e9f;
+                for(size_t i=1;i<path.size();++i){
+                    const Vec3 a=path[i-1],d=path[i]-a;
+                    const float l2=d.x*d.x+d.z*d.z;
+                    const float t=l2>1e-8f?std::clamp(((p.x-a.x)*d.x+(p.z-a.z)*d.z)/l2,0.f,1.f):0.f;
+                    best=std::min(best,std::hypot(p.x-(a.x+d.x*t),p.z-(a.z+d.z*t)));
+                }
+                return best;
+            };
+            auto colClear=[&](Vec3 p){
+                if(p.x-colR-left<1.05f || right-(p.x+colR)<1.05f ||
+                   p.z-colR-nearZ<1.05f || farZ-(p.z+colR)<1.05f)return false;
+                if(distToPath(p)<colR+.85f)return false;
+                if(std::hypot(p.x-active.entry.center.x,p.z-active.entry.center.z)<active.entry.halfWidth+colR+1.05f)return false;
+                if(std::hypot(p.x-active.exit.center.x,p.z-active.exit.center.z)<active.exit.halfWidth+colR+1.05f)return false;
+                if(arrival && std::hypot(p.x-arrival->x,p.z-arrival->z)<colR+.65f)return false;
+                return true;
+            };
+            const float baseOffX=std::clamp(hx*.50f,1.85f,2.75f);
+            const float baseOffZ=std::clamp(hz*.50f,1.85f,2.75f);
+            const std::array<std::pair<float,float>,4> quads{{{-1.f,-1.f},{1.f,-1.f},{1.f,1.f},{-1.f,1.f}}};
+            for(const auto [sx,sz]:quads){
+                Vec3 chosen{};
+                bool ok=false;
+                for(float scale:{1.0f,1.12f,1.22f,.88f}){
+                    const float ox=std::min(hx-colR-1.08f,baseOffX*scale);
+                    const float oz=std::min(hz-colR-1.08f,baseOffZ*scale);
+                    const Vec3 cand{cx+sx*ox,0.f,cz+sz*oz};
+                    if(colClear(cand)){chosen=cand;ok=true;break;}
+                }
+                if(!ok)continue;
+                shoulders.push_back({chosen.x-colR,chosen.x+colR,chosen.z-colR,chosen.z+colR});
+                xs.insert(xs.end(),{chosen.x-colR,chosen.x+colR});
+                zs.insert(zs.end(),{chosen.z-colR,chosen.z+colR});
+                active.bossObstacles.push_back({int(active.bossObstacles.size()),chosen,colR,colR,springH});
+            }
+        }
         // Derive the stair plane from the canonical route, including at a
         // recentered arrival. Adding a vestibule must never turn a staircase.
         auto pathSpan=[&](bool x){
@@ -2775,7 +3373,8 @@ private:
         const auto [pzLo,pzHi]=pathSpan(false);
         bool riseX=(pxHi-pxLo)>(pzHi-pzLo)+seamTolerance;
         const uint32_t detail=mix(key+unsigned(current)*193u);
-        bool stair=!junction(current) && (active.escherFlight || wing<0 || !cloisters[wing]) && !active.platform && active.obstacle.kind==BodyMove::Walk && (active.escherFlight || active.part==1 || (current>=24 && (slot(current)==4 || slot(current)==11 || detail%4==0)));
+        const bool rampRoom=isSlopedRampRoom(current) && !active.platform && !active.carrier && !active.dropLedge && active.obstacle.kind==BodyMove::Walk;
+        bool stair=!active.bossArena && (rampRoom || (!junction(current) && (active.escherFlight || wing<0 || !cloisters[wing]) && !active.platform && !active.carrier && !active.dropLedge && active.obstacle.kind==BodyMove::Walk && (active.escherFlight || active.part==1 || (current>=24 && (slot(current)==4 || slot(current)==11 || detail%4==0)))));
         float low=0,high=0,slope=0;
         if(stair){
             // Find the longest gate-free span along a candidate stair axis so
@@ -2783,9 +3382,9 @@ private:
             // flat level landing with zero cross-slope step against its neighbour.
             auto findClearSpan=[&](bool axisX){
                 const float pLo=axisX?pxLo:pzLo,pHi=axisX?pxHi:pzHi;
-                const float aMin=(active.escherFlight && pHi-pLo>.10f)?pLo:(axisX?left:nearZ);
-                const float aMax=(active.escherFlight && pHi-pLo>.10f)?pHi:(axisX?right:farZ);
-                const float pad=(aMax-aMin)*.16f;
+                const float aMin=((active.escherFlight || rampRoom) && pHi-pLo>.10f)?pLo:(axisX?left:nearZ);
+                const float aMax=((active.escherFlight || rampRoom) && pHi-pLo>.10f)?pHi:(axisX?right:farZ);
+                const float pad=(aMax-aMin)*(rampRoom?.12f:.16f);
                 const float prefLo=aMin+pad,prefHi=aMax-pad;
                 std::vector<std::pair<float,float>> blocked;
                 auto blockGate=[&](const Gate& g,Vec3 gOut){
@@ -2843,7 +3442,14 @@ private:
             }else{
                 stair=false;
             }
-            if(stair)slope=std::min(.37f+.035f*float(detail%7),2.4f/std::max(.18f,high-low));
+            if(stair){
+                if(rampRoom){
+                    const float targetRise=1.45f+.10f*float((unsigned(active.level)+(key%5u))%6u);
+                    slope=std::clamp(targetRise/std::max(.50f,high-low),.26f,.46f);
+                }else{
+                    slope=std::min(.37f+.035f*float(detail%7),2.4f/std::max(.18f,high-low));
+                }
+            }
         }
         auto gateCuts=[&](Gate g){
             const float gh=g.halfWidth;
@@ -2854,6 +3460,10 @@ private:
         if(auto c=active.carrier){
             xs.insert(xs.end(),{c->center.x-c->halfWidth,c->center.x+c->halfWidth});
             zs.insert(zs.end(),{c->center.z-c->halfWidth,c->center.z+c->halfWidth});
+        }
+        if(auto d=active.dropLedge){
+            if(std::abs(d->forward.x)>.5f)xs.push_back(d->center.x);
+            else zs.push_back(d->center.z);
         }
         const auto& obstruction=active.obstacle;
         const bool raisedLanding=obstruction.rise>0;
@@ -2887,6 +3497,10 @@ private:
                 if(c->contains(mid)){r.surface=Surface::Carrier;r.base=c->deckY;}
                 else r.base=c->upperLanding(mid)?c->highY:c->lowY;
             }else if(active.part==2){r.base=1.15f+.16f*(active.level%3);r.surface=Surface::Bridge;}
+            if(auto d=active.dropLedge){
+                if(d->onUpperLedge({midX,0,midZ}))r.base=d->highY;
+                else r.base=d->lowY;
+            }
             if((active.brokenWall && obstruction.side({midX,0,midZ})>0) ||
                (obstruction.kind==BodyMove::Ladder && active.routeStation({midX,0,midZ})>ladderStation))
                 r.base=obstruction.rise;
@@ -2896,13 +3510,22 @@ private:
                 else if(mid>low){
                     r.base=-low*slope;
                     (riseX?r.slopeX:r.slopeZ)=slope;
-                    r.surface=Surface::Stairs;
+                    r.surface=rampRoom?Surface::Ramp:Surface::Stairs;
                 }
             }
             if(active.escherFlight && (riseX?path.back().x<path.front().x:path.back().z<path.front().z)){
                 r.base=(high-low)*slope-r.base;r.slopeX=-r.slopeX;r.slopeZ=-r.slopeZ;
             }
             occupied[z*nx+x]=int(active.floors.size());active.floors.push_back(r);
+        }
+        if(stair && rampRoom){
+            const float rampRise=(high-low)*slope;
+            const bool desc=(riseX?path.back().x<path.front().x:path.back().z<path.front().z);
+            const float midOther=riseX?.5f*(nearZ+farZ):.5f*(left+right);
+            const Vec3 pLo=riseX?Vec3{low,0.f,midOther}:Vec3{midOther,0.f,low};
+            const Vec3 pHi=riseX?Vec3{high,rampRise,midOther}:Vec3{midOther,rampRise,high};
+            const Vec3 fwd=riseX?Vec3{desc?-1.f:1.f,0,0}:Vec3{0,0,desc?-1.f:1.f};
+            active.slopedRamp=SlopedRamp{desc?pHi:pLo,desc?pLo:pHi,fwd,h,0.f,rampRise,desc};
         }
         for(auto& p:path)p.y=active.height(p.x,p.z);
         active.entry.center=path.front();active.exit.center=path.back();
@@ -2920,10 +3543,10 @@ private:
         }
         if(active.safeRoom){active.needles.reset();active.hazard.reset();}
         if(active.needles){auto& n=*active.needles;n.center.y=active.height(n.center.x,n.center.z);}
-        // Restrict non-breach jump sills strictly to clean straight single-aisle
-        // corridor chokes (never slicing across open rooms, watch bays, corners,
-        // or side transitions) and seat them cleanly wall-to-wall.
-        if(active.obstacle.kind==BodyMove::Hop && !active.brokenWall && active.sectors.empty()){
+        // Restrict non-breach jump sills and low masonry crawl-under archways
+        // to clean straight single-aisle corridor chokes and seat them wall-to-wall.
+        if(((active.obstacle.kind==BodyMove::Hop && !active.brokenWall) || active.obstacle.kind==BodyMove::Duck) && active.sectors.empty()){
+            const bool isDuck=(active.obstacle.kind==BodyMove::Duck);
             auto wallSpanAt=[&](Vec3 base,Vec3 dir){
                 float lo=0.f,hi=0.f;
                 constexpr float maxReach=12.f,step=.04f;
@@ -2959,7 +3582,7 @@ private:
                         const Vec3 e=c+right*(s*halfW)-g.center;
                         if(std::hypot(e.x,e.z)<minEnd)return false;
                     }
-                    // Never allow the sill footprint (plus 28cm landing buffer)
+                    // Never allow the sill/arch footprint (plus 26cm landing buffer)
                     // to straddle a doorway opening plane.
                     const Vec3 gRight{-g.forward.z,0,g.forward.x};
                     const float zA=iron::dot(c-fwd*(halfD+.26f)-g.center,g.forward);
@@ -3001,13 +3624,13 @@ private:
                 }
                 const Vec3 fitCenter=c+right*((pos-neg)*.5f);
                 const float fitHalfW=std::max(h*.85f,totalW*.5f);
-                const float fitHalfD=std::clamp(segSpan*.12f,.11f,.14f);
+                const float fitHalfD=isDuck?std::clamp(segSpan*.12f,.16f,.20f):std::clamp(segSpan*.12f,.11f,.14f);
                 const float clearance=gateClearance(fitCenter,right,fwd,fitHalfW,fitHalfD);
                 if(clearance<0.f)return {};
                 ChokeFit fit;
                 fit.valid=true;
                 fit.score=clearance+segSpan*.25f;
-                fit.obs={BodyMove::Hop,fitCenter,fwd,fitHalfW,fitHalfD,.62f,0.f};
+                fit.obs={isDuck?BodyMove::Duck:BodyMove::Hop,fitCenter,fwd,fitHalfW,fitHalfD,isDuck?1.22f:.62f,0.f};
                 fit.obs.center.y=active.height(fit.obs.center.x,fit.obs.center.z);
                 return fit;
             };
@@ -3025,8 +3648,43 @@ private:
                     }
                 }
             }
-            if(best.valid)active.obstacle=best.obs;
-            else active.obstacle={};
+            if(best.valid){
+                active.obstacle=best.obs;
+            }else if(isDuck){
+                // Keep wall-to-wall seating on tight fallback Duck corridors.
+                auto& o=active.obstacle;
+                if(active.walkable(o.center)){
+                    o.center.y=active.height(o.center.x,o.center.z);
+                    const Vec3 fwd=iron::unit({o.forward.x,0,o.forward.z},{0,0,1});
+                    const Vec3 right{fwd.z,0,-fwd.x};
+                    const float neg=wallSpanAt(o.center,right*-1.f),pos=wallSpanAt(o.center,right);
+                    if(neg>.25f && pos>.25f){
+                        o.center=o.center+right*((pos-neg)*.5f);
+                        o.halfWidth=(neg+pos)*.5f;
+                        o.halfDepth=std::clamp(o.halfDepth,.15f,.20f);
+                    }
+                }
+            }else{
+                active.obstacle={};
+            }
+        }
+        if(active.dropLedge){
+            auto& dl=*active.dropLedge;
+            const Vec3 right{dl.forward.z,0,-dl.forward.x};
+            const Vec3 upperProbe=dl.center-dl.forward*.12f;
+            auto spanDir=[&](Vec3 dir){
+                float best=h;
+                for(float d=.08f;d<=12.f;d+=.04f){
+                    const Vec3 p=upperProbe+dir*d;
+                    if(!active.walkable(p) || std::abs(active.height(p.x,p.z)-dl.highY)>.08f)break;
+                    best=d;
+                }
+                return best;
+            };
+            const float neg=spanDir(right*-1.f),pos=spanDir(right);
+            dl.center=dl.center+right*((pos-neg)*.5f);
+            dl.center.y=dl.lowY;
+            dl.halfWidth=std::max(h,(neg+pos)*.5f);
         }
         // Keep machinery off safe start rooms, junctions, ladders, transport and annex crossings.
         // A straight level stretch gives every hazard visible approach and escape,
@@ -3035,8 +3693,8 @@ private:
         const bool preferNarrowLedge=(wing>=0 && (beat==7 || beat==9 || beat==10 || beat==13 ||
             (beat==0 && (wing%2)==1))) ||
             (current>=24 && current<landmarkCount && (slot(current)==3 || slot(current)==14));
-        const bool hazardEligible=!active.safeRoom && current>=24 && !junction(current) && !isAnnex(current) &&
-            !active.platform && !active.carrier && !active.needles &&
+        const bool hazardEligible=!active.bossArena && !active.safeRoom && current>=24 && !junction(current) && !isAnnex(current) &&
+            !active.platform && !active.carrier && !active.dropLedge && !active.slopedRamp && !active.spiralStair && !active.needles &&
             active.obstacle.kind==BodyMove::Walk &&
             (detail%3==1 || detail%4==2 || preferNarrowLedge);
         if(hazardEligible){
@@ -3263,6 +3921,95 @@ private:
                 end.center=end.center+end.forward*distance;
                 end.center.y=active.height(end.center.x,end.center.z);
             }
+        }
+        if(active.bossArena){
+            // Populate grounded Boss Spawn Point and 4-6 Destructible Cover Slots
+            // strictly on walkable floor, clear of doorways, stone columns, and main sightline.
+            const float cx=.5f*(left+right),cz=.5f*(nearZ+farZ);
+            const float hx=.5f*(right-left),hz=.5f*(farZ-nearZ);
+            const float baseFloorY=active.height(cx,cz);
+            for(auto& col:active.bossObstacles)col.center.y=baseFloorY;
+            Vec3 arenaFwd=iron::unit(Vec3{active.exit.center.x-active.entry.center.x,0.f,
+                                          active.exit.center.z-active.entry.center.z},active.entry.forward);
+            if(std::abs(arenaFwd.x)>=std::abs(arenaFwd.z))arenaFwd={arenaFwd.x>=0.f?1.f:-1.f,0.f,0.f};
+            else arenaFwd={0.f,0.f,arenaFwd.z>=0.f?1.f:-1.f};
+            const Vec3 arenaLat{-arenaFwd.z,0.f,arenaFwd.x};
+            const float alongHalf=std::abs(arenaFwd.x)>.5f?hx:hz;
+            const float latHalf=std::abs(arenaFwd.x)>.5f?hz:hx;
+            const float offAlong=std::clamp(alongHalf*.50f,1.85f,2.75f);
+            const float offLat=std::clamp(latHalf*.50f,1.85f,2.75f);
+            Vec3 spawnCand=Vec3{cx,baseFloorY,cz}+arenaFwd*std::min(1.00f,offAlong*.26f);
+            if(!active.walkable(spawnCand))spawnCand={cx,baseFloorY,cz};
+            spawnCand=active.closest(spawnCand);
+            spawnCand.y=active.height(spawnCand.x,spawnCand.z);
+            active.bossSpawnPoint=spawnCand;
+
+            auto distToPath=[&](Vec3 p){
+                float best=1e9f;
+                for(size_t i=1;i<path.size();++i){
+                    const Vec3 a=path[i-1],d=path[i]-a;
+                    const float l2=d.x*d.x+d.z*d.z;
+                    const float t=l2>1e-8f?std::clamp(((p.x-a.x)*d.x+(p.z-a.z)*d.z)/l2,0.f,1.f):0.f;
+                    best=std::min(best,std::hypot(p.x-(a.x+d.x*t),p.z-(a.z+d.z*t)));
+                }
+                return best;
+            };
+            constexpr std::array<std::array<uint8_t,2>,8> floorCoverMats{{
+                {uint8_t(BossCoverMaterial::StonePlinth),uint8_t(BossCoverMaterial::TimberReliquary)},
+                {uint8_t(BossCoverMaterial::StonePlinth),uint8_t(BossCoverMaterial::TimberReliquary)},
+                {uint8_t(BossCoverMaterial::IronBarricade),uint8_t(BossCoverMaterial::StonePlinth)},
+                {uint8_t(BossCoverMaterial::IronBarricade),uint8_t(BossCoverMaterial::StonePlinth)},
+                {uint8_t(BossCoverMaterial::StonePlinth),uint8_t(BossCoverMaterial::BoneOssuary)},
+                {uint8_t(BossCoverMaterial::TimberReliquary),uint8_t(BossCoverMaterial::StonePlinth)},
+                {uint8_t(BossCoverMaterial::StonePlinth),uint8_t(BossCoverMaterial::BoneOssuary)},
+                {uint8_t(BossCoverMaterial::BoneOssuary),uint8_t(BossCoverMaterial::IronBarricade)}
+            }};
+            auto tryAddCover=[&](float alongOff,float latOff){
+                if(active.bossCoverSlots.size()>=6)return;
+                const int idx=int(active.bossCoverSlots.size());
+                Vec3 pos=Vec3{cx,baseFloorY,cz}+arenaFwd*alongOff+arenaLat*latOff;
+                const float hw=.58f+.025f*float((active.bossFloor+idx)%3);
+                const float hd=.28f+.015f*float((active.bossFloor+idx)%3);
+                const float ch=1.24f+.06f*float((active.bossFloor+idx)%4); // 1.24..1.42 m
+                const Vec3 toBoss{active.bossSpawnPoint.x-pos.x,0.f,active.bossSpawnPoint.z-pos.z};
+                const float yaw=(toBoss.x*toBoss.x+toBoss.z*toBoss.z>1e-4f)?std::atan2(toBoss.x,toBoss.z):0.f;
+                const Vec3 cFwd{std::sin(yaw),0.f,std::cos(yaw)};
+                const Vec3 cRight{cFwd.z,0.f,-cFwd.x};
+                const float rad=std::hypot(hw,hd);
+                if(pos.x-rad<left+.52f || pos.x+rad>right-.52f ||
+                   pos.z-rad<nearZ+.52f || pos.z+rad>farZ-.52f)return;
+                if(!active.walkable(pos))return;
+                for(float sx:{-1.f,1.f})for(float sz:{-1.f,1.f}){
+                    const Vec3 corner=pos+cRight*(sx*hw)+cFwd*(sz*hd);
+                    if(!active.walkable(corner) || !active.lineOfSight(pos,corner))return;
+                }
+                if(distToPath(pos)<.68f)return;
+                if(std::hypot(pos.x-active.entry.center.x,pos.z-active.entry.center.z)<active.entry.halfWidth+rad+1.10f)return;
+                if(std::hypot(pos.x-active.exit.center.x,pos.z-active.exit.center.z)<active.exit.halfWidth+rad+1.10f)return;
+                if(std::hypot(pos.x-active.bossSpawnPoint.x,pos.z-active.bossSpawnPoint.z)<1.50f)return;
+                for(const auto& col:active.bossObstacles){
+                    if(std::hypot(pos.x-col.center.x,pos.z-col.center.z)<col.halfWidth+rad+.42f)return;
+                }
+                for(const auto& other:active.bossCoverSlots){
+                    if(std::hypot(pos.x-other.position.x,pos.z-other.position.z)<1.40f)return;
+                }
+                pos.y=active.height(pos.x,pos.z);
+                const uint8_t mat=floorCoverMats[size_t(std::clamp(active.bossFloor,0,7))][size_t(idx&1)];
+                active.bossCoverSlots.push_back({idx,pos,yaw,hw,hd,ch,mat});
+            };
+            const float outerLat=std::min(latHalf-1.15f,offLat*1.48f);
+            // Primary 6 tactical cover slots: front inner flank, mid colonnade bays, rear outer flanks.
+            tryAddCover(-offAlong*.46f,-offLat*.55f);
+            tryAddCover(-offAlong*.46f,+offLat*.55f);
+            tryAddCover(-offAlong*.02f,-offLat*1.00f);
+            tryAddCover(-offAlong*.02f,+offLat*1.00f);
+            tryAddCover(+offAlong*.54f,-outerLat);
+            tryAddCover(+offAlong*.54f,+outerLat);
+            // Fallback outer-flank candidates in case any narrow aspect skipped a primary slot.
+            tryAddCover(-offAlong*.54f,-outerLat);
+            tryAddCover(-offAlong*.54f,+outerLat);
+            tryAddCover(+offAlong*.48f,-offLat*.62f);
+            tryAddCover(+offAlong*.48f,+offLat*.62f);
         }
     }
 };

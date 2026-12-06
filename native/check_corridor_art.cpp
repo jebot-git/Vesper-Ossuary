@@ -563,14 +563,16 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
     }
     for(const auto& sector:room.sectors){
         const auto& q=sector.corners;const auto center=(q[0]+q[1]+q[2]+q[3])*.25f;
-        if(!hits(art.mesh,center+up*2.2f,center+up*4.f) || !hits(art.mesh,center+up*.1f,center-up*.1f))
+        const float vaultReach=room.spiralStair?(room.spiralStair->rise()+3.8f):4.f;
+        if(!hits(art.mesh,center+up*2.2f,center+up*vaultReach) || !hits(art.mesh,center+up*.1f,center-up*.1f))
             fail("has an open curved floor or vault");
     }
     auto portal=[&](const dungeon::Gate& gate){
         const auto eye=gate.center+up*1.56f;
         if(hits(art.mesh,eye-gate.forward*.028f,eye+gate.forward*.028f))fail("has a blocked threshold");
     };
-    portal(room.entry);portal(room.exit);
+    portal(room.entry);
+    if(!(room.bossArena && room.bossGateSealed))portal(room.exit);
     if(room.branch)portal(*room.branch);
     if(room.crossroad)portal(*room.crossroad);
     auto route=[&](const std::vector<Vec3>& path){
@@ -584,8 +586,26 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
             };
             for(int j=0;j<pieces;++j){
                 const auto from=eye(j),to=eye(j+1);
-                // The lift carries the player between landings on a moving deck.
-                if(room.carrier && std::abs(from.y-to.y)>1.5f)continue;
+                // The lift, tall ladder shafts (>= 1.5 m), and sheer one-way drops
+                // move vertically across a masonry shaft/riser wall between landings.
+                if((room.carrier || room.obstacle.kind==dungeon::BodyMove::Ladder || room.dropLedge) &&
+                   std::abs(from.y-to.y)>1.5f)continue;
+                // A sealed Boss Arena descent portcullis intentionally blocks the exit threshold until boss defeat.
+                if(room.bossArena && room.bossGateSealed &&
+                   iron::dot(to-room.exit.center,room.exit.forward)>-.18f)continue;
+                // A masonry crawl-under stone archway intentionally spans from
+                // the ceiling down to o.clearance; verify crouching passes cleanly.
+                if(room.obstacle.kind==dungeon::BodyMove::Duck){
+                    const float sa=room.obstacle.side(from),sb=room.obstacle.side(to);
+                    const float band=room.obstacle.halfDepth+.12f;
+                    if((sa*sb<=0.f) || std::abs(sa)<=band || std::abs(sb)<=band){
+                        auto cFrom=from,cTo=to;
+                        cFrom.y=room.height(cFrom.x,cFrom.z)+1.02f;
+                        cTo.y=room.height(cTo.x,cTo.z)+1.02f;
+                        if(hits(art.mesh,cFrom,cTo))fail("crawl archway blocked crouching passage");
+                        continue;
+                    }
+                }
                 if(hits(art.mesh,from,to))fail("has scenery crossing a walking centreline");
             }
         }
@@ -601,7 +621,9 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
                     fail("has an obstruction within the 80 cm doorway");
             }
         };
-        doorway(room.entry);doorway(room.exit);if(room.branch)doorway(*room.branch);if(room.crossroad)doorway(*room.crossroad);
+        doorway(room.entry);
+        if(!(room.bossArena && room.bossGateSealed))doorway(room.exit);
+        if(room.branch)doorway(*room.branch);if(room.crossroad)doorway(*room.crossroad);
         auto measure=[&](const std::vector<Vec3>& path){
             for(size_t i=1;i<path.size();++i){
                 Vec3 axis=path[i]-path[i-1];axis.y=0;
@@ -610,10 +632,18 @@ void audit(const dungeon::DungeonRoom& room,size_t& low,size_t& high,bool checkW
                     const auto center=path[i-1]+axis*t;
                     for(auto side:{center-lateral,center+lateral})
                         if(!room.walkable(side))fail("has less than 80 cm of walkable floor");
+                    if(room.bossArena && room.bossGateSealed &&
+                       iron::dot(center-room.exit.center,room.exit.forward)>-.18f)continue;
                     for(float height:{.12f,.41f,.77f,1.03f,1.60f,1.95f}){
                         if(room.obstacle.kind==dungeon::BodyMove::Hop && !room.brokenWall &&
                            height<=room.obstacle.clearance+.04f &&
                            std::abs(room.obstacle.side(center))<=room.obstacle.halfDepth+.08f)continue;
+                        if(room.obstacle.kind==dungeon::BodyMove::Duck &&
+                           height>=room.obstacle.clearance-.24f &&
+                           std::abs(room.obstacle.side(center))<=room.obstacle.halfDepth+.08f)continue;
+                        if(room.dropLedge && std::abs(room.dropLedge->side(center))<=.08f)continue;
+                        if(room.obstacle.kind==dungeon::BodyMove::Ladder && room.obstacle.rise>=1.5f &&
+                           std::abs(room.obstacle.side(center))<=.08f)continue;
                         auto across=[&](float side){
                             auto p=center+lateral*side;
                             p.y=room.height(p.x,p.z)+height;
@@ -1679,12 +1709,17 @@ int main(int argc,char** argv)try{
             throw std::runtime_error("Weather roofscape audit could not locate outdoor and windowed rooms");
         auto auditSkyMesh=[&](const iron::WorldMesh& sky,size_t start,vr::OutdoorWeather mode,const char* ctx){
             int boltParity0=0,boltParity1=0,rainVerts=0,mistVerts=0,brightSky=0,moonStars=0;
+            float minRainY=1e9f,maxRainY=-1e9f;
             for(size_t i=start;i<sky.size();++i){
                 const auto& v=sky[i];
                 if(std::abs(v.textured-10.f)<.1f){
                     if(v.u<.5f)++boltParity0;else ++boltParity1;
                 }else if(std::abs(v.textured-11.f)<.1f){
                     ++rainVerts;
+                    minRainY=std::min(minRainY,v.position.y);
+                    maxRainY=std::max(maxRainY,v.position.y);
+                    if(v.u<-1e-4f || v.u>1.0001f || v.v<-1e-4f || v.v>1.0001f)
+                        throw std::runtime_error(std::string(ctx)+": RainyStorm rain curtain UV out of [0,1]");
                 }else if(std::abs(v.textured-12.f)<.1f){
                     ++mistVerts;
                 }else if(std::abs(v.textured-3.f)<.1f){
@@ -1697,8 +1732,10 @@ int main(int argc,char** argv)try{
             if(mode==vr::OutdoorWeather::RainyStorm){
                 if(boltParity0<48 || boltParity1<48)
                     throw std::runtime_error(std::string(ctx)+": RainyStorm missing alternating forked lightning bolts");
-                if(rainVerts<120)
-                    throw std::runtime_error(std::string(ctx)+": RainyStorm missing slanted rain curtains");
+                if(rainVerts<400)
+                    throw std::runtime_error(std::string(ctx)+": RainyStorm missing 3 concentric high-altitude slanted rain curtains");
+                if(maxRainY<30.f || minRainY>-3.f)
+                    throw std::runtime_error(std::string(ctx)+": RainyStorm rain curtain failed high-altitude vertical coverage (expected y <= -3 m .. >= 30 m)");
                 if(mistVerts!=0 || moonStars!=0)
                     throw std::runtime_error(std::string(ctx)+": RainyStorm unexpectedly emitted mist veil or moon/stars");
             }else if(mode==vr::OutdoorWeather::MistyDay){
@@ -1784,7 +1821,185 @@ int main(int argc,char** argv)try{
                 throw std::runtime_error("Two special-room doorway glyphs are indistinguishable");
         }
     }
-    std::cout<<checked<<" corridor charts, thresholds clear, walls and vaults continuous, "
+    // Environment-Matched Masonry Crawl-Under Stone Archway & Verticality Art Audit:
+    {
+        using namespace vesper::dungeon;
+        const Vec3 up{0,1,0};
+        int duckChecked=0,spiralChecked=0,rampChecked=0,dropChecked=0,liftChecked=0,tallLadderChecked=0;
+        for(uint32_t seed:{42u,137u,777u,999u}){
+            DungeonLayout g(seed,{2.4f,2.4f});
+            for(int d=0;d<4;++d){
+                // 1. Masonry crawl-under stone archway: zero floating beams in traversal_art,
+                //    solid ceiling-to-arch weathered stone spandrel anchored flush into both walls,
+                //    and clear crouching crawl throat underneath.
+                const int duckId=DungeonLayout::passage(2*d+1,1);
+                g.enter(duckId);
+                const auto& duckRoom=g.room();
+                if(duckRoom.obstacle.kind!=BodyMove::Duck)
+                    throw std::runtime_error("Guaranteed floor crawl archway missing BodyMove::Duck");
+                iron::WorldMesh obsMesh;
+                vr::traversal_art::drawObstacle(obsMesh,duckRoom.obstacle);
+                if(!obsMesh.empty())
+                    throw std::runtime_error("BodyMove::Duck unexpectedly emitted floating beam mesh in traversal_art");
+                const auto duckArt=vr::buildDungeonArt(duckRoom);
+                const auto& o=duckRoom.obstacle;
+                const Vec3 f=iron::unit({o.forward.x,0,o.forward.z},{0,0,1});
+                const Vec3 right{-f.z,0,f.x};
+                const float baseY=o.center.y;
+                const float spanProbe=o.halfDepth+.16f;
+                // Solid ceiling-to-arch spandrel wall across full corridor width.
+                for(float xf:{-.60f,0.f,.60f})for(float yOff:{o.clearance+.16f,o.clearance+.70f,2.24f}){
+                    const Vec3 p=Vec3{o.center.x,0,o.center.z}+right*(xf*o.halfWidth)+up*(baseY+yOff);
+                    if(!hits(duckArt.mesh,p-f*spanProbe,p+f*spanProbe))
+                        throw std::runtime_error("Crawl archway missing solid ceiling-to-arch stone spandrel");
+                }
+                // Anchored solid stone jamb cheeks flush into both side walls from floor up.
+                for(float side:{-1.f,1.f})for(float yOff:{.35f,.85f,1.55f}){
+                    const Vec3 p=Vec3{o.center.x,0,o.center.z}+right*(side*(o.halfWidth-.05f))+up*(baseY+yOff);
+                    if(!hits(duckArt.mesh,p-f*spanProbe,p+f*spanProbe))
+                        throw std::runtime_error("Crawl archway cheek not anchored flush to corridor side wall");
+                }
+                // Clear carved crawl-under opening below arch crown.
+                for(float xf:{-.25f,0.f,.25f})for(float yOff:{.45f,.92f}){
+                    const Vec3 p=Vec3{o.center.x,0,o.center.z}+right*xf+up*(baseY+yOff);
+                    if(hits(duckArt.mesh,p-f*spanProbe,p+f*spanProbe))
+                        throw std::runtime_error("Crawl archway obstructed crouching crawl opening");
+                }
+                ++duckChecked;
+
+                // 2. Spiraling stone staircase: solid central stone newel column + radial treads + clear headroom.
+                const int spiralId=DungeonLayout::passage(2*d,3);
+                g.enter(spiralId);
+                const auto& spRoom=g.room();
+                if(!spRoom.spiralStair || spRoom.spiralStair->rise()<2.0f)
+                    throw std::runtime_error("Spiral stair chamber missing >= 2.0 m SpiralStair");
+                const auto spArt=vr::buildDungeonArt(spRoom);
+                const auto& sp=*spRoom.spiralStair;
+                // Central carved stone newel column must be solid.
+                const Vec3 colPt{sp.center.x,sp.lowY+sp.rise()*.5f,sp.center.z};
+                if(!hits(spArt.mesh,colPt-Vec3{sp.innerRadius+.15f,0,0},colPt+Vec3{sp.innerRadius+.15f,0,0}))
+                    throw std::runtime_error("Spiral staircase missing solid central stone newel column");
+                // Radial treads along centerline must have solid stone underfoot and clear headroom above.
+                for(int k=1;k<15;k+=3){
+                    const float a=sp.startAngle+sp.sweepAngle*(sp.marginFrac+(1.f-2.f*sp.marginFrac)*float(k)/16.f);
+                    const float rMid=.5f*(sp.innerRadius+sp.outerRadius);
+                    const Vec3 pt{sp.center.x+rMid*std::cos(a),0,sp.center.z+rMid*std::sin(a)};
+                    const float y=spRoom.height(pt.x,pt.z);
+                    if(!hits(spArt.mesh,{pt.x,y+.22f,pt.z},{pt.x,y-.22f,pt.z}))
+                        throw std::runtime_error("Spiral staircase missing radial stone tread");
+                    if(hits(spArt.mesh,{pt.x,y+.35f,pt.z},{pt.x,y+2.05f,pt.z}))
+                        throw std::runtime_error("Spiral staircase ceiling clipped walking headroom");
+                }
+                ++spiralChecked;
+
+                // 3. Sloped stone ramp: smooth continuous sloped floor with dressed kerbs.
+                const int rampId=DungeonLayout::passage(2*d,4);
+                g.enter(rampId);
+                const auto& rRoom=g.room();
+                if(!rRoom.slopedRamp || rRoom.slopedRamp->rise()<1.1f)
+                    throw std::runtime_error("Sloped ramp chamber missing >= 1.1 m SlopedRamp");
+                const auto rArt=vr::buildDungeonArt(rRoom);
+                const Vec3 rMid=(rRoom.slopedRamp->start+rRoom.slopedRamp->end)*.5f;
+                const float rMidY=rRoom.height(rMid.x,rMid.z);
+                if(!hits(rArt.mesh,{rMid.x,rMidY+.15f,rMid.z},{rMid.x,rMidY-.15f,rMid.z}))
+                    throw std::runtime_error("Sloped stone ramp missing solid sloped deck");
+                ++rampChecked;
+
+                // 4. Higher / one-way drop ledge: solid sheer cliff wall + clear central drop opening.
+                const int dropId=DungeonLayout::junctionRoom(2*d,0,2);
+                g.enter(dropId);
+                const auto& dRoom=g.room();
+                if(!dRoom.dropLedge || !dRoom.oneWayDrop || dRoom.dropLedge->dropHeight()<1.6f)
+                    throw std::runtime_error("One-way drop chamber missing >= 1.6 m DropLedge");
+                const auto dArt=vr::buildDungeonArt(dRoom);
+                const auto& dl=*dRoom.dropLedge;
+                const Vec3 cliffMid=Vec3{dl.center.x,dl.lowY+dl.dropHeight()*.5f,dl.center.z};
+                if(!hits(dArt.mesh,cliffMid-dl.forward*.12f,cliffMid+dl.forward*.12f))
+                    throw std::runtime_error("One-way drop chamber missing solid vertical masonry cliff wall");
+                const Vec3 openLip=Vec3{dl.center.x,dl.highY+.85f,dl.center.z};
+                if(hits(dArt.mesh,openLip-dl.forward*.20f,openLip+dl.forward*.20f))
+                    throw std::runtime_error("One-way drop chamber blocked central drop opening");
+                ++dropChecked;
+
+                // 5. Vertical elevator shaft & Gothic cage.
+                const int liftId=DungeonLayout::passage(2*d+1,2);
+                g.enter(liftId);
+                const auto& lRoom=g.room();
+                if(!lRoom.carrier || lRoom.carrier->travelSpan()<2.2f)
+                    throw std::runtime_error("Vertical elevator chamber missing >= 2.2 m Carrier");
+                const auto lArt=vr::buildDungeonArt(lRoom);
+                iron::WorldMesh cageMesh;
+                vr::traversal_art::drawCarrier(cageMesh,*lRoom.carrier);
+                if(cageMesh.size()<300 || lArt.mesh.empty())
+                    throw std::runtime_error("Vertical elevator cage or shaft mesh unexpectedly sparse");
+                ++liftChecked;
+
+                // 6. Taller ladder (>= 2.4 m) with sturdy rungs & two-sided clearance.
+                const int ladId=DungeonLayout::roomId(d,7);
+                g.enter(ladId);
+                const auto& ladRoom=g.room();
+                if(ladRoom.obstacle.kind!=BodyMove::Ladder || ladRoom.obstacle.rise<2.4f || !ladRoom.ladderClearTwoSided())
+                    throw std::runtime_error("Taller ladder chamber failed >= 2.4 m height or two-sided clearance");
+                ++tallLadderChecked;
+            }
+        }
+        if(duckChecked<16 || spiralChecked<16 || rampChecked<16 || dropChecked<16 || liftChecked<16 || tallLadderChecked<16)
+            throw std::runtime_error("Verticality art audit covered too few chambers");
+    }
+    // Spacious Boss Arena Art Audit (vaulted ceiling >= 4.6 m, 4 dressed gothic columns,
+    // sealed wrought-iron portcullis + crimson-brass seal emblem -> unsealed open archway):
+    {
+        using namespace dungeon;
+        constexpr Vec3 up{0,1,0};
+        int arenasAudited=0;
+        for(uint32_t seed:{42u,137u,777u,999u}){
+            for(auto area:{Playspace{2.0f,1.5f},Playspace{2.4f,2.4f},Playspace{2.8f,2.6f},Playspace{4.0f,4.0f}}){
+                DungeonLayout g(seed,area,false);
+                for(int d=0;d<8;++d){
+                    const int id=DungeonLayout::bossArenaRoom(d);
+                    g.enter(id);
+                    const auto& sealedRoom=g.room();
+                    if(!sealedRoom.bossArena || !sealedRoom.bossGateSealed)
+                        throw std::runtime_error("Boss Arena art audit expected sealed Boss Arena");
+                    // Full standard watertight & aisle audit while sealed.
+                    audit(sealedRoom,low,high,true);
+                    const auto sealedArt=vr::buildDungeonArt(sealedRoom);
+                    // 1. Verify soaring vaulted ceiling >= 4.6 m above floor at boss center & flanking aisles.
+                    const Vec3 bBase=sealedRoom.bossSpawnPoint;
+                    if(hits(sealedArt.mesh,bBase+up*.20f,bBase+up*3.50f))
+                        throw std::runtime_error("Boss Arena obstructed towering boss headroom (< 3.5 m)");
+                    if(!hits(sealedArt.mesh,bBase+up*4.40f,bBase+up*6.20f))
+                        throw std::runtime_error("Boss Arena vaulted ceiling missing in [4.4, 6.2] m range");
+                    // 2. Verify all 4 carved gothic stone columns hit solid masonry on every side.
+                    for(const auto& col:sealedRoom.bossObstacles){
+                        const Vec3 mid=col.center+up*1.50f;
+                        for(const Vec3 dir:{Vec3{1,0,0},Vec3{-1,0,0},Vec3{0,0,1},Vec3{0,0,-1}}){
+                            if(!hits(sealedArt.mesh,mid+dir*(col.halfWidth+.16f),mid+dir*(col.halfWidth-.06f)))
+                                throw std::runtime_error("Boss Arena stone column missing solid masonry face");
+                        }
+                    }
+                    // 3. Verify sealed wrought-iron gate + crimson-brass seal physically blocks descent archway!
+                    const auto& ex=sealedRoom.exit;
+                    if(!hits(sealedArt.mesh,ex.center+up*1.26f-ex.forward*.22f,ex.center+up*1.26f+ex.forward*.04f))
+                        throw std::runtime_error("Sealed Boss Arena descent gate missing crimson-brass seal / bars");
+                    if(!hits(sealedArt.mesh,ex.center+up*.76f-ex.forward*.22f,ex.center+up*.76f+ex.forward*.04f))
+                        throw std::runtime_error("Sealed Boss Arena descent gate missing lower wrought-iron crossbar");
+                    // 4. Unlock gate & verify archway opens 100% cleanly!
+                    if(!g.unlockBossGate(d))throw std::runtime_error("unlockBossGate failed in art audit");
+                    const auto& openRoom=g.room();
+                    audit(openRoom,low,high,true);
+                    const auto openArt=vr::buildDungeonArt(openRoom);
+                    for(float y:{.45f,.76f,1.26f,1.60f,1.92f}){
+                        if(hits(openArt.mesh,ex.center+up*y-ex.forward*.22f,ex.center+up*y+ex.forward*.08f))
+                            throw std::runtime_error("Unlocked Boss Arena descent archway remained obstructed");
+                    }
+                    ++arenasAudited;
+                }
+            }
+        }
+        if(arenasAudited!=128)throw std::runtime_error("Boss Arena art audit covered unexpected count");
+    }
+    std::cout<<checked<<" corridor charts + 128 Boss Arenas, thresholds clear, walls and vaults continuous, "
              <<low<<"-"<<high<<" static triangles\n";
     return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

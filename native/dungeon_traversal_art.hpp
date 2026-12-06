@@ -40,17 +40,11 @@ inline void drawObstacle(WorldMesh& batch,const dungeon::BodyObstacle& o){
     auto point=[&](float x,float y,float z){return hands::apply(frame,{x,y,z});};
     const float w=o.halfWidth;
     if(o.kind==BodyMove::Duck){
-        // The underside of the iron lintel marks the measured head clearance.
-        const float depth=std::max(.018f,o.halfDepth);
-        block(batch,frame,{0,o.clearance+.065f,0},{w,.065f,depth},ironwork);
-        for(float face:{-depth,depth}){
-            for(int i=-2;i<=2;++i){
-                const float x=w*i*.35f;
-                beam(batch,point(x-.04f,o.clearance+.11f,face),point(x+.015f,o.clearance+.018f,face),.010f,brass);
-            }
-            for(float x:{-.70f*w,.70f*w})
-                beam(batch,point(x,o.clearance+.13f,face),point(x,2.35f,face),.024f,ironwork);
-        }
+        // Low crawl-under stone archways are built directly into the room's
+        // architecture masonry mesh in dungeon_art.hpp (drawCrawlArch: full
+        // ceiling-to-arch weathered ashlar spandrel wall, carved stone voussoirs,
+        // keystone, solid cheeks, and curved intrados soffit — zero floating beams).
+        return;
     }else if(o.kind==BodyMove::Hop){
         if(o.rise>0){
             // A torn parapet marks the lip of the upper walk. Keep the loose
@@ -70,19 +64,34 @@ inline void drawObstacle(WorldMesh& batch,const dungeon::BodyObstacle& o){
         // dado masonry, chamfered stone coping, and wrought-iron trim).
         return;
     }else if(o.kind==BodyMove::Ladder){
-        // Vertical masonry step risers are closed seamlessly by dungeon_art.hpp
-        // (paving() / sectors); emit only the iron rails and brass rungs here
-        // so no loose untextured slab protrudes at the base of the ladder.
+        // Vertical masonry shaft risers are closed seamlessly by dungeon_art.hpp;
+        // emit sturdy forged-iron stiles, oak-and-iron rungs with brass ferrules,
+        // and masonry standoff brackets anchored cleanly into the shaft face.
         const float gripWidth=o.rungHalfWidth();
         const Vec3 lateral=o.rungAxis();
-        const auto first=o.rung(0),last=o.rung(o.rungCount()-1);
+        const int count=o.rungCount();
+        const auto first=o.rung(0),last=o.rung(count-1);
         for(float side:{-1.f,1.f}){
-            auto offset=lateral*(side*gripWidth);
-            beam(batch,first+offset-Vec3{0,.16f,0},last+offset+Vec3{0,.09f,0},.025f,ironwork);
+            const auto offset=lateral*(side*gripWidth);
+            beam(batch,first+offset-Vec3{0,.28f,0},last+offset+Vec3{0,.10f,0},.028f,ironwork);
+            // Iron base shoe & top cap finial on each stile.
+            block(batch,{first+offset-Vec3{0,.26f,0},{}},{},{.042f,.032f,.042f},ironwork);
+            block(batch,{last+offset+Vec3{0,.11f,0},{}},{},{.036f,.022f,.036f},brass);
         }
-        for(int i=0;i<o.rungCount();++i){
+        for(int i=0;i<count;++i){
             const auto rung=o.rung(i);
-            beam(batch,rung-lateral*gripWidth,rung+lateral*gripWidth,.018f,brass);
+            const auto lEnd=rung-lateral*gripWidth,rEnd=rung+lateral*gripWidth;
+            // Sturdy oak rung core + brass end ferrules at each stile joint.
+            beam(batch,lEnd,rEnd,.020f,oak);
+            for(float side:{-1.f,1.f}){
+                const auto j=rung+lateral*(side*(gripWidth-.024f));
+                beam(batch,j-lateral*.020f,j+lateral*.020f,.023f,brass);
+                // Anchor iron standoff brackets back into the masonry riser below the upper lip.
+                if((i%3==0 || i==count-3) && rung.y<=o.rise-.08f){
+                    const auto railPt=rung+lateral*(side*gripWidth);
+                    beam(batch,railPt,railPt+o.forward*.095f,.015f,ironwork);
+                }
+            }
         }
     }
 }
@@ -124,21 +133,72 @@ inline void drawNeedles(WorldMesh& mesh,const dungeon::NeedleCrossing& n){
 inline void drawCarrier(WorldMesh& deckMesh,const dungeon::Carrier& car){
     const float r=car.halfWidth;
     const Vec3 deck{car.center.x,car.deckY,car.center.z};
-    block(deckMesh,{},deck-Vec3{0,.06f,0},{r,.06f,r},ironwork);
+    const Vec3 fwd=iron::unit({car.outgoing.x,0,car.outgoing.z},{0,0,1});
+    const Vec3 right{-fwd.z,0,fwd.x};
+    const Pose deckFrame=frameAt(deck,fwd);
+    // Heavy wrought-iron chassis + oak plank platform deck + brass traction ribs.
+    block(deckMesh,deckFrame,{0,-.075f,0},{r,.065f,r},ironwork);
     for(int i=-3;i<=3;++i){
-        block(deckMesh,{},deck+Vec3{0,.005f,r*i*.25f},{r*.97f,.005f,r*.065f},brass);
+        block(deckMesh,deckFrame,{r*i*.255f,-.008f,0},{r*.11f,.010f,r*.96f},oak);
     }
-    for(int x:{-1,1})for(int z:{-1,1}){
-        auto foot=deck+Vec3{x*r*.93f,0,z*r*.93f};
-        beam(deckMesh,foot,foot+Vec3{0,2.02f,0},.018f,brass);
-        auto top=foot+Vec3{0,2.02f,0};
-        beam(deckMesh,top,{top.x,car.highY+2.8f,top.z},.009f,steel);
+    for(int i=-2;i<=2;++i){
+        block(deckMesh,deckFrame,{0,.003f,r*i*.36f},{r*.96f,.004f,.022f},brass);
     }
-    for(const auto& axis:{car.incoming,car.outgoing*-1.f}){
-        auto edge=deck+axis*r;
-        auto side=iron::Vec3{-axis.z,0,axis.x}*r;
-        beam(deckMesh,edge-side+Vec3{0,.76f,0},edge+side+Vec3{0,.76f,0},.017f,brass);
+    // Corner wrought-iron stanchions & overhead gothic cage canopy ring.
+    const float cageH=2.16f;
+    const float post=r*.92f;
+    for(float sx:{-1.f,1.f})for(float sz:{-1.f,1.f}){
+        const Vec3 foot=deck+right*(sx*post)+fwd*(sz*post);
+        const Vec3 top=foot+Vec3{0,cageH,0};
+        beam(deckMesh,foot,top,.026f,ironwork);
+        block(deckMesh,{foot+Vec3{0,.04f,0},{}},{},{.042f,.04f,.042f},brass);
+        block(deckMesh,{top,{}},{},{.040f,.032f,.040f},brass);
     }
+    // Closed side gothic ironwork lattice panels (keeping incoming/outgoing boarding faces open!).
+    for(float sx:{-1.f,1.f}){
+        const Vec3 sideEdge=deck+right*(sx*post);
+        const Vec3 a=sideEdge-fwd*post,b=sideEdge+fwd*post;
+        // Top header bar, mid handrail, kick rail.
+        beam(deckMesh,a+Vec3{0,cageH,0},b+Vec3{0,cageH,0},.024f,ironwork);
+        beam(deckMesh,a+Vec3{0,.96f,0},b+Vec3{0,.96f,0},.022f,brass);
+        beam(deckMesh,a+Vec3{0,.14f,0},b+Vec3{0,.14f,0},.018f,ironwork);
+        // Vertical iron balusters + Gothic diamond lattice braces.
+        for(int k=-2;k<=2;++k){
+            const Vec3 p=sideEdge+fwd*(post*k*.42f);
+            beam(deckMesh,p+Vec3{0,.14f,0},p+Vec3{0,cageH,0},.012f,ironwork);
+        }
+        beam(deckMesh,a+Vec3{0,.14f,0},b+Vec3{0,.96f,0},.011f,ironwork);
+        beam(deckMesh,b+Vec3{0,.14f,0},a+Vec3{0,.96f,0},.011f,ironwork);
+        // Pointed gothic arch header bracing along the upper side panel.
+        const Vec3 midTop=sideEdge+Vec3{0,cageH-.04f,0};
+        beam(deckMesh,a+Vec3{0,cageH-.42f,0},midTop,.014f,brass);
+        beam(deckMesh,b+Vec3{0,cageH-.42f,0},midTop,.014f,brass);
+    }
+    // Open boarding ends: overhead arch header + low brass threshold lip only (unobstructed walk-in!).
+    for(float sz:{-1.f,1.f}){
+        const Vec3 endEdge=deck+fwd*(sz*post);
+        const Vec3 l=endEdge-right*post,ri=endEdge+right*post;
+        beam(deckMesh,l+Vec3{0,cageH,0},ri+Vec3{0,cageH,0},.024f,ironwork);
+        beam(deckMesh,l+Vec3{0,.010f,0},ri+Vec3{0,.010f,0},.014f,brass);
+    }
+    // Overhead transverse hoist cross-bar + cross-yoke + twin steel lift chains
+    // physically shackled to the canopy frame & ascending to the shaft pulley beams.
+    const Vec3 barL=deck-right*post+Vec3{0,cageH,0};
+    const Vec3 barR=deck+right*post+Vec3{0,cageH,0};
+    beam(deckMesh,barL,barR,.028f,ironwork);
+    const Vec3 crownCenter=deck+Vec3{0,cageH+.18f,0};
+    for(float sx:{-1.f,1.f})for(float sz:{-1.f,1.f}){
+        const Vec3 top=deck+right*(sx*post)+fwd*(sz*post)+Vec3{0,cageH,0};
+        beam(deckMesh,top,crownCenter,.018f,ironwork);
+    }
+    block(deckMesh,{crownCenter,{}},{},{.08f,.06f,.08f},brass);
+    const float sheaveY=car.highY+2.68f;
+    for(float sx:{-1.f,1.f}){
+        const Vec3 chainBase=deck+right*(sx*post)+Vec3{0,cageH,0};
+        block(deckMesh,{chainBase+Vec3{0,.025f,0},{}},{},{.048f,.045f,.048f},brass);
+        beam(deckMesh,chainBase+Vec3{0,.04f,0},{chainBase.x,sheaveY,chainBase.z},.015f,steel);
+    }
+    beam(deckMesh,crownCenter,{crownCenter.x,sheaveY,crownCenter.z},.020f,ironwork);
 }
 
 inline void drawPlatform(WorldMesh& batch,const dungeon::MovingPlatform& p){

@@ -1,0 +1,98 @@
+# Floor 1 Boss: Vesper Plague Chirurgeon (3.05m tall, facing -Y)
+# Strict rule: ALWAYS rot(...) BEFORE move(...) so every joint connects cleanly!
+
+# --- LEGS_LOWER (L = +X, R = -X, grounded at z=0) ---
+_foot_l = extrude2d([(-0.18,-0.32),(0.18,-0.32),(0.21,0.18),(-0.19,0.18)], 0.0, 0.15) | move(0.32, -0.04, 0.0)
+_shin_l = loft([(0.12,[(-0.15,-0.16),(0.15,-0.16),(0.16,0.16),(-0.16,0.16)]), (0.64,[(-0.13,-0.13),(0.13,-0.13),(0.15,0.15),(-0.15,0.15)]), (1.14,[(-0.18,-0.18),(0.18,-0.18),(0.18,0.18),(-0.18,0.18)])], segs=8) | move(0.32, 0.0, 0.0)
+_knee_l = box(0.24, 0.14, 0.24) | rot(10, 0, 0) | move(0.32, -0.15, 0.64)
+legs_lower__L__secondary = _foot_l | add(_shin_l) | add(_knee_l) | mat("brass_leg_l", color=(0.56, 0.44, 0.24), metallic=0.7, roughness=0.45)
+
+_foot_r = extrude2d([(-0.18,-0.32),(0.18,-0.32),(0.19,0.18),(-0.21,0.18)], 0.0, 0.15) | move(-0.32, -0.04, 0.0)
+_shin_r = loft([(0.12,[(-0.15,-0.16),(0.15,-0.16),(0.16,0.16),(-0.16,0.16)]), (0.64,[(-0.13,-0.13),(0.13,-0.13),(0.15,0.15),(-0.15,0.15)]), (1.14,[(-0.18,-0.18),(0.18,-0.18),(0.18,0.18),(-0.18,0.18)])], segs=8) | move(-0.32, 0.0, 0.0)
+_knee_r = box(0.24, 0.14, 0.24) | rot(10, 0, 0) | move(-0.32, -0.15, 0.64)
+legs_lower__R__secondary = _foot_r | add(_shin_r) | add(_knee_r) | mat("brass_leg_r", color=(0.56, 0.44, 0.24), metallic=0.7, roughness=0.45)
+
+# Tattered oxblood coat-hem panels draping over thighs/knees
+legs_lower__L__primary = loft([(0.44,[(-0.20,-0.18),(0.24,-0.16),(0.26,0.24),(-0.20,0.22)]), (1.12,[(-0.22,-0.20),(0.22,-0.20),(0.22,0.22),(-0.22,0.22)])], segs=8) | move(0.32, 0.02, 0.0) | mat("coat_hem_l", color=(0.38, 0.12, 0.14), metallic=0.05, roughness=0.8)
+legs_lower__R__primary = loft([(0.44,[(-0.24,-0.16),(0.20,-0.18),(0.20,0.22),(-0.26,0.24)]), (1.12,[(-0.22,-0.20),(0.22,-0.20),(0.22,0.22),(-0.22,0.22)])], segs=8) | move(-0.32, 0.02, 0.0) | mat("coat_hem_r", color=(0.38, 0.12, 0.14), metallic=0.05, roughness=0.8)
+
+# --- TORSO_BASE (Oxblood warden surcoat + recessed chest cavity + brass pauldrons + exposed bone ribs) ---
+_pelvis = loft([(1.06,[(-0.48,-0.26),(0.48,-0.26),(0.44,0.28),(-0.44,0.28)]), (1.42,[(-0.38,-0.22),(0.38,-0.22),(0.38,0.26),(-0.38,0.26)])], segs=8)
+_chest_bulk = loft([(1.38,[(-0.40,-0.24),(0.40,-0.24),(0.40,0.28),(-0.40,0.28)]), (2.18,[(-0.62,-0.30),(0.62,-0.30),(0.56,0.38),(-0.56,0.38)]), (2.34,[(-0.44,-0.22),(0.44,-0.22),(0.42,0.32),(-0.42,0.32)])], segs=8)
+_cavity = box(0.46, 0.36, 0.56) | move(0.0, -0.24, 1.82)
+_hunch = loft([(1.56,[(-0.34,-0.02),(0.34,-0.02),(0.30,0.24),(-0.30,0.24)]), (2.28,[(-0.40,-0.02),(0.40,-0.02),(0.28,0.42),(-0.28,0.42)]), (2.46,[(-0.26,-0.02),(0.26,-0.02),(0.18,0.26),(-0.18,0.26)])], segs=8) | move(0.0, 0.12, 0.0)
+torso_base__primary = _pelvis | add(_chest_bulk) | cut(_cavity) | add(_hunch) | mat("oxblood_surcoat", color=(0.40, 0.13, 0.14), metallic=0.05, roughness=0.78)
+
+# Tarnished brass sanctuary pauldrons, belt buckle & high collar
+_pauldron_l = extrude2d([(-0.22,-0.26),(0.28,-0.24),(0.36,0.02),(0.26,0.28),(-0.22,0.26)], -0.14, 0.16) | rot(0, 22, 0) | move(0.62, 0.0, 2.14)
+_pauldron_r = extrude2d([(-0.28,-0.24),(0.22,-0.26),(0.22,0.26),(-0.26,0.28),(-0.36,0.02)], -0.14, 0.16) | rot(0, -22, 0) | move(-0.62, 0.0, 2.14)
+_collar = cyl(0.32, 0.22, segs=6) | cut(cyl(0.22, 0.34, segs=6)) | move(0.0, 0.02, 2.34)
+_belt = box(0.92, 0.54, 0.12) | move(0.0, 0.0, 1.24)
+torso_base__secondary = _pauldron_l | add(_pauldron_r) | add(_collar) | add(_belt) | mat("tarnished_brass", color=(0.64, 0.50, 0.24), metallic=0.75, roughness=0.4)
+
+# Exposed chalky bone ribs curving cleanly over chest cavity + dorsal bone spikes
+_rib_l1 = box(0.28, 0.07, 0.06) | rot(0, -14, -22) | move(0.22, -0.32, 2.00)
+_rib_l2 = box(0.30, 0.07, 0.06) | rot(0, -8, -24) | move(0.23, -0.33, 1.84)
+_rib_l3 = box(0.28, 0.07, 0.06) | rot(0, -4, -20) | move(0.22, -0.31, 1.68)
+_rib_l4 = box(0.24, 0.06, 0.05) | rot(0, 6, -18) | move(0.20, -0.29, 1.54)
+_rib_r1 = box(0.28, 0.07, 0.06) | rot(0, 14, 22) | move(-0.22, -0.32, 2.00)
+_rib_r2 = box(0.30, 0.07, 0.06) | rot(0, 8, 24) | move(-0.23, -0.33, 1.84)
+_rib_r3 = box(0.28, 0.07, 0.06) | rot(0, 4, 20) | move(-0.22, -0.31, 1.68)
+_rib_r4 = box(0.24, 0.06, 0.05) | rot(0, -6, 18) | move(-0.20, -0.29, 1.54)
+_sp1 = cone(0.07, 0.01, 0.36, segs=4) | rot(-38, 0, 0) | move(0.0, 0.44, 2.28)
+_sp2 = cone(0.065, 0.01, 0.30, segs=4) | rot(-55, 0, 0) | move(0.0, 0.46, 1.98)
+_sp3 = cone(0.06, 0.01, 0.26, segs=4) | rot(-68, 0, 0) | move(0.0, 0.40, 1.70)
+torso_base__bone_horn = _rib_l1 | add(_rib_l2) | add(_rib_l3) | add(_rib_l4) | add(_rib_r1) | add(_rib_r2) | add(_rib_r3) | add(_rib_r4) | add(_sp1) | add(_sp2) | add(_sp3) | mat("chalky_bone", color=(0.82, 0.77, 0.64), metallic=0.0, roughness=0.72)
+
+# --- CORE_SEAL (Glowing octagonal teal quarantine reliquary-heart inside ribcage) ---
+_core_top = cone(0.17, 0.03, 0.24, segs=6, z0=0.0) | move(0.0, -0.22, 1.82)
+_core_bot = cone(0.03, 0.17, 0.24, segs=6, z0=-0.24) | move(0.0, -0.22, 1.82)
+_core_bar = box(0.30, 0.10, 0.10) | move(0.0, -0.24, 1.82)
+core_seal__weak_accent = _core_top | add(_core_bot) | add(_core_bar) | mat("core_teal", color=(0.18, 0.88, 0.72), metallic=0.1, roughness=0.25)
+
+# --- HEAD_CROWN (Cracked octagonal brass bell-mitre + gaunt plague-beak skull + glowing eyes) ---
+_bell_outer = revolve([(0.00, 0.72), (0.04, 0.72), (0.08, 0.56), (0.20, 0.46), (0.26, 0.24), (0.34, 0.04), (0.30, 0.0), (0.22, 0.0), (0.22, 0.18), (0.14, 0.40), (0.0, 0.46)], segs=8) | move(0.0, 0.02, 2.33)
+_bell_slit = box(0.20, 0.44, 0.24) | move(0.0, -0.20, 2.50)
+_bell_crest = extrude2d([(-0.04,-0.08),(0.04,-0.08),(0.04,0.08),(-0.04,0.08)], 0.0, 0.14) | move(0.0, 0.02, 2.94)
+head_crown__secondary = _bell_outer | cut(_bell_slit) | add(_bell_crest) | mat("bell_crown_brass", color=(0.72, 0.56, 0.26), metallic=0.82, roughness=0.35)
+
+_skull = box(0.22, 0.22, 0.26) | move(0.0, -0.08, 2.48)
+_beak = cone(0.085, 0.015, 0.30, segs=4) | rot(102, 0, 0) | move(0.0, -0.18, 2.46)
+_jaw = box(0.16, 0.16, 0.10) | move(0.0, -0.10, 2.34)
+head_crown__bone_horn = _skull | add(_beak) | add(_jaw) | mat("plague_skull", color=(0.85, 0.80, 0.68), metallic=0.0, roughness=0.68)
+
+head_crown__weak_accent = (box(0.06, 0.06, 0.04) | move(-0.06, -0.20, 2.52)) | add(box(0.06, 0.06, 0.04) | move(0.06, -0.20, 2.52)) | mat("eye_slits", color=(0.20, 0.96, 0.78), metallic=0.0, roughness=0.2)
+
+# --- WEAPON_ARM (Right arm at -X, fully connected shoulder->elbow->hand->1.55m bone-cleaver) ---
+_sh_r = cyl(0.15, 0.24, segs=6, axis=x) | move(-0.66, 0.0, 2.04)
+_uarm_r = box(0.22, 0.22, 0.64) | rot(10, -14, 0) | move(-0.76, -0.06, 1.76)
+_elbow_r = cyl(0.13, 0.24, segs=6, axis=x) | move(-0.84, -0.14, 1.44)
+_farm_r = box(0.20, 0.20, 0.58) | rot(64, -6, 0) | move(-0.88, -0.36, 1.32)
+_hand_r = box(0.20, 0.22, 0.20) | move(-0.90, -0.62, 1.20)
+_haft = cyl(0.055, 1.32, segs=6) | rot(26, 0, 0) | move(-0.90, -0.78, 1.54)
+_guard_r = box(0.18, 0.26, 0.10) | rot(26, 0, 0) | move(-0.90, -0.84, 1.66)
+_pommel = box(0.14, 0.14, 0.14) | move(-0.90, -0.50, 0.94)
+weapon_arm__secondary = _sh_r | add(_uarm_r) | add(_elbow_r) | add(_farm_r) | add(_hand_r) | add(_haft) | add(_guard_r) | add(_pommel) | mat("arm_iron_r", color=(0.50, 0.40, 0.25), metallic=0.72, roughness=0.45)
+
+# Giant notched surgical bone-cleaver blade mounted solidly along upper haft (tilted 26 deg fwd)
+_cleaver_blade = extrude2d([
+  (0.0, -0.05), (0.36, -0.10), (0.46, 0.22), (0.34, 0.42),
+  (0.48, 0.58), (0.42, 0.94), (0.18, 1.18), (-0.04, 1.06), (-0.04, -0.05)
+], -0.045, 0.045) | rot(90, 0, -90) | rot(26, 0, 0) | move(-0.90, -0.82, 1.62)
+_blade_spine = box(0.09, 0.11, 1.08) | rot(26, 0, 0) | move(-0.90, -1.04, 2.10)
+weapon_arm__bone_horn = _cleaver_blade | add(_blade_spine) | mat("bone_cleaver", color=(0.86, 0.80, 0.66), metallic=0.1, roughness=0.6)
+
+# --- OFFHAND_ARM (Left arm at +X, connected shoulder->elbow->hand->staff->chain->plague censer) ---
+_sh_l = cyl(0.15, 0.24, segs=6, axis=x) | move(0.66, 0.0, 2.04)
+_uarm_l = box(0.20, 0.20, 0.62) | rot(10, 14, 0) | move(0.76, -0.06, 1.76)
+_elbow_l = cyl(0.12, 0.22, segs=6, axis=x) | move(0.84, -0.14, 1.46)
+_farm_l = box(0.18, 0.18, 0.56) | rot(72, 6, 0) | move(0.88, -0.38, 1.38)
+_hand_l = box(0.18, 0.20, 0.18) | move(0.90, -0.64, 1.30)
+_arm_rod = cyl(0.042, 0.66, segs=6, axis=y) | move(0.90, -0.78, 1.30)
+_chain = box(0.055, 0.055, 0.46) | move(0.90, -1.04, 1.06)
+_censer_cage = revolve([(0.0, 0.48), (0.14, 0.38), (0.26, 0.24), (0.22, 0.08), (0.06, 0.0), (0.0, 0.0)], segs=6) | move(0.90, -1.04, 0.44)
+_censer_cut1 = box(0.60, 0.14, 0.16) | move(0.90, -1.04, 0.68)
+_censer_cut2 = box(0.14, 0.60, 0.16) | move(0.90, -1.04, 0.68)
+offhand_arm__secondary = _sh_l | add(_uarm_l) | add(_elbow_l) | add(_farm_l) | add(_hand_l) | add(_arm_rod) | add(_chain) | add(_censer_cage | cut(_censer_cut1) | cut(_censer_cut2)) | mat("censer_brass", color=(0.68, 0.52, 0.25), metallic=0.8, roughness=0.38)
+
+offhand_arm__weak_accent = (cone(0.14, 0.03, 0.15, segs=6, z0=0.0) | add(cone(0.03, 0.14, 0.15, segs=6, z0=-0.15))) | move(0.90, -1.04, 0.68) | mat("censer_coal", color=(0.22, 0.94, 0.72), metallic=0.0, roughness=0.2)

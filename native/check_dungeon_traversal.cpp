@@ -72,6 +72,7 @@ void measuredHop(float tick,bool reverse){
 }
 void ladder(bool reverse,bool optical){
     const auto o=obstacle(BodyMove::Ladder);
+    require(o.rise>=2.40f && o.rungCount()>=11,"taller ladder did not meet >= 2.4 m rise and dynamic rung count");
     BodyTraversal body;
     body.enter(reverse,o);
     const int direction=reverse?-1:1;
@@ -98,7 +99,8 @@ void ladder(bool reverse,bool optical){
     require(!body.gripping[0],"gripped empty air");
     const Vec3 stance=start+o.rungAxis()*.12f;
     bool checkedPause=false;
-    for(int stroke=0;stroke<6 && std::abs(body.lift-(reverse?0:o.rise))>.001f;++stroke){
+    const int maxStrokes=std::max(12,int(std::ceil(o.rise/.18f))+4);
+    for(int stroke=0;stroke<maxStrokes && std::abs(body.lift-(reverse?0:o.rise))>.001f;++stroke){
         // Alternate between a rung and the rail halfway between two rungs.
         rail=o.rung(reverse?5:4);
         if(stroke%2)rail=rail+o.rungAxis()*o.rungHalfWidth()+Vec3{0,.135f,0};
@@ -135,6 +137,7 @@ void ladder(bool reverse,bool optical){
 // Completing a pull in that pose must move the eye vertically only.
 void loadedLean(){
     const auto o=obstacle(BodyMove::Ladder);
+    require(o.rise>=2.40f && o.rungCount()>=11,"taller ladder did not meet >= 2.4 m rise and dynamic rung count");
     BodyTraversal body;body.restore(o,false,o.rise-.05f);
     const Vec3 approach=o.center-o.forward*.30f;
     const Vec3 tracked=o.center+o.forward*.24f;

@@ -458,8 +458,8 @@ struct ControlsScene::State {
         if(!dungeon || !psxAssetsEnabled() || !psx || !psx->hasDecorations())return;
         const auto& run=*dungeon;
         const auto& room=run.layout.room();
-        // Skip lift/moving-dock chambers and very narrow passages so walkways stay 100% clear.
-        if(room.carrier || room.platform || room.halfWidth<.50f || (room.floors.empty() && room.sectors.empty()))return;
+        // Skip lift/moving-dock/spiral-stair chambers and very narrow passages so walkways stay 100% clear.
+        if(room.carrier || room.platform || room.spiralStair || room.halfWidth<.50f || (room.floors.empty() && room.sectors.empty()))return;
         const int floorIdx=std::clamp(room.level,0,7);
         const auto& ids=psx->floorDecorations(floorIdx);
         if(ids.empty())return;
@@ -499,6 +499,7 @@ struct ControlsScene::State {
             if(room.branch && gateTooClose(*room.branch))return false;
             if(room.crossroad && gateTooClose(*room.crossroad))return false;
             if(room.obstacle.kind!=dungeon::BodyMove::Walk && std::abs(room.obstacle.side(p))<.78f)return false;
+            if(room.dropLedge && std::abs(room.dropLedge->side(p))<.72f)return false;
             if(room.needles && std::hypot(p.x-room.needles->center.x,p.z-room.needles->center.z)<.85f)return false;
             if(room.hazard && std::hypot(p.x-room.hazard->center.x,p.z-room.hazard->center.z)<
                 std::max(.80f,std::hypot(room.hazard->halfWidth,room.hazard->halfLength)+.25f))return false;
@@ -681,6 +682,998 @@ struct ControlsScene::State {
             model.place(relicGeometry,psxPose(d.foot,d.yaw),frame,d.scale);
         }
     }
+
+    // =========================================================================
+    // Destructible Boss Arena Cover & Multistage Floor Boss Runtime
+    // =========================================================================
+    struct ArenaCoverPiece {
+        int roomIndex=-1;
+        int slotIndex=0;
+        Vec3 position{};
+        float yaw=0.f;
+        float halfWidth=.62f;
+        float halfDepth=.30f;
+        float height=1.32f;
+        uint8_t materialKind=0; // 0=StonePlinth, 1=IronBarricade, 2=TimberReliquary, 3=BoneOssuary
+        float maxHp=90.f;
+        float hp=90.f;
+        ControlsScene::CoverState state=ControlsScene::CoverState::Intact;
+        float damageFlash=0.f;
+        float shatterAge=0.f;
+    };
+    struct CoverDebrisChunk {
+        Vec3 pos{},vel{},spinAxis{0.f,1.f,0.f},halfSize{.07f,.05f,.07f},color{.40f,.38f,.35f};
+        float angle=0.f,floorY=0.f,age=0.f;
+        bool settled=false;
+    };
+    struct CoverHit {
+        size_t index=0;
+        float t=1.f;
+        Vec3 point{};
+    };
+    std::vector<ArenaCoverPiece> arenaCovers;
+    std::map<int,std::vector<float>> savedCoverHp;
+    std::vector<CoverDebrisChunk> coverDebris;
+    int arenaCoversRoom=-1;
+    int totalCoverBlockedProjectiles=0;
+    int totalCoverShattered=0;
+
+    static ControlsScene::CoverState coverStateForHp(float hp,float maxHp)noexcept{
+        if(hp<=0.f)return ControlsScene::CoverState::Shattered;
+        if(hp<=maxHp*.50f)return ControlsScene::CoverState::Damaged;
+        return ControlsScene::CoverState::Intact;
+    }
+    static Vec3 coverBaseColor(uint8_t matKind)noexcept{
+        switch(matKind){
+        case 1: return {.26f,.27f,.30f}; // IronBarricade
+        case 2: return {.34f,.24f,.16f}; // TimberReliquary
+        case 3: return {.66f,.61f,.52f}; // BoneOssuary
+        case 0:
+        default: return {.42f,.40f,.38f}; // StonePlinth
+        }
+    }
+    static Vec3 coverAccentColor(uint8_t matKind)noexcept{
+        switch(matKind){
+        case 1: return {.58f,.47f,.26f}; // Tarnished brass rivets
+        case 2: return {.54f,.42f,.22f}; // Brass bands
+        case 3: return {.46f,.13f,.11f}; // Oxblood binding
+        case 0:
+        default: return {.28f,.27f,.26f}; // Recessed ashlar mortar
+        }
+    }
+    void emitCoverMaterialFoley(uint8_t matKind,Vec3 at,bool shattered){
+        const float gain=shattered?.96f:.74f;
+        switch(matKind){
+        case 1: // IronBarricade
+            emit(sfx::combat("contact_parry_steel"),at,gain,SoundPriority::Foreground);
+            if(shattered)emit(sfx::foley("item_brass_key_drop"),at,.90f,SoundPriority::Normal);
+            break;
+        case 2: // TimberReliquary
+            emit(sfx::foley("step_wood_1"),at,gain,SoundPriority::Foreground);
+            emit(sfx::foley("land"),at,shattered?.92f:.62f,SoundPriority::Normal);
+            break;
+        case 3: // BoneOssuary
+            emit(sfx::environment("arch_04_glaze_kiln_crack"),at,gain,SoundPriority::Foreground);
+            if(shattered)emit(sfx::foley("step_stone_1"),at,.85f,SoundPriority::Normal);
+            break;
+        case 0: // StonePlinth
+        default:
+            emit(sfx::environment("arch_04_glaze_kiln_crack"),at,gain,SoundPriority::Foreground);
+            emit(sfx::foley("land"),at,shattered?.94f:.68f,SoundPriority::Normal);
+            break;
+        }
+    }
+    void spawnCoverDebris(const ArenaCoverPiece& c,Vec3 hitPos,Vec3 impulseDir,int count){
+        const Vec3 baseCol=coverBaseColor(c.materialKind);
+        const Vec3 accCol=coverAccentColor(c.materialKind);
+        const Vec3 dir=iron::unit(Vec3{impulseDir.x,.35f,impulseDir.z},{0.f,.5f,1.f});
+        const float floorY=dungeon?dungeon->layout.room().height(c.position.x,c.position.z):c.position.y;
+        for(int k=0;k<count;++k){
+            const uint32_t h=chamberNoise(dungeon?dungeon->seed:77u,c.slotIndex*97+k*31+int(coverDebris.size()*13));
+            const float ang=float(h&255u)*(2.f*iron::pi/256.f);
+            const float spd=1.4f+float((h>>8)&63u)*(2.4f/63.f);
+            const Vec3 spread{std::cos(ang),0.55f+float((h>>14)&31u)*(0.85f/31.f),std::sin(ang)};
+            const Vec3 vel=iron::unit(dir*.65f+spread*.85f,{0.f,1.f,0.f})*spd;
+            const float sz=.055f+float((h>>19)&15u)*(.065f/15.f);
+            CoverDebrisChunk ch{};
+            ch.pos=hitPos+Vec3{std::cos(ang)*.14f,float(k%3)*.12f,std::sin(ang)*.14f};
+            ch.vel=vel;
+            ch.spinAxis=iron::unit(Vec3{std::sin(ang),.4f,std::cos(ang)},{1.f,0.f,0.f});
+            ch.halfSize={sz,sz*.72f,sz*.88f};
+            ch.color=(k%3==0)?accCol:baseCol*(.85f+.25f*float(k%2));
+            ch.floorY=floorY;
+            coverDebris.push_back(ch);
+            if(coverDebris.size()>56)coverDebris.erase(coverDebris.begin());
+        }
+    }
+    void rebuildArenaCover(){
+        arenaCovers.clear();
+        arenaCoversRoom=dungeon?dungeon->layout.index():-1;
+        if(!dungeon)return;
+        const auto& room=dungeon->layout.room();
+        if(!room.bossArena || room.bossCoverSlots.empty())return;
+        const auto savedIt=savedCoverHp.find(room.index);
+        for(size_t i=0;i<room.bossCoverSlots.size();++i){
+            const auto& slot=room.bossCoverSlots[i];
+            ArenaCoverPiece c{};
+            c.roomIndex=room.index;
+            c.slotIndex=slot.index;
+            c.position=slot.position;
+            c.position.y=room.height(slot.position.x,slot.position.z);
+            c.yaw=slot.yaw;
+            c.halfWidth=std::clamp(slot.halfWidth,.32f,1.15f);
+            c.halfDepth=std::clamp(slot.halfDepth,.18f,.65f);
+            c.height=std::clamp(slot.height,1.05f,1.65f);
+            c.materialKind=slot.materialKind;
+            c.maxHp=(slot.materialKind==1)?105.f:(slot.materialKind==0)?95.f:80.f;
+            c.hp=(savedIt!=savedCoverHp.end() && i<savedIt->second.size())
+                ?std::clamp(savedIt->second[i],0.f,c.maxHp):c.maxHp;
+            c.state=coverStateForHp(c.hp,c.maxHp);
+            if(c.state==ControlsScene::CoverState::Shattered)c.shatterAge=1.f;
+            arenaCovers.push_back(c);
+        }
+    }
+    bool damageArenaCover(size_t idx,float dmg,Vec3 hitPos,Vec3 impulseDir,int weaponHand=-1,uint64_t weaponId=0){
+        if(!dungeon || idx>=arenaCovers.size() || dmg<=0.f)return false;
+        auto& c=arenaCovers[idx];
+        if(c.state==ControlsScene::CoverState::Shattered)return false;
+        const auto prevState=c.state;
+        c.hp=std::max(0.f,c.hp-dmg);
+        c.state=coverStateForHp(c.hp,c.maxHp);
+        c.damageFlash=.22f;
+        const bool justShattered=(c.state==ControlsScene::CoverState::Shattered &&
+                                  prevState!=ControlsScene::CoverState::Shattered);
+        if(justShattered){
+            c.shatterAge=0.f;
+            ++totalCoverShattered;
+        }
+        auto& saved=savedCoverHp[c.roomIndex];
+        if(saved.size()<arenaCovers.size())saved.assign(arenaCovers.size(),90.f);
+        saved[idx]=c.hp;
+
+        const uint64_t bluntId=weaponId?weaponId:((weaponHand>=0 && weaponHand<2)?inv.at(Place::Hand,weaponHand):0);
+        if(bluntId)inv.abrade(bluntId,1);
+        flash(false,"intercept_spark",hitPos,iron::unit(impulseDir,{0.f,1.f,0.f}));
+        spawnCoverDebris(c,hitPos,impulseDir,justShattered?12:5);
+        emitCoverMaterialFoley(c.materialKind,hitPos,justShattered);
+        return true;
+    }
+    std::optional<CoverHit> hitArenaCover(Vec3 segA,Vec3 segB,float pad=0.f)const{
+        if(!dungeon || arenaCovers.empty())return std::nullopt;
+        const int curRoom=dungeon->layout.index();
+        std::optional<CoverHit> best;
+        for(size_t i=0;i<arenaCovers.size();++i){
+            const auto& c=arenaCovers[i];
+            if(c.roomIndex!=curRoom || c.state==ControlsScene::CoverState::Shattered)continue;
+            const auto invQ=hands::inverse(iron::angles(c.yaw));
+            auto toLocal=[&](Vec3 p)->Vec3{
+                return iron::rotate(invQ,p-c.position);
+            };
+            const Vec3 a=toLocal(segA),b=toLocal(segB);
+            const Vec3 d=b-a;
+            const float effH=(c.state==ControlsScene::CoverState::Intact)?c.height:(c.height*.80f);
+            const Vec3 lo{-c.halfWidth-pad,-pad,-c.halfDepth-pad};
+            const Vec3 hi{c.halfWidth+pad,effH+pad,c.halfDepth+pad};
+            float tMin=0.f,tMax=1.f;
+            auto slab=[&](float a0,float d0,float mn,float mx)->bool{
+                if(std::abs(d0)<1e-6f)return a0>=mn && a0<=mx;
+                float t0=(mn-a0)/d0,t1=(mx-a0)/d0;
+                if(t0>t1)std::swap(t0,t1);
+                tMin=std::max(tMin,t0);
+                tMax=std::min(tMax,t1);
+                return tMin<=tMax;
+            };
+            if(!slab(a.x,d.x,lo.x,hi.x) || !slab(a.y,d.y,lo.y,hi.y) || !slab(a.z,d.z,lo.z,hi.z))
+                continue;
+            const float hitT=std::clamp(tMin,0.f,1.f);
+            if(!best || hitT<best->t){
+                best=CoverHit{i,hitT,segA+(segB-segA)*hitT};
+            }
+        }
+        return best;
+    }
+    bool crushCoverNear(Vec3 center,float radiusM,float dmg,Vec3 impulseDir){
+        if(!dungeon || arenaCovers.empty())return false;
+        const int curRoom=dungeon->layout.index();
+        bool hitAny=false;
+        for(size_t i=0;i<arenaCovers.size();++i){
+            const auto& c=arenaCovers[i];
+            if(c.roomIndex!=curRoom || c.state==ControlsScene::CoverState::Shattered)continue;
+            const float coverRad=std::hypot(c.halfWidth,c.halfDepth);
+            const float dist=std::hypot(c.position.x-center.x,c.position.z-center.z);
+            if(dist<=radiusM+coverRad){
+                const Vec3 hitPt{c.position.x,c.position.y+c.height*.55f,c.position.z};
+                if(damageArenaCover(i,dmg,hitPt,impulseDir))hitAny=true;
+            }
+        }
+        return hitAny;
+    }
+    void stepCoverDebris(float dt){
+        if(dt<=0.f)return;
+        for(auto& c:arenaCovers){
+            if(c.damageFlash>0.f)c.damageFlash=std::max(0.f,c.damageFlash-dt);
+            if(c.state==ControlsScene::CoverState::Shattered)c.shatterAge+=dt;
+        }
+        for(auto it=coverDebris.begin();it!=coverDebris.end();){
+            it->age+=dt;
+            if(!it->settled){
+                it->vel.y-=9.81f*dt;
+                it->pos=it->pos+it->vel*dt;
+                it->angle+=6.5f*dt;
+                const float minY=it->floorY+it->halfSize.y;
+                if(it->pos.y<=minY){
+                    it->pos.y=minY;
+                    it->vel.x*=.45f;it->vel.z*=.45f;
+                    it->vel.y=-it->vel.y*.26f;
+                    if(std::abs(it->vel.y)<.22f && std::hypot(it->vel.x,it->vel.z)<.16f){
+                        it->settled=true;it->vel={};
+                    }
+                }
+            }
+            if(it->age>14.f)it=coverDebris.erase(it);
+            else ++it;
+        }
+    }
+    void drawArenaCover(){
+        if(!dungeon)return;
+        const int curRoom=dungeon->layout.index();
+        auto& flat=meshes[flatBatch];
+        for(const auto& c:arenaCovers){
+            if(c.roomIndex!=curRoom)continue;
+            const Pose pose{c.position,iron::angles(c.yaw)};
+            const float flashBoost=c.damageFlash>0.f?(.35f*(c.damageFlash/.22f)):0.f;
+            const Vec3 col=coverBaseColor(c.materialKind)+Vec3{flashBoost,flashBoost*.7f,flashBoost*.4f};
+            const Vec3 acc=coverAccentColor(c.materialKind);
+            const Vec3 crack{.09f,.085f,.08f};
+            if(c.state==ControlsScene::CoverState::Intact){
+                // Solid full-height tactical barricade with coping cap and vertical structural ribs
+                const float h=c.height;
+                box(flat,pose,{0.f,h*.48f,0.f},{c.halfWidth,h*.48f,c.halfDepth},col);
+                box(flat,pose,{0.f,h*.97f,0.f},{c.halfWidth*1.06f,.045f,c.halfDepth*1.12f},acc);
+                box(flat,pose,{0.f,.06f,0.f},{c.halfWidth*1.05f,.06f,c.halfDepth*1.10f},acc*.85f);
+                for(float sx:{-1.f,0.f,1.f}){
+                    box(flat,pose,{sx*c.halfWidth*.72f,h*.50f,c.halfDepth*1.02f},{.045f,h*.42f,.028f},acc);
+                    box(flat,pose,{sx*c.halfWidth*.72f,h*.50f,-c.halfDepth*1.02f},{.045f,h*.42f,.028f},acc);
+                }
+            }else if(c.state==ControlsScene::CoverState::Damaged){
+                // Cracked/chipped barricade (~78% height, missing top corner, dark fracture seams + base rubble)
+                const float h=c.height*.78f;
+                box(flat,pose,{-c.halfWidth*.14f,h*.48f,0.f},{c.halfWidth*.84f,h*.48f,c.halfDepth*.96f},col*.88f);
+                box(flat,pose,{c.halfWidth*.48f,h*.32f,0.f},{c.halfWidth*.44f,h*.32f,c.halfDepth*.90f},col*.82f);
+                // Jagged diagonal crack seams across front/back faces
+                box(flat,Pose{c.position,iron::compose(iron::angles(c.yaw),hands::axisAngle({0,0,1},.38f))},
+                    {.08f,h*.56f,c.halfDepth*.98f},{.028f,h*.34f,.032f},crack);
+                box(flat,Pose{c.position,iron::compose(iron::angles(c.yaw),hands::axisAngle({0,0,1},-.42f))},
+                    {-.14f,h*.42f,-c.halfDepth*.98f},{.028f,h*.30f,.032f},crack);
+                // Chipped rubble wedges at foot
+                box(flat,pose,{c.halfWidth*.62f,.09f,c.halfDepth*1.18f},{.14f,.09f,.11f},col*.78f);
+                box(flat,pose,{-c.halfWidth*.54f,.07f,-c.halfDepth*1.15f},{.12f,.07f,.10f},acc*.80f);
+            }else{
+                // Shattered low rubble mound (<= 0.24 m tall — open sightline & passable!)
+                box(flat,pose,{0.f,.085f,0.f},{c.halfWidth*.92f,.085f,c.halfDepth*1.18f},col*.68f);
+                box(flat,Pose{c.position,iron::angles(c.yaw+.32f)},
+                    {-.22f,.14f,.06f},{.18f,.08f,.13f},col*.75f);
+                box(flat,Pose{c.position,iron::angles(c.yaw-.48f)},
+                    {.25f,.11f,-.08f},{.16f,.07f,.12f},acc*.78f);
+                box(flat,Pose{c.position,iron::angles(c.yaw+.85f)},
+                    {.04f,.065f,.24f},{.14f,.065f,.10f},col*.62f);
+            }
+        }
+        for(const auto& ch:coverDebris){
+            box(flat,{ch.pos,hands::axisAngle(ch.spinAxis,ch.angle)},{},ch.halfSize,ch.color);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Multistage Floor Boss Combat State
+    // -------------------------------------------------------------------------
+    struct FloorBossState {
+        bool active=false;
+        int roomIndex=-1;
+        int floor=-1;
+        std::string bossId;
+        Vec3 foot{};
+        float yaw=0.f;
+        float height=3.0f;
+        float radius=.86f;
+        float scale=1.f;
+        float gait=0.f;
+        float orbitSign=1.f;
+        bool defeated=false;
+        bool rewardDropped=false;
+        float deathTime=0.f;
+
+        surgical::BossMoveKind currentMove=surgical::BossMoveKind::PrimarySweep;
+        uint32_t attackSerial=0;
+        float attackTimer=-1.f;
+        float attackDuration=1.22f;
+        float attackWindup=.66f;
+        float attackRest=.85f;
+        bool attackImpactDone=false;
+        bool attackParried=false;
+        bool attackDodged=false;
+        int comboBeatsRemaining=0;
+        Vec3 attackAim{};
+        Vec3 chargeDir{};
+        Vec3 strikeStartHead{};
+        float strikeStartEyeY=1.66f;
+        bool strikeStartSeeded=false;
+
+        uint32_t lastSurfaceMask=BossSurfaceAll;
+        size_t lastRenderedTriangles=0;
+        float lastFrame=0.f;
+        bool lastCoreInDirectFov=false;
+
+        struct BossBolt {
+            Vec3 pos{},prev{},vel{};
+            float radius=.14f;
+            float age=0.f;
+            float maxAge=3.6f;
+            int damage=20;
+            bool catchable=true;
+            HostileProjectileStyle style=HostileProjectileStyle::Bile;
+        };
+        std::vector<BossBolt> bolts;
+
+        void reset(){
+            *this=FloorBossState{};
+        }
+    };
+    FloorBossState floorBoss;
+    std::set<int> defeatedBossFloors;
+
+    const PsxBossModel* activeBossModel()const{
+        if(!floorBoss.active || !psx || floorBoss.bossId.empty() || !psx->hasBoss(floorBoss.bossId))
+            return nullptr;
+        return &psx->bossById(floorBoss.bossId);
+    }
+    Pose bossDrawPose(float* outDropM=nullptr)const{
+        const auto* st=surgicalEncounter.slotState(0);
+        const float drop=(!floorBoss.defeated && st && st->is_boss)?st->bossPostureDropM():0.f;
+        if(outDropM)*outDropM=drop;
+        Vec3 p=floorBoss.foot;
+        p.y=floorBoss.foot.y-drop;
+        Pose pose=psxPose(p,floorBoss.yaw);
+        if(!floorBoss.defeated && st && st->is_boss && st->legs_crippled){
+            // Grounded, desperate low-lunge forward tilt once legs_lower is severed!
+            pose.q=iron::compose(pose.q,hands::axisAngle(Vec3{1.f,0.f,0.f},.10f));
+        }
+        return pose;
+    }
+    std::optional<Vec3> bossTagWorld(std::string_view tagName)const{
+        if(!floorBoss.active)return std::nullopt;
+        const auto* bm=activeBossModel();
+        if(bm){
+            if(const auto local=bm->tag(tagName,floorBoss.lastFrame)){
+                return hands::apply(bossDrawPose(),(*local)*floorBoss.scale);
+            }
+        }
+        const auto* st=surgicalEncounter.slotState(0);
+        if(!st || !st->is_boss)return floorBoss.foot+Vec3{0.f,floorBoss.height*.5f,0.f};
+        if(tagName=="tag_weapon")  return st->zoneWorldPos(surgical::HitZone::WeaponArm);
+        if(tagName=="tag_offhand") return st->zoneWorldPos(surgical::HitZone::OffhandArm);
+        if(tagName=="tag_head")    return st->zoneWorldPos(surgical::HitZone::HeadBell);
+        if(tagName=="tag_legs")    return st->zoneWorldPos(surgical::HitZone::LegsStilts);
+        if(tagName=="tag_core" || tagName=="tag_weakpoint") return st->zoneWorldPos(surgical::HitZone::CoreSeal);
+        return floorBoss.foot+Vec3{0.f,floorBoss.height*.52f,0.f};
+    }
+    void syncBossZonesToTags(){
+        if(!floorBoss.active || floorBoss.defeated)return;
+        auto* st=surgicalEncounter.slotStateMut(0);
+        const auto* bm=activeBossModel();
+        if(!st || !st->is_boss || !bm)return;
+        st->boss_torso_min_y_m=bm->torsoBaseMinY*floorBoss.scale;
+        const float s=st->heightScale();
+        if(s<=1e-3f)return;
+        auto alignZone=[&](surgical::HitZone z,std::string_view tagName){
+            if(const auto t=bm->tag(tagName,floorBoss.lastFrame)){
+                // psxPose rotates by yaw + pi, flipping X and Z relative to AnatomyState facing_yaw.
+                const Vec3 scaled=(*t)*floorBoss.scale;
+                st->zone(z).local_offset={-scaled.x/s,scaled.y/s,-scaled.z/s};
+            }
+        };
+        alignZone(surgical::HitZone::HeadBell,"tag_head");
+        alignZone(surgical::HitZone::WeaponArm,"tag_weapon");
+        alignZone(surgical::HitZone::OffhandArm,"tag_offhand");
+        alignZone(surgical::HitZone::CoreSeal,"tag_core");
+        alignZone(surgical::HitZone::LegsStilts,"tag_legs");
+    }
+    void initBossArenaEncounter(){
+        if(!dungeon){
+            floorBoss.reset();
+            arenaCovers.clear();
+            arenaCoversRoom=-1;
+            return;
+        }
+        const auto& room=dungeon->layout.room();
+        if(!room.bossArena){
+            if(floorBoss.active){
+                if(!floorBoss.defeated){
+                    if(const auto* s0=surgicalEncounter.slotState(0); s0 && s0->is_boss)
+                        savedAnatomy[floorBoss.roomIndex]=*s0;
+                }
+                floorBoss.reset();
+            }
+            arenaCovers.clear();
+            arenaCoversRoom=-1;
+            return;
+        }
+        if(arenaCoversRoom!=room.index)rebuildArenaCover();
+        if(floorBoss.active && floorBoss.roomIndex==room.index)return;
+
+        floorBoss.reset();
+        floorBoss.active=true;
+        floorBoss.roomIndex=room.index;
+        floorBoss.floor=std::clamp(room.bossFloor>=0?room.bossFloor:room.level,0,7);
+        floorBoss.bossId=(psx && psx->hasBosses())
+            ?psx->bossIdForFloor(floorBoss.floor)
+            :("boss_floor_0"+std::to_string(floorBoss.floor+1));
+        const auto* bm=activeBossModel();
+        floorBoss.height=bm?std::clamp(bm->targetHeightM,2.65f,3.45f):3.00f;
+        floorBoss.scale=(bm && bm->half.y>.001f)?(floorBoss.height/(2.f*bm->half.y)):1.f;
+        floorBoss.radius=bm?std::clamp(std::max(bm->half.x,bm->half.z)*floorBoss.scale*.78f,.68f,1.25f):.86f;
+        floorBoss.foot=room.closest(room.bossSpawnPoint);
+        floorBoss.foot.y=room.height(floorBoss.foot.x,floorBoss.foot.z);
+        const Vec3 lookPt=room.entry.center;
+        floorBoss.yaw=std::atan2(lookPt.x-floorBoss.foot.x,lookPt.z-floorBoss.foot.z);
+
+        const bool alreadyDead=defeatedBossFloors.contains(floorBoss.floor) ||
+                               !dungeon->bossGateSealed(floorBoss.floor);
+        if(alreadyDead){
+            floorBoss.defeated=true;
+            floorBoss.rewardDropped=true;
+            floorBoss.deathTime=1.5f;
+            surgicalEncounter.clearSlot(0);
+            if(target)target->restoreHealth(0);
+            return;
+        }
+        // Spawn live multistage boss into Slot 0!
+        extraEnemies.clear();
+        vistaEnemies.clear();
+        cancelSwarmState(true);
+        target=std::make_unique<Encounter>(player,"warden");
+        if(auto it=savedAnatomy.find(room.index); it!=savedAnatomy.end() && it->second.is_boss && it->second.alive()){
+            surgicalEncounter.restoreSlot(0,it->second,floorBoss.foot,floorBoss.yaw);
+        }else{
+            surgicalEncounter.resetBossSlot(0,floorBoss.foot,floorBoss.yaw,floorBoss.floor,floorBoss.height);
+        }
+        if(auto* st=surgicalEncounter.slotStateMut(0)){
+            st->markEngaged(30.f);
+            floorBoss.lastSurfaceMask=st->bossSurfaceMask();
+        }
+        syncBossZonesToTags();
+        floorBoss.attackRest=.95f;
+        floorBoss.currentMove=surgical::BossMoveKind::PrimarySweep;
+    }
+    void onBossLimbSevered(const surgical::SurgicalHitResult& res){
+        if(!floorBoss.active)return;
+        auto* st=surgicalEncounter.slotStateMut(0);
+        if(!st || !st->is_boss)return;
+        floorBoss.lastSurfaceMask=st->bossSurfaceMask();
+        auto burstAtTag=[&](std::string_view tagName,int severity){
+            const Vec3 pos=bossTagWorld(tagName).value_or(st->zoneWorldPos(res.zone));
+            const Vec3 dir=iron::unit(pos-motion.head.p,{0.f,0.f,-1.f});
+            flash(false,severity>=4?"stagger_break":"weakpoint_hit",pos,dir);
+            if(dungeon)rupture(pos,dir,floorBoss.foot.y,severity);
+        };
+        if(res.disarmedPrimary)  burstAtTag("tag_weapon",4);
+        if(res.disarmedOffhand)  burstAtTag("tag_offhand",4);
+        if(res.shatteredBell)    burstAtTag("tag_head",4);
+        if(res.crippledLegs)     burstAtTag("tag_legs",4);
+        if(res.triggeredRupture) burstAtTag("tag_core",4);
+        if(res.bossStageShifted){
+            const Vec3 corePos=bossTagWorld("tag_core").value_or(floorBoss.foot+Vec3{0.f,floorBoss.height*.55f,0.f});
+            flash(false,"stagger_break",corePos,iron::unit(motion.head.p-corePos,{0.f,0.f,1.f}));
+            emit(sfx::enemy("psx_ossuary_sovereign_alert"),corePos,1.f,SoundPriority::Foreground);
+            emit(sfx::combat("contact_blunt_stagger"),corePos,.92f,SoundPriority::Foreground);
+            floorBoss.attackTimer=-1.f;
+            floorBoss.attackImpactDone=false;
+            floorBoss.comboBeatsRemaining=0;
+            floorBoss.attackRest=.75f;
+        }
+    }
+    void onFloorBossDefeated(){
+        if(!floorBoss.active || floorBoss.defeated)return;
+        floorBoss.defeated=true;
+        floorBoss.deathTime=0.f;
+        floorBoss.attackTimer=-1.f;
+        floorBoss.comboBeatsRemaining=0;
+        floorBoss.bolts.clear();
+        if(target)target->restoreHealth(0);
+        defeatedBossFloors.insert(floorBoss.floor);
+        if(const auto* st=surgicalEncounter.slotState(0); st && st->is_boss){
+            floorBoss.lastSurfaceMask=st->bossSurfaceMask();
+            savedAnatomy[floorBoss.roomIndex]=*st;
+        }
+        const Vec3 deathPos=bossTagWorld("tag_core").value_or(floorBoss.foot+Vec3{0.f,1.2f,0.f});
+        flash(false,"stagger_break",deathPos,{0.f,1.f,0.f});
+        if(dungeon)rupture(deathPos,{0.f,1.f,0.f},floorBoss.foot.y,4);
+        emit(sfx::enemy("psx_arch_biped_brute_death"),deathPos,1.f,SoundPriority::Foreground);
+        emit(sfx::enemy("enemy_defeat_collapse"),deathPos,.92f,SoundPriority::Normal);
+
+        // Immediately unseal the Next-Floor Descent Gate!
+        if(dungeon){
+            const bool unlocked=dungeon->unlockBossGate(floorBoss.floor);
+            if(unlocked){
+                ++meshSerial;
+                const Vec3 gatePos=dungeon->layout.room().exit.center;
+                foley("gate",gatePos,1.f,SoundPriority::Foreground);
+                foley("descent_complete",gatePos,.85f,SoundPriority::Normal);
+            }
+            // Drop rich Boss Reward Cache on clean navigable floor!
+            if(!floorBoss.rewardDropped){
+                floorBoss.rewardDropped=true;
+                const auto& chamber=dungeon->layout.room();
+                static constexpr std::array<const char*,4> ammoByMod{
+                    "heavy_cartridges","cinder_cartridges","bile_cartridges","aether_cartridges"
+                };
+                const std::array<const char*,4> cache{
+                    "mercy_phial",
+                    "suture_spool",
+                    ammoByMod[size_t(floorBoss.floor%4)],
+                    "sharpening_stone"
+                };
+                for(size_t k=0;k<cache.size();++k){
+                    const float ang=float(k)*(iron::pi*.5f)+.35f;
+                    const Vec3 raw{floorBoss.foot.x+std::cos(ang)*.42f,floorBoss.foot.y,floorBoss.foot.z+std::sin(ang)*.42f};
+                    Vec3 spot=clampLootToNavigablePlayspace(chamber,raw);
+                    spot.y=chamber.height(spot.x,spot.z);
+                    const auto dropId=inv.spawn(cache[k],spot);
+                    dungeon->groundDrop(dropId,spot);
+                    dungeon->deckCargo.erase(dropId);
+                    inv.move(dropId,{Place::Ground,0,spot});
+                    foley(itemCue(cache[k],"drop"),spot,.80f,SoundPriority::Normal);
+                }
+            }
+        }
+    }
+    void applyBossBlowToPlayer(int rawDamage,Vec3 impactPos,Vec3 dir,HostileProjectileStyle style,bool isProjectile){
+        if(!player.champion.alive())return;
+        const BodyPart region=BodyPart((++contactSerial)%4);
+        const int cappedDef=std::clamp(player.defence(region,"physical"),0,44);
+        int absorbed=0;
+        int loss=player.champion.takeHit(region,DamageType::Physical,rawDamage,cappedDef,&absorbed);
+        const int minFloor=std::max(8,int(std::lround(float(rawDamage)*float(100-cappedDef)/100.f)));
+        if(loss<minFloor && player.champion.alive()){
+            const int extra=std::min(player.champion.health.current,minFloor-loss);
+            player.champion.health.current-=extra;
+            loss+=extra;
+        }
+        if(absorbed>0)inv.abrade(inv.at(Place::Worn,int(region)),absorbed);
+        if(loss>0){
+            totalDirectDamageTaken+=loss;
+            surgicalBulletTime.onPlayerDamaged();
+        }
+        if(isProjectile)spawnThematicImpact(impactPos,dir,style);
+        else flash(false,"weakpoint_hit",impactPos,dir);
+    }
+    void spawnBossProjectile(Vec3 targetChest,bool disruptedAim){
+        const auto* st=surgicalEncounter.slotState(0);
+        const std::string originTag=(st && !st->zone(surgical::HitZone::WeaponArm).severed)
+            ?"tag_weapon"
+            :((st && !st->zone(surgical::HitZone::OffhandArm).severed)?"tag_offhand":"tag_core");
+        Vec3 origin=bossTagWorld(originTag).value_or(floorBoss.foot+Vec3{0.f,floorBoss.height*.58f,0.f});
+        const Vec3 torsoAnchor=floorBoss.foot+Vec3{0.f,std::min(1.15f,floorBoss.height*.45f),0.f};
+        // Never allow an extended boss weapon arm to clip through solid arena cover and spawn a bolt
+        // on the player's side of the barricade — pull origin back to torso side of cover!
+        if(const auto armClip=hitArenaCover(torsoAnchor,origin,.10f)){
+            origin=torsoAnchor+(armClip->point-torsoAnchor)*std::max(0.f,armClip->t-.12f);
+        }
+        if(dungeon){
+            const auto& room=dungeon->layout.room();
+            if(!room.walkable(origin)){
+                Vec3 c=room.closest(origin);
+                origin={c.x,origin.y,c.z};
+            }
+        }
+        Vec3 toAim=targetChest-origin;
+        const float dist=std::max(.2f,length(toAim));
+        Vec3 dir=toAim*(1.f/dist);
+        if(disruptedAim){
+            // Severing head_crown disrupts boss ranged aim with noticeable scatter!
+            const float scatter=((floorBoss.attackSerial%2u)==0u?1.f:-1.f)*(.18f+float(floorBoss.attackSerial%3u)*.04f);
+            const float cs=std::cos(scatter),sn=std::sin(scatter);
+            dir=iron::unit(Vec3{dir.x*cs-dir.z*sn,dir.y+.05f,dir.x*sn+dir.z*cs},dir);
+        }
+        const int stNum=(st && st->is_boss)?int(st->boss_stage):1;
+        const float speed=7.6f+float(stNum-1)*.75f;
+        const int dmg=int(std::lround((18.f+float(floorBoss.floor)*.8f)*(st?st->attackDamageMultiplier():1.f)));
+        const auto style=toHostileStyle(surgical::classifyEnemyProjectile(floorBoss.bossId,"warden","physical"));
+        FloorBossState::BossBolt bolt{};
+        bolt.pos=origin;
+        bolt.prev=origin;
+        bolt.vel=dir*speed;
+        bolt.radius=.16f;
+        bolt.maxAge=std::clamp((dist+4.f)/speed,1.2f,4.0f);
+        bolt.damage=std::clamp(dmg,12,28);
+        bolt.catchable=true;
+        bolt.style=style;
+        floorBoss.bolts.push_back(bolt);
+        ++totalRangedShotsFired;
+        emit(sfx::combat("cue_volley_tell"),origin,.90f,SoundPriority::Foreground);
+    }
+    int bossBlowParried(Vec3 enemyCenter,Vec3 chestPos)const{
+        if(open || paused)return -1;
+        const Vec3 toEnemy=iron::unit(enemyCenter-chestPos,{0,0,-1});
+        const Vec3 guardSpot=meleeContact();
+        for(int h=0;h<2;++h){
+            const auto& g=grip[h];
+            if(g.spin.winding || !hands[h] || player.weapon(h).empty() || !g.spring.initialized())continue;
+            if(const auto seg=rifleGuardSegment(h)){
+                const Vec3 dir=iron::unit(seg->second-seg->first,{1,0,0});
+                const Vec3 mid=(seg->first+seg->second)*.5f;
+                const bool transverse=std::abs(iron::dot(dir,toEnemy))<.62f && mid.y>=chestPos.y-.16f;
+                const bool nearChest=touches(guardSpot,seg->first,seg->second,.26f) ||
+                    touches(chestPos+toEnemy*.38f,seg->first,seg->second,.26f);
+                if(transverse && nearChest)return h;
+            }
+            if(!supportReady(h))continue;
+            if(g.blade){
+                const Vec3 bMid=(g.blade->left+g.blade->right)*.5f;
+                const Vec3 bTip=g.blade->tip;
+                const Vec3 dir=iron::unit(bTip-bMid,{0,1,0});
+                const Vec3 segMid=(bMid+bTip)*.5f;
+                const bool justSlashed=(g.slotHitCooldown[0]>0.f);
+                const bool transverse=!justSlashed && std::abs(iron::dot(dir,toEnemy))<.55f && segMid.y>=chestPos.y-.16f;
+                const bool nearChest=touches(guardSpot,bMid,bTip,.26f) || touches(chestPos+toEnemy*.38f,bMid,bTip,.26f);
+                if(transverse && nearChest)return h;
+            }
+        }
+        return -1;
+    }
+    void stepFloorBoss(float dt,Vec3 headWorld){
+        if(!dungeon)return;
+        const auto& room=dungeon->layout.room();
+        if(!room.bossArena){
+            if(floorBoss.active)initBossArenaEncounter();
+            return;
+        }
+        if(!floorBoss.active || floorBoss.roomIndex!=room.index)initBossArenaEncounter();
+        if(!floorBoss.active)return;
+        if(floorBoss.defeated){
+            if(dt>0.f)floorBoss.deathTime+=dt;
+            return;
+        }
+        auto* st=surgicalEncounter.slotStateMut(0);
+        if(!st || !st->is_boss){
+            surgicalEncounter.resetBossSlot(0,floorBoss.foot,floorBoss.yaw,floorBoss.floor,floorBoss.height);
+            st=surgicalEncounter.slotStateMut(0);
+        }
+        if(!st)return;
+        if(st->hp<=0.f || st->core_ruptured){
+            onFloorBossDefeated();
+            return;
+        }
+        st->markEngaged(30.f);
+        if(st->updateBossStage()){
+            surgical::SurgicalHitResult shift{};
+            shift.bossStageShifted=true;
+            shift.newBossStage=st->boss_stage;
+            onBossLimbSevered(shift);
+        }
+        floorBoss.lastSurfaceMask=st->bossSurfaceMask();
+        if(target){
+            const float r=std::clamp(st->hp/std::max(1.f,st->max_hp),0.f,1.f);
+            target->restoreHealth(std::clamp(int(std::ceil(r*float(target->maximumHealth()))),1,target->maximumHealth()));
+        }
+
+        const Vec3 playerChest=headWorld-Vec3{0.f,.26f,0.f};
+        const Vec3 toPlayer{headWorld.x-floorBoss.foot.x,0.f,headWorld.z-floorBoss.foot.z};
+        const float dist=length(toPlayer);
+        const Vec3 toDir=dist>.05f?toPlayer*(1.f/dist):Vec3{0.f,0.f,1.f};
+        const float stageSpeedMult=(st->boss_stage==surgical::BossStage::Stage3)?1.28f:
+                                   (st->boss_stage==surgical::BossStage::Stage2)?1.12f:1.0f;
+
+        // 1. Advance live boss projectiles (Cover intercepts FIRST -> 0 player HP lost!)
+        for(auto it=floorBoss.bolts.begin();it!=floorBoss.bolts.end();){
+            auto& b=*it;
+            b.age+=dt;
+            b.prev=b.pos;
+            const Vec3 intended=b.pos+b.vel*dt;
+            const float clear=room.traversableFraction(b.prev,intended);
+            const Vec3 next=b.prev+(intended-b.prev)*clear;
+            bool ended=false;
+            // Real tactical cover interception: Intact/Damaged cover blocks projectile cleanly!
+            if(const auto cov=hitArenaCover(b.prev,next,b.radius+.05f)){
+                ++totalCoverBlockedProjectiles;
+                damageArenaCover(cov->index,42.f,cov->point,b.vel);
+                spawnThematicImpact(cov->point,b.vel*-1.f,b.style);
+                ended=true;
+            }
+            if(!ended && clear>0.f && !paused && !open && player.champion.alive()){
+                const int parryH=bossBlowParried(next,playerChest);
+                if(parryH>=0 && length(next-playerChest)<=.72f){
+                    ++totalParries;
+                    inv.abrade(inv.at(Place::Hand,parryH),1);
+                    combat("weapons",player.weapon(parryH),"guard",next,1.f);
+                    spawnThematicImpact(next,b.vel*-1.f,b.style);
+                    surgicalBulletTime.triggerBurst(.75f,.42f,.28f);
+                    ended=true;
+                }else if(touches(playerChest,b.prev,next,.26f+b.radius) ||
+                         touches(headWorld,b.prev,next,.20f+b.radius)){
+                    applyBossBlowToPlayer(b.damage,next,b.vel*-1.f,b.style,true);
+                    ended=true;
+                }
+            }
+            b.pos=next;
+            if(!ended && clear<.99999f){
+                spawnThematicImpact(next,b.vel*-1.f,b.style);
+                ended=true;
+            }
+            if(ended || b.age>=b.maxAge)it=floorBoss.bolts.erase(it);
+            else ++it;
+        }
+
+        if(paused || open || !player.champion.alive())return;
+
+        // 2. Pause movement & attacks during phase-enrage roar, sever recoil, or stagger
+        const bool stunned=(st->phase_enrage_timer_s>0.f || st->sever_recoil_timer_s>0.f || st->stagger_timer_s>0.f);
+        if(stunned){
+            floorBoss.gait=0.f;
+            if(st->parry_counter_timer_s>0.f || st->phase_enrage_timer_s>0.f){
+                floorBoss.attackTimer=-1.f;
+                floorBoss.comboBeatsRemaining=0;
+            }
+            floorBoss.yaw=std::atan2(toDir.x,toDir.z);
+            surgicalEncounter.syncBossPose(0,floorBoss.foot,floorBoss.yaw,floorBoss.floor,floorBoss.height);
+            syncBossZonesToTags();
+            return;
+        }
+
+        // 3. Multistage Boss Attack State Machine
+        const float standoffMin=std::max(1.45f,floorBoss.radius+.62f);
+        if(floorBoss.attackTimer<0.f){
+            floorBoss.attackRest-=dt*stageSpeedMult;
+            // Stalk & flank player inside the spacious arena
+            const float desiredDist=(st->boss_stage==surgical::BossStage::Stage3)?(standoffMin+.30f):(standoffMin+.95f);
+            Vec3 moveDir{};
+            float moveSpd=0.f;
+            const Vec3 tangent{-toDir.z*floorBoss.orbitSign,0.f,toDir.x*floorBoss.orbitSign};
+            if(dist>desiredDist+.25f){
+                moveDir=iron::unit(toDir*1.35f+tangent*.35f,toDir);
+                moveSpd=(st->legs_crippled?1.10f:1.75f)*stageSpeedMult;
+            }else if(dist<standoffMin-.12f){
+                moveDir=iron::unit(toDir*-1.2f+tangent*.4f,toDir*-1.f);
+                moveSpd=1.25f;
+            }else{
+                moveDir=tangent;
+                moveSpd=(st->legs_crippled?.55f:.95f)*stageSpeedMult;
+            }
+            if(moveSpd>0.f && dt>0.f){
+                const Vec3 prev=floorBoss.foot;
+                const Vec3 goal=prev+moveDir*(moveSpd*dt);
+                // Gently steer around intact/damaged cover while stalking (charges smash through!)
+                const bool blockedByCover=hitArenaCover(prev+Vec3{0,.5f,0},goal+Vec3{0,.5f,0},.58f).has_value();
+                Vec3 next=blockedByCover?room.walk(prev,prev+tangent*(moveSpd*dt)):room.walk(prev,goal);
+                next.y=room.height(next.x,next.z);
+                const float moved=std::hypot(next.x-prev.x,next.z-prev.z);
+                if(moved<moveSpd*dt*.20f)floorBoss.orbitSign=-floorBoss.orbitSign;
+                floorBoss.foot=next;
+                floorBoss.gait=std::clamp(moved/std::max(.001f,moveSpd*dt),0.f,1.f);
+            }else{
+                floorBoss.gait=0.f;
+            }
+            floorBoss.yaw=std::atan2(headWorld.x-floorBoss.foot.x,headWorld.z-floorBoss.foot.z);
+
+            if(floorBoss.attackRest<=0.f){
+                floorBoss.currentMove=st->chooseBossMove(floorBoss.attackSerial,dist);
+                ++floorBoss.attackSerial;
+                floorBoss.attackTimer=0.f;
+                floorBoss.attackImpactDone=false;
+                floorBoss.attackParried=false;
+                floorBoss.attackDodged=false;
+                floorBoss.attackAim=playerChest;
+                floorBoss.chargeDir=toDir;
+                floorBoss.strikeStartHead=headWorld;
+                floorBoss.strikeStartEyeY=previousStageHead.y>.3f?previousStageHead.y:1.66f;
+                floorBoss.strikeStartSeeded=true;
+                floorBoss.comboBeatsRemaining=(floorBoss.currentMove==surgical::BossMoveKind::Stage3Combo)?1:0;
+
+                const float baseWindup=(st->boss_stage==surgical::BossStage::Stage3)?.48f:
+                                       (st->boss_stage==surgical::BossStage::Stage2)?.56f:.66f;
+                floorBoss.attackWindup=(floorBoss.currentMove==surgical::BossMoveKind::OverheadSlam)?(baseWindup+.10f):baseWindup;
+                floorBoss.attackDuration=floorBoss.attackWindup+.52f;
+                emit(sfx::enemy("psx_ossuary_sovereign_attack"),floorBoss.foot+Vec3{0.f,floorBoss.height*.75f,0.f},.75f,SoundPriority::Normal);
+            }
+        }else{
+            floorBoss.attackTimer+=dt;
+            floorBoss.gait=0.f;
+            const bool isRanged=(floorBoss.currentMove==surgical::BossMoveKind::RangedVolley);
+            const bool isCharge=(floorBoss.currentMove==surgical::BossMoveKind::ChargeRush ||
+                                 floorBoss.currentMove==surgical::BossMoveKind::LowLungeDrag);
+            const bool isCoverCrusher=(floorBoss.currentMove==surgical::BossMoveKind::OverheadSlam ||
+                                       floorBoss.currentMove==surgical::BossMoveKind::Stage3Combo || isCharge);
+
+            if(floorBoss.attackTimer<floorBoss.attackWindup*.65f){
+                floorBoss.attackAim=playerChest;
+                floorBoss.chargeDir=toDir;
+                floorBoss.yaw=std::atan2(toDir.x,toDir.z);
+            }
+            // ChargeRush & LowLungeDrag surge forward across the arena, crushing any cover in path!
+            if(isCharge && floorBoss.attackTimer>=floorBoss.attackWindup*.55f &&
+               floorBoss.attackTimer<=floorBoss.attackWindup+.22f && dt>0.f){
+                const float surgeSpd=(floorBoss.currentMove==surgical::BossMoveKind::LowLungeDrag)?4.2f:5.6f;
+                const Vec3 prev=floorBoss.foot;
+                Vec3 next=room.walk(prev,prev+floorBoss.chargeDir*(surgeSpd*dt));
+                if(std::hypot(next.x-headWorld.x,next.z-headWorld.z)<standoffMin){
+                    next=prev;
+                }
+                next.y=room.height(next.x,next.z);
+                floorBoss.foot=next;
+                floorBoss.gait=1.f;
+                crushCoverNear(floorBoss.foot+floorBoss.chargeDir*.85f,1.05f,68.f,floorBoss.chargeDir);
+            }
+
+            if(!floorBoss.attackImpactDone && floorBoss.attackTimer>=floorBoss.attackWindup){
+                floorBoss.attackImpactDone=true;
+                if(isRanged){
+                    spawnBossProjectile(floorBoss.attackAim,st->bell_shattered);
+                }else{
+                    const Vec3 impactPt=floorBoss.foot+floorBoss.chargeDir*std::min(dist,1.75f)+Vec3{0.f,1.05f,0.f};
+                    // Check timed parry (0.32x bullet-time + 2.0x counter-sever!)
+                    const int parryH=bossBlowParried(impactPt,playerChest);
+                    const bool dodged=floorBoss.strikeStartSeeded &&
+                        physicalVrDodgeCleared(floorBoss.foot+Vec3{0.f,floorBoss.height*.55f,0.f},
+                                               floorBoss.strikeStartHead,floorBoss.strikeStartEyeY);
+                    if(parryH>=0){
+                        floorBoss.attackParried=true;
+                        floorBoss.comboBeatsRemaining=0;
+                        ++totalParries;
+                        inv.abrade(inv.at(Place::Hand,parryH),1);
+                        combat("weapons",player.weapon(parryH),"guard",impactPt,1.f);
+                        flash(true,"player_parry",impactPt,floorBoss.chargeDir);
+                        st->tryApplyStagger(1.80f,true,2.0f);
+                        st->parry_counter_timer_s=std::max(st->parry_counter_timer_s,
+                            surgical::SurgicalEncounter::kParryCounterDurationS);
+                        surgicalBulletTime.triggerBurst(1.80f,.32f,.42f);
+                    }else if(dodged){
+                        floorBoss.attackDodged=true;
+                        ++totalDodges;
+                        emit(sfx::combat("sword_sabre_swing"),headWorld,.74f,SoundPriority::Foreground);
+                        st->tryApplyStagger(1.05f,true,1.6f);
+                        st->parry_counter_timer_s=std::max(st->parry_counter_timer_s,
+                            surgical::SurgicalEncounter::kDodgeCounterDurationS);
+                        surgicalBulletTime.triggerBurst(1.35f,.36f,.38f);
+                    }else{
+                        // Check if intact/damaged arena cover shields the player from the slam/charge!
+                        const auto coverShield=hitArenaCover(
+                            floorBoss.foot+Vec3{0.f,.85f,0.f},playerChest,.18f);
+                        if(coverShield){
+                            damageArenaCover(coverShield->index,isCoverCrusher?75.f:48.f,
+                                             coverShield->point,floorBoss.chargeDir);
+                        }else{
+                            if(isCoverCrusher)crushCoverNear(impactPt,1.55f,72.f,floorBoss.chargeDir);
+                            const float meleeStrikeReach=2.45f+(st->legs_crippled?.15f:0.f);
+                            if(dist<=meleeStrikeReach && room.lineOfSight(floorBoss.foot+Vec3{0.f,1.1f,0.f},playerChest)){
+                                const int baseDmg=(floorBoss.currentMove==surgical::BossMoveKind::OverheadSlam ||
+                                                   floorBoss.currentMove==surgical::BossMoveKind::Stage3Combo)?24:19;
+                                const int scaledDmg=std::clamp(int(std::lround(float(baseDmg)*st->attackDamageMultiplier())),10,30);
+                                applyBossBlowToPlayer(scaledDmg,playerChest,floorBoss.chargeDir,
+                                                      HostileProjectileStyle::BloodSplat,false);
+                            }
+                        }
+                    }
+                }
+            }
+            if(floorBoss.attackTimer>=floorBoss.attackDuration){
+                if(floorBoss.comboBeatsRemaining>0 && !floorBoss.attackParried){
+                    // Stage 3 rapid multi-beat combo follow-up!
+                    --floorBoss.comboBeatsRemaining;
+                    floorBoss.attackTimer=0.f;
+                    floorBoss.attackImpactDone=false;
+                    floorBoss.attackWindup=.38f;
+                    floorBoss.attackDuration=.82f;
+                    floorBoss.attackAim=playerChest;
+                    floorBoss.chargeDir=toDir;
+                    floorBoss.strikeStartHead=headWorld;
+                    floorBoss.strikeStartEyeY=previousStageHead.y>.3f?previousStageHead.y:1.66f;
+                }else{
+                    floorBoss.attackTimer=-1.f;
+                    floorBoss.strikeStartSeeded=false;
+                    const float baseRest=(st->boss_stage==surgical::BossStage::Stage3)?.58f:
+                                         (st->boss_stage==surgical::BossStage::Stage2)?.76f:.98f;
+                    floorBoss.attackRest=isRanged?(baseRest+1.15f):baseRest;
+                }
+            }
+        }
+
+        surgicalEncounter.syncBossPose(0,floorBoss.foot,floorBoss.yaw,floorBoss.floor,floorBoss.height);
+        syncBossZonesToTags();
+    }
+    void drawFloorBoss(){
+        if(!dungeon || !floorBoss.active)return;
+        const auto* st=surgicalEncounter.slotState(0);
+        const auto* bm=activeBossModel();
+        const uint32_t mask=(!floorBoss.defeated && st && st->is_boss)
+            ?st->bossSurfaceMask():floorBoss.lastSurfaceMask;
+        floorBoss.lastSurfaceMask=mask;
+
+        float frame=0.f;
+        if(bm){
+            if(floorBoss.defeated){
+                const float frac=std::clamp(floorBoss.deathTime/.65f,0.f,1.f);
+                frame=bm->clipFrame("corpse",frac);
+            }else if(st && st->phase_enrage_timer_s>0.f){
+                const float frac=1.f-std::clamp(st->phase_enrage_timer_s/1.05f,0.f,1.f);
+                frame=bm->clipFrame("phase_enrage",frac);
+            }else if(st && st->sever_recoil_timer_s>0.f){
+                const float frac=1.f-std::clamp(st->sever_recoil_timer_s/.55f,0.f,1.f);
+                frame=bm->clipFrame("sever_recoil",frac);
+            }else if(st && st->stagger_timer_s>0.f){
+                const float frac=std::clamp(st->stagger_timer_s/1.2f,0.f,1.f);
+                frame=bm->clipFrame("stagger",frac);
+            }else if(floorBoss.attackTimer>=0.f){
+                const float frac=std::clamp(floorBoss.attackTimer/std::max(.1f,floorBoss.attackDuration),0.f,1.f);
+                frame=bm->clipFrame("strike_heavy",frac);
+            }else if(floorBoss.gait>.08f){
+                const float phase=float(std::fmod(std::max(0.,worldAnimTime),.78)/.78);
+                frame=bm->clipFrame("stalk",phase);
+            }else{
+                const float phase=float(std::fmod(std::max(0.,worldAnimTime),1.05)/1.05);
+                frame=bm->clipFrame("idle",phase);
+            }
+        }
+        floorBoss.lastFrame=frame;
+
+        const bool coreExposed=(!floorBoss.defeated && st && st->is_boss && st->coreSealExposed());
+        const Vec3 headFwd=iron::unit(rotate(motion.head.q,{0.f,0.f,-1.f}),{0.f,0.f,-1.f});
+        const Vec3 coreWorld=bossTagWorld("tag_core").value_or(floorBoss.foot+Vec3{0.f,floorBoss.height*.56f,0.f});
+        const bool coreInFov=coreExposed && surgical::isPointInDirectFovCone(motion.head.p,headFwd,coreWorld);
+        floorBoss.lastCoreInDirectFov=coreInFov;
+
+        const float pulse=.5f+.5f*std::sin(float(worldAnimTime)*8.5f);
+        Vec3 bodyTint{1.f,1.f,1.f};
+        if(floorBoss.defeated){
+            const float d=std::clamp(floorBoss.deathTime/.65f,0.f,1.f);
+            bodyTint={1.f-.46f*d,1.f-.52f*d,1.f-.54f*d};
+        }else if(st && st->phase_enrage_timer_s>0.f){
+            bodyTint={1.25f,.86f,.82f};
+        }
+        const Vec3 coreTint=coreExposed
+            ?Vec3{2.15f+.55f*pulse,.72f+.38f*pulse,.26f+.28f*pulse}
+            :bodyTint;
+
+        const Pose pose=bossDrawPose();
+        if(bm){
+            floorBoss.lastRenderedTriangles=bm->placeMasked(
+                relicGeometry,pose,frame,floorBoss.scale,mask,bodyTint,coreTint,coreExposed);
+        }else{
+            // Defensive fallback geometry respecting the exact 6-bit surface mask
+            auto& flat=meshes[flatBatch];
+            const size_t before=flat.size();
+            const float h=floorBoss.height;
+            if(mask & BossSurfaceTorsoBase)  box(flat,pose,{0.f,h*.54f,0.f},{.46f,h*.22f,.32f},{.38f,.22f,.20f});
+            if(mask & BossSurfaceCoreSeal)   box(flat,pose,{0.f,h*.54f,-.34f},{.18f,.18f,.08f},coreExposed?Vec3{1.f,.45f,.20f}:Vec3{.55f,.48f,.30f});
+            if(mask & BossSurfaceWeaponArm)  box(flat,pose,{-.68f,h*.56f,-.12f},{.18f,h*.26f,.18f},{.46f,.36f,.26f});
+            if(mask & BossSurfaceOffhandArm) box(flat,pose,{.68f,h*.56f,-.10f},{.16f,h*.24f,.16f},{.34f,.30f,.28f});
+            if(mask & BossSurfaceHeadCrown)  box(flat,pose,{0.f,h*.86f,0.f},{.26f,.24f,.26f},{.68f,.58f,.36f});
+            if(mask & BossSurfaceLegsLower)  box(flat,pose,{0.f,h*.20f,0.f},{.34f,h*.20f,.24f},{.28f,.26f,.24f});
+            floorBoss.lastRenderedTriangles=(flat.size()-before)/3;
+        }
+
+        // Vivid diegetic Core Seal halo inside player's 27 deg direct FOV cone when exposed!
+        if(coreInFov && !paused && !open){
+            const melee::Plane vp(motion.head);
+            const float r=.14f+.035f*pulse;
+            const Vec3 glowCol=pulse>.5f?Vec3{1.f,.92f,.62f}:Vec3{1.f,.42f,.22f};
+            auto& cue=meshes[meleeCueBatch];
+            for(int k=0;k<8;++k){
+                const float a0=float(k)*(iron::pi*.25f);
+                const float a1=float(k+1)*(iron::pi*.25f);
+                const Vec3 p0=coreWorld+vp.right*(std::cos(a0)*r)+vp.up*(std::sin(a0)*r);
+                const Vec3 p1=coreWorld+vp.right*(std::cos(a1)*r)+vp.up*(std::sin(a1)*r);
+                rod(cue,p0,p1,.0085f,glowCol);
+            }
+        }
+
+        // Draw live boss projectiles with floor-matched thematic visuals!
+        auto& flat=meshes[flatBatch];
+        for(const auto& b:floorBoss.bolts){
+            ControlsScene::drawThematicEnemyProjectile(
+                flat,b.pos,b.vel,.28f,b.age,b.style,b.catchable,motion.head.p-b.pos);
+        }
+    }
+
     bool surgicalEncounterLive=false;
 
     // Free-climb VR ladder controller (Boneworks / Half-Life: Alyx / The Climb style):
@@ -695,6 +1688,7 @@ struct ControlsScene::State {
         std::array<Vec3,2> anchors{};
         float lift=0.f;
         float fallVel=0.f;
+        float fallDropM=0.f;
         float mantleSettle=0.f;
         bool farSide=false;
         bool initialized=false;
@@ -709,15 +1703,17 @@ struct ControlsScene::State {
             gripping={};
             released={true,true};
             fallVel=0.f;
+            fallDropM=0.f;
             mantleSettle=0.f;
             initialized=true;
         }
 
         // Returns true if layout traversal state needs syncing via restoreTraversal(farSide, lift).
         bool step(int room,const dungeon::DungeonRoom& cell,Vec3 feetWorld,float dt,
-                  const std::array<hands::Input,2>& worldHands,bool& mantledOut){
+                  const std::array<hands::Input,2>& worldHands,bool& mantledOut,float& fellImpactM){
             const auto& o=cell.obstacle;
             mantledOut=false;
+            fellImpactM=0.f;
             if(o.kind!=dungeon::BodyMove::Ladder){
                 reset();
                 return false;
@@ -727,6 +1723,7 @@ struct ControlsScene::State {
                 gripping={};
                 released={true,true};
                 fallVel=0.f;
+                fallDropM=0.f;
                 mantleSettle=0.f;
                 initialized=true;
             }
@@ -736,9 +1733,9 @@ struct ControlsScene::State {
             }
             const Vec3 across{-o.forward.z,0.f,o.forward.x};
             // Generous two-sided reach envelope so the player can latch & climb
-            // cleanly from EITHER the front (near) OR back (far) side of the ladder.
-            const bool withinReach=std::abs(o.side(feetWorld))<1.05f &&
-                std::abs(iron::dot(feetWorld-o.center,across))<o.halfWidth+.24f;
+            // cleanly from EITHER the front (near) OR back (far) side of tall 2.6-3.4 m ladders.
+            const bool withinReach=std::abs(o.side(feetWorld))<1.12f &&
+                std::abs(iron::dot(feetWorld-o.center,across))<o.halfWidth+.26f;
             float pullSum=0.f;
             int anchorCount=0;
             for(int h=0;h<2;++h){
@@ -768,20 +1765,26 @@ struct ControlsScene::State {
                 }
                 if(!gripping[h] && released[h]){
                     released[h]=false;
-                    const int i=std::clamp(int(std::lround((p.y-o.rung(0).y)/.27f)),0,std::max(0,o.rungCount()-1));
-                    const Vec3 rungFront=o.rung(i);
+                    const int count=std::max(1,o.rungCount());
+                    int bestIdx=0;
+                    float bestDy=std::abs(p.y-o.rung(0).y);
+                    for(int r=1;r<count;++r){
+                        const float dy=std::abs(p.y-o.rung(r).y);
+                        if(dy<bestDy){bestDy=dy;bestIdx=r;}
+                    }
+                    const Vec3 rungFront=o.rung(bestIdx);
                     const Vec3 axis=o.rungAxis();
-                    const Vec3 bottom=o.rung(0),top=o.rung(std::max(0,o.rungCount()-1));
+                    const Vec3 bottom=o.rung(0),top=o.rung(count-1);
                     // Test BOTH front (-0.085*forward) and back (+0.085*forward) faces of the
                     // ladder plus center plane & DungeonRoom::ladderLatchReachable so latching
-                    // succeeds symmetrically from either side!
+                    // succeeds symmetrically from either side across the entire shaft height!
                     bool latched=cell.ladderLatchReachable(feetWorld,p,.22f);
                     for(float faceOff:{0.f,.085f,.17f}){
                         if(latched)break;
                         const Vec3 rung=rungFront+o.forward*faceOff;
                         const float side=std::clamp(iron::dot(p-rung,axis),-o.rungHalfWidth(),o.rungHalfWidth());
                         Vec3 rail=(bottom+o.forward*faceOff)+axis*(iron::dot(p-rung,axis)<0?-o.rungHalfWidth():o.rungHalfWidth());
-                        rail.y=std::clamp(p.y,bottom.y-.18f,top.y+.18f);
+                        rail.y=std::clamp(p.y,bottom.y-.18f,top.y+.24f);
                         if(iron::length(p-(rung+axis*side))<.18f || iron::length(p-rail)<.13f){
                             latched=true;
                             break;
@@ -791,12 +1794,13 @@ struct ControlsScene::State {
                         anchors[h]=p;
                         gripping[h]=true;
                         fallVel=0.f;
+                        fallDropM=0.f;
                     }
                 }
                 if(gripping[h]){
                     const Vec3 drift=anchors[h]-p;
                     const float pull=drift.y;
-                    if(std::abs(pull)>std::max(.24f,dt*5.5f) || std::hypot(drift.x,drift.z)>.45f){
+                    if(std::abs(pull)>std::max(.28f,dt*6.0f) || std::hypot(drift.x,drift.z)>.55f){
                         gripping[h]=false;
                         continue;
                     }
@@ -808,6 +1812,7 @@ struct ControlsScene::State {
             const bool prevFar=farSide;
             if(anchorCount>0){
                 fallVel=0.f;
+                fallDropM=0.f;
                 lift=std::clamp(lift+pullSum/float(anchorCount),0.f,o.rise);
                 // Smooth top dismount onto upper landing when climbing up from near side.
                 if(!farSide && lift>=o.rise-.08f){
@@ -829,27 +1834,44 @@ struct ControlsScene::State {
             }else{
                 // ZERO sticky hold when both grips are released!
                 if(!farSide && lift>0.f){
-                    if(lift>=o.rise-.14f){
+                    if(lift>=o.rise-.18f){
                         farSide=true;
                         lift=o.rise;
+                        fallVel=0.f;
+                        fallDropM=0.f;
                         mantleSettle=.08f;
                         mantledOut=true;
                     }else{
-                        fallVel+=9.81f*dt;
+                        if(fallVel<=0.f)fallDropM=lift;
+                        fallVel=std::min(14.f,fallVel+9.81f*dt);
                         lift=std::max(0.f,lift-fallVel*dt);
-                        if(lift<=0.f)fallVel=0.f;
+                        if(lift<=0.f){
+                            if(fallDropM>=.35f)fellImpactM=fallDropM;
+                            fallVel=0.f;
+                            fallDropM=0.f;
+                        }
                     }
                 }else if(farSide && lift<o.rise){
-                    if(lift<o.rise*.5f){
-                        farSide=false;
-                        fallVel+=9.81f*dt;
-                        lift=std::max(0.f,lift-fallVel*dt);
-                        if(lift<=0.f)fallVel=0.f;
+                    // On tall 2.6-3.4 m ladders, only mantle back up if within the top lip (~0.24 m);
+                    // releasing lower in the shaft drops cleanly under gravity so player can catch a rung or land below.
+                    if(lift>=o.rise-.24f){
+                        lift=std::min(o.rise,lift+2.6f*dt);
+                        fallVel=0.f;
+                        fallDropM=0.f;
                     }else{
-                        lift=std::min(o.rise,lift+2.5f*dt);
+                        farSide=false;
+                        if(fallVel<=0.f)fallDropM=lift;
+                        fallVel=std::min(14.f,fallVel+9.81f*dt);
+                        lift=std::max(0.f,lift-fallVel*dt);
+                        if(lift<=0.f){
+                            if(fallDropM>=.35f)fellImpactM=fallDropM;
+                            fallVel=0.f;
+                            fallDropM=0.f;
+                        }
                     }
                 }else{
                     fallVel=0.f;
+                    fallDropM=0.f;
                 }
             }
             if(mantleSettle>0.f)mantleSettle=std::max(0.f,mantleSettle-dt*.45f);
@@ -1016,6 +2038,102 @@ struct ControlsScene::State {
             (void)floorY;
         }
     } jumpVault;
+    // Smooth Earth-gravity vertical descent & damped knee-absorb landing when stepping off
+    // elevated ledges and one-way drops (~1.6–2.8 m). Keeps stereo camera, hands, held weapons,
+    // lantern, and backpack rigidly coupled with zero unfair instant death.
+    struct VerticalDropState {
+        bool seeded=false;
+        bool falling=false;
+        int roomIndex=-1;
+        float lastFloorY=0.f;
+        float visualOffsetY=0.f;
+        float velY=0.f;
+        float dropStartHeight=0.f;
+        float kneeDipY=0.f;
+        float kneeDipTimer=0.f;
+        float kneeDipDuration=.24f;
+        float kneeDipPeak=0.f;
+        int landingCount=0;
+        float lastLandingDropM=0.f;
+
+        void reset(){*this={};}
+
+        void snap(int room,float floorY){
+            seeded=true;
+            falling=false;
+            roomIndex=room;
+            lastFloorY=floorY;
+            visualOffsetY=0.f;
+            velY=0.f;
+            dropStartHeight=0.f;
+            kneeDipY=0.f;
+            kneeDipTimer=0.f;
+            kneeDipPeak=0.f;
+        }
+
+        bool step(int room,float floorY,float dt,bool allowGravityDrop,float& landedDropM){
+            landedDropM=0.f;
+            if(!seeded || roomIndex!=room || !allowGravityDrop){
+                snap(room,floorY);
+                return false;
+            }
+            if(!(dt>0.f && dt<=.25f)){
+                lastFloorY=floorY;
+                return false;
+            }
+            const float deltaY=floorY-lastFloorY;
+            if(deltaY<-.45f){
+                const float addedDrop=-deltaY;
+                visualOffsetY+=addedDrop;
+                if(!falling){
+                    falling=true;
+                    velY=0.f;
+                    dropStartHeight=visualOffsetY;
+                }else{
+                    dropStartHeight=std::max(dropStartHeight,visualOffsetY);
+                }
+                kneeDipY=0.f;
+                kneeDipTimer=0.f;
+            }else if(falling && deltaY>.01f){
+                visualOffsetY=std::max(0.f,visualOffsetY-deltaY);
+            }
+            lastFloorY=floorY;
+
+            bool landed=false;
+            if(falling){
+                velY=std::max(-14.f,velY-9.81f*dt);
+                visualOffsetY+=velY*dt;
+                if(visualOffsetY<=0.f){
+                    visualOffsetY=0.f;
+                    falling=false;
+                    landed=true;
+                    landedDropM=dropStartHeight;
+                    lastLandingDropM=dropStartHeight;
+                    ++landingCount;
+                    kneeDipPeak=std::clamp(.045f+.022f*dropStartHeight,.05f,.11f);
+                    kneeDipDuration=.24f;
+                    kneeDipTimer=kneeDipDuration;
+                    velY=0.f;
+                    dropStartHeight=0.f;
+                }
+            }
+            if(kneeDipTimer>0.f){
+                kneeDipTimer=std::max(0.f,kneeDipTimer-dt);
+                const float u=1.f-kneeDipTimer/std::max(.05f,kneeDipDuration);
+                const float env=(u<.28f)
+                    ?std::sin((u/.28f)*(iron::pi*.5f))
+                    :std::cos(((u-.28f)/.72f)*(iron::pi*.5f));
+                kneeDipY=-kneeDipPeak*std::clamp(env,0.f,1.f);
+            }else{
+                kneeDipY=0.f;
+            }
+            return landed;
+        }
+
+        float cameraOffsetY()const{return visualOffsetY+kneeDipY;}
+    } verticalDrop;
+    float elevatorChainTimer=0.f;
+    std::array<bool,2> elevatorCallHeld{};
     int retreatedRoom=-1;
     bool retreatHeld=false;
     Vec3 springBodyDelta{};
@@ -1040,6 +2158,14 @@ struct ControlsScene::State {
     // Item IDs spawned directly inside/above an open chest (kept at the chest,
     // separate from enemy death drops clamped to navigableBounds).
     std::set<uint64_t> chestLootIds;
+    // Item IDs seated on a service bench (sewing bed / smithy anvil) so they never fall through the table.
+    std::set<uint64_t> stationRestedItems;
+    // Gear reinforced/tempered at a Sewing Machine or Smithy (absorbs wear & gives tactile feedback even at 100 durability).
+    std::set<uint64_t> reinforcedItems;
+    std::array<float,2> workroomHoldTimer{};
+    std::array<uint64_t,2> workroomHoldItem{};
+    std::array<float,2> workroomCooldown{};
+    int workroomCrafts=0;
     int totalGroupLootDrops=0;
     struct ExtraEnemy {
         int roomIndex=-1;
@@ -1725,6 +2851,7 @@ struct ControlsScene::State {
     }
     bool anyLivingCombatant()const{
         if(!dungeon || isSafeChamber(dungeon->layout.room()))return false;
+        if(floorBoss.active && !floorBoss.defeated)return true;
         if(dungeon->inhabited && hasTarget() && target && target->health()>0)return true;
         if(dungeon->inhabited && dungeon->partner && partnerTarget && partnerTarget->health()>0)return true;
         const int curRoom=dungeon->layout.index();
@@ -2124,7 +3251,11 @@ struct ControlsScene::State {
             hiY=any?std::max(hiY,fy):fy;
             any=true;
         }
-        const float spring=std::max(hiY,room.carrier?room.carrier->highY:hiY)+2.32f;
+        if(room.spiralStair){hiY=any?std::max(hiY,room.spiralStair->highY):room.spiralStair->highY;any=true;}
+        if(room.slopedRamp){hiY=any?std::max(hiY,room.slopedRamp->highY):room.slopedRamp->highY;any=true;}
+        if(room.dropLedge){hiY=any?std::max(hiY,room.dropLedge->highY):room.dropLedge->highY;any=true;}
+        if(room.obstacle.kind==dungeon::BodyMove::Ladder){hiY=any?std::max(hiY,room.obstacle.rise):room.obstacle.rise;any=true;}
+        const float spring=std::max(hiY,room.carrier?room.carrier->highY+.45f:hiY)+2.32f;
         const float rise=std::clamp(room.halfWidth*.84f,.24f,.70f);
         float distance2=room.halfWidth*room.halfWidth;
         for(const auto& edge:room.edges){
@@ -2187,6 +3318,7 @@ struct ControlsScene::State {
         const auto& curRoom=dungeon->layout.room();
         if(isSafeChamber(curRoom))return 0;
         int count=0;
+        if(floorBoss.active && !floorBoss.defeated)++count;
         if(dungeon->enemyPresent() && target && target->health()>0)++count;
         if(dungeon->partner && partnerTarget && partnerTarget->health()>0)++count;
         for(const auto& e:extraEnemies)
@@ -3205,7 +4337,7 @@ struct ControlsScene::State {
             const Vec3 next=prev+(intended-prev)*clear;
             bool ended=false;
             if(clear>0.f && !paused && !open && player.champion.alive()){
-                const int parryH=extraBlowParried(next,playerChest);
+                const int parryH=bossBlowParried(next,playerChest);
                 if(parryH>=0 && length(next-playerChest)<=.65f){
                     ++totalParries;
                     inv.abrade(inv.at(Place::Hand,parryH),1);
@@ -3961,7 +5093,14 @@ struct ControlsScene::State {
             return;
         }
         auto& run=*dungeon;
-        if(run.inhabited && target){
+        if(floorBoss.active){
+            if(!floorBoss.defeated){
+                surgicalEncounter.syncBossPose(0,floorBoss.foot,floorBoss.yaw,floorBoss.floor,floorBoss.height);
+                syncBossZonesToTags();
+            }else{
+                surgicalEncounter.clearSlot(0);
+            }
+        }else if(run.inhabited && target){
             const bool isMimicLead=(run.mimic.active>=0);
             const int k0=isMimicLead?(-10000-run.mimic.active):run.residentKey();
             const bool leadSwarm=!isMimicLead && isLeadSwarmer();
@@ -4124,9 +5263,16 @@ struct ControlsScene::State {
         }else if(res.triggeredRupture){
             hint(res.tag=="+COUP DE GRACE"?"COUP DE GRACE":"CORE SEAL RUPTURED");
         }
+        if(slot==0 && floorBoss.active){
+            onBossLimbSevered(res);
+        }
         if(res.triggeredRupture || res.enemyKilled || (stMut && stMut->hp<=0.f)){
             res.enemyKilled=true;
             foe.restoreHealth(0);
+            if(slot==0 && floorBoss.active){
+                onFloorBossDefeated();
+                return res;
+            }
             if(stMut){
                 const float floorY=dungeon?dungeon->layout.room().height(stMut->foot.x,stMut->foot.z):stMut->crawl_floor_y;
                 stMut->crawl_surface=surgical::CrawlSurface::Floor;
@@ -4165,10 +5311,14 @@ struct ControlsScene::State {
         // Immediately persist anatomy & wound state so damage/severed limbs NEVER reset on room change!
         if(dungeon){
             if(slot==0){
-                if(dungeon->mimic.active<0){
-                    if(const auto* cur=surgicalEncounter.slotState(0))savedAnatomy[dungeon->residentKey(false)]=*cur;
+                if(floorBoss.active){
+                    if(const auto* cur=surgicalEncounter.slotState(0))savedAnatomy[floorBoss.roomIndex]=*cur;
+                }else{
+                    if(dungeon->mimic.active<0){
+                        if(const auto* cur=surgicalEncounter.slotState(0))savedAnatomy[dungeon->residentKey(false)]=*cur;
+                    }
+                    rememberWound(false);
                 }
-                rememberWound(false);
             }else if(slot==1){
                 if(const auto* cur=surgicalEncounter.slotState(1))savedAnatomy[dungeon->residentKey(true)]=*cur;
                 rememberWound(true);
@@ -4211,8 +5361,10 @@ struct ControlsScene::State {
         const Vec3 center=st->foot+iron::rotate(st->orientation(),Vec3{0.f,st->height_m*.55f,0.f});
         const Vec3 delta=center-motion.head.p;
         const float dist=length(delta);
-        if(dist>8.5f)return false;
+        const float maxEngageDist=(slot==0 && floorBoss.active && !floorBoss.defeated)?18.f:8.5f;
+        if(dist>maxEngageDist)return false;
         if(dungeon && !dungeon->layout.room().lineOfSight(motion.head.p,center))return false;
+        if(slot==0 && floorBoss.active && !floorBoss.defeated)return true;
         // Strict per-enemy engagement gate: an enemy shows weak points ONLY when actively
         // engaged with the player (struck/damaged, actively telegraphing/attacking, or locked
         // in active confrontation — NEVER on unengaged, distant, sleeping, or peripheral foes!).
@@ -4279,12 +5431,13 @@ struct ControlsScene::State {
             for(size_t zi=0;zi<static_cast<size_t>(surgical::HitZone::Count);++zi){
                 const auto z=static_cast<surgical::HitZone>(zi);
                 const auto& zs=st->zone(z);
-                if(zs.severed)continue;
+                if(!zs.enabled || zs.severed)continue;
                 const Vec3 zonePos=st->zoneWorldPos(z);
                 if(!surgical::isZoneInDirectFovCone(headPos,headForward,zonePos,st->zoneWorldRadius(z)))continue;
+                const int markerKind=(z==surgical::HitZone::OffhandArm)?1:int(zi);
                 melee::surgicalZoneMarker(
                     cue,zonePos,st->zonePlaneNormalWorld(z),viewerPlane,
-                    int(zi),zs.integrityFraction(),exposed,zs.bile_softened,
+                    markerKind,zs.integrityFraction(),exposed,zs.bile_softened,
                     zs.seam_revealed,st->grounded_coup_de_grace_open,pulse);
                 ++drawnForSlot;
             }
@@ -4294,7 +5447,13 @@ struct ControlsScene::State {
             bool windingUp=false;
             float windupProgress=0.f;
             bool parryWindowOpen=false;
-            if(s==0 && dungeon && dungeon->enemyPresent() && dungeon->attack.seconds>=0 &&
+            if(s==0 && floorBoss.active && !floorBoss.defeated){
+                if(floorBoss.attackTimer>=0.f && !floorBoss.attackImpactDone){
+                    windingUp=true;
+                    windupProgress=std::clamp(floorBoss.attackTimer/std::max(.10f,floorBoss.attackWindup),0.f,1.f);
+                    parryWindowOpen=(windupProgress>=.50f);
+                }
+            }else if(s==0 && dungeon && dungeon->enemyPresent() && dungeon->attack.seconds>=0 &&
                (!dungeon->attack.meleeResolved || !dungeon->attack.released)){
                 const auto& move=attacks.at("actors").at(dungeon->actorId()).at(dungeon->attack.counter?"counter":"attack");
                 const float release=std::max(1.f,move.at("activeFrames")[0].get<float>());
@@ -4320,7 +5479,9 @@ struct ControlsScene::State {
             if(windingUp || counterOpen){
                 const auto atkZone=(!st->zone(surgical::HitZone::WeaponArm).severed)
                     ?surgical::HitZone::WeaponArm
-                    :(!st->zone(surgical::HitZone::HeadBell).severed?surgical::HitZone::HeadBell:surgical::HitZone::CoreSeal);
+                    :((st->zone(surgical::HitZone::OffhandArm).enabled && !st->zone(surgical::HitZone::OffhandArm).severed)
+                        ?surgical::HitZone::OffhandArm
+                        :(!st->zone(surgical::HitZone::HeadBell).severed?surgical::HitZone::HeadBell:surgical::HitZone::CoreSeal));
                 const Vec3 limbPos=st->zoneWorldPos(atkZone);
                 const Vec3 strikeDir=iron::unit((motion.head.p-Vec3{0,.26f,0})-limbPos,{0,0,1});
                 melee::surgicalLimbTelegraph(cue,limbPos,strikeDir,viewerPlane,
@@ -4885,6 +6046,11 @@ struct ControlsScene::State {
     std::filesystem::path assetsRoot;
     Vec3 targetCenter()const{
         if(!dungeon)return practiceCenter;
+        if(floorBoss.active && !floorBoss.defeated){
+            const auto* st=surgicalEncounter.slotState(0);
+            const float drop=(st && st->is_boss)?st->bossPostureDropM():0.f;
+            return floorBoss.foot+Vec3{0.f,std::max(.55f,floorBoss.height*.52f-drop),0.f};
+        }
         if(surgicalEnabled){
             if(const auto* st=surgicalEncounter.slotState(0); st && st->alive() && st->isWallOrCeilingCrawling()){
                 return st->foot+iron::rotate(st->orientation(),Vec3{0.f,st->height_m*.52f,0.f});
@@ -4894,6 +6060,9 @@ struct ControlsScene::State {
     }
     Vec3 weakpointCenter()const{
         if(!dungeon)return practiceCenter;
+        if(floorBoss.active && !floorBoss.defeated){
+            return bossTagWorld("tag_core").value_or(targetCenter());
+        }
         const auto& r=*dungeon;
         if(r.mimic.active>=0)return r.enemyCenter()+Vec3{0,.06f,0};
         if(r.isDouble())return hands::apply({r.denizen,iron::angles(r.enemyYaw)},
@@ -4921,7 +6090,7 @@ struct ControlsScene::State {
         return r.motion.socket(r.enemyAsset(),{r.denizen,iron::angles(r.enemyYaw)},
             residentStage(),r.attack.seconds,r.attack.counter,"weakpoint",1.f,r.phase,r.gait,target->staggerSeconds());
     }
-    bool hasTarget()const{return !dungeon || dungeon->enemyPresent();}
+    bool hasTarget()const{return !dungeon || dungeon->enemyPresent() || (floorBoss.active && !floorBoss.defeated);}
     runes::Caster runeCaster;
     SceneBatches meshes;
     std::array<Grip,2> grip;
@@ -5323,7 +6492,14 @@ struct ControlsScene::State {
                 const auto* replacement=def.kind==Kind::Armour?psxWearable(def.asset):relic(item.key);
                 auto contact=replacement?replacement->closestOnGround(item.location.position,hand):
                     art.closestOnGround(def.asset,item.location.position,def.kind!=Kind::Item,hand);
-                out.push_back({item.location,contact,.12f,id});
+                if(def.kind==Kind::Item){
+                    const Vec3 itemCenter=item.location.position+Vec3{0.f,art.height(def.asset)*.5f,0.f};
+                    if(length(itemCenter-hand)<length(contact-hand))contact=itemCenter;
+                }
+                const bool floatingLoot=chestLootIds.contains(id) ||
+                    (dungeon && dungeon->levitatingLoot.contains(id));
+                const float grabRad=floatingLoot?.20f:(stationRestedItems.contains(id)?.18f:.16f);
+                out.push_back({item.location,contact,grabRad,id});
             }
         return out;
     }
@@ -5333,6 +6509,10 @@ struct ControlsScene::State {
         for (const auto& t:targets(pickUp,p)) {
             if (pickUp && t.location.place!=Place::Ground && !inv.at(t.location.place,t.location.slot)) continue;
             float d=length(t.p-p)/t.radius;
+            // Prioritize open chest rewards and station-rested gear over waist hip holsters
+            // when the hand reaches directly onto the reward or bench item.
+            if(pickUp && t.groundId && (chestLootIds.contains(t.groundId) || stationRestedItems.contains(t.groundId)))
+                d*=.72f;
             if(d<score){best=t; score=d;}
         }
         return best;
@@ -5600,8 +6780,20 @@ struct ControlsScene::State {
     void activate(int h){
         if(bookHand==h){spellbook.turn(player.champion);grimoireState.turn(player.champion);return;}
         const auto held=inv.at(Place::Hand,h);
-        if(!held)return;
+        if(!held){
+            useWorkroom(h);
+            return;
+        }
         auto& g=grip[h];const auto p=hands[h]->p;
+        if(dungeon && !open && dungeon->art.service && dungeon->art.service->kind!=dungeon::Service::Dining){
+            const auto site=*dungeon->art.service;
+            if(stationAcceptsItem(site.kind,held) && handInServiceWorkZone(site,h)){
+                performStationCraft(site,held,site.work());
+                workroomHoldTimer[h]=0.f;
+                workroomCooldown[h]=1.0f;
+                return;
+            }
+        }
         const auto& def=inv.definition(inv.items().at(held).key);
         const auto& key=inv.items().at(held).key;
         if(def.kind==Kind::Item){
@@ -5787,14 +6979,35 @@ struct ControlsScene::State {
         run.deckCargo.erase(id);run.levitatingLoot.insert(id);
         inv.move(id,{Place::Ground,0,floor});
     }
-    // Chest reward drop: spawns cleanly RIGHT at the open chest interior in front of
-    // the player, NEVER pulled away behind the player by clampLootToNavigablePlayspace().
-    void chestLoot(const std::string& key,Vec3 chestSpot){
+    // Chest reward drop: spawns openly reachable RIGHT in front of the open chest
+    // interior, clear of chest lid, wall recess, and service stations, NEVER pulled
+    // behind the player by clampLootToNavigablePlayspace().
+    void chestLoot(const std::string& key,Vec3 chestSpot,const ChestMount* mount=nullptr){
         auto& run=*dungeon;
         const auto& chamber=run.layout.room();
         Vec3 spot=chestSpot;
+        if(mount){
+            // Guarantee horizontal clearance inside walkable room space in front of the chest.
+            for(int step=0;step<4 && (!chamber.walkable(spot) || !chamber.inNavigablePlayspace(spot,0.f));++step)
+                spot=spot+mount->inward*.05f;
+            if(!chamber.walkable(spot)){
+                const Vec3 nearWalk=chamber.closest(spot);
+                if(std::hypot(nearWalk.x-chestSpot.x,nearWalk.z-chestSpot.z)<=.32f){
+                    spot.x=nearWalk.x;spot.z=nearWalk.z;
+                }
+            }
+            if(run.art.service){
+                const Vec3 sf=run.art.service->foot;
+                const float dx=spot.x-sf.x,dz=spot.z-sf.z,dist=std::hypot(dx,dz);
+                if(dist<.55f && dist>1e-4f){
+                    const float push=.55f-dist;
+                    Vec3 nudged{spot.x+(dx/dist)*push,spot.y,spot.z+(dz/dist)*push};
+                    if(chamber.walkable(nudged))spot=nudged;
+                }
+            }
+        }
         const float floorY=chamber.height(spot.x,spot.z);
-        spot.y=std::max(chestSpot.y,floorY+.88f);
+        spot.y=std::max(chestSpot.y,floorY+.90f);
         const auto id=inv.spawn(key,spot);
         run.groundDrop(id,spot);
         run.deckCargo.erase(id);run.levitatingLoot.insert(id);
@@ -5817,16 +7030,33 @@ struct ControlsScene::State {
         const auto mount=second?*run.art.secondChest:*run.art.chest;
         const auto roll=lootRoll()^(second?0x85ebca6bu:0u);
         const Vec3 grab=chestGrabPoint(mount);
-        // Spawn directly above the open chest interior in front of the player!
-        const Vec3 p=grab+mount.inward*.10f+Vec3{0.f,.14f,0.f};
+        // Spawn openly above and cleanly forward of the open chest interior so
+        // the chest lid, recess jamb, and nearby bench never obstruct pickup.
+        const float grabInward=iron::dot(grab-mount.latch,mount.inward);
+        const float pushInward=std::clamp(std::max(.14f,.22f-grabInward),.12f,.24f);
+        const Vec3 p=grab+mount.inward*pushInward+Vec3{0.f,.15f,0.f};
         constexpr std::array supplies{"mercy_phial","salt_purse","suture_spool","incense_cone","armour_patchwork","sharpening_stone"};
+        auto pickCollectibleSupply=[&](uint32_t r)->const char*{
+            const char* primary=supplyDrop(r,supplies[r%supplies.size()]);
+            if(!inv.provisionFull(primary))return primary;
+            // Never dispense an un-grabbable capped provision from a chest.
+            if(run.art.service){
+                if(run.art.service->kind==dungeon::Service::Sewing)return "armour_patchwork";
+                if(run.art.service->kind==dungeon::Service::Smithy)return "sharpening_stone";
+            }
+            for(size_t i=0;i<supplies.size();++i){
+                const char* alt=supplies[(r+1+i)%supplies.size()];
+                if(!inv.provisionFull(alt))return alt;
+            }
+            return loads[(r>>12)%loads.size()].casket;
+        };
         const bool armour=bool(lootRoll()&1u)!=second;
         const bool hasEquip=(((roll>>5)&3u)==0);
         if(hasEquip){
-            chestLoot(supplyDrop(roll,supplies[roll%supplies.size()]),p-mount.along*.14f);
-            chestLoot(inv.chestEquipment(roll>>1,armour),p+mount.along*.14f);
+            chestLoot(pickCollectibleSupply(roll),p-mount.along*.14f,&mount);
+            chestLoot(inv.chestEquipment(roll>>1,armour),p+mount.along*.14f,&mount);
         }else{
-            chestLoot(supplyDrop(roll,supplies[roll%supplies.size()]),p);
+            chestLoot(pickCollectibleSupply(roll),p,&mount);
         }
         opened.insert(run.layout.index());
         if(psxAssetsEnabled())psxChestStart[MimicState::key(run.layout.index(),second)]=run.time;
@@ -5967,13 +7197,118 @@ struct ControlsScene::State {
         resolveChest(second);
         return true;
     }
+    bool stationAcceptsItem(dungeon::Service kind,uint64_t id)const{
+        const auto it=inv.items().find(id);
+        if(it==inv.items().end())return false;
+        const auto& def=inv.definition(it->second.key);
+        if(kind==dungeon::Service::Sewing)return def.kind==Kind::Armour;
+        if(kind==dungeon::Service::Smithy)return def.kind==Kind::Weapon || def.kind==Kind::Armour;
+        return false;
+    }
+    bool inServiceWorkZone(const ServiceMount& site,Vec3 pos)const{
+        if(site.kind==dungeon::Service::Dining)return false;
+        const Vec3 d=pos-site.foot;
+        const Vec3 right{-site.inward.z,0.f,site.inward.x};
+        const float rx=iron::dot(d,right),ry=d.y,rz=iron::dot(d,site.inward);
+        if(site.kind==dungeon::Service::Smithy){
+            return length(pos-site.work())<=.36f ||
+                (rx>=-.22f && rx<=.54f && ry>=.68f && ry<=1.28f && rz>=-.38f && rz<=.28f);
+        }
+        return length(pos-site.work())<=.34f ||
+            (rx>=-.20f && rx<=.44f && ry>=.66f && ry<=1.26f && rz>=-.38f && rz<=.28f);
+    }
+    bool handInServiceWorkZone(const ServiceMount& site,int h)const{
+        if(!hands[h])return false;
+        if(inServiceWorkZone(site,hands[h]->p))return true;
+        if(grip[h].blade){
+            const Vec3 mid=(grip[h].blade->left+grip[h].blade->right+grip[h].blade->tip)*(1.f/3.f);
+            if(inServiceWorkZone(site,grip[h].blade->tip) || inServiceWorkZone(site,mid))return true;
+        }
+        if(grip[h].spring.initialized()){
+            if(inServiceWorkZone(site,grip[h].spring.point({0.f,0.f,-.22f})))return true;
+        }
+        return false;
+    }
+    bool inServiceToolZone(const ServiceMount& site,Vec3 pos)const{
+        return length(pos-site.tool())<=.25f;
+    }
+    bool performStationCraft(const ServiceMount& site,uint64_t id,Vec3 fxPos){
+        const auto it=inv.items().find(id);
+        if(it==inv.items().end() || !stationAcceptsItem(site.kind,id))return false;
+        const auto& def=inv.definition(it->second.key);
+        const bool smith=site.kind==dungeon::Service::Smithy;
+        bool mended=false;
+        if(def.kind==Kind::Armour){
+            mended=inv.repair(id,Kind::Armour);
+            reinforcedItems.insert(id);
+        }else if(def.kind==Kind::Weapon){
+            if(def.magazineCapacity==0)mended=inv.repair(id,Kind::Weapon);
+            else if(!it->second.magazine.empty() && !it->second.breechOpen && !it->second.chambered)inv.cock(id);
+            reinforcedItems.insert(id);
+        }
+        ++workroomCrafts;
+        if(smith){
+            emit(sfx::combat("contact_parry_steel"),fxPos,.92f,SoundPriority::Foreground);
+            foley("holster_seat",fxPos,.65f,SoundPriority::Normal);
+            flash(false,"intercept_spark",fxPos,{0.f,1.f,0.f});
+            flash(false,"intercept_spark",fxPos+Vec3{0.f,.05f,0.f},site.inward);
+            hint(mended?"EDGE RESTORED":"WEAPON TEMPERED");
+        }else{
+            foley("armour_equip",fxPos,.90f,SoundPriority::Foreground);
+            foley("lift_start",site.tool(),.36f,SoundPriority::Normal);
+            flash(false,"stagger_break",fxPos,{0.f,1.f,0.f});
+            flash(false,"intercept_spark",fxPos+Vec3{0.f,.04f,0.f},site.inward);
+            hint(mended?"SEAMS RESTORED":"SEAMS REINFORCED");
+        }
+        return true;
+    }
+    bool consumeOverflowGroundProvision(int h,uint64_t groundId,Vec3 p){
+        const auto it=inv.items().find(groundId);
+        if(it==inv.items().end() || it->second.location.place!=Place::Ground)return false;
+        const std::string key=it->second.key;
+        if(key!="mercy_phial" && key!="salt_purse")return false;
+        auto& c=player.champion;
+        const bool useful=key=="mercy_phial"
+            ?(c.health.current<c.health.maximum || c.burning() || c.water<950)
+            :(c.poisoned() || c.food<950);
+        if(!useful)return false;
+        uint64_t packDonor=0;
+        int packSlot=-1;
+        for(const auto& [oid,oitem]:inv.items()){
+            if(oitem.key==key && oitem.location.place==Place::Pack){
+                packDonor=oid;packSlot=oitem.location.slot;break;
+            }
+        }
+        if(!packDonor)return false;
+        if(!inv.move(packDonor,{Place::Hand,h}))return false;
+        if(!inv.consumeHeld(h,packDonor))return false;
+        if(key=="mercy_phial"){
+            if(c.burning())c.extinguish();
+            c.heal(BodyPart::Body,18);c.nourish(0,160);
+        }else{
+            c.purgeVenom();c.nourish(150,0);
+        }
+        inv.move(groundId,{Place::Pack,packSlot});
+        falling.erase(groundId);
+        stationRestedItems.erase(groundId);
+        chestLootIds.erase(groundId);
+        if(dungeon){
+            dungeon->groundRooms.erase(groundId);
+            dungeon->deckCargo.erase(groundId);
+            dungeon->levitatingLoot.erase(groundId);
+        }
+        foley("stash",p,.65f,SoundPriority::Foreground);
+        flash(false,"stagger_break",p,{0.f,1.f,0.f});
+        hint(key=="mercy_phial"?"DOSE TAKEN":"SALT TAKEN");
+        return true;
+    }
     bool useWorkroom(int h){
         if(!dungeon || open || !dungeon->art.service || inv.at(Place::Hand,h))return false;
         const auto site=*dungeon->art.service;
         const auto pos=hands[h]->p;
         if(site.kind==dungeon::Service::Dining){
             for(int serving=0;serving<2;++serving){
-                if(length(pos-site.serving(serving==1))>.145f)continue;
+                if(length(pos-site.serving(serving==1))>.18f)continue;
                 auto& used=dungeon->servedMeals[dungeon->layout.index()];
                 if(used&(1u<<serving))return false;
                 used|=1u<<serving;
@@ -5984,17 +7319,43 @@ struct ControlsScene::State {
             }
             return false;
         }
-        if(length(pos-site.tool())>.18f)return false;
-        auto item=inv.at(Place::Hand,1-h);
+        if(!inServiceToolZone(site,pos))return false;
         const bool smith=site.kind==dungeon::Service::Smithy;
-        if(!item || !hands[1-h] || length(hands[1-h]->p-site.work())>.245f){
-            hint(smith?"REST BLADE ON ANVIL":"REST ARMOUR UNDER NEEDLE");return true;
+        // 1. Accepted gear held in the opposite hand near the needle/anvil.
+        if(auto item=inv.at(Place::Hand,1-h); item && hands[1-h] && stationAcceptsItem(site.kind,item) &&
+           (handInServiceWorkZone(site,1-h) || length(hands[1-h]->p-site.work())<=.48f)){
+            return performStationCraft(site,item,site.work());
         }
-        if(inv.repair(item,smith?Kind::Weapon:Kind::Armour)){
-            foley(smith?"holster_seat":"armour_equip",site.work(),.85f);
-            flash(false,smith?"intercept_spark":"stagger_break",site.work());
-            hint(smith?"EDGE RESTORED":"SEAMS RESTORED");
-        }else hint("NO REPAIR NEEDED HERE");
+        // 2. Accepted gear rested directly on the sewing bed / smithy anvil.
+        uint64_t rested=0;
+        float bestDist=1e9f;
+        for(const auto& [id,item]:inv.items()){
+            if(item.location.place!=Place::Ground || !itemInCurrentDungeonRoom(id))continue;
+            if(!stationAcceptsItem(site.kind,id))continue;
+            if(!stationRestedItems.contains(id) && !inServiceWorkZone(site,item.location.position))continue;
+            const float d=length(item.location.position-site.work());
+            if(d<bestDist){bestDist=d;rested=id;}
+        }
+        if(rested)return performStationCraft(site,rested,site.work());
+        // 3. Worn armour at the Sewing Machine (or Smithy) when no separate piece is held/rested.
+        std::vector<uint64_t> wornDamaged;
+        uint64_t primaryWorn=0;
+        for(BodyPart part:{BodyPart::Arms,BodyPart::Body,BodyPart::Head,BodyPart::Legs}){
+            const uint64_t wid=inv.at(Place::Worn,int(part));
+            if(!wid || !stationAcceptsItem(site.kind,wid))continue;
+            if(!primaryWorn)primaryWorn=wid;
+            if(inv.items().at(wid).durability<100)wornDamaged.push_back(wid);
+        }
+        if(!wornDamaged.empty()){
+            for(size_t i=1;i<wornDamaged.size();++i){
+                inv.repair(wornDamaged[i],Kind::Armour);
+                reinforcedItems.insert(wornDamaged[i]);
+            }
+            return performStationCraft(site,wornDamaged.front(),site.work());
+        }
+        if(primaryWorn && !smith)return performStationCraft(site,primaryWorn,site.work());
+        foley("holster_draw",site.tool(),.30f);
+        hint(smith?"REST BLADE ON ANVIL":"REST ARMOUR UNDER NEEDLE");
         return true;
     }
     void press(int h) {
@@ -6023,6 +7384,16 @@ struct ControlsScene::State {
             if (to) {
                 inventoryFeedback(inv.move(held,to->location),to->location.place,p);
                 return;
+            }
+            if(!open && dungeon && dungeon->art.service && dungeon->art.service->kind!=dungeon::Service::Dining){
+                const auto site=*dungeon->art.service;
+                if(stationAcceptsItem(site.kind,held) && handInServiceWorkZone(site,h)){
+                    performStationCraft(site,held,site.work());
+                    workroomHoldTimer[h]=0.f;
+                    workroomCooldown[h]=1.0f;
+                    g.drag=(inv.definition(inv.items().at(held).key).kind!=Kind::Weapon || inv.items().at(held).carriedOnly);
+                    return;
+                }
             }
             const auto& def=inv.definition(inv.items().at(held).key);
             if (open || def.kind!=Kind::Weapon || inv.items().at(held).carriedOnly) g.drag=true;
@@ -6071,7 +7442,7 @@ struct ControlsScene::State {
         auto t=nearest(p,true);
         if(t && t->groundId && inv.provisionFull(inv.items().at(t->groundId).key)){
             // A ration at the carry limit must not conceal another pickup.
-            float best=.12f;
+            float best=.20f;
             for(const auto& nearby:targets(true,p)){
                 const float d=length(nearby.p-p);
                 if(nearby.groundId && d<best && !inv.provisionFull(inv.items().at(nearby.groundId).key)){
@@ -6086,10 +7457,15 @@ struct ControlsScene::State {
             if (id && (loc.place==Place::Ground?inv.pickUp(id,h):inv.move(id,{Place::Hand,h}))) {
                 foley(loc.place==Place::Hip?"holster_draw":itemCue(inv.items().at(id).key,"pickup"),p);
                 falling.erase(id);
+                stationRestedItems.erase(id);
+                chestLootIds.erase(id);
                 if(dungeon){dungeon->groundRooms.erase(id);dungeon->deckCargo.erase(id);dungeon->levitatingLoot.erase(id);}
                 switches()[h]=true;
                 // Hip draws latch the weapon. All inventory picks are held for drag and drop.
                 g.drag=!(loc.place==Place::Hip && length(p-hip(loc.slot))<.105f);
+            } else if(id && loc.place==Place::Ground && inv.provisionFull(inv.items().at(id).key) &&
+                      consumeOverflowGroundProvision(h,id,p)) {
+                return;
             } else {
                 errorSignal=.38f;foley("inventory_full",p);
                 if(id && loc.place==Place::Ground && inv.provisionFull(inv.items().at(id).key))
@@ -6117,6 +7493,20 @@ struct ControlsScene::State {
         if(!dragged)return;
         if(overShoulder(p)){inventoryFeedback(inv.stash(id),Place::Pack,p);return;}
         if(auto to=placement(p,id)) {inventoryFeedback(inv.move(id,to->location),to->location.place,p);return;}
+        if(dungeon && !open && dungeon->art.service && dungeon->art.service->kind!=dungeon::Service::Dining){
+            const auto site=*dungeon->art.service;
+            if(stationAcceptsItem(site.kind,id) && inServiceWorkZone(site,p)){
+                Vec3 seat=site.work()+Vec3{0.f,.005f,0.f};
+                dungeon->groundDrop(id,seat);
+                dungeon->deckCargo.erase(id);
+                inv.move(id,{Place::Ground,0,seat});
+                falling.erase(id);
+                stationRestedItems.insert(id);
+                foley("stash",seat,.45f);
+                performStationCraft(site,id,seat);
+                return;
+            }
+        }
         if(length(p-body({0,-.26f,-.18f}))<.17f)return;
         if(dungeon){
             auto walk=dungeon->layout.room().closest(p);
@@ -7143,18 +8533,30 @@ struct ControlsScene::State {
         }
         const auto* st0Preview=surgicalEnabled?surgicalEncounter.slotState(0):nullptr;
         const bool leadCrawling=st0Preview && st0Preview->alive() && st0Preview->isWallOrCeilingCrawling();
-        if(!hasTarget() || (dungeon && !meleeHasLos(targetCenter(),dungeon->denizen) &&
-           !(leadCrawling && meleeHasLos(dungeon->denizen+Vec3{0.f,.85f,0.f},dungeon->denizen)))){
+        const bool bossTarget=(dungeon && floorBoss.active && !floorBoss.defeated);
+        // Allow player melee swings to chip/shatter destructible boss arena cover!
+        if(dungeon && !arenaCovers.empty() && g.cooldown<=0.f){
+            if(const auto covHit=hitArenaCover(bladeBase,bladeTipNow,.08f)){
+                damageArenaCover(covHit->index,std::clamp(force*1.45f,18.f,34.f),covHit->point,swingDir,h,id);
+                g.cooldown=std::max(g.cooldown,.18f);
+                g.spring.strikeRecoil(rawMove,false);
+            }
+        }
+        const Vec3 leadFoot=bossTarget?floorBoss.foot:(dungeon?dungeon->denizen:practiceBase);
+        if(!hasTarget() || (dungeon && !meleeHasLos(targetCenter(),leadFoot) &&
+           !(leadCrawling && meleeHasLos(leadFoot+Vec3{0.f,.85f,0.f},leadFoot)))){
             if(cleavedAny)g.ticket=0;
             return;
         }
-        const float enemyBodyRadius=dungeon
-            ?std::clamp(enemyHorizontalRadius(psxEnemy(dungeon->residentKey()),
-                enemyHeightFor(dungeon->residentKey(),0,dungeon->enemyHeight))*.82f,.34f,.88f)
-            :.38f;
+        const float enemyBodyRadius=bossTarget
+            ?std::clamp(floorBoss.radius,.62f,1.25f)
+            :(dungeon
+                ?std::clamp(enemyHorizontalRadius(psxEnemy(dungeon->residentKey()),
+                    enemyHeightFor(dungeon->residentKey(),0,dungeon->enemyHeight))*.82f,.34f,.88f)
+                :.38f);
         const float enemyHorizDist=dungeon
             ?std::min(std::hypot(targetCenter().x-handPos.x,targetCenter().z-handPos.z),
-                      std::hypot(dungeon->denizen.x-handPos.x,dungeon->denizen.z-handPos.z))
+                      std::hypot(leadFoot.x-handPos.x,leadFoot.z-handPos.z))
             :std::hypot(targetCenter().x-handPos.x,targetCenter().z-handPos.z);
         const bool inMeleeReach=
             (enemyHorizDist<=visualBladeReach+enemyBodyRadius+(leadCrawling?.45f:.18f)) ||
@@ -7225,7 +8627,7 @@ struct ControlsScene::State {
 
     Pose trackedWorld(Pose stage)const{
         Pose worldPose=dungeon->layout.world(stage);
-        worldPose.p.y+=jumpVault.liftY;
+        worldPose.p.y+=jumpVault.liftY+verticalDrop.cameraOffsetY();
         return worldPose;
     }
     void endCombatMotion(){
@@ -7338,6 +8740,7 @@ struct ControlsScene::State {
             const bool allowGateCrossing=!paused && living && !returned;
             const bool isLadderRoom=dungeon->layout.room().obstacle.kind==dungeon::BodyMove::Ladder;
             bool ladderMantled=false;
+            float ladderFellM=0.f;
             if(isLadderRoom && allowRoomWalk && !paused && living && !returned){
                 auto worldHands=traversalHands;
                 for(auto& hand:worldHands){
@@ -7347,11 +8750,52 @@ struct ControlsScene::State {
                 }
                 const Vec3 feetWorld=dungeon->layout.world(head.p);
                 if(freeLadder.step(dungeon->layout.index(),dungeon->layout.room(),
-                                   feetWorld,dt,worldHands,ladderMantled)){
+                                   feetWorld,dt,worldHands,ladderMantled,ladderFellM)){
                     dungeon->layout.restoreTraversal(freeLadder.farSide,freeLadder.lift);
                 }
             }else if(!isLadderRoom){
                 freeLadder.reset();
+            }
+            // Vertical elevator pull-chain / call-plate interaction + opposite-level auto-recall
+            // so players can call or ride any floor's lift smoothly and never get stranded!
+            if(const auto* carPre=dungeon->layout.carrier();carPre && !paused && living && !returned){
+                const Vec3 feetWorld=dungeon->layout.world(head.p);
+                // Never auto-recall while the player is standing on/boarding the elevator deck itself!
+                const bool onDeck=carPre->contains(feetWorld,.08f);
+                const bool playerUpper=carPre->upperLanding(feetWorld);
+                if(!carPre->aboard && !carPre->moving && !onDeck){
+                    const bool atOpposite=playerUpper?(carPre->progress<.05f):(carPre->progress>.95f);
+                    const float distToShaft=std::hypot(feetWorld.x-carPre->center.x,feetWorld.z-carPre->center.z);
+                    if(atOpposite && distToShaft<=std::max(2.6f,carPre->halfWidth+2.1f)){
+                        dungeon->layout.callCarrier(playerUpper);
+                    }
+                    const Vec3 post=carPre->callPost(playerUpper);
+                    for(int h=0;h<2;++h){
+                        const auto& hand=traversalHands[h];
+                        const auto& palm=hand.optical[hands::Palm];
+                        const auto& thumb=hand.optical[hands::ThumbTip];
+                        const auto& middle=hand.optical[hands::MiddleTip];
+                        const bool optical=palm.positionValid && thumb.positionValid && middle.positionValid &&
+                            hands::usablePosition(palm.pose.p) && hands::usablePosition(thumb.pose.p) && hands::usablePosition(middle.pose.p);
+                        std::optional<Vec3> hp;
+                        if(optical)hp=dungeon->layout.world(palm.pose.p);
+                        else if(hand.grip && hands::usablePosition(hand.grip->p))hp=dungeon->layout.world(hand.grip->p);
+                        const bool pullDown=optical
+                            ?(iron::length(thumb.pose.p-middle.pose.p)<.034f)
+                            :(hand.squeeze>.58f || hand.trigger>.58f);
+                        const bool nearChain=hp && std::hypot(hp->x-post.x,hp->z-post.z)<.52f &&
+                            hp->y>=post.y+.45f && hp->y<=post.y+1.85f;
+                        if(nearChain && pullDown && !elevatorCallHeld[h]){
+                            dungeon->layout.callCarrier(playerUpper);
+                            foley("lift_start",post+Vec3{0,1.1f,0},.80f,SoundPriority::Normal);
+                        }
+                        elevatorCallHeld[h]=pullDown && nearChain;
+                    }
+                }else{
+                    elevatorCallHeld={};
+                }
+            }else{
+                elevatorCallHeld={};
             }
             if(allowRoomWalk)
                 dungeon->layout.step(head.p,paused || !living || returned?0.f:dt,allowGateCrossing,
@@ -7362,6 +8806,10 @@ struct ControlsScene::State {
             }
             if(ladderMantled && !paused){
                 foley("step_stone_1",dungeon->layout.world(trackedHead),.80f,SoundPriority::Normal);
+            }
+            if(ladderFellM>=.35f && !paused){
+                const float g=std::clamp(.72f+.10f*ladderFellM,.75f,1.f);
+                foley("land",dungeon->layout.world(trackedHead),g,SoundPriority::Normal);
             }
             if(!surgicalEncounterLive && !entered && !paused && living && motionContinuous && dt>0 &&
                length(trackedHead-previousStageHead)<.65f){
@@ -7506,6 +8954,7 @@ struct ControlsScene::State {
                 // loose objects to the new floor before offering grip targets.
                 for(const auto& [id,item]:inv.items()){
                     if(item.location.place!=Place::Ground || !itemInCurrentDungeonRoom(id))continue;
+                    if(stationRestedItems.contains(id) || chestLootIds.contains(id))continue;
                     const auto p=item.location.position;
                     auto floor=dungeon->layout.room().closest(p);
                     floor.y=std::max(floor.y,p.y);
@@ -7534,7 +8983,7 @@ struct ControlsScene::State {
                     else if(dungeon->lightRoom()==-2)hint("SEALED CRYPT  LIGHT YOUR LAMP");
                     else if(room.platform)hint(room.platform->sideways?"FACE THE DOCK  STEP SIDEWAYS":"WALK FORWARD ON THE ROLLERS");
                     else switch(room.obstacle.kind){
-                    case dungeon::BodyMove::Duck:hint("CROUCH UNDER THE BEAM");break;
+                    case dungeon::BodyMove::Duck:hint("CROUCH UNDER THE ARCH");break;
                     case dungeon::BodyMove::Hop:if(!room.brokenWall)hint("HOP OVER THE SILL");break;
                     case dungeon::BodyMove::Ladder:hint("GRIP THE RUNGS WITH A FREE HAND");break;
                     default:break;
@@ -7678,6 +9127,7 @@ struct ControlsScene::State {
                     extraProjectiles.clear();
                     rebuildVistaEnemies();
                     rebuildRoomDecorations();
+                    initBossArenaEncounter();
                     if(dungeon->layout.room().obstacle.kind==dungeon::BodyMove::Ladder){
                         freeLadder.syncFromLayout(dungeon->layout.index(),dungeon->layout.traversal());
                     }else{
@@ -7837,8 +9287,22 @@ struct ControlsScene::State {
                         foley("climb",dungeon->layout.world(trackedHead));
                 if(!wasComplete && dungeon->layout.complete())foley("descent_complete",dungeon->layout.room().exit.center);
                 auto car=dungeon->layout.carrier();
-                if(!entered && car && car->moving!=wasMoving)
-                    foley(car->moving?"lift_start":"lift_dock",Vec3{car->center.x,car->deckY,car->center.z});
+                if(!entered && car){
+                    if(car->moving!=wasMoving){
+                        foley(car->moving?"lift_start":"lift_dock",Vec3{car->center.x,car->deckY,car->center.z},.92f,SoundPriority::Normal);
+                        elevatorChainTimer=0.f;
+                    }else if(car->moving && dt>0.f){
+                        elevatorChainTimer+=dt;
+                        if(elevatorChainTimer>=.90f){
+                            elevatorChainTimer-=.90f;
+                            foley("lift_start",Vec3{car->center.x,car->deckY+1.4f,car->center.z},.28f,SoundPriority::Background);
+                        }
+                    }else{
+                        elevatorChainTimer=0.f;
+                    }
+                }else{
+                    elevatorChainTimer=0.f;
+                }
             }
             if(surgicalEnabled && !paused && !open && living){
                 const auto& room=dungeon->layout.room();
@@ -7862,8 +9326,8 @@ struct ControlsScene::State {
                 }
             }
             // Step Jump Vault viewpoint arc (ceiling-safe <= 2.22 m) over BodyMove::Hop
-            // sills and combat hops. Gravity shifts rotate the environment (GalleryAspect)
-            // rather than tipping the VR player's head, keeping viewpoint & navigation aligned.
+            // sills and smooth Earth-gravity descent over DropLedge / one-way drops.
+            bool dropLandedThisFrame=false;
             {
                 const auto& curRoom=dungeon->layout.room();
                 const auto& trav=dungeon->layout.traversal();
@@ -7874,7 +9338,20 @@ struct ControlsScene::State {
                 const bool climbingNow=curRoom.obstacle.kind==dungeon::BodyMove::Ladder
                     ?(freeLadder.gripping[0] || freeLadder.gripping[1])
                     :(trav.gripping[0] || trav.gripping[1]);
-                const bool suppressVault=paused || !living || climbingNow;
+                const bool onElevator=curRoom.carrier &&
+                    (curRoom.carrier->aboard || curRoom.carrier->moving || curRoom.carrier->contains(baseWorldHead,.12f));
+                const bool allowDrop=!entered && curRoom.obstacle.kind!=dungeon::BodyMove::Ladder &&
+                    !onElevator && !curRoom.platform;
+                float landedDropM=0.f;
+                dropLandedThisFrame=verticalDrop.step(curRoom.index,floorY,
+                    (paused || !living || returned)?0.f:dt,allowDrop,landedDropM);
+                if(dropLandedThisFrame && !paused){
+                    const float impactGain=std::clamp(.76f+.10f*landedDropM,.78f,1.f);
+                    const Vec3 landPos{baseWorldHead.x,floorY,baseWorldHead.z};
+                    foley("land",landPos,impactGain,SoundPriority::Normal);
+                    foley("step_stone_1",landPos,impactGain*.65f,SoundPriority::Normal);
+                }
+                const bool suppressVault=paused || !living || climbingNow || onElevator || verticalDrop.falling;
                 jumpVault.step(dt,trackedHead.y,floorY,trav.airborne,trav.jumpOffset,nearHop,suppressVault);
             }
             head=trackedWorld(trackedPose);
@@ -7934,7 +9411,7 @@ struct ControlsScene::State {
             const auto& attached=dungeon->layout.room().obstacle.kind==dungeon::BodyMove::Ladder
                 ?freeLadder.gripping:dungeon->layout.traversal().gripping;
             motion.climbing=attached[0] || attached[1];
-            motion.airborne=dungeon->layout.traversal().airborne || jumpVault.active;
+            motion.airborne=dungeon->layout.traversal().airborne || jumpVault.active || verticalDrop.falling;
             const auto look=iron::rotate(dungeon->layout.world(trackedPose).q,{0,0,-1});
             if(std::hypot(look.x,look.z)>.1f)motion.yaw=std::atan2(-look.x,-look.z);
             if(changed)torsoYaw=motion.yaw;
@@ -7949,8 +9426,12 @@ struct ControlsScene::State {
         previousStageHead=trackedHead;
         motionContinuous=true;
         if(!surgicalEncounterLive && continuous && !paused && living && length(walkedDelta)<.55f){
-            if(motion.airborne!=wasAirborne)
-                foley(motion.airborne?"jump":"land",motion.head.p-Vec3{0,physicalHeight,0});
+            if(motion.airborne!=wasAirborne){
+                if(motion.airborne && !verticalDrop.falling)
+                    foley("jump",motion.head.p-Vec3{0,physicalHeight,0});
+                else if(!motion.airborne && !(dungeon && verticalDrop.kneeDipTimer>=verticalDrop.kneeDipDuration-.02f))
+                    foley("land",motion.head.p-Vec3{0,physicalHeight,0});
+            }
             if(continuous && !motion.climbing && !motion.airborne){
                 stride+=std::hypot(walkedDelta.x,walkedDelta.z);
                 if(stride>=.60f){
@@ -8099,12 +9580,41 @@ struct ControlsScene::State {
                 }
             }
             moveBook(dt);
+            // Proximity hold ergonomics at Sewing Machine & Smithy: holding an accepted
+            // armour piece under the needle or weapon/armour on the anvil for 0.42s
+            // automatically stitches/forges it cleanly with tactile SFX & VFX.
+            if(dungeon && !open && dungeon->art.service && dungeon->art.service->kind!=dungeon::Service::Dining){
+                const auto site=*dungeon->art.service;
+                for(int h=0;h<2;++h){
+                    workroomCooldown[h]=std::max(0.f,workroomCooldown[h]-dt);
+                    const uint64_t hid=inv.at(Place::Hand,h);
+                    if(hid && hands[h] && stationAcceptsItem(site.kind,hid) && handInServiceWorkZone(site,h)){
+                        if(workroomHoldItem[h]!=hid){workroomHoldItem[h]=hid;workroomHoldTimer[h]=0.f;}
+                        if(workroomCooldown[h]<=0.f){
+                            workroomHoldTimer[h]+=dt;
+                            if(workroomHoldTimer[h]>=.42f){
+                                performStationCraft(site,hid,site.work());
+                                workroomHoldTimer[h]=0.f;
+                                workroomCooldown[h]=1.6f;
+                            }
+                        }
+                    }else{
+                        workroomHoldTimer[h]=0.f;workroomHoldItem[h]=0;workroomCooldown[h]=0.f;
+                    }
+                }
+            }else{
+                workroomHoldTimer.fill(0.f);workroomHoldItem.fill(0);workroomCooldown.fill(0.f);
+            }
             std::array<bool,2> writingHands{};
             for(int h=0;h<2;++h){
                 const bool handClimbing=dungeon && (dungeon->layout.room().obstacle.kind==dungeon::BodyMove::Ladder
                     ?freeLadder.gripping[h]:dungeon->layout.traversal().gripping[h]);
+                const bool atWorkroom=dungeon && dungeon->art.service &&
+                    dungeon->art.service->kind!=dungeon::Service::Dining && hands[h] &&
+                    (inServiceToolZone(*dungeon->art.service,hands[h]->p) ||
+                     inServiceWorkZone(*dungeon->art.service,hands[h]->p));
                 writingHands[h]=!open && hands[h] && h!=bookHand && !inv.at(Place::Hand,h) && !grip[h].bracing &&
-                    !grip[h].climb && !handClimbing;
+                    !grip[h].climb && !handClimbing && !atWorkroom;
             }
             const bool wasAiming=runeCaster.aiming();
             if(auto cast=runeCaster.step(dt,motion.head,input,writingHands,false))castRuneSpell(*cast);
@@ -8180,6 +9690,8 @@ struct ControlsScene::State {
                 }
             }
             if(dungeon && !open){
+                stepFloorBoss(tacticalDt,head.p);
+                stepCoverDebris(tacticalDt);
                 stepExtraEnemies(tacticalDt,head.p);
                 stepVistaEnemies(tacticalDt,head.p);
                 stepRoomDecorations(tacticalDt);
@@ -8260,6 +9772,8 @@ struct ControlsScene::State {
                 auto next=i->p+travel*fraction;
                 const auto pane=hitGlass(i->p,next);
                 if(pane)next=pane->point;
+                const auto coverHit=hitArenaCover(segStart,next,i->radius+.02f);
+                if(coverHit)next=coverHit->point;
                 if(thrown)(*thrown)->pose.p=next;
                 const bool weakpoint=hasTarget() && target->exposed() &&
                     touches(weakpointCenter(),segStart,next,.12f+i->radius);
@@ -8277,6 +9791,7 @@ struct ControlsScene::State {
                             const Vec3 segEnd=st->isWallOrCeilingCrawling()?crawlProbeEnd:next;
                             for(size_t zi=0;zi<static_cast<size_t>(surgical::HitZone::Count);++zi){
                                 const auto z=static_cast<surgical::HitZone>(zi);
+                                if(!st->zone(z).enabled)continue;
                                 if(touches(st->zoneWorldPos(z),segStart,segEnd,st->zoneWorldRadius(z)+i->radius+.10f)){
                                     surgicalBoltContact=true;break;
                                 }
@@ -8285,13 +9800,15 @@ struct ControlsScene::State {
                                 const auto orient=st->orientation();
                                 const Vec3 spineLow=st->foot+iron::rotate(orient,Vec3{0.f,st->height_m*.18f,0.f});
                                 const Vec3 spineHigh=st->foot+iron::rotate(orient,Vec3{0.f,st->height_m*.88f,0.f});
-                                if(surgical::SurgicalEncounter::distanceSegmentToSegment(spineLow,spineHigh,segStart,segEnd)<=.38f+i->radius+.08f){
+                                const float spineRad=(st->is_boss?floorBoss.radius:.38f)+i->radius+.08f;
+                                if(surgical::SurgicalEncounter::distanceSegmentToSegment(spineLow,spineHigh,segStart,segEnd)<=spineRad){
                                     surgicalBoltContact=true;
                                 }
                             }
                         }
                     }
-                    if(surgicalBoltContact || touches(targetCenter(),segStart,next,.34f+i->radius))leadBoltHit=true;
+                    const float leadHitRad=(floorBoss.active && !floorBoss.defeated)?(floorBoss.radius+.10f):.34f;
+                    if(surgicalBoltContact || touches(targetCenter(),segStart,next,leadHitRad+i->radius))leadBoltHit=true;
                 }
                 const float leadDist=leadBoltHit?length((weakpoint?weakpointCenter():targetCenter())-segStart):1e9f;
 
@@ -8488,6 +10005,14 @@ struct ControlsScene::State {
                     i=bolts.erase(i);hitVista=true;break;
                 }
                 if(hitVista)continue;
+                if(coverHit){
+                    uint64_t thrownBladeId=0;
+                    if(thrown){(*thrown)->returning=true;thrownBladeId=(*thrown)->item;}
+                    const float coverDmg=(isRifleBolt?34.f:20.f)*heavyMult;
+                    damageArenaCover(coverHit->index,coverDmg,coverHit->point,i->velocity,-1,thrownBladeId);
+                    if(i->ticket)target->miss(i->ticket);
+                    i=bolts.erase(i);continue;
+                }
                 if(auto decorHit=hitRoomDecoration(segStart,next,i->radius+.06f)){
                     uint64_t thrownBladeId=0;
                     if(thrown){(*thrown)->returning=true;thrownBladeId=(*thrown)->item;}
@@ -9475,7 +11000,7 @@ struct ControlsScene::State {
         if(layout.complete())return 0.f;
         const int cur=layout.index();
         const int floor=dungeon::DungeonLayout::district(cur);
-        const int goal=dungeon::DungeonLayout::roomId(floor,9);
+        const int goal=dungeon::DungeonLayout::bossArenaRoom(floor);
         if(!layout.containsRoom(goal))return 0.f;
         if(cur==goal){
             const auto& ex=layout.room().exit.center;
@@ -10289,7 +11814,7 @@ struct ControlsScene::State {
                 retroEffects.draw(flat,"fx_lantern_cone",wick+f*.08f,r*-1.f,u,f,{.10f,.10f,.16f},flicker);
             }
         }
-        if(dungeon){drawPsxChests();drawRoomDecorations();}
+        if(dungeon){drawPsxChests();drawRoomDecorations();drawArenaCover();}
         if(dungeon)for(bool second:{false,true})if(dungeon->mimic.revealed[int(second)]){
             const auto mount=second?dungeon->art.secondChest:dungeon->art.chest;if(!mount)continue;
             const auto start=flat.size();const auto center=mount->latch+mount->inward*.025f+Vec3{0,.06f,0};
@@ -10432,6 +11957,7 @@ struct ControlsScene::State {
                                                            b.age-b.delay,style,b.marked,motion.head.p-b.position);
             }
         }
+        drawFloorBoss();
         drawExtraEnemiesAndWindows();
         if(dungeon && !isSafeChamber(dungeon->layout.room()) && dungeon->inhabited && dungeon->partner && partnerTarget){
             const auto& run=*dungeon;
@@ -10887,13 +12413,20 @@ std::vector<ControlsScene::VistaRelicBatch> ControlsScene::vistaRelicBatches() c
 void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamber,std::optional<LampKind> startingLamp,bool expanded){
     if(seed==0u)seed=dungeon::generateRunSeed();
     state->endCombatMotion();state->retreatedRoom=-1;state->retreatHeld=false;
-    state->freeLadder.reset();state->jumpVault.reset();state->gravityVisual.reset();
+    state->freeLadder.reset();state->jumpVault.reset();state->verticalDrop.reset();state->gravityVisual.reset();
+    state->elevatorChainTimer=0.f;state->elevatorCallHeld={};
     state->worldAnimTime=0.0;
     state->dockBook();state->open=false;
     state->psxChestStart.clear();
-    state->savedAnatomy.clear();state->groupLootDropped.clear();state->chestLootIds.clear();state->totalGroupLootDrops=0;
+    state->savedAnatomy.clear();state->groupLootDropped.clear();state->chestLootIds.clear();
+    state->stationRestedItems.clear();state->reinforcedItems.clear();state->workroomCrafts=0;
+    state->workroomHoldTimer.fill(0.f);state->workroomHoldItem.fill(0);state->workroomCooldown.fill(0.f);
+    state->totalGroupLootDrops=0;
     state->extraEnemies.clear();state->extraProjectiles.clear();state->thematicImpacts.clear();state->vistaEnemies.clear();state->vistaEnemiesRoom=-1;
     state->roomDecorations.clear();state->shatteredDecorations.clear();state->decorDropRolled.clear();state->totalDecorationDrops=0;state->roomDecorationsRoom=-1;
+    state->arenaCovers.clear();state->savedCoverHp.clear();state->coverDebris.clear();state->arenaCoversRoom=-1;
+    state->totalCoverBlockedProjectiles=0;state->totalCoverShattered=0;
+    state->floorBoss.reset();state->defeatedBossFloors.clear();
     state->enemyHazardCooldown.fill(0.f);state->surgicalDotCarry.fill(0.f);state->totalEnemyTrapHits=0;
     state->swarmActive=false;state->swarmRoom=-1;state->swarmSpecies.clear();state->swarmReinforceTimer=0.f;state->swarmWavesSpawned=0;
     state->multiEnemyHitGrace=0.f;state->surgicalIdleApproachTimer=0.f;state->gunfireAlertTimer=0.f;
@@ -10909,6 +12442,7 @@ void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamb
     state->dungeon=std::make_unique<DungeonRun>(state->assetsRoot,seed,width,depth,chamber,expanded);
     state->dungeon->usePsxChests=state->psxAssetsEnabled();
     if(state->psxAssetsEnabled())state->dungeon->refreshArt();
+    state->initBossArenaEncounter();
     auto& bag=state->inv;
     bool lamp=false,incense=false;
     for(const auto& [id,item]:bag.items()){lamp|=item.key=="pilgrim_lantern";incense|=item.key=="incense_cone";}
@@ -10934,11 +12468,18 @@ void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamb
 void ControlsScene::startNavigation(uint32_t seed,float width,float depth,int chamber){
     if(seed==0u)seed=dungeon::generateRunSeed();
     state->endCombatMotion();state->retreatedRoom=-1;state->retreatHeld=false;
-    state->freeLadder.reset();state->jumpVault.reset();state->gravityVisual.reset();
+    state->freeLadder.reset();state->jumpVault.reset();state->verticalDrop.reset();state->gravityVisual.reset();
+    state->elevatorChainTimer=0.f;state->elevatorCallHeld={};
     state->worldAnimTime=0.0;
-    state->savedAnatomy.clear();state->groupLootDropped.clear();state->chestLootIds.clear();state->totalGroupLootDrops=0;
+    state->savedAnatomy.clear();state->groupLootDropped.clear();state->chestLootIds.clear();
+    state->stationRestedItems.clear();state->reinforcedItems.clear();state->workroomCrafts=0;
+    state->workroomHoldTimer.fill(0.f);state->workroomHoldItem.fill(0);state->workroomCooldown.fill(0.f);
+    state->totalGroupLootDrops=0;
     state->extraEnemies.clear();state->extraProjectiles.clear();state->thematicImpacts.clear();state->vistaEnemies.clear();state->vistaEnemiesRoom=-1;
     state->roomDecorations.clear();state->shatteredDecorations.clear();state->decorDropRolled.clear();state->totalDecorationDrops=0;state->roomDecorationsRoom=-1;
+    state->arenaCovers.clear();state->savedCoverHp.clear();state->coverDebris.clear();state->arenaCoversRoom=-1;
+    state->totalCoverBlockedProjectiles=0;state->totalCoverShattered=0;
+    state->floorBoss.reset();state->defeatedBossFloors.clear();
     state->enemyHazardCooldown.fill(0.f);state->surgicalDotCarry.fill(0.f);state->totalEnemyTrapHits=0;
     state->swarmActive=false;state->swarmRoom=-1;state->swarmSpecies.clear();state->swarmReinforceTimer=0.f;state->swarmWavesSpawned=0;
     state->multiEnemyHitGrace=0.f;state->surgicalIdleApproachTimer=0.f;state->gunfireAlertTimer=0.f;
@@ -11071,6 +12612,8 @@ Json ControlsScene::checkpoint()const{
         doc["dungeon"]={{"seed",run.seed},{"chamber",chamber()},{"wings",run.layout.wingCounts()},{"complete",dungeonComplete()},
             {"cleared",run.cleared},{"openedChests",run.openedChests},{"openedSecondChests",run.openedSecondChests},{"groundRooms",run.groundRooms},{"burning",run.burning},{"seconds",run.time}};
         doc["dungeon"]["explored"]=run.explored;
+        if(const uint8_t bossMask=run.layout.unlockedBossGateMask(); bossMask!=0u)
+            doc["dungeon"]["unlockedBossGates"]=int(bossMask);
         if(state->retreatedRoom==chamber())doc["dungeon"]["retreated"]=true;
         doc["dungeon"]["legacySolo"]=run.legacySolo;
         if(!run.levitatingLoot.empty())doc["dungeon"]["levitatingLoot"]=run.levitatingLoot;
@@ -11110,6 +12653,11 @@ void ControlsScene::restore(const Json& saved){
         resume=std::make_unique<DungeonRun>(state->assetsRoot,d.at("seed"),size.width,size.depth,d.at("chamber"),state->dungeon->layout.expandedFootprint(),savedWings?&*savedWings:nullptr);
         resume->usePsxChests=state->psxAssetsEnabled();
         resume->layout.enter(d.at("chamber"),d.at("complete"));
+        if(d.contains("unlockedBossGates")){
+            const uint8_t mask=uint8_t(d.at("unlockedBossGates").get<int>() & 0xFF);
+            resume->layout.restoreUnlockedBossGateMask(mask);
+            resume->refreshArt();
+        }
         if(d.contains("carrier")){
             const auto& c=d.at("carrier");resume->layout.restoreCarrier(c.at("progress"),c.at("upper"),c.at("aboard"));
         }
@@ -11269,6 +12817,10 @@ void ControlsScene::restore(const Json& saved){
         state->savedAnatomy.clear();state->extraEnemies.clear();
         state->vistaEnemies.clear();state->vistaEnemiesRoom=-1;
         state->roomDecorations.clear();state->shatteredDecorations.clear();state->roomDecorationsRoom=-1;
+        state->arenaCovers.clear();state->savedCoverHp.clear();state->coverDebris.clear();state->arenaCoversRoom=-1;
+        state->floorBoss.reset();state->defeatedBossFloors.clear();
+        const uint8_t restoredBossMask=state->dungeon->layout.unlockedBossGateMask();
+        for(int f=0;f<8;++f)if((restoredBossMask & (1u<<f))!=0u)state->defeatedBossFloors.insert(f);
         state->enemyHazardCooldown.fill(0.f);state->surgicalDotCarry.fill(0.f);state->totalEnemyTrapHits=0;
         state->groupLootDropped.clear();state->totalGroupLootDrops=0;
         for(int clearedKey:state->dungeon->cleared)
@@ -11279,6 +12831,7 @@ void ControlsScene::restore(const Json& saved){
         }
     }
     state->resetCrossing();
+    state->verticalDrop.reset();state->elevatorChainTimer=0.f;state->elevatorCallHeld={};
     state->avatar.resetInjuryMotion();state->interrupt();state->dockBook();state->open=false;state->psxPackUnfold=0.f;state->falling.clear();
     state->parchmentInk.reset();
     state->lastMarginScribbleVerts=0;
@@ -11288,8 +12841,22 @@ void ControlsScene::restore(const Json& saved){
     state->bolts.clear();state->target->restart();state->counterWeapon.clear();
     state->sounds.clear();state->exertionDelay=0;
     state->metabolic=0;state->walked=0;
-    for(const auto& [id,item]:state->inv.items())
-        if(item.location.place==Place::Ground && (!state->dungeon || !state->dungeon->levitatingLoot.contains(id)))state->falling[id]=0;
+    state->stationRestedItems.clear();state->reinforcedItems.clear();state->workroomCrafts=0;
+    state->workroomHoldTimer.fill(0.f);state->workroomHoldItem.fill(0);state->workroomCooldown.fill(0.f);
+    for(const auto& [id,item]:state->inv.items()){
+        if(item.location.place==Place::Ground){
+            if(state->dungeon && state->dungeon->art.service &&
+               state->dungeon->art.service->kind!=dungeon::Service::Dining &&
+               state->itemInCurrentDungeonRoom(id) &&
+               state->stationAcceptsItem(state->dungeon->art.service->kind,id) &&
+               state->inServiceWorkZone(*state->dungeon->art.service,item.location.position)){
+                state->stationRestedItems.insert(id);
+            }else if(!state->dungeon || !state->dungeon->levitatingLoot.contains(id)){
+                state->falling[id]=0;
+            }
+        }
+    }
+    if(state->dungeon)state->initBossArenaEncounter();
 }
 void ControlsScene::setSurgicalEnabled(bool enabled){
     state->surgicalEnabled=enabled;
@@ -11299,6 +12866,9 @@ void ControlsScene::setSurgicalEnabled(bool enabled){
     state->avatar.usePsxSleeves(state->assetsRoot,psxOn);
     if(!psxOn){
         state->psx.reset();state->relicGeometry={};state->psxMaxReachCache.clear();
+    }else if(state->dungeon && state->dungeon->layout.room().bossArena){
+        state->floorBoss.roomIndex=-1;
+        state->initBossArenaEncounter();
     }
     state->endCombatMotion();state->retreatedRoom=-1;
     if(state->dungeon){state->dungeon->usePsxChests=psxOn;state->dungeon->refreshArt();}
@@ -11357,6 +12927,41 @@ bool ControlsScene::ladderFarSide()const{
     if(state->dungeon && state->dungeon->layout.room().obstacle.kind==dungeon::BodyMove::Ladder)
         return state->dungeon->layout.traversal().farSide;
     return false;
+}
+bool ControlsScene::elevatorActive()const{
+    return state->dungeon && state->dungeon->layout.carrier()!=nullptr;
+}
+bool ControlsScene::elevatorAboard()const{
+    const auto* c=state->dungeon?state->dungeon->layout.carrier():nullptr;
+    return c && c->aboard;
+}
+bool ControlsScene::elevatorMoving()const{
+    const auto* c=state->dungeon?state->dungeon->layout.carrier():nullptr;
+    return c && c->moving;
+}
+float ControlsScene::elevatorDeckY()const{
+    const auto* c=state->dungeon?state->dungeon->layout.carrier():nullptr;
+    return c?c->deckY:0.f;
+}
+float ControlsScene::elevatorTravelSpanM()const{
+    const auto* c=state->dungeon?state->dungeon->layout.carrier():nullptr;
+    return c?c->travelSpan():0.f;
+}
+bool ControlsScene::callElevator(bool toUpper){
+    if(!state->dungeon)return false;
+    return state->dungeon->layout.callCarrier(toUpper);
+}
+bool ControlsScene::dropFalling()const{
+    return state->verticalDrop.falling;
+}
+float ControlsScene::dropVisualOffsetM()const{
+    return state->verticalDrop.visualOffsetY;
+}
+int ControlsScene::dropLandingCount()const{
+    return state->verticalDrop.landingCount;
+}
+float ControlsScene::lastDropLandingM()const{
+    return state->verticalDrop.lastLandingDropM;
 }
 float ControlsScene::gravityWellAngleRad()const{
     if(!state->dungeon)return 0.f;
@@ -12205,12 +13810,33 @@ std::optional<Vec3> ControlsScene::renderedPsxChestLid()const{
     }
     return {};
 }
+std::string ControlsScene::serviceKindName()const{
+    if(!inDungeon() || !state->dungeon->art.service)return {};
+    switch(state->dungeon->art.service->kind){
+        case dungeon::Service::Smithy:return "smithy";
+        case dungeon::Service::Sewing:return "sewing";
+        case dungeon::Service::Dining:return "dining";
+        default:return {};
+    }
+}
+std::optional<Vec3> ControlsScene::serviceWorkPoint()const{
+    if(inDungeon() && state->dungeon->art.service)return state->dungeon->art.service->work();
+    return {};
+}
+std::optional<Vec3> ControlsScene::serviceToolPoint()const{
+    if(inDungeon() && state->dungeon->art.service)return state->dungeon->art.service->tool();
+    return {};
+}
+int ControlsScene::workroomCraftCount()const{return state->workroomCrafts;}
+bool ControlsScene::itemReinforced(uint64_t id)const{return state->reinforcedItems.contains(id);}
 std::vector<HostileProjectile> ControlsScene::hostileProjectiles()const{
     std::vector<HostileProjectile> out;
     if(state->dungeon)for(const auto& bolt:state->dungeon->attack.bolts)
         if(bolt.age>=bolt.delay)out.push_back({bolt.position,bolt.marked,state->leadProjectileStyle(bolt.element)});
     for(const auto& p:state->extraProjectiles)
         out.push_back({p.position,p.catchable,p.style});
+    for(const auto& b:state->floorBoss.bolts)
+        out.push_back({b.pos,b.catchable,b.style});
     return out;
 }
 bool ControlsScene::residentPresent()const{return state->hasTarget();}
@@ -12230,5 +13856,97 @@ size_t ControlsScene::activeFlashCount()const{return state->flashes.size();}
 bool ControlsScene::doppelgangerActive()const{
     return state->dungeon && state->dungeon->isDouble() && state->dungeon->enemyPresent() &&
            state->target && state->target->health()>0;
+}
+bool ControlsScene::bossArenaActive()const{
+    return state->dungeon && state->dungeon->layout.room().bossArena && state->floorBoss.active;
+}
+bool ControlsScene::bossAlive()const{
+    if(!bossArenaActive() || state->floorBoss.defeated)return false;
+    const auto* st=state->surgicalEncounter.slotState(0);
+    return st && st->is_boss && st->alive();
+}
+int ControlsScene::bossFloor()const{
+    return state->floorBoss.active?state->floorBoss.floor:-1;
+}
+std::string ControlsScene::bossId()const{
+    return state->floorBoss.active?state->floorBoss.bossId:std::string{};
+}
+int ControlsScene::bossStage()const{
+    if(!state->floorBoss.active || state->floorBoss.defeated)return 0;
+    const auto* st=state->surgicalEncounter.slotState(0);
+    return (st && st->is_boss)?int(st->boss_stage):0;
+}
+float ControlsScene::bossHealth()const{
+    if(!state->floorBoss.active || state->floorBoss.defeated)return 0.f;
+    const auto* st=state->surgicalEncounter.slotState(0);
+    return (st && st->is_boss)?st->hp:0.f;
+}
+float ControlsScene::bossMaxHealth()const{
+    if(!state->floorBoss.active)return 0.f;
+    const auto* st=state->surgicalEncounter.slotState(0);
+    return (st && st->is_boss)?st->max_hp:surgical::AnatomyState::bossMaxHpForFloor(state->floorBoss.floor);
+}
+bool ControlsScene::bossCoreSealExposed()const{
+    if(!bossAlive())return false;
+    const auto* st=state->surgicalEncounter.slotState(0);
+    return st && st->is_boss && st->coreSealExposed();
+}
+uint32_t ControlsScene::bossSurfaceVisibilityMask()const{
+    if(!state->floorBoss.active)return 0u;
+    if(!state->floorBoss.defeated){
+        if(const auto* st=state->surgicalEncounter.slotState(0); st && st->is_boss)
+            return st->bossSurfaceMask();
+    }
+    return state->floorBoss.lastSurfaceMask;
+}
+size_t ControlsScene::bossLastRenderedTriangles()const{
+    return state->floorBoss.active?state->floorBoss.lastRenderedTriangles:0u;
+}
+std::string ControlsScene::bossCurrentMoveName()const{
+    return state->floorBoss.active?std::string(surgical::bossMoveName(state->floorBoss.currentMove)):std::string{};
+}
+bool ControlsScene::bossGateSealed(int floor)const{
+    if(!state->dungeon)return false;
+    if(floor<0)return state->dungeon->bossGateSealed();
+    return state->dungeon->bossGateSealed(floor);
+}
+float ControlsScene::bossPostureDropM()const{
+    if(!bossAlive())return 0.f;
+    const auto* st=state->surgicalEncounter.slotState(0);
+    return (st && st->is_boss)?st->bossPostureDropM():0.f;
+}
+std::optional<iron::Vec3> ControlsScene::bossWorldFoot()const{
+    if(!state->floorBoss.active)return std::nullopt;
+    return state->floorBoss.foot;
+}
+std::optional<iron::Vec3> ControlsScene::bossTagWorldPos(std::string_view tagName)const{
+    return state->bossTagWorld(tagName);
+}
+bool ControlsScene::bossCoreInDirectFov()const{
+    return bossAlive() && state->floorBoss.lastCoreInDirectFov;
+}
+size_t ControlsScene::arenaCoverCount()const{
+    return state->arenaCovers.size();
+}
+ControlsScene::CoverState ControlsScene::arenaCoverState(size_t index)const{
+    if(index>=state->arenaCovers.size())return CoverState::Shattered;
+    return state->arenaCovers[index].state;
+}
+float ControlsScene::arenaCoverHealth(size_t index)const{
+    if(index>=state->arenaCovers.size())return 0.f;
+    return state->arenaCovers[index].hp;
+}
+std::optional<iron::Vec3> ControlsScene::arenaCoverPosition(size_t index)const{
+    if(index>=state->arenaCovers.size())return std::nullopt;
+    return state->arenaCovers[index].position;
+}
+int ControlsScene::arenaCoverBlockedProjectiles()const{
+    return state->totalCoverBlockedProjectiles;
+}
+int ControlsScene::arenaCoverShatteredCount()const{
+    return state->totalCoverShattered;
+}
+size_t ControlsScene::arenaCoverDebrisCount()const{
+    return state->coverDebris.size();
 }
 } // namespace vesper::vr

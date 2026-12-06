@@ -1,0 +1,78 @@
+# Floor 3 Boss: Caisson Boiler Juggernaut (2.90m tall, ~2.60m wide, facing -Y)
+
+# --- LEGS_LOWER (Heavy trapezoidal crusher-feet & hydraulic piston legs, z=0) ---
+_crusher_l = extrude2d([(-0.26,-0.36),(0.26,-0.36),(0.30,0.24),(-0.30,0.24)], 0.0, 0.22) | move(0.46, -0.04, 0.0)
+_greave_l = loft([(0.20,[(-0.24,-0.24),(0.24,-0.24),(0.24,0.24),(-0.24,0.24)]), (0.98,[(-0.26,-0.22),(0.26,-0.22),(0.26,0.26),(-0.26,0.26)])], segs=8) | move(0.46, 0.0, 0.0)
+legs_lower__L__primary = _crusher_l | add(_greave_l) | mat("iron_leg_l", color=(0.26, 0.25, 0.28), metallic=0.82, roughness=0.5)
+
+_crusher_r = extrude2d([(-0.26,-0.36),(0.26,-0.36),(0.30,0.24),(-0.30,0.24)], 0.0, 0.22) | move(-0.46, -0.04, 0.0)
+_greave_r = loft([(0.20,[(-0.24,-0.24),(0.24,-0.24),(0.24,0.24),(-0.24,0.24)]), (0.98,[(-0.26,-0.22),(0.26,-0.22),(0.26,0.26),(-0.26,0.26)])], segs=8) | move(-0.46, 0.0, 0.0)
+legs_lower__R__primary = _crusher_r | add(_greave_r) | mat("iron_leg_r", color=(0.26, 0.25, 0.28), metallic=0.82, roughness=0.5)
+
+legs_lower__L__secondary = (box(0.36, 0.16, 0.30) | move(0.46, -0.26, 0.62)) | add(cyl(0.08, 0.72, segs=6, z0=0.0) | move(0.70, 0.0, 0.22)) | mat("piston_l", color=(0.56, 0.42, 0.24), metallic=0.85, roughness=0.38)
+legs_lower__R__secondary = (box(0.36, 0.16, 0.30) | move(-0.46, -0.26, 0.62)) | add(cyl(0.08, 0.72, segs=6, z0=0.0) | move(-0.70, 0.0, 0.22)) | mat("piston_r", color=(0.56, 0.42, 0.24), metallic=0.85, roughness=0.38)
+
+# --- TORSO_BASE (Pressurized octagonal cast-iron boiler hull + furnace grate mouth + CONNECTED twin slag smokestacks) ---
+_hull = cyl(0.76, 1.24, segs=8, z0=0.94)
+_firebox_cut = box(0.68, 0.52, 0.66) | move(0.0, -0.58, 1.56)
+# Twin smokestacks built at local origin, tilted with rot(...), then moved solidly into upper rear hull!
+_stack_l = (cyl(0.15, 1.02, segs=6, z0=0.0) | add(cyl(0.21, 0.10, segs=6, z0=0.88))) | rot(-14, 12, 0) | move(0.44, 0.42, 1.92)
+_stack_r = (cyl(0.13, 0.84, segs=6, z0=0.0) | add(cyl(0.19, 0.10, segs=6, z0=0.70))) | rot(-16, -12, 0) | move(-0.44, 0.42, 1.92)
+_manifold_l = box(0.28, 0.42, 0.28) | move(0.42, 0.36, 1.96)
+_manifold_r = box(0.26, 0.42, 0.26) | move(-0.42, 0.36, 1.96)
+torso_base__primary = _hull | cut(_firebox_cut) | add(_stack_l) | add(_stack_r) | add(_manifold_l) | add(_manifold_r) | mat("boiler_iron", color=(0.25, 0.24, 0.27), metallic=0.85, roughness=0.48)
+
+# Bronze boiler bands, furnace grate bars & massive armored flange pauldrons
+_band_b = cyl(0.80, 0.12, segs=8, z0=1.00) | cut(cyl(0.72, 0.24, segs=8, z0=0.94))
+_band_t = cyl(0.80, 0.12, segs=8, z0=2.04) | cut(cyl(0.72, 0.24, segs=8, z0=1.98))
+_pauldron_l = extrude2d([(-0.24,-0.34),(0.36,-0.30),(0.44,0.0),(0.36,0.32),(-0.24,0.34)], -0.16, 0.18) | rot(0, 20, 0) | move(0.80, 0.0, 2.02)
+_pauldron_r = extrude2d([(-0.36,-0.30),(0.24,-0.34),(0.24,0.34),(-0.36,0.32),(-0.44,0.0)], -0.16, 0.18) | rot(0, -20, 0) | move(-0.80, 0.0, 2.02)
+_grate_l = box(0.06, 0.06, 0.66) | move(-0.22, -0.74, 1.56)
+_grate_r = box(0.06, 0.06, 0.66) | move(0.22, -0.74, 1.56)
+_grate_m = box(0.68, 0.07, 0.07) | move(0.0, -0.74, 1.56)
+torso_base__secondary = _band_b | add(_band_t) | add(_pauldron_l) | add(_pauldron_r) | add(_grate_l) | add(_grate_r) | add(_grate_m) | mat("boiler_bronze", color=(0.56, 0.42, 0.23), metallic=0.86, roughness=0.38)
+
+# Glowing slag vents flush at exact top of tilted smokestacks
+_slag_l = cyl(0.11, 0.08, segs=6, z0=0.96) | rot(-14, 12, 0) | move(0.44, 0.42, 1.92)
+_slag_r = cyl(0.095, 0.08, segs=6, z0=0.78) | rot(-16, -12, 0) | move(-0.44, 0.42, 1.92)
+torso_base__weak_accent = _slag_l | add(_slag_r) | mat("slag_glow", color=(1.0, 0.42, 0.08), metallic=0.0, roughness=0.2)
+
+# --- CORE_SEAL (Blazing incandescent furnace firebox core inside chest grate) ---
+_coals = box(0.54, 0.26, 0.52) | move(0.0, -0.52, 1.56)
+_coal_c1 = cone(0.18, 0.04, 0.24, segs=4) | rot(90, 0, 0) | move(-0.12, -0.62, 1.66)
+_coal_c2 = cone(0.18, 0.04, 0.24, segs=4) | rot(90, 0, 0) | move(0.12, -0.62, 1.46)
+core_seal__weak_accent = _coals | add(_coal_c1) | add(_coal_c2) | mat("furnace_core", color=(1.0, 0.46, 0.08), metallic=0.0, roughness=0.18)
+
+# --- HEAD_CROWN (Diving-caisson iron furnace helm + pressure-valve chimney crest + glowing visor grate) ---
+_helm = revolve([(0.0, 0.56), (0.14, 0.54), (0.30, 0.42), (0.34, 0.14), (0.30, 0.0), (0.0, 0.0)], segs=8) | move(0.0, -0.04, 2.16)
+_visor_cut = box(0.38, 0.24, 0.14) | move(0.0, -0.34, 2.40)
+_crest = extrude2d([(-0.07,-0.22),(0.07,-0.22),(0.07,0.22),(-0.07,0.22)], 0.0, 0.24) | move(0.0, -0.04, 2.66)
+head_crown__secondary = _helm | cut(_visor_cut) | add(_crest) | mat("caisson_helm", color=(0.56, 0.43, 0.25), metallic=0.86, roughness=0.38)
+
+head_crown__bone_horn = (cyl(0.10, 0.22, segs=6, z0=0.0) | move(0.0, -0.04, 2.68)) | add(box(0.05, 0.06, 0.16) | move(-0.10, -0.34, 2.40)) | add(box(0.05, 0.06, 0.16) | move(0.10, -0.34, 2.40)) | mat("helm_steel", color=(0.62, 0.64, 0.68), metallic=0.9, roughness=0.3)
+head_crown__weak_accent = box(0.32, 0.10, 0.12) | move(0.0, -0.30, 2.40) | mat("visor_ember", color=(1.0, 0.48, 0.10), metallic=0.0, roughness=0.18)
+
+# --- WEAPON_ARM (Right -X connected hydraulic piston-arm + colossal pressurized anvil hammer-head) ---
+_p_sh = cyl(0.20, 0.30, segs=6, axis=x) | move(-0.84, 0.0, 1.94)
+_p_uarm = box(0.30, 0.30, 0.66) | rot(10, -14, 0) | move(-1.00, -0.06, 1.66)
+_p_elbow = cyl(0.18, 0.32, segs=6, axis=x) | move(-1.08, -0.14, 1.32)
+_hammer_head = extrude2d([(-0.28,-0.34),(0.28,-0.34),(0.36,0.0),(0.28,0.34),(-0.28,0.34),(-0.36,0.0)], -0.46, 0.46) | rot(90, 0, 90) | move(-1.14, -0.82, 1.12)
+weapon_arm__primary = _p_sh | add(_p_uarm) | add(_p_elbow) | add(_hammer_head) | mat("hammer_iron", color=(0.27, 0.26, 0.30), metallic=0.85, roughness=0.45)
+
+_p_rod = cyl(0.11, 0.72, segs=6) | rot(70, 0, 0) | move(-1.12, -0.44, 1.22)
+_hammer_collar = cyl(0.24, 0.22, segs=6) | rot(70, 0, 0) | move(-1.14, -0.60, 1.18)
+_anvil_spikes = (cone(0.14, 0.02, 0.28, segs=4) | rot(90, 0, 0) | move(-1.14, -1.26, 1.24)) | add(cone(0.14, 0.02, 0.28, segs=4) | rot(90, 0, 0) | move(-1.14, -1.26, 1.00))
+weapon_arm__bone_horn = _p_rod | add(_hammer_collar) | add(_anvil_spikes) | mat("piston_steel", color=(0.64, 0.66, 0.70), metallic=0.9, roughness=0.28)
+weapon_arm__weak_accent = box(0.40, 0.14, 0.24) | move(-1.14, -0.82, 1.12) | mat("hammer_vent", color=(1.0, 0.45, 0.08), metallic=0.0, roughness=0.2)
+
+# --- OFFHAND_ARM (Left +X connected armored slag-cannon & angled iron blast-baffle shield) ---
+_l_sh = cyl(0.20, 0.30, segs=6, axis=x) | move(0.84, 0.0, 1.94)
+_l_uarm = box(0.28, 0.28, 0.64) | rot(10, 14, 0) | move(1.00, -0.06, 1.66)
+_l_elbow = box(0.30, 0.34, 0.30) | move(1.08, -0.16, 1.32)
+_cannon_barrel = (cyl(0.22, 0.94, segs=6, axis=y) | cut(cyl(0.14, 0.46, segs=6, axis=y) | move(0.0, -0.34, 0.0))) | move(1.10, -0.52, 1.30)
+offhand_arm__primary = _l_sh | add(_l_uarm) | add(_l_elbow) | add(_cannon_barrel) | mat("slag_cannon", color=(0.26, 0.25, 0.29), metallic=0.85, roughness=0.45)
+
+_shield = extrude2d([(-0.10,-0.34),(0.10,-0.28),(0.14,0.28),(-0.10,0.34)], 0.88, 1.84) | move(1.32, -0.38, 0.0)
+_muzzle_ring = (cyl(0.26, 0.12, segs=6, axis=y) | cut(cyl(0.16, 0.20, segs=6, axis=y))) | move(1.10, -0.94, 1.30)
+offhand_arm__secondary = _shield | add(_muzzle_ring) | mat("baffle_bronze", color=(0.58, 0.43, 0.24), metallic=0.85, roughness=0.38)
+offhand_arm__weak_accent = cyl(0.13, 0.14, segs=6, axis=y) | move(1.10, -0.84, 1.30) | mat("muzzle_slag", color=(1.0, 0.46, 0.10), metallic=0.0, roughness=0.18)

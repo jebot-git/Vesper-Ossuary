@@ -281,6 +281,24 @@ struct DungeonRun {
     dungeon::SpecialRoomGlyph doorwayGlyph(int fromRoom,int destRoom,bool isExitGate=false) const {
         return layout.doorwayGlyph(fromRoom,destRoom,isExitGate);
     }
+    bool isBossArena(int room) const {return dungeon::DungeonLayout::isBossArena(room);}
+    bool isBossArena() const {return layout.room().bossArena;}
+    int bossFloor() const {return layout.room().bossFloor;}
+    Vec3 bossSpawnPoint() const {return layout.room().bossSpawnPoint;}
+    const std::vector<dungeon::BossCoverSlot>& bossCoverSlots() const {return layout.room().bossCoverSlots;}
+    const std::vector<dungeon::BossObstaclePillar>& bossObstacles() const {return layout.room().bossObstacles;}
+    bool bossGateSealed(int floor) const {return layout.bossGateSealed(floor);}
+    bool bossGateSealed() const {return layout.bossGateSealed();}
+    bool unlockBossGate(int floor){
+        const bool unlocked=layout.unlockBossGate(floor);
+        if(unlocked && layout.room().bossArena && layout.room().bossFloor==floor){
+            // Immediately rebuild active arena art so the iron gate opens on this frame;
+            // leave `generation` behind `layout.revision()` so ControlsScene::frame()'s
+            // refresh() also detects the revision change and bumps geometryRevision().
+            refreshArt();
+        }
+        return unlocked;
+    }
 
     std::string enemyAsset(bool other=false) const {
         const std::string name=actorId(other);
@@ -764,6 +782,11 @@ struct DungeonRun {
                 for(const auto& s:r.sectors)for(auto p:s.corners)hiY=std::max(hiY,p.y);
                 if(r.platform && r.platform->stairWheel)hiY+=.74f;
                 if(hiY<-1e7f)hiY=refY;
+                if(r.bossArena){
+                    const float spring=hiY+std::max(4.10f,r.ceilingHeight-.95f);
+                    const float rise=std::max(.75f,r.ceilingHeight-(spring-hiY));
+                    return std::pair{spring-refY,spring+rise-refY};
+                }
                 const float spring=std::max(hiY,r.carrier?r.carrier->highY:hiY)+2.32f;
                 const float rise=std::clamp(r.halfWidth*.84f,.24f,.70f);
                 return std::pair{spring-refY,spring+rise-refY};
@@ -1281,6 +1304,10 @@ struct DungeonRun {
     }
     bool breachHintShown=false;
     bool refresh(const ControlsArt& library) {
+        for(int f=0;f<dungeon::DungeonLayout::bossArenaCount;++f){
+            if(cleared.contains(dungeon::DungeonLayout::bossArenaRoom(f)) && layout.bossGateSealed(f))
+                layout.unlockBossGate(f);
+        }
         if(generation==layout.revision() && builtRoom==layout.index()) return false;
         const auto& cell=layout.room();
         explored.insert(cell.index);
@@ -1307,7 +1334,7 @@ struct DungeonRun {
         if(auto it=wounds.find(residentKey());it!=wounds.end()){
             denizen=cell.closest({it->second.x,0,it->second.z});enemyYaw=it->second.yaw;
         }
-        inhabited=!cell.safeRoom && (isDouble() || dungeon::DungeonLayout::residentRoom(layout.index()));awaitingSpawn=inhabited;
+        inhabited=!cell.safeRoom && !cell.bossArena && (isDouble() || dungeon::DungeonLayout::residentRoom(layout.index()));awaitingSpawn=inhabited;
         builtRoom=layout.index();generation=layout.revision();
         return true;
     }

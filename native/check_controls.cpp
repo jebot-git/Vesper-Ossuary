@@ -1,5 +1,6 @@
 #include "weapon_motion.hpp"
 #include "controls_scene.hpp"
+#include "dungeon_art.hpp"
 #include "mimic_encounter.hpp"
 #include "psx_assets.hpp"
 #include "relic_weapons.hpp"
@@ -18,6 +19,7 @@ using namespace vesper;
 using namespace vesper::vr;
 namespace {
 void require(bool ok,const char* message){if(!ok) throw std::runtime_error(message);}
+void require(bool ok,const std::string& message){if(!ok) throw std::runtime_error(message);}
 struct Trace {
     ControlsScene scene;
     hands::Pose head{{0,1.66f,0},{}};
@@ -1311,10 +1313,18 @@ int main(int argc,char** argv) try {
 
                 // Re-grab and climb hand-over-hand to the top rung -> must mantle cleanly onto upper landing!
                 std::string climbTrace;
-                for(int pull=0;pull<4 && !ladderScene.ladderFarSide();++pull){
+                const int maxPulls=std::max(14,int(std::ceil(obs.rise/.20f))+4);
+                for(int pull=0;pull<maxPulls && !ladderScene.ladderFarSide();++pull){
                     const int hIdx=pull&1;
                     const int other=1-hIdx;
-                    const iron::Vec3 rw=obs.rung(std::min(obs.rungCount()-1,3+pull));
+                    const float reachY=ladderScene.ladderLift()+1.20f;
+                    int rIdx=0;
+                    float bestDy=std::abs(obs.rung(0).y-reachY);
+                    for(int r=1;r<obs.rungCount();++r){
+                        const float dy=std::abs(obs.rung(r).y-reachY);
+                        if(dy<bestDy){bestDy=dy;rIdx=r;}
+                    }
+                    const iron::Vec3 rw=obs.rung(rIdx);
                     const iron::Vec3 pullStartStage=worldToStage(rw);
                     // Reach up with the free hand and grip before releasing the holding hand
                     in[hIdx].grip=hands::Pose{pullStartStage,{}};
@@ -2428,36 +2438,52 @@ int main(int argc,char** argv) try {
             lin[1].squeeze=1.f;
             ls.frame(1.f/60.f,lh,lin,false);
             require(ls.ladderGripping(),"ladder failed to latch from FRONT side");
-            // Climb up until mantled onto upper (far) side
-            for(int pull=0;pull<4 && !ls.ladderFarSide();++pull){
-                lin[1].squeeze=0.f;ls.frame(1.f/60.f,lh,lin,false);
-                const iron::Vec3 rung=obs.rung(std::min(obs.rungCount()-1,2+pull));
-                lin[1].grip=hands::Pose{toStage(rung),{}};lin[1].squeeze=0.f;
+            // Climb up until mantled onto upper (far) side (tall 2.4-3.4 m shaft)
+            auto nearestRung=[&](float targetY){
+                int best=0;
+                float bestDy=std::abs(obs.rung(0).y-targetY);
+                for(int r=1;r<obs.rungCount();++r){
+                    const float dy=std::abs(obs.rung(r).y-targetY);
+                    if(dy<bestDy){bestDy=dy;best=r;}
+                }
+                return best;
+            };
+            const int maxPulls=std::max(14,int(std::ceil(obs.rise/.20f))+4);
+            for(int pull=0;pull<maxPulls && !ls.ladderFarSide();++pull){
+                const int hIdx=pull&1;
+                const int other=1-hIdx;
+                const iron::Vec3 rung=obs.rung(nearestRung(ls.ladderLift()+1.20f));
+                const iron::Vec3 startSt=toStage(rung);
+                lin[hIdx].grip=hands::Pose{startSt,{}};lin[hIdx].squeeze=0.f;
                 ls.frame(1.f/60.f,lh,lin,false);
-                lin[1].squeeze=1.f;ls.frame(1.f/60.f,lh,lin,false);
+                lin[hIdx].squeeze=1.f;ls.frame(1.f/60.f,lh,lin,false);
+                lin[other].squeeze=0.f;
                 for(int i=1;i<=16 && !ls.ladderFarSide();++i){
-                    lin[1].grip=hands::Pose{toStage(rung-iron::Vec3{0.f,.022f*float(i),0.f}),{}};
+                    lin[hIdx].grip=hands::Pose{startSt-iron::Vec3{0.f,.022f*float(i),0.f},{}};
                     ls.frame(1.f/60.f,lh,lin,false);
                 }
             }
             require(ls.ladderFarSide(),"climbing from front side did not mantle onto far/upper side");
-            // Now test BACK (far) side latching + climbing DOWN to smooth bottom dismount!
-            const iron::Vec3 backRung=obs.rung(3)+obs.forward*.17f;
-            lin[1].grip=hands::Pose{toStage(backRung),{}};lin[1].squeeze=0.f;
+            // Now test BACK (far) side latching + climbing DOWN full tall shaft to smooth bottom dismount!
+            lin[0].squeeze=0.f;lin[1].squeeze=0.f;ls.frame(1.f/60.f,lh,lin,false);
+            const iron::Vec3 topBackRung=obs.rung(nearestRung(ls.ladderLift()+.60f))+obs.forward*.17f;
+            lin[1].grip=hands::Pose{toStage(topBackRung),{}};lin[1].squeeze=0.f;
             ls.frame(1.f/60.f,lh,lin,false);
             lin[1].squeeze=1.f;
             ls.frame(1.f/60.f,lh,lin,false);
             require(ls.ladderGripping(),"ladder failed to latch from BACK (far) side!");
-            // Climb down smoothly by pushing hand upward relative to anchor until bottom dismount!
-            for(int push=0;push<4 && ls.ladderFarSide();++push){
-                if(!ls.ladderGripping()){
-                    lin[1].squeeze=0.f;ls.frame(1.f/60.f,lh,lin,false);
-                    lin[1].grip=hands::Pose{toStage(backRung),{}};
-                    ls.frame(1.f/60.f,lh,lin,false);
-                    lin[1].squeeze=1.f;ls.frame(1.f/60.f,lh,lin,false);
-                }
-                for(int i=1;i<=18 && ls.ladderFarSide();++i){
-                    lin[1].grip=hands::Pose{toStage(backRung+iron::Vec3{0.f,.022f*float(i),0.f}),{}};
+            // Climb down smoothly hand-over-hand by pushing hand upward relative to anchor until bottom dismount!
+            for(int push=0;push<maxPulls && ls.ladderFarSide();++push){
+                const int hIdx=push&1;
+                const int other=1-hIdx;
+                const iron::Vec3 backRung=obs.rung(nearestRung(ls.ladderLift()+.55f))+obs.forward*.17f;
+                const iron::Vec3 startSt=toStage(backRung);
+                lin[hIdx].grip=hands::Pose{startSt,{}};lin[hIdx].squeeze=0.f;
+                ls.frame(1.f/60.f,lh,lin,false);
+                lin[hIdx].squeeze=1.f;ls.frame(1.f/60.f,lh,lin,false);
+                lin[other].squeeze=0.f;
+                for(int i=1;i<=16 && ls.ladderFarSide();++i){
+                    lin[hIdx].grip=hands::Pose{startSt+iron::Vec3{0.f,.022f*float(i),0.f},{}};
                     ls.frame(1.f/60.f,lh,lin,false);
                 }
             }
@@ -3599,14 +3625,14 @@ int main(int argc,char** argv) try {
 
                         Trace goalRoom(argv[1]);
                         goalRoom.scene.setSurgicalEnabled(true);
-                        goalRoom.scene.startDungeon(824, 2.8f, 2.6f, dungeon::DungeonLayout::roomId(0, 9), std::nullopt);
+                        goalRoom.scene.startDungeon(824, 2.8f, 2.6f, dungeon::DungeonLayout::bossArenaRoom(0), std::nullopt);
                         goalRoom.tick(2);
                         const float distGoalEntry = goalRoom.scene.parchmentNextFloorDistanceM();
                         require(distGoalEntry < distLate,
-                                "M5: entering NextFloor room must decrease distance below previous chamber");
-                        // Step toward the descent exit gate in NextFloor room -> distance drops to ~0M & renders arrival mark cleanly in bounds
+                                "M5: entering Boss Arena NextFloor room must decrease distance below previous chamber");
+                        // Step toward the descent exit gate in Boss Arena room -> distance drops to ~0M & renders arrival mark cleanly in bounds
                         const auto exitGateWorld = goalRoom.scene.gateToRoomCenter(dungeon::DungeonLayout::roomId(1, 0));
-                        require(exitGateWorld.has_value(), "M5: NextFloor room missing gate to next floor");
+                        require(exitGateWorld.has_value(), "M5: Boss Arena room missing gate to next floor");
                         const Vec3 exitStage = worldToStage(goalRoom.scene, goalRoom.head, *exitGateWorld);
                         const Vec3 towardExit = exitStage - goalRoom.head.p;
                         goalRoom.head.p.x += towardExit.x * 0.88f;
@@ -3661,6 +3687,1032 @@ int main(int argc,char** argv) try {
                 }
             }
         } catch(const std::exception& e){ throw std::runtime_error(std::string("Test J (Rec14 Mechanics): ")+e.what()); }
+
+        // ===================================================================
+        // K. VR Verticality Locomotion Regressions:
+        //    1. Vertical elevator rides smoothly lower -> upper -> lower + opposite-level recall (>= 2.2 m).
+        //    2. One-way drop descends smoothly under gravity (>= 1.6 m), lands with thud SFX & no death,
+        //       keeps held gear stable, and blocks walking straight back up.
+        //    3. Tall ladder (>= 2.4 m) climbs cleanly from both sides + gravity release mid-shaft.
+        //    4. Spiraling staircase (>= 2.0 m) & sloped ramp (>= 1.1 m) track smooth monotonic elevation.
+        //    5. Low masonry crawl-under archway (BodyMove::Duck) blocks standing and passes when ducked.
+        // ===================================================================
+        try {
+            const float kw=2.8f,kd=2.6f;
+            dungeon::DungeonLayout probe(137,{kw,kd});
+            int elevRoom=-1,dropRoom=-1,tallLadderRoom=-1,spiralRoom=-1,rampRoom=-1,duckRoom=-1;
+            auto checkRoom=[&](int r){
+                if(!probe.containsRoom(r))return;
+                probe.enter(r);
+                const auto& rm=probe.room();
+                if(elevRoom<0 && rm.carrier && rm.carrier->travelSpan()>=2.4f && r!=8)elevRoom=r;
+                if(dropRoom<0 && rm.dropLedge && rm.oneWayDrop && rm.dropLedge->dropHeight()>=1.6f)dropRoom=r;
+                if(tallLadderRoom<0 && rm.obstacle.kind==dungeon::BodyMove::Ladder && rm.obstacle.rise>=2.4f)tallLadderRoom=r;
+                if(spiralRoom<0 && rm.spiralStair && rm.spiralStair->rise()>=2.0f)spiralRoom=r;
+                if(rampRoom<0 && rm.slopedRamp && rm.slopedRamp->rise()>=1.1f)rampRoom=r;
+                if(duckRoom<0 && rm.obstacle.kind==dungeon::BodyMove::Duck)duckRoom=r;
+            };
+            const auto wc=probe.wingCounts();
+            for(int d=0;d<8;++d){
+                checkRoom(dungeon::DungeonLayout::junctionRoom(2*d,0,2));
+                for(int w:{2*d,2*d+1})
+                    for(int ord=0;ord<wc[w];++ord)
+                        checkRoom(dungeon::DungeonLayout::passage(w,ord));
+            }
+            for(int r=0;r<128;++r)checkRoom(r);
+            require(elevRoom>=0,"K1: failed to find vertical elevator room with >= 2.4 m travel");
+            require(dropRoom>=0,"K2: failed to find one-way drop room with >= 1.6 m drop");
+            require(tallLadderRoom>=0,"K3: failed to find tall ladder room with >= 2.4 m rise");
+            require(spiralRoom>=0,"K4a: failed to find spiral staircase room with >= 2.0 m rise");
+            require(rampRoom>=0,"K4b: failed to find sloped stone ramp room with >= 1.1 m rise");
+            require(duckRoom>=0,"K5: failed to find low masonry crawl-under archway room");
+
+            auto stageFromWorld=[](const ControlsScene& sc,iron::Vec3 wp){
+                const auto o=sc.worldView(hands::Pose{});
+                return iron::rotate(hands::inverse(o.q),wp-o.p);
+            };
+            auto clearChamber=[](ControlsScene& sc,int roomId,bool dropHands=false){
+                auto ck=sc.checkpoint();
+                ck["dungeon"]["cleared"].push_back(roomId);
+                if(dropHands){
+                    for(auto& item:ck["items"])if(item["place"]=="hand"){item["place"]="ground";item["slot"]=0;}
+                }
+                sc.restore(ck);
+                if(roomId<dungeon::DungeonLayout::roomIdLimit){
+                    auto ck2=sc.checkpoint();
+                    ck2["dungeon"]["cleared"].push_back(roomId+dungeon::DungeonLayout::roomIdLimit);
+                    try{sc.restore(ck2);}catch(...){}
+                }
+            };
+
+            // K1. Vertical Elevator ride up, clean disembark, ride back down, & opposite-level recall
+            {
+                ControlsScene es(argv[1]);
+                es.setSurgicalEnabled(true);
+                es.startDungeon(137,kw,kd,elevRoom,std::nullopt);
+                clearChamber(es,elevRoom);
+                const auto route=es.physicalRoute();
+                require(route.size()>=2,"K1: elevator physical route too short");
+                hands::Pose h{route.front(),{}};h.p.y=1.66f;
+                std::array<hands::Input,2> in{};
+                es.frame(1.f/60.f,h,in,false);
+                require(es.elevatorActive() && es.elevatorTravelSpanM()>=2.2f,
+                        "K1: elevator not active or travel span < 2.2 m");
+                const float startDeckY=es.elevatorDeckY();
+                const float startEyeY=es.worldView(h).p.y;
+                const auto* nav=es.navigationLayout();
+                require(nav && nav->carrier(),"K1: missing carrier on elevator room");
+                const auto carInit=*nav->carrier();
+                // Sample densely along physicalRoute() (which maps cleanly through routeGain)
+                std::vector<iron::Vec3> denseRoute;
+                for(size_t seg=1;seg<route.size();++seg){
+                    for(int s=0;s<24;++s){
+                        const float u=float(s)/24.f;
+                        denseRoute.push_back(route[seg-1]+(route[seg]-route[seg-1])*u);
+                    }
+                }
+                denseRoute.push_back(route.back());
+                // Walk smoothly along physicalRoute() until squarely inside the elevator deck
+                size_t deckIdx=0;
+                for(size_t idx=1;idx<denseRoute.size();++idx){
+                    h.p={denseRoute[idx].x,1.66f,denseRoute[idx].z};
+                    es.frame(1.f/60.f,h,in,false);
+                    deckIdx=idx;
+                    const auto wh=es.worldView(h).p;
+                    if(carInit.contains(wh,-carInit.halfWidth*.25f))break;
+                }
+                // Wait briefly for boarding dockDelay + full smooth ascent
+                bool sawMoving=false,sawAboard=false,sawStartSfx=false,sawDockSfx=false;
+                float prevEyeY=es.worldView(h).p.y;
+                float maxFrameStep=0.f;
+                for(int f=0;f<360;++f){
+                    es.frame(1.f/60.f,h,in,false);
+                    const float eyeY=es.worldView(h).p.y;
+                    maxFrameStep=std::max(maxFrameStep,std::abs(eyeY-prevEyeY));
+                    prevEyeY=eyeY;
+                    sawMoving|=es.elevatorMoving();
+                    sawAboard|=es.elevatorAboard();
+                    for(const auto& sfxEv:es.takeSounds()){
+                        if(sfxEv.path.find("lift_ratchet_start")!=std::string::npos)sawStartSfx=true;
+                        if(sfxEv.path.find("lift_cage_dock")!=std::string::npos)sawDockSfx=true;
+                    }
+                    if(sawMoving && !es.elevatorMoving())break;
+                }
+                const float topDeckY=es.elevatorDeckY();
+                const float topEyeY=es.worldView(h).p.y;
+                require(sawMoving && sawAboard,"K1: stepping onto elevator deck did not board and start moving");
+                require(topDeckY-startDeckY>=2.2f && topEyeY-startEyeY>=2.2f,
+                        "K1: elevator ascent elevation change < 2.2 m");
+                require(maxFrameStep<.08f,"K1: elevator camera tracking jittered (> 8 cm in single frame)");
+                require(sawStartSfx && sawDockSfx,"K1: elevator ascent did not emit mechanical start and dock SFX");
+                require(es.dropLandingCount()==0,"K1: elevator motion falsely triggered gravity drop");
+
+                // Clean disembark onto upper landing by continuing along physicalRoute()
+                size_t upperIdx=deckIdx;
+                for(size_t idx=deckIdx+1;idx+1<denseRoute.size() && es.chamber()==elevRoom;++idx){
+                    h.p={denseRoute[idx].x,1.66f,denseRoute[idx].z};
+                    es.frame(1.f/60.f,h,in,false);
+                    upperIdx=idx;
+                    if(!es.elevatorAboard())break;
+                }
+                require(es.chamber()==elevRoom && !es.elevatorAboard(),
+                        "K1: stepping onto upper landing did not disembark cleanly");
+                require(std::abs(es.worldView(h).p.y-(topDeckY+1.66f))<.12f,
+                        "K1: upper landing eye height misaligned after disembark");
+
+                // Ride back down from upper landing to lower landing
+                for(size_t idx=upperIdx;idx>deckIdx;--idx){
+                    h.p={denseRoute[idx-1].x,1.66f,denseRoute[idx-1].z};
+                    es.frame(1.f/60.f,h,in,false);
+                }
+                bool sawDescend=false;
+                for(int f=0;f<360;++f){
+                    es.frame(1.f/60.f,h,in,false);
+                    sawDescend|=es.elevatorMoving();
+                    if(sawDescend && !es.elevatorMoving())break;
+                }
+                require(sawDescend && es.elevatorAboard() && std::abs(es.elevatorDeckY()-startDeckY)<.05f,
+                        "K1: elevator did not carry rider smoothly back down to lower landing");
+
+                // Disembark to lower landing, send lift to upper via callElevator(true),
+                // let it arrive at upper, then auto-recall back down to player's lower landing!
+                for(size_t idx=deckIdx;idx>1;--idx){
+                    h.p={denseRoute[idx-1].x,1.66f,denseRoute[idx-1].z};
+                    es.frame(1.f/60.f,h,in,false);
+                    if(!es.elevatorAboard())break;
+                }
+                require(!es.elevatorAboard(),"K1: failed to disembark onto lower landing");
+                require(es.callElevator(true),"K1: callElevator(true) failed");
+                for(int f=0;f<420;++f){
+                    es.frame(1.f/60.f,h,in,false);
+                    if(es.elevatorDeckY()>=topDeckY-.05f)break;
+                }
+                if(!(es.elevatorDeckY()>=topDeckY-.05f)){
+                    throw std::runtime_error("K1: elevator recall to upper landing did not arrive (deckY="+
+                        std::to_string(es.elevatorDeckY())+" topY="+std::to_string(topDeckY)+
+                        " moving="+std::to_string(es.elevatorMoving())+" aboard="+std::to_string(es.elevatorAboard())+
+                        " hp="+std::to_string(es.playerHealth())+" paused="+std::to_string(es.menuOpen())+
+                        " room="+std::to_string(es.chamber())+" elevRoom="+std::to_string(elevRoom)+")");
+                }
+                // Player is waiting on the lower landing -> automatic recall must bring lift back down!
+                for(int f=0;f<420;++f){
+                    es.frame(1.f/60.f,h,in,false);
+                    if(!es.elevatorMoving() && es.elevatorDeckY()<=startDeckY+.05f)break;
+                }
+                if(!(es.elevatorDeckY()<=startDeckY+.05f)){
+                    const auto* cNow=es.navigationLayout()->carrier();
+                    const auto fw=es.worldView(h).p;
+                    throw std::runtime_error("K1: opposite-level auto-recall failed (deckY="+std::to_string(es.elevatorDeckY())+
+                        " startY="+std::to_string(startDeckY)+" topY="+std::to_string(topDeckY)+
+                        " moving="+std::to_string(es.elevatorMoving())+" aboard="+std::to_string(es.elevatorAboard())+
+                        " hp="+std::to_string(es.playerHealth())+" paused="+std::to_string(es.menuOpen())+
+                        " room="+std::to_string(es.chamber())+
+                        " upper="+std::to_string(cNow?cNow->upperLanding(fw):-1)+
+                        " dist="+std::to_string(cNow?std::hypot(fw.x-cNow->center.x,fw.z-cNow->center.z):-1.f)+
+                        " prog="+std::to_string(cNow?cNow->progress:-1.f)+")");
+                }
+            }
+
+            // K2. Higher One-Way Drop: smooth gravity descent >= 1.6 m, landing thud SFX,
+            //     zero unfair death, stable held lantern, and strictly blocked from walking back up!
+            {
+                ControlsScene ds(argv[1]);
+                ds.setSurgicalEnabled(true);
+                ds.startDungeon(137,kw,kd,dropRoom,LampKind::WatchBeam);
+                clearChamber(ds,dropRoom);
+                const auto route=ds.physicalRoute();
+                require(route.size()>=2,"K2: one-way drop physical route too short");
+                hands::Pose h{route.front(),{}};h.p.y=1.66f;
+                std::array<hands::Input,2> in{};
+                in[0].grip=hands::Pose{h.p+iron::Vec3{-.24f,-.45f,-.30f},{}};
+                in[1].grip=hands::Pose{h.p+iron::Vec3{.24f,-.45f,-.30f},{}};
+                ds.frame(1.f/60.f,h,in,false);
+                const auto* nav=ds.navigationLayout();
+                require(nav && nav->room().dropLedge && nav->room().oneWayDrop,"K2: missing one-way dropLedge");
+                const auto ledge=*nav->room().dropLedge;
+                const float upperEyeY=ds.worldView(h).p.y;
+                const int hpBefore=ds.playerHealth();
+                require(ledge.dropHeight()>=1.6f,"K2: drop ledge height < 1.6 m");
+                ds.takeSounds();
+
+                // Walk smoothly across the drop lip from upper ledge -> lower chamber
+                bool sawFalling=false;
+                bool sawLandSfx=false;
+                float midAirOffset=0.f;
+                int fallingFrames=0;
+                std::string k2Trace;
+                for(size_t seg=1;seg<route.size() && ds.chamber()==dropRoom;++seg){
+                    for(int st=1;st<=28 && ds.chamber()==dropRoom;++st){
+                        const float u=float(st)/28.f;
+                        const iron::Vec3 pt=route[seg-1]+(route[seg]-route[seg-1])*u;
+                        h.p={pt.x,1.66f,pt.z};
+                        in[0].grip=hands::Pose{h.p+iron::Vec3{-.24f,-.45f,-.30f},{}};
+                        in[1].grip=hands::Pose{h.p+iron::Vec3{.24f,-.45f,-.30f},{}};
+                        ds.frame(1.f/60.f,h,in,false);
+                        if(st==1 || st==14 || st==28 || ds.chamber()!=dropRoom){
+                            const auto wp=ds.worldView(h).p;
+                            k2Trace+="[s"+std::to_string(seg)+"."+std::to_string(st)+" r="+std::to_string(ds.chamber())+
+                                " y="+std::to_string(wp.y)+" sd="+std::to_string(ledge.side(wp))+" f="+std::to_string(ds.dropFalling())+"] ";
+                        }
+                        if(ds.dropFalling()){
+                            sawFalling=true;
+                            ++fallingFrames;
+                            midAirOffset=std::max(midAirOffset,ds.dropVisualOffsetM());
+                        }
+                        for(const auto& ev:ds.takeSounds())
+                            if(ev.path.find("land")!=std::string::npos)sawLandSfx=true;
+                        if(sawFalling)break;
+                    }
+                    if(sawFalling)break;
+                }
+                if(!(sawFalling && midAirOffset>=1.4f)){
+                    const auto endW=ds.worldView(h).p;
+                    throw std::runtime_error("K2: stepping off one-way drop ledge did not initiate smooth gravity descent (sawFalling="+
+                        std::to_string(sawFalling)+" midAir="+std::to_string(midAirOffset)+
+                        " upperEyeY="+std::to_string(upperEyeY)+" endEyeY="+std::to_string(endW.y)+
+                        " sideEnd="+std::to_string(ledge.side(endW))+" dropH="+std::to_string(ledge.dropHeight())+
+                        " room="+std::to_string(ds.chamber())+" dropRoom="+std::to_string(dropRoom)+
+                        " lands="+std::to_string(ds.dropLandingCount())+" trace="+k2Trace+")");
+                }
+                // Let gravity complete the descent and knee-absorb settle
+                for(int f=0;f<100;++f){
+                    ds.frame(1.f/60.f,h,in,false);
+                    if(ds.dropFalling())++fallingFrames;
+                    for(const auto& ev:ds.takeSounds())
+                        if(ev.path.find("land")!=std::string::npos)sawLandSfx=true;
+                }
+                const float lowerEyeY=ds.worldView(h).p.y;
+                require(fallingFrames>=15,"K2: drop snapped too fast instead of smooth gravity integration");
+                require(!ds.dropFalling() && ds.dropLandingCount()>=1 && ds.lastDropLandingM()>=1.6f,
+                        "K2: gravity drop did not record a clean landing >= 1.6 m");
+                require(upperEyeY-lowerEyeY>=1.6f,"K2: net vertical descent < 1.6 m");
+                require(sawLandSfx,"K2: drop landing did not emit thud/land SFX");
+                require(ds.playerHealth()==hpBefore,"K2: designed dungeon drop must not cause unfair death/damage");
+                require(ds.activeLanternStateCode()>0,"K2: held lantern state destabilized across drop");
+
+                // Attempt to walk STRAIGHT BACK UP the one-way cliff toward route.front() -> MUST stay at lowY!
+                const iron::Vec3 droppedStage=h.p;
+                for(int s=1;s<=36;++s){
+                    const float u=float(s)/36.f;
+                    h.p={droppedStage.x+(route.front().x-droppedStage.x)*u,1.66f,
+                         droppedStage.z+(route.front().z-droppedStage.z)*u};
+                    ds.frame(1.f/60.f,h,in,false);
+                }
+                require(ds.chamber()==dropRoom,"K2: walking back up one-way drop wrongly exited upper entry gate");
+                require(ds.worldView(h).p.y<upperEyeY-1.2f,
+                        "K2: player was able to walk/bounce back up the one-way drop cliff!");
+            }
+
+            // K3. Tall Ladder (>= 2.4 m): full climb both sides + mid-shaft release gravity (no upward snap)
+            {
+                ControlsScene ts(argv[1]);
+                ts.setSurgicalEnabled(true);
+                ts.startDungeon(137,kw,kd,tallLadderRoom,std::nullopt);
+                clearChamber(ts,tallLadderRoom,true);
+                const auto route=ts.physicalRoute();
+                hands::Pose h{route.front(),{}};h.p.y=1.66f;
+                std::array<hands::Input,2> in{};
+                ts.frame(1.f/60.f,h,in,false);
+                const auto obs=ts.navigationLayout()->room().obstacle;
+                require(obs.kind==dungeon::BodyMove::Ladder && obs.rise>=2.4f,
+                        "K3: tall ladder rise < 2.4 m");
+                for(size_t seg=1;seg<route.size();++seg){
+                    bool atBase=false;
+                    for(int st=1;st<=28;++st){
+                        const float u=float(st)/28.f;
+                        h.p=route[seg-1]+(route[seg]-route[seg-1])*u;h.p.y=1.66f;
+                        ts.frame(1.f/60.f,h,in,false);
+                        const auto wp=ts.worldView(h).p;
+                        if(std::hypot(wp.x-obs.center.x,wp.z-obs.center.z)<.62f){atBase=true;break;}
+                    }
+                    if(atBase)break;
+                }
+                auto nearestRung=[&](float targetY){
+                    int best=0;float bestDy=std::abs(obs.rung(0).y-targetY);
+                    for(int r=1;r<obs.rungCount();++r){
+                        const float dy=std::abs(obs.rung(r).y-targetY);
+                        if(dy<bestDy){bestDy=dy;best=r;}
+                    }
+                    return best;
+                };
+                const int maxPulls=std::max(16,int(std::ceil(obs.rise/.20f))+4);
+                for(int pull=0;pull<maxPulls && !ts.ladderFarSide();++pull){
+                    const int hIdx=pull&1,other=1-hIdx;
+                    const iron::Vec3 rung=obs.rung(nearestRung(ts.ladderLift()+1.20f));
+                    const iron::Vec3 startSt=stageFromWorld(ts,rung);
+                    in[hIdx].grip=hands::Pose{startSt,{}};in[hIdx].squeeze=0.f;
+                    ts.frame(1.f/60.f,h,in,false);
+                    in[hIdx].squeeze=1.f;ts.frame(1.f/60.f,h,in,false);
+                    in[other].squeeze=0.f;
+                    for(int i=1;i<=16 && !ts.ladderFarSide();++i){
+                        in[hIdx].grip=hands::Pose{startSt-iron::Vec3{0.f,.022f*float(i),0.f},{}};
+                        ts.frame(1.f/60.f,h,in,false);
+                    }
+                }
+                require(ts.ladderFarSide() && ts.ladderLift()>=obs.rise-.02f && ts.ladderLift()>=2.4f,
+                        "K3: failed to climb tall >= 2.4 m ladder from front side to upper landing");
+                // Climb halfway down from far/back side, then release -> MUST fall under gravity, NOT snap upward!
+                in[0].squeeze=0.f;in[1].squeeze=0.f;ts.frame(1.f/60.f,h,in,false);
+                for(int push=0;push<4 && ts.ladderLift()>obs.rise-.90f;++push){
+                    const int hIdx=push&1,other=1-hIdx;
+                    const iron::Vec3 backRung=obs.rung(nearestRung(ts.ladderLift()+.55f))+obs.forward*.17f;
+                    const iron::Vec3 startSt=stageFromWorld(ts,backRung);
+                    in[hIdx].grip=hands::Pose{startSt,{}};in[hIdx].squeeze=0.f;
+                    ts.frame(1.f/60.f,h,in,false);
+                    in[hIdx].squeeze=1.f;ts.frame(1.f/60.f,h,in,false);
+                    in[other].squeeze=0.f;
+                    for(int i=1;i<=16;++i){
+                        in[hIdx].grip=hands::Pose{startSt+iron::Vec3{0.f,.022f*float(i),0.f},{}};
+                        ts.frame(1.f/60.f,h,in,false);
+                    }
+                }
+                const float midShaftLift=ts.ladderLift();
+                require(midShaftLift<obs.rise-.35f,"K3: could not descend mid-shaft from back side");
+                in[0].squeeze=0.f;in[1].squeeze=0.f;
+                for(int f=0;f<90;++f)ts.frame(1.f/60.f,h,in,false);
+                require(!ts.ladderFarSide() && ts.ladderLift()<=.05f,
+                        "K3: releasing mid-shaft on tall ladder did not fall cleanly to bottom floor");
+            }
+
+            // K4. Spiraling Stone Staircase (>= 2.0 m) & Sloped Stone Ramp (>= 1.1 m):
+            //     smooth monotonic elevation tracking with zero snagging and zero spurious drops!
+            auto verifyMonotonicElevation=[&](int targetRoom,float rw,float rd,float minRiseM,bool requireNetEndpoints,const char* label){
+                ControlsScene ms(argv[1]);
+                ms.setSurgicalEnabled(true);
+                ms.startDungeon(137,rw,rd,targetRoom,std::nullopt);
+                clearChamber(ms,targetRoom);
+                const auto route=ms.physicalRoute();
+                require(route.size()>=2,(std::string(label)+": physical route too short").c_str());
+                hands::Pose h{route.front(),{}};h.p.y=1.66f;
+                std::array<hands::Input,2> in{};
+                ms.frame(1.f/60.f,h,in,false);
+                const float yStart=ms.worldView(h).p.y;
+                float yMin=yStart,yMax=yStart,prevY=yStart;
+                float maxStepY=0.f;
+                bool sawStepSfx=false;
+                for(size_t seg=1;seg<route.size() && ms.chamber()==targetRoom;++seg){
+                    for(int st=1;st<=24 && ms.chamber()==targetRoom;++st){
+                        const float u=float(st)/24.f;
+                        // Stop slightly before the final exit gate so we measure full intra-room climb
+                        if(seg+1==route.size() && u>.94f)break;
+                        const iron::Vec3 pt=route[seg-1]+(route[seg]-route[seg-1])*u;
+                        h.p={pt.x,1.66f,pt.z};
+                        ms.frame(1.f/60.f,h,in,false);
+                        const float yNow=ms.worldView(h).p.y;
+                        maxStepY=std::max(maxStepY,std::abs(yNow-prevY));
+                        yMin=std::min(yMin,yNow);
+                        yMax=std::max(yMax,yNow);
+                        prevY=yNow;
+                        for(const auto& ev:ms.takeSounds())
+                            if(ev.path.find("step_")!=std::string::npos)sawStepSfx=true;
+                    }
+                }
+                const float yEnd=prevY;
+                const float spanY=yMax-yMin;
+                const float netChange=std::abs(yEnd-yStart);
+                if(requireNetEndpoints){
+                    require(netChange>=minRiseM,
+                            (std::string(label)+": elevation change "+std::to_string(netChange)+" < "+std::to_string(minRiseM)+
+                             " (room="+std::to_string(targetRoom)+" endRoom="+std::to_string(ms.chamber())+
+                             " yStart="+std::to_string(yStart)+" yEnd="+std::to_string(yEnd)+
+                             " yMin="+std::to_string(yMin)+" yMax="+std::to_string(yMax)+")").c_str());
+                    // Monotonic: total span should match net change within small vestibule tolerance
+                    require(spanY-netChange<.25f,
+                            (std::string(label)+": elevation was not monotonic (span="+std::to_string(spanY)+
+                            ", net="+std::to_string(netChange)+")").c_str());
+                }else{
+                    require(spanY>=minRiseM,
+                            (std::string(label)+": continuous ramp elevation span "+std::to_string(spanY)+
+                             " < "+std::to_string(minRiseM)).c_str());
+                }
+                require(maxStepY<.35f,
+                        (std::string(label)+": sudden vertical jump/snag detected ("+std::to_string(maxStepY)+" m/frame)").c_str());
+                require(ms.dropLandingCount()==0 && !ms.dropFalling(),
+                        (std::string(label)+": smooth stairs/ramp falsely triggered gravity drop").c_str());
+                require(sawStepSfx,(std::string(label)+": walking stairs/ramp did not emit footstep SFX").c_str());
+            };
+            verifyMonotonicElevation(spiralRoom,kw,kd,2.0f,true,"K4a (SpiralStair 2.8x2.6)");
+            verifyMonotonicElevation(rampRoom,kw,kd,1.1f,false,"K4b (SlopedRamp 2.8x2.6)");
+            {
+                // Also verify strict single-direction monotonic climb on a straight cloister sloped stone ramp (2.4x2.4)
+                dungeon::DungeonLayout cloisterProbe(137,{2.4f,2.4f});
+                const int straightRamp=dungeon::DungeonLayout::passage(0,4);
+                cloisterProbe.enter(straightRamp);
+                require(cloisterProbe.room().slopedRamp && cloisterProbe.room().slopedRamp->rise()>=1.1f,
+                        "K4c: expected straight sloped stone ramp on 2.4x2.4 cloister");
+                verifyMonotonicElevation(straightRamp,2.4f,2.4f,1.1f,true,"K4c (SlopedRamp 2.4x2.4 monotonic)");
+            }
+
+            // K5. Low Masonry Crawl-Under Archway (BodyMove::Duck):
+            //     blocks standing upright (1.66 m), passes smoothly when ducking (1.08 m) without snagging!
+            {
+                ControlsScene cs(argv[1]);
+                cs.setSurgicalEnabled(true);
+                cs.startDungeon(137,kw,kd,duckRoom,std::nullopt);
+                clearChamber(cs,duckRoom);
+                const auto route=cs.physicalRoute();
+                hands::Pose h{route.front(),{}};h.p.y=1.66f;
+                std::array<hands::Input,2> in{};
+                cs.frame(1.f/60.f,h,in,false);
+                const auto obs=cs.navigationLayout()->room().obstacle;
+                require(obs.kind==dungeon::BodyMove::Duck && obs.clearance>1.10f && obs.clearance<1.30f,
+                        "K5: unexpected crawl-under archway clearance");
+                // Attempt to walk through standing upright -> MUST be blocked on near side!
+                for(size_t seg=1;seg<route.size();++seg){
+                    for(int st=1;st<=24;++st){
+                        const float u=float(st)/24.f;
+                        const iron::Vec3 pt=route[seg-1]+(route[seg]-route[seg-1])*u;
+                        h.p={pt.x,1.66f,pt.z};
+                        cs.frame(1.f/60.f,h,in,false);
+                    }
+                }
+                require(cs.chamber()==duckRoom && obs.side(cs.worldView(h).p)<=0.f,
+                        "K5: standing upright (1.66 m) wrongly passed through low masonry crawl-under arch");
+                // Return to approach, duck below arch clearance (1.08 m), and walk smoothly underneath!
+                h.p={route.front().x,1.08f,route.front().z};
+                cs.frame(1.f/60.f,h,in,false);
+                bool passedArch=false;
+                for(size_t seg=1;seg<route.size();++seg){
+                    for(int st=1;st<=28;++st){
+                        const float u=float(st)/28.f;
+                        const iron::Vec3 pt=route[seg-1]+(route[seg]-route[seg-1])*u;
+                        h.p={pt.x,1.08f,pt.z};
+                        cs.frame(1.f/60.f,h,in,false);
+                        require(cs.jumpVaultLiftM()<1e-4f,"K5: ducking under crawl arch fired spurious jump vault");
+                        if(cs.chamber()!=duckRoom || obs.side(cs.worldView(h).p)>obs.halfDepth+.05f){
+                            passedArch=true;
+                            break;
+                        }
+                    }
+                    if(passedArch)break;
+                }
+                require(passedArch,"K5: ducking (1.08 m) under low masonry crawl-under archway snagged/failed to pass");
+            }
+        } catch(const std::exception& e){ throw std::runtime_error(std::string("Test K (VR Verticality): ")+e.what()); }
+
+        // Test N: All 8 Floor Bosses MD3 multi-surface loading, Boss Arena cover, & Descent Gate lock/unlock
+        try {
+            // N1. Verify all 8 floor bosses load cleanly with 6 named surfaces, 7 tags, 64 frames, and valid masking.
+            {
+                PsxAssets assets(argv[1]);
+                require(assets.hasBosses() && assets.bossCount() == 8,
+                        "N1: PsxAssets must load all 8 floor bosses from prototypes/psx_boss_roster/manifest.json");
+                constexpr std::array<const char*, 6> requiredSurfaces{
+                    "torso_base", "core_seal", "weapon_arm", "offhand_arm", "head_crown", "legs_lower"
+                };
+                constexpr std::array<const char*, 7> requiredTags{
+                    "tag_origin", "tag_center", "tag_head", "tag_weapon", "tag_offhand", "tag_core", "tag_legs"
+                };
+                constexpr std::array<const char*, 8> requiredClips{
+                    "rest", "idle", "stalk", "strike_heavy", "phase_enrage", "stagger", "sever_recoil", "corpse"
+                };
+                for (int f = 0; f < 8; ++f) {
+                    const std::string expectedId = "boss_floor_0" + std::to_string(f + 1);
+                    require(assets.bossIdForFloor(f) == expectedId,
+                            ("N1: floor " + std::to_string(f) + " boss ID mismatch").c_str());
+                    const auto& bm = assets.bossForFloor(f);
+                    require(bm.frameCount() == 64,
+                            ("N1: " + expectedId + " must have 64 frames").c_str());
+                    require(bm.surfaceCount() == 6,
+                            ("N1: " + expectedId + " must have 6 dismemberment surfaces").c_str());
+                    for (const char* sname : requiredSurfaces) {
+                        require(bm.hasSurface(sname) && bm.surfaceTriangleCount(sname) > 0,
+                                ("N1: " + expectedId + " missing surface " + sname).c_str());
+                    }
+                    for (const char* tname : requiredTags) {
+                        require(bm.hasTag(tname),
+                                ("N1: " + expectedId + " missing tag " + tname).c_str());
+                    }
+                    for (const char* cname : requiredClips) {
+                        require(bm.hasClip(cname),
+                                ("N1: " + expectedId + " missing clip " + cname).c_str());
+                    }
+                    RelicBatches fullBatch{}, maskedBatch{};
+                    const size_t fullTris = bm.placeMasked(fullBatch, Pose{}, 0.f, 1.f, BossSurfaceAll);
+                    const uint32_t noWeaponMask = BossSurfaceAll & ~BossSurfaceWeaponArm;
+                    const size_t noWeaponTris = bm.placeMasked(maskedBatch, Pose{}, 0.f, 1.f, noWeaponMask);
+                    require(fullTris == bm.totalTriangleCount() && fullTris <= 4800,
+                            ("N1: " + expectedId + " full triangle count invalid").c_str());
+                    require(noWeaponTris + bm.surfaceTriangleCount("weapon_arm") == fullTris,
+                            ("N1: " + expectedId + " hiding weapon_arm did not omit exact weapon_arm triangles").c_str());
+                }
+            }
+
+            // N2. Boss Arena spawns floor boss, populates >= 4 intact cover slots, and seals Next-Floor Descent Gate until defeat!
+            {
+                Trace bossTrace(argv[1]);
+                bossTrace.scene.setSurgicalEnabled(true);
+                const int arenaRoom = dungeon::DungeonLayout::bossArenaRoom(0);
+                bossTrace.scene.startDungeon(42, 2.8f, 2.6f, arenaRoom, LampKind::WatchBeam);
+                bossTrace.tick(4);
+                require(bossTrace.scene.bossArenaActive() && bossTrace.scene.bossAlive(),
+                        "N2: entering Floor 0 Boss Arena must spawn live boss_floor_01");
+                require(bossTrace.scene.bossId() == "boss_floor_01" && bossTrace.scene.bossStage() == 1,
+                        "N2: Floor 0 Boss Arena must spawn boss_floor_01 in Stage 1");
+                require(bossTrace.scene.bossSurfaceVisibilityMask() == BossSurfaceAll,
+                        "N2: intact Stage 1 boss must have all 6 surfaces visible");
+                require(bossTrace.scene.bossLastRenderedTriangles() > 0,
+                        "N2: live boss MD3 must emit triangles into scene batches");
+                require(bossTrace.scene.arenaCoverCount() >= 4,
+                        "N2: Boss Arena must initialize >= 4 destructible cover slots");
+                for (size_t i = 0; i < bossTrace.scene.arenaCoverCount(); ++i) {
+                    require(bossTrace.scene.arenaCoverState(i) == ControlsScene::CoverState::Intact,
+                            "N2: fresh arena cover must start Intact");
+                }
+                require(bossTrace.scene.bossGateSealed(0),
+                        "N2: Floor 0 Next-Floor Descent Gate MUST start sealed while boss lives");
+
+                // Verify checkpoint preserves sealed/unlocked boss gate mask cleanly
+                const auto ckSealed = bossTrace.scene.checkpoint();
+                Trace restored(argv[1]);
+                restored.scene.setSurgicalEnabled(true);
+                restored.scene.startDungeon(42, 2.8f, 2.6f, arenaRoom, LampKind::WatchBeam);
+                restored.scene.restore(ckSealed);
+                restored.tick(2);
+                require(restored.scene.bossGateSealed(0) && restored.scene.bossAlive(),
+                        "N2: restoring sealed boss arena checkpoint must keep boss alive and gate sealed");
+            }
+        } catch(const std::exception& e){ throw std::runtime_error(std::string("Test N (Floor Bosses): ")+e.what()); }
+
+        // Test O: Sewing Room & Smithy End-to-End VR Regression (quest_rec17 fixes)
+        //   O1: Chest loot open + unobstructed placement + VR pickup across Sewing, Smithy & Reliquary (multi-seed + provision cap!)
+        //   O2: Sewing Machine armour acceptance across all 4 slots & multiple PSX armour sets (damaged + undamaged + release-on-bed + proximity hold + worn armour!)
+        //   O3: Smithy weapon & armour acceptance across melee, lever rifles, revolvers & armour (damaged + undamaged + release-on-anvil + trigger + proximity hold!)
+        try {
+            auto toStage=[](const ControlsScene& s,iron::Vec3 wp){
+                const auto o=s.worldView(hands::Pose{});
+                return iron::rotate(hands::inverse(o.q),wp-o.p);
+            };
+            auto clearHands=[](ControlsScene& s){
+                auto ck=s.checkpoint();
+                int nextPackSlot=0;
+                std::set<int> usedPack;
+                for(const auto& row:ck.at("items"))
+                    if(row.at("place")=="pack")usedPack.insert(row.at("slot").get<int>());
+                for(auto& row:ck.at("items")){
+                    if(row.at("place")=="hand"){
+                        if(row.at("key")=="pilgrim_lantern"){
+                            row["place"]="lantern_hook";row["slot"]=0;
+                        }else{
+                            while(usedPack.contains(nextPackSlot))++nextPackSlot;
+                            if(nextPackSlot<8){
+                                row["place"]="pack";row["slot"]=nextPackSlot;usedPack.insert(nextPackSlot);
+                            }else{
+                                row["place"]="ground";row["slot"]=0;
+                            }
+                        }
+                    }
+                }
+                s.restore(ck);
+            };
+            auto findServiceChamber=[&](uint32_t seed,dungeon::Service targetSvc){
+                for(int floor=0;floor<3;++floor){
+                    for(int slot=2;slot<5;++slot){
+                        const int id=dungeon::DungeonLayout::annex(floor,slot);
+                        if(dungeon::DungeonLayout::serviceFor(seed,id)==targetSvc)return id;
+                    }
+                }
+                return -1;
+            };
+
+            // O1. Sewing, Smithy, Dining & Landmark chest loot pickup across 3 seeds + full provision-cap stress test!
+            for(uint32_t seed:{137u,824u,2026u}){
+                const int sewingId=findServiceChamber(seed,dungeon::Service::Sewing);
+                const int smithyId=findServiceChamber(seed,dungeon::Service::Smithy);
+                const int diningId=findServiceChamber(seed,dungeon::Service::Dining);
+                require(sewingId>=0 && smithyId>=0 && diningId>=0,
+                        "O1: failed to locate Sewing, Smithy, and Dining annexes for seed");
+                for(int cid:{sewingId,smithyId,diningId,0}){
+                    for(bool capProvisions:{false,true}){
+                        ControlsScene s(argv[1]);
+                        s.setSurgicalEnabled(true);
+                        s.startDungeon(seed,2.8f,2.6f,cid,std::nullopt);
+                        clearHands(s);
+                        if(capProvisions){
+                            auto ck=s.checkpoint();
+                            uint64_t maxId=0;
+                            std::set<int> usedPack;
+                            for(const auto& row:ck.at("items")){
+                                maxId=std::max(maxId,row.at("id").get<uint64_t>());
+                                if(row.at("place")=="pack")usedPack.insert(row.at("slot").get<int>());
+                            }
+                            int phials=0,salts=0;
+                            for(const auto& row:ck.at("items")){
+                                if(row.at("place")!="ground"){
+                                    if(row.at("key")=="mercy_phial")++phials;
+                                    if(row.at("key")=="salt_purse")++salts;
+                                }
+                            }
+                            auto addPack=[&](const char* key){
+                                int sl=0;while(usedPack.contains(sl))++sl;
+                                usedPack.insert(sl);
+                                ck["items"].push_back({{"id",++maxId},{"key",key},{"place","pack"},{"slot",sl},{"position",{0,0,0}}});
+                            };
+                            while(phials++<Inventory::provisionLimit)addPack("mercy_phial");
+                            while(salts++<Inventory::provisionLimit)addPack("salt_purse");
+                            ck["champion"]["health"]["current"]=55;
+                            s.restore(ck);
+                        }
+                        const auto route=s.physicalRoute();
+                        hands::Pose h{route.front(),{}};h.p.y=1.66f;
+                        std::array<hands::Input,2> in{};
+                        in[0].grip=hands::Pose{{-.3f,1.2f,-.3f},{}};
+                        in[1].grip=hands::Pose{{.3f,1.2f,-.3f},{}};
+                        s.frame(1.f/60.f,h,in,false);
+                        const auto latch=s.chestLatch();
+                        require(latch.has_value(),"O1: Sewing/Smithy/Reliquary room missing chest latch");
+                        const auto* nav=s.navigationLayout();
+                        require(nav!=nullptr,"O1: missing navigation layout");
+                        // Open chest with right hand grip
+                        in[1].grip=hands::Pose{toStage(s,*latch),{}};
+                        in[1].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                        in[1].squeeze=1.f;s.frame(1.f/60.f,h,in,false);
+                        in[1].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                        const auto loot=s.currentRoomGroundLootPositions();
+                        require(!loot.empty(),"O1: opening safe chest did not spawn loot");
+                        for(const auto& lp:loot){
+                            require(nav->room().walkable(lp),"O1: chest loot spawned outside walkable room floor");
+                            require(std::hypot(lp.x-latch->x,lp.z-latch->z)<=.42f,
+                                    "O1: chest loot drifted too far from chest");
+                            if(const auto* art=s.architectureArt(); art && art->service){
+                                require(std::hypot(lp.x-art->service->foot.x,lp.z-art->service->foot.z)>=.45f,
+                                        "O1: chest loot clipped into service station");
+                            }
+                        }
+                        // Grab & collect EVERY spawned loot piece with VR hand!
+                        for(size_t li=0;li<loot.size();++li){
+                            const auto curLoot=s.currentRoomGroundLootPositions();
+                            require(!curLoot.empty(),"O1: expected remaining chest loot before grab");
+                            const iron::Vec3 targetPt=curLoot.front()+iron::Vec3{0.f,.06f,0.f};
+                            in[1].grip=hands::Pose{toStage(s,targetPt),{}};
+                            in[1].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                            in[1].squeeze=1.f;s.frame(1.f/60.f,h,in,false);
+                            const auto afterGrab=s.checkpoint();
+                            bool heldNow=false;
+                            for(const auto& row:afterGrab.at("items"))
+                                if(row.at("place")=="hand" && row.at("slot")==1)heldNow=true;
+                            require(heldNow,"O1: VR grip failed to pick up Sewing/Smithy/Reliquary chest loot!");
+                            // Stash or release far away from chest so next loot item can be grabbed cleanly
+                            clearHands(s);
+                            in[1].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                        }
+                        require(s.currentRoomGroundLootPositions().empty(),
+                                "O1: not all spawned chest loot was collectible with VR hand");
+                    }
+                }
+            }
+
+            // O1b. Exact quest_rec17 overflow scenario: pre-existing ground mercy_phial at 55/75 HP with 3 phials in pack!
+            {
+                const int sewingId=findServiceChamber(137u,dungeon::Service::Sewing);
+                ControlsScene s(argv[1]);
+                s.setSurgicalEnabled(true);
+                s.startDungeon(137u,2.8f,2.6f,sewingId,std::nullopt);
+                clearHands(s);
+                const auto route=s.physicalRoute();
+                hands::Pose h{route.front(),{}};h.p.y=1.66f;
+                std::array<hands::Input,2> in{};
+                in[0].grip=hands::Pose{{-.3f,1.2f,-.3f},{}};
+                in[1].grip=hands::Pose{{.3f,1.2f,-.3f},{}};
+                s.frame(1.f/60.f,h,in,false);
+                const iron::Vec3 chestPt=*s.chestLatch()+iron::Vec3{0.f,.15f,0.f};
+                auto ck=s.checkpoint();
+                uint64_t maxId=0;
+                std::set<int> usedPack;
+                int phials=0;
+                for(const auto& row:ck.at("items")){
+                    maxId=std::max(maxId,row.at("id").get<uint64_t>());
+                    if(row.at("place")=="pack")usedPack.insert(row.at("slot").get<int>());
+                    if(row.at("place")!="ground" && row.at("key")=="mercy_phial")++phials;
+                }
+                while(phials++<Inventory::provisionLimit){
+                    int sl=0;while(usedPack.contains(sl))++sl;
+                    usedPack.insert(sl);
+                    ck["items"].push_back({{"id",++maxId},{"key","mercy_phial"},{"place","pack"},{"slot",sl},{"position",{0,0,0}}});
+                }
+                const uint64_t groundPhialId=++maxId;
+                ck["items"].push_back({{"id",groundPhialId},{"key","mercy_phial"},{"place","ground"},{"slot",0},
+                                       {"position",{chestPt.x,chestPt.y,chestPt.z}}});
+                ck["dungeon"]["groundRooms"].push_back({groundPhialId,sewingId});
+                if(!ck["dungeon"].contains("levitatingLoot"))ck["dungeon"]["levitatingLoot"]=Json::array();
+                ck["dungeon"]["levitatingLoot"].push_back(groundPhialId);
+                ck["champion"]["health"]["current"]=55;
+                s.restore(ck);
+                s.frame(1.f/60.f,h,in,false);
+                const int hpBefore=s.playerHealth();
+                in[1].grip=hands::Pose{toStage(s,chestPt+iron::Vec3{0.f,.06f,0.f}),{}};
+                in[1].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                in[1].squeeze=1.f;s.frame(1.f/60.f,h,in,false);
+                require(s.playerHealth()>hpBefore && s.currentRoomGroundLootPositions().empty(),
+                        "O1b: grabbing overflow mercy_phial while wounded did not consume & collect it cleanly");
+            }
+
+            // O2. Sewing Machine Armour Acceptance: all 4 slots, all 6 PSX armour sets, damaged & undamaged,
+            //     two-handed wheel grip, release-onto-bed (never falls through table!), proximity hold, and worn armour!
+            {
+                const int sewingId=findServiceChamber(137u,dungeon::Service::Sewing);
+                require(sewingId>=0,"O2: missing Sewing room on seed 137");
+                ControlsScene s(argv[1]);
+                s.setSurgicalEnabled(true);
+                s.startDungeon(137u,2.8f,2.6f,sewingId,std::nullopt);
+                require(s.serviceKindName()=="sewing" && s.serviceWorkPoint() && s.serviceToolPoint(),
+                        "O2: Sewing room missing service work/tool anchors");
+                const iron::Vec3 workPt=*s.serviceWorkPoint();
+                const iron::Vec3 toolPt=*s.serviceToolPoint();
+                const auto* art=s.architectureArt();
+                require(art && art->service,"O2: missing service mount");
+                // Anchor alignment check against rendered needle (x=+0.14,y=0.87,z=-0.10) & flywheel (x=-0.292,y=1.055,z=-0.073)
+                require(iron::length(workPt-art->service->point(.14f,.87f,-.10f))<.01f,
+                        "O2: Sewing work() drifted from visual needle bed");
+                require(iron::length(toolPt-art->service->point(-.292f,1.055f,-.073f))<.01f,
+                        "O2: Sewing tool() drifted from visual brass wheel");
+
+                const auto route=s.physicalRoute();
+                hands::Pose h{route.front(),{}};h.p.y=1.66f;
+                std::array<hands::Input,2> in{};
+                in[0].grip=hands::Pose{{-.3f,1.2f,-.3f},{}};
+                in[1].grip=hands::Pose{{.3f,1.2f,-.3f},{}};
+                s.frame(1.f/60.f,h,in,false);
+
+                auto injectHandItem=[&](const std::string& key,int handSlot,int durability)->uint64_t{
+                    clearHands(s);
+                    auto ck=s.checkpoint();
+                    uint64_t maxId=0;
+                    for(const auto& row:ck.at("items"))maxId=std::max(maxId,row.at("id").get<uint64_t>());
+                    const uint64_t nid=++maxId;
+                    Json entry{{"id",nid},{"key",key},{"place","hand"},{"slot",handSlot},{"position",{0,0,0}}};
+                    if(durability<100)entry["durability"]=durability;
+                    ck["items"].push_back(entry);
+                    s.restore(ck);
+                    s.takeSounds();
+                    return nid;
+                };
+                auto itemDurability=[&](uint64_t id){
+                    const auto ck=s.checkpoint();
+                    for(const auto& row:ck.at("items"))
+                        if(row.at("id").get<uint64_t>()==id)return row.value("durability",100);
+                    return -1;
+                };
+
+                // O2a: All 6 PSX armour sets across all 4 slots (damaged -> mended to 100 + SFX + VFX)
+                const std::array<std::string,6> armourCases{
+                    "candle_novice/head","gutter_lamplighter/body","blind_suturer/arms",
+                    "reliquary_escort/legs","gate_custodian/body","moon_paladin/head"
+                };
+                for(const auto& akey:armourCases){
+                    const uint64_t aid=injectHandItem(akey,1,30);
+                    const int craftsBefore=s.workroomCraftCount();
+                    in[1].grip=hands::Pose{toStage(s,workPt),{}};in[1].squeeze=0.f;in[1].trigger=0.f;
+                    in[0].grip=hands::Pose{toStage(s,toolPt),{}};in[0].squeeze=0.f;in[0].trigger=0.f;
+                    s.frame(1.f/60.f,h,in,false);
+                    in[0].squeeze=1.f;s.frame(1.f/60.f,h,in,false);
+                    in[0].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                    const auto snds=s.takeSounds();
+                    require(itemDurability(aid)==100,"O2a: Sewing Machine failed to mend damaged armour "+akey);
+                    require(s.itemReinforced(aid) && s.workroomCraftCount()>craftsBefore,
+                            "O2a: Sewing Machine did not record craft/reinforce for "+akey);
+                    require(!snds.empty() && s.activeFlashCount()>0,
+                            "O2a: Sewing Machine emitted no SFX/VFX feedback for "+akey);
+                }
+
+                // O2b: Undamaged (100 durability) armour piece + trigger on brass wheel -> accepted & reinforced cleanly!
+                {
+                    const uint64_t aid=injectHandItem("moon_paladin/arms",1,100);
+                    const int craftsBefore=s.workroomCraftCount();
+                    in[1].grip=hands::Pose{toStage(s,workPt),{}};in[1].squeeze=0.f;in[1].trigger=0.f;
+                    in[0].grip=hands::Pose{toStage(s,toolPt),{}};in[0].squeeze=0.f;in[0].trigger=0.f;
+                    s.frame(1.f/60.f,h,in,false);
+                    in[0].trigger=1.f;s.frame(1.f/60.f,h,in,false);
+                    in[0].trigger=0.f;s.frame(1.f/60.f,h,in,false);
+                    const auto snds=s.takeSounds();
+                    require(itemDurability(aid)==100 && s.itemReinforced(aid) && s.workroomCraftCount()>craftsBefore,
+                            "O2b: Sewing Machine rejected undamaged 100-durability armour or trigger on wheel");
+                    require(!snds.empty(),"O2b: Sewing Machine emitted no SFX for undamaged armour reinforcement");
+                }
+
+                // O2c: Release armour onto sewing bed (exact quest_rec17 gesture!) -> stays seated, mends to 100, grabbable back!
+                {
+                    clearHands(s);
+                    auto ck=s.checkpoint();
+                    uint64_t maxId=0;
+                    for(const auto& row:ck.at("items"))maxId=std::max(maxId,row.at("id").get<uint64_t>());
+                    const uint64_t aid=++maxId;
+                    const iron::Vec3 dropSpot=workPt+art->service->inward*.35f;
+                    ck["items"].push_back({{"id",aid},{"key","blind_suturer/body"},{"place","ground"},{"slot",0},
+                                           {"durability",25},{"position",{dropSpot.x,dropSpot.y,dropSpot.z}}});
+                    ck["dungeon"]["groundRooms"].push_back({aid,sewingId});
+                    if(!ck["dungeon"].contains("levitatingLoot"))ck["dungeon"]["levitatingLoot"]=Json::array();
+                    ck["dungeon"]["levitatingLoot"].push_back(aid);
+                    s.restore(ck);
+                    s.frame(1.f/60.f,h,in,false);
+                    // Pick up armour (sets drag=true), move to sewing needle bed, RELEASE grip!
+                    const int craftsBefore=s.workroomCraftCount();
+                    in[1].grip=hands::Pose{toStage(s,dropSpot+iron::Vec3{0.f,.06f,0.f}),{}};
+                    in[1].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                    in[1].squeeze=1.f;s.frame(1.f/60.f,h,in,false);
+                    in[1].grip=hands::Pose{toStage(s,workPt),{}};
+                    s.frame(1.f/60.f,h,in,false);
+                    s.takeSounds();
+                    in[1].squeeze=0.f; // RELEASE onto sewing bed!
+                    for(int f=0;f<30;++f)s.frame(1.f/60.f,h,in,false);
+                    const auto afterRest=s.checkpoint();
+                    bool seatedOnBed=false;
+                    for(const auto& row:afterRest.at("items")){
+                        if(row.at("id").get<uint64_t>()==aid){
+                            const auto pos=row.at("position").get<std::array<float,3>>();
+                            require(row.at("place")=="ground" && pos[1]>=workPt.y-.08f,
+                                    "O2c: released armour fell through the sewing table instead of resting on the bed!");
+                            require(row.value("durability",100)==100 && s.itemReinforced(aid) && s.workroomCraftCount()>craftsBefore,
+                                    "O2c: armour rested on sewing bed was not mended to 100");
+                            seatedOnBed=true;
+                        }
+                    }
+                    require(seatedOnBed,"O2c: armour disappeared after releasing onto sewing bed");
+                    // Grab mended armour cleanly right back off the sewing bed!
+                    in[1].grip=hands::Pose{toStage(s,workPt+iron::Vec3{0.f,.04f,0.f}),{}};
+                    in[1].squeeze=1.f;s.frame(1.f/60.f,h,in,false);
+                    bool reclaimed=false;
+                    const auto afterRegrab=s.checkpoint();
+                    for(const auto& row:afterRegrab.at("items"))
+                        if(row.at("id").get<uint64_t>()==aid && row.at("place")=="hand" && row.at("slot")==1)reclaimed=true;
+                    require(reclaimed,"O2c: could not grab mended armour back off sewing bed");
+                    in[1].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                }
+
+                // O2d: Proximity hold (0.5s steady hold under needle) AND worn damaged armour mend on wheel grip!
+                {
+                    const uint64_t aid=injectHandItem("reliquary_escort/arms",1,40);
+                    in[0].grip=hands::Pose{{-.3f,1.2f,-.3f},{}};in[0].squeeze=0.f;in[0].trigger=0.f;
+                    in[1].grip=hands::Pose{toStage(s,workPt),{}};in[1].squeeze=0.f;in[1].trigger=0.f;
+                    for(int f=0;f<35;++f)s.frame(1.f/60.f,h,in,false);
+                    require(itemDurability(aid)==100 && s.itemReinforced(aid),
+                            "O2d: steady proximity hold under sewing needle did not mend held armour");
+
+                    // Worn damaged armour with empty hands + wheel grip
+                    clearHands(s);
+                    auto ck=s.checkpoint();
+                    uint64_t wornId=0;
+                    for(auto& row:ck.at("items")){
+                        if(row.at("place")=="worn" && row.at("slot")==int(BodyPart::Arms)){
+                            row["durability"]=35;wornId=row.at("id").get<uint64_t>();
+                        }
+                    }
+                    if(!wornId){
+                        uint64_t maxId=0;
+                        for(const auto& row:ck.at("items"))maxId=std::max(maxId,row.at("id").get<uint64_t>());
+                        wornId=++maxId;
+                        ck["items"].push_back({{"id",wornId},{"key","candle_novice/arms"},{"place","worn"},
+                                               {"slot",int(BodyPart::Arms)},{"durability",35},{"position",{0,0,0}}});
+                    }
+                    s.restore(ck);
+                    in[1].grip=hands::Pose{{.3f,1.2f,-.3f},{}};in[1].squeeze=0.f;
+                    in[0].grip=hands::Pose{toStage(s,toolPt),{}};in[0].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                    in[0].squeeze=1.f;s.frame(1.f/60.f,h,in,false);
+                    in[0].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                    require(itemDurability(wornId)==100,"O2d: Sewing Machine wheel grip failed to mend worn damaged armour");
+                }
+            }
+
+            // O3. Smithy Weapon & Armour Acceptance: melee weapons, lever rifles, revolvers, armour,
+            //     anvil anchor alignment, release-on-anvil, trigger hone, and proximity hold!
+            {
+                const int smithyId=findServiceChamber(137u,dungeon::Service::Smithy);
+                require(smithyId>=0,"O3: missing Smithy room on seed 137");
+                ControlsScene s(argv[1]);
+                s.setSurgicalEnabled(true);
+                s.startDungeon(137u,2.8f,2.6f,smithyId,std::nullopt);
+                require(s.serviceKindName()=="smithy" && s.serviceWorkPoint() && s.serviceToolPoint(),
+                        "O3: Smithy room missing service work/tool anchors");
+                const iron::Vec3 workPt=*s.serviceWorkPoint();
+                const iron::Vec3 toolPt=*s.serviceToolPoint();
+                const auto* art=s.architectureArt();
+                require(art && art->service,"O3: missing Smithy service mount");
+                require(iron::length(workPt-art->service->point(.08f,.92f,-.095f))<.01f,
+                        "O3: Smithy work() drifted from visual anvil face");
+                require(iron::length(toolPt-art->service->point(-.28f,.94f,-.08f))<.01f,
+                        "O3: Smithy tool() drifted from visual hammer");
+
+                const auto route=s.physicalRoute();
+                hands::Pose h{route.front(),{}};h.p.y=1.66f;
+                std::array<hands::Input,2> in{};
+                in[0].grip=hands::Pose{{-.3f,1.2f,-.3f},{}};
+                in[1].grip=hands::Pose{{.3f,1.2f,-.3f},{}};
+                s.frame(1.f/60.f,h,in,false);
+
+                auto injectHandItem=[&](const std::string& key,int handSlot,int durability,bool isRanged=false)->uint64_t{
+                    clearHands(s);
+                    auto ck=s.checkpoint();
+                    uint64_t maxId=0;
+                    for(const auto& row:ck.at("items"))maxId=std::max(maxId,row.at("id").get<uint64_t>());
+                    const uint64_t nid=++maxId;
+                    Json entry{{"id",nid},{"key",key},{"place","hand"},{"slot",handSlot},{"position",{0,0,0}}};
+                    if(!isRanged && durability<100)entry["durability"]=durability;
+                    ck["items"].push_back(entry);
+                    s.restore(ck);
+                    s.takeSounds();
+                    return nid;
+                };
+                auto itemDurability=[&](uint64_t id){
+                    const auto ck=s.checkpoint();
+                    for(const auto& row:ck.at("items"))
+                        if(row.at("id").get<uint64_t>()==id)return row.value("durability",100);
+                    return -1;
+                };
+
+                // O3a: Multiple CC0 MD3 melee weapons (blunted -> honed to 100 + anvil clang SFX + sparks)
+                for(const std::string& wkey:{"sainted_sabre","hourhand_rapier","pallid_moon","requiem_crook"}){
+                    const uint64_t wid=injectHandItem(wkey,1,25);
+                    const int craftsBefore=s.workroomCraftCount();
+                    in[1].grip=hands::Pose{toStage(s,workPt),{}};in[1].squeeze=0.f;in[1].trigger=0.f;
+                    in[0].grip=hands::Pose{toStage(s,toolPt),{}};in[0].squeeze=0.f;in[0].trigger=0.f;
+                    s.frame(1.f/60.f,h,in,false);
+                    in[0].squeeze=1.f;s.frame(1.f/60.f,h,in,false);
+                    in[0].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                    const auto snds=s.takeSounds();
+                    require(itemDurability(wid)==100 && s.itemReinforced(wid) && s.workroomCraftCount()>craftsBefore,
+                            "O3a: Smithy failed to hone blunted melee weapon "+wkey);
+                    require(!snds.empty() && s.activeFlashCount()>0,
+                            "O3a: Smithy emitted no anvil SFX/VFX for "+wkey);
+                }
+
+                // O3b: Ranged weapons (lever rifle + revolver) accepted & tempered at Smithy!
+                for(const std::string& rkey:{"abbey_positive","baroness_glass"}){
+                    const uint64_t rid=injectHandItem(rkey,1,100,true);
+                    const int craftsBefore=s.workroomCraftCount();
+                    in[1].grip=hands::Pose{toStage(s,workPt),{}};in[1].squeeze=0.f;in[1].trigger=0.f;
+                    in[0].grip=hands::Pose{toStage(s,toolPt),{}};in[0].squeeze=0.f;in[0].trigger=0.f;
+                    s.frame(1.f/60.f,h,in,false);
+                    in[0].trigger=1.f;s.frame(1.f/60.f,h,in,false);
+                    in[0].trigger=0.f;s.frame(1.f/60.f,h,in,false);
+                    const auto snds=s.takeSounds();
+                    require(s.itemReinforced(rid) && s.workroomCraftCount()>craftsBefore && !snds.empty(),
+                            "O3b: Smithy rejected ranged weapon "+rkey);
+                }
+
+                // O3c: Armour rested/released onto Smithy anvil -> stays seated, repaired to 100, grabbable back!
+                {
+                    clearHands(s);
+                    auto ck=s.checkpoint();
+                    uint64_t maxId=0;
+                    for(const auto& row:ck.at("items"))maxId=std::max(maxId,row.at("id").get<uint64_t>());
+                    const uint64_t aid=++maxId;
+                    const iron::Vec3 dropSpot=workPt+art->service->inward*.35f;
+                    ck["items"].push_back({{"id",aid},{"key","gate_custodian/body"},{"place","ground"},{"slot",0},
+                                           {"durability",28},{"position",{dropSpot.x,dropSpot.y,dropSpot.z}}});
+                    ck["dungeon"]["groundRooms"].push_back({aid,smithyId});
+                    if(!ck["dungeon"].contains("levitatingLoot"))ck["dungeon"]["levitatingLoot"]=Json::array();
+                    ck["dungeon"]["levitatingLoot"].push_back(aid);
+                    s.restore(ck);
+                    s.frame(1.f/60.f,h,in,false);
+                    const int craftsBefore=s.workroomCraftCount();
+                    in[1].grip=hands::Pose{toStage(s,dropSpot+iron::Vec3{0.f,.06f,0.f}),{}};
+                    in[1].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                    in[1].squeeze=1.f;s.frame(1.f/60.f,h,in,false);
+                    in[1].grip=hands::Pose{toStage(s,workPt),{}};
+                    s.frame(1.f/60.f,h,in,false);
+                    in[1].squeeze=0.f;
+                    for(int f=0;f<30;++f)s.frame(1.f/60.f,h,in,false);
+                    bool onAnvil=false;
+                    const auto afterAnvilRest=s.checkpoint();
+                    for(const auto& row:afterAnvilRest.at("items")){
+                        if(row.at("id").get<uint64_t>()==aid){
+                            const auto pos=row.at("position").get<std::array<float,3>>();
+                            require(row.at("place")=="ground" && pos[1]>=workPt.y-.08f &&
+                                    row.value("durability",100)==100 && s.itemReinforced(aid) && s.workroomCraftCount()>craftsBefore,
+                                    "O3c: armour released on Smithy anvil fell through or failed to repair");
+                            onAnvil=true;
+                        }
+                    }
+                    require(onAnvil,"O3c: armour missing after resting on Smithy anvil");
+                    in[1].grip=hands::Pose{toStage(s,workPt+iron::Vec3{0.f,.04f,0.f}),{}};
+                    in[1].squeeze=1.f;s.frame(1.f/60.f,h,in,false);
+                    bool picked=false;
+                    const auto afterAnvilGrab=s.checkpoint();
+                    for(const auto& row:afterAnvilGrab.at("items"))
+                        if(row.at("id").get<uint64_t>()==aid && row.at("place")=="hand" && row.at("slot")==1)picked=true;
+                    require(picked,"O3c: could not grab repaired armour back off Smithy anvil");
+                    in[1].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
+                }
+
+                // O3d: One-handed trigger hone AND proximity hold on Smithy anvil!
+                {
+                    const uint64_t wid1=injectHandItem("bone_ladder",1,40);
+                    in[0].grip=hands::Pose{{-.3f,1.2f,-.3f},{}};in[0].squeeze=0.f;in[0].trigger=0.f;
+                    in[1].grip=hands::Pose{toStage(s,workPt),{}};in[1].squeeze=0.f;in[1].trigger=0.f;
+                    s.frame(1.f/60.f,h,in,false);
+                    in[1].trigger=1.f;s.frame(1.f/60.f,h,in,false);
+                    in[1].trigger=0.f;s.frame(1.f/60.f,h,in,false);
+                    require(itemDurability(wid1)==100 && s.itemReinforced(wid1),
+                            "O3d: one-handed trigger on Smithy anvil did not restore melee weapon");
+
+                    const uint64_t wid2=injectHandItem("twilight_shear",1,45);
+                    in[1].grip=hands::Pose{toStage(s,workPt),{}};in[1].squeeze=0.f;in[1].trigger=0.f;
+                    for(int f=0;f<35;++f)s.frame(1.f/60.f,h,in,false);
+                    require(itemDurability(wid2)==100 && s.itemReinforced(wid2),
+                            "O3d: steady proximity hold on Smithy anvil did not hone melee weapon");
+                }
+            }
+        } catch(const std::exception& e){ throw std::runtime_error(std::string("Test O (Sewing & Smithy): ")+e.what()); }
     }
     std::cout<<"Backpack draw, doll equip, drop, pickup, shoulder stash, dual draw, firing and focus gates passed\n";
     return 0;

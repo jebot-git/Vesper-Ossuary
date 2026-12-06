@@ -70,6 +70,16 @@ public:
     bool ladderGripping() const;
     float ladderLift() const;
     bool ladderFarSide() const;
+    bool elevatorActive() const;
+    bool elevatorAboard() const;
+    bool elevatorMoving() const;
+    float elevatorDeckY() const;
+    float elevatorTravelSpanM() const;
+    bool callElevator(bool toUpper);
+    bool dropFalling() const;
+    float dropVisualOffsetM() const;
+    int dropLandingCount() const;
+    float lastDropLandingM() const;
     float gravityWellAngleRad() const;
     bool gravityWellActive() const;
     float gravityWorldRollRad() const;
@@ -239,10 +249,43 @@ public:
     int residentInjury() const;
     std::optional<iron::Vec3> chestLatch() const;
     std::optional<iron::Vec3> renderedPsxChestLid() const;
+    std::string serviceKindName() const;
+    std::optional<iron::Vec3> serviceWorkPoint() const;
+    std::optional<iron::Vec3> serviceToolPoint() const;
+    int workroomCraftCount() const;
+    bool itemReinforced(uint64_t id) const;
     std::vector<HostileProjectile> hostileProjectiles() const;
     bool residentPresent() const;
     iron::Vec3 residentCenter() const;
     int targetGuard() const;
+
+    // Multistage Floor Boss & Multi-Surface MD3 Dismemberment inspection
+    bool bossArenaActive() const;
+    bool bossAlive() const;
+    int bossFloor() const;
+    std::string bossId() const;
+    int bossStage() const;
+    float bossHealth() const;
+    float bossMaxHealth() const;
+    bool bossCoreSealExposed() const;
+    uint32_t bossSurfaceVisibilityMask() const;
+    size_t bossLastRenderedTriangles() const;
+    std::string bossCurrentMoveName() const;
+    bool bossGateSealed(int floor = -1) const;
+    float bossPostureDropM() const;
+    std::optional<iron::Vec3> bossWorldFoot() const;
+    std::optional<iron::Vec3> bossTagWorldPos(std::string_view tagName) const;
+    bool bossCoreInDirectFov() const;
+
+    // Destructible Arena Cover inspection
+    enum class CoverState : uint8_t { Intact = 0, Damaged = 1, Shattered = 2 };
+    size_t arenaCoverCount() const;
+    CoverState arenaCoverState(size_t index) const;
+    float arenaCoverHealth(size_t index) const;
+    std::optional<iron::Vec3> arenaCoverPosition(size_t index) const;
+    int arenaCoverBlockedProjectiles() const;
+    int arenaCoverShatteredCount() const;
+    size_t arenaCoverDebrisCount() const;
 private:
     struct State;
     std::unique_ptr<State> state;

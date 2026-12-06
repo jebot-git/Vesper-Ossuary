@@ -121,9 +121,9 @@ struct Walkthrough {
         }
         require(points.size()>=2,"no walking route");
         size_t deckStop=points.size();
-        if(chamber==8){
+        if(plan.carrier()){
             const auto* cage=plan.carrier();
-            require(cage!=nullptr,"pump room lacks carrier geometry");
+            require(cage!=nullptr,"elevator room lacks carrier geometry");
             const auto target=plan.stagePath(chamber).front()+
                 plan.galleryStageDelta(cage->center-room.path.front());
             float best=std::numeric_limits<float>::max();
@@ -137,7 +137,7 @@ struct Walkthrough {
                 const float distance=length(offset-delta*t);
                 if(distance<best){best=distance;deckStop=i;stagePoint=points[i-1]+(points[i]-points[i-1])*t;}
             }
-            require(deckStop<points.size() && best<.001f,"route misses pump deck centre");
+            require(deckStop<points.size() && best<.001f,"route misses elevator deck centre");
             points.insert(points.begin()+deckStop,stagePoint);
         }
         for(size_t i=0;i<points.size();++i){
@@ -155,13 +155,16 @@ struct Walkthrough {
                 const auto& obstacle=room.obstacle;
                 const auto eye=scene.worldView(head);
                 if(obstacle.kind!=dungeon::BodyMove::Walk && std::abs(obstacle.side(eye.p))<.34f){
+                    if(obstacle.kind==dungeon::BodyMove::Duck)head.p.y=1.08f;
                     if(obstacle.kind==dungeon::BodyMove::Hop){tick();head.p.y+=.12f;}
                     if(obstacle.kind==dungeon::BodyMove::Ladder){
                         const auto rest=offsets[0];
-                        for(int stroke=0;stroke<6;++stroke){
+                        const int maxStrokes=std::max(14,int(std::ceil(obstacle.rise/.20f))+6);
+                        for(int stroke=0;stroke<maxStrokes;++stroke){
                             const auto lift=scene.checkpoint()["dungeon"]["obstacle"]["lift"].get<float>();
                             if(lift>=obstacle.rise-.001f)break;
-                            const auto rung=obstacle.rung(int(std::round((1.2f+lift-.30f)/.27f)));
+                            const int rIdx=std::clamp(int(std::round((1.2f+lift-.30f)/.27f)),0,std::max(0,obstacle.rungCount()-1));
+                            const auto rung=obstacle.rung(rIdx);
                             handWorld(0,rung,false);handWorld(0,rung,true);
                             for(int pull=0;pull<6;++pull){offsets[0].y-=.047f;tick();}
                             inputs[0].squeeze=0;tick();
@@ -175,8 +178,8 @@ struct Walkthrough {
             }
             if(i==deckStop) {
                 const auto low=scene.worldView(head);
-                tick(85); // the rider's measured stage pose stays fixed during the lift
-                require(scene.worldView(head).p.y-low.p.y>.8f,"pump cage did not carry the tracked view");
+                tick(95); // the rider's measured stage pose stays fixed during the lift
+                require(scene.worldView(head).p.y-low.p.y>.8f,"elevator did not carry the tracked view");
             } else tick();
             if(scene.chamber()!=chamber || scene.dungeonComplete())return;
             if(inspectLamp)checkEmitter(1,LampKind::BlueSalt);
@@ -222,6 +225,31 @@ void serviceRooms(const char* root){
             require(std::any_of(items.begin(),items.end(),[&](const auto& row){
                 return row.at("key")==key && row.at("place")=="hand" && row.value("durability",100)==100;
             }),"station failed to repair the held instance");
+            // Verify ServiceMount work()/tool() stay aligned with visible anvil/hammer and needle/flywheel.
+            const auto expectedWork=site.kind==dungeon::Service::Smithy
+                ? site.point(.08f,.92f,-.095f) : site.point(.14f,.87f,-.10f);
+            const auto expectedTool=site.kind==dungeon::Service::Smithy
+                ? site.point(-.28f,.94f,-.08f) : site.point(-.292f,1.055f,-.073f);
+            require(iron::length(site.work()-expectedWork)<.005f && iron::length(site.tool()-expectedTool)<.005f,
+                "service work/tool anchor drifted from visible station furniture");
+            // Open vault chest in Sewing & Smithy rooms and verify every loot item is unobstructed & grabbable!
+            const auto latch=w.scene.chestLatch().value();
+            const auto beforeChest=w.scene.checkpoint();
+            w.handWorld(0,latch,false);w.handWorld(0,latch,true);w.handWorld(0,latch,false);
+            const auto afterChest=w.scene.checkpoint();
+            require(afterChest.at("items").size()>beforeChest.at("items").size(),
+                "service room chest did not spawn loot");
+            const auto newLoot=afterChest.at("items").at(beforeChest.at("items").size());
+            const auto lp=newLoot.at("position").get<std::array<float,3>>();
+            const Vec3 lootVec{lp[0],lp[1],lp[2]};
+            require(layout.room().walkable(lootVec) && std::hypot(lootVec.x-site.foot.x,lootVec.z-site.foot.z)>=.45f,
+                "service room chest loot spawned outside walkable floor or inside station");
+            w.handWorld(0,lootVec+Vec3{0.f,.05f,0.f},false);
+            w.handWorld(0,lootVec+Vec3{0.f,.05f,0.f},true);
+            const auto afterGrab=w.scene.checkpoint();
+            require(std::any_of(afterGrab.at("items").begin(),afterGrab.at("items").end(),[&](const auto& row){
+                return row.at("id")==newLoot.at("id") && row.at("place")=="hand" && row.at("slot")==0;
+            }),"service room chest loot could not be collected by VR hand");
         }
     }
     require(found.size()==3,"missing seeded service");
@@ -302,10 +330,16 @@ void continuousThreshold(const char* root){
     require(iron::dot(forward,expected)>.999f,"portal yaw failed to settle");
 }
 void incenseLantern(const char* root){
-    for(int start:{0,dungeon::DungeonLayout::roomId(0,9)}){
+    for(int start:{0,dungeon::DungeonLayout::bossArenaRoom(0)}){
         dungeon::DungeonLayout map(137,{2,1.5f});map.enter(start);
         Walkthrough crossing(root);
         crossing.scene.startDungeon(137,2,1.5f,start,LampKind::Tallow);
+        if(dungeon::DungeonLayout::isBossArena(start)){
+            map.unlockBossGate(0);
+            auto doc=crossing.scene.checkpoint();
+            doc["dungeon"]["cleared"].push_back(start);
+            crossing.scene.restore(doc);
+        }
         crossing.head.p=crossing.scene.physicalRoute().front();crossing.head.p.y=1.66f;
         crossing.tick(2);crossing.checkEmitter(0,LampKind::Tallow);
         float height=0;crossing.climbRoute(map,2,1.5f,height,false);
@@ -751,7 +785,7 @@ void galleryEncounters(const char* root){
                 if(!Layout::sameHall(priorRoom,room))++previous;
                 priorRoom=room;
                 require(station==previous && station<=total,"forward threshold numbering skipped a station");
-                if(Layout::slot(room)==9)require(station==total,"floor exit has wrong station");
+                if(Layout::isBossArena(room))require(station==total,"boss arena has wrong station");
             }
             const int lastPatrol=width==2.f || width==2.4f?7:1;
             for(int n=1;n<=lastPatrol;n+=3){
@@ -1191,7 +1225,7 @@ void run(const char* root) {
     auto completed=walker.scene.checkpoint();
     walker.scene.startDungeon(91,width,depth);walker.tick();
     walker.scene.restore(completed);walker.tick();
-    require(walker.scene.dungeonComplete() && walker.scene.chamber()==23,"completion lost after restore");
+    require(walker.scene.dungeonComplete() && walker.scene.chamber()==dungeon::DungeonLayout::finalRoom,"completion lost after restore");
 }
 }
 namespace {
@@ -1418,10 +1452,17 @@ void falseMirrorEncounter(const char* root){
     ControlsArt art(root);r.refresh(art);
     require(r.art.mirror && !r.inhabited && falseGlassRoll(4,chamber),"false mirror fixture missing");
     const auto m=*r.art.mirror;
-    const Vec3 p=m.center+m.inward*1.55f;
+    const auto& room=r.layout.room();
+    Vec3 p=m.center+m.inward*1.55f;
+    if(!room.walkable(p) || !room.lineOfSight(m.center+m.inward*.12f,p)){
+        const Vec3 along{-m.inward.z,0.f,m.inward.x};
+        for(float s:{1.f,-1.f}){
+            const Vec3 cand=m.center+m.inward*.95f+along*(s*1.15f);
+            if(room.walkable(cand) && room.lineOfSight(m.center+m.inward*.12f,cand)){p=cand;break;}
+        }
+    }
     const auto d=m.center-p;
     const Pose head{p,iron::angles(std::atan2(-d.x,-d.z),std::atan2(d.y,std::hypot(d.x,d.z)))};
-    const auto& room=r.layout.room();
     GlassAmbush ambush;
     auto reveal=[&](LampKind lamp,Vec3 forward){
         DungeonLighting l;l.addHand(lamp,p,forward);
@@ -1515,6 +1556,7 @@ void auditSpecialRoomGlyphsAndUnseededProduction(const char* root){
             inspectRooms.insert(L::roomId(d,0));
             inspectRooms.insert(L::roomId(d,5));
             inspectRooms.insert(L::roomId(d,9));
+            inspectRooms.insert(L::bossArenaRoom(d));
             inspectRooms.insert(L::annex(d,0));
             inspectRooms.insert(L::reliquary(d));
             for(int a=2;a<L::annexesPerFloor;++a){
@@ -2476,6 +2518,70 @@ void auditThreeWeatherModesAndThunderSync(const char* root){
     }
 }
 
+void auditVerticalityRunAndVistas(const char* root){
+    using Layout=dungeon::DungeonLayout;
+    for(uint32_t seed:{42u,137u,777u,999u}){
+        DungeonRun r(root,seed,2.4f,2.4f,0,false);
+        const std::array<int,6> showcase{
+            Layout::passage(1,1),            // Masonry crawl-under stone archway
+            Layout::passage(0,3),            // Spiraling stone staircase (>= 2.4 m)
+            Layout::passage(0,4),            // Sloped stone ramp (>= 1.4 m)
+            Layout::roomId(0,7),             // Taller ladder shaft (>= 2.6 m)
+            Layout::junctionRoom(0,0,2),     // One-way drop chamber (>= 1.95 m)
+            Layout::passage(1,2)             // Vertical Gothic elevator (>= 2.6 m)
+        };
+        for(int id:showcase){
+            r.layout.enter(id);
+            r.refreshArt();
+            require(!r.art.mesh.empty() && !r.art.vistas.empty(),
+                    "verticality showcase chamber missing architecture or vistas");
+            for(const auto& v:r.art.vistas){
+                require(v.count>0 && v.first+v.count<=r.art.beyond.size(),
+                        "verticality showcase chamber emitted empty/out-of-bounds vista");
+            }
+        }
+    }
+}
+
+void auditBossArenaRunAndUnlock(const char* root){
+    using Layout=dungeon::DungeonLayout;
+    ControlsArt library(root);
+    int checked=0;
+    for(uint32_t seed:{42u,137u,777u,999u}){
+        for(auto area:{dungeon::Playspace{2.0f,1.5f},dungeon::Playspace{2.4f,2.4f},
+                       dungeon::Playspace{2.8f,2.6f},dungeon::Playspace{4.0f,4.0f}}){
+            DungeonRun r(root,seed,area.width,area.depth,0,false);
+            for(int d=0;d<8;++d){
+                const int arenaId=Layout::bossArenaRoom(d);
+                r.layout.enter(arenaId);
+                require(r.isBossArena() && r.isBossArena(arenaId) && r.bossFloor()==d,
+                        "DungeonRun boss arena accessors mismatch");
+                require(r.bossGateSealed() && r.bossGateSealed(d),
+                        "DungeonRun boss gate did not start sealed");
+                require(r.bossObstacles().size()==4,"DungeonRun missing 4 Boss Arena stone columns");
+                require(r.bossCoverSlots().size()>=4 && r.bossCoverSlots().size()<=6,
+                        "DungeonRun missing 4-6 destructible BossCoverSlots");
+                require(r.layout.room().walkable(r.bossSpawnPoint()),
+                        "DungeonRun bossSpawnPoint not walkable");
+                require(r.refresh(library),"DungeonRun::refresh did not build fresh Boss Arena");
+                require(!r.enemyPresent(),"Boss Arena unexpectedly spawned generic hallway resident");
+                require(!r.art.mesh.empty() && !r.art.vistas.empty(),
+                        "Boss Arena missing architecture mesh or portal vistas");
+                const size_t sealedVerts=r.art.mesh.size();
+                const uint64_t revBefore=r.layout.revision();
+                require(r.unlockBossGate(d),"DungeonRun::unlockBossGate returned false");
+                require(!r.bossGateSealed() && !r.bossGateSealed(d),"DungeonRun gate stayed sealed after unlock");
+                require(r.layout.revision()>revBefore,"unlockBossGate did not bump layout revision");
+                require(r.art.mesh.size()!=sealedVerts,"unlockBossGate did not rebuild arena gate mesh");
+                // Leave generation behind revision so ControlsScene::frame() detects the mesh change.
+                require(r.refresh(library),"DungeonRun::refresh did not flag revision bump after unlockBossGate");
+                ++checked;
+            }
+        }
+    }
+    require(checked==128,"Boss Arena DungeonRun regression covered unexpected count");
+}
+
 int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_dungeon_run ROOT");
     reciprocalVistaFixture(argv[1]);
@@ -2489,6 +2595,8 @@ int main(int argc,char** argv) try {
     auditRec16FreshSeedAndOutdoorGatehouses(argv[1]);
     auditThreeWeatherModesAndThunderSync(argv[1]);
     auditSpecialRoomGlyphsAndUnseededProduction(argv[1]);
+    auditVerticalityRunAndVistas(argv[1]);
+    auditBossArenaRunAndUnlock(argv[1]);
     {
         Walkthrough w(argv[1]);w.scene.startDungeon(137,1,2);w.tick(2);
         const auto latch=w.scene.chestLatch().value();const auto before=w.scene.checkpoint();

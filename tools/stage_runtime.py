@@ -165,6 +165,29 @@ def stage(destination, engine):
         target = destination / decor_pack / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(source, target)
+    # Stage the 8 multi-surface Saturn/PSX floor bosses (manifest + 8 MD3s + 8 TGA skins).
+    boss_pack = Path("prototypes/psx_boss_roster")
+    boss_manifest = ROOT / boss_pack / "manifest.json"
+    if not boss_manifest.is_file():
+        raise ValueError(f"Missing PSX boss roster manifest: {boss_manifest}")
+    boss_data = json.loads(boss_manifest.read_text())
+    boss_entries = boss_data.get("bosses", [])
+    if len(boss_entries) != 8 or len({b["id"] for b in boss_entries}) != 8:
+        raise ValueError(f"Expected 8 unique PSX floor bosses, found {len(boss_entries)}")
+    boss_files = {Path("manifest.json")}
+    for entry in boss_entries:
+        boss_files.add(Path(entry["model"]))
+        skins = entry.get("skins", [entry["skin"]] if "skin" in entry else [])
+        if not skins:
+            raise ValueError(f"Missing PSX boss skin: {entry['model']}")
+        boss_files.update(Path(skin) for skin in skins)
+    for relative in sorted(boss_files):
+        source = (ROOT / boss_pack / relative).resolve()
+        if relative.is_absolute() or not source.is_relative_to((ROOT / boss_pack).resolve()) or not source.is_file():
+            raise ValueError(f"Invalid PSX boss asset: {relative}")
+        target = destination / boss_pack / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copy2(source, target)
     licenses = destination / "licenses"
     licenses.mkdir(exist_ok=True)
     for name in ("jplspatial", "libmysofa", "zlib", "json"):
