@@ -9,10 +9,13 @@
 #define GL_GLEXT_PROTOTYPES 1
 #endif
 
-#include <SDL2/SDL.h>
-#include <openxr/openxr.h>
+#include "openxr_gl_platform.hpp"
+#ifdef None
+#undef None
+#endif
 #ifdef __ANDROID__
-#include <GLES3/gl3.h>
+#include <android/log.h>
+#include "quest_atlas.hpp"
 #else
 #include <GL/gl.h>
 #include <GL/glext.h>
@@ -32,13 +35,16 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -47,6 +53,22 @@ using namespace vesper;
 using namespace vesper::city;
 using namespace vesper::vr;
 namespace fs = std::filesystem;
+
+void cityLogInfo(const std::string& msg) {
+#ifdef __ANDROID__
+    __android_log_print(ANDROID_LOG_INFO, "VesperCity", "%s", msg.c_str());
+#else
+    std::cout << msg << std::endl;
+#endif
+}
+
+void cityLogError(const std::string& msg) {
+#ifdef __ANDROID__
+    __android_log_print(ANDROID_LOG_ERROR, "VesperCity", "%s", msg.c_str());
+#else
+    std::cerr << msg << std::endl;
+#endif
+}
 
 std::string toLower(std::string s) {
     for (char& ch : s) ch = char(std::tolower(static_cast<unsigned char>(ch)));
@@ -122,7 +144,17 @@ class CityGL {
     }
 
     static void loadPngTexture(GLuint id, const fs::path& path, bool mask = false) {
-#ifndef __ANDROID__
+#ifdef __ANDROID__
+        const auto image = decodeQuestAtlas(path, mask);
+        const auto& pixels = image.pixels;
+        glBindTexture(GL_TEXTURE_2D, id);
+        glTexImage2D(GL_TEXTURE_2D, 0, mask ? GL_R8 : GL_RGBA8,
+                     image.width, image.height, 0,
+                     mask ? GL_RED : GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+        filterMipmaps(GL_TEXTURE_2D, 3, GL_NEAREST, path.filename().string());
+#else
         png_image image{};
         image.version = PNG_IMAGE_VERSION;
         if (!png_image_begin_read_from_file(&image, path.string().c_str()))
@@ -141,8 +173,6 @@ class CityGL {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
         filterMipmaps(GL_TEXTURE_2D, 3, GL_NEAREST, path.filename().string());
         png_image_free(&image);
-#else
-        (void)id; (void)path; (void)mask;
 #endif
     }
 
@@ -717,10 +747,650 @@ void saveFramebuffer(const fs::path& outputPath, int w, int h) {
 #endif
 }
 
+constexpr auto cityStereo = XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO;
+constexpr XrSpaceLocationFlags cityPoseValid =
+    XR_SPACE_LOCATION_POSITION_VALID_BIT | XR_SPACE_LOCATION_ORIENTATION_VALID_BIT;
+constexpr XrViewStateFlags cityViewsValid =
+    XR_VIEW_STATE_POSITION_VALID_BIT | XR_VIEW_STATE_ORIENTATION_VALID_BIT;
+
+void xrCheck(XrResult r, const char* call) {
+    if (XR_FAILED(r))
+        throw std::runtime_error(std::string(call) + " failed (" + std::to_string(r) + ")");
+}
+#define CITY_XR_CALL(expr) xrCheck((expr), #expr)
+
+OutdoorWeather cycleWeatherMode(OutdoorWeather current, int delta) noexcept {
+    constexpr std::array<OutdoorWeather, 3> order{
+        OutdoorWeather::MistyDay, OutdoorWeather::RainyStorm, OutdoorWeather::MoonlitNight
+    };
+    int idx = 0;
+    for (int i = 0; i < 3; ++i) {
+        if (order[i] == current) { idx = i; break; }
+    }
+    return order[(idx + delta + 3) % 3];
+}
+
+struct CityWindow {
+    SDL_Window* window{};
+    SDL_GLContext ctx{};
+
+    void open(int w, int h, bool hidden, bool xrMode) {
+        if (SDL_Init(SDL_INIT_VIDEO) != 0)
+            throw std::runtime_error(std::string("SDL_Init failed: ") + SDL_GetError());
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+#ifdef __ANDROID__
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+#else
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+#endif
+        SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+        window = SDL_CreateWindow(
+            "Vesper City — Gothic Streets",
+            SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+            w, h,
+            SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | (hidden ? SDL_WINDOW_HIDDEN : SDL_WINDOW_SHOWN));
+        if (!window) {
+            SDL_Quit();
+            throw std::runtime_error(std::string("SDL_CreateWindow failed: ") + SDL_GetError());
+        }
+        ctx = SDL_GL_CreateContext(window);
+        if (!ctx) {
+            SDL_DestroyWindow(window);
+            window = nullptr;
+            SDL_Quit();
+            throw std::runtime_error(std::string("SDL_GL_CreateContext failed: ") + SDL_GetError());
+        }
+#if defined(_WIN32)
+        glewExperimental = GL_TRUE;
+        if (glewInit() != GLEW_OK) throw std::runtime_error("GLEW init failed");
+#endif
+        SDL_GL_SetSwapInterval((hidden || xrMode) ? 0 : 1);
+    }
+
+    bool closeRequested() const {
+        SDL_Event ev{};
+        while (SDL_PollEvent(&ev)) {
+            if (ev.type == SDL_QUIT) return true;
+            if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_w && (ev.key.keysym.mod & KMOD_CTRL))
+                return true;
+        }
+        return false;
+    }
+
+    ~CityWindow() {
+        if (ctx) SDL_GL_DeleteContext(ctx);
+        if (window) SDL_DestroyWindow(window);
+        if (ctx || window) SDL_Quit();
+    }
+};
+
+struct CityEye {
+    XrSwapchain chain{};
+    std::vector<xr_platform::SwapchainImage> images;
+    GLuint fbo{}, depth{};
+    int w{}, h{};
+
+    void create(XrSession session, const XrViewConfigurationView& view, int64_t format) {
+        w = int(view.recommendedImageRectWidth);
+        h = int(view.recommendedImageRectHeight);
+        XrSwapchainCreateInfo ci{XR_TYPE_SWAPCHAIN_CREATE_INFO};
+        ci.usageFlags = XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT;
+        ci.format = format;
+        ci.sampleCount = 1;
+        ci.width = uint32_t(w);
+        ci.height = uint32_t(h);
+        ci.faceCount = 1;
+        ci.arraySize = 1;
+        ci.mipCount = 1;
+        CITY_XR_CALL(xrCreateSwapchain(session, &ci, &chain));
+
+        uint32_t count = 0;
+        CITY_XR_CALL(xrEnumerateSwapchainImages(chain, 0, &count, nullptr));
+        images.resize(count, {xr_platform::imageType});
+        CITY_XR_CALL(xrEnumerateSwapchainImages(
+            chain, count, &count, reinterpret_cast<XrSwapchainImageBaseHeader*>(images.data())));
+
+        glGenFramebuffers(1, &fbo);
+        glGenRenderbuffers(1, &depth);
+        glBindRenderbuffer(GL_RENDERBUFFER, depth);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, w, h);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depth);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    }
+
+    void draw(const CityGL& renderer, const CityRun& run, const XrView& worldView, SDL_Window* mirror) const {
+        uint32_t index = 0;
+        XrSwapchainImageAcquireInfo acquire{XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
+        CITY_XR_CALL(xrAcquireSwapchainImage(chain, &acquire, &index));
+        XrSwapchainImageWaitInfo wait{XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO};
+        wait.timeout = XR_INFINITE_DURATION;
+        CITY_XR_CALL(xrWaitSwapchainImage(chain, &wait));
+
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, images.at(index).image, 0);
+        if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+            throw std::runtime_error("Incomplete city stereo eye framebuffer");
+
+        renderer.draw(run, worldView, w, h);
+
+        if (mirror) {
+            int dw = 0, dh = 0;
+            SDL_GL_GetDrawableSize(mirror, &dw, &dh);
+            glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+            glBlitFramebuffer(0, 0, w, h, 0, 0, dw, dh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        }
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glFlush();
+
+        XrSwapchainImageReleaseInfo release{XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO};
+        CITY_XR_CALL(xrReleaseSwapchainImage(chain, &release));
+    }
+
+    void close() {
+        if (fbo) { glDeleteFramebuffers(1, &fbo); fbo = 0; }
+        if (depth) { glDeleteRenderbuffers(1, &depth); depth = 0; }
+        if (chain) { xrDestroySwapchain(chain); chain = XR_NULL_HANDLE; }
+    }
+};
+
+struct CityXR {
+    XrInstance instance{};
+    XrSession session{};
+    XrActionSet actionSet{};
+    XrAction moveAction{};
+    XrAction turnAction{};
+    XrAction weatherNextAction{};
+    XrAction weatherPrevAction{};
+    XrAction reseedXAction{};
+    XrAction reseedYAction{};
+    XrSpace floor{}, head{};
+    XrReferenceSpaceCreateInfo baseFloor{XR_TYPE_REFERENCE_SPACE_CREATE_INFO};
+    XrSessionState state = XR_SESSION_STATE_UNKNOWN;
+    XrEnvironmentBlendMode blend{};
+    std::array<CityEye, 2> eyes{};
+    bool running = false;
+    bool done = false;
+    bool stageFloor = false;
+    bool autoBounds = true;
+    bool latchedBounds = false;
+    XrTime lastTime = 0;
+    std::optional<Vec3> prevStageHead;
+    float comfortYaw = 0.f;
+    bool prevA = false, prevB = false, prevX = false, prevY = false;
+    std::vector<XrEventDataReferenceSpaceChangePending> referenceChanges;
+
+    static XrPath makePath(XrInstance inst, const char* text) {
+        XrPath p = XR_NULL_PATH;
+        CITY_XR_CALL(xrStringToPath(inst, text, &p));
+        return p;
+    }
+
+    static XrAction createAction(XrActionSet set, XrActionType type, const char* name, const char* localized) {
+        XrActionCreateInfo info{XR_TYPE_ACTION_CREATE_INFO};
+        info.actionType = type;
+        std::snprintf(info.actionName, sizeof(info.actionName), "%s", name);
+        std::snprintf(info.localizedActionName, sizeof(info.localizedActionName), "%s", localized);
+        XrAction act = XR_NULL_HANDLE;
+        CITY_XR_CALL(xrCreateAction(set, &info, &act));
+        return act;
+    }
+
+    std::optional<Playspace> measuredPlayspace() const {
+        if (!stageFloor || !instance || !session) return std::nullopt;
+        XrExtent2Df size{};
+        PFN_xrGetReferenceSpaceBoundsRect query = nullptr;
+        if (XR_FAILED(xrGetInstanceProcAddr(instance, "xrGetReferenceSpaceBoundsRect",
+                                            reinterpret_cast<PFN_xrVoidFunction*>(&query))) || !query)
+            return std::nullopt;
+        const auto r = query(session, XR_REFERENCE_SPACE_TYPE_STAGE, &size);
+        const Playspace bounds{size.width, size.height};
+        if (r == XR_SUCCESS && bounds.valid()) return bounds;
+        return std::nullopt;
+    }
+
+    void resetTracking() {
+        lastTime = 0;
+        prevStageHead.reset();
+        prevA = prevB = prevX = prevY = false;
+    }
+
+    void open(SDL_Window* window, float fallbackHeight) {
+        xr_platform::Binding binding(window);
+        std::vector<const char*> extensions;
+        extensions.reserve(4);
+        extensions.push_back(xr_platform::graphicsExtension);
+#if defined(__ANDROID__)
+        extensions.push_back(XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME);
+#elif defined(XR_USE_PLATFORM_EGL)
+        if (binding.egl) extensions.push_back(XR_MNDX_EGL_ENABLE_EXTENSION_NAME);
+#endif
+        uint32_t count = 0;
+        CITY_XR_CALL(xrEnumerateInstanceExtensionProperties(nullptr, 0, &count, nullptr));
+        std::vector<XrExtensionProperties> available(count, {XR_TYPE_EXTENSION_PROPERTIES});
+        CITY_XR_CALL(xrEnumerateInstanceExtensionProperties(nullptr, count, &count, available.data()));
+        if (std::any_of(available.begin(), available.end(), [](const auto& ext) {
+                return std::strcmp(ext.extensionName, XR_EXT_LOCAL_FLOOR_EXTENSION_NAME) == 0;
+            })) {
+            extensions.push_back(XR_EXT_LOCAL_FLOOR_EXTENSION_NAME);
+        }
+        auto enabled = [&](const char* name) {
+            return std::any_of(extensions.begin(), extensions.end(), [&](const char* e) {
+                return std::strcmp(e, name) == 0;
+            });
+        };
+
+        XrInstanceCreateInfo ci{XR_TYPE_INSTANCE_CREATE_INFO};
+        std::strcpy(ci.applicationInfo.applicationName, "Vesper City");
+        ci.applicationInfo.apiVersion = XR_MAKE_VERSION(1, 0, 0);
+#ifdef __ANDROID__
+        ci.next = &binding.instance;
+#endif
+        ci.enabledExtensionCount = uint32_t(extensions.size());
+        ci.enabledExtensionNames = extensions.data();
+        CITY_XR_CALL(xrCreateInstance(&ci, &instance));
+
+        XrSystemGetInfo si{XR_TYPE_SYSTEM_GET_INFO};
+        si.formFactor = XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY;
+        XrSystemId system = XR_NULL_SYSTEM_ID;
+        CITY_XR_CALL(xrGetSystem(instance, &si, &system));
+
+        xr_platform::RequirementsFn requirements = nullptr;
+        CITY_XR_CALL(xrGetInstanceProcAddr(
+            instance, xr_platform::requirementsName, reinterpret_cast<PFN_xrVoidFunction*>(&requirements)));
+        xr_platform::Requirements limits{xr_platform::requirementsType};
+        CITY_XR_CALL(requirements(instance, system, &limits));
+        GLint major = 0, minor = 0;
+        glGetIntegerv(GL_MAJOR_VERSION, &major);
+        glGetIntegerv(GL_MINOR_VERSION, &minor);
+        if (XR_MAKE_VERSION(major, minor, 0) < limits.minApiVersionSupported)
+            throw std::runtime_error("OpenGL/GLES context below OpenXR runtime minimum");
+
+        XrSessionCreateInfo sci{XR_TYPE_SESSION_CREATE_INFO};
+        sci.next = binding.get();
+        sci.systemId = system;
+        CITY_XR_CALL(xrCreateSession(instance, &sci, &session));
+
+        CITY_XR_CALL(xrEnumerateReferenceSpaces(session, 0, &count, nullptr));
+        std::vector<XrReferenceSpaceType> spaces(count);
+        CITY_XR_CALL(xrEnumerateReferenceSpaces(session, count, &count, spaces.data()));
+        auto supports = [&](XrReferenceSpaceType type) {
+            return std::find(spaces.begin(), spaces.end(), type) != spaces.end();
+        };
+
+        XrReferenceSpaceCreateInfo space{XR_TYPE_REFERENCE_SPACE_CREATE_INFO};
+        space.poseInReferenceSpace.orientation.w = 1.f;
+        space.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_VIEW;
+        CITY_XR_CALL(xrCreateReferenceSpace(session, &space, &head));
+
+        if (supports(XR_REFERENCE_SPACE_TYPE_STAGE)) {
+            space.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_STAGE;
+        } else if (enabled(XR_EXT_LOCAL_FLOOR_EXTENSION_NAME) && supports(XR_REFERENCE_SPACE_TYPE_LOCAL_FLOOR_EXT)) {
+            space.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_LOCAL_FLOOR_EXT;
+        } else {
+            space.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_LOCAL;
+            space.poseInReferenceSpace.position.y = -fallbackHeight;
+            cityLogInfo("Using LOCAL space with assumed floor " + std::to_string(fallbackHeight) + " m below origin.");
+        }
+        baseFloor = space;
+        stageFloor = (space.referenceSpaceType == XR_REFERENCE_SPACE_TYPE_STAGE);
+        CITY_XR_CALL(xrCreateReferenceSpace(session, &space, &floor));
+
+        // Optional comfort controls: left thumbstick walk, right thumbstick turn,
+        // A/B cycle weather (MistyDay / RainyStorm / MoonlitNight), X/Y roll fresh city seed.
+        XrActionSetCreateInfo asi{XR_TYPE_ACTION_SET_CREATE_INFO};
+        std::strcpy(asi.actionSetName, "vesper_city");
+        std::strcpy(asi.localizedActionSetName, "Vesper City");
+        CITY_XR_CALL(xrCreateActionSet(instance, &asi, &actionSet));
+
+        moveAction        = createAction(actionSet, XR_ACTION_TYPE_VECTOR2F_INPUT, "city_move", "Walk");
+        turnAction        = createAction(actionSet, XR_ACTION_TYPE_VECTOR2F_INPUT, "city_turn", "Turn");
+        weatherNextAction = createAction(actionSet, XR_ACTION_TYPE_BOOLEAN_INPUT, "city_weather_next", "Next Weather");
+        weatherPrevAction = createAction(actionSet, XR_ACTION_TYPE_BOOLEAN_INPUT, "city_weather_prev", "Previous Weather");
+        reseedXAction     = createAction(actionSet, XR_ACTION_TYPE_BOOLEAN_INPUT, "city_reseed_x", "Roll City Seed X");
+        reseedYAction     = createAction(actionSet, XR_ACTION_TYPE_BOOLEAN_INPUT, "city_reseed_y", "Roll City Seed Y");
+
+        std::array<XrActionSuggestedBinding, 6> bindings{{
+            {moveAction,        makePath(instance, "/user/hand/left/input/thumbstick")},
+            {turnAction,        makePath(instance, "/user/hand/right/input/thumbstick")},
+            {weatherNextAction, makePath(instance, "/user/hand/right/input/a/click")},
+            {weatherPrevAction, makePath(instance, "/user/hand/right/input/b/click")},
+            {reseedXAction,     makePath(instance, "/user/hand/left/input/x/click")},
+            {reseedYAction,     makePath(instance, "/user/hand/left/input/y/click")},
+        }};
+        XrInteractionProfileSuggestedBinding profile{XR_TYPE_INTERACTION_PROFILE_SUGGESTED_BINDING};
+        profile.interactionProfile = makePath(instance, "/interaction_profiles/oculus/touch_controller");
+        profile.countSuggestedBindings = uint32_t(bindings.size());
+        profile.suggestedBindings = bindings.data();
+        CITY_XR_CALL(xrSuggestInteractionProfileBindings(instance, &profile));
+
+        XrSessionActionSetsAttachInfo attach{XR_TYPE_SESSION_ACTION_SETS_ATTACH_INFO};
+        attach.countActionSets = 1;
+        attach.actionSets = &actionSet;
+        CITY_XR_CALL(xrAttachSessionActionSets(session, &attach));
+
+        CITY_XR_CALL(xrEnumerateEnvironmentBlendModes(instance, system, cityStereo, 0, &count, nullptr));
+        std::vector<XrEnvironmentBlendMode> blends(count);
+        CITY_XR_CALL(xrEnumerateEnvironmentBlendModes(instance, system, cityStereo, count, &count, blends.data()));
+        if (blends.empty()) throw std::runtime_error("No OpenXR environment blend mode");
+        blend = (std::find(blends.begin(), blends.end(), XR_ENVIRONMENT_BLEND_MODE_OPAQUE) != blends.end())
+                    ? XR_ENVIRONMENT_BLEND_MODE_OPAQUE
+                    : blends.front();
+
+        CITY_XR_CALL(xrEnumerateSwapchainFormats(session, 0, &count, nullptr));
+        std::vector<int64_t> formats(count);
+        CITY_XR_CALL(xrEnumerateSwapchainFormats(session, count, &count, formats.data()));
+        int64_t format = 0;
+        for (auto choice : {GL_RGBA8, GL_SRGB8_ALPHA8}) {
+            if (std::find(formats.begin(), formats.end(), choice) != formats.end()) {
+                format = choice;
+                break;
+            }
+        }
+        if (!format) throw std::runtime_error("OpenXR runtime requires unsupported swapchain format");
+
+        CITY_XR_CALL(xrEnumerateViewConfigurationViews(instance, system, cityStereo, 0, &count, nullptr));
+        if (count != eyes.size()) throw std::runtime_error("Expected two OpenXR stereo views");
+        std::array<XrViewConfigurationView, 2> viewConfigs{};
+        viewConfigs.fill({XR_TYPE_VIEW_CONFIGURATION_VIEW});
+        CITY_XR_CALL(xrEnumerateViewConfigurationViews(instance, system, cityStereo, count, &count, viewConfigs.data()));
+        for (size_t i = 0; i < eyes.size(); ++i) eyes[i].create(session, viewConfigs[i], format);
+    }
+
+    void pollEvents() {
+        while (true) {
+            XrEventDataBuffer event{XR_TYPE_EVENT_DATA_BUFFER};
+            const auto r = xrPollEvent(instance, &event);
+            if (r == XR_EVENT_UNAVAILABLE) return;
+            CITY_XR_CALL(r);
+            if (event.type == XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING) {
+                const auto& change = reinterpret_cast<const XrEventDataReferenceSpaceChangePending&>(event);
+                if (change.referenceSpaceType == baseFloor.referenceSpaceType) referenceChanges.push_back(change);
+            } else if (event.type == XR_TYPE_EVENT_DATA_INSTANCE_LOSS_PENDING) {
+                done = true;
+                return;
+            } else if (event.type == XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED) {
+                state = reinterpret_cast<const XrEventDataSessionStateChanged&>(event).state;
+                if (state != XR_SESSION_STATE_FOCUSED) resetTracking();
+                if (state == XR_SESSION_STATE_READY) {
+                    XrSessionBeginInfo begin{XR_TYPE_SESSION_BEGIN_INFO};
+                    begin.primaryViewConfigurationType = cityStereo;
+                    CITY_XR_CALL(xrBeginSession(session, &begin));
+                    running = true;
+                } else if (state == XR_SESSION_STATE_STOPPING) {
+                    CITY_XR_CALL(xrEndSession(session));
+                    running = false;
+                } else if (state == XR_SESSION_STATE_EXITING || state == XR_SESSION_STATE_LOSS_PENDING) {
+                    done = true;
+                    return;
+                }
+            }
+        }
+    }
+
+    bool readBoolAction(XrAction action) const {
+        XrActionStateGetInfo info{XR_TYPE_ACTION_STATE_GET_INFO};
+        info.action = action;
+        XrActionStateBoolean st{XR_TYPE_ACTION_STATE_BOOLEAN};
+        if (XR_SUCCEEDED(xrGetActionStateBoolean(session, &info, &st)) && st.isActive) {
+            return st.currentState == XR_TRUE;
+        }
+        return false;
+    }
+
+    XrVector2f readVec2Action(XrAction action) const {
+        XrActionStateGetInfo info{XR_TYPE_ACTION_STATE_GET_INFO};
+        info.action = action;
+        XrActionStateVector2f st{XR_TYPE_ACTION_STATE_VECTOR2F};
+        if (XR_SUCCEEDED(xrGetActionStateVector2f(session, &info, &st)) && st.isActive) {
+            return st.currentState;
+        }
+        return {0.f, 0.f};
+    }
+
+    void maybeSyncPlayspace(CityRun& run) {
+        if (!autoBounds) return;
+        const auto area = measuredPlayspace();
+        if (!area) return;
+        const auto cur = run.layout().playspace();
+        if (!latchedBounds || std::abs(area->width - cur.width) > 0.05f || std::abs(area->depth - cur.depth) > 0.05f) {
+            latchedBounds = true;
+            if (std::abs(area->width - cur.width) > 0.02f || std::abs(area->depth - cur.depth) > 0.02f) {
+                run.rebuildCity(run.layout().seed(), *area, run.layout().currentIndex());
+                prevStageHead.reset();
+            }
+            std::ostringstream oss;
+            oss << "Vesper City Guardian playspace: " << area->width << " x " << area->depth
+                << " m (seed " << run.layout().seed() << ")";
+            cityLogInfo(oss.str());
+        }
+    }
+
+    bool frame(CityRun& run, CityGL& renderer, SDL_Window* mirror) {
+        XrFrameWaitInfo wait{XR_TYPE_FRAME_WAIT_INFO};
+        XrFrameState fs{XR_TYPE_FRAME_STATE};
+        CITY_XR_CALL(xrWaitFrame(session, &wait, &fs));
+        XrFrameBeginInfo begin{XR_TYPE_FRAME_BEGIN_INFO};
+        CITY_XR_CALL(xrBeginFrame(session, &begin));
+
+        const XrTime time = fs.predictedDisplayTime;
+        std::array<XrCompositionLayerProjectionView, 2> projectionViews{};
+        projectionViews.fill({XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW});
+        XrCompositionLayerProjection layer{XR_TYPE_COMPOSITION_LAYER_PROJECTION};
+        layer.space = floor;
+        layer.viewCount = uint32_t(projectionViews.size());
+        layer.views = projectionViews.data();
+        const auto* header = reinterpret_cast<const XrCompositionLayerBaseHeader*>(&layer);
+        XrFrameEndInfo end{XR_TYPE_FRAME_END_INFO};
+        end.displayTime = time;
+        end.environmentBlendMode = blend;
+
+        while (!referenceChanges.empty() && time >= referenceChanges.front().changeTime) {
+            referenceChanges.erase(referenceChanges.begin());
+            resetTracking();
+            latchedBounds = false;
+            maybeSyncPlayspace(run);
+        }
+
+        if (fs.shouldRender) {
+            std::array<XrView, 2> views{};
+            views.fill({XR_TYPE_VIEW});
+            XrViewLocateInfo locate{XR_TYPE_VIEW_LOCATE_INFO};
+            locate.space = floor;
+            locate.displayTime = time;
+            locate.viewConfigurationType = cityStereo;
+            XrViewState vs{XR_TYPE_VIEW_STATE};
+            uint32_t count = 0;
+            CITY_XR_CALL(xrLocateViews(session, &locate, &vs, uint32_t(views.size()), &count, views.data()));
+
+            XrSpaceLocation tracked{XR_TYPE_SPACE_LOCATION};
+            CITY_XR_CALL(xrLocateSpace(head, floor, time, &tracked));
+
+            if (count == 2 && (vs.viewStateFlags & cityViewsValid) == cityViewsValid &&
+                (tracked.locationFlags & cityPoseValid) == cityPoseValid) {
+                const Vec3 stageHead{tracked.pose.position.x, tracked.pose.position.y, tracked.pose.position.z};
+                const iron::Quaternion stageHeadQ{
+                    tracked.pose.orientation.x, tracked.pose.orientation.y,
+                    tracked.pose.orientation.z, tracked.pose.orientation.w
+                };
+
+                if (state == XR_SESSION_STATE_FOCUSED) {
+                    if (!latchedBounds) maybeSyncPlayspace(run);
+
+                    if (lastTime && (time <= lastTime || time - lastTime > 200000000LL)) {
+                        lastTime = 0;
+                        prevStageHead.reset();
+                    }
+                    const float dt = std::clamp(
+                        float((lastTime ? (time - lastTime) : fs.predictedDisplayPeriod) * 1.e-9),
+                        0.0f, 0.05f);
+                    lastTime = time;
+
+                    XrActiveActionSet active{actionSet, XR_NULL_PATH};
+                    XrActionsSyncInfo sync{XR_TYPE_ACTIONS_SYNC_INFO};
+                    sync.countActiveActionSets = 1;
+                    sync.activeActionSets = &active;
+                    const XrResult syncStatus = xrSyncActions(session, &sync);
+                    CITY_XR_CALL(syncStatus);
+
+                    if (syncStatus == XR_SUCCESS) {
+                        const bool btnA = readBoolAction(weatherNextAction);
+                        const bool btnB = readBoolAction(weatherPrevAction);
+                        const bool btnX = readBoolAction(reseedXAction);
+                        const bool btnY = readBoolAction(reseedYAction);
+
+                        if (btnA && !prevA) {
+                            const auto nextW = cycleWeatherMode(run.weather(), +1);
+                            run.setWeather(nextW);
+                            cityLogInfo(std::string("Weather -> ") + outdoorWeatherName(nextW));
+                        }
+                        if (btnB && !prevB) {
+                            const auto prevW = cycleWeatherMode(run.weather(), -1);
+                            run.setWeather(prevW);
+                            cityLogInfo(std::string("Weather -> ") + outdoorWeatherName(prevW));
+                        }
+                        if ((btnX && !prevX) || (btnY && !prevY)) {
+                            uint32_t nextSeed = dungeon::generateRunSeed();
+                            if (nextSeed == run.layout().seed()) nextSeed ^= 0x9e3779b9u;
+                            run.rebuildCity(nextSeed, run.layout().playspace(), 0);
+                            comfortYaw = 0.f;
+                            prevStageHead = stageHead;
+                            cityLogInfo("Rolled fresh city seed " + std::to_string(run.layout().seed()) +
+                                        " | weather=" + outdoorWeatherName(run.weather()));
+                        }
+                        prevA = btnA; prevB = btnB; prevX = btnX; prevY = btnY;
+
+                        // Right thumbstick X: smooth comfort yaw turn.
+                        const auto turnStick = readVec2Action(turnAction);
+                        if (std::abs(turnStick.x) > 0.22f) {
+                            comfortYaw = wrapAngle(comfortYaw - turnStick.x * 1.85f * dt);
+                        }
+
+                        // Physical Guardian room-scale walking with playspace folding + portal crossings.
+                        if (!prevStageHead) {
+                            prevStageHead = stageHead;
+                            run.stepStage(stageHead);
+                        } else {
+                            const Vec3 deltaStage{
+                                stageHead.x - prevStageHead->x, 0.f, stageHead.z - prevStageHead->z
+                            };
+                            prevStageHead = stageHead;
+                            if (iron::length(deltaStage) < 0.75f) {
+                                const float totalYaw = wrapAngle(run.layout().stageYaw() + comfortYaw);
+                                const float gx = run.layout().gainX();
+                                const float gz = run.layout().gainZ();
+                                const Vec3 scaled = (std::abs(comfortYaw) < 1e-4f)
+                                    ? Vec3{deltaStage.x * gx, 0.f, deltaStage.z * gz}
+                                    : Vec3{deltaStage.x * (0.5f * (gx + gz)), 0.f, deltaStage.z * (0.5f * (gx + gz))};
+                                const float c = std::cos(totalYaw), s = std::sin(totalYaw);
+                                const Vec3 deltaWorld{
+                                    c * scaled.x + s * scaled.z, 0.f, -s * scaled.x + c * scaled.z
+                                };
+                                if (auto crossed = run.stepWorld(run.layout().feet() + deltaWorld)) {
+                                    cityLogInfo("Crossed into district " + std::to_string(crossed->toDistrict) +
+                                                ": " + districtName(crossed->toDistrict));
+                                }
+                            }
+                        }
+
+                        // Left thumbstick: optional smooth walk aligned to gaze direction.
+                        const auto moveStick = readVec2Action(moveAction);
+                        if (std::hypot(moveStick.x, moveStick.y) > 0.15f) {
+                            const float totalYaw = wrapAngle(run.layout().stageYaw() + comfortYaw);
+                            const auto worldHeadQ = iron::compose(iron::angles(totalYaw), stageHeadQ);
+                            Vec3 fwd = iron::rotate(worldHeadQ, {0.f, 0.f, -1.f});
+                            fwd.y = 0.f;
+                            fwd = (iron::length(fwd) > 1e-4f) ? iron::unit(fwd) : Vec3{0.f, 0.f, -1.f};
+                            const Vec3 right{-fwd.z, 0.f, fwd.x};
+                            Vec3 moveDir = fwd * moveStick.y + right * moveStick.x;
+                            const float len = iron::length(moveDir);
+                            if (len > 1.f) moveDir = moveDir * (1.f / len);
+                            if (auto crossed = run.stepWorld(run.layout().feet() + moveDir * (2.4f * dt))) {
+                                cityLogInfo("Crossed into district " + std::to_string(crossed->toDistrict) +
+                                            ": " + districtName(crossed->toDistrict));
+                            }
+                        }
+                    }
+
+                    run.update(dt);
+                } else {
+                    resetTracking();
+                }
+
+                // Upload architecture & live-animated MD3 street props once, shared across both eyes.
+                renderer.upload(run);
+
+                const Vec3 feet = run.layout().feet();
+                const float totalYaw = wrapAngle(run.layout().stageYaw() + comfortYaw);
+                const auto yawQ = iron::angles(totalYaw);
+
+                for (size_t i = 0; i < eyes.size(); ++i) {
+                    // Rigid 1:1 natural-scale IPD transform around tracked head so stereo depth is exact.
+                    const Vec3 eyeOffsetStage{
+                        views[i].pose.position.x - tracked.pose.position.x,
+                        views[i].pose.position.y - tracked.pose.position.y,
+                        views[i].pose.position.z - tracked.pose.position.z
+                    };
+                    const Vec3 eyeOffsetWorld = iron::rotate(yawQ, eyeOffsetStage);
+                    const iron::Quaternion eyeStageQ{
+                        views[i].pose.orientation.x, views[i].pose.orientation.y,
+                        views[i].pose.orientation.z, views[i].pose.orientation.w
+                    };
+                    const auto eyeWorldQ = iron::compose(yawQ, eyeStageQ);
+
+                    XrView worldView = views[i];
+                    worldView.pose.position = {
+                        feet.x + eyeOffsetWorld.x,
+                        feet.y + tracked.pose.position.y + eyeOffsetWorld.y,
+                        feet.z + eyeOffsetWorld.z
+                    };
+                    worldView.pose.orientation = {eyeWorldQ.x, eyeWorldQ.y, eyeWorldQ.z, eyeWorldQ.w};
+
+                    eyes[i].draw(renderer, run, worldView, i == 0 ? mirror : nullptr);
+
+                    auto& pv = projectionViews[i];
+                    pv.pose = views[i].pose;
+                    pv.fov = views[i].fov;
+                    pv.subImage.swapchain = eyes[i].chain;
+                    pv.subImage.imageRect.extent = {eyes[i].w, eyes[i].h};
+                }
+                end.layerCount = 1;
+                end.layers = &header;
+            } else {
+                resetTracking();
+            }
+        } else {
+            resetTracking();
+        }
+
+        CITY_XR_CALL(xrEndFrame(session, &end));
+        if (end.layerCount && mirror) SDL_GL_SwapWindow(mirror);
+        return end.layerCount != 0;
+    }
+
+    ~CityXR() {
+        for (auto& e : eyes) e.close();
+        if (head) xrDestroySpace(head);
+        if (floor) xrDestroySpace(floor);
+        if (session) xrDestroySession(session);
+        if (moveAction) xrDestroyAction(moveAction);
+        if (turnAction) xrDestroyAction(turnAction);
+        if (weatherNextAction) xrDestroyAction(weatherNextAction);
+        if (weatherPrevAction) xrDestroyAction(weatherPrevAction);
+        if (reseedXAction) xrDestroyAction(reseedXAction);
+        if (reseedYAction) xrDestroyAction(reseedYAction);
+        if (actionSet) xrDestroyActionSet(actionSet);
+        if (instance) xrDestroyInstance(instance);
+    }
+};
+
 struct CityOptions {
     fs::path root = ".";
     std::optional<uint32_t> seed;
     Playspace playspace{2.4f, 2.4f};
+    bool explicitPlayspace = false;
     int district = 0;
     std::optional<OutdoorWeather> weather;
     double timeSec = 0.0;
@@ -730,6 +1400,9 @@ struct CityOptions {
     fs::path shotPath;
     int width = 960;
     int height = 720;
+    bool xr = false;
+    int frames = 0;
+    float localEyeHeight = 1.66f;
 };
 
 void printUsage() {
@@ -738,6 +1411,7 @@ void printUsage() {
         << "               [--weather misty|storm|night] [--time SEC]\n"
         << "               [--yaw DEG] [--pitch DEG] [--pos X Z]\n"
         << "               [--size W H] [--shot OUT.ppm|OUT.png]\n"
+        << "               [--xr] [--frames N] [--local-eye-height METRES]\n"
         << "Districts:\n";
     for (int i = 0; i < cityDistrictCount; ++i) {
         std::cout << "  " << i << ": " << districtName(i) << " (" << districtSlug(i) << ")\n";
@@ -748,6 +1422,9 @@ void printUsage() {
 
 int main(int argc, char** argv) try {
     CityOptions opt{};
+#ifdef __ANDROID__
+    opt.xr = true;
+#endif
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         auto need = [&](int count) {
@@ -767,6 +1444,7 @@ int main(int argc, char** argv) try {
             opt.playspace.width = std::stof(argv[++i]);
             opt.playspace.depth = std::stof(argv[++i]);
             if (!opt.playspace.valid()) throw std::invalid_argument("Invalid --playspace dimensions");
+            opt.explicitPlayspace = true;
         } else if (arg == "--district") {
             need(1);
             opt.district = std::stoi(argv[++i]);
@@ -798,6 +1476,17 @@ int main(int argc, char** argv) try {
             need(2);
             opt.width = std::clamp(std::stoi(argv[++i]), 160, 3840);
             opt.height = std::clamp(std::stoi(argv[++i]), 120, 2160);
+        } else if (arg == "--xr") {
+            opt.xr = true;
+        } else if (arg == "--frames") {
+            need(1);
+            opt.frames = std::stoi(argv[++i]);
+            if (opt.frames < 1) throw std::invalid_argument("--frames must be positive");
+        } else if (arg == "--local-eye-height") {
+            need(1);
+            opt.localEyeHeight = std::stof(argv[++i]);
+            if (!std::isfinite(opt.localEyeHeight) || opt.localEyeHeight < 0.4f || opt.localEyeHeight > 2.5f)
+                throw std::invalid_argument("Invalid --local-eye-height");
         } else {
             printUsage();
             return 2;
@@ -805,39 +1494,68 @@ int main(int argc, char** argv) try {
     }
 
     const bool headless = !opt.shotPath.empty();
-    if (SDL_Init(SDL_INIT_VIDEO) != 0)
-        throw std::runtime_error(std::string("SDL_Init failed: ") + SDL_GetError());
+    const bool xrMode = opt.xr && !headless;
 
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    CityWindow win;
+    win.open(opt.width, opt.height, headless, xrMode);
+
+    CityGL renderer(opt.root);
+
+    if (xrMode) {
+        CityXR xr;
+        xr.autoBounds = !opt.explicitPlayspace;
+        xr.open(win.window, opt.localEyeHeight);
+
+        Playspace initialArea = opt.playspace;
+        if (xr.autoBounds) {
+            if (auto measured = xr.measuredPlayspace()) {
+                initialArea = *measured;
+                xr.latchedBounds = true;
+            }
+        }
+
+        const uint32_t runSeed = opt.seed.value_or(dungeon::generateRunSeed());
+        CityRun run(opt.root, runSeed, initialArea, opt.weather);
+        if (opt.posXZ) {
+            run.placeAt(opt.district, {opt.posXZ->first, 0.f, opt.posXZ->second});
+        } else {
+            run.enterDistrict(opt.district);
+        }
+        run.setTime(opt.timeSec);
+
+        {
+            std::ostringstream oss;
+            oss << "Vesper City OpenXR started: seed=" << run.layout().seed()
+                << " playspace=" << initialArea.width << "x" << initialArea.depth << "m"
+                << " district=" << run.layout().currentIndex() << " (" << districtName(run.layout().currentIndex()) << ")"
+                << " weather=" << outdoorWeatherName(run.weather())
+                << " propsCatalog=" << run.catalog().size()
+                << " encounters=" << run.encounterCount();
+            cityLogInfo(oss.str());
+        }
+
 #ifdef __ANDROID__
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+        SDL_Window* mirror = nullptr;
 #else
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+        SDL_Window* mirror = win.window;
 #endif
-    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-
-    SDL_Window* window = SDL_CreateWindow(
-        "Vesper Ossuary — Gothic City & Streets Prototype",
-        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        opt.width, opt.height,
-        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | (headless ? SDL_WINDOW_HIDDEN : SDL_WINDOW_SHOWN));
-    if (!window) {
-        SDL_Quit();
-        throw std::runtime_error(std::string("SDL_CreateWindow failed: ") + SDL_GetError());
+        int limit = opt.frames;
+        bool exitRequested = false;
+        while (!xr.done) {
+            if (win.closeRequested() && !exitRequested) {
+                if (!xr.running) break;
+                CITY_XR_CALL(xrRequestExitSession(xr.session));
+                exitRequested = true;
+            }
+            xr.pollEvents();
+            if (xr.running && !xr.done) {
+                if (xr.frame(run, renderer, mirror) && limit && --limit == 0) break;
+            } else {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            }
+        }
+        return 0;
     }
-    SDL_GLContext ctx = SDL_GL_CreateContext(window);
-    if (!ctx) {
-        SDL_DestroyWindow(window);
-        SDL_Quit();
-        throw std::runtime_error(std::string("SDL_GL_CreateContext failed: ") + SDL_GetError());
-    }
-#if defined(_WIN32)
-    glewExperimental = GL_TRUE;
-    if (glewInit() != GLEW_OK) throw std::runtime_error("GLEW init failed");
-#endif
-    SDL_GL_SetSwapInterval(headless ? 0 : 1);
 
     const uint32_t runSeed = opt.seed.value_or(dungeon::generateRunSeed());
     CityRun run(opt.root, runSeed, opt.playspace, opt.weather);
@@ -870,8 +1588,6 @@ int main(int argc, char** argv) try {
         view.fov = {-hHalf, hHalf, vHalf, -vHalf};
         return view;
     };
-
-    CityGL renderer(opt.root);
 
     if (headless) {
         // Use an explicit offscreen FBO sized to opt.width x opt.height so
@@ -969,17 +1685,14 @@ int main(int argc, char** argv) try {
             run.update(dt);
             renderer.upload(run);
             int dw = opt.width, dh = opt.height;
-            SDL_GL_GetDrawableSize(window, &dw, &dh);
+            SDL_GL_GetDrawableSize(win.window, &dw, &dh);
             renderer.draw(run, makeView(dw, dh), dw, dh);
-            SDL_GL_SwapWindow(window);
+            SDL_GL_SwapWindow(win.window);
         }
     }
 
-    SDL_GL_DeleteContext(ctx);
-    SDL_DestroyWindow(window);
-    SDL_Quit();
     return 0;
 } catch (const std::exception& e) {
-    std::cerr << "city_xr error: " << e.what() << "\n";
+    cityLogError(std::string("city_xr error: ") + e.what());
     return 1;
 }

@@ -427,6 +427,18 @@ public:
         rebuildPropBatches();
     }
 
+    void rebuildCity(uint32_t newSeed, Playspace area, int districtIndex = 0) {
+        layout_ = CityLayout(newSeed, area);
+        for (int i = 0; i < cityDistrictCount; ++i) {
+            placedProps_[i] = prop_detail::placeDistrictProps(layout_.district(i), catalog_, layout_.seed());
+        }
+        if (districtIndex > 0 && districtIndex < cityDistrictCount) {
+            layout_.enter(districtIndex);
+        }
+        rebuildArt();
+        rebuildPropBatches();
+    }
+
     void placeAt(int districtIndex, Vec3 worldPos) {
         layout_.placeAt(districtIndex, worldPos);
         rebuildArt();
