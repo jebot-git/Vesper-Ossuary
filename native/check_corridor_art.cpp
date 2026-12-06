@@ -1718,7 +1718,7 @@ int main(int argc,char** argv)try{
                     ++rainVerts;
                     minRainY=std::min(minRainY,v.position.y);
                     maxRainY=std::max(maxRainY,v.position.y);
-                    if(v.u<-1e-4f || v.u>1.0001f || v.v<-1e-4f || v.v>1.0001f)
+                    if(v.u<0.f || v.u>1.f || v.v<0.f || v.v>1.f)
                         throw std::runtime_error(std::string(ctx)+": RainyStorm rain curtain UV out of [0,1]");
                 }else if(std::abs(v.textured-12.f)<.1f){
                     ++mistVerts;
@@ -1735,7 +1735,8 @@ int main(int argc,char** argv)try{
                 if(rainVerts<400)
                     throw std::runtime_error(std::string(ctx)+": RainyStorm missing 3 concentric high-altitude slanted rain curtains");
                 if(maxRainY<30.f || minRainY>-3.f)
-                    throw std::runtime_error(std::string(ctx)+": RainyStorm rain curtain failed high-altitude vertical coverage (expected y <= -3 m .. >= 30 m)");
+                    throw std::runtime_error(std::string(ctx)+": RainyStorm rain curtain altitude out of storm canopy bounds (y="+
+                                             std::to_string(minRainY)+".."+std::to_string(maxRainY)+")");
                 if(mistVerts!=0 || moonStars!=0)
                     throw std::runtime_error(std::string(ctx)+": RainyStorm unexpectedly emitted mist veil or moon/stars");
             }else if(mode==vr::OutdoorWeather::MistyDay){
