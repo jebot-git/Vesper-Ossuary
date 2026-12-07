@@ -85,6 +85,390 @@ inline constexpr std::string_view bossMoveName(BossMoveKind m) noexcept {
     return "primary_sweep";
 }
 
+// ---------------------------------------------------------------------------
+// 1b. Per-Boss Cinematic Intro & Choreography Profiles (All 8 Floor Bosses)
+// ---------------------------------------------------------------------------
+
+enum class BossCounterResponse : uint8_t {
+    TimedParry = 0,       // Raise weapon guard in parry window -> sparks + 0.32x bullet-time + weakpoint window
+    PhysicalDodge = 1,    // Physical VR lean/sidestep/duck -> air-whoosh + 0.32x bullet-time + weakpoint window
+    CoverBlock = 2,       // Let Destructible Arena Cover absorb boss slam/volley -> boss overextends + weakpoint window
+    CounterInterrupt = 3, // Strike/shoot telegraphing limb/bell during windup -> interrupt stagger + weakpoint window
+};
+
+inline constexpr std::string_view bossCounterResponseName(BossCounterResponse r) noexcept {
+    switch (r) {
+        case BossCounterResponse::TimedParry:       return "timed_parry";
+        case BossCounterResponse::PhysicalDodge:    return "physical_dodge";
+        case BossCounterResponse::CoverBlock:       return "cover_block";
+        case BossCounterResponse::CounterInterrupt: return "counter_interrupt";
+    }
+    return "timed_parry";
+}
+
+enum class BossTelegraphKind : uint8_t {
+    ParryableHeavyCleave = 0,
+    ParryableThrust = 1,
+    DodgeableOverheadSlam = 2,
+    DodgeableBullCharge = 3,
+    CoverableVolley = 4,
+    InterruptibleBellToll = 5,
+};
+
+inline constexpr std::string_view bossTelegraphKindName(BossTelegraphKind k) noexcept {
+    switch (k) {
+        case BossTelegraphKind::ParryableHeavyCleave:  return "parryable_heavy_cleave";
+        case BossTelegraphKind::ParryableThrust:       return "parryable_thrust";
+        case BossTelegraphKind::DodgeableOverheadSlam: return "dodgeable_overhead_slam";
+        case BossTelegraphKind::DodgeableBullCharge:   return "dodgeable_bull_charge";
+        case BossTelegraphKind::CoverableVolley:       return "coverable_volley";
+        case BossTelegraphKind::InterruptibleBellToll: return "interruptible_bell_toll";
+    }
+    return "parryable_heavy_cleave";
+}
+
+inline constexpr uint8_t hitZoneBit(HitZone z) noexcept {
+    return static_cast<uint8_t>(1u << static_cast<uint8_t>(z));
+}
+
+struct BossIntroProfile {
+    int floor = 0;
+    std::string_view boss_id = "boss_floor_01";
+    std::string_view title = "Vesper Plague Chirurgeon";
+    std::string_view intro_name = "censer_drop_slam";
+    float duration_s = 3.0f;
+    float cam_start_dist_m = 6.6f;
+    float cam_end_dist_m = 3.55f;
+    float cam_arc_yaw_rad = 0.34f;
+    float cam_start_eye_y = 1.66f;
+    float cam_end_eye_y = 1.12f;
+    float cam_look_height_frac = 0.62f;
+    float drop_start_elevation_m = 0.0f;
+    float crouch_unfold_drop_m = 0.0f;
+    Vec3 vfx_primary{0.42f, 0.92f, 0.34f};
+    Vec3 vfx_secondary{0.85f, 0.78f, 0.28f};
+    std::string_view sfx_burst_cue = "contact_blunt_stagger";
+};
+
+struct BossPatternMove {
+    std::string_view name = "censer_arc_cleave";
+    BossMoveKind base_move = BossMoveKind::PrimarySweep;
+    BossTelegraphKind telegraph = BossTelegraphKind::ParryableHeavyCleave;
+    BossCounterResponse response = BossCounterResponse::TimedParry;
+    HitZone telegraph_zone = HitZone::WeaponArm;
+    float windup_s = 0.68f;
+    float exposure_duration_s = 3.10f;
+    int base_damage = 19;
+};
+
+struct BossStagePlan {
+    uint8_t active_weakpoint_mask = hitZoneBit(HitZone::WeaponArm);
+    std::array<BossPatternMove, 3> moves{};
+};
+
+struct BossChoreographyProfile {
+    BossIntroProfile intro{};
+    std::array<BossStagePlan, 3> stages{}; // index 0 = Stage 1, 1 = Stage 2, 2 = Stage 3
+};
+
+// Strictly level-horizon (roll == 0) camera pose looking from `camPos` toward `lookTarget`.
+// Guarantees right.y == 0 and up.y > 0 for VR comfort.
+inline hands::Pose levelHorizonLookPose(Vec3 camPos, Vec3 lookTarget) noexcept {
+    const Vec3 delta = lookTarget - camPos;
+    const float horiz = std::hypot(delta.x, delta.z);
+    const float yaw = (horiz > 1e-4f) ? std::atan2(-delta.x, -delta.z) : 0.f;
+    const float pitch = std::clamp(std::atan2(delta.y, std::max(horiz, 1e-4f)), -0.68f, 0.68f);
+    // Pure Y-yaw followed by local X-pitch guarantees right vector = (cos(yaw), 0, -sin(yaw)) -> roll == 0!
+    const auto q = iron::compose(iron::angles(yaw), hands::axisAngle(Vec3{1.f, 0.f, 0.f}, pitch));
+    return hands::Pose{camPos, q};
+}
+
+inline const BossChoreographyProfile& bossChoreographyForFloor(int floor) noexcept {
+    using M = BossMoveKind;
+    using T = BossTelegraphKind;
+    using R = BossCounterResponse;
+    using Z = HitZone;
+    static const std::array<BossChoreographyProfile, 8> kProfiles{{
+        // Floor 0: boss_floor_01 — Vesper Plague Chirurgeon (censer-drop slam)
+        {
+            BossIntroProfile{
+                0, "boss_floor_01", "Vesper Plague Chirurgeon", "censer_drop_slam",
+                3.00f, 6.60f, 3.50f,  0.34f, 1.66f, 1.12f, 0.62f, 0.52f, 0.00f,
+                {0.46f, 0.94f, 0.30f}, {0.92f, 0.78f, 0.24f}, "contact_blunt_stagger"
+            },
+            {{
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::WeaponArm) | hitZoneBit(Z::LegsStilts)),
+                    {{
+                        {"censer_arc_cleave",     M::PrimarySweep, T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.68f, 3.20f, 19},
+                        {"plague_drop_slam",      M::OverheadSlam, T::DodgeableOverheadSlam, R::PhysicalDodge,    Z::WeaponArm,  0.76f, 3.10f, 23},
+                        {"miasma_thurible_spray", M::RangedVolley, T::CoverableVolley,       R::CoverBlock,       Z::OffhandArm, 0.66f, 3.15f, 18},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::OffhandArm) | hitZoneBit(Z::HeadBell)),
+                    {{
+                        {"lancet_reap_thrust",    M::OffhandCleave, T::ParryableThrust,       R::TimedParry,       Z::OffhandArm, 0.60f, 3.05f, 21},
+                        {"pestilent_bell_toll",   M::RangedVolley,  T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.78f, 3.30f, 20},
+                        {"fumigator_bull_charge", M::ChargeRush,    T::DodgeableBullCharge,   R::PhysicalDodge,    Z::LegsStilts, 0.64f, 3.10f, 24},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::CoreSeal) | hitZoneBit(Z::HeadBell)),
+                    {{
+                        {"vesper_plague_flurry",  M::Stage3Combo,  T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.54f, 3.25f, 25},
+                        {"septic_cathedral_slam", M::OverheadSlam, T::DodgeableOverheadSlam, R::PhysicalDodge,    Z::OffhandArm, 0.62f, 3.20f, 26},
+                        {"quarantine_dirge_toll", M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.72f, 3.40f, 22},
+                    }}
+                }
+            }}
+        },
+        // Floor 1: boss_floor_02 — Sutured Vivisection Colossus (chain unfold)
+        {
+            BossIntroProfile{
+                1, "boss_floor_02", "Sutured Vivisection Colossus", "chain_unfold",
+                3.05f, 6.75f, 3.60f, -0.36f, 1.66f, 1.08f, 0.64f, 0.00f, 0.72f,
+                {0.94f, 0.24f, 0.20f}, {0.96f, 0.76f, 0.42f}, "contact_parry_steel"
+            },
+            {{
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::WeaponArm) | hitZoneBit(Z::OffhandArm)),
+                    {{
+                        {"bone_saw_cleave",       M::PrimarySweep, T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.68f, 3.15f, 20},
+                        {"shackle_hook_thrust",   M::OffhandCleave,T::ParryableThrust,       R::TimedParry,       Z::OffhandArm, 0.64f, 3.10f, 19},
+                        {"arterial_clot_volley",  M::RangedVolley, T::CoverableVolley,       R::CoverBlock,       Z::WeaponArm,  0.68f, 3.15f, 18},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::LegsStilts) | hitZoneBit(Z::HeadBell)),
+                    {{
+                        {"theatre_gurney_charge", M::ChargeRush,   T::DodgeableBullCharge,   R::PhysicalDodge,    Z::LegsStilts, 0.62f, 3.10f, 24},
+                        {"vivisector_drop_crush", M::OverheadSlam, T::DodgeableOverheadSlam, R::CoverBlock,       Z::WeaponArm,  0.70f, 3.15f, 24},
+                        {"suture_howl_toll",      M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.76f, 3.25f, 20},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::CoreSeal) | hitZoneBit(Z::WeaponArm)),
+                    {{
+                        {"chained_frenzy_combo",  M::Stage3Combo,  T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.54f, 3.30f, 26},
+                        {"colossus_rib_charge",   M::ChargeRush,   T::DodgeableBullCharge,   R::PhysicalDodge,    Z::LegsStilts, 0.58f, 3.20f, 25},
+                        {"marrow_rupture_slam",   M::OverheadSlam, T::DodgeableOverheadSlam, R::CoverBlock,       Z::OffhandArm, 0.62f, 3.25f, 26},
+                    }}
+                }
+            }}
+        },
+        // Floor 2: boss_floor_03 — Caisson Boiler Juggernaut (pressurized steam burst)
+        {
+            BossIntroProfile{
+                2, "boss_floor_03", "Caisson Boiler Juggernaut", "pressurized_steam_burst",
+                2.95f, 6.50f, 3.45f,  0.30f, 1.66f, 1.15f, 0.60f, 0.00f, 0.25f,
+                {0.98f, 0.64f, 0.18f}, {0.72f, 0.96f, 0.34f}, "contact_blunt_stagger"
+            },
+            {{
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::LegsStilts) | hitZoneBit(Z::WeaponArm)),
+                    {{
+                        {"piston_hammer_slam",    M::OverheadSlam, T::DodgeableOverheadSlam, R::PhysicalDodge,    Z::WeaponArm,  0.74f, 3.20f, 23},
+                        {"furnace_flange_cleave", M::PrimarySweep, T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.66f, 3.15f, 20},
+                        {"caustic_vent_barrage",  M::RangedVolley, T::CoverableVolley,       R::CoverBlock,       Z::HeadBell,   0.66f, 3.10f, 19},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::HeadBell) | hitZoneBit(Z::OffhandArm)),
+                    {{
+                        {"boiler_ram_charge",     M::ChargeRush,   T::DodgeableBullCharge,   R::CoverBlock,       Z::LegsStilts, 0.62f, 3.25f, 25},
+                        {"valve_whistle_toll",    M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.76f, 3.30f, 21},
+                        {"slag_wrench_thrust",    M::OffhandCleave,T::ParryableThrust,       R::TimedParry,       Z::OffhandArm, 0.60f, 3.05f, 22},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::CoreSeal) | hitZoneBit(Z::LegsStilts)),
+                    {{
+                        {"overpressure_combo",    M::Stage3Combo,  T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.54f, 3.30f, 26},
+                        {"caisson_meltdown_slam", M::OverheadSlam, T::DodgeableOverheadSlam, R::PhysicalDodge,    Z::WeaponArm,  0.60f, 3.20f, 27},
+                        {"locomotive_bull_rush",  M::ChargeRush,   T::DodgeableBullCharge,   R::CoverBlock,       Z::LegsStilts, 0.58f, 3.35f, 26},
+                    }}
+                }
+            }}
+        },
+        // Floor 3: boss_floor_04 — Frost-Glass Briar Matriarch (crystalline petal step)
+        {
+            BossIntroProfile{
+                3, "boss_floor_04", "Frost-Glass Briar Matriarch", "crystalline_petal_step",
+                3.00f, 6.80f, 3.65f, -0.40f, 1.66f, 1.18f, 0.66f, 0.22f, 0.00f,
+                {0.48f, 0.90f, 1.00f}, {0.92f, 0.98f, 1.00f}, "contact_parry_steel"
+            },
+            {{
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::HeadBell) | hitZoneBit(Z::WeaponArm)),
+                    {{
+                        {"briar_glass_thrust",    M::PrimarySweep, T::ParryableThrust,       R::TimedParry,       Z::WeaponArm,  0.64f, 3.15f, 20},
+                        {"glacier_shard_volley",  M::RangedVolley, T::CoverableVolley,       R::CoverBlock,       Z::HeadBell,   0.64f, 3.20f, 19},
+                        {"thorn_crown_chime",     M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.78f, 3.25f, 19},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::OffhandArm) | hitZoneBit(Z::LegsStilts)),
+                    {{
+                        {"petal_pirouette_slash", M::OffhandCleave,T::ParryableHeavyCleave,  R::TimedParry,       Z::OffhandArm, 0.58f, 3.10f, 22},
+                        {"frost_lance_charge",    M::ChargeRush,   T::DodgeableBullCharge,   R::PhysicalDodge,    Z::LegsStilts, 0.60f, 3.15f, 24},
+                        {"conservatory_hail_slam",M::OverheadSlam, T::DodgeableOverheadSlam, R::CoverBlock,       Z::WeaponArm,  0.66f, 3.15f, 23},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::CoreSeal) | hitZoneBit(Z::OffhandArm)),
+                    {{
+                        {"shattered_mirror_combo",M::Stage3Combo,  T::ParryableThrust,       R::TimedParry,       Z::WeaponArm,  0.52f, 3.30f, 25},
+                        {"winter_requiem_chime",  M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.70f, 3.40f, 23},
+                        {"crystalline_dive_slam", M::OverheadSlam, T::DodgeableOverheadSlam, R::PhysicalDodge,    Z::OffhandArm, 0.58f, 3.25f, 26},
+                    }}
+                }
+            }}
+        },
+        // Floor 4: boss_floor_05 — Drowned Choir Behemoth (nave mist & bell toll)
+        {
+            BossIntroProfile{
+                4, "boss_floor_05", "Drowned Choir Behemoth", "nave_mist_bell_toll",
+                3.10f, 6.70f, 3.55f,  0.38f, 1.66f, 1.10f, 0.63f, 0.00f, 0.48f,
+                {0.24f, 0.78f, 0.82f}, {0.88f, 0.82f, 0.44f}, "contact_blunt_stagger"
+            },
+            {{
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::HeadBell) | hitZoneBit(Z::LegsStilts)),
+                    {{
+                        {"sunken_bell_toll",      M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.80f, 3.35f, 20},
+                        {"anchor_flail_slam",     M::OverheadSlam, T::DodgeableOverheadSlam, R::PhysicalDodge,    Z::WeaponArm,  0.74f, 3.15f, 23},
+                        {"nave_bilge_volley",     M::RangedVolley, T::CoverableVolley,       R::CoverBlock,       Z::OffhandArm, 0.68f, 3.15f, 19},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::WeaponArm) | hitZoneBit(Z::OffhandArm)),
+                    {{
+                        {"riptide_cleaver_sweep", M::PrimarySweep, T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.60f, 3.15f, 22},
+                        {"drowned_surge_charge",  M::ChargeRush,   T::DodgeableBullCharge,   R::PhysicalDodge,    Z::LegsStilts, 0.62f, 3.10f, 24},
+                        {"choir_censer_thrust",   M::OffhandCleave,T::ParryableThrust,       R::TimedParry,       Z::OffhandArm, 0.58f, 3.10f, 22},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::CoreSeal) | hitZoneBit(Z::HeadBell)),
+                    {{
+                        {"abyssal_knell_toll",    M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.70f, 3.45f, 24},
+                        {"deluge_behemoth_combo", M::Stage3Combo,  T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.54f, 3.25f, 26},
+                        {"tidal_keel_slam",       M::OverheadSlam, T::DodgeableOverheadSlam, R::CoverBlock,       Z::OffhandArm, 0.60f, 3.25f, 26},
+                    }}
+                }
+            }}
+        },
+        // Floor 5: boss_floor_06 — Pendular Clockwork Archon (astrolabe unlock)
+        {
+            BossIntroProfile{
+                5, "boss_floor_06", "Pendular Clockwork Archon", "astrolabe_unlock",
+                3.00f, 6.85f, 3.60f, -0.34f, 1.66f, 1.14f, 0.65f, 0.35f, 0.00f,
+                {0.98f, 0.84f, 0.36f}, {0.96f, 0.96f, 0.92f}, "contact_parry_steel"
+            },
+            {{
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::WeaponArm) | hitZoneBit(Z::HeadBell)),
+                    {{
+                        {"pendulum_arc_cleave",   M::PrimarySweep, T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.64f, 3.15f, 21},
+                        {"escapement_bolt_volley",M::RangedVolley, T::CoverableVolley,       R::CoverBlock,       Z::OffhandArm, 0.64f, 3.15f, 20},
+                        {"belfry_chime_toll",     M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.76f, 3.30f, 21},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::LegsStilts) | hitZoneBit(Z::OffhandArm)),
+                    {{
+                        {"orrery_skewer_thrust",  M::OffhandCleave,T::ParryableThrust,       R::TimedParry,       Z::OffhandArm, 0.56f, 3.10f, 22},
+                        {"gearwork_juggernaut",   M::ChargeRush,   T::DodgeableBullCharge,   R::PhysicalDodge,    Z::LegsStilts, 0.58f, 3.15f, 24},
+                        {"counterweight_slam",    M::OverheadSlam, T::DodgeableOverheadSlam, R::CoverBlock,       Z::WeaponArm,  0.66f, 3.20f, 25},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::CoreSeal) | hitZoneBit(Z::WeaponArm)),
+                    {{
+                        {"midnight_strike_combo", M::Stage3Combo,  T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.52f, 3.30f, 26},
+                        {"astral_alignment_toll", M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.68f, 3.40f, 24},
+                        {"pendular_guillotine",   M::OverheadSlam, T::DodgeableOverheadSlam, R::PhysicalDodge,    Z::WeaponArm,  0.58f, 3.25f, 27},
+                    }}
+                }
+            }}
+        },
+        // Floor 6: boss_floor_07 — Coffin-Palanquin Ossuary Colossus (bone-dust rise)
+        {
+            BossIntroProfile{
+                6, "boss_floor_07", "Coffin-Palanquin Ossuary Colossus", "bone_dust_rise",
+                3.10f, 6.90f, 3.70f,  0.35f, 1.66f, 1.06f, 0.62f, 0.00f, 0.85f,
+                {0.92f, 0.84f, 0.68f}, {0.86f, 0.24f, 0.22f}, "contact_blunt_stagger"
+            },
+            {{
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::LegsStilts) | hitZoneBit(Z::OffhandArm)),
+                    {{
+                        {"palanquin_crush_slam",  M::OverheadSlam, T::DodgeableOverheadSlam, R::PhysicalDodge,    Z::WeaponArm,  0.74f, 3.20f, 24},
+                        {"bier_pole_thrust",      M::OffhandCleave,T::ParryableThrust,       R::TimedParry,       Z::OffhandArm, 0.64f, 3.15f, 21},
+                        {"marrow_splinter_volley",M::RangedVolley, T::CoverableVolley,       R::CoverBlock,       Z::HeadBell,   0.66f, 3.15f, 20},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::WeaponArm) | hitZoneBit(Z::HeadBell)),
+                    {{
+                        {"hearse_trample_charge", M::ChargeRush,   T::DodgeableBullCharge,   R::CoverBlock,       Z::LegsStilts, 0.60f, 3.25f, 25},
+                        {"ossuary_scythe_cleave", M::PrimarySweep, T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.58f, 3.15f, 23},
+                        {"catacomb_pall_toll",    M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.74f, 3.30f, 22},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::CoreSeal) | hitZoneBit(Z::LegsStilts)),
+                    {{
+                        {"casket_breaker_combo",  M::Stage3Combo,  T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.52f, 3.30f, 27},
+                        {"viaduct_hearse_rush",   M::ChargeRush,   T::DodgeableBullCharge,   R::PhysicalDodge,    Z::LegsStilts, 0.56f, 3.25f, 27},
+                        {"sarcophagus_drop_slam", M::OverheadSlam, T::DodgeableOverheadSlam, R::CoverBlock,       Z::OffhandArm, 0.60f, 3.30f, 28},
+                    }}
+                }
+            }}
+        },
+        // Floor 7: boss_floor_08 — Grand Winged Ossuary Sovereign (aerial descent)
+        {
+            BossIntroProfile{
+                7, "boss_floor_08", "Grand Winged Ossuary Sovereign", "aerial_descent",
+                3.20f, 7.15f, 3.80f, -0.42f, 1.66f, 1.04f, 0.68f, 2.35f, 0.00f,
+                {0.86f, 0.42f, 0.98f}, {1.00f, 0.86f, 0.38f}, "contact_blunt_stagger"
+            },
+            {{
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::WeaponArm) | hitZoneBit(Z::OffhandArm)),
+                    {{
+                        {"sovereign_halberd_arc", M::PrimarySweep, T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.64f, 3.15f, 22},
+                        {"seraphic_dive_slam",    M::OverheadSlam, T::DodgeableOverheadSlam, R::PhysicalDodge,    Z::OffhandArm, 0.72f, 3.15f, 25},
+                        {"reliquary_sigil_volley",M::RangedVolley, T::CoverableVolley,       R::CoverBlock,       Z::HeadBell,   0.64f, 3.20f, 21},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::HeadBell) | hitZoneBit(Z::LegsStilts)),
+                    {{
+                        {"sanctum_chorus_toll",   M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.74f, 3.35f, 23},
+                        {"winged_skewer_charge",  M::ChargeRush,   T::DodgeableBullCharge,   R::PhysicalDodge,    Z::LegsStilts, 0.58f, 3.15f, 26},
+                        {"gilded_pinion_thrust",  M::OffhandCleave,T::ParryableThrust,       R::TimedParry,       Z::OffhandArm, 0.56f, 3.10f, 24},
+                    }}
+                },
+                BossStagePlan{
+                    static_cast<uint8_t>(hitZoneBit(Z::CoreSeal) | hitZoneBit(Z::HeadBell)),
+                    {{
+                        {"vesper_apotheosis_combo",M::Stage3Combo, T::ParryableHeavyCleave,  R::TimedParry,       Z::WeaponArm,  0.50f, 3.40f, 28},
+                        {"ossuary_judgment_toll", M::RangedVolley, T::InterruptibleBellToll, R::CounterInterrupt, Z::HeadBell,   0.68f, 3.45f, 25},
+                        {"sovereign_cataclysm",   M::OverheadSlam, T::DodgeableOverheadSlam, R::PhysicalDodge,    Z::WeaponArm,  0.56f, 3.30f, 29},
+                    }}
+                }
+            }}
+        }
+    }};
+    return kProfiles[static_cast<size_t>(std::clamp(floor, 0, 7))];
+}
+
+inline const BossIntroProfile& bossIntroProfileForFloor(int floor) noexcept {
+    return bossChoreographyForFloor(floor).intro;
+}
+
 enum class PhysiologyStage : uint8_t {
     ClosedSeam = 0,      // > 75% HP
     SeamOpen = 1,        // <= 75% HP
@@ -491,6 +875,10 @@ struct AnatomyState {
     float phase_enrage_timer_s = 0.f;
     float sever_recoil_timer_s = 0.f;
     float boss_torso_min_y_m = 0.f;
+    float weakpoint_exposure_timer_s = 0.f;
+    float weakpoint_exposure_duration_s = 3.0f;
+    bool last_hit_was_chip = false;
+    bool boss_intro_played = false;
 
     // Wall & ceiling crawling state (Req 4)
     CrawlSurface crawl_surface = CrawlSurface::Floor;
@@ -525,6 +913,10 @@ struct AnatomyState {
         boss_stage = BossStage::None;
         phase_enrage_timer_s = 0.f;
         sever_recoil_timer_s = 0.f;
+        weakpoint_exposure_timer_s = 0.f;
+        weakpoint_exposure_duration_s = 3.0f;
+        last_hit_was_chip = false;
+        boss_intro_played = false;
         height_m = std::clamp(enemy_height, 1.25f, 3.45f);
         if (is_swarmer) {
             // Individual swarmers sit in the crisp 26-38 HP band so 1-2 solid melee
@@ -616,6 +1008,10 @@ struct AnatomyState {
         boss_stage = BossStage::Stage1;
         phase_enrage_timer_s = 0.f;
         sever_recoil_timer_s = 0.f;
+        weakpoint_exposure_timer_s = 0.f;
+        weakpoint_exposure_duration_s = 3.1f;
+        last_hit_was_chip = false;
+        boss_intro_played = false;
         max_hp = scaledHp;
         hp = scaledHp;
 
@@ -661,13 +1057,114 @@ struct AnatomyState {
         const BossStage target = computeBossStage();
         if (static_cast<uint8_t>(target) <= static_cast<uint8_t>(boss_stage)) return false;
         boss_stage = target;
-        phase_enrage_timer_s = std::max(phase_enrage_timer_s, 1.05f);
+        phase_enrage_timer_s = std::max(phase_enrage_timer_s, 2.40f);
+        // Close any leftover weakpoint exposure window on stage transition so the player
+        // must read and counter/avoid the new stage's rotated attack patterns!
+        weakpoint_exposure_timer_s = 0.f;
+        parry_counter_timer_s = 0.f;
         if (boss_stage == BossStage::Stage3) {
             auto& core = zone(HitZone::CoreSeal);
             core.seam_revealed = true;
             core.armor_plating = std::min(core.armor_plating, 0.14f);
         }
         return true;
+    }
+
+    int bossStageIndex() const noexcept {
+        const BossStage st = (boss_stage == BossStage::None) ? computeBossStage() : boss_stage;
+        if (st == BossStage::Stage3) return 2;
+        if (st == BossStage::Stage2) return 1;
+        return 0;
+    }
+
+    // Active weakpoint bitmask for the current boss stage (rotates Stage 1 -> Stage 2 -> Stage 3).
+    // Always preserves at least one intact targetable weakpoint so the fight can never soft-lock.
+    uint8_t activeBossWeakpointMask() const noexcept {
+        if (!is_boss) return 0u;
+        const auto& prof = bossChoreographyForFloor(boss_floor);
+        const int idx = bossStageIndex();
+        const uint8_t nominal = prof.stages[static_cast<size_t>(idx)].active_weakpoint_mask;
+        uint8_t intact = 0u;
+        for (size_t zi = 0; zi < static_cast<size_t>(HitZone::Count); ++zi) {
+            const auto z = static_cast<HitZone>(zi);
+            const uint8_t bit = hitZoneBit(z);
+            if ((nominal & bit) != 0u && zone(z).enabled && !zone(z).severed) {
+                intact |= bit;
+            }
+        }
+        if (intact != 0u) return intact;
+        // Fallback if all nominal weakpoints for this stage were already severed:
+        // expose remaining intact limbs (or CoreSeal in Stage 3 / when all limbs are severed).
+        for (HitZone z : {HitZone::WeaponArm, HitZone::OffhandArm, HitZone::HeadBell, HitZone::LegsStilts}) {
+            if (zone(z).enabled && !zone(z).severed) intact |= hitZoneBit(z);
+        }
+        if (idx >= 2 || intact == 0u) intact |= hitZoneBit(HitZone::CoreSeal);
+        return intact;
+    }
+
+    bool isBossActiveWeakpoint(HitZone z) const noexcept {
+        if (!is_boss) return false;
+        return (activeBossWeakpointMask() & hitZoneBit(z)) != 0u;
+    }
+
+    bool isBossWeakpointExposed() const noexcept {
+        return is_boss && alive() && weakpoint_exposure_timer_s > 0.f;
+    }
+
+    void openBossWeakpointWindow(float durationS = 3.15f) noexcept {
+        if (!is_boss || !alive()) return;
+        const float clamped = std::clamp(durationS, 2.6f, 3.8f);
+        weakpoint_exposure_timer_s = std::max(weakpoint_exposure_timer_s, clamped);
+        weakpoint_exposure_duration_s = std::max(weakpoint_exposure_duration_s, clamped);
+        parry_counter_timer_s = std::max(parry_counter_timer_s, 1.50f);
+    }
+
+    void closeBossWeakpointWindow() noexcept {
+        weakpoint_exposure_timer_s = 0.f;
+        parry_counter_timer_s = 0.f;
+    }
+
+    // Per-boss, per-stage choreographed move selector (distinct named patterns across all 8 bosses & 3 stages).
+    BossPatternMove chooseBossPatternMove(uint32_t attackSerial, float distToPlayerM) const noexcept {
+        const auto& prof = bossChoreographyForFloor(boss_floor);
+        const auto& stagePlan = prof.stages[static_cast<size_t>(bossStageIndex())];
+        // Pick among the 3 stage-specific signature moves, biasing ranged/coverable volleys
+        // when the player holds mid/far cover (> 3.2 m) while rotating cleanly every attack.
+        size_t idx = static_cast<size_t>(attackSerial % stagePlan.moves.size());
+        if (distToPlayerM >= 3.25f && (attackSerial % 2u == 0u)) {
+            for (size_t i = 0; i < stagePlan.moves.size(); ++i) {
+                if (stagePlan.moves[i].base_move == BossMoveKind::RangedVolley ||
+                    stagePlan.moves[i].base_move == BossMoveKind::ChargeRush) {
+                    idx = i;
+                    break;
+                }
+            }
+        }
+        BossPatternMove chosen = stagePlan.moves[idx];
+        // Limb-loss dynamic adaptation: crippled legs turn charges into desperate low lunges,
+        // and severed weapon arm redirects primary sweeps to offhand/head telegraphs!
+        if (legs_crippled && (chosen.base_move == BossMoveKind::ChargeRush ||
+                              chosen.base_move == BossMoveKind::PrimarySweep)) {
+            chosen.base_move = BossMoveKind::LowLungeDrag;
+            chosen.telegraph = BossTelegraphKind::DodgeableOverheadSlam;
+            chosen.response = BossCounterResponse::PhysicalDodge;
+        }
+        if (primary_tell_disarmed && chosen.telegraph_zone == HitZone::WeaponArm) {
+            if (!offhand_disarmed) {
+                chosen.telegraph_zone = HitZone::OffhandArm;
+                if (chosen.base_move == BossMoveKind::PrimarySweep) {
+                    chosen.base_move = BossMoveKind::OffhandCleave;
+                }
+            } else if (!bell_shattered) {
+                chosen.telegraph_zone = HitZone::HeadBell;
+            } else {
+                chosen.telegraph_zone = HitZone::CoreSeal;
+            }
+        }
+        if (bell_shattered && chosen.telegraph_zone == HitZone::HeadBell) {
+            chosen.telegraph_zone = !offhand_disarmed ? HitZone::OffhandArm : HitZone::CoreSeal;
+        }
+        return chosen;
     }
 
     // 6-bit MD3 surface visibility mask aligned with BossSurfaceBit in psx_assets.hpp:
@@ -1007,6 +1504,8 @@ struct SurgicalHitResult {
     bool flankBonus = false;
     bool crouchBonus = false;
     bool counterBonus = false;
+    bool armoredChipHit = false;
+    bool exposedWeakpointHit = false;
     bool triggeredSever = false;
     bool triggeredRupture = false;
     bool disarmedPrimary = false;
@@ -1393,6 +1892,39 @@ struct SurgicalEncounter {
         const bool hadPoiseBeforeHit = enemy.hasPoise();
         enemy.markStruckByPlayer();
 
+        // Floor Boss Armored Chip Damage vs. Exposed Weakpoint Window Rule:
+        // Any hit against a Floor Boss while its weakpoint exposure window is closed OR
+        // targeting a non-weakpoint zone for the current stage deals strictly chip damage
+        // (~18% base HP, 0% limb sever) until the player counters or avoids a telegraphed attack!
+        if (enemy.is_boss) {
+            const bool wpOpen = enemy.isBossWeakpointExposed();
+            const bool activeWp = enemy.isBossActiveWeakpoint(in.zone);
+            if (!wpOpen || !activeWp) {
+                const float chipHp = std::max(0.5f, in.baseHpDamage * 0.18f);
+                enemy.hp = std::max(0.f, enemy.hp - chipHp);
+                enemy.last_hit_was_chip = true;
+                out.hpDamage = chipHp;
+                out.severDamage = 0.f;
+                out.armoredChipHit = true;
+                out.exposedWeakpointHit = false;
+                out.tag = "+ARMORED CHIP";
+                if (enemy.alive() && enemy.updateBossStage()) {
+                    out.bossStageShifted = true;
+                    out.newBossStage = enemy.boss_stage;
+                    enemy.tryApplyStagger(0.95f, true, 2.2f);
+                }
+                if (enemy.hp <= 0.f) {
+                    out.enemyKilled = true;
+                }
+                pushCallout(out.tag, in.zone, in.slot, enemy.zoneWorldPos(in.zone),
+                            in.ammo.value_or(Ammo::Plain), out.hpDamage, 0.f,
+                            false, false, false, false, false);
+                return out;
+            }
+            enemy.last_hit_was_chip = false;
+            out.exposedWeakpointHit = true;
+        }
+
         const bool flank = isFlanking(enemy, in.playerHeadWorld);
         const bool crouchLeg = (in.playerEyeHeightM <= kCrouchMaxEyeY && in.zone == HitZone::LegsStilts);
         const bool cleanPlane = !in.isRanged && (in.isThrust || isCutPlaneAligned(
@@ -1408,11 +1940,18 @@ struct SurgicalEncounter {
             totalCleanPlaneCuts += 1;
         }
         if (counterOpeningHit) {
-            // Timed Parry / Physical Dodge Counter Opening: 2.0x HP & sever damage
-            // to cleanly dismember the staggered attacker's limb!
-            severMult *= kCounterSlashDamageMult;
-            hpMult *= kCounterSlashDamageMult;
-            enemy.parry_counter_timer_s = 0.f;
+            if (enemy.is_boss) {
+                // Keep boss exposed-window HP damage cleanly inside 1.0x-1.75x while
+                // rewarding counter openings with crisp limb-sever follow-through!
+                severMult *= 1.45f;
+                enemy.parry_counter_timer_s = 0.f;
+            } else {
+                // Timed Parry / Physical Dodge Counter Opening: 2.0x HP & sever damage
+                // to cleanly dismember the staggered attacker's limb!
+                severMult *= kCounterSlashDamageMult;
+                hpMult *= kCounterSlashDamageMult;
+                enemy.parry_counter_timer_s = 0.f;
+            }
         }
 
         const Ammo ammoTag = in.ammo.value_or(Ammo::Plain);
@@ -1455,14 +1994,15 @@ struct SurgicalEncounter {
         const float effArmor = std::max(0.f, zs.armor_plating * (1.f - in.profile.armor_pierce));
         const bool coreExposedNow = enemy.coreSealExposed();
         const bool heavyRiflePiercer = in.isRanged && in.profile.armor_pierce >= 0.55f;
-        const float sealedCoreRatio = enemy.is_swarmer ? 0.88f : (enemy.is_boss ? 0.34f : (heavyRiflePiercer ? 0.84f : kSealedCoreHpRatio));
-        const float limbRatio = enemy.is_swarmer ? 1.05f : (enemy.is_boss ? 0.46f : (heavyRiflePiercer ? 0.92f : kLimbHpRatio));
-        const float exposedCoreRatio = enemy.is_boss ? 1.65f : kExposedCoreHpRatio;
+        const float sealedCoreRatio = enemy.is_swarmer ? 0.88f : (enemy.is_boss ? 1.15f : (heavyRiflePiercer ? 0.84f : kSealedCoreHpRatio));
+        const float limbRatio = enemy.is_swarmer ? 1.05f : (enemy.is_boss ? 1.28f : (heavyRiflePiercer ? 0.92f : kLimbHpRatio));
+        const float exposedCoreRatio = enemy.is_boss ? 1.75f : kExposedCoreHpRatio;
         const float zoneHpRatio = (in.zone == HitZone::CoreSeal)
             ? (coreExposedNow ? exposedCoreRatio : sealedCoreRatio)
-            : (zs.severed ? (enemy.is_swarmer ? 0.95f : (enemy.is_boss ? 0.40f : kSeveredLimbHpRatio)) : limbRatio);
-        const float finalHp = in.baseHpDamage * hpMult * zoneHpRatio * (1.f - effArmor * 0.5f);
-        const float finalSever = in.baseSeverDamage * severMult * (1.f - effArmor);
+            : (zs.severed ? (enemy.is_swarmer ? 0.95f : (enemy.is_boss ? 1.05f : kSeveredLimbHpRatio)) : limbRatio);
+        const float armorDamp = enemy.is_boss ? (1.f - effArmor * 0.15f) : (1.f - effArmor * 0.5f);
+        const float finalHp = in.baseHpDamage * hpMult * zoneHpRatio * armorDamp;
+        const float finalSever = in.baseSeverDamage * severMult * (1.f - effArmor * (enemy.is_boss ? 0.25f : 1.0f));
 
         enemy.hp = std::max(0.f, enemy.hp - finalHp);
         zs.integrity = std::max(0.f, zs.integrity - finalSever);
@@ -1690,6 +2230,7 @@ struct SurgicalEncounter {
             if (e.stagger_timer_s > 0.f) e.stagger_timer_s = std::max(0.f, e.stagger_timer_s - dt);
             if (e.poise_cooldown_s > 0.f) e.poise_cooldown_s = std::max(0.f, e.poise_cooldown_s - dt);
             if (e.parry_counter_timer_s > 0.f) e.parry_counter_timer_s = std::max(0.f, e.parry_counter_timer_s - dt);
+            if (e.weakpoint_exposure_timer_s > 0.f) e.weakpoint_exposure_timer_s = std::max(0.f, e.weakpoint_exposure_timer_s - dt);
             if (e.phase_enrage_timer_s > 0.f) e.phase_enrage_timer_s = std::max(0.f, e.phase_enrage_timer_s - dt);
             if (e.sever_recoil_timer_s > 0.f) e.sever_recoil_timer_s = std::max(0.f, e.sever_recoil_timer_s - dt);
             if (e.engagement_timer_s > 0.f) {

@@ -2665,6 +2665,83 @@ void auditBossArenaRunAndUnlock(const char* root){
     require(checked==128,"Boss Arena DungeonRun regression covered unexpected count");
 }
 
+void auditBossArenaThreeStageRearrangement(const char* root){
+    using Layout=dungeon::DungeonLayout;
+    ControlsArt library(root);
+    int verified=0;
+    for(auto area:{dungeon::Playspace{1.40f,2.20f},dungeon::Playspace{2.4f,2.4f},dungeon::Playspace{4.0f,4.0f}}){
+        DungeonRun r(root,137u,area.width,area.depth,0,false);
+        for(int d=0;d<8;++d){
+            const int arenaId=Layout::bossArenaRoom(d);
+            r.layout.enter(arenaId);
+            require(r.refresh(library),"DungeonRun::refresh did not initialize Stage 0 Boss Arena");
+            require(r.bossArenaStage()==0 && r.bossArenaStage(d)==0 && std::abs(r.bossArenaStageTransition()-1.f)<1e-4f,
+                    "DungeonRun Boss Arena did not initialize in settled Stage 0");
+            const size_t s0Verts=r.art.mesh.size();
+            const size_t s0Covers=r.bossCoverSlots().size();
+            const auto s0Obs=r.bossObstacles();
+
+            // Stage 0 -> Stage 1 live transition: art rebuilds immediately, refresh() flags revision bump!
+            require(r.setBossArenaStage(d,1,0.f),"DungeonRun::setBossArenaStage(0->1) returned false");
+            require(r.bossArenaStage()==1 && std::abs(r.bossArenaStageTransition())<1e-4f,
+                    "DungeonRun Stage 1 state mismatch");
+            const size_t t1StartVerts=r.art.mesh.size();
+            require(r.refresh(library),"DungeonRun::refresh did not flag revision bump after setBossArenaStage(1)");
+            require(r.setBossArenaTransition(.50f),"DungeonRun::setBossArenaTransition(0.50) returned false");
+            const size_t t1MidVerts=r.art.mesh.size();
+            require(r.refresh(library),"DungeonRun::refresh did not flag revision bump after setBossArenaTransition(0.50)");
+            require(r.setBossArenaTransition(1.f),"DungeonRun::setBossArenaTransition(1.0) returned false");
+            require(r.refresh(library),"DungeonRun::refresh did not flag revision bump after setBossArenaTransition(1.0)");
+            const size_t s1Verts=r.art.mesh.size();
+            const size_t s1Covers=r.bossCoverSlots().size();
+            const auto s1Obs=r.bossObstacles();
+            require(s1Verts!=s0Verts && t1StartVerts!=s1Verts && t1MidVerts!=s0Verts,
+                    "DungeonRun Stage 1 transition did not measurably update arena mesh geometry");
+            require(s1Covers>=4u && s1Covers<=5u,"DungeonRun Stage 1 cover count out of expected 4..5 range");
+
+            // Stage 1 -> Stage 2 live transition:
+            require(r.setBossArenaStage(d,2,0.f),"DungeonRun::setBossArenaStage(1->2) returned false");
+            require(r.setBossArenaTransition(.50f),"DungeonRun::setBossArenaTransition(1->2, 0.50) returned false");
+            require(r.setBossArenaTransition(1.f),"DungeonRun::setBossArenaTransition(1->2, 1.0) returned false");
+            require(r.refresh(library),"DungeonRun::refresh did not flag revision bump after Stage 2 settle");
+            const size_t s2Verts=r.art.mesh.size();
+            const size_t s2Covers=r.bossCoverSlots().size();
+            const auto s2Obs=r.bossObstacles();
+            require(s2Verts!=s1Verts && s2Verts!=s0Verts,
+                    "DungeonRun Stage 2 did not produce distinct mesh geometry from Stages 0 & 1");
+            require(s2Covers==4u,"DungeonRun Stage 2 did not produce 4 sturdy perimeter cover bulwarks");
+
+            // Verify safeArenaSpotNear rescues every raised obstacle pillar across Stages 1 & 2!
+            for(const auto& col:s2Obs){
+                const Vec3 safe=r.safeArenaSpotNear(col.center);
+                require(r.layout.room().walkable(safe) && r.layout.room().arenaSpotSafe(safe,.40f),
+                        "DungeonRun::safeArenaSpotNear failed to rescue player from Stage 2 plinth");
+            }
+            // Verify obstacles physically rearranged across all 3 stages!
+            auto maxShift=[](const auto& a,const auto& b){
+                float best=0.f;
+                for(const auto& pa:a){
+                    float mn=1e9f;
+                    for(const auto& pb:b)mn=std::min(mn,std::hypot(pa.center.x-pb.center.x,pa.center.z-pb.center.z));
+                    best=std::max(best,mn);
+                }
+                return best;
+            };
+            require(maxShift(s0Obs,s1Obs)>=.65f && maxShift(s1Obs,s2Obs)>=.65f && maxShift(s0Obs,s2Obs)>=.45f,
+                    "DungeonRun Boss Arena obstacles did not rearrange across Stages 0, 1, 2");
+            require(s0Covers>=4u && s0Covers<=6u,"DungeonRun Stage 0 cover count out of range");
+
+            // Preserve sealed -> unlocked Boss Return Portal cleanly!
+            require(r.bossGateSealed(d) && !r.bossReturnPortalActive(),
+                    "Boss gate prematurely unsealed during stage rearrangements");
+            require(r.unlockBossGate(d) && r.bossReturnPortalActive(),
+                    "unlockBossGate failed in Stage 2 DungeonRun");
+            ++verified;
+        }
+    }
+    require(verified==24,"3-stage Boss Arena DungeonRun regression covered unexpected count");
+}
+
 int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_dungeon_run ROOT");
     reciprocalVistaFixture(argv[1]);
@@ -2680,6 +2757,7 @@ int main(int argc,char** argv) try {
     auditSpecialRoomGlyphsAndUnseededProduction(argv[1]);
     auditVerticalityRunAndVistas(argv[1]);
     auditBossArenaRunAndUnlock(argv[1]);
+    auditBossArenaThreeStageRearrangement(argv[1]);
     {
         Walkthrough w(argv[1]);w.scene.startDungeon(137,1,2);w.tick(2);
         const auto latch=w.scene.chestLatch().value();const auto before=w.scene.checkpoint();

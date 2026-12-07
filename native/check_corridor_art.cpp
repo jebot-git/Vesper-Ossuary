@@ -2059,6 +2059,75 @@ int main(int argc,char** argv)try{
         }
         if(arenasAudited!=128)throw std::runtime_error("Boss Arena art audit covered unexpected count");
     }
+    // 3-Stage Rearrangeable Boss Arena Art & Transition Audit (Stages 0, 1, 2 + live rising/sinking transitions):
+    {
+        using namespace dungeon;
+        constexpr Vec3 up{0,1,0};
+        int stageArenasAudited=0;
+        for(auto area:{Playspace{1.40f,2.20f},Playspace{2.4f,2.4f},Playspace{4.0f,4.0f}}){
+            DungeonLayout g(137u,area,false);
+            for(int d=0;d<8;++d){
+                g.enter(DungeonLayout::bossArenaRoom(d));
+                std::array<size_t,3> meshVerts{};
+                std::array<size_t,3> haloCounts{};
+                for(int stage=0;stage<3;++stage){
+                    if(stage>0){
+                        g.setBossArenaStage(d,stage,0.f);
+                        // Mid-transition snapshot (pillars rising/sinking + rubble/dust/ember bursts).
+                        g.setBossArenaTransition(.48f);
+                        const auto midArt=vr::buildDungeonArt(g.room());
+                        size_t midHalos=0;
+                        for(const auto& v:midArt.volumetric)if(std::abs(v.textured-14.f)<.5f)++midHalos;
+                        if(midHalos<108u || midHalos%36u!=0u)
+                            throw std::runtime_error("Mid-transition Boss Arena glow=14 halos malformed");
+                        g.setBossArenaTransition(1.f);
+                    }
+                    const auto& room=g.room();
+                    // Full watertight wall/vault/aisle audit for every settled stage!
+                    audit(room,low,high,true);
+                    const auto art=vr::buildDungeonArt(room);
+                    const Vec3 bBase=room.bossSpawnPoint;
+                    if(hits(art.mesh,bBase+up*.20f,bBase+up*3.50f))
+                        throw std::runtime_error("Rearranged Boss Arena obstructed towering boss headroom (< 3.5 m)");
+                    if(!hits(art.mesh,bBase+up*4.40f,bBase+up*6.20f))
+                        throw std::runtime_error("Rearranged Boss Arena vaulted ceiling missing in [4.4, 6.2] m range");
+                    for(const auto& col:room.bossObstacles){
+                        const Vec3 mid=col.center+up*1.50f;
+                        for(const auto [dir,ext]:std::array<std::pair<Vec3,float>,4>{{
+                            {{1,0,0},col.halfWidth},{{-1,0,0},col.halfWidth},
+                            {{0,0,1},col.halfDepth},{{0,0,-1},col.halfDepth}}}){
+                            if(!hits(art.mesh,mid+dir*(ext+.16f),mid+dir*(ext-.06f)))
+                                throw std::runtime_error("Rearranged Boss Arena obstacle pier missing solid masonry face");
+                        }
+                    }
+                    std::vector<iron::WorldVertex> halos;
+                    for(const auto& v:art.volumetric)if(std::abs(v.textured-14.f)<.5f)halos.push_back(v);
+                    if(halos.size()<108u || halos.size()%36u!=0u)
+                        throw std::runtime_error("Rearranged Boss Arena glow=14 halos malformed");
+                    for(size_t off=0;off<halos.size();off+=36u){
+                        Vec3 hLo{1e8f,1e8f,1e8f},hHi{-1e8f,-1e8f,-1e8f};
+                        for(size_t k=0;k<36u;++k){
+                            const auto& p=halos[off+k].position;
+                            hLo={std::min(hLo.x,p.x),std::min(hLo.y,p.y),std::min(hLo.z,p.z)};
+                            hHi={std::max(hHi.x,p.x),std::max(hHi.y,p.y),std::max(hHi.z,p.z)};
+                        }
+                        const float dx=hHi.x-hLo.x,dy=hHi.y-hLo.y,dz=hHi.z-hLo.z;
+                        const float horiz=std::max(dx,dz);
+                        if(dy>horiz*1.15f || horiz>dy*1.75f || dy<0.40f || dy>2.60f)
+                            throw std::runtime_error("Rearranged Boss Arena glow=14 halo lost compact radial symmetry");
+                    }
+                    meshVerts[size_t(stage)]=art.mesh.size();
+                    haloCounts[size_t(stage)]=halos.size()/36u;
+                }
+                if(meshVerts[0]==meshVerts[1] || meshVerts[1]==meshVerts[2] || meshVerts[0]==meshVerts[2])
+                    throw std::runtime_error("Boss Arena stages 0/1/2 did not generate measurably distinct meshes");
+                if(haloCounts[1]<=haloCounts[0] || haloCounts[2]<=haloCounts[0])
+                    throw std::runtime_error("Boss Arena Stages 1 & 2 missing mounted ember/climax brazier halos");
+                ++stageArenasAudited;
+            }
+        }
+        if(stageArenasAudited!=24)throw std::runtime_error("3-stage Boss Arena art audit covered unexpected count");
+    }
     // Volumetric Lightbeams Audit across intact & broken gothic windows in all 3 OutdoorWeather modes
     // + indoor wall sconces (glow=13 window shafts, glow=14 sconce/lamp cones):
     {

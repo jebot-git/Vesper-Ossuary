@@ -279,6 +279,27 @@ public:
     std::optional<iron::Vec3> bossTagWorldPos(std::string_view tagName) const;
     bool bossCoreInDirectFov() const;
 
+    // Boss Intro Cinematic Camera, Choreography, Weakpoint Exposure & Stage Transition API
+    std::optional<hands::Pose> bossCinematicCameraPose() const;
+    bool bossCinematicCameraActive() const;
+    bool bossIntroActive() const;
+    float bossIntroProgress() const;
+    std::string bossIntroName() const;
+    bool bossStageTransitionActive() const;
+    float bossStageTransitionProgress() const;
+    int bossArenaStage() const;
+    bool bossWeakpointExposed() const;
+    float bossWeakpointExposureRemaining() const;
+    uint8_t bossActiveStageWeakpoints() const;
+    bool bossLastHitWasChip() const;
+    std::string bossCurrentPatternName() const;
+    std::string bossCurrentCounterResponse() const;
+    std::string bossCurrentTelegraphKind() const;
+    // Preview & deterministic inspection hooks (for offscreen OpenGL sheets & CTests)
+    void triggerBossIntroPreview(int floor, float normalizedTime);
+    void triggerBossStageTransitionPreview(int floor, int toStage, float normalizedTime);
+    void triggerBossCounterLoopPreview(int floor, int mode, int bossStageIndex = 0);
+
     // Destructible Arena Cover inspection
     enum class CoverState : uint8_t { Intact = 0, Damaged = 1, Shattered = 2 };
     size_t arenaCoverCount() const;

@@ -26,6 +26,8 @@ struct DungeonRun {
     DungeonAwareness awareness;
     LightReaction reaction;
     uint64_t generation=0;
+    uint64_t artBuiltRevision=0;
+    int artBuiltRoom=-1;
     std::set<int> cleared,openedChests,openedSecondChests,explored;
     std::map<int,ResidentWound> wounds;
     std::set<int> awakenedMirrors;
@@ -310,6 +312,35 @@ struct DungeonRun {
         }
         return unlocked;
     }
+    int bossArenaStage(int floor) const {return layout.bossArenaStage(floor);}
+    int bossArenaStage() const {return layout.bossArenaStage();}
+    float bossArenaStageTransition(int floor) const {return layout.bossArenaStageTransition(floor);}
+    float bossArenaStageTransition() const {return layout.bossArenaStageTransition();}
+    bool setBossArenaStage(int floor,int stage,float transitionProgress=1.f){
+        const bool changed=layout.setBossArenaStage(floor,stage,transitionProgress);
+        if(changed && layout.room().bossArena && layout.room().bossFloor==floor){
+            refreshArt();
+        }
+        return changed;
+    }
+    bool setBossArenaTransition(int floor,float t){
+        const bool changed=layout.setBossArenaTransition(floor,t);
+        if(changed && layout.room().bossArena && layout.room().bossFloor==floor){
+            refreshArt();
+        }
+        return changed;
+    }
+    bool setBossArenaTransition(float t){
+        return isBossArena()?setBossArenaTransition(bossFloor(),t):false;
+    }
+    Vec3 safeArenaSpotNear(Vec3 pos,float clearance=.42f) const {
+        return layout.safeArenaSpotNear(pos,clearance);
+    }
+    void resetBossArenaStages(){
+        const uint64_t before=layout.revision();
+        layout.resetBossArenaStages();
+        if(layout.revision()!=before && layout.room().bossArena)refreshArt();
+    }
 
     std::string enemyAsset(bool other=false) const {
         const std::string name=actorId(other);
@@ -428,6 +459,8 @@ struct DungeonRun {
     }
     void refreshArt(){
         const auto& cell=layout.room();
+        artBuiltRevision=layout.revision();
+        artBuiltRoom=cell.index;
         auto neighbour=layout;
         std::map<int,SharedAperture> apertures;
         std::vector<masonry::FloorGateBand> floorBands;
@@ -1337,7 +1370,7 @@ struct DungeonRun {
         if(generation==layout.revision() && builtRoom==layout.index()) return false;
         const auto& cell=layout.room();
         explored.insert(cell.index);
-        refreshArt();
+        if(artBuiltRoom!=cell.index || artBuiltRevision!=layout.revision())refreshArt();
         if(builtRoom==layout.index()){
             denizen=cell.closest(denizen);
             generation=layout.revision();

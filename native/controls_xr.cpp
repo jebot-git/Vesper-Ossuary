@@ -25,6 +25,7 @@
 #include "physical_room.hpp"
 #ifndef __ANDROID__
 #include "melee_cue.hpp"
+#include "surgical_dismemberment.hpp"
 #endif
 #include <iostream>
 #include <thread>
@@ -681,6 +682,218 @@ void preview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,cons
     renderer.draw(view,scene.offset(),w,h);
     capture(file,w,h);
 }
+
+void bossProtoPreview(ControlsScene& scene,ControlsGL& renderer,MirrorWindow& window,
+                      const fs::path& directory,const std::string& suite){
+    const bool doAll=(suite=="all");
+    const bool doIntros=doAll || suite=="intros";
+    const bool doStages=doAll || suite=="stages";
+    const bool doCounter=doAll || suite=="counter";
+    if(!doIntros && !doStages && !doCounter)
+        throw std::invalid_argument("Use --preview-boss-proto all|intros|stages|counter");
+    fs::create_directories(directory);
+    int w=0,h=0;
+    SDL_GL_GetDrawableSize(window.window,&w,&h);
+
+    auto renderWorldPose=[&](const hands::Pose& worldCam,const fs::path& outFile,float hFov=.76f,float vFov=.61f){
+        renderer.setMistDensity(scene.roomMistDensity());
+        renderer.setRoomLightScale(scene.roomLightScale());
+        renderer.upload(scene);
+        renderer.finishLightmap(scene);
+        XrView eye{XR_TYPE_VIEW};
+        eye.fov={-hFov,hFov,vFov,-vFov};
+        eye.pose={{worldCam.q.x,worldCam.q.y,worldCam.q.z,worldCam.q.w},
+                  {worldCam.p.x,worldCam.p.y,worldCam.p.z}};
+        renderer.draw(eye,{},w,h);
+        capture(outFile,w,h);
+    };
+
+    auto entryDirXZ=[&](const iron::Vec3& bossFoot)->std::pair<iron::Vec3,float>{
+        const auto route=scene.physicalRoute();
+        const iron::Vec3 entryStage=route.empty()?iron::Vec3{}:route.front();
+        const iron::Vec3 entryW=scene.worldView(hands::Pose{entryStage,{}}).p;
+        iron::Vec3 d{entryW.x-bossFoot.x,0.f,entryW.z-bossFoot.z};
+        const float span=std::hypot(d.x,d.z);
+        if(span<.2f)return {{0.f,0.f,1.f},4.5f};
+        return {{d.x/span,0.f,d.z/span},span};
+    };
+
+    auto rotXZ=[](const iron::Vec3& v,float a){
+        const float c=std::cos(a),s=std::sin(a);
+        return iron::Vec3{v.x*c-v.z*s,0.f,v.x*s+v.z*c};
+    };
+
+    // Exact affine inverse of ControlsScene::worldView() (accounting for room gainX/gainZ & yaw)
+    auto worldToStage=[&](const hands::Pose& wp)->hands::Pose{
+        const auto o0=scene.worldView(hands::Pose{{0.f,0.f,0.f},{}});
+        const auto px=scene.worldView(hands::Pose{{1.f,0.f,0.f},{}}).p-o0.p;
+        const auto pz=scene.worldView(hands::Pose{{0.f,0.f,1.f},{}}).p-o0.p;
+        const float dx=wp.p.x-o0.p.x,dz=wp.p.z-o0.p.z;
+        const float det=px.x*pz.z-px.z*pz.x;
+        float sx=0.f,sz=0.f;
+        if(std::abs(det)>1e-6f){
+            sx=(dx*pz.z-dz*pz.x)/det;
+            sz=(px.x*dz-px.z*dx)/det;
+        }
+        return hands::Pose{
+            iron::Vec3{sx,wp.p.y-o0.p.y,sz},
+            iron::compose(hands::inverse(o0.q),wp.q)
+        };
+    };
+
+    // Aim the player's WatchBeam hand lantern cleanly from the camera toward the subject
+    // (matching real VR combat lighting without adding any fake non-diegetic studio lights).
+    auto syncHeadAndWatchBeam=[&](const hands::Pose& worldCam,const iron::Vec3& aimTarget,bool holdRightSword=false){
+        const hands::Pose stageHead=worldToStage(worldCam);
+        const hands::Pose lampLook=surgical::levelHorizonLookPose(
+            worldCam.p+iron::rotate(worldCam.q,iron::Vec3{-.34f,-.22f,-.38f}),aimTarget);
+        std::array<hands::Input,2> inputs{};
+        inputs[0].grip=worldToStage(lampLook);
+        if(holdRightSword){
+            const hands::Pose rightPose{
+                worldCam.p+iron::rotate(worldCam.q,iron::Vec3{.26f,-.24f,-.48f}),
+                iron::compose(worldCam.q,iron::angles(.22f,.18f,-.42f))
+            };
+            inputs[1].grip=worldToStage(rightPose);
+        }
+        scene.frame(0.f,stageHead,inputs,false);
+    };
+
+    Json meta=Json::object();
+    meta["width"]=w;meta["height"]=h;
+
+    // 1. All 8 Floor Boss Intros from live level-horizon cinematic camera (roll == 0)
+    if(doIntros){
+        Json arr=Json::array();
+        const std::array<float,8> sampleT{0.56f,0.58f,0.56f,0.58f,0.58f,0.58f,0.60f,0.56f};
+        for(int f=0;f<8;++f){
+            scene.triggerBossIntroPreview(f,sampleT[size_t(f)]);
+            const auto cam=scene.bossCinematicCameraPose();
+            if(!cam)throw std::runtime_error("Missing bossCinematicCameraPose on floor "+std::to_string(f));
+            const iron::Vec3 bossFoot=scene.bossWorldFoot().value_or(iron::Vec3{});
+            const iron::Vec3 bossMid=bossFoot+iron::Vec3{0.f,scene.enemyVisualHeightM(0)*.54f,0.f};
+            syncHeadAndWatchBeam(*cam,bossMid);
+            const iron::Vec3 camRight=iron::rotate(cam->q,{1.f,0.f,0.f});
+            const std::string fname="intro_floor_"+std::to_string(f+1)+".png";
+            renderWorldPose(*cam,directory/fname,.75f,.60f);
+            const auto& prof=surgical::bossChoreographyForFloor(f);
+            arr.push_back({
+                {"file",fname},{"floor",f},{"bossId",scene.bossId()},
+                {"displayName",std::string(prof.intro.title)},{"introName",scene.bossIntroName()},
+                {"district",scene.districtName()},{"t",sampleT[size_t(f)]},
+                {"camRollY",camRight.y},{"bossHeightM",scene.enemyVisualHeightM(0)},
+                {"covers",scene.arenaCoverCount()}
+            });
+            std::cout<<"[boss-proto] rendered "<<fname<<" ("<<prof.intro.title<<" / "<<scene.bossIntroName()
+                     <<" h="<<scene.enemyVisualHeightM(0)<<"m)\n";
+        }
+        meta["intros"]=arr;
+    }
+
+    // 2. Souls / Monster-Hunter Stage Transition & Arena Rearrangement Sequence (2 distinct boss arenas x 5 frames)
+    if(doStages){
+        Json arr=Json::array();
+        const std::array<int,2> floors{0,7};
+        struct StepSpec { int toStage; float u; bool useCin; const char* tag; const char* label; };
+        const std::array<StepSpec,5> steps{{
+            {0, 1.00f, false, "s1",     "Stage 1: Opening Cathedral Nave"},
+            {1, 0.50f, true,  "s1to2",  "Stage 1->2: Roar & Monolith Eruption"},
+            {1, 1.00f, false, "s2",     "Stage 2: Shifted Monolith Arena"},
+            {2, 0.50f, true,  "s2to3",  "Stage 2->3: Climax Burst & Collapse"},
+            {2, 1.00f, false, "s3",     "Stage 3: Shattered Climax Pit"},
+        }};
+        for(int f:floors){
+            const auto& prof=surgical::bossChoreographyForFloor(f);
+            for(const auto& sp:steps){
+                scene.triggerBossStageTransitionPreview(f,sp.toStage,sp.u);
+                const iron::Vec3 bossFoot=scene.bossWorldFoot().value_or(iron::Vec3{});
+                const iron::Vec3 lookTarget=bossFoot+iron::Vec3{0.f,1.28f,0.f};
+                hands::Pose cam{};
+                if(sp.useCin && scene.bossCinematicCameraPose()){
+                    cam=*scene.bossCinematicCameraPose();
+                }else{
+                    const auto [toEntry,span]=entryDirXZ(bossFoot);
+                    const float sideAng=(f==0)?0.24f:-0.24f;
+                    const float dist=std::clamp(span*0.92f,4.6f,6.6f);
+                    iron::Vec3 camPos=bossFoot+rotXZ(toEntry,sideAng)*dist;
+                    const float ceilY=scene.roomCeilingY(camPos);
+                    camPos.y=std::min(bossFoot.y+2.50f,ceilY-0.55f);
+                    cam=surgical::levelHorizonLookPose(camPos,lookTarget);
+                }
+                syncHeadAndWatchBeam(cam,lookTarget);
+                const std::string fname="stage_f"+std::to_string(f+1)+"_"+sp.tag+".png";
+                renderWorldPose(cam,directory/fname,.82f,.64f);
+                arr.push_back({
+                    {"file",fname},{"floor",f},{"bossId",scene.bossId()},
+                    {"displayName",std::string(prof.intro.title)},{"district",scene.districtName()},
+                    {"tag",sp.tag},{"label",sp.label},{"arenaStage",scene.bossArenaStage()},
+                    {"bossStage",scene.bossStage()},{"transitionActive",scene.bossStageTransitionActive()},
+                    {"covers",scene.arenaCoverCount()},{"pattern",scene.bossCurrentPatternName()}
+                });
+                std::cout<<"[boss-proto] rendered "<<fname<<" (stage="<<scene.bossArenaStage()
+                         <<" covers="<<scene.arenaCoverCount()<<")\n";
+            }
+        }
+        meta["stages"]=arr;
+    }
+
+    // 3. Chip Damage vs. Counter/Avoid Exposed Weakpoint Loop (6 panels on Floor 0 Plague Chirurgeon)
+    if(doCounter){
+        Json arr=Json::array();
+        const int f=0;
+        const auto& prof=surgical::bossChoreographyForFloor(f);
+        struct CounterSpec { int mode; int stage; float yawOff; float dist; const char* tag; const char* title; };
+        const std::array<CounterSpec,6> panels{{
+            {0, 0,  0.00f, 2.85f, "c1_chip",      "1. Armored Chip Hit (Closed Guard)"},
+            {1, 0,  0.08f, 3.05f, "c2_telegraph", "2. Telegraphed Signature Attack"},
+            {2, 0,  0.00f, 2.85f, "c3_parry",     "3. Timed Parry Counter (0.32x Bullet-Time)"},
+            {3, 0,  0.16f, 3.05f, "c4_cover_open","4. Dodge / Cover Block -> Stage 1 Exposed"},
+            {3, 1, -0.26f, 3.20f, "c5_s2_sever",  "5. Stage 2 Rotated Weakpoint & Limb Sever"},
+            {3, 2,  0.06f, 2.95f, "c6_s3_core",   "6. Stage 3 Exposed Core Seal Execution"},
+        }};
+        for(const auto& cp:panels){
+            scene.triggerBossCounterLoopPreview(f,cp.mode,cp.stage);
+            const iron::Vec3 bossFoot=scene.bossWorldFoot().value_or(iron::Vec3{});
+            const auto [toEntry,span]=entryDirXZ(bossFoot);
+            iron::Vec3 camPos=bossFoot+rotXZ(toEntry,cp.yawOff)*cp.dist;
+            camPos.y=bossFoot.y+1.66f;
+            const iron::Vec3 bossMid=bossFoot+iron::Vec3{0.f,scene.enemyVisualHeightM(0)*.52f,0.f};
+            const hands::Pose cam=surgical::levelHorizonLookPose(camPos,bossMid);
+            syncHeadAndWatchBeam(cam,bossMid,cp.mode==2);
+            const std::string fname=std::string(cp.tag)+".png";
+            renderWorldPose(cam,directory/fname,.74f,.59f);
+            arr.push_back({
+                {"file",fname},{"floor",f},{"bossId",scene.bossId()},
+                {"displayName",std::string(prof.intro.title)},{"mode",cp.mode},{"stage",cp.stage},
+                {"title",cp.title},{"lastHitWasChip",scene.bossLastHitWasChip()},
+                {"weakpointExposed",scene.bossWeakpointExposed()},
+                {"exposureRemaining",scene.bossWeakpointExposureRemaining()},
+                {"activeWeakpointsMask",scene.bossActiveStageWeakpoints()},
+                {"worldTimeScale",scene.worldTimeScale()},
+                {"worldDesaturate",scene.worldDesaturate()},
+                {"pattern",scene.bossCurrentPatternName()},
+                {"telegraph",scene.bossCurrentTelegraphKind()},
+                {"response",scene.bossCurrentCounterResponse()},
+                {"weaponArmSevered",scene.surgicalZoneSevered(0,int(surgical::HitZone::WeaponArm))},
+                {"offhandSevered",scene.surgicalZoneSevered(0,int(surgical::HitZone::OffhandArm))},
+                {"coreExposed",scene.bossCoreSealExposed()},
+                {"bossHp",scene.bossHealth()},{"bossMaxHp",scene.bossMaxHealth()},
+                {"covers",scene.arenaCoverCount()},
+                {"weakPointMarkers",scene.renderedWeakPointMarkerCount(0)},
+                {"limbTelegraph",scene.attackingLimbTelegraphActive(0)}
+            });
+            std::cout<<"[boss-proto] rendered "<<fname<<" (chip="<<scene.bossLastHitWasChip()
+                     <<" exposed="<<scene.bossWeakpointExposed()
+                     <<" markers="<<scene.renderedWeakPointMarkerCount(0)
+                     <<" telegraph="<<scene.attackingLimbTelegraphActive(0)
+                     <<" timeScale="<<scene.worldTimeScale()<<")\n";
+        }
+        meta["counter"]=arr;
+    }
+
+    std::ofstream mf(directory/"meta.json");
+    mf<<meta.dump(2)<<'\n';
+}
 #endif
 }
 
@@ -711,7 +924,7 @@ int main(int argc,char** argv) try {
     fs::path navigationRecord;
     OrganicShading shading=OrganicShading::Gouraud;
 #ifndef __ANDROID__
-    std::string previewModel,previewSpecial,previewCombat;
+    std::string previewModel,previewSpecial,previewCombat,previewBossProto;
     float previewModelFrame=0;
     fs::path roomMapFile;
     bool rearKey=false;
@@ -754,6 +967,7 @@ int main(int argc,char** argv) try {
         else if(arg=="--preview-backlight")rearKey=true;
         else if(arg=="--room-map" && i+1<argc){roomMapFile=argv[++i];dungeonMode=true;}
         else if(arg=="--preview-combat" && i+1<argc)previewCombat=argv[++i];
+        else if(arg=="--preview-boss-proto" && i+1<argc)previewBossProto=argv[++i];
         else if(arg=="--preview-model" && i+1<argc)previewModel=argv[++i];
         else if(arg=="--model-frame" && i+1<argc){
             previewModelFrame=std::stof(argv[++i]);
@@ -803,7 +1017,7 @@ int main(int argc,char** argv) try {
 #ifndef __ANDROID__
     if(chamber!=0 && output.empty())throw std::invalid_argument("--chamber is only available with --preview");
     if(!roomMapFile.empty() && (output.empty() || !previewModel.empty() || defineRoom))throw std::invalid_argument("--room-map requires a dungeon preview");
-    const int subjects=int(!previewModel.empty())+int(!previewSpecial.empty())+int(!previewCombat.empty());
+    const int subjects=int(!previewModel.empty())+int(!previewSpecial.empty())+int(!previewCombat.empty())+int(!previewBossProto.empty());
     if(subjects && output.empty())throw std::invalid_argument("Preview subject requires --preview OUTPUT.png");
     if(subjects>1)throw std::invalid_argument("Choose one preview subject");
 #endif
@@ -830,7 +1044,10 @@ int main(int argc,char** argv) try {
 #endif
 #ifndef __ANDROID__
     if (!output.empty()){
-        if(!previewCombat.empty()){
+        if(!previewBossProto.empty()){
+            scene.setSurgicalEnabled(true);
+            bossProtoPreview(scene,renderer,window,output,previewBossProto);
+        }else if(!previewCombat.empty()){
             combatPreview(scene,renderer,window,root,output,previewCombat);
         }else if(!previewSpecial.empty()){
             scene.previewSpecial(previewSpecial);

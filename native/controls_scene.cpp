@@ -737,6 +737,7 @@ struct ControlsScene::State {
     std::map<int,std::vector<float>> savedCoverHp;
     std::vector<CoverDebrisChunk> coverDebris;
     int arenaCoversRoom=-1;
+    int arenaCoversStage=-1;
     int totalCoverBlockedProjectiles=0;
     int totalCoverShattered=0;
 
@@ -808,13 +809,18 @@ struct ControlsScene::State {
             if(coverDebris.size()>56)coverDebris.erase(coverDebris.begin());
         }
     }
-    void rebuildArenaCover(){
+    void rebuildArenaCover(bool forceFresh=false){
         arenaCovers.clear();
         arenaCoversRoom=dungeon?dungeon->layout.index():-1;
+        arenaCoversStage=-1;
         if(!dungeon)return;
         const auto& room=dungeon->layout.room();
         if(!room.bossArena || room.bossCoverSlots.empty())return;
+        arenaCoversStage=room.bossArenaStage;
+        if(forceFresh)savedCoverHp.erase(room.index);
         const auto savedIt=savedCoverHp.find(room.index);
+        const bool useSaved=(!forceFresh && savedIt!=savedCoverHp.end() &&
+                             savedIt->second.size()==room.bossCoverSlots.size());
         for(size_t i=0;i<room.bossCoverSlots.size();++i){
             const auto& slot=room.bossCoverSlots[i];
             ArenaCoverPiece c{};
@@ -828,8 +834,7 @@ struct ControlsScene::State {
             c.height=std::clamp(slot.height,1.05f,1.65f);
             c.materialKind=slot.materialKind;
             c.maxHp=(slot.materialKind==1)?105.f:(slot.materialKind==0)?95.f:80.f;
-            c.hp=(savedIt!=savedCoverHp.end() && i<savedIt->second.size())
-                ?std::clamp(savedIt->second[i],0.f,c.maxHp):c.maxHp;
+            c.hp=useSaved?std::clamp(savedIt->second[i],0.f,c.maxHp):c.maxHp;
             c.state=coverStateForHp(c.hp,c.maxHp);
             if(c.state==ControlsScene::CoverState::Shattered)c.shatterAge=1.f;
             arenaCovers.push_back(c);
@@ -1006,6 +1011,7 @@ struct ControlsScene::State {
         float deathTime=0.f;
 
         surgical::BossMoveKind currentMove=surgical::BossMoveKind::PrimarySweep;
+        surgical::BossPatternMove currentPattern{};
         uint32_t attackSerial=0;
         float attackTimer=-1.f;
         float attackDuration=1.22f;
@@ -1014,12 +1020,36 @@ struct ControlsScene::State {
         bool attackImpactDone=false;
         bool attackParried=false;
         bool attackDodged=false;
+        bool attackCoverBlocked=false;
+        bool attackInterrupted=false;
         int comboBeatsRemaining=0;
         Vec3 attackAim{};
         Vec3 chargeDir{};
         Vec3 strikeStartHead{};
         float strikeStartEyeY=1.66f;
         bool strikeStartSeeded=false;
+
+        // Per-boss short cinematic intro (~3.0 s)
+        bool introActive=false;
+        bool introCompleted=false;
+        bool introPreviewPinned=false;
+        float introTimer=0.f;
+        float introDuration=3.0f;
+        bool introBurstFired=false;
+
+        // Souls / Monster-Hunter Stage Transition Sequence (~2.4 s)
+        bool stageTransitionActive=false;
+        bool stageTransitionPreviewPinned=false;
+        float stageTransitionTimer=0.f;
+        float stageTransitionDuration=2.40f;
+        int stageTransitionTarget=0;
+        bool stageTransitionBurstFired=false;
+
+        // Armored chip feedback & sparks
+        bool lastHitWasChip=false;
+        float chipSparkTimer=0.f;
+        Vec3 chipSparkPos{};
+        Vec3 chipSparkNormal{0.f,0.f,1.f};
 
         uint32_t lastSurfaceMask=BossSurfaceAll;
         size_t lastRenderedTriangles=0;
@@ -1044,23 +1074,197 @@ struct ControlsScene::State {
     FloorBossState floorBoss;
     std::set<int> defeatedBossFloors;
 
+    static float smoothstep01(float edge0,float edge1,float x)noexcept{
+        const float t=std::clamp((x-edge0)/std::max(1e-5f,edge1-edge0),0.f,1.f);
+        return t*t*(3.f-2.f*t);
+    }
+
     const PsxBossModel* activeBossModel()const{
         if(!floorBoss.active || !psx || floorBoss.bossId.empty() || !psx->hasBoss(floorBoss.bossId))
             return nullptr;
         return &psx->bossById(floorBoss.bossId);
+    }
+    float bossIntroElevationOffset()const{
+        if(!floorBoss.introActive)return 0.f;
+        const auto& prof=surgical::bossIntroProfileForFloor(floorBoss.floor);
+        const float u=std::clamp(floorBoss.introTimer/std::max(.1f,floorBoss.introDuration),0.f,1.f);
+        switch(std::clamp(floorBoss.floor,0,7)){
+            case 0: { // Plague Chirurgeon: censer-drop slam leap then hard impact
+                if(u<.46f){
+                    const float p=u/.46f;
+                    return prof.drop_start_elevation_m*std::sin(p*iron::pi);
+                }
+                return 0.f;
+            }
+            case 1: // Vivisection Colossus: hunched chain unfold rising erect
+                return -prof.crouch_unfold_drop_m*(1.f-smoothstep01(.18f,.68f,u));
+            case 2: // Boiler Juggernaut: pressurized stance brace -> steam surge rise
+                return -prof.crouch_unfold_drop_m*(1.f-smoothstep01(.22f,.58f,u));
+            case 3: // Frost-Glass Matriarch: poised crystalline petal glide step
+                return prof.drop_start_elevation_m*(1.f-smoothstep01(.10f,.62f,u));
+            case 4: // Drowned Choir Behemoth: rises from sunken nave mist
+                return -prof.crouch_unfold_drop_m*(1.f-smoothstep01(.10f,.64f,u));
+            case 5: // Clockwork Archon: astrolabe levitation lock-down
+                return prof.drop_start_elevation_m*(1.f-smoothstep01(.20f,.72f,u));
+            case 6: // Coffin-Palanquin Colossus: heaves upward out of bone dust
+                return -prof.crouch_unfold_drop_m*(1.f-smoothstep01(.14f,.70f,u));
+            case 7: // Winged Ossuary Sovereign: dramatic aerial descent from vault!
+                return prof.drop_start_elevation_m*(1.f-smoothstep01(.04f,.58f,u));
+            default:
+                return 0.f;
+        }
     }
     Pose bossDrawPose(float* outDropM=nullptr)const{
         const auto* st=surgicalEncounter.slotState(0);
         const float drop=(!floorBoss.defeated && st && st->is_boss)?st->bossPostureDropM():0.f;
         if(outDropM)*outDropM=drop;
         Vec3 p=floorBoss.foot;
-        p.y=floorBoss.foot.y-drop;
-        Pose pose=psxPose(p,floorBoss.yaw);
+        p.y=floorBoss.foot.y-drop+bossIntroElevationOffset();
+        float yaw=floorBoss.yaw;
+        float pitchTilt=0.f;
+        if(floorBoss.introActive){
+            const float u=std::clamp(floorBoss.introTimer/std::max(.1f,floorBoss.introDuration),0.f,1.f);
+            if(floorBoss.floor==1 || floorBoss.floor==6){
+                // Deep hunched crouch/unfold pitch straightening into towering roar
+                pitchTilt=.24f*(1.f-smoothstep01(.20f,.68f,u));
+            }else if(floorBoss.floor==3){
+                // Graceful crystalline turn-in step
+                yaw+=.42f*(1.f-smoothstep01(.05f,.55f,u));
+            }else if(floorBoss.floor==5){
+                // Astrolabe clockwork snap rotation
+                yaw-=.36f*(1.f-smoothstep01(.15f,.62f,u));
+            }else if(floorBoss.floor==7){
+                // Winged Sovereign forward diving swoop flattening on touchdown
+                pitchTilt=.18f*(1.f-smoothstep01(.35f,.62f,u));
+            }
+        }
+        Pose pose=psxPose(p,yaw);
+        if(std::abs(pitchTilt)>1e-4f){
+            pose.q=iron::compose(pose.q,hands::axisAngle(Vec3{1.f,0.f,0.f},pitchTilt));
+        }
         if(!floorBoss.defeated && st && st->is_boss && st->legs_crippled){
             // Grounded, desperate low-lunge forward tilt once legs_lower is severed!
             pose.q=iron::compose(pose.q,hands::axisAngle(Vec3{1.f,0.f,0.f},.10f));
         }
         return pose;
+    }
+    bool bossCinematicActive(float* outBlend=nullptr)const{
+        if(!surgicalEnabled || !dungeon || !floorBoss.active || floorBoss.defeated)return false;
+        if(floorBoss.introActive){
+            const float u=std::clamp(floorBoss.introTimer/std::max(.1f,floorBoss.introDuration),0.f,1.f);
+            const float w=floorBoss.introPreviewPinned
+                ?1.f
+                :((u<=.80f)?1.f:(1.f-smoothstep01(.80f,1.f,u)));
+            if(outBlend)*outBlend=w;
+            return w>1e-4f;
+        }
+        if(floorBoss.stageTransitionActive){
+            const float u=std::clamp(floorBoss.stageTransitionTimer/std::max(.1f,floorBoss.stageTransitionDuration),0.f,1.f);
+            const float w=floorBoss.stageTransitionPreviewPinned
+                ?1.f
+                :((u<.12f)?smoothstep01(0.f,.12f,u):((u>.82f)?(1.f-smoothstep01(.82f,1.f,u)):1.f));
+            if(outBlend)*outBlend=w;
+            return w>1e-4f;
+        }
+        return false;
+    }
+    std::optional<Pose> computeBossCinematicCamera()const{
+        if(!dungeon || !floorBoss.active || floorBoss.defeated)return std::nullopt;
+        if(!floorBoss.introActive && !floorBoss.stageTransitionActive)return std::nullopt;
+        const auto& room=dungeon->layout.room();
+        const Vec3 bossFoot=floorBoss.foot;
+        const Vec3 rawToEntry{room.entry.center.x-bossFoot.x,0.f,room.entry.center.z-bossFoot.z};
+        const Vec3 baseDir=iron::unit(rawToEntry,{0.f,0.f,1.f});
+        const float elev=bossIntroElevationOffset();
+
+        float dist=4.2f;
+        float arcYaw=0.f;
+        float eyeY=1.22f;
+        Vec3 lookTarget=bossFoot+Vec3{0.f,floorBoss.height*.62f+elev*.75f,0.f};
+
+        if(floorBoss.introActive){
+            const auto& prof=surgical::bossIntroProfileForFloor(floorBoss.floor);
+            const float u=std::clamp(floorBoss.introTimer/std::max(.1f,floorBoss.introDuration),0.f,1.f);
+            const float sweep=smoothstep01(0.f,.76f,u);
+            // Adapt intro sweep start/end cleanly to actual arena nave depth so the camera
+            // never stalls clamped against the entry wall on towering bosses (e.g. Floor 7).
+            const float entrySpan=std::hypot(rawToEntry.x,rawToEntry.z);
+            const float startD=std::min(prof.cam_start_dist_m,std::max(3.9f,entrySpan-.35f));
+            const float endD=std::max(2.35f,std::min(prof.cam_end_dist_m,startD-1.35f));
+            dist=startD+(endD-startD)*sweep;
+            arcYaw=prof.cam_arc_yaw_rad*std::sin(sweep*iron::pi*.88f);
+            eyeY=prof.cam_start_eye_y+(prof.cam_end_eye_y-prof.cam_start_eye_y)*sweep;
+            lookTarget=bossFoot+Vec3{0.f,floorBoss.height*prof.cam_look_height_frac+elev*.65f,0.f};
+        }else{
+            const float u=std::clamp(floorBoss.stageTransitionTimer/std::max(.1f,floorBoss.stageTransitionDuration),0.f,1.f);
+            const float sweep=smoothstep01(.05f,.85f,u);
+            // Wide dramatic 3/4 framing showing BOTH boss roar AND shifting monoliths/cover!
+            dist=5.35f-.55f*std::sin(sweep*iron::pi);
+            arcYaw=(floorBoss.stageTransitionTarget%2==1?.36f:-.36f)+.22f*(sweep-.5f);
+            eyeY=1.42f-.14f*std::sin(sweep*iron::pi);
+            lookTarget=bossFoot+Vec3{0.f,floorBoss.height*.52f,0.f};
+        }
+
+        auto candidatePos=[&](float d,float yawOff,float extraY=0.f){
+            const float cs=std::cos(yawOff),sn=std::sin(yawOff);
+            const Vec3 dir{baseDir.x*cs-baseDir.z*sn,0.f,baseDir.x*sn+baseDir.z*cs};
+            Vec3 raw=bossFoot+dir*d;
+            raw=dungeon->safeArenaSpotNear(raw,.46f);
+            raw.y=std::min(room.height(raw.x,raw.z)+eyeY+extraY,roomCeilingYAt(room,raw.x,raw.z)-.45f);
+            return raw;
+        };
+
+        auto coverClear=[&](const Vec3& camPos){
+            const Vec3 seg{bossFoot.x-camPos.x,0.f,bossFoot.z-camPos.z};
+            const float segLen2=seg.x*seg.x+seg.z*seg.z;
+            for(const auto& c:arenaCovers){
+                if(c.state==CoverState::Shattered)continue;
+                const float dx=c.position.x-camPos.x;
+                const float dz=c.position.z-camPos.z;
+                const float dCam=std::hypot(dx,dz);
+                if(dCam<1.28f)return false;
+                if(segLen2>1e-4f){
+                    const float t=(dx*seg.x+dz*seg.z)/segLen2;
+                    if(t>0.04f && t<0.82f){
+                        const float px=camPos.x+seg.x*t-c.position.x;
+                        const float pz=camPos.z+seg.z*t-c.position.z;
+                        if(std::hypot(px,pz)<.86f && camPos.y<c.position.y+1.80f)return false;
+                    }
+                }
+            }
+            return true;
+        };
+
+        Vec3 bestCam=candidatePos(dist,arcYaw);
+        if(!room.lineOfSight(bestCam,lookTarget) || !coverClear(bestCam)){
+            bool found=false;
+            for(float extraY:{0.f,.45f,.85f}){
+                for(float scaleD:{1.f,.86f,.72f,1.12f}){
+                    for(float off:{0.f,.28f,-.28f,.56f,-.56f,.88f,-.88f}){
+                        const Vec3 probe=candidatePos(dist*scaleD,arcYaw+off,extraY);
+                        if(room.lineOfSight(probe,lookTarget) && coverClear(probe)){
+                            bestCam=probe;
+                            found=true;
+                            break;
+                        }
+                    }
+                    if(found)break;
+                }
+                if(found)break;
+            }
+            if(!found && !room.lineOfSight(bestCam,lookTarget)){
+                for(float scaleD:{1.f,.84f,.68f}){
+                    for(float off:{0.f,.32f,-.32f,.64f,-.64f,.96f,-.96f}){
+                        const Vec3 probe=candidatePos(dist*scaleD,arcYaw+off,.35f);
+                        if(room.lineOfSight(probe,lookTarget)){
+                            bestCam=probe;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        return surgical::levelHorizonLookPose(bestCam,lookTarget);
     }
     std::optional<Vec3> bossTagWorld(std::string_view tagName)const{
         if(!floorBoss.active)return std::nullopt;
@@ -1100,11 +1304,53 @@ struct ControlsScene::State {
         alignZone(surgical::HitZone::CoreSeal,"tag_core");
         alignZone(surgical::HitZone::LegsStilts,"tag_legs");
     }
+    void beginBossStageTransition(int newArenaStage,bool fromPreview=false){
+        if(!dungeon || !floorBoss.active || floorBoss.defeated)return;
+        const int clampedStage=std::clamp(newArenaStage,0,2);
+        auto* st=surgicalEncounter.slotStateMut(0);
+        floorBoss.introActive=false;
+        floorBoss.introCompleted=true;
+        floorBoss.introPreviewPinned=false;
+        floorBoss.stageTransitionActive=true;
+        floorBoss.stageTransitionPreviewPinned=fromPreview;
+        floorBoss.stageTransitionTimer=0.f;
+        floorBoss.stageTransitionDuration=2.40f;
+        floorBoss.stageTransitionTarget=clampedStage;
+        floorBoss.stageTransitionBurstFired=false;
+        floorBoss.attackTimer=-1.f;
+        floorBoss.attackImpactDone=false;
+        floorBoss.comboBeatsRemaining=0;
+        floorBoss.bolts.clear();
+        floorBoss.attackRest=.78f;
+        if(st && st->is_boss){
+            st->phase_enrage_timer_s=std::max(st->phase_enrage_timer_s,floorBoss.stageTransitionDuration);
+            st->closeBossWeakpointWindow();
+        }
+        // Trigger Souls / Monster-Hunter live arena rearrangement (shifting pillars,
+        // refreshed destructible cover slots, evolving lighting & safe player footing)!
+        if(dungeon->setBossArenaStage(floorBoss.floor,clampedStage,0.f)){
+            ++meshSerial;
+        }
+        rebuildArenaCover(true);
+        // Ensure boss stays safely grounded outside newly raised stage monoliths
+        floorBoss.foot=dungeon->safeArenaSpotNear(floorBoss.foot,std::max(.65f,floorBoss.radius*.72f));
+        floorBoss.foot.y=dungeon->layout.room().height(floorBoss.foot.x,floorBoss.foot.z);
+        if(st && st->is_boss){
+            surgicalEncounter.syncBossPose(0,floorBoss.foot,floorBoss.yaw,floorBoss.floor,floorBoss.height);
+            syncBossZonesToTags();
+        }
+        const Vec3 corePos=bossTagWorld("tag_core").value_or(floorBoss.foot+Vec3{0.f,floorBoss.height*.55f,0.f});
+        flash(false,"stagger_break",corePos,iron::unit(motion.head.p-corePos,{0.f,0.f,1.f}));
+        emit(sfx::enemy("psx_ossuary_sovereign_alert"),corePos,1.f,SoundPriority::Foreground);
+        emit(sfx::combat("contact_blunt_stagger"),corePos,.96f,SoundPriority::Foreground);
+        foley("gate",floorBoss.foot,.88f,SoundPriority::Foreground);
+    }
     void initBossArenaEncounter(){
         if(!dungeon){
             floorBoss.reset();
             arenaCovers.clear();
             arenaCoversRoom=-1;
+            arenaCoversStage=-1;
             return;
         }
         const auto& room=dungeon->layout.room();
@@ -1118,9 +1364,10 @@ struct ControlsScene::State {
             }
             arenaCovers.clear();
             arenaCoversRoom=-1;
+            arenaCoversStage=-1;
             return;
         }
-        if(arenaCoversRoom!=room.index)rebuildArenaCover();
+        if(arenaCoversRoom!=room.index || arenaCoversStage!=room.bossArenaStage)rebuildArenaCover();
         if(floorBoss.active && floorBoss.roomIndex==room.index)return;
 
         floorBoss.reset();
@@ -1134,7 +1381,7 @@ struct ControlsScene::State {
         floorBoss.height=bm?std::clamp(bm->targetHeightM,2.65f,3.45f):3.00f;
         floorBoss.scale=(bm && bm->half.y>.001f)?(floorBoss.height/(2.f*bm->half.y)):1.f;
         floorBoss.radius=bm?std::clamp(std::max(bm->half.x,bm->half.z)*floorBoss.scale*.78f,.68f,1.25f):.86f;
-        floorBoss.foot=room.closest(room.bossSpawnPoint);
+        floorBoss.foot=dungeon->safeArenaSpotNear(room.bossSpawnPoint,std::max(.65f,floorBoss.radius*.72f));
         floorBoss.foot.y=room.height(floorBoss.foot.x,floorBoss.foot.z);
         const Vec3 lookPt=room.entry.center;
         floorBoss.yaw=std::atan2(lookPt.x-floorBoss.foot.x,lookPt.z-floorBoss.foot.z);
@@ -1145,6 +1392,7 @@ struct ControlsScene::State {
             floorBoss.defeated=true;
             floorBoss.rewardDropped=true;
             floorBoss.deathTime=1.5f;
+            floorBoss.introCompleted=true;
             surgicalEncounter.clearSlot(0);
             if(target)target->restoreHealth(0);
             return;
@@ -1154,18 +1402,40 @@ struct ControlsScene::State {
         vistaEnemies.clear();
         cancelSwarmState(true);
         target=std::make_unique<Encounter>(player,"warden");
+        bool restoredMidFight=false;
         if(auto it=savedAnatomy.find(room.index); it!=savedAnatomy.end() && it->second.is_boss && it->second.alive()){
             surgicalEncounter.restoreSlot(0,it->second,floorBoss.foot,floorBoss.yaw);
+            restoredMidFight=it->second.boss_intro_played;
         }else{
             surgicalEncounter.resetBossSlot(0,floorBoss.foot,floorBoss.yaw,floorBoss.floor,floorBoss.height);
         }
         if(auto* st=surgicalEncounter.slotStateMut(0)){
             st->markEngaged(30.f);
             floorBoss.lastSurfaceMask=st->bossSurfaceMask();
+            // Sync arena stage with boss stage & ensure cover matches cleanly
+            const int desiredStage=st->bossStageIndex();
+            if(room.bossArenaStage!=desiredStage){
+                if(dungeon->setBossArenaStage(floorBoss.floor,desiredStage,1.f))++meshSerial;
+                rebuildArenaCover(true);
+            }
+            floorBoss.currentPattern=st->chooseBossPatternMove(0u,3.f);
+            floorBoss.currentMove=floorBoss.currentPattern.base_move;
+            if(!restoredMidFight && surgicalEnabled){
+                const auto& introProf=surgical::bossIntroProfileForFloor(floorBoss.floor);
+                floorBoss.introActive=true;
+                floorBoss.introCompleted=false;
+                floorBoss.introTimer=0.f;
+                floorBoss.introDuration=introProf.duration_s;
+                floorBoss.introBurstFired=false;
+                st->boss_intro_played=true;
+                emit(sfx::enemy("psx_ossuary_sovereign_alert"),
+                     floorBoss.foot+Vec3{0.f,floorBoss.height*.72f,0.f},.88f,SoundPriority::Foreground);
+            }else{
+                floorBoss.introCompleted=true;
+            }
         }
         syncBossZonesToTags();
-        floorBoss.attackRest=.95f;
-        floorBoss.currentMove=surgical::BossMoveKind::PrimarySweep;
+        floorBoss.attackRest=.90f;
     }
     void onBossLimbSevered(const surgical::SurgicalHitResult& res){
         if(!floorBoss.active)return;
@@ -1184,14 +1454,7 @@ struct ControlsScene::State {
         if(res.crippledLegs)     burstAtTag("tag_legs",4);
         if(res.triggeredRupture) burstAtTag("tag_core",4);
         if(res.bossStageShifted){
-            const Vec3 corePos=bossTagWorld("tag_core").value_or(floorBoss.foot+Vec3{0.f,floorBoss.height*.55f,0.f});
-            flash(false,"stagger_break",corePos,iron::unit(motion.head.p-corePos,{0.f,0.f,1.f}));
-            emit(sfx::enemy("psx_ossuary_sovereign_alert"),corePos,1.f,SoundPriority::Foreground);
-            emit(sfx::combat("contact_blunt_stagger"),corePos,.92f,SoundPriority::Foreground);
-            floorBoss.attackTimer=-1.f;
-            floorBoss.attackImpactDone=false;
-            floorBoss.comboBeatsRemaining=0;
-            floorBoss.attackRest=.75f;
+            beginBossStageTransition(st->bossStageIndex(),false);
         }
     }
     void onFloorBossDefeated(){
@@ -1323,7 +1586,12 @@ struct ControlsScene::State {
     }
     int bossBlowParried(Vec3 enemyCenter,Vec3 chestPos)const{
         if(open || paused)return -1;
-        const Vec3 toEnemy=iron::unit(enemyCenter-chestPos,{0,0,-1});
+        // Horizontal bearing toward the boss/projectile so both upright vertical sword guards
+        // and horizontal cross-chest blade/rifle guards cleanly parry towering bosses!
+        const Vec3 horiz{enemyCenter.x-chestPos.x,0.f,enemyCenter.z-chestPos.z};
+        const Vec3 toEnemy=length(horiz)>.08f
+            ?iron::unit(horiz,{0,0,-1})
+            :iron::unit(enemyCenter-chestPos,{0,0,-1});
         const Vec3 guardSpot=meleeContact();
         for(int h=0;h<2;++h){
             const auto& g=grip[h];
@@ -1343,15 +1611,16 @@ struct ControlsScene::State {
                 const Vec3 dir=iron::unit(bTip-bMid,{0,1,0});
                 const Vec3 segMid=(bMid+bTip)*.5f;
                 const bool justSlashed=(g.slotHitCooldown[0]>0.f);
-                const bool transverse=!justSlashed && std::abs(iron::dot(dir,toEnemy))<.55f && segMid.y>=chestPos.y-.16f;
-                const bool nearChest=touches(guardSpot,bMid,bTip,.26f) || touches(chestPos+toEnemy*.38f,bMid,bTip,.26f);
+                const bool transverse=!justSlashed && std::abs(iron::dot(dir,toEnemy))<.58f && segMid.y>=chestPos.y-.16f;
+                const bool nearChest=touches(guardSpot,bMid,bTip,.28f) || touches(chestPos+toEnemy*.38f,bMid,bTip,.28f);
                 if(transverse && nearChest)return h;
             }
         }
         return -1;
     }
-    void stepFloorBoss(float dt,Vec3 headWorld){
+    void stepFloorBoss(float dt,Vec3 headWorld,float realDt=-1.f){
         if(!dungeon)return;
+        const float wallDt=(realDt>=0.f)?realDt:dt;
         const auto& room=dungeon->layout.room();
         if(!room.bossArena){
             if(floorBoss.active)initBossArenaEncounter();
@@ -1359,6 +1628,9 @@ struct ControlsScene::State {
         }
         if(!floorBoss.active || floorBoss.roomIndex!=room.index)initBossArenaEncounter();
         if(!floorBoss.active)return;
+        if(floorBoss.chipSparkTimer>0.f && wallDt>0.f){
+            floorBoss.chipSparkTimer=std::max(0.f,floorBoss.chipSparkTimer-wallDt);
+        }
         if(floorBoss.defeated){
             if(dt>0.f)floorBoss.deathTime+=dt;
             return;
@@ -1374,11 +1646,92 @@ struct ControlsScene::State {
             return;
         }
         st->markEngaged(30.f);
+        // Keep boss weakpoint exposure window aligned to wall-clock seconds (~2.8-3.6 s)
+        // even during 0.32x bullet-time bursts so the window reliably opens and expires!
+        if(st->weakpoint_exposure_timer_s>0.f && wallDt>dt){
+            st->weakpoint_exposure_timer_s=std::max(0.f,st->weakpoint_exposure_timer_s-(wallDt-dt));
+        }
+
+        // 0a. Per-Boss Short Intro Animation / Entree (~3.0 s)
+        if(floorBoss.introActive){
+            if(wallDt>0.f && !floorBoss.introPreviewPinned){
+                floorBoss.introTimer+=wallDt;
+            }
+            const auto& introProf=surgical::bossIntroProfileForFloor(floorBoss.floor);
+            const float u=std::clamp(floorBoss.introTimer/std::max(.1f,floorBoss.introDuration),0.f,1.f);
+            if(u>=.42f && !floorBoss.introBurstFired){
+                floorBoss.introBurstFired=true;
+                const Vec3 burstPos=floorBoss.foot+Vec3{0.f,floorBoss.height*.52f,0.f};
+                flash(false,"stagger_break",burstPos,iron::unit(headWorld-burstPos,{0.f,0.f,1.f}));
+                emit(sfx::combat(std::string(introProf.sfx_burst_cue)),burstPos,.95f,SoundPriority::Foreground);
+                if(floorBoss.floor==4 || floorBoss.floor==5){
+                    foley("gate",burstPos,.75f,SoundPriority::Normal);
+                }
+            }
+            const Vec3 toPlayer{headWorld.x-floorBoss.foot.x,0.f,headWorld.z-floorBoss.foot.z};
+            if(length(toPlayer)>.05f){
+                floorBoss.yaw=std::atan2(toPlayer.x,toPlayer.z);
+            }
+            floorBoss.gait=0.f;
+            if(!floorBoss.introPreviewPinned && floorBoss.introTimer>=floorBoss.introDuration){
+                floorBoss.introActive=false;
+                floorBoss.introCompleted=true;
+                floorBoss.attackRest=.82f;
+            }
+            surgicalEncounter.syncBossPose(0,floorBoss.foot,floorBoss.yaw,floorBoss.floor,floorBoss.height);
+            syncBossZonesToTags();
+            return;
+        }
+
+        // 0b. Souls / Monster-Hunter Stage Transition Sequence (~2.4 s) + Live Arena Rearrangement
+        if(floorBoss.stageTransitionActive){
+            if(wallDt>0.f && !floorBoss.stageTransitionPreviewPinned){
+                floorBoss.stageTransitionTimer+=wallDt;
+            }
+            const float u=std::clamp(floorBoss.stageTransitionTimer/std::max(.1f,floorBoss.stageTransitionDuration),0.f,1.f);
+            if(dungeon->setBossArenaTransition(floorBoss.floor,u)){
+                ++meshSerial;
+            }
+            if(u>=.30f && !floorBoss.stageTransitionBurstFired){
+                floorBoss.stageTransitionBurstFired=true;
+                const Vec3 burstPos=bossTagWorld("tag_core").value_or(floorBoss.foot+Vec3{0.f,floorBoss.height*.55f,0.f});
+                flash(false,"stagger_break",burstPos,iron::unit(headWorld-burstPos,{0.f,0.f,1.f}));
+                // Erupt stone rubble debris from shifting arena columns!
+                for(size_t ci=0;ci<arenaCovers.size() && ci<3;++ci){
+                    spawnCoverDebris(arenaCovers[ci],arenaCovers[ci].position+Vec3{0,.5f,0},
+                                     iron::unit(arenaCovers[ci].position-floorBoss.foot,{0,1,0})+Vec3{0,.9f,0},4);
+                }
+            }
+            const Vec3 toPlayer{headWorld.x-floorBoss.foot.x,0.f,headWorld.z-floorBoss.foot.z};
+            if(length(toPlayer)>.05f){
+                floorBoss.yaw=std::atan2(toPlayer.x,toPlayer.z);
+            }
+            floorBoss.gait=0.f;
+            if(!floorBoss.stageTransitionPreviewPinned &&
+               floorBoss.stageTransitionTimer>=floorBoss.stageTransitionDuration){
+                floorBoss.stageTransitionActive=false;
+                if(dungeon->setBossArenaTransition(floorBoss.floor,1.f)){
+                    ++meshSerial;
+                }
+                rebuildArenaCover(true);
+                floorBoss.foot=dungeon->safeArenaSpotNear(floorBoss.foot,std::max(.65f,floorBoss.radius*.72f));
+                floorBoss.foot.y=dungeon->layout.room().height(floorBoss.foot.x,floorBoss.foot.z);
+                st->phase_enrage_timer_s=0.f;
+                floorBoss.attackRest=.72f;
+                floorBoss.currentPattern=st->chooseBossPatternMove(floorBoss.attackSerial,length(toPlayer));
+                floorBoss.currentMove=floorBoss.currentPattern.base_move;
+            }
+            surgicalEncounter.syncBossPose(0,floorBoss.foot,floorBoss.yaw,floorBoss.floor,floorBoss.height);
+            syncBossZonesToTags();
+            return;
+        }
+
         if(st->updateBossStage()){
             surgical::SurgicalHitResult shift{};
             shift.bossStageShifted=true;
             shift.newBossStage=st->boss_stage;
             onBossLimbSevered(shift);
+            return;
         }
         floorBoss.lastSurfaceMask=st->bossSurfaceMask();
         if(target){
@@ -1393,7 +1746,7 @@ struct ControlsScene::State {
         const float stageSpeedMult=(st->boss_stage==surgical::BossStage::Stage3)?1.28f:
                                    (st->boss_stage==surgical::BossStage::Stage2)?1.12f:1.0f;
 
-        // 1. Advance live boss projectiles (Cover intercepts FIRST -> 0 player HP lost!)
+        // 1. Advance live boss projectiles (Cover intercepts FIRST -> 0 player HP lost + opens weakpoint window!)
         for(auto it=floorBoss.bolts.begin();it!=floorBoss.bolts.end();){
             auto& b=*it;
             b.age+=dt;
@@ -1402,11 +1755,16 @@ struct ControlsScene::State {
             const float clear=room.traversableFraction(b.prev,intended);
             const Vec3 next=b.prev+(intended-b.prev)*clear;
             bool ended=false;
-            // Real tactical cover interception: Intact/Damaged cover blocks projectile cleanly!
+            // Real tactical cover interception: Intact/Damaged cover blocks projectile cleanly
+            // AND rewards cover play by exposing the boss's active stage weakpoint window!
             if(const auto cov=hitArenaCover(b.prev,next,b.radius+.05f)){
                 ++totalCoverBlockedProjectiles;
                 damageArenaCover(cov->index,42.f,cov->point,b.vel);
                 spawnThematicImpact(cov->point,b.vel*-1.f,b.style);
+                floorBoss.attackCoverBlocked=true;
+                st->tryApplyStagger(1.35f,true,1.6f);
+                st->openBossWeakpointWindow(floorBoss.currentPattern.exposure_duration_s);
+                surgicalBulletTime.triggerBurst(1.05f,.32f,.32f);
                 ended=true;
             }
             if(!ended && clear>0.f && !paused && !open && player.champion.alive()){
@@ -1416,7 +1774,9 @@ struct ControlsScene::State {
                     inv.abrade(inv.at(Place::Hand,parryH),1);
                     combat("weapons",player.weapon(parryH),"guard",next,1.f);
                     spawnThematicImpact(next,b.vel*-1.f,b.style);
-                    surgicalBulletTime.triggerBurst(.75f,.42f,.28f);
+                    st->tryApplyStagger(1.50f,true,1.6f);
+                    st->openBossWeakpointWindow(floorBoss.currentPattern.exposure_duration_s);
+                    surgicalBulletTime.triggerBurst(1.15f,.32f,.34f);
                     ended=true;
                 }else if(touches(playerChest,b.prev,next,.26f+b.radius) ||
                          touches(headWorld,b.prev,next,.20f+b.radius)){
@@ -1439,7 +1799,7 @@ struct ControlsScene::State {
         const bool stunned=(st->phase_enrage_timer_s>0.f || st->sever_recoil_timer_s>0.f || st->stagger_timer_s>0.f);
         if(stunned){
             floorBoss.gait=0.f;
-            if(st->parry_counter_timer_s>0.f || st->phase_enrage_timer_s>0.f){
+            if(st->parry_counter_timer_s>0.f || st->phase_enrage_timer_s>0.f || st->weakpoint_exposure_timer_s>0.f){
                 floorBoss.attackTimer=-1.f;
                 floorBoss.comboBeatsRemaining=0;
             }
@@ -1449,7 +1809,7 @@ struct ControlsScene::State {
             return;
         }
 
-        // 3. Multistage Boss Attack State Machine
+        // 3. Multistage Boss Attack State Machine (Unique Per-Boss Choreography Profiles)
         const float standoffMin=std::max(1.45f,floorBoss.radius+.62f);
         if(floorBoss.attackTimer<0.f){
             floorBoss.attackRest-=dt*stageSpeedMult;
@@ -1485,12 +1845,15 @@ struct ControlsScene::State {
             floorBoss.yaw=std::atan2(headWorld.x-floorBoss.foot.x,headWorld.z-floorBoss.foot.z);
 
             if(floorBoss.attackRest<=0.f){
-                floorBoss.currentMove=st->chooseBossMove(floorBoss.attackSerial,dist);
+                floorBoss.currentPattern=st->chooseBossPatternMove(floorBoss.attackSerial,dist);
+                floorBoss.currentMove=floorBoss.currentPattern.base_move;
                 ++floorBoss.attackSerial;
                 floorBoss.attackTimer=0.f;
                 floorBoss.attackImpactDone=false;
                 floorBoss.attackParried=false;
                 floorBoss.attackDodged=false;
+                floorBoss.attackCoverBlocked=false;
+                floorBoss.attackInterrupted=false;
                 floorBoss.attackAim=playerChest;
                 floorBoss.chargeDir=toDir;
                 floorBoss.strikeStartHead=headWorld;
@@ -1498,10 +1861,8 @@ struct ControlsScene::State {
                 floorBoss.strikeStartSeeded=true;
                 floorBoss.comboBeatsRemaining=(floorBoss.currentMove==surgical::BossMoveKind::Stage3Combo)?1:0;
 
-                const float baseWindup=(st->boss_stage==surgical::BossStage::Stage3)?.48f:
-                                       (st->boss_stage==surgical::BossStage::Stage2)?.56f:.66f;
-                floorBoss.attackWindup=(floorBoss.currentMove==surgical::BossMoveKind::OverheadSlam)?(baseWindup+.10f):baseWindup;
-                floorBoss.attackDuration=floorBoss.attackWindup+.52f;
+                floorBoss.attackWindup=std::clamp(floorBoss.currentPattern.windup_s,.48f,.84f);
+                floorBoss.attackDuration=floorBoss.attackWindup+.54f;
                 emit(sfx::enemy("psx_ossuary_sovereign_attack"),floorBoss.foot+Vec3{0.f,floorBoss.height*.75f,0.f},.75f,SoundPriority::Normal);
             }
         }else{
@@ -1530,7 +1891,9 @@ struct ControlsScene::State {
                 next.y=room.height(next.x,next.z);
                 floorBoss.foot=next;
                 floorBoss.gait=1.f;
-                crushCoverNear(floorBoss.foot+floorBoss.chargeDir*.85f,1.05f,68.f,floorBoss.chargeDir);
+                if(crushCoverNear(floorBoss.foot+floorBoss.chargeDir*.85f,1.05f,68.f,floorBoss.chargeDir)){
+                    floorBoss.attackCoverBlocked=true;
+                }
             }
 
             if(!floorBoss.attackImpactDone && floorBoss.attackTimer>=floorBoss.attackWindup){
@@ -1539,8 +1902,8 @@ struct ControlsScene::State {
                     spawnBossProjectile(floorBoss.attackAim,st->bell_shattered);
                 }else{
                     const Vec3 impactPt=floorBoss.foot+floorBoss.chargeDir*std::min(dist,1.75f)+Vec3{0.f,1.05f,0.f};
-                    // Check timed parry (0.32x bullet-time + 2.0x counter-sever!)
-                    const int parryH=bossBlowParried(impactPt,playerChest);
+                    // Check timed parry (0.32x bullet-time + ~3.0 s Exposed Weakpoint Window!)
+                    const int parryH=bossBlowParried(floorBoss.foot+Vec3{0.f,1.25f,0.f},playerChest);
                     const bool dodged=floorBoss.strikeStartSeeded &&
                         physicalVrDodgeCleared(floorBoss.foot+Vec3{0.f,floorBoss.height*.55f,0.f},
                                                floorBoss.strikeStartHead,floorBoss.strikeStartEyeY);
@@ -1551,31 +1914,35 @@ struct ControlsScene::State {
                         inv.abrade(inv.at(Place::Hand,parryH),1);
                         combat("weapons",player.weapon(parryH),"guard",impactPt,1.f);
                         flash(true,"player_parry",impactPt,floorBoss.chargeDir);
-                        st->tryApplyStagger(1.80f,true,2.0f);
-                        st->parry_counter_timer_s=std::max(st->parry_counter_timer_s,
-                            surgical::SurgicalEncounter::kParryCounterDurationS);
-                        surgicalBulletTime.triggerBurst(1.80f,.32f,.42f);
+                        st->tryApplyStagger(2.15f,true,1.6f);
+                        st->openBossWeakpointWindow(floorBoss.currentPattern.exposure_duration_s);
+                        surgicalBulletTime.triggerBurst(1.45f,.32f,.42f);
                     }else if(dodged){
                         floorBoss.attackDodged=true;
                         ++totalDodges;
                         emit(sfx::combat("sword_sabre_swing"),headWorld,.74f,SoundPriority::Foreground);
-                        st->tryApplyStagger(1.05f,true,1.6f);
-                        st->parry_counter_timer_s=std::max(st->parry_counter_timer_s,
-                            surgical::SurgicalEncounter::kDodgeCounterDurationS);
-                        surgicalBulletTime.triggerBurst(1.35f,.36f,.38f);
+                        st->tryApplyStagger(1.75f,true,1.6f);
+                        st->openBossWeakpointWindow(floorBoss.currentPattern.exposure_duration_s);
+                        surgicalBulletTime.triggerBurst(1.25f,.32f,.38f);
                     }else{
                         // Check if intact/damaged arena cover shields the player from the slam/charge!
                         const auto coverShield=hitArenaCover(
                             floorBoss.foot+Vec3{0.f,.85f,0.f},playerChest,.18f);
-                        if(coverShield){
-                            damageArenaCover(coverShield->index,isCoverCrusher?75.f:48.f,
-                                             coverShield->point,floorBoss.chargeDir);
+                        if(coverShield || floorBoss.attackCoverBlocked){
+                            floorBoss.attackCoverBlocked=true;
+                            if(coverShield){
+                                damageArenaCover(coverShield->index,isCoverCrusher?75.f:48.f,
+                                                 coverShield->point,floorBoss.chargeDir);
+                            }
+                            // Boss crashes into destructible cover -> staggers & exposes active stage weakpoints!
+                            st->tryApplyStagger(1.65f,true,1.6f);
+                            st->openBossWeakpointWindow(floorBoss.currentPattern.exposure_duration_s);
+                            surgicalBulletTime.triggerBurst(1.10f,.32f,.34f);
                         }else{
                             if(isCoverCrusher)crushCoverNear(impactPt,1.55f,72.f,floorBoss.chargeDir);
                             const float meleeStrikeReach=2.45f+(st->legs_crippled?.15f:0.f);
                             if(dist<=meleeStrikeReach && room.lineOfSight(floorBoss.foot+Vec3{0.f,1.1f,0.f},playerChest)){
-                                const int baseDmg=(floorBoss.currentMove==surgical::BossMoveKind::OverheadSlam ||
-                                                   floorBoss.currentMove==surgical::BossMoveKind::Stage3Combo)?24:19;
+                                const int baseDmg=std::max(16,floorBoss.currentPattern.base_damage);
                                 const int scaledDmg=std::clamp(int(std::lround(float(baseDmg)*st->attackDamageMultiplier())),10,30);
                                 applyBossBlowToPlayer(scaledDmg,playerChest,floorBoss.chargeDir,
                                                       HostileProjectileStyle::BloodSplat,false);
@@ -1590,8 +1957,8 @@ struct ControlsScene::State {
                     --floorBoss.comboBeatsRemaining;
                     floorBoss.attackTimer=0.f;
                     floorBoss.attackImpactDone=false;
-                    floorBoss.attackWindup=.38f;
-                    floorBoss.attackDuration=.82f;
+                    floorBoss.attackWindup=.40f;
+                    floorBoss.attackDuration=.84f;
                     floorBoss.attackAim=playerChest;
                     floorBoss.chargeDir=toDir;
                     floorBoss.strikeStartHead=headWorld;
@@ -1609,6 +1976,152 @@ struct ControlsScene::State {
         surgicalEncounter.syncBossPose(0,floorBoss.foot,floorBoss.yaw,floorBoss.floor,floorBoss.height);
         syncBossZonesToTags();
     }
+    void drawBossIntroVfx(float u){
+        const auto& prof=surgical::bossIntroProfileForFloor(floorBoss.floor);
+        auto& fx=meshes[combatEffectBatch];
+        const Vec3 c1=prof.vfx_primary;
+        const Vec3 c2=prof.vfx_secondary;
+        const Vec3 base=floorBoss.foot+Vec3{0.f,.06f,0.f};
+        const Vec3 mid=floorBoss.foot+Vec3{0.f,floorBoss.height*.54f+bossIntroElevationOffset(),0.f};
+        const Vec3 crown=bossTagWorld("tag_head").value_or(floorBoss.foot+Vec3{0.f,floorBoss.height*.85f,0.f});
+        const float wave=smoothstep01(.25f,.95f,u);
+        const Vec3 right{1.f,0.f,0.f},fwd{0.f,0.f,1.f},up{0.f,1.f,0.f};
+
+        switch(std::clamp(floorBoss.floor,0,7)){
+            case 0: { // Plague Chirurgeon: censer-drop toxic miasma shockwave + rising plague plumes
+                const float r=.55f+2.35f*wave;
+                melee::ring(fx,base+up*.06f,right,fwd,r,.045f*(1.f-.35f*wave),c1,20);
+                melee::ring(fx,base+up*.22f,right,fwd,r*.68f,.032f,c2,16);
+                for(int k=0;k<8;++k){
+                    const float a=float(k)*(iron::pi*.25f)+u*1.4f;
+                    const Vec3 p0=base+Vec3{std::cos(a)*r*.52f,.05f,std::sin(a)*r*.52f};
+                    combatfx::stroke(fx,p0,p0+Vec3{std::cos(a)*.25f,.85f+1.1f*wave,std::sin(a)*.25f},.038f,k%2==0?c1:c2);
+                }
+                break;
+            }
+            case 1: { // Vivisection Colossus: taut surgical anchor chains snapping + arterial sparks
+                const float tension=1.f-smoothstep01(.45f,.90f,u);
+                for(int k=0;k<6;++k){
+                    const float a=float(k)*(iron::pi/3.f)+.25f;
+                    const Vec3 anchor=base+Vec3{std::cos(a)*2.25f,.08f,std::sin(a)*2.25f};
+                    combatfx::chainLine(fx,anchor,mid+Vec3{std::cos(a)*.35f,.25f,std::sin(a)*.35f},.35f+.65f*tension,c2);
+                    if(u>.40f){
+                        combatfx::stroke(fx,mid,mid+Vec3{std::cos(a)*1.2f*wave,.45f+wave*.5f,std::sin(a)*1.2f*wave},.028f,c1);
+                    }
+                }
+                melee::ring(fx,base+up*.08f,right,fwd,.75f+1.8f*wave,.036f,c1,18);
+                break;
+            }
+            case 2: { // Boiler Juggernaut: twin pressurized steam jets + superheated floor ring
+                const float jet=smoothstep01(.25f,.88f,u);
+                for(float s:{-1.f,1.f}){
+                    const Vec3 valve=mid+Vec3{s*.58f,.48f,0.f};
+                    for(int j=0;j<4;++j){
+                        const float spread=float(j-1.5f)*.22f;
+                        const Vec3 tip=valve+Vec3{s*(.65f+1.35f*jet),.85f+1.25f*jet+spread,spread*.65f};
+                        combatfx::stroke(fx,valve,tip,.048f*(1.f-.25f*jet),j%2==0?c1:c2);
+                    }
+                }
+                melee::ring(fx,base+up*.07f,right,fwd,.65f+2.15f*jet,.042f,c1,20);
+                break;
+            }
+            case 3: { // Frost-Glass Briar Matriarch: crystalline shard petals blooming radially
+                const float bloom=smoothstep01(.18f,.92f,u);
+                for(int k=0;k<10;++k){
+                    const float a=float(k)*(iron::pi*.2f)+u*1.8f;
+                    const Vec3 dir{std::cos(a),0.f,std::sin(a)};
+                    const Vec3 perp{-dir.z,0.f,dir.x};
+                    const Vec3 rootP=base+dir*(.45f+.75f*bloom)+up*.10f;
+                    melee::lancet(fx,rootP,dir*(.85f+.95f*bloom)+up*(.55f+.65f*bloom),perp*.11f,k%2==0?c1:c2);
+                }
+                melee::ring(fx,crown,right,fwd,.42f+.75f*bloom,.024f,c2,16);
+                break;
+            }
+            case 4: { // Drowned Choir Behemoth: swirling nave mist + expanding bell-toll sonic rings
+                const float toll=smoothstep01(.22f,.95f,u);
+                for(int ringIdx=0;ringIdx<3;++ringIdx){
+                    const float frac=std::fmod(toll+float(ringIdx)*.33f,1.f);
+                    melee::ring(fx,crown,right,fwd,.38f+2.35f*frac,.030f*(1.f-.4f*frac),ringIdx%2==0?c2:c1,20);
+                    melee::ring(fx,base+up*(.12f+.18f*float(ringIdx)),right,fwd,.85f+1.95f*frac,.036f,c1,18);
+                }
+                break;
+            }
+            case 5: { // Pendular Clockwork Archon: 3 rotating golden brass astrolabe rings locking in
+                const float spin=u*iron::pi*2.2f;
+                const float rad=1.18f+.38f*(1.f-smoothstep01(.25f,.80f,u));
+                const Vec3 u1{std::cos(spin),0.f,std::sin(spin)},v1{0.f,1.f,0.f};
+                const Vec3 u2{std::cos(-spin*.8f),.45f,std::sin(-spin*.8f)},v2=iron::unit(iron::cross(u2,right),up);
+                melee::ring(fx,mid,u1,v1,rad,.032f,c1,24);
+                melee::ring(fx,mid,u2,v2,rad*.84f,.028f,c2,22);
+                melee::ring(fx,mid,right,fwd,rad*1.12f,.026f,c1,24);
+                break;
+            }
+            case 6: { // Coffin-Palanquin Colossus: billowing bone-dust spires + crimson marrow cracks
+                const float heave=smoothstep01(.15f,.92f,u);
+                melee::ring(fx,base+up*.06f,right,fwd,.80f+2.20f*heave,.048f,c1,20);
+                for(int k=0;k<8;++k){
+                    const float a=float(k)*(iron::pi*.25f);
+                    const Vec3 p0=base+Vec3{std::cos(a)*(.70f+.85f*heave),.05f,std::sin(a)*(.70f+.85f*heave)};
+                    combatfx::stroke(fx,p0,p0+Vec3{0.f,1.15f+1.25f*heave,0.f},.055f,k%2==0?c1:c2);
+                }
+                break;
+            }
+            case 7: { // Winged Ossuary Sovereign: aerial descent seraphic shockwave + sweeping wing ribbons
+                const float td=smoothstep01(.42f,.96f,u);
+                for(float s:{-1.f,1.f}){
+                    const Vec3 sh=mid+Vec3{s*.45f,.55f,0.f};
+                    for(int w=0;w<4;++w){
+                        const float span=1.35f+float(w)*.42f;
+                        const Vec3 tip=sh+Vec3{s*span,.65f-.25f*float(w)+.45f*(1.f-td),-.25f*float(w)};
+                        combatfx::stroke(fx,sh,tip,.036f,w%2==0?c1:c2);
+                    }
+                }
+                melee::ring(fx,base+up*.08f,right,fwd,.65f+2.75f*td,.048f,c2,24);
+                melee::ring(fx,base+up*.26f,right,fwd,.45f+2.05f*td,.034f,c1,20);
+                break;
+            }
+        }
+    }
+    void drawBossStageTransitionVfx(float u){
+        auto& fx=meshes[combatEffectBatch];
+        const Vec3 base=floorBoss.foot+Vec3{0.f,.08f,0.f};
+        const Vec3 core=bossTagWorld("tag_core").value_or(floorBoss.foot+Vec3{0.f,floorBoss.height*.55f,0.f});
+        const bool climax=(floorBoss.stageTransitionTarget>=2);
+        const Vec3 cPrimary=climax?Vec3{1.00f,.24f,.18f}:Vec3{1.00f,.68f,.20f};
+        const Vec3 cAccent=climax?Vec3{1.00f,.88f,.36f}:Vec3{.98f,.92f,.62f};
+        const Vec3 right{1.f,0.f,0.f},fwd{0.f,0.f,1.f},up{0.f,1.f,0.f};
+        const float wave=smoothstep01(.08f,.92f,u);
+        // Expanding seismic shockwave rings around the roaring boss
+        melee::ring(fx,base,right,fwd,.75f+3.60f*wave,.052f*(1.f-.30f*wave),cPrimary,24);
+        melee::ring(fx,base+up*.28f,right,fwd,.45f+2.40f*wave,.036f,cAccent,20);
+        melee::ring(fx,core,right,fwd,.32f+1.45f*wave,.030f,cAccent,18);
+        // Rising dust/ember columns around newly shifting monoliths & cover
+        for(int k=0;k<10;++k){
+            const float a=float(k)*(iron::pi*.2f)+u*1.2f;
+            const float rad=1.15f+2.10f*wave;
+            const Vec3 p0=base+Vec3{std::cos(a)*rad,0.f,std::sin(a)*rad};
+            combatfx::stroke(fx,p0,p0+Vec3{0.f,1.0f+1.65f*std::sin(wave*iron::pi),0.f},.042f,k%2==0?cPrimary:cAccent);
+        }
+    }
+    void drawBossChipSparks(){
+        if(floorBoss.chipSparkTimer<=0.f)return;
+        auto& fx=meshes[combatEffectBatch];
+        const float frac=1.f-std::clamp(floorBoss.chipSparkTimer/.42f,0.f,1.f);
+        const Vec3 dullIron{.62f,.64f,.66f};
+        const Vec3 boneGlint{.82f,.76f,.62f};
+        const Vec3 n=iron::unit(floorBoss.chipSparkNormal,{0.f,0.f,1.f});
+        Vec3 uAxis{},vAxis{},fwd{};
+        combatfx::basis(n,fwd,uAxis,vAxis);
+        const Vec3 sparkCenter=floorBoss.chipSparkPos+n*.22f;
+        melee::ring(fx,sparkCenter,uAxis,vAxis,.09f+.18f*frac,.012f*(1.f-frac*.45f),dullIron,14);
+        for(int k=0;k<8;++k){
+            const float a=float(k)*(iron::pi*.25f)+.3f;
+            const Vec3 dir=iron::unit(n*.45f+uAxis*std::cos(a)+vAxis*std::sin(a),n);
+            const Vec3 p0=sparkCenter+dir*(.04f+.11f*frac);
+            const Vec3 p1=sparkCenter+dir*(.18f+.34f*frac);
+            combatfx::stroke(fx,p0,p1,.012f*(1.f-frac*.40f),k%2==0?dullIron:boneGlint);
+        }
+    }
     void drawFloorBoss(){
         if(!dungeon || !floorBoss.active)return;
         const auto* st=surgicalEncounter.slotState(0);
@@ -1622,6 +2135,16 @@ struct ControlsScene::State {
             if(floorBoss.defeated){
                 const float frac=std::clamp(floorBoss.deathTime/.65f,0.f,1.f);
                 frame=bm->clipFrame("corpse",frac);
+            }else if(floorBoss.introActive){
+                const float u=std::clamp(floorBoss.introTimer/std::max(.1f,floorBoss.introDuration),0.f,1.f);
+                if(u<.44f){
+                    frame=bm->clipFrame(floorBoss.floor==3?"stalk":"strike_heavy",u/.44f);
+                }else{
+                    frame=bm->clipFrame("phase_enrage",std::clamp((u-.44f)/.56f,0.f,1.f));
+                }
+            }else if(floorBoss.stageTransitionActive){
+                const float u=std::clamp(floorBoss.stageTransitionTimer/std::max(.1f,floorBoss.stageTransitionDuration),0.f,1.f);
+                frame=bm->clipFrame("phase_enrage",std::fmod(u*1.35f,1.f));
             }else if(st && st->phase_enrage_timer_s>0.f){
                 const float frac=1.f-std::clamp(st->phase_enrage_timer_s/1.05f,0.f,1.f);
                 frame=bm->clipFrame("phase_enrage",frac);
@@ -1644,6 +2167,7 @@ struct ControlsScene::State {
         }
         floorBoss.lastFrame=frame;
 
+        const bool wpWindowOpen=(!floorBoss.defeated && st && st->is_boss && st->isBossWeakpointExposed());
         const bool coreExposed=(!floorBoss.defeated && st && st->is_boss && st->coreSealExposed());
         const Vec3 headFwd=iron::unit(rotate(motion.head.q,{0.f,0.f,-1.f}),{0.f,0.f,-1.f});
         const Vec3 coreWorld=bossTagWorld("tag_core").value_or(floorBoss.foot+Vec3{0.f,floorBoss.height*.56f,0.f});
@@ -1655,11 +2179,14 @@ struct ControlsScene::State {
         if(floorBoss.defeated){
             const float d=std::clamp(floorBoss.deathTime/.65f,0.f,1.f);
             bodyTint={1.f-.46f*d,1.f-.52f*d,1.f-.54f*d};
-        }else if(st && st->phase_enrage_timer_s>0.f){
-            bodyTint={1.25f,.86f,.82f};
+        }else if(floorBoss.stageTransitionActive || (st && st->phase_enrage_timer_s>0.f)){
+            bodyTint={1.28f,.84f,.78f};
+        }else if(floorBoss.chipSparkTimer>.18f){
+            // Brief metallic armor-deflection sheen when a chip hit clanks off armor
+            bodyTint={.88f,.90f,.94f};
         }
-        const Vec3 coreTint=coreExposed
-            ?Vec3{2.15f+.55f*pulse,.72f+.38f*pulse,.26f+.28f*pulse}
+        const Vec3 coreTint=(coreExposed || (wpWindowOpen && st->isBossActiveWeakpoint(surgical::HitZone::CoreSeal)))
+            ?Vec3{2.25f+.55f*pulse,.78f+.42f*pulse,.24f+.28f*pulse}
             :bodyTint;
 
         const Pose pose=bossDrawPose();
@@ -1680,18 +2207,30 @@ struct ControlsScene::State {
             floorBoss.lastRenderedTriangles=(flat.size()-before)/3;
         }
 
+        // Per-boss unique intro VFX & Souls/MH stage transition shockwave VFX
+        if(floorBoss.introActive){
+            const float u=std::clamp(floorBoss.introTimer/std::max(.1f,floorBoss.introDuration),0.f,1.f);
+            drawBossIntroVfx(u);
+        }else if(floorBoss.stageTransitionActive){
+            const float u=std::clamp(floorBoss.stageTransitionTimer/std::max(.1f,floorBoss.stageTransitionDuration),0.f,1.f);
+            drawBossStageTransitionVfx(u);
+        }
+        drawBossChipSparks();
+
         // Vivid diegetic Core Seal halo inside player's 27 deg direct FOV cone when exposed!
         if(coreInFov && !paused && !open){
             const melee::Plane vp(motion.head);
-            const float r=.14f+.035f*pulse;
-            const Vec3 glowCol=pulse>.5f?Vec3{1.f,.92f,.62f}:Vec3{1.f,.42f,.22f};
+            const float r=wpWindowOpen?(.18f+.045f*pulse):(.14f+.035f*pulse);
+            const Vec3 glowCol=wpWindowOpen
+                ?(pulse>.5f?Vec3{1.f,.96f,.68f}:Vec3{1.f,.82f,.22f})
+                :(pulse>.5f?Vec3{1.f,.92f,.62f}:Vec3{1.f,.42f,.22f});
             auto& cue=meshes[meleeCueBatch];
             for(int k=0;k<8;++k){
                 const float a0=float(k)*(iron::pi*.25f);
                 const float a1=float(k+1)*(iron::pi*.25f);
                 const Vec3 p0=coreWorld+vp.right*(std::cos(a0)*r)+vp.up*(std::sin(a0)*r);
                 const Vec3 p1=coreWorld+vp.right*(std::cos(a1)*r)+vp.up*(std::sin(a1)*r);
-                rod(cue,p0,p1,.0085f,glowCol);
+                rod(cue,p0,p1,wpWindowOpen?.0115f:.0085f,glowCol);
             }
         }
 
@@ -2318,12 +2857,13 @@ struct ControlsScene::State {
         }
         void step(float dt,bool enabled,bool combatActive,bool imminentThreat,bool multiEnemyClose,
                   bool reloading=false,bool castingSpell=false,int completedRunes=0)noexcept{
-            if(!enabled || dt<=0.f){
+            if(!enabled){
                 currentScale=1.0f;currentDesat=0.0f;active=false;
                 timer=0.f;targetScale=1.0f;targetDesat=0.0f;
                 reloadTimer=0.f;spellTimer=0.f;spellRunes=0;
                 return;
             }
+            if(dt<=0.f)return;
             focusCooldown=std::max(0.f,focusCooldown-dt);
             float desiredScale=1.0f;
             float desiredDesat=0.0f;
@@ -5254,6 +5794,30 @@ struct ControlsScene::State {
         const auto zone=isRanged
             ?surgical::SurgicalEncounter::pickRangedZone(*st,segA,segB,eyeY)
             :surgical::SurgicalEncounter::pickMeleeZone(*st,segA,segB,isThrust,eyeY,prof.preferred_zone);
+
+        // Floor Boss Counter-Interrupt check (e.g. striking/shooting HeadBell or telegraphing
+        // limb during an InterruptibleBellToll windup cancels the attack, triggers 0.32x bullet-time,
+        // staggers the boss, and opens its short full-damage weakpoint exposure window!).
+        if(slot==0 && floorBoss.active && !floorBoss.defeated &&
+           floorBoss.attackTimer>=floorBoss.attackWindup*.15f && !floorBoss.attackImpactDone &&
+           floorBoss.currentPattern.response==surgical::BossCounterResponse::CounterInterrupt){
+            if(zone==floorBoss.currentPattern.telegraph_zone || zone==surgical::HitZone::HeadBell){
+                if(auto* bossSt=surgicalEncounter.slotStateMut(0); bossSt && bossSt->is_boss){
+                    floorBoss.attackTimer=-1.f;
+                    floorBoss.attackImpactDone=true;
+                    floorBoss.attackInterrupted=true;
+                    floorBoss.comboBeatsRemaining=0;
+                    floorBoss.attackRest=1.45f;
+                    bossSt->tryApplyStagger(2.05f,true,1.6f);
+                    bossSt->openBossWeakpointWindow(floorBoss.currentPattern.exposure_duration_s);
+                    surgicalBulletTime.triggerBurst(1.40f,.32f,.40f);
+                    const Vec3 intPos=bossSt->zoneWorldPos(zone);
+                    flash(false,"stagger_break",intPos,iron::unit(motion.head.p-intPos,{0,0,1}));
+                    emit(sfx::combat("contact_counter_strike"),intPos,1.f,SoundPriority::Foreground);
+                }
+            }
+        }
+
         surgical::SurgicalHitInput in{};
         in.slot=slot;
         in.zone=zone;
@@ -5271,6 +5835,18 @@ struct ControlsScene::State {
         in.profile=prof;
         res=surgicalEncounter.applyHit(in);
         auto* stMut=surgicalEncounter.slotStateMut(slot);
+        if(slot==0 && floorBoss.active){
+            floorBoss.lastHitWasChip=res.armoredChipHit;
+            if(res.armoredChipHit){
+                const Vec3 zp=stMut?stMut->zoneWorldPos(zone):segB;
+                const Vec3 n=iron::unit(motion.head.p-zp,{0.f,0.f,1.f});
+                floorBoss.chipSparkTimer=.42f;
+                floorBoss.chipSparkPos=zp;
+                floorBoss.chipSparkNormal=n;
+                flash(false,"intercept_spark",zp,n);
+                emit(sfx::combat("contact_parry_steel"),zp,.54f,SoundPriority::Normal);
+            }
+        }
         // Any hit (melee or ranged) on a wall/ceiling-mounted crawler IMMEDIATELY
         // detaches & drops it onto the floor so crawlers NEVER get stuck invincible on walls!
         if(stMut && stMut->isWallOrCeilingCrawling()){
@@ -5458,10 +6034,14 @@ struct ControlsScene::State {
         for(int s=0;s<int(surgical::SurgicalEncounter::kMaxSlots);++s){
             const auto* st=surgicalEncounter.slotState(s);
             if(!st || !st->alive())continue;
+            // Keep cinematic boss intro & stage transition framing clean of surgical overlay clutter
+            if(s==0 && floorBoss.active && (floorBoss.introActive || floorBoss.stageTransitionActive))continue;
             if(!isEngagedWithPlayer(s))continue;
             // Strict direct central FOV cone gate: dismemberment guides & limb telegraphs render
             // ONLY on engaged enemies the player is directly looking toward (zero peripheral/behind clutter).
             if(!surgical::isEnemyInDirectFovCone(*st,headPos,headForward))continue;
+            const bool isLiveBoss=(s==0 && floorBoss.active && !floorBoss.defeated && st->is_boss);
+            const bool bossWpExposed=(isLiveBoss && st->isBossWeakpointExposed());
             const bool exposed=st->coreSealExposed();
             size_t drawnForSlot=0;
             for(size_t zi=0;zi<static_cast<size_t>(surgical::HitZone::Count);++zi){
@@ -5470,6 +6050,30 @@ struct ControlsScene::State {
                 if(!zs.enabled || zs.severed)continue;
                 const Vec3 zonePos=st->zoneWorldPos(z);
                 if(!surgical::isZoneInDirectFovCone(headPos,headForward,zonePos,st->zoneWorldRadius(z)))continue;
+                if(isLiveBoss){
+                    const bool activeStageWp=st->isBossActiveWeakpoint(z);
+                    if(bossWpExposed && activeStageWp){
+                        // Vivid golden weakpoint flare ONLY on current stage's active weakpoint(s)
+                        // inside the player's 27 deg direct FOV cone!
+                        const Vec3 strikeDir=iron::unit((motion.head.p-Vec3{0,.26f,0})-zonePos,{0,0,1});
+                        melee::surgicalLimbTelegraph(cue,zonePos,strikeDir,viewerPlane,1.f,true,true,pulse);
+                        melee::surgicalZoneMarker(
+                            cue,zonePos,st->zonePlaneNormalWorld(z),viewerPlane,
+                            (z==surgical::HitZone::OffhandArm)?1:int(zi),
+                            zs.integrityFraction(),true,zs.bile_softened,
+                            true,st->grounded_coup_de_grace_open,pulse);
+                        ++drawnForSlot;
+                    }else if(!bossWpExposed){
+                        // Subtle muted armored reticle when weakpoint window is closed
+                        const int markerKind=(z==surgical::HitZone::OffhandArm)?1:int(zi);
+                        melee::surgicalZoneMarker(
+                            cue,zonePos,st->zonePlaneNormalWorld(z),viewerPlane,
+                            markerKind,zs.integrityFraction(),false,zs.bile_softened,
+                            false,false,pulse*.25f);
+                        ++drawnForSlot;
+                    }
+                    continue;
+                }
                 const int markerKind=(z==surgical::HitZone::OffhandArm)?1:int(zi);
                 melee::surgicalZoneMarker(
                     cue,zonePos,st->zonePlaneNormalWorld(z),viewerPlane,
@@ -5483,11 +6087,11 @@ struct ControlsScene::State {
             bool windingUp=false;
             float windupProgress=0.f;
             bool parryWindowOpen=false;
-            if(s==0 && floorBoss.active && !floorBoss.defeated){
+            if(isLiveBoss){
                 if(floorBoss.attackTimer>=0.f && !floorBoss.attackImpactDone){
                     windingUp=true;
                     windupProgress=std::clamp(floorBoss.attackTimer/std::max(.10f,floorBoss.attackWindup),0.f,1.f);
-                    parryWindowOpen=(windupProgress>=.50f);
+                    parryWindowOpen=(windupProgress>=.48f);
                 }
             }else if(s==0 && dungeon && dungeon->enemyPresent() && dungeon->attack.seconds>=0 &&
                (!dungeon->attack.meleeResolved || !dungeon->attack.released)){
@@ -5511,17 +6115,22 @@ struct ControlsScene::State {
                     parryWindowOpen=(windupProgress>=.55f);
                 }
             }
-            const bool counterOpen=st->isCounterOpen();
-            if(windingUp || counterOpen){
-                const auto atkZone=(!st->zone(surgical::HitZone::WeaponArm).severed)
-                    ?surgical::HitZone::WeaponArm
-                    :((st->zone(surgical::HitZone::OffhandArm).enabled && !st->zone(surgical::HitZone::OffhandArm).severed)
-                        ?surgical::HitZone::OffhandArm
-                        :(!st->zone(surgical::HitZone::HeadBell).severed?surgical::HitZone::HeadBell:surgical::HitZone::CoreSeal));
+            const bool counterOpen=isLiveBoss?bossWpExposed:st->isCounterOpen();
+            if(windingUp || (!isLiveBoss && counterOpen)){
+                auto atkZone=isLiveBoss
+                    ?floorBoss.currentPattern.telegraph_zone
+                    :((!st->zone(surgical::HitZone::WeaponArm).severed)
+                        ?surgical::HitZone::WeaponArm
+                        :((st->zone(surgical::HitZone::OffhandArm).enabled && !st->zone(surgical::HitZone::OffhandArm).severed)
+                            ?surgical::HitZone::OffhandArm
+                            :(!st->zone(surgical::HitZone::HeadBell).severed?surgical::HitZone::HeadBell:surgical::HitZone::CoreSeal)));
+                if(st->zone(atkZone).severed)atkZone=surgical::HitZone::CoreSeal;
                 const Vec3 limbPos=st->zoneWorldPos(atkZone);
                 const Vec3 strikeDir=iron::unit((motion.head.p-Vec3{0,.26f,0})-limbPos,{0,0,1});
                 melee::surgicalLimbTelegraph(cue,limbPos,strikeDir,viewerPlane,
                                              windupProgress,parryWindowOpen,counterOpen,pulse);
+                attackingLimbTelegraphFrame[size_t(s)]=true;
+            }else if(isLiveBoss && bossWpExposed){
                 attackingLimbTelegraphFrame[size_t(s)]=true;
             }
         }
@@ -10107,6 +10716,11 @@ struct ControlsScene::State {
             bool returnedToEngaged=false;
             changed=dungeon->refresh(art);
             if(changed){
+                const bool liveArenaTransitionOnly=(!entered && floorBoss.active &&
+                    (floorBoss.stageTransitionActive || dungeon->bossArenaStageTransition()<1.f));
+                if(liveArenaTransitionOnly){
+                    ++meshSerial;
+                }else{
                 // A restored slot can use different measured bounds. Return
                 // loose objects to the new floor before offering grip targets.
                 for(const auto& [id,item]:inv.items()){
@@ -10325,6 +10939,7 @@ struct ControlsScene::State {
                     gravityVisual.lastRoom=newIdx;
                     gravityVisual.lastEscher=newRoom.escherFlight;
                     gravityVisual.lastAspect=newRoom.aspect;
+                }
                 }
             }
             if(const auto& deck=dungeon->layout.room().platform){
@@ -10897,7 +11512,7 @@ struct ControlsScene::State {
                 }
             }
             if(dungeon && !open){
-                stepFloorBoss(tacticalDt,head.p);
+                stepFloorBoss(tacticalDt,head.p,dt);
                 stepCoverDebris(tacticalDt);
                 stepExtraEnemies(tacticalDt,head.p);
                 stepVistaEnemies(tacticalDt,head.p);
@@ -13987,7 +14602,38 @@ std::vector<Vec3> ControlsScene::physicalRoute()const{
     return {};
 }
 Pose ControlsScene::worldView(Pose stageEye)const{
-    if(inDungeon() || inCity())return state->trackedWorld(stageEye);
+    if(inDungeon() || inCity()){
+        const Pose tracked=state->trackedWorld(stageEye);
+        float cinWeight=0.f;
+        const Vec3 eyeStageOff=stageEye.p-state->previousStageHead;
+        const bool isEyePose=(state->previousStageHead.y<=.3f)
+            ?(stageEye.p.y>.20f)
+            :(stageEye.p.y>.20f && length(eyeStageOff)<.16f);
+        if(isEyePose && state->bossCinematicActive(&cinWeight)){
+            if(const auto cin=state->computeBossCinematicCamera()){
+                Pose target=*cin;
+                if(state->previousStageHead.y>.3f && length(eyeStageOff)<.14f && length(eyeStageOff)>1e-4f){
+                    const Vec3 localEye=rotate(hands::inverse(stageEye.q),eyeStageOff);
+                    target.p=target.p+rotate(target.q,localEye);
+                }
+                if(cinWeight>=.999f)return target;
+                const Vec3 p=tracked.p+(target.p-tracked.p)*cinWeight;
+                auto qa=tracked.q,qb=target.q;
+                const float d=qa.x*qb.x+qa.y*qb.y+qa.z*qb.z+qa.w*qb.w;
+                if(d<0.f)qb={-qb.x,-qb.y,-qb.z,-qb.w};
+                iron::Quaternion q{
+                    qa.x+(qb.x-qa.x)*cinWeight,
+                    qa.y+(qb.y-qa.y)*cinWeight,
+                    qa.z+(qb.z-qa.z)*cinWeight,
+                    qa.w+(qb.w-qa.w)*cinWeight
+                };
+                const float qLen=std::sqrt(q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w);
+                if(qLen>1e-6f)q={q.x/qLen,q.y/qLen,q.z/qLen,q.w/qLen};
+                return {p,q};
+            }
+        }
+        return tracked;
+    }
     stageEye.p=stageEye.p+offset();return stageEye;
 }
 const LookingGlass* ControlsScene::lookingGlass()const{
@@ -14037,6 +14683,10 @@ Json ControlsScene::checkpoint()const{
         doc["dungeon"]["explored"]=run.explored;
         if(const uint8_t bossMask=run.layout.unlockedBossGateMask(); bossMask!=0u)
             doc["dungeon"]["unlockedBossGates"]=int(bossMask);
+        if(state->floorBoss.active){
+            doc["dungeon"]["bossIntroPlayed"]=(state->floorBoss.introCompleted && !state->floorBoss.introActive);
+            doc["dungeon"]["bossArenaStage"]=run.bossArenaStage();
+        }
         if(state->retreatedRoom==chamber())doc["dungeon"]["retreated"]=true;
         doc["dungeon"]["legacySolo"]=run.legacySolo;
         if(!run.levitatingLoot.empty())doc["dungeon"]["levitatingLoot"]=run.levitatingLoot;
@@ -14381,21 +15031,38 @@ void ControlsScene::restore(const Json& saved){
             }
         }
     }
-    if(state->dungeon)state->initBossArenaEncounter();
+    if(state->dungeon){
+        state->initBossArenaEncounter();
+        if(saved.contains("dungeon") && state->floorBoss.active){
+            const auto& dj=saved.at("dungeon");
+            if(dj.value("bossIntroPlayed",false)){
+                state->floorBoss.introActive=false;
+                state->floorBoss.introCompleted=true;
+                state->floorBoss.introPreviewPinned=false;
+                if(auto* st=state->surgicalEncounter.slotStateMut(0); st && st->is_boss)
+                    st->boss_intro_played=true;
+            }
+            if(dj.contains("bossArenaStage")){
+                const int stg=std::clamp(dj.at("bossArenaStage").get<int>(),0,2);
+                if(state->dungeon->setBossArenaStage(state->floorBoss.floor,stg,1.f))++state->meshSerial;
+                state->rebuildArenaCover(true);
+            }
+        }
+    }
 }
 void ControlsScene::setSurgicalEnabled(bool enabled){
     state->surgicalEnabled=enabled;
     if(!state->relicSet)state->relicSet.emplace(state->assetsRoot);
     if(!state->psx)state->psx.emplace(state->assetsRoot);
     state->avatar.usePsxSleeves(state->assetsRoot,true);
-    if(enabled && state->dungeon && state->dungeon->layout.room().bossArena){
-        state->floorBoss.roomIndex=-1;
-        state->initBossArenaEncounter();
-    }
     state->endCombatMotion();state->retreatedRoom=-1;
     if(state->dungeon){state->dungeon->usePsxChests=true;state->dungeon->refreshArt();}
     state->surgicalEncounter.resetAll();
     state->roomDecorations.clear();state->roomDecorationsRoom=-1;
+    if(enabled && state->dungeon && state->dungeon->layout.room().bossArena){
+        state->floorBoss.roomIndex=-1;
+        state->initBossArenaEncounter();
+    }
     if(enabled)state->syncSurgicalSlots();
 }
 bool ControlsScene::surgicalCombatEnabled()const{return state->surgicalEnabled;}
@@ -15166,6 +15833,7 @@ bool ControlsScene::allEnemiesInsideWalkableRoom()const{
 }
 float ControlsScene::enemyVisualHeightM(int slot)const{
     if(!state->dungeon)return 1.80f;
+    if(slot==0 && state->floorBoss.active)return state->floorBoss.height;
     if(slot==0)return state->enemyHeightFor(state->dungeon->residentKey(),0,state->dungeon->enemyHeight);
     if(slot==1 && state->partnerTarget)
         return state->enemyHeightFor(state->dungeon->residentKey(true),0,1.80f);
@@ -15272,6 +15940,7 @@ uint32_t ControlsScene::generateRandomSeed(uint32_t avoid){
 float ControlsScene::roomLightScaleFor(uint32_t seed,int roomIndex,bool outdoors){
     if(outdoors)return 1.08f;
     if(roomIndex<=0)return 1.06f; // Entry hall stays normally lit.
+    if(dungeon::DungeonLayout::isBossArena(roomIndex))return 1.06f; // Vaulted Boss Arenas keep dedicated brazier/chandelier stage lighting.
     // Alternate clearly between normal lit zones (1.00-1.12) and highly dark
     // minimal-illumination zones (0.05-0.08) where the Pilgrim Lantern is essential.
     const uint32_t h=chamberNoise(seed^0x4c494748u,roomIndex);
@@ -15290,6 +15959,7 @@ float ControlsScene::roomMistDensityFor(uint32_t seed,int roomIndex,bool outdoor
 float ControlsScene::roomLightScale()const{
     if(!state->dungeon)return 1.f;
     const auto& r=state->dungeon->layout.room();
+    if(r.bossArena)return 1.00f+.06f*float(std::clamp(r.bossArenaStage,0,2));
     return roomLightScaleFor(state->dungeon->seed,r.index,r.outdoors);
 }
 float ControlsScene::roomMistDensity()const{
@@ -15471,6 +16141,265 @@ std::optional<iron::Vec3> ControlsScene::bossTagWorldPos(std::string_view tagNam
 }
 bool ControlsScene::bossCoreInDirectFov()const{
     return bossAlive() && state->floorBoss.lastCoreInDirectFov;
+}
+std::optional<hands::Pose> ControlsScene::bossCinematicCameraPose()const{
+    if(!state->bossCinematicActive())return std::nullopt;
+    return state->computeBossCinematicCamera();
+}
+bool ControlsScene::bossCinematicCameraActive()const{
+    return state->bossCinematicActive();
+}
+bool ControlsScene::bossIntroActive()const{
+    return bossAlive() && state->floorBoss.introActive;
+}
+float ControlsScene::bossIntroProgress()const{
+    if(!state->floorBoss.active)return 0.f;
+    if(state->floorBoss.introCompleted && !state->floorBoss.introActive)return 1.f;
+    if(!state->floorBoss.introActive)return 0.f;
+    return std::clamp(state->floorBoss.introTimer/std::max(.1f,state->floorBoss.introDuration),0.f,1.f);
+}
+std::string ControlsScene::bossIntroName()const{
+    if(!state->floorBoss.active)return {};
+    return std::string(surgical::bossIntroProfileForFloor(state->floorBoss.floor).intro_name);
+}
+bool ControlsScene::bossStageTransitionActive()const{
+    return bossAlive() && state->floorBoss.stageTransitionActive;
+}
+float ControlsScene::bossStageTransitionProgress()const{
+    if(!state->floorBoss.active || !state->floorBoss.stageTransitionActive)return 1.f;
+    return std::clamp(state->floorBoss.stageTransitionTimer/std::max(.1f,state->floorBoss.stageTransitionDuration),0.f,1.f);
+}
+int ControlsScene::bossArenaStage()const{
+    if(!state->dungeon || !state->dungeon->layout.room().bossArena)return 0;
+    return state->dungeon->bossArenaStage();
+}
+bool ControlsScene::bossWeakpointExposed()const{
+    if(!bossAlive())return false;
+    const auto* st=state->surgicalEncounter.slotState(0);
+    return st && st->is_boss && st->isBossWeakpointExposed();
+}
+float ControlsScene::bossWeakpointExposureRemaining()const{
+    if(!bossAlive())return 0.f;
+    const auto* st=state->surgicalEncounter.slotState(0);
+    return (st && st->is_boss)?st->weakpoint_exposure_timer_s:0.f;
+}
+uint8_t ControlsScene::bossActiveStageWeakpoints()const{
+    if(!bossAlive())return 0u;
+    const auto* st=state->surgicalEncounter.slotState(0);
+    return (st && st->is_boss)?st->activeBossWeakpointMask():0u;
+}
+bool ControlsScene::bossLastHitWasChip()const{
+    if(!state->floorBoss.active)return false;
+    if(const auto* st=state->surgicalEncounter.slotState(0); st && st->is_boss){
+        return st->last_hit_was_chip || state->floorBoss.lastHitWasChip;
+    }
+    return state->floorBoss.lastHitWasChip;
+}
+std::string ControlsScene::bossCurrentPatternName()const{
+    if(!state->floorBoss.active)return {};
+    return std::string(state->floorBoss.currentPattern.name);
+}
+std::string ControlsScene::bossCurrentCounterResponse()const{
+    if(!state->floorBoss.active)return {};
+    return std::string(surgical::bossCounterResponseName(state->floorBoss.currentPattern.response));
+}
+std::string ControlsScene::bossCurrentTelegraphKind()const{
+    if(!state->floorBoss.active)return {};
+    return std::string(surgical::bossTelegraphKindName(state->floorBoss.currentPattern.telegraph));
+}
+void ControlsScene::triggerBossIntroPreview(int floor,float normalizedTime){
+    const int f=std::clamp(floor,0,7);
+    const float u=std::clamp(normalizedTime,0.f,1.f);
+    if(!surgicalCombatEnabled())setSurgicalEnabled(true);
+    const int arenaRoom=dungeon::DungeonLayout::bossArenaRoom(f);
+    state->defeatedBossFloors.erase(f);
+    state->savedAnatomy.erase(arenaRoom);
+    startDungeon(uint32_t(42+f*17),2.8f,2.6f,arenaRoom,LampKind::WatchBeam);
+    if(!state->dungeon)return;
+    const auto route=physicalRoute();
+    hands::Pose head{route.empty()?Vec3{0.f,1.66f,0.f}:Vec3{route.front().x,1.66f,route.front().z},{}};
+    std::array<hands::Input,2> inputs{};
+    // Run one bootstrap frame so room-entry initialization completes BEFORE pinning preview state.
+    frame(0.f,head,inputs,false);
+    if(state->dungeon->setBossArenaStage(f,0,1.f))++state->meshSerial;
+    state->rebuildArenaCover(true);
+    state->floorBoss.stageTransitionActive=false;
+    state->floorBoss.stageTransitionPreviewPinned=false;
+    const auto& introProf=surgical::bossIntroProfileForFloor(f);
+    state->floorBoss.introActive=true;
+    state->floorBoss.introCompleted=false;
+    state->floorBoss.introPreviewPinned=true;
+    state->floorBoss.introDuration=introProf.duration_s;
+    state->floorBoss.introTimer=u*introProf.duration_s;
+    state->floorBoss.introBurstFired=(u>=.42f);
+    state->worldAnimTime=double(state->floorBoss.introTimer)+.5;
+    frame(0.f,head,inputs,false);
+}
+void ControlsScene::triggerBossStageTransitionPreview(int floor,int toStage,float normalizedTime){
+    const int f=std::clamp(floor,0,7);
+    const int stageIdx=std::clamp(toStage,0,2);
+    const float u=std::clamp(normalizedTime,0.f,1.f);
+    if(!surgicalCombatEnabled())setSurgicalEnabled(true);
+    const int arenaRoom=dungeon::DungeonLayout::bossArenaRoom(f);
+    state->defeatedBossFloors.erase(f);
+    state->savedAnatomy.erase(arenaRoom);
+    const bool needEnter=(!state->dungeon || state->dungeon->layout.index()!=arenaRoom);
+    if(needEnter){
+        startDungeon(uint32_t(42+f*17),2.8f,2.6f,arenaRoom,LampKind::WatchBeam);
+    }
+    if(!state->dungeon)return;
+    const auto route=physicalRoute();
+    hands::Pose head{route.empty()?Vec3{0.f,1.66f,0.f}:Vec3{route.front().x,1.66f,route.front().z},{}};
+    std::array<hands::Input,2> inputs{};
+    if(needEnter){
+        frame(0.f,head,inputs,false);
+    }
+    if(auto* st=state->surgicalEncounter.slotStateMut(0); st && st->is_boss){
+        st->boss_intro_played=true;
+        st->boss_stage=(stageIdx==2)?surgical::BossStage::Stage3
+                      :((stageIdx==1)?surgical::BossStage::Stage2:surgical::BossStage::Stage1);
+        st->hp=(stageIdx==2)?(st->max_hp*.28f):((stageIdx==1)?(st->max_hp*.58f):st->max_hp);
+        if(stageIdx>=2){
+            st->zone(surgical::HitZone::CoreSeal).seam_revealed=true;
+            st->zone(surgical::HitZone::CoreSeal).armor_plating=.12f;
+        }
+        st->phase_enrage_timer_s=(u<1.f)?(2.4f*(1.f-u)):0.f;
+        st->closeBossWeakpointWindow();
+        state->floorBoss.currentPattern=st->chooseBossPatternMove(0u,3.f);
+        state->floorBoss.currentMove=state->floorBoss.currentPattern.base_move;
+    }
+    state->floorBoss.introActive=false;
+    state->floorBoss.introCompleted=true;
+    state->floorBoss.introPreviewPinned=false;
+    const bool transitioning=(u<0.999f);
+    if(state->dungeon->setBossArenaStage(f,stageIdx,u))++state->meshSerial;
+    if(state->dungeon->setBossArenaTransition(f,u))++state->meshSerial;
+    state->rebuildArenaCover(true);
+    state->floorBoss.foot=state->dungeon->safeArenaSpotNear(
+        state->dungeon->layout.room().bossSpawnPoint,std::max(.65f,state->floorBoss.radius*.72f));
+    state->floorBoss.foot.y=state->dungeon->layout.room().height(state->floorBoss.foot.x,state->floorBoss.foot.z);
+    state->floorBoss.stageTransitionActive=transitioning;
+    state->floorBoss.stageTransitionPreviewPinned=transitioning;
+    state->floorBoss.stageTransitionTarget=stageIdx;
+    state->floorBoss.stageTransitionDuration=2.40f;
+    state->floorBoss.stageTransitionTimer=u*2.40f;
+    state->floorBoss.stageTransitionBurstFired=(u>=.30f);
+    state->worldAnimTime=double(u)*2.4+1.2;
+    frame(0.f,head,inputs,false);
+}
+void ControlsScene::triggerBossCounterLoopPreview(int floor,int mode,int bossStageIndex){
+    const int f=std::clamp(floor,0,7);
+    const int stageIdx=std::clamp(bossStageIndex,0,2);
+    if(!surgicalCombatEnabled())setSurgicalEnabled(true);
+    const int arenaRoom=dungeon::DungeonLayout::bossArenaRoom(f);
+    state->defeatedBossFloors.erase(f);
+    state->savedAnatomy.erase(arenaRoom);
+    startDungeon(uint32_t(42+f*17),2.8f,2.6f,arenaRoom,LampKind::WatchBeam);
+    if(!state->dungeon)return;
+    {
+        const auto route=physicalRoute();
+        hands::Pose initHead{route.empty()?Vec3{0.f,1.66f,0.f}:Vec3{route.front().x,1.66f,route.front().z},{}};
+        std::array<hands::Input,2> initInputs{};
+        frame(0.f,initHead,initInputs,false);
+    }
+    if(state->dungeon->setBossArenaStage(f,stageIdx,1.f))++state->meshSerial;
+    state->rebuildArenaCover(true);
+    state->floorBoss.introActive=false;
+    state->floorBoss.introCompleted=true;
+    state->floorBoss.introPreviewPinned=false;
+    state->floorBoss.stageTransitionActive=false;
+    state->floorBoss.stageTransitionPreviewPinned=false;
+    state->floorBoss.chipSparkTimer=0.f;
+    state->floorBoss.lastHitWasChip=false;
+    state->floorBoss.attackTimer=-1.f;
+    state->floorBoss.attackImpactDone=false;
+
+    auto* st=state->surgicalEncounter.slotStateMut(0);
+    if(st && st->is_boss){
+        st->boss_intro_played=true;
+        st->boss_stage=(stageIdx==2)?surgical::BossStage::Stage3
+                      :((stageIdx==1)?surgical::BossStage::Stage2:surgical::BossStage::Stage1);
+        st->hp=(stageIdx==2)?(st->max_hp*.26f):((stageIdx==1)?(st->max_hp*.56f):st->max_hp);
+        st->closeBossWeakpointWindow();
+        if(stageIdx>=1 && mode>=3){
+            st->zone(surgical::HitZone::WeaponArm).severed=true;
+            st->zone(surgical::HitZone::WeaponArm).integrity=0.f;
+            st->primary_tell_disarmed=true;
+            st->detached_parts=std::max(st->detached_parts,1);
+        }
+        if(stageIdx>=2 && mode>=3){
+            st->zone(surgical::HitZone::OffhandArm).severed=true;
+            st->zone(surgical::HitZone::OffhandArm).integrity=0.f;
+            st->offhand_disarmed=true;
+            st->detached_parts=std::max(st->detached_parts,2);
+            st->zone(surgical::HitZone::CoreSeal).seam_revealed=true;
+            st->zone(surgical::HitZone::CoreSeal).armor_plating=.12f;
+        }
+        state->floorBoss.currentPattern=st->chooseBossPatternMove(0u,2.5f);
+        state->floorBoss.currentMove=state->floorBoss.currentPattern.base_move;
+    }
+
+    // Place player at clean unobstructed 2.85 m combat sightline facing boss dead-center (inside 27 deg FOV!)
+    const Vec3 bossFoot=state->floorBoss.foot;
+    const Vec3 toEntry=iron::unit(
+        Vec3{state->dungeon->layout.room().entry.center.x-bossFoot.x,0.f,
+             state->dungeon->layout.room().entry.center.z-bossFoot.z},{0.f,0.f,1.f});
+    Vec3 standW=state->dungeon->safeArenaSpotNear(bossFoot+toEntry*2.85f,.42f);
+    standW.y=state->dungeon->layout.room().height(standW.x,standW.z)+1.66f;
+    const auto origin=state->trackedWorld(hands::Pose{});
+    const auto wToS=hands::inverse(origin.q);
+    const Vec3 bossMid=bossFoot+Vec3{0.f,state->floorBoss.height*.52f,0.f};
+    const auto lookWorld=surgical::levelHorizonLookPose(standW,bossMid);
+    const Vec3 stagePos=state->dungeon->layout.galleryStageDelta(standW-origin.p);
+    hands::Pose head{Vec3{stagePos.x,standW.y-origin.p.y,stagePos.z},iron::compose(wToS,lookWorld.q)};
+    std::array<hands::Input,2> inputs{};
+    const Vec3 lampW=standW+iron::rotate(lookWorld.q,Vec3{-.26f,-.18f,-.28f});
+    const Vec3 lampStage=state->dungeon->layout.galleryStageDelta(lampW-origin.p);
+    inputs[0].grip=hands::Pose{Vec3{lampStage.x,lampW.y-origin.p.y,lampStage.z},head.q};
+    frame(1.f/60.f,head,inputs,false);
+
+    if(st && st->is_boss){
+        if(mode==0){
+            // Armored chip hit: closed window -> dull deflection sparks + lastHitWasChip == true
+            const Vec3 zp=st->zoneWorldPos(surgical::HitZone::WeaponArm);
+            state->floorBoss.lastHitWasChip=true;
+            st->last_hit_was_chip=true;
+            state->floorBoss.chipSparkTimer=.36f;
+            state->floorBoss.chipSparkPos=zp;
+            state->floorBoss.chipSparkNormal=iron::unit(standW-zp,{0.f,0.f,1.f});
+            state->flash(false,"intercept_spark",zp,state->floorBoss.chipSparkNormal);
+        }else if(mode==1){
+            // Telegraphed boss signature attack mid-windup
+            state->floorBoss.attackWindup=state->floorBoss.currentPattern.windup_s;
+            state->floorBoss.attackDuration=state->floorBoss.attackWindup+.54f;
+            state->floorBoss.attackTimer=state->floorBoss.attackWindup*.72f;
+            state->floorBoss.attackImpactDone=false;
+        }else if(mode==2){
+            // Direct Timed Parry Counter -> 0.32x bullet-time + steel parry sparks + opened weakpoint window
+            const Vec3 parryDir=iron::unit(bossMid-standW,{0.f,0.f,-1.f});
+            const Vec3 parryPt=standW+parryDir*1.32f-Vec3{0.f,.10f,0.f};
+            state->flash(true,"player_parry",parryPt,parryDir);
+            state->flash(false,"intercept_spark",parryPt,parryDir*(-1.f));
+            state->floorBoss.chipSparkTimer=.30f;
+            state->floorBoss.chipSparkPos=parryPt;
+            state->floorBoss.chipSparkNormal=parryDir*(-1.f);
+            state->surgicalBulletTime.triggerBurst(1.45f,.32f,.42f);
+            state->surgicalBulletTime.step(.05f,true,true,false,false,false,0);
+            st->tryApplyStagger(2.0f,true,1.6f);
+            st->openBossWeakpointWindow(3.20f);
+        }else{
+            // Exposed Weakpoint Window -> vivid golden weakpoint glints (+ sever burst on Stage 2/3)
+            st->tryApplyStagger(1.8f,true,1.6f);
+            st->openBossWeakpointWindow(3.20f);
+            if(stageIdx>=1){
+                const Vec3 severPos=st->zoneWorldPos(stageIdx>=2?surgical::HitZone::CoreSeal:surgical::HitZone::WeaponArm);
+                state->flash(false,"weakpoint_hit",severPos,iron::unit(standW-severPos,{0.f,0.f,1.f}));
+            }
+        }
+    }
+    // Pin animation phase so golden weakpoint flares render warm gold (pulse ~ 0.42) rather than white strobe peak.
+    state->worldAnimTime=0.47;
+    frame(0.f,head,inputs,false);
 }
 size_t ControlsScene::arenaCoverCount()const{
     return state->arenaCovers.size();

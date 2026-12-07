@@ -2036,7 +2036,18 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
         if(span<.00001f)continue;
         axis=axis*(1.f/span);
         const Vec3 inward{axis.z,0,-axis.x}; // Workshop reverses horizontal winding.
-        const float top=w.local({0,spring,0}).y;
+        const bool bossInteriorPillarEdge=room.bossArena && room.bossArenaTransition<.999f &&
+            std::abs(edge.a.x-lo.x)>.05f && std::abs(edge.a.x-hi.x)>.05f &&
+            std::abs(edge.a.z-lo.z)>.05f && std::abs(edge.a.z-hi.z)>.05f &&
+            std::abs(edge.b.x-lo.x)>.05f && std::abs(edge.b.x-hi.x)>.05f &&
+            std::abs(edge.b.z-lo.z)>.05f && std::abs(edge.b.z-hi.z)>.05f;
+        const float transT=std::clamp(room.bossArenaTransition,0.f,1.f);
+        const float riseEase=transT*transT*(3.f-2.f*transT);
+        const float edgeBaseY=std::max(edge.a.y,edge.b.y);
+        const float edgeSpring=bossInteriorPillarEdge
+            ?(edgeBaseY+.86f+std::max(0.f,spring-edgeBaseY-.86f)*riseEase)
+            :spring;
+        const float top=w.local({0,edgeSpring,0}).y;
         auto point=[&](float t){return a+(b-a)*t;};
         const auto& back=backing[i];
         // Vista rooms (viewedFrom >= 0) and walls lying on an open gate plane
@@ -3924,93 +3935,318 @@ inline void drawGravityMarkings(Workshop& w,const dungeon::DungeonRoom& room,flo
     }
 }
 
-// Grand vaulted gothic Boss Arena interior dressings: dressed stone plinths,
-// corner colonnettes & carved capitals on the 4 indestructible arena columns,
-// soaring diagonal gothic vault ribs meeting a central ceiling boss keystone,
-// overhead wrought-iron cathedral brazier chandelier, and ceremonial inlaid
-// floor battle ring around the boss spawn center.
+// Grand vaulted gothic Boss Arena interior dressings supporting 3 live-rearrangeable
+// Souls/Monster-Hunter combat stages and smooth rising/sinking transitions:
+// - Stage 0 (Opening Cathedral Nave): 4 carved gothic columns, solemn twilight chandelier, intact brass ring.
+// - Stage 1 (Shifted Monolith / Escalation): twin elongated central monoliths + diagonal obelisks,
+//   warm ember-amber braziers, fractured Stage 0 rubble sockets, cracked glowing amber floor sigil ring.
+// - Stage 2 (Shattered Climax Pit): 4 iron-shackled perimeter buttress plinths with intense crimson-gold
+//   climax braziers, collapsed inner rubble drums, glowing fractured crimson-gold central ossuary ring,
+//   and energized double-tiered overhead chandelier.
 inline void drawBossArenaArchitecture(Workshop& w,const dungeon::DungeonRoom& room,float springY,float roofY){
     if(!room.bossArena)return;
     constexpr std::array<Paint,8> trims{stone,oak,ironwork,green,pale,brass,slate,gilding};
     const auto trim=trims[room.level];
     const auto dado=deck[room.level];
+    const int stage=std::clamp(room.bossArenaStage,0,2);
+    const float trans=std::clamp(room.bossArenaTransition,0.f,1.f);
+    const float riseEase=trans*trans*(3.f-2.f*trans);
+    const bool transitioning=(trans<.999f);
+    const float eruptPulse=transitioning?std::sin(pi*trans):0.f;
     const float baseY=room.bossSpawnPoint.y;
     const Vec3 bossL=w.local({room.bossSpawnPoint.x,baseY,room.bossSpawnPoint.z});
     const Vec3 keystoneL=w.local({room.bossSpawnPoint.x,roofY-.06f,room.bossSpawnPoint.z});
-    // 1. Dress each carved stone column with stepped plinth, corner colonnettes,
-    //    moulded gothic capital, and diagonal vault ribs rising to the ceiling crown.
-    for(const auto& col:room.bossObstacles){
-        const float r=col.halfWidth;
-        const Vec3 cL=w.local({col.center.x,baseY,col.center.z});
-        const float colTop=springY-baseY;
-        // Stepped stone plinth collar + iron strap band around column foot (strictly clear of path).
-        w.block(cL+up*.09f,{r+.052f,.09f,r+.052f},dado,.8f);
-        w.block(cL+up*.21f,{r+.032f,.032f,r+.032f},trim,.8f);
-        w.block(cL+up*.255f,{r+.016f,.014f,r+.016f},ironwork,.6f);
-        // Moulded gothic capital & flared abacus meeting the vault springline.
-        const float capBot=std::max(.8f,colTop-.34f);
-        w.block(cL+up*(capBot+.04f),{r+.024f,.04f,r+.024f},brass,.6f);
-        w.block(cL+up*(capBot+.14f),{r+.058f,.06f,r+.058f},trim,.8f);
-        w.block(cL+up*(capBot+.26f),{r+.092f,.068f,r+.092f},trim,.8f);
-        // Four corner colonnettes framing the column shaft.
-        for(float sx:{-1.f,1.f})for(float sz:{-1.f,1.f}){
-            const Vec3 corner=w.local({col.center.x+sx*(r+.008f),baseY,col.center.z+sz*(r+.008f)});
-            w.shaft(corner+up*.24f,corner+up*(capBot+.04f),.048f,.042f,trim,6);
+    const float fullColTop=springY-baseY;
+    const Paint amberGlow{Gilt,{1.0f,.60f,.18f},true};
+    const Paint crimsonGlow{Linen,{1.0f,.24f,.12f},true};
+    const Paint goldGlow{Gilt,{1.0f,.80f,.28f},true};
+    const Paint stageRunePaint=(stage>=2)?crimsonGlow:(stage==1)?amberGlow:brass;
+    const Paint stageFlamePaint=(stage>=2)?crimsonGlow
+        :(stage==1)?amberGlow
+        :(room.level==3?fern:room.level==5||room.level==7?Paint{Lancet,{.82f,.72f,1.0f},true}:Paint{Gilt,{1.f,.74f,.30f},true});
+    const Vec3 stageHaloCol=(stage>=2)?Vec3{1.0f,.36f,.14f}
+        :(stage==1)?Vec3{1.0f,.58f,.20f}
+        :(room.level==3?Vec3{.42f,.94f,.80f}:(room.level==5||room.level==7)?Vec3{.78f,.72f,1.0f}:Vec3{1.0f,.82f,.46f});
+
+    auto localHalfExtents=[&](const dungeon::BossObstaclePillar& col,Vec3 cL){
+        const Vec3 wxL=w.local({col.center.x+1.f,baseY,col.center.z})-cL;
+        const bool swapped=std::abs(wxL.z)>std::abs(wxL.x);
+        return std::pair<float,float>{swapped?col.halfDepth:col.halfWidth,swapped?col.halfWidth:col.halfDepth};
+    };
+
+    // Helper: emit erupting seismic rubble chunks & radial dust/ember pulse around a shifting pillar base.
+    auto drawEruptionBurst=[&](Vec3 cL,float rx,float rz,int seedSalt,bool rising){
+        if(!transitioning || eruptPulse<.04f)return;
+        const float maxR=std::max(rx,rz);
+        const Paint shardGlow=(stage>=2)?crimsonGlow:amberGlow;
+        for(int k=0;k<6;++k){
+            const float ang=2.f*pi*(float(k)+.25f*float(seedSalt%4))/6.f;
+            const float dirSign=rising?1.f:-1.f;
+            const float rad=maxR+.10f+.20f*(rising?trans:(1.f-trans));
+            const float yOff=.14f+eruptPulse*(.65f+.28f*float((k+seedSalt)%3));
+            const Vec3 p=cL+Vec3{std::cos(ang)*rad,yOff,std::sin(ang)*rad};
+            const float sz=.055f+.022f*float(k%3);
+            w.block(p,{sz,sz*.82f,sz*.92f},(k%2==0)?dado:trim,.7f);
+            if(k%2==0){
+                const Vec3 s0=cL+Vec3{std::cos(ang)*(maxR+.06f),.06f,std::sin(ang)*(maxR+.06f)};
+                const Vec3 s1=s0+Vec3{std::cos(ang)*.12f*dirSign,.22f+eruptPulse*.95f,std::sin(ang)*.12f*dirSign};
+                w.shaft(s0,s1,.028f,.004f,shardGlow,4);
+            }
         }
+        w.hoop(cL+up*.018f,across,depth,maxR+.16f,.045f,shardGlow,12);
+        if(eruptPulse>.22f){
+            w.volumetricHalo(cL+up*(.45f+eruptPulse*.55f),.48f,stageHaloCol*(.68f+.26f*eruptPulse));
+        }
+    };
+
+    // 1. Dress each active Boss Arena obstacle pier (respecting non-square monolith dimensions,
+    //    stage-specific silhouette, mounted braziers, and rising animation during stage shifts).
+    for(size_t ci=0;ci<room.bossObstacles.size();++ci){
+        const auto& col=room.bossObstacles[ci];
+        const Vec3 cL=w.local({col.center.x,baseY,col.center.z});
+        const auto [rx,rz]=localHalfExtents(col,cL);
+        const float colTop=transitioning?(.86f+std::max(0.f,fullColTop-.86f)*riseEase):fullColTop;
+        const bool isElongated=std::abs(rx-rz)>.06f;
+
+        if(stage<=0){
+            // Stage 0: Classic cathedral nave gothic column.
+            w.block(cL+up*.09f,{rx+.052f,.09f,rz+.052f},dado,.8f);
+            w.block(cL+up*.21f,{rx+.032f,.032f,rz+.032f},trim,.8f);
+            w.block(cL+up*.255f,{rx+.016f,.014f,rz+.016f},ironwork,.6f);
+            if(!transitioning){
+                const float capBot=std::max(.8f,colTop-.34f);
+                w.block(cL+up*(capBot+.04f),{rx+.024f,.04f,rz+.024f},brass,.6f);
+                w.block(cL+up*(capBot+.14f),{rx+.058f,.06f,rz+.058f},trim,.8f);
+                w.block(cL+up*(capBot+.26f),{rx+.092f,.068f,rz+.092f},trim,.8f);
+                for(float sx:{-1.f,1.f})for(float sz:{-1.f,1.f}){
+                    const Vec3 corner=cL+Vec3{sx*(rx+.008f),0.f,sz*(rz+.008f)};
+                    w.shaft(corner+up*.24f,corner+up*(capBot+.04f),.048f,.042f,trim,6);
+                }
+            }
+        }else if(stage==1){
+            // Stage 1: Shifted Monolith / Diagonal Obelisk with glowing ember-amber rune collars & warm braziers!
+            w.block(cL+up*.11f,{rx+.062f,.11f,rz+.062f},ironwork,.8f);
+            w.block(cL+up*.26f,{rx+.040f,.042f,rz+.040f},dado,.8f);
+            w.block(cL+up*.315f,{rx+.022f,.018f,rz+.022f},amberGlow,.6f);
+            if(colTop>1.45f){
+                const float bandY=std::min(1.78f,colTop-.32f);
+                w.block(cL+up*bandY,{rx+.026f,.034f,rz+.026f},ironwork,.6f);
+                w.block(cL+up*(bandY+.042f),{rx+.018f,.014f,rz+.018f},amberGlow,.5f);
+            }
+            // Heavy chamfered corner iron-stone ribs; elongated twin monoliths carry vertical amber rune channels.
+            const float shaftHi=std::max(.45f,colTop-(transitioning?.08f:.36f));
+            for(float sx:{-1.f,1.f})for(float sz:{-1.f,1.f}){
+                const Vec3 corner=cL+Vec3{sx*(rx+.014f),0.f,sz*(rz+.014f)};
+                w.shaft(corner+up*.26f,corner+up*shaftHi,isElongated?.058f:.048f,.040f,isElongated?ironwork:trim,6);
+            }
+            if(isElongated && shaftHi>1.1f){
+                const float faceOff=(rx>rz)?(rz+.012f):(rx+.012f);
+                for(float s:{-1.f,1.f}){
+                    const Vec3 r0=cL+(rx>rz?Vec3{0.f,.36f,s*faceOff}:Vec3{s*faceOff,.36f,0.f});
+                    const Vec3 r1=cL+(rx>rz?Vec3{0.f,shaftHi-.12f,s*faceOff}:Vec3{s*faceOff,shaftHi-.12f,0.f});
+                    w.rod(r0,r1,.016f,amberGlow);
+                }
+            }
+            if(!transitioning){
+                const float capBot=std::max(.9f,colTop-.36f);
+                w.block(cL+up*(capBot+.05f),{rx+.036f,.048f,rz+.036f},ironwork,.6f);
+                w.block(cL+up*(capBot+.16f),{rx+.072f,.064f,rz+.072f},trim,.8f);
+                w.block(cL+up*(capBot+.28f),{rx+.098f,.068f,rz+.098f},brass,.8f);
+            }
+        }else{
+            // Stage 2: Shattered Climax Pit perimeter buttress plinths — iron-shackled haunches,
+            // molten crimson-gold rune rings, and dramatic chains rising toward the vault!
+            w.block(cL+up*.14f,{rx+.078f,.14f,rz+.078f},dado,.8f);
+            w.block(cL+up*.34f,{rx+.058f,.065f,rz+.058f},ironwork,.8f);
+            w.block(cL+up*.42f,{rx+.030f,.022f,rz+.030f},crimsonGlow,.6f);
+            if(colTop>1.35f){
+                // Stepped fractured buttress shoulder collar.
+                const float haunchY=std::min(1.42f,colTop-.24f);
+                w.block(cL+up*haunchY,{rx+.048f,.055f,rz+.048f},trim,.8f);
+                w.block(cL+up*(haunchY+.068f),{rx+.034f,.022f,rz+.034f},goldGlow,.6f);
+            }
+            const float shaftHi=std::max(.48f,colTop-(transitioning?.08f:.32f));
+            for(float sx:{-1.f,1.f})for(float sz:{-1.f,1.f}){
+                const Vec3 corner=cL+Vec3{sx*(rx+.022f),0.f,sz*(rz+.022f)};
+                w.shaft(corner+up*.30f,corner+up*std::min(shaftHi,1.65f),.064f,.044f,ironwork,6);
+                if(!transitioning && shaftHi>1.8f){
+                    w.shaft(corner+up*1.65f,corner+up*shaftHi,.040f,.032f,trim,6);
+                }
+            }
+            if(!transitioning){
+                const float capBot=std::max(.9f,colTop-.30f);
+                w.block(cL+up*(capBot+.06f),{rx+.055f,.055f,rz+.055f},ironwork,.7f);
+                w.block(cL+up*(capBot+.18f),{rx+.088f,.065f,rz+.088f},brass,.8f);
+            }
+        }
+
+        // Seal the top of a rising column during stage transition and emit erupting rubble/embers.
+        if(transitioning){
+            w.block(cL+up*(colTop-.04f),{rx+.038f,.052f,rz+.038f},trim,.8f);
+            w.block(cL+up*(colTop+.02f),{rx+.018f,.020f,rz+.018f},stageRunePaint,.6f);
+            drawEruptionBurst(cL,rx,rz,int(ci)+stage*7,true);
+        }
+
+        // Mounted Stage 1 warm ember-amber braziers & Stage 2 intense crimson-gold climax braziers
+        // facing inward toward the arena center (always clear of path & bossSpawnPoint).
+        if(stage>=1 && colTop>=2.10f){
+            const Vec3 toCenter=iron::unit(Vec3{bossL.x-cL.x,0.f,bossL.z-cL.z},{0.f,0.f,1.f});
+            const float faceDist=(std::abs(toCenter.x)>=std::abs(toCenter.z)?rx:rz);
+            const float bY=(stage>=2)?2.16f:2.06f;
+            const Vec3 mount=cL+toCenter*(faceDist+.01f)+up*bY;
+            const Vec3 cup=mount+toCenter*.17f+up*.08f;
+            w.rod(mount,cup,.022f,ironwork);
+            w.rod(mount-up*.22f,cup,.016f,ironwork);
+            w.shaft(cup-up*.04f,cup+up*.075f,.068f,.115f,ironwork,6);
+            w.shaft(cup+up*.06f,cup+up*.090f,.122f,.122f,brass,6);
+            w.shaft(cup+up*.09f,cup+up*(stage>=2?.30f:.24f),stage>=2?.092f:.078f,0.f,stageFlamePaint,6);
+            if(stage>=2){
+                w.shaft(cup+up*.09f,cup+up*.20f,.052f,0.f,goldGlow,5);
+            }
+            const float haloR=(stage>=2)?.54f:.50f;
+            w.volumetricHalo(cup+up*.18f,haloR,stageHaloCol*.92f);
+            w.fixture(FixtureKind::Ember,cup+up*.14f,toCenter);
+        }
+
         // Soaring pointed gothic diagonal vault rib from column capital to central ceiling keystone.
-        const Vec3 springPt=w.local({col.center.x,springY-.04f,col.center.z});
-        const Vec3 midRib=(springPt+keystoneL)*.5f+up*.26f;
-        w.rod(springPt,midRib,.068f,trim);
-        w.rod(midRib,keystoneL,.062f,trim);
-        w.rod(springPt-up*.04f,midRib-up*.04f,.022f,ironwork);
-        w.rod(midRib-up*.04f,keystoneL-up*.04f,.022f,ironwork);
+        if(!transitioning){
+            const Vec3 springPt=w.local({col.center.x,springY-.04f,col.center.z});
+            const Vec3 midRib=(springPt+keystoneL)*.5f+up*.26f;
+            w.rod(springPt,midRib,.068f,trim);
+            w.rod(midRib,keystoneL,.062f,trim);
+            w.rod(springPt-up*.04f,midRib-up*.04f,.022f,stage>=2?brass:ironwork);
+            w.rod(midRib-up*.04f,keystoneL-up*.04f,.022f,stage>=2?brass:ironwork);
+            if(stage>=2){
+                // Dramatic forged-iron shackle chain swooping from shattered perimeter plinth up into vault rib.
+                const Vec3 anchor=cL+up*1.58f;
+                const Vec3 chainMid=(anchor+midRib)*.5f-up*.32f;
+                w.rod(anchor,chainMid,.018f,ironwork);
+                w.rod(chainMid,midRib,.018f,ironwork);
+            }
+        }
     }
+
+    // 1b. During a live stage transition (0 <= t < 1), render outgoing prior-stage columns
+    //     sinking and shattering smoothly into the arena floor with erupting dust/rubble!
+    if(transitioning && !room.bossPrevObstacles.empty()){
+        const float sinkFrac=1.f-riseEase;
+        if(sinkFrac>.03f){
+            for(size_t pi=0;pi<room.bossPrevObstacles.size();++pi){
+                const auto& old=room.bossPrevObstacles[pi];
+                const Vec3 cL=w.local({old.center.x,baseY,old.center.z});
+                const auto [rx,rz]=localHalfExtents(old,cL);
+                const float sinkH=.16f+std::max(0.f,fullColTop-.16f)*sinkFrac;
+                w.block(cL+up*(sinkH*.5f),{rx,sinkH*.5f,rz},dado,.8f);
+                w.block(cL+up*.10f,{rx+.045f,.10f,rz+.045f},ironwork,.7f);
+                w.block(cL+up*(sinkH-.04f),{rx+.030f,.045f,rz+.030f},trim,.8f);
+                drawEruptionBurst(cL,rx,rz,int(pi)+19,false);
+            }
+        }
+    }
+
+    // 1c. Collapsed low fractured rubble plinths where previous-stage columns shattered (Stages 1 & 2).
+    for(size_t ri=0;ri<room.bossRubblePlinths.size();++ri){
+        const auto& rb=room.bossRubblePlinths[ri];
+        const Vec3 cL=w.local({rb.center.x,baseY,rb.center.z});
+        const auto [rx,rz]=localHalfExtents(rb,cL);
+        const float maxR=std::max(rx,rz);
+        w.block(cL+up*.045f,{rx*.90f,.045f,rz*.90f},dado,.8f);
+        w.block(cL+up*.105f,{rx*.62f,.032f,rz*.62f},trim,.8f);
+        w.hoop(cL+up*.012f,across,depth,maxR*1.04f,.030f,stageRunePaint,12);
+        for(int k=0;k<4;++k){
+            const float ang=.45f+pi*.5f*float(k)+.25f*float(ri%3);
+            const Vec3 chunk=cL+Vec3{std::cos(ang)*(maxR*.76f),.055f+.020f*float(k%2),std::sin(ang)*(maxR*.76f)};
+            w.block(chunk,{.11f,.055f,.09f},(k&1)?trim:dado,.7f);
+        }
+    }
+
     // 2. Transverse gothic ceiling ribs pairing adjacent columns cleanly overhead.
-    for(size_t i=0;i<room.bossObstacles.size();++i){
-        const auto& a=room.bossObstacles[i];
-        const auto& b=room.bossObstacles[(i+1)%room.bossObstacles.size()];
-        const Vec3 pA=w.local({a.center.x,springY-.04f,a.center.z});
-        const Vec3 pB=w.local({b.center.x,springY-.04f,b.center.z});
-        const Vec3 mid=(pA+pB)*.5f+up*(roofY-springY-.10f);
-        w.rod(pA,mid,.060f,trim);
-        w.rod(mid,pB,.060f,trim);
+    if(!transitioning && room.bossObstacles.size()>=2){
+        for(size_t i=0;i<room.bossObstacles.size();++i){
+            const auto& a=room.bossObstacles[i];
+            const auto& b=room.bossObstacles[(i+1)%room.bossObstacles.size()];
+            const Vec3 pA=w.local({a.center.x,springY-.04f,a.center.z});
+            const Vec3 pB=w.local({b.center.x,springY-.04f,b.center.z});
+            const Vec3 mid=(pA+pB)*.5f+up*(roofY-springY-.10f);
+            w.rod(pA,mid,.060f,trim);
+            w.rod(mid,pB,.060f,trim);
+        }
     }
     // 3. Central carved ceiling keystone boss + suspended wrought-iron cathedral
-    //    brazier chandelier hung high at y = 3.75 m (clear above 3.40 m bosses!).
+    //    brazier chandelier hung high at y = 3.75 m (clear above 3.40 m bosses!),
+    //    evolving across Stage 0 (twilight) -> Stage 1 (ember-amber) -> Stage 2 (energized climax)!
     w.shaft(keystoneL-up*.14f,keystoneL+up*.06f,.26f,.34f,trim,8);
-    w.shaft(keystoneL-up*.18f,keystoneL-up*.12f,.18f,.24f,brass,8);
+    w.shaft(keystoneL-up*.18f,keystoneL-up*.12f,.18f,.24f,stage>=2?goldGlow:brass,8);
     const float wheelY=std::max(3.68f,springY-.52f);
     const Vec3 wheelCenter=w.local({room.bossSpawnPoint.x,wheelY,room.bossSpawnPoint.z});
     w.rod(keystoneL-up*.14f,wheelCenter,.026f,ironwork);
-    const float wheelR=.92f;
+    const float wheelR=(stage>=2)?1.02f:.92f;
     w.hoop(wheelCenter,across,depth,wheelR,.065f,ironwork,16);
-    w.hoop(wheelCenter+up*.035f,across,depth,wheelR-.02f,.022f,brass,16);
-    const Paint flameGlow=room.level==3?fern:room.level==5||room.level==7?Paint{Lancet,{.82f,.72f,1.0f},true}:Paint{Gilt,{1.f,.74f,.30f},true};
+    w.hoop(wheelCenter+up*.035f,across,depth,wheelR-.02f,.022f,stage>=2?goldGlow:brass,16);
+    if(stage>=2){
+        // Energized outer crimson-gold crown ring + elevated inner ember ring.
+        w.hoop(wheelCenter+up*.06f,across,depth,wheelR*1.16f,.032f,crimsonGlow,16);
+        w.hoop(wheelCenter-up*.05f,across,depth,wheelR*.56f,.028f,goldGlow,12);
+    }
     for(int k=0;k<8;++k){
         const float ang=2.f*pi*float(k)/8.f;
         const Vec3 rim=wheelCenter+Vec3{std::cos(ang)*wheelR,0.f,std::sin(ang)*wheelR};
-        w.rod(wheelCenter+up*.48f,rim,.014f,ironwork);
+        w.rod(wheelCenter+up*.48f,rim,.014f,stage>=2?brass:ironwork);
         w.shaft(rim,rim+up*.055f,.062f,.048f,brass,6);
         w.shaft(rim+up*.055f,rim+up*.19f,.026f,.022f,pale,5);
-        w.shaft(rim+up*.19f,rim+up*.26f,.022f,0.f,flameGlow,5);
+        w.shaft(rim+up*.19f,rim+up*(stage>=2?.34f:.26f),stage>=2?.036f:.022f,0.f,stageFlamePaint,5);
     }
-    const auto lightKind=room.level==2||room.level==7?FixtureKind::Ember:room.level==3?FixtureKind::Gas:FixtureKind::Sconce;
+    const auto lightKind=(stage>=1 || room.level==2 || room.level==7)?FixtureKind::Ember:room.level==3?FixtureKind::Gas:FixtureKind::Sconce;
     w.fixture(lightKind,wheelCenter-up*.06f,{0,-1,0});
     // Soft 360-degree omnidirectional radial glow halo enveloping the chandelier candle ring (zero downward cone).
-    const Vec3 chandCol=room.level==3?Vec3{.42f,.94f,.80f}
-                       :(room.level==5||room.level==7)?Vec3{.78f,.72f,1.0f}
-                       :Vec3{1.0f,.82f,.46f};
-    w.volumetricHalo(wheelCenter+up*.16f,{wheelR*1.45f,.96f,wheelR*1.45f},chandCol*.94f);
-    // 4. Ceremonial inlaid brass-and-stone battle ring flush on the central arena floor.
-    const float ringR=1.95f;
-    constexpr int ringSegs=16;
-    for(int k=0;k<ringSegs;++k){
-        const float a0=2.f*pi*float(k)/ringSegs,a1=2.f*pi*float(k+1)/ringSegs;
-        const Vec3 p0=w.local({room.bossSpawnPoint.x+std::cos(a0)*ringR,baseY+.006f,room.bossSpawnPoint.z+std::sin(a0)*ringR});
-        const Vec3 p1=w.local({room.bossSpawnPoint.x+std::cos(a1)*ringR,baseY+.006f,room.bossSpawnPoint.z+std::sin(a1)*ringR});
-        if(room.walkable(w.world(p0)) && room.walkable(w.world(p1))){
-            w.rod(p0,p1,.014f,brass);
+    const Vec3 chandExt=(stage>=2)?Vec3{wheelR*1.48f,1.06f,wheelR*1.48f}:Vec3{wheelR*1.45f,.96f,wheelR*1.45f};
+    w.volumetricHalo(wheelCenter+up*.16f,chandExt,stageHaloCol*.94f);
+
+    // 4. Evolving ceremonial inlaid floor battle ring around the boss center:
+    //    - Stage 0: Intact inlaid brass battle ring (r = 1.95 m).
+    //    - Stage 1: Cracked glowing ember-amber sigil ring (r = 2.18 m) + inner cracked ring (1.38 m) + 6 radial fissures.
+    //    - Stage 2: Fractured glowing crimson-gold central ossuary double-ring (2.38 m & 1.56 m) + 8 molten fracture veins!
+    auto drawFloorRing=[&](float radius,int segs,float thickness,const Paint& paint,int skipMod,int skipRem){
+        for(int k=0;k<segs;++k){
+            if(skipMod>0 && (k%skipMod)==skipRem)continue;
+            const float a0=2.f*pi*float(k)/float(segs),a1=2.f*pi*float(k+1)/float(segs);
+            const Vec3 p0=w.local({room.bossSpawnPoint.x+std::cos(a0)*radius,baseY+.007f,room.bossSpawnPoint.z+std::sin(a0)*radius});
+            const Vec3 p1=w.local({room.bossSpawnPoint.x+std::cos(a1)*radius,baseY+.007f,room.bossSpawnPoint.z+std::sin(a1)*radius});
+            if(room.walkable(w.world(p0)) && room.walkable(w.world(p1))){
+                w.rod(p0,p1,thickness,paint);
+            }
         }
+    };
+    if(stage<=0){
+        drawFloorRing(1.95f,16,.014f,brass,0,-1);
+    }else if(stage==1){
+        drawFloorRing(2.18f,18,.020f,amberGlow,3,2);
+        drawFloorRing(1.95f,16,.014f,brass,4,1);
+        drawFloorRing(1.38f,12,.016f,amberGlow,0,-1);
+        for(int k=0;k<6;++k){
+            const float ang=2.f*pi*float(k)/6.f+.22f;
+            const Vec3 p0=w.local({room.bossSpawnPoint.x+std::cos(ang)*.95f,baseY+.008f,room.bossSpawnPoint.z+std::sin(ang)*.95f});
+            const Vec3 p1=w.local({room.bossSpawnPoint.x+std::cos(ang)*2.55f,baseY+.008f,room.bossSpawnPoint.z+std::sin(ang)*2.55f});
+            if(room.walkable(w.world(p0)) && room.walkable(w.world(p1)))w.rod(p0,p1,.015f,amberGlow);
+        }
+    }else{
+        drawFloorRing(2.38f,20,.024f,crimsonGlow,5,4);
+        drawFloorRing(2.26f,20,.016f,goldGlow,5,1);
+        drawFloorRing(1.56f,16,.020f,crimsonGlow,0,-1);
+        drawFloorRing(1.46f,16,.013f,goldGlow,0,-1);
+        for(int k=0;k<8;++k){
+            const float ang=2.f*pi*float(k)/8.f+.18f;
+            const Vec3 p0=w.local({room.bossSpawnPoint.x+std::cos(ang)*.78f,baseY+.009f,room.bossSpawnPoint.z+std::sin(ang)*.78f});
+            const Vec3 p1=w.local({room.bossSpawnPoint.x+std::cos(ang)*2.95f,baseY+.009f,room.bossSpawnPoint.z+std::sin(ang)*2.95f});
+            if(room.walkable(w.world(p0)) && room.walkable(w.world(p1))){
+                w.rod(p0,p1,.018f,(k&1)?goldGlow:crimsonGlow);
+            }
+        }
+    }
+    if(transitioning && eruptPulse>.15f){
+        // Expanding seismic shockwave ring across the arena floor during transition!
+        const float waveR=1.25f+2.35f*trans;
+        drawFloorRing(waveR,20,.026f,stageRunePaint,0,-1);
     }
 }
 

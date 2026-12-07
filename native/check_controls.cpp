@@ -3604,6 +3604,8 @@ int main(int argc,char** argv) try {
                         const float distGoalEntry = goalRoom.scene.parchmentNextFloorDistanceM();
                         require(distGoalEntry < distLate,
                                 "M5: entering Boss Arena NextFloor room must decrease distance below previous chamber");
+                        // Finish short boss intro before walking to the exit & opening backpack
+                        for (int f = 0; f < 320 && goalRoom.scene.bossIntroActive(); ++f) goalRoom.tick(1);
                         // Step toward the Boss Arena Return Portal threshold -> distance drops to ~0M & renders arrival mark cleanly in bounds
                         const auto goalRoute = goalRoom.scene.physicalRoute();
                         require(goalRoute.size() >= 2, "M5: Boss Arena physicalRoute missing exit threshold");
@@ -4205,6 +4207,84 @@ int main(int argc,char** argv) try {
                 restored.tick(2);
                 require(restored.scene.bossGateSealed(0) && restored.scene.bossAlive(),
                         "N2: restoring sealed boss arena checkpoint must keep boss alive and gate sealed");
+            }
+
+            // N3. All 8 Floor Bosses: unique short intro animation + level-horizon cinematic camera (roll == 0)
+            //     returning cleanly to player control + preview hooks across all 8 floors & 3 arena stages!
+            {
+                std::set<std::string> uniqueIntroNames;
+                for (int f = 0; f < 8; ++f) {
+                    Trace introTrace(argv[1]);
+                    introTrace.scene.setSurgicalEnabled(true);
+                    const int arenaRoom = dungeon::DungeonLayout::bossArenaRoom(f);
+                    introTrace.scene.startDungeon(uint32_t(100 + f * 13), 2.8f, 2.6f, arenaRoom, LampKind::WatchBeam);
+                    introTrace.tick(2);
+                    require(introTrace.scene.bossArenaActive() && introTrace.scene.bossAlive(),
+                            ("N3: floor " + std::to_string(f) + " boss arena failed to spawn").c_str());
+                    require(introTrace.scene.bossIntroActive() && introTrace.scene.bossCinematicCameraActive(),
+                            ("N3: floor " + std::to_string(f) + " boss intro & cinematic camera must activate on arena entry").c_str());
+                    const std::string iname = introTrace.scene.bossIntroName();
+                    require(!iname.empty(), ("N3: floor " + std::to_string(f) + " missing intro name").c_str());
+                    uniqueIntroNames.insert(iname);
+
+                    const auto camEarly = introTrace.scene.bossCinematicCameraPose();
+                    require(camEarly.has_value(), "N3: bossCinematicCameraPose missing during intro");
+                    const auto bFoot = introTrace.scene.bossWorldFoot().value();
+                    const float distEarly = std::hypot(camEarly->p.x - bFoot.x, camEarly->p.z - bFoot.z);
+
+                    // Advance mid-intro (~1.4 s) and verify strictly level horizon (roll == 0) + inward reveal sweep
+                    introTrace.tick(84);
+                    require(introTrace.scene.bossIntroActive() && introTrace.scene.bossCinematicCameraActive(),
+                            "N3: boss intro must still be active mid-sequence");
+                    const auto camMid = introTrace.scene.bossCinematicCameraPose();
+                    require(camMid.has_value(), "N3: bossCinematicCameraPose missing mid-intro");
+                    const Vec3 camRight = iron::rotate(camMid->q, {1.f, 0.f, 0.f});
+                    const Vec3 camUp = iron::rotate(camMid->q, {0.f, 1.f, 0.f});
+                    require(std::abs(camRight.y) < 1e-4f && camUp.y > 0.70f,
+                            ("N3: floor " + std::to_string(f) + " intro cinematic camera MUST keep strictly level horizon (roll == 0)").c_str());
+                    const auto viewMid = introTrace.scene.worldView(introTrace.head);
+                    const Vec3 viewRight = iron::rotate(viewMid.q, {1.f, 0.f, 0.f});
+                    require(std::abs(viewRight.y) < 1e-4f,
+                            "N3: worldView() during boss intro takeover MUST preserve roll == 0");
+                    const float distMid = std::hypot(camMid->p.x - bFoot.x, camMid->p.z - bFoot.z);
+                    require(distMid < distEarly - 0.15f,
+                            ("N3: floor " + std::to_string(f) + " intro camera must sweep closer for close-reveal").c_str());
+
+                    // Finish intro (~2.7 s more at 90 Hz -> total ~3.6 s > ~3.0-3.2 s duration) -> cleanly returns to player control!
+                    introTrace.tick(245);
+                    require(!introTrace.scene.bossIntroActive() && !introTrace.scene.bossCinematicCameraActive(),
+                            ("N3: floor " + std::to_string(f) + " intro must complete and release cinematic camera").c_str());
+                    require(!introTrace.scene.bossCinematicCameraPose().has_value(),
+                            "N3: bossCinematicCameraPose must clear once intro completes");
+                }
+                require(uniqueIntroNames.size() == 8u,
+                        "N3: all 8 floor bosses MUST have 8 distinct intro choreography names");
+
+                // Verify deterministic preview hooks for offscreen OpenGL rendering
+                ControlsScene prev(argv[1]);
+                prev.triggerBossIntroPreview(7, 0.52f);
+                require(prev.bossIntroActive() && prev.bossCinematicCameraActive() &&
+                        prev.bossId() == "boss_floor_08" && prev.bossIntroName() == "aerial_descent",
+                        "N3: triggerBossIntroPreview(7, 0.52f) must pin Winged Sovereign aerial_descent intro");
+                const auto pCam = prev.bossCinematicCameraPose();
+                require(pCam.has_value() && std::abs(iron::rotate(pCam->q, {1.f, 0.f, 0.f}).y) < 1e-4f,
+                        "N3: preview intro camera must have roll == 0");
+
+                prev.triggerBossStageTransitionPreview(0, 1, 0.55f);
+                require(prev.bossStageTransitionActive() && prev.bossArenaStage() == 1 &&
+                        prev.bossStage() == 2 && prev.arenaCoverCount() == 5u,
+                        "N3: triggerBossStageTransitionPreview(0, 1, 0.55f) must transition to Stage 2 / Arena Stage 1 (5 covers)");
+                prev.triggerBossStageTransitionPreview(0, 2, 1.0f);
+                require(!prev.bossStageTransitionActive() && prev.bossArenaStage() == 2 &&
+                        prev.bossStage() == 3 && prev.bossCoreSealExposed() && prev.arenaCoverCount() == 4u,
+                        "N3: triggerBossStageTransitionPreview(0, 2, 1.0f) must settle Stage 3 / Arena Stage 2 (4 covers + CoreSeal)");
+
+                prev.triggerBossCounterLoopPreview(0, 0, 0);
+                require(prev.bossLastHitWasChip() && !prev.bossWeakpointExposed(),
+                        "N3: counter loop preview mode 0 must depict armored chip hit");
+                prev.triggerBossCounterLoopPreview(0, 2, 0);
+                require(prev.bossWeakpointExposed() && prev.bulletTimeActive(),
+                        "N3: counter loop preview mode 2 must depict timed parry -> 0.32x bullet-time + exposed weakpoint");
             }
         } catch(const std::exception& e){ throw std::runtime_error(std::string("Test N (Floor Bosses): ")+e.what()); }
 

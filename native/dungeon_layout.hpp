@@ -208,6 +208,7 @@ struct BossObstaclePillar {
     float halfWidth=.38f;
     float halfDepth=.38f;
     float height=4.40f;
+    bool tallColumn=true; // true: full nave column / monolith; false: shattered perimeter plinth
 };
 struct DungeonRoom {
     Service service=Service::Vacant;
@@ -231,9 +232,14 @@ struct DungeonRoom {
     bool bossArena=false;
     int bossFloor=-1;
     bool bossGateSealed=false;
+    int bossArenaStage=0;      // 0: Opening Nave, 1: Shifted Monolith, 2: Shattered Climax Pit
+    int bossArenaPrevStage=0;  // Previous stage during animated rearrangement
+    float bossArenaTransition=1.f; // 0..1: 0 = stage shift erupting, 1 = settled
     float ceilingHeight=2.65f;
     Vec3 bossSpawnPoint{};
     std::vector<BossObstaclePillar> bossObstacles;
+    std::vector<BossObstaclePillar> bossPrevObstacles;
+    std::vector<BossObstaclePillar> bossRubblePlinths;
     std::vector<BossCoverSlot> bossCoverSlots;
     Gate entry{},exit{};
     std::optional<Gate> branch,crossroad;
@@ -587,6 +593,73 @@ struct DungeonRoom {
         Vec3 pt{},n{};
         return solidWallSurface(pos,pt,n,maxDist,gateMargin);
     }
+    bool arenaSpotSafe(Vec3 p,float clearance=.42f) const {
+        if(!walkable(p))return false;
+        const float c=std::max(.08f,clearance);
+        for(const auto& col:bossObstacles){
+            if(std::abs(p.x-col.center.x)<col.halfWidth+c &&
+               std::abs(p.z-col.center.z)<col.halfDepth+c)
+                return false;
+        }
+        return true;
+    }
+    // Guarantee a valid walkable arena position strictly outside all raised
+    // Boss Arena pillars. Leaves already-safe positions untouched.
+    Vec3 safeArenaSpotNear(Vec3 pos,float clearance=.42f) const {
+        auto finalize=[&](Vec3 p){
+            p.y=height(p.x,p.z);
+            return p;
+        };
+        const float c=std::max(.08f,clearance);
+        auto wallClear=[&](Vec3 p,float margin){
+            if(!arenaSpotSafe(p,c))return false;
+            return walkable({p.x+margin,p.y,p.z}) && walkable({p.x-margin,p.y,p.z}) &&
+                   walkable({p.x,p.y,p.z+margin}) && walkable({p.x,p.y,p.z-margin});
+        };
+        if(arenaSpotSafe(pos,c))return finalize(pos);
+        Vec3 best{};
+        float bestDist=std::numeric_limits<float>::infinity();
+        auto consider=[&](Vec3 cand,bool needWallPad){
+            if(needWallPad?!wallClear(cand,.16f):!arenaSpotSafe(cand,c))return;
+            const float d=std::hypot(cand.x-pos.x,cand.z-pos.z);
+            if(d<bestDist){bestDist=d;best=cand;}
+        };
+        for(const auto& col:bossObstacles){
+            if(std::abs(pos.x-col.center.x)<col.halfWidth+c+.06f &&
+               std::abs(pos.z-col.center.z)<col.halfDepth+c+.06f){
+                const float rx=col.halfWidth+c+.08f,rz=col.halfDepth+c+.08f;
+                for(int k=0;k<8;++k){
+                    const float ang=iron::pi*.25f*float(k);
+                    consider({col.center.x+std::cos(ang)*rx,pos.y,col.center.z+std::sin(ang)*rz},true);
+                }
+                consider({col.center.x+rx,pos.y,pos.z},true);
+                consider({col.center.x-rx,pos.y,pos.z},true);
+                consider({pos.x,pos.y,col.center.z+rz},true);
+                consider({pos.x,pos.y,col.center.z-rz},true);
+            }
+        }
+        if(std::isfinite(bestDist))return finalize(best);
+        for(float r=.16f;r<=4.5f;r+=.18f){
+            constexpr int spokes=16;
+            for(int k=0;k<spokes;++k){
+                const float ang=2.f*iron::pi*float(k)/float(spokes);
+                consider({pos.x+std::cos(ang)*r,pos.y,pos.z+std::sin(ang)*r},true);
+            }
+            if(std::isfinite(bestDist))return finalize(best);
+        }
+        for(float r=.16f;r<=4.5f;r+=.22f){
+            constexpr int spokes=16;
+            for(int k=0;k<spokes;++k){
+                const float ang=2.f*iron::pi*float(k)/float(spokes);
+                consider({pos.x+std::cos(ang)*r,pos.y,pos.z+std::sin(ang)*r},false);
+            }
+            if(std::isfinite(bestDist))return finalize(best);
+        }
+        for(const auto& wp:path)consider(wp,false);
+        consider(entry.center+entry.forward*1.1f,false);
+        if(std::isfinite(bestDist))return finalize(best);
+        return finalize(closest(pos));
+    }
 };
 
 class DungeonLayout {
@@ -607,6 +680,7 @@ public:
     // Dedicated spacious Boss Arena bank at the end of every floor (0..7).
     static constexpr int bossArenaBase=parallelBase+16*maxPasses;
     static constexpr int bossArenaCount=8;
+    static constexpr int bossArenaStageCount=3;
     static constexpr int addressLimit=bossArenaBase+bossArenaCount;
     static constexpr int finalRoom=bossArenaBase+7;
     static constexpr int bossArenaRoom(int floor){return bossArenaBase+floor;}
@@ -812,6 +886,78 @@ public:
         if(active.bossArena && active.bossFloor>=0 && active.bossFloor<bossArenaCount)
             active.bossGateSealed=!unlockedBossGates[size_t(active.bossFloor)];
         if(changed)++version;
+    }
+    int bossArenaStage(int floor) const {
+        if(floor<0 || floor>=bossArenaCount)return 0;
+        return bossArenaStages[size_t(floor)];
+    }
+    int bossArenaStage() const {
+        return active.bossArena?active.bossArenaStage:0;
+    }
+    float bossArenaStageTransition(int floor) const {
+        if(floor<0 || floor>=bossArenaCount)return 1.f;
+        return bossArenaTransitions[size_t(floor)];
+    }
+    float bossArenaStageTransition() const {
+        return active.bossArena?active.bossArenaTransition:1.f;
+    }
+    bool setBossArenaStage(int floor,int stage,float transitionProgress=1.f){
+        if(floor<0 || floor>=bossArenaCount)return false;
+        const int clampedStage=std::clamp(stage,0,bossArenaStageCount-1);
+        const float clampedT=std::clamp(transitionProgress,0.f,1.f);
+        const int prevStage=bossArenaStages[size_t(floor)];
+        const float prevT=bossArenaTransitions[size_t(floor)];
+        if(prevStage==clampedStage && std::abs(prevT-clampedT)<1e-4f)return false;
+        if(prevStage!=clampedStage)bossArenaPrevStages[size_t(floor)]=prevStage;
+        bossArenaStages[size_t(floor)]=clampedStage;
+        bossArenaTransitions[size_t(floor)]=clampedT;
+        if(active.bossArena && active.bossFloor==floor){
+            if(prevStage!=clampedStage){
+                const Vec3 savedFeet=feet;
+                build(std::nullopt);
+                feet=active.safeArenaSpotNear(savedFeet);
+            }else{
+                active.bossArenaTransition=clampedT;
+            }
+        }
+        ++version;
+        return true;
+    }
+    bool setBossArenaTransition(int floor,float t){
+        if(floor<0 || floor>=bossArenaCount)return false;
+        const float clampedT=std::clamp(t,0.f,1.f);
+        const float prevT=bossArenaTransitions[size_t(floor)];
+        const bool endpoint=(clampedT<=0.f && prevT>0.f) || (clampedT>=1.f && prevT<1.f);
+        if(!endpoint && std::abs(clampedT-prevT)<.02f)return false;
+        bossArenaTransitions[size_t(floor)]=clampedT;
+        if(active.bossArena && active.bossFloor==floor)active.bossArenaTransition=clampedT;
+        ++version;
+        return true;
+    }
+    bool setBossArenaTransition(float t){
+        return active.bossArena?setBossArenaTransition(active.bossFloor,t):false;
+    }
+    Vec3 safeArenaSpotNear(Vec3 pos,float clearance=.42f) const {
+        return active.safeArenaSpotNear(pos,clearance);
+    }
+    void resetBossArenaStages(){
+        bool changed=false;
+        for(int f=0;f<bossArenaCount;++f){
+            if(bossArenaStages[size_t(f)]!=0 || bossArenaPrevStages[size_t(f)]!=0 || bossArenaTransitions[size_t(f)]<1.f-1e-4f){
+                bossArenaStages[size_t(f)]=0;
+                bossArenaPrevStages[size_t(f)]=0;
+                bossArenaTransitions[size_t(f)]=1.f;
+                changed=true;
+            }
+        }
+        if(changed){
+            if(active.bossArena){
+                const Vec3 savedFeet=feet;
+                build(std::nullopt);
+                feet=active.safeArenaSpotNear(savedFeet);
+            }
+            ++version;
+        }
     }
     uint32_t seed() const {return key;}
     explicit DungeonLayout(uint32_t seed,Playspace bounds={},bool expand=false):key(seed),expanded(expand){setBounds(bounds);}
@@ -1269,6 +1415,9 @@ private:
     std::map<int,int> crossLinks,extraSides,annexParent,annexExit,streetNext,streetBack;
     bool canCrossroad=false;
     std::array<bool,bossArenaCount> unlockedBossGates{};
+    std::array<int,bossArenaCount> bossArenaStages{};
+    std::array<int,bossArenaCount> bossArenaPrevStages{};
+    std::array<float,bossArenaCount> bossArenaTransitions{1.f,1.f,1.f,1.f,1.f,1.f,1.f,1.f};
     DungeonRoom active;
     BodyTraversal body;
 
@@ -2543,6 +2692,11 @@ private:
         active.bossArena=isBossArena(current);
         active.bossFloor=bossFloor(current);
         active.bossGateSealed=active.bossArena && bossGateSealed(active.bossFloor);
+        if(active.bossArena && active.bossFloor>=0 && active.bossFloor<bossArenaCount){
+            active.bossArenaStage=bossArenaStages[size_t(active.bossFloor)];
+            active.bossArenaPrevStage=bossArenaPrevStages[size_t(active.bossFloor)];
+            active.bossArenaTransition=bossArenaTransitions[size_t(active.bossFloor)];
+        }
         const int source=primaryPassage(current);
         active.safeRoom=isSafeStart(current);
         active.brokenWall=isAnnex(current) && !blindEnd(current);
@@ -3333,13 +3487,25 @@ private:
             if(active.branch)reserveShoulders(*active.branch,active.branch->forward*-1.f,&active.branchPath,false);
             if(active.crossroad)reserveShoulders(*active.crossroad,active.crossroad->forward*-1.f,&active.crossroadPath,false);
         }else{
-            // Carve 4 indestructible carved gothic stone columns symmetrically in the
-            // Boss Arena's diagonal quadrants, leaving >= 1.05 m outer flanking lanes
-            // and a wide unobstructed central nave + doorway throats.
+            // Rearrangeable 3-stage Boss Arena carved stone obstacles:
+            // - Stage 0 (Opening Cathedral Nave): 4 flanking nave stone columns.
+            // - Stage 1 (Shifted Monolith / Escalation): 2 elongated central twin monolith
+            //   piers + 2 opposing diagonal obelisks, opening sweeping diagonal charge lanes!
+            // - Stage 2 (Shattered Climax Pit): 4 wide-set broken perimeter plinth buttresses,
+            //   opening a huge central showdown pit while preserving the 360-deg outer loop!
             const float cx=.5f*(left+right),cz=.5f*(nearZ+farZ);
             const float hx=.5f*(right-left),hz=.5f*(farZ-nearZ);
-            const float colR=.38f;
             const float springH=std::max(4.10f,active.ceilingHeight-.95f);
+            Vec3 arenaFwd=iron::unit(Vec3{active.exit.center.x-active.entry.center.x,0.f,
+                                          active.exit.center.z-active.entry.center.z},active.entry.forward);
+            if(std::abs(arenaFwd.x)>=std::abs(arenaFwd.z))arenaFwd={arenaFwd.x>=0.f?1.f:-1.f,0.f,0.f};
+            else arenaFwd={0.f,0.f,arenaFwd.z>=0.f?1.f:-1.f};
+            const Vec3 arenaLat{-arenaFwd.z,0.f,arenaFwd.x};
+            const bool fwdAlongX=std::abs(arenaFwd.x)>.5f;
+            const float alongHalf=fwdAlongX?hx:hz;
+            const float latHalf=fwdAlongX?hz:hx;
+            const float offAlong0=std::clamp(alongHalf*.50f,1.85f,2.75f);
+            const Vec3 bossSpawnRef=Vec3{cx,0.f,cz}+arenaFwd*std::min(1.00f,offAlong0*.26f);
             auto distToPath=[&](Vec3 p){
                 float best=1e9f;
                 for(size_t i=1;i<path.size();++i){
@@ -3350,32 +3516,137 @@ private:
                 }
                 return best;
             };
-            auto colClear=[&](Vec3 p){
-                if(p.x-colR-left<1.05f || right-(p.x+colR)<1.05f ||
-                   p.z-colR-nearZ<1.05f || farZ-(p.z+colR)<1.05f)return false;
-                if(distToPath(p)<colR+.85f)return false;
-                if(std::hypot(p.x-active.entry.center.x,p.z-active.entry.center.z)<active.entry.halfWidth+colR+1.05f)return false;
-                if(std::hypot(p.x-active.exit.center.x,p.z-active.exit.center.z)<active.exit.halfWidth+colR+1.05f)return false;
-                if(arrival && std::hypot(p.x-arrival->x,p.z-arrival->z)<colR+.65f)return false;
+            auto pillarClear=[&](Vec3 p,float hw,float hd,const std::vector<BossObstaclePillar>& placed,bool honorArrival){
+                const float maxR=std::max(hw,hd);
+                if(p.x-hw-left<1.05f || right-(p.x+hw)<1.05f ||
+                   p.z-hd-nearZ<1.05f || farZ-(p.z+hd)<1.05f)return false;
+                if(distToPath(p)<maxR+.85f)return false;
+                if(std::hypot(p.x-active.entry.center.x,p.z-active.entry.center.z)<active.entry.halfWidth+maxR+1.05f)return false;
+                if(std::hypot(p.x-active.exit.center.x,p.z-active.exit.center.z)<active.exit.halfWidth+maxR+1.05f)return false;
+                if(std::hypot(p.x-bossSpawnRef.x,p.z-bossSpawnRef.z)<maxR+1.02f)return false;
+                if(honorArrival && arrival && std::hypot(p.x-arrival->x,p.z-arrival->z)<maxR+.65f)return false;
+                for(const auto& o:placed){
+                    if(std::abs(p.x-o.center.x)<hw+o.halfWidth+.82f &&
+                       std::abs(p.z-o.center.z)<hd+o.halfDepth+.82f)return false;
+                }
                 return true;
             };
-            const float baseOffX=std::clamp(hx*.50f,1.85f,2.75f);
-            const float baseOffZ=std::clamp(hz*.50f,1.85f,2.75f);
-            const std::array<std::pair<float,float>,4> quads{{{-1.f,-1.f},{1.f,-1.f},{1.f,1.f},{-1.f,1.f}}};
-            for(const auto [sx,sz]:quads){
-                Vec3 chosen{};
-                bool ok=false;
-                for(float scale:{1.0f,1.12f,1.22f,.88f}){
-                    const float ox=std::min(hx-colR-1.08f,baseOffX*scale);
-                    const float oz=std::min(hz-colR-1.08f,baseOffZ*scale);
-                    const Vec3 cand{cx+sx*ox,0.f,cz+sz*oz};
-                    if(colClear(cand)){chosen=cand;ok=true;break;}
+            auto computeStageObstacles=[&](int stage,bool honorArrival){
+                std::vector<BossObstaclePillar> out;
+                if(stage<=0){
+                    const float colR=.38f;
+                    const float baseOffX=std::clamp(hx*.50f,1.85f,2.75f);
+                    const float baseOffZ=std::clamp(hz*.50f,1.85f,2.75f);
+                    const std::array<std::pair<float,float>,4> quads{{{-1.f,-1.f},{1.f,-1.f},{1.f,1.f},{-1.f,1.f}}};
+                    for(const auto [sx,sz]:quads){
+                        for(float scale:{1.0f,1.12f,1.22f,.88f}){
+                            const float ox=std::min(hx-colR-1.08f,baseOffX*scale);
+                            const float oz=std::min(hz-colR-1.08f,baseOffZ*scale);
+                            const Vec3 cand{cx+sx*ox,0.f,cz+sz*oz};
+                            if(pillarClear(cand,colR,colR,out,honorArrival)){
+                                out.push_back({int(out.size()),cand,colR,colR,springH,true});
+                                break;
+                            }
+                        }
+                    }
+                }else if(stage==1){
+                    // Pair A: Central twin elongated monolith piers flanking the nave.
+                    const float mAlong=.54f,mLat=.36f;
+                    const float mHw=fwdAlongX?mAlong:mLat;
+                    const float mHd=fwdAlongX?mLat:mAlong;
+                    for(float sLat:{-1.f,1.f}){
+                        bool ok=false;
+                        for(float alongF:{-.12f,0.f,-.22f,.16f}){
+                            for(float latF:{.36f,.42f,.48f,.32f,.54f}){
+                                const float maxLat=std::max(1.52f,latHalf-mLat-1.08f);
+                                const float latOff=sLat*std::clamp(latHalf*latF,1.52f,maxLat);
+                                const float alongOff=alongHalf*alongF;
+                                const Vec3 cand=Vec3{cx,0.f,cz}+arenaFwd*alongOff+arenaLat*latOff;
+                                if(pillarClear(cand,mHw,mHd,out,honorArrival)){
+                                    out.push_back({int(out.size()),cand,mHw,mHd,springH,true});
+                                    ok=true;break;
+                                }
+                            }
+                            if(ok)break;
+                        }
+                    }
+                    // Pair B: Opposing diagonal obelisks opening a sweeping diagonal charge lane!
+                    const float obR=.40f;
+                    const float diagSign=(active.bossFloor%2==0)?1.f:-1.f;
+                    for(float s:{-1.f,1.f}){
+                        const std::array<std::pair<float,float>,5> tries{{
+                            {.68f,.64f},{.62f,.68f},{.72f,.58f},{.58f,.58f},{.75f,.70f}
+                        }};
+                        for(const auto [aS,lS]:tries){
+                            const float maxA=std::max(1.80f,alongHalf-obR-1.08f);
+                            const float maxL=std::max(1.80f,latHalf-obR-1.08f);
+                            const float aOff=s*std::min(maxA,std::max(2.05f,alongHalf*aS));
+                            const float lOff=s*diagSign*std::min(maxL,std::max(2.05f,latHalf*lS));
+                            const Vec3 cand=Vec3{cx,0.f,cz}+arenaFwd*aOff+arenaLat*lOff;
+                            if(pillarClear(cand,obR,obR,out,honorArrival)){
+                                out.push_back({int(out.size()),cand,obR,obR,springH,true});
+                                break;
+                            }
+                        }
+                    }
+                }else{
+                    // Stage 2 (Shattered Climax Pit): 4 wide-set broken perimeter plinth buttresses
+                    // framing a sweeping unobstructed central showdown pit!
+                    const float pR=.44f;
+                    const float oxMax=std::max(1.90f,hx-pR-1.08f);
+                    const float ozMax=std::max(1.90f,hz-pR-1.08f);
+                    const std::array<std::pair<float,float>,4> quads{{{-1.f,-1.f},{1.f,-1.f},{1.f,1.f},{-1.f,1.f}}};
+                    for(const auto [sx,sz]:quads){
+                        for(float frac:{.98f,.92f,.86f,.80f}){
+                            const Vec3 cand{cx+sx*(oxMax*frac),0.f,cz+sz*(ozMax*frac)};
+                            if(pillarClear(cand,pR,pR,out,honorArrival)){
+                                out.push_back({int(out.size()),cand,pR,pR,springH,false});
+                                break;
+                            }
+                        }
+                    }
                 }
-                if(!ok)continue;
-                shoulders.push_back({chosen.x-colR,chosen.x+colR,chosen.z-colR,chosen.z+colR});
-                xs.insert(xs.end(),{chosen.x-colR,chosen.x+colR});
-                zs.insert(zs.end(),{chosen.z-colR,chosen.z+colR});
-                active.bossObstacles.push_back({int(active.bossObstacles.size()),chosen,colR,colR,springH});
+                return out;
+            };
+            active.bossObstacles=computeStageObstacles(active.bossArenaStage,true);
+            for(const auto& col:active.bossObstacles){
+                shoulders.push_back({col.center.x-col.halfWidth,col.center.x+col.halfWidth,
+                                     col.center.z-col.halfDepth,col.center.z+col.halfDepth});
+                xs.insert(xs.end(),{col.center.x-col.halfWidth,col.center.x+col.halfWidth});
+                zs.insert(zs.end(),{col.center.z-col.halfDepth,col.center.z+col.halfDepth});
+            }
+            if(active.bossArenaPrevStage!=active.bossArenaStage){
+                active.bossPrevObstacles=computeStageObstacles(active.bossArenaPrevStage,false);
+            }
+            // Record collapsed low stone rubble sockets where prior-stage inner columns stood.
+            if(active.bossArenaStage>0){
+                auto addRubbleFrom=[&](const std::vector<BossObstaclePillar>& src){
+                    for(const auto& old:src){
+                        if(active.bossRubblePlinths.size()>=4)break;
+                        if(distToPath(old.center)<.95f)continue;
+                        if(std::hypot(old.center.x-bossSpawnRef.x,old.center.z-bossSpawnRef.z)<1.25f)continue;
+                        bool clash=false;
+                        for(const auto& cur:active.bossObstacles){
+                            if(std::hypot(old.center.x-cur.center.x,old.center.z-cur.center.z)<std::max(cur.halfWidth,cur.halfDepth)+.95f){
+                                clash=true;break;
+                            }
+                        }
+                        for(const auto& rb:active.bossRubblePlinths){
+                            if(std::hypot(old.center.x-rb.center.x,old.center.z-rb.center.z)<1.10f){
+                                clash=true;break;
+                            }
+                        }
+                        if(!clash){
+                            BossObstaclePillar r=old;
+                            r.index=int(active.bossRubblePlinths.size());
+                            r.height=.22f;
+                            r.tallColumn=false;
+                            active.bossRubblePlinths.push_back(r);
+                        }
+                    }
+                };
+                addRubbleFrom(computeStageObstacles(0,false));
+                if(active.bossArenaStage>=2)addRubbleFrom(computeStageObstacles(1,false));
             }
         }
         // Derive the stair plane from the canonical route, including at a
@@ -3938,12 +4209,17 @@ private:
             }
         }
         if(active.bossArena){
-            // Populate grounded Boss Spawn Point and 4-6 Destructible Cover Slots
+            // Populate grounded Boss Spawn Point and stage-specific Destructible Cover Slots
             // strictly on walkable floor, clear of doorways, stone columns, and main sightline.
+            // - Stage 0: 6 outer-ring / colonnade cover barricades.
+            // - Stage 1: 5 fresh mid-arena tactical cover positions around diagonal charge lanes.
+            // - Stage 2: 4 sturdy perimeter cover bulwarks ringing the shattered showdown pit.
             const float cx=.5f*(left+right),cz=.5f*(nearZ+farZ);
             const float hx=.5f*(right-left),hz=.5f*(farZ-nearZ);
             const float baseFloorY=active.height(cx,cz);
             for(auto& col:active.bossObstacles)col.center.y=baseFloorY;
+            for(auto& col:active.bossPrevObstacles)col.center.y=baseFloorY;
+            for(auto& rb:active.bossRubblePlinths)rb.center.y=baseFloorY;
             Vec3 arenaFwd=iron::unit(Vec3{active.exit.center.x-active.entry.center.x,0.f,
                                           active.exit.center.z-active.entry.center.z},active.entry.forward);
             if(std::abs(arenaFwd.x)>=std::abs(arenaFwd.z))arenaFwd={arenaFwd.x>=0.f?1.f:-1.f,0.f,0.f};
@@ -3979,13 +4255,18 @@ private:
                 {uint8_t(BossCoverMaterial::StonePlinth),uint8_t(BossCoverMaterial::BoneOssuary)},
                 {uint8_t(BossCoverMaterial::BoneOssuary),uint8_t(BossCoverMaterial::IronBarricade)}
             }};
+            const int stage=active.bossArenaStage;
+            const size_t maxCover=(stage<=0)?6u:(stage==1)?5u:4u;
             auto tryAddCover=[&](float alongOff,float latOff){
-                if(active.bossCoverSlots.size()>=6)return;
+                if(active.bossCoverSlots.size()>=maxCover)return;
                 const int idx=int(active.bossCoverSlots.size());
                 Vec3 pos=Vec3{cx,baseFloorY,cz}+arenaFwd*alongOff+arenaLat*latOff;
-                const float hw=.58f+.025f*float((active.bossFloor+idx)%3);
-                const float hd=.28f+.015f*float((active.bossFloor+idx)%3);
-                const float ch=1.24f+.06f*float((active.bossFloor+idx)%4); // 1.24..1.42 m
+                const float hw=(stage==2)?(.66f+.025f*float((active.bossFloor+idx)%3))
+                                         :(.58f+.025f*float((active.bossFloor+idx)%3));
+                const float hd=(stage==2)?(.32f+.015f*float((active.bossFloor+idx)%3))
+                                         :(.28f+.015f*float((active.bossFloor+idx)%3));
+                const float ch=(stage==2)?(1.34f+.04f*float((active.bossFloor+idx)%3))
+                                         :(1.24f+.06f*float((active.bossFloor+idx)%4)); // 1.24..1.42 m
                 const Vec3 toBoss{active.bossSpawnPoint.x-pos.x,0.f,active.bossSpawnPoint.z-pos.z};
                 const float yaw=(toBoss.x*toBoss.x+toBoss.z*toBoss.z>1e-4f)?std::atan2(toBoss.x,toBoss.z):0.f;
                 const Vec3 cFwd{std::sin(yaw),0.f,std::cos(yaw)};
@@ -4003,28 +4284,58 @@ private:
                 if(std::hypot(pos.x-active.exit.center.x,pos.z-active.exit.center.z)<active.exit.halfWidth+rad+1.10f)return;
                 if(std::hypot(pos.x-active.bossSpawnPoint.x,pos.z-active.bossSpawnPoint.z)<1.50f)return;
                 for(const auto& col:active.bossObstacles){
-                    if(std::hypot(pos.x-col.center.x,pos.z-col.center.z)<col.halfWidth+rad+.42f)return;
+                    if(std::hypot(pos.x-col.center.x,pos.z-col.center.z)<std::max(col.halfWidth,col.halfDepth)+rad+.42f)return;
                 }
                 for(const auto& other:active.bossCoverSlots){
                     if(std::hypot(pos.x-other.position.x,pos.z-other.position.z)<1.40f)return;
                 }
                 pos.y=active.height(pos.x,pos.z);
-                const uint8_t mat=floorCoverMats[size_t(std::clamp(active.bossFloor,0,7))][size_t(idx&1)];
+                uint8_t mat=floorCoverMats[size_t(std::clamp(active.bossFloor,0,7))][size_t(idx&1)];
+                if(stage==2)mat=(idx&1)?uint8_t(BossCoverMaterial::StonePlinth):uint8_t(BossCoverMaterial::IronBarricade);
                 active.bossCoverSlots.push_back({idx,pos,yaw,hw,hd,ch,mat});
             };
             const float outerLat=std::min(latHalf-1.15f,offLat*1.48f);
-            // Primary 6 tactical cover slots: front inner flank, mid colonnade bays, rear outer flanks.
-            tryAddCover(-offAlong*.46f,-offLat*.55f);
-            tryAddCover(-offAlong*.46f,+offLat*.55f);
-            tryAddCover(-offAlong*.02f,-offLat*1.00f);
-            tryAddCover(-offAlong*.02f,+offLat*1.00f);
-            tryAddCover(+offAlong*.54f,-outerLat);
-            tryAddCover(+offAlong*.54f,+outerLat);
-            // Fallback outer-flank candidates in case any narrow aspect skipped a primary slot.
-            tryAddCover(-offAlong*.54f,-outerLat);
-            tryAddCover(-offAlong*.54f,+outerLat);
-            tryAddCover(+offAlong*.48f,-offLat*.62f);
-            tryAddCover(+offAlong*.48f,+offLat*.62f);
+            if(stage<=0){
+                // Stage 0: 6 outer-ring / colonnade cover slots.
+                tryAddCover(-offAlong*.46f,-offLat*.55f);
+                tryAddCover(-offAlong*.46f,+offLat*.55f);
+                tryAddCover(-offAlong*.02f,-offLat*1.00f);
+                tryAddCover(-offAlong*.02f,+offLat*1.00f);
+                tryAddCover(+offAlong*.54f,-outerLat);
+                tryAddCover(+offAlong*.54f,+outerLat);
+                tryAddCover(-offAlong*.54f,-outerLat);
+                tryAddCover(-offAlong*.54f,+outerLat);
+                tryAddCover(+offAlong*.48f,-offLat*.62f);
+                tryAddCover(+offAlong*.48f,+offLat*.62f);
+            }else if(stage==1){
+                // Stage 1: 5 fresh mid-arena tactical cover positions along diagonal charge lanes.
+                const float diagSign=(active.bossFloor%2==0)?1.f:-1.f;
+                const float midLat=std::min(latHalf-1.10f,std::max(1.55f,latHalf*.66f));
+                tryAddCover(-alongHalf*.34f,-diagSign*latHalf*.36f);
+                tryAddCover(+alongHalf*.36f,+diagSign*latHalf*.36f);
+                tryAddCover(+alongHalf*.06f,+midLat);
+                tryAddCover(+alongHalf*.06f,-midLat);
+                tryAddCover(-alongHalf*.52f,+diagSign*latHalf*.30f);
+                // Fallbacks for narrow aspect playspaces.
+                tryAddCover(+alongHalf*.52f,-diagSign*latHalf*.30f);
+                tryAddCover(-alongHalf*.28f,+midLat);
+                tryAddCover(-alongHalf*.28f,-midLat);
+                tryAddCover(+alongHalf*.42f,+midLat);
+                tryAddCover(+alongHalf*.42f,-midLat);
+            }else{
+                // Stage 2: 4 sturdy perimeter cover bulwarks ringing the wide showdown pit.
+                const float rimLat=std::min(latHalf-1.12f,std::max(2.15f,latHalf*.68f));
+                const float rimAlong=std::min(alongHalf-1.35f,std::max(1.75f,alongHalf*.46f));
+                tryAddCover(0.f,+rimLat);
+                tryAddCover(0.f,-rimLat);
+                tryAddCover(-rimAlong,+latHalf*.48f);
+                tryAddCover(+rimAlong,-latHalf*.48f);
+                // Symmetric perimeter fallbacks.
+                tryAddCover(-rimAlong,-latHalf*.48f);
+                tryAddCover(+rimAlong,+latHalf*.48f);
+                tryAddCover(-alongHalf*.24f,+rimLat);
+                tryAddCover(-alongHalf*.24f,-rimLat);
+            }
         }
     }
 };

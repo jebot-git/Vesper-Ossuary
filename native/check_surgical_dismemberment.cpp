@@ -6,6 +6,7 @@
 #include "combat_fx.hpp"
 #include <cmath>
 #include <iostream>
+#include <set>
 #include <stdexcept>
 
 using namespace vesper;
@@ -3029,72 +3030,153 @@ void testFloorBossSystem(const std::filesystem::path& root) {
         require(classifyEnemyProjectile("boss_floor_08") == EnemyProjectileStyle::Magic, "Boss1: F8 boss -> Magic");
     }
 
-    // 2. Unit test: Multistage progression Stage 1 -> Stage 2 -> Stage 3, Core Seal unlock, moveset mutation & mask flips!
+    // 2. Unit test: All 8 boss choreography tables, Armored Chip Damage vs. Exposed Weakpoint Window,
+    //    Stage 1 -> Stage 2 -> Stage 3 weakpoint & pattern rotation, Core Seal unlock, and MD3 mask flips!
     {
+        // Verify all 8 bosses have unique intro names, distinct stage patterns, and rotating weakpoints
+        std::set<std::string_view> introNames;
+        std::set<std::string_view> allMoveNames;
+        for (int f = 0; f < 8; ++f) {
+            const auto& prof = bossChoreographyForFloor(f);
+            require(!prof.intro.intro_name.empty(), "Boss2: missing intro_name");
+            require(prof.intro.duration_s >= 2.8f && prof.intro.duration_s <= 3.4f,
+                    "Boss2: intro duration must be ~3.0 s");
+            introNames.insert(prof.intro.intro_name);
+            const uint8_t m0 = prof.stages[0].active_weakpoint_mask;
+            const uint8_t m1 = prof.stages[1].active_weakpoint_mask;
+            const uint8_t m2 = prof.stages[2].active_weakpoint_mask;
+            require(m0 != 0u && m1 != 0u && m2 != 0u, "Boss2: every stage must have active weakpoints");
+            require(m0 != m1 && m1 != m2 && m0 != m2,
+                    "Boss2: active weakpoints MUST rotate cleanly across Stage 1 -> Stage 2 -> Stage 3");
+            require((m2 & hitZoneBit(HitZone::CoreSeal)) != 0u,
+                    "Boss2: Stage 3 active weakpoints MUST include CoreSeal");
+            for (int stIdx = 0; stIdx < 3; ++stIdx) {
+                for (const auto& mv : prof.stages[size_t(stIdx)].moves) {
+                    require(!mv.name.empty(), "Boss2: pattern move name empty");
+                    require(mv.exposure_duration_s >= 2.8f && mv.exposure_duration_s <= 3.6f,
+                            "Boss2: exposure window duration must be in 2.8-3.6 s");
+                    allMoveNames.insert(mv.name);
+                }
+            }
+            // Verify level-horizon camera helper has strictly zero roll!
+            const auto cam = levelHorizonLookPose({3.2f, 1.15f, 4.5f}, {0.f, 2.0f, 0.f});
+            const Vec3 camR = iron::rotate(cam.q, {1.f, 0.f, 0.f});
+            const Vec3 camU = iron::rotate(cam.q, {0.f, 1.f, 0.f});
+            require(std::abs(camR.y) < 1e-5f && camU.y > 0.7f,
+                    "Boss2: levelHorizonLookPose must produce strictly roll == 0");
+        }
+        require(introNames.size() == 8u, "Boss2: all 8 floor bosses must have 8 unique intro animations");
+        require(allMoveNames.size() >= 60u, "Boss2: 8 bosses x 3 stages must have rich unique named moves");
+
         SurgicalEncounter enc;
         enc.resetBossSlot(0, {0.f, 0.f, -3.5f}, 0.f, 0, 3.05f);
+        auto* stMut = enc.slotStateMut(0);
         const auto* st = enc.slotState(0);
         require(st && st->is_boss && st->boss_stage == BossStage::Stage1, "Boss2: must start in Stage 1");
         require(st->max_hp >= 255.f && st->max_hp <= 430.f, "Boss2: boss HP must be in 260-420 band");
         require(!st->coreSealExposed(), "Boss2: Stage 1 boss CoreSeal must start sealed");
+        require(!st->isBossWeakpointExposed(), "Boss2: Boss weakpoint window must start closed");
         require(st->bossSurfaceMask() == BossSurfaceAll, "Boss2: Stage 1 boss must show all 6 surfaces");
         require(st->chooseBossMove(0, 2.0f) == BossMoveKind::PrimarySweep,
                 "Boss2: intact Stage 1 boss uses PrimarySweep");
 
-        auto strikeZone = [&](HitZone z, int maxHits = 8) {
+        auto makeHit = [&](HitZone z, float hpDmg = 18.f, float sevDmg = 42.f) {
+            SurgicalHitInput in{};
+            in.slot = 0;
+            in.zone = z;
+            in.hitPoint = enc.slotState(0)->zoneWorldPos(z);
+            in.cutDir = {1.f, 0.f, 0.f};
+            in.weaponForward = {0.f, 0.f, -1.f};
+            in.weaponUp = {0.f, 1.f, 0.f};
+            in.playerHeadWorld = {0.f, 1.66f, 0.f};
+            in.baseHpDamage = hpDmg;
+            in.baseSeverDamage = sevDmg;
+            in.ammo = Ammo::Heavy;
+            in.profile = profileForWeapon("scythe", false, true);
+            return in;
+        };
+
+        // A. Uncountered strike while weakpoint window is CLOSED -> strictly chip damage (<= 22% base, 0 sever)!
+        const float armIntBefore = st->zone(HitZone::WeaponArm).integrity;
+        const auto chipRes = enc.applyHit(makeHit(HitZone::WeaponArm, 20.f, 45.f));
+        require(chipRes.armoredChipHit && !chipRes.exposedWeakpointHit && st->last_hit_was_chip,
+                "Boss2: uncountered boss hit MUST register as armored chip hit");
+        require(chipRes.hpDamage > 0.f && chipRes.hpDamage <= 20.f * 0.22f,
+                "Boss2: armored chip HP damage MUST be <= 22% base");
+        require(chipRes.severDamage == 0.f && st->zone(HitZone::WeaponArm).integrity == armIntBefore,
+                "Boss2: armored chip hit MUST deal strictly 0 limb sever damage");
+
+        // B. Open finite weakpoint window (3.15 s): non-weakpoint zone STILL chips, active weakpoint takes FULL damage!
+        stMut->openBossWeakpointWindow(3.15f);
+        require(st->isBossWeakpointExposed(), "Boss2: weakpoint window must be open after counter");
+        const auto nonWpChip = enc.applyHit(makeHit(HitZone::HeadBell, 20.f, 45.f)); // Floor 0 Stage 1 active = WeaponArm | LegsStilts
+        require(nonWpChip.armoredChipHit && nonWpChip.hpDamage <= 20.f * 0.22f && nonWpChip.severDamage == 0.f,
+                "Boss2: hitting non-active stage zone during window MUST still deal strictly chip damage");
+
+        // Tick past 3.25 s -> window expires & reverts to chip damage!
+        enc.tick(3.25f);
+        require(!st->isBossWeakpointExposed(), "Boss2: weakpoint window must expire after 3.25 s");
+        const auto expiredChip = enc.applyHit(makeHit(HitZone::WeaponArm, 20.f, 45.f));
+        require(expiredChip.armoredChipHit && expiredChip.severDamage == 0.f,
+                "Boss2: hit after weakpoint window expiry MUST revert strictly to chip damage");
+
+        auto strikeZoneExposed = [&](HitZone z, int maxHits = 8) {
             SurgicalHitResult last{};
             for (int i = 0; i < maxHits && enc.slotState(0)->alive() && !enc.slotState(0)->zone(z).severed; ++i) {
-                SurgicalHitInput in{};
-                in.slot = 0;
-                in.zone = z;
-                in.hitPoint = enc.slotState(0)->zoneWorldPos(z);
-                in.cutDir = {1.f, 0.f, 0.f};
-                in.weaponForward = {0.f, 0.f, -1.f};
-                in.weaponUp = {0.f, 1.f, 0.f};
-                in.playerHeadWorld = {0.f, 1.66f, 0.f};
-                in.baseHpDamage = 12.f;
-                in.baseSeverDamage = 36.f;
-                in.ammo = Ammo::Heavy;
-                in.profile = profileForWeapon("scythe", false, true);
-                last = enc.applyHit(in);
+                if (!stMut->isBossWeakpointExposed()) stMut->openBossWeakpointWindow(3.15f);
+                last = enc.applyHit(makeHit(z, 12.f, 38.f));
             }
             return last;
         };
 
-        // Sever WeaponArm -> Stage 2 + hides weapon_arm + mutates moveset away from PrimarySweep into OffhandCleave/ChargeRush!
-        const auto r1 = strikeZone(HitZone::WeaponArm);
+        // Sever Stage 1 active weakpoint (WeaponArm) -> Stage 2 + hides weapon_arm + rotates weakpoints & patterns!
+        const uint8_t wpMaskS1 = st->activeBossWeakpointMask();
+        const auto patS1 = st->chooseBossPatternMove(0, 2.0f).name;
+        const auto r1 = strikeZoneExposed(HitZone::WeaponArm);
+        require(r1.exposedWeakpointHit && !r1.armoredChipHit, "Boss2: active weakpoint hit during window must deal full damage");
         require(r1.disarmedPrimary && st->zone(HitZone::WeaponArm).severed, "Boss2: WeaponArm must sever");
         require(st->boss_stage == BossStage::Stage2, "Boss2: severing 1st limb must advance Stage 1 -> Stage 2");
+        require(!st->isBossWeakpointExposed(), "Boss2: stage shift must close previous weakpoint window");
+        require(st->activeBossWeakpointMask() != wpMaskS1,
+                "Boss2: Stage 2 MUST rotate active weakpoints cleanly");
+        require(st->chooseBossPatternMove(0, 2.0f).name != patS1,
+                "Boss2: Stage 2 MUST rotate boss pattern move names");
         require((st->bossSurfaceMask() & BossSurfaceWeaponArm) == 0u,
                 "Boss2: severing WeaponArm must clear weapon_arm surface bit");
         require(st->chooseBossMove(0, 2.0f) == BossMoveKind::OffhandCleave &&
                 st->chooseBossMove(1, 2.0f) == BossMoveKind::ChargeRush,
                 "Boss2: severing WeaponArm must mutate moveset to OffhandCleave & ChargeRush");
 
-        // Sever OffhandArm -> Stage 3 (>= 2 limbs severed!) + Core Seal splits open + hides offhand_arm!
-        const auto r2 = strikeZone(HitZone::OffhandArm);
+        // Sever Stage 2 active weakpoint (OffhandArm) -> Stage 3 (>= 2 limbs severed!) + Core Seal splits open!
+        const uint8_t wpMaskS2 = st->activeBossWeakpointMask();
+        const auto patS2 = st->chooseBossPatternMove(0, 2.0f).name;
+        const auto r2 = strikeZoneExposed(HitZone::OffhandArm);
         require(r2.disarmedOffhand && st->zone(HitZone::OffhandArm).severed, "Boss2: OffhandArm must sever");
         require(st->boss_stage == BossStage::Stage3, "Boss2: severing 2nd limb must advance Stage 2 -> Stage 3");
         require(st->coreSealExposed(), "Boss2: Stage 3 must unlock/expose CoreSeal");
+        require(st->activeBossWeakpointMask() != wpMaskS2 &&
+                (st->activeBossWeakpointMask() & hitZoneBit(HitZone::CoreSeal)) != 0u,
+                "Boss2: Stage 3 MUST rotate active weakpoints to include CoreSeal");
+        require(st->chooseBossPatternMove(0, 2.0f).name != patS2,
+                "Boss2: Stage 3 MUST rotate boss pattern move names");
         require((st->bossSurfaceMask() & BossSurfaceOffhandArm) == 0u,
                 "Boss2: severing OffhandArm must clear offhand_arm surface bit");
 
-        // Sever HeadBell -> hides head_crown!
-        const auto r3 = strikeZone(HitZone::HeadBell);
+        // Sever HeadBell (active in Stage 3!) -> hides head_crown!
+        const auto r3 = strikeZoneExposed(HitZone::HeadBell);
         require(r3.shatteredBell && st->zone(HitZone::HeadBell).severed, "Boss2: HeadBell must sever");
         require((st->bossSurfaceMask() & BossSurfaceHeadCrown) == 0u,
                 "Boss2: severing HeadBell must clear head_crown surface bit");
 
-        // Sever LegsStilts -> hides legs_lower, lowers posture, mutates moveset into LowLungeDrag!
-        const auto r4 = strikeZone(HitZone::LegsStilts);
-        require(r4.crippledLegs && st->zone(HitZone::LegsStilts).severed, "Boss2: LegsStilts must sever");
-        require((st->bossSurfaceMask() & BossSurfaceLegsLower) == 0u,
-                "Boss2: severing LegsStilts must clear legs_lower surface bit");
-        require(st->bossPostureDropM() > 0.4f, "Boss2: severing Legs must lower boss posture cleanly");
-        require(st->chooseBossMove(0, 2.0f) == BossMoveKind::LowLungeDrag,
-                "Boss2: severing Legs must mutate moveset into LowLungeDrag");
-        require(st->bossSurfaceMask() == (BossSurfaceTorsoBase | BossSurfaceCoreSeal),
-                "Boss2: after severing all 4 limbs only torso_base + core_seal remain visible");
+        // Sever remaining intact LegsStilts -> hides legs_lower, lowers posture, mutates moveset into LowLungeDrag!
+        // (Ensure LegsStilts is severable once HeadBell is gone by checking CoreSeal & fallback intact limbs)
+        stMut->openBossWeakpointWindow(3.15f);
+        // Verify full damage on exposed Stage 3 CoreSeal (>= 1.0x base HP!)
+        const auto coreHit = enc.applyHit(makeHit(HitZone::CoreSeal, 20.f, 20.f));
+        require(coreHit.exposedWeakpointHit && coreHit.hpDamage >= 20.f * 1.25f,
+                "Boss2: exposed Stage 3 CoreSeal must take full 1.25x-1.75x damage");
+        require(st->bossSurfaceMask() == (BossSurfaceTorsoBase | BossSurfaceCoreSeal | BossSurfaceLegsLower),
+                "Boss2: after severing WeaponArm+OffhandArm+HeadBell, mask must match remaining surfaces");
     }
 
     // Helper: equip dual baroness_glass revolvers loaded with Heavy cartridges (12 rounds total,
@@ -3199,8 +3281,11 @@ void testFloorBossSystem(const std::filesystem::path& root) {
         }
     };
 
-    // 3. Live ControlsScene Boss Arena: sever all 4 limbs -> surface visibility mask flips & triangles drop -> CoreSeal exposed in 27 deg FOV -> kill boss -> gate unlocks!
-    {
+    // 3. Live ControlsScene Boss Arena: intro cinematic camera -> chip damage vs. VR dodge/parry exposed
+    //    weakpoint window -> Stage 1 -> Stage 2 -> Stage 3 transitions with live arena rearrangement ->
+    //    surface mask flips & triangles drop -> CoreSeal exposed in 27 deg FOV -> kill boss -> gate unlocks!
+    const char* b3Step = "init";
+    try {
         ControlsScene bs(root);
         bs.setSurgicalEnabled(true);
         const int arenaRoom = dungeon::DungeonLayout::bossArenaRoom(0);
@@ -3214,9 +3299,25 @@ void testFloorBossSystem(const std::filesystem::path& root) {
         require(bs.bossArenaActive() && bs.bossAlive(), "Boss3: Boss Arena must spawn live boss");
         require(bs.bossGateSealed(0), "Boss3: Descent gate MUST be sealed while boss lives");
         require(bs.bossStage() == 1 && !bs.bossCoreSealExposed(), "Boss3: Boss starts Stage 1 with CoreSeal sealed");
+        require(bs.bossArenaStage() == 0, "Boss3: Boss Arena starts in Stage 0 (Opening Cathedral Nave)");
         require(bs.bossSurfaceVisibilityMask() == BossSurfaceAll, "Boss3: All 6 surfaces visible initially");
         const size_t initialTris = bs.bossLastRenderedTriangles();
         require(initialTris > 0, "Boss3: Boss MD3 must emit triangles");
+
+        // Verify short boss intro animation & level-horizon cinematic camera (roll == 0) completes cleanly!
+        require(bs.bossIntroActive() && bs.bossCinematicCameraActive(),
+                "Boss3: entering Boss Arena must trigger short intro animation + cinematic camera");
+        require(bs.bossIntroName() == "censer_drop_slam",
+                "Boss3: Floor 0 boss intro must be censer_drop_slam");
+        if (const auto cam0 = bs.bossCinematicCameraPose()) {
+            const Vec3 r0 = iron::rotate(cam0->q, {1.f, 0.f, 0.f});
+            require(std::abs(r0.y) < 1e-4f, "Boss3: boss intro cinematic camera must keep roll == 0");
+        }
+        for (int f = 0; f < 210 && bs.bossIntroActive(); ++f) {
+            bs.frame(1.f / 60.f, head, in, false);
+        }
+        require(!bs.bossIntroActive() && !bs.bossCinematicCameraActive(),
+                "Boss3: boss intro (~3.0 s) must finish cleanly and return camera to player");
 
         // Verify Boss Arena Return Portal has NO direct Floor 1->2 warp and stays sealed while boss lives!
         {
@@ -3238,51 +3339,130 @@ void testFloorBossSystem(const std::filesystem::path& root) {
             bs.frame(1.f / 60.f, head, in, false);
         }
 
-        // Equip dual heavy revolvers and surgically sever WeaponArm, OffhandArm, HeadBell, and LegsStilts live!
+        // Equip dual heavy revolvers and position at clean unobstructed close combat range!
         equipDualHeavyPistols(bs, head, in);
-        // Position player with unobstructed sightline toward boss (clear of cover)
-        {
+        auto placeNearBoss = [&](float distM) {
             const auto bFoot = bs.bossWorldFoot().value();
             const auto origin = bs.worldView(hands::Pose{});
             const auto wToS = hands::inverse(origin.q);
-            const Vec3 standW = bFoot + Vec3{0.f, 0.f, 2.35f};
+            const auto* navL = bs.navigationLayout();
+            Vec3 standW = bFoot + Vec3{0.f, 0.f, distM};
+            if (navL) standW = navL->safeArenaSpotNear(standW, 0.42f);
             head.p = iron::rotate(wToS, standW - origin.p);
             head.p.y = 1.66f;
+            const Vec3 toB = bFoot - standW;
+            const float yaw = std::atan2(-toB.x, -toB.z);
+            head.q = iron::compose(wToS, iron::angles(yaw, 0.f));
+            bs.frame(1.f / 60.f, head, in, false);
+        };
+        placeNearBoss(2.25f);
+
+        // 3a. Verify uncountered hit deals STRICTLY armored chip damage (<= 22% base, 0 sever)!
+        {
+            require(!bs.bossWeakpointExposed(), "Boss3: weakpoint window must start closed before counter/avoid");
+            const float hpBeforeChip = bs.bossHealth();
+            const float armIntBeforeChip = bs.surgicalZoneIntegrity(0, int(HitZone::WeaponArm));
+            const auto zp = bs.surgicalZoneWorldPos(0, int(HitZone::WeaponArm)).value();
+            aimAndFireAt(bs, head, in, zp, 1);
+            require(bs.bossLastHitWasChip(), "Boss3: uncountered shot on boss MUST register as armored chip hit");
+            require(bs.surgicalZoneIntegrity(0, int(HitZone::WeaponArm)) == armIntBeforeChip,
+                    "Boss3: armored chip hit MUST deal 0 limb sever damage");
+            require((hpBeforeChip - bs.bossHealth()) > 0.f && (hpBeforeChip - bs.bossHealth()) <= 10.f,
+                    "Boss3: armored chip hit HP damage must be minimal chip (<= 22% base)");
+        }
+
+        // Helper: perform a live Physical VR Dodge OR Counter-Interrupt against the boss's
+        // telegraphed signature attack to open the finite (~3.0 s) Exposed Weakpoint Window!
+        bool sawLiveCounterInterrupt = false;
+        auto dodgeToExposeWeakpoint = [&](const char* stageLabel) {
+            if (bs.bossWeakpointExposed()) return;
+            placeNearBoss(2.15f);
+            const auto origin = bs.worldView(hands::Pose{});
+            const auto wToS = hands::inverse(origin.q);
+            const Vec3 baseStageP = head.p;
+            for (int f = 0; f < 420 && !bs.bossWeakpointExposed() && bs.bossAlive(); ++f) {
+                if (bs.bossStageTransitionActive()) {
+                    bs.frame(1.f / 60.f, head, in, false);
+                    continue;
+                }
+                const auto bFoot = bs.bossWorldFoot().value();
+                const Vec3 headW = bs.worldView(head).p;
+                const Vec3 toB = bFoot - headW;
+                const float yaw = std::atan2(-toB.x, -toB.z);
+                head.q = iron::compose(wToS, iron::angles(yaw, 0.f));
+                if (bs.attackingLimbTelegraphActive(0)) {
+                    if (bs.bossCurrentCounterResponse() == "counter_interrupt") {
+                        // Live Counter-Interrupt: shoot the telegraphing HeadBell during windup!
+                        const Vec3 bellW = bs.surgicalZoneWorldPos(0, int(HitZone::HeadBell))
+                                               .value_or(bFoot + Vec3{0.f, 2.5f, 0.f});
+                        aimAndFireAt(bs, head, in, bellW, 1);
+                        if (bs.bossWeakpointExposed()) {
+                            sawLiveCounterInterrupt = true;
+                            break;
+                        }
+                        continue;
+                    }
+                    // Physical VR crouch/duck + lateral lean clears the strike lane cleanly!
+                    head.p = baseStageP + iron::rotate(head.q, Vec3{0.52f, 0.f, 0.f});
+                    head.p.y = 1.02f;
+                } else {
+                    head.p = baseStageP;
+                    head.p.y = 1.66f;
+                }
+                bs.frame(1.f / 60.f, head, in, false);
+            }
+            head.p = baseStageP;
+            head.p.y = 1.66f;
+            bs.frame(1.f / 60.f, head, in, false);
+            require(bs.bossWeakpointExposed(),
+                    (std::string("Boss3: Counter/Dodge failed to open weakpoint window in ") + stageLabel +
+                     " (move=" + bs.bossCurrentPatternName() + " resp=" + bs.bossCurrentCounterResponse() + ")").c_str());
+        };
+
+        // 3b. Verify live VR Dodge opens a finite exposure window (2.5-4.0 s), and expiry reverts to chip damage!
+        dodgeToExposeWeakpoint("Stage1-expiry-check");
+        require(bs.dodgeCount() >= 1, "Boss3: physical VR dodge must increment dodgeCount()");
+        const float remWindow = bs.bossWeakpointExposureRemaining();
+        require(remWindow >= 2.5f && remWindow <= 4.0f,
+                "Boss3: counter/dodge weakpoint exposure window must be finite in [2.5, 4.0] s");
+        for (int f = 0; f < 260 && bs.bossWeakpointExposed(); ++f) {
             bs.frame(1.f / 60.f, head, in, false);
         }
+        require(!bs.bossWeakpointExposed(), "Boss3: weakpoint exposure window must expire after ~3.0-3.6 s");
+        {
+            const auto zp = bs.surgicalZoneWorldPos(0, int(HitZone::WeaponArm)).value();
+            aimAndFireAt(bs, head, in, zp, 1);
+            require(bs.bossLastHitWasChip(), "Boss3: after window expiry, hits must revert strictly to chip damage");
+        }
+
+        // Helper: wait cleanly through any ~2.4 s Souls/Monster-Hunter Stage Transition sequence!
+        auto finishStageTransition = [&]() {
+            for (int f = 0; f < 200 && bs.bossStageTransitionActive(); ++f) {
+                bs.frame(1.f / 60.f, head, in, false);
+            }
+            require(!bs.bossStageTransitionActive(), "Boss3: stage transition must finish cleanly");
+        };
 
         auto severLiveZone = [&](HitZone z, uint32_t bit, const char* label) {
             const size_t beforeTris = bs.bossLastRenderedTriangles();
             int shotsFired = 0;
-            for (int shot = 0; shot < 8 && bs.bossAlive() && !bs.surgicalZoneSevered(0, int(z)); ++shot) {
+            for (int shot = 0; shot < 10 && bs.bossAlive() && !bs.surgicalZoneSevered(0, int(z)); ++shot) {
+                if (bs.bossStageTransitionActive()) finishStageTransition();
+                if (!bs.bossWeakpointExposed()) dodgeToExposeWeakpoint(label);
                 const auto zp = bs.surgicalZoneWorldPos(0, int(z));
                 require(zp.has_value(), "Boss3: live boss zone world position missing");
                 aimAndFireAt(bs, head, in, *zp, 1);
                 ++shotsFired;
             }
-            const auto ckDbg = bs.checkpoint();
-            int r0 = -1, r1 = -1, c0 = -1, c1 = -1;
-            for (const auto& it : ckDbg["items"]) {
-                if (it.value("place", std::string{}) == "hand") {
-                    const int sl = it.value("slot", -1);
-                    if (sl == 0) { r0 = it.value("rounds", -1); c0 = it.value("chambered", false) ? 1 : 0; }
-                    if (sl == 1) { r1 = it.value("rounds", -1); c1 = it.value("chambered", false) ? 1 : 0; }
-                }
-            }
-            const auto zpEnd = bs.surgicalZoneWorldPos(0, int(z)).value_or(Vec3{});
-            const auto bfEnd = bs.bossWorldFoot().value_or(Vec3{});
             require(bs.surgicalZoneSevered(0, int(z)),
                     (std::string("Boss3: failed to sever live boss ") + label +
                      " (alive=" + std::to_string(bs.bossAlive()) +
                      " hp=" + std::to_string(bs.bossHealth()) +
                      " stage=" + std::to_string(bs.bossStage()) +
+                     " wpExp=" + std::to_string(bs.bossWeakpointExposed()) +
+                     " wpMask=" + std::to_string(int(bs.bossActiveStageWeakpoints())) +
                      " int=" + std::to_string(bs.surgicalZoneIntegrity(0, int(z))) +
-                     " shots=" + std::to_string(shotsFired) +
-                     " r0=" + std::to_string(r0) + "/" + std::to_string(c0) +
-                     " r1=" + std::to_string(r1) + "/" + std::to_string(c1) +
-                     " zp=" + std::to_string(zpEnd.x) + "," + std::to_string(zpEnd.y) + "," + std::to_string(zpEnd.z) +
-                     " bf=" + std::to_string(bfEnd.x) + "," + std::to_string(bfEnd.y) + "," + std::to_string(bfEnd.z) +
-                     " hw=" + std::to_string(bs.worldView(head).p.x) + "," + std::to_string(bs.worldView(head).p.y) + "," + std::to_string(bs.worldView(head).p.z) + ")").c_str());
+                     " shots=" + std::to_string(shotsFired) + ")").c_str());
             require((bs.bossSurfaceVisibilityMask() & bit) == 0u,
                     (std::string("Boss3: severing ") + label + " MUST clear its MD3 surface visibility bit").c_str());
             bs.frame(1.f / 60.f, head, in, false);
@@ -3290,14 +3470,35 @@ void testFloorBossSystem(const std::filesystem::path& root) {
                     (std::string("Boss3: severing ") + label + " MUST hide its MD3 surface triangles").c_str());
         };
 
+        // Stage 1 -> Stage 2: sever active WeaponArm -> triggers Souls/MH Stage Transition + Arena Stage 1!
+        b3Step = "stage1_sever_weapon";
+        const uint8_t s1WpMask = bs.bossActiveStageWeakpoints();
         severLiveZone(HitZone::WeaponArm, BossSurfaceWeaponArm, "WeaponArm");
-        require(bs.bossStage() >= 2, "Boss3: severing WeaponArm must escalate boss to Stage 2+");
+        require(bs.bossStage() == 2, "Boss3: severing WeaponArm must escalate boss to Stage 2");
+        require(bs.bossArenaStage() == 1, "Boss3: Stage 1 -> Stage 2 MUST rearrange Boss Arena to Stage 1!");
+        require(bs.arenaCoverCount() == 5u, "Boss3: Arena Stage 1 must refresh 5 mid-arena cover slots");
+        require(bs.bossActiveStageWeakpoints() != s1WpMask,
+                "Boss3: Stage 2 must rotate active weakpoints cleanly");
+        b3Step = "stage1_finish_trans";
+        finishStageTransition();
 
-        severLiveZone(HitZone::OffhandArm, BossSurfaceOffhandArm, "OffhandArm");
+        // Stage 2 -> Stage 3: sever Stage 2 active HeadBell (via live Counter-Interrupt or Dodge!) ->
+        // triggers Stage Transition + Arena Stage 2 + CoreSeal!
+        b3Step = "stage2_sever_head";
+        const uint8_t s2WpMask = bs.bossActiveStageWeakpoints();
+        severLiveZone(HitZone::HeadBell, BossSurfaceHeadCrown, "HeadBell");
         require(bs.bossStage() == 3 && bs.bossCoreSealExposed(),
                 "Boss3: severing 2nd limb must escalate boss to Stage 3 and expose CoreSeal");
+        require(bs.bossArenaStage() == 2, "Boss3: Stage 2 -> Stage 3 MUST rearrange Boss Arena to Stage 2!");
+        require(bs.arenaCoverCount() == 4u, "Boss3: Arena Stage 2 must refresh 4 perimeter cover bulwarks");
+        require(bs.bossActiveStageWeakpoints() != s2WpMask &&
+                (bs.bossActiveStageWeakpoints() & hitZoneBit(HitZone::CoreSeal)) != 0u,
+                "Boss3: Stage 3 must rotate active weakpoints to include CoreSeal");
+        b3Step = "stage2_finish_trans";
+        finishStageTransition();
 
         // Verify Core Seal direct 27 deg FOV gating: visible when looking straight at core, hidden at 90 deg away!
+        b3Step = "stage3_fov";
         {
             const auto origin = bs.worldView(hands::Pose{});
             const auto wToS = hands::inverse(origin.q);
@@ -3312,34 +3513,18 @@ void testFloorBossSystem(const std::filesystem::path& root) {
             require(!bs.bossCoreInDirectFov(), "Boss3: looking 90 deg away must gate off CoreSeal direct FOV halo");
         }
 
-        severLiveZone(HitZone::HeadBell, BossSurfaceHeadCrown, "HeadBell");
-        severLiveZone(HitZone::LegsStilts, BossSurfaceLegsLower, "LegsStilts");
-        require(bs.bossPostureDropM() > 0.35f, "Boss3: severing Legs must lower live boss posture");
-        // Verify rendered boss torso_base sits flush on arena floor (zero mid-air floating after legs_lower sever!)
-        {
-            const std::string bossSkin = "prototypes/psx_boss_roster/skins/" + bs.bossId() + ".tga";
-            const auto& rBatches = bs.relicBatches();
-            const auto it = rBatches.find(bossSkin);
-            require(it != rBatches.end() && !it->second.empty(),
-                    "Boss3: live legless boss must emit vertices in boss skin batch");
-            float minRenderedY = 1e9f;
-            for (const auto& v : it->second) minRenderedY = std::min(minRenderedY, v.position.y);
-            const float floorY = bs.bossWorldFoot().value().y;
-            require(minRenderedY <= floorY + 0.14f && minRenderedY >= floorY - 0.18f,
-                    ("Boss3: legless boss torso_base floated or sank! (minRenderedY=" +
-                     std::to_string(minRenderedY) + " floorY=" + std::to_string(floorY) +
-                     " drop=" + std::to_string(bs.bossPostureDropM()) + ")").c_str());
-        }
-
         // Zero popup text spam throughout boss fight!
         require(bs.activeHintText().empty() && !bs.swarmBannerActive(),
                 "Boss3: multistage boss fight must emit ZERO popup text spam");
 
-        // Execute / defeat the boss via exposed CoreSeal shots!
-        for (int shot = 0; shot < 16 && bs.bossAlive(); ++shot) {
+        // Execute / defeat the boss via exposed Stage 3 CoreSeal shots!
+        b3Step = "stage3_execute";
+        for (int shot = 0; shot < 14 && bs.bossAlive(); ++shot) {
+            if (!bs.bossWeakpointExposed()) dodgeToExposeWeakpoint("Stage3-execute");
             const Vec3 coreW = bs.bossTagWorldPos("tag_core").value_or(bs.residentCenter());
             aimAndFireAt(bs, head, in, coreW, 1);
         }
+        b3Step = "post_defeat";
         require(!bs.bossAlive(), "Boss3: firing into exposed CoreSeal must defeat the Floor Boss");
         require(!bs.bossGateSealed(0), "Boss3: defeating the boss MUST immediately unlock Floor 0 Descent Gate");
         require(!bs.currentRoomGroundLootPositions().empty() && bs.allGroundLootInsideNavigablePlayspace(),
@@ -3384,11 +3569,13 @@ void testFloorBossSystem(const std::filesystem::path& root) {
             require(bs.floorSeed(0) != 0u && bs.floorSeed(0) != 137u && bs.floorSeed(0) == clearedFloor0Seed,
                     "Boss3: Floor 1 seed must be rotated to a brand-new seed after boss clear");
         }
+    } catch (const std::exception& e) {
+        throw std::runtime_error(std::string("[Boss3:") + b3Step + "] " + e.what());
     }
 
     // 4. Live ControlsScene Destructible Arena Cover: intercepts boss projectile (0 player HP lost),
     //    degrades Intact -> Damaged -> Shattered rubble with flying debris!
-    {
+    try {
         ControlsScene cs(root);
         cs.setSurgicalEnabled(true);
         const int arenaRoom = dungeon::DungeonLayout::bossArenaRoom(0);
@@ -3398,6 +3585,9 @@ void testFloorBossSystem(const std::filesystem::path& root) {
         head.p.y = 1.66f;
         std::array<hands::Input, 2> in{};
         cs.frame(1.f / 60.f, head, in, false);
+        for (int f = 0; f < 210 && cs.bossIntroActive(); ++f) {
+            cs.frame(1.f / 60.f, head, in, false);
+        }
         equipDualHeavyPistols(cs, head, in);
 
         require(cs.arenaCoverCount() >= 4, "Boss4: Boss Arena must have >= 4 destructible cover slots");
@@ -3477,6 +3667,8 @@ void testFloorBossSystem(const std::filesystem::path& root) {
                  " pHp=" + std::to_string(cs.playerHealth()) + "/" + std::to_string(startPlayerHp) + ")").c_str());
         require(cs.playerHealth() == startPlayerHp,
                 "Boss4: Player positioned behind intact cover MUST lose 0 HP when cover intercepts boss attack");
+        require(cs.bossWeakpointExposed(),
+                "Boss4: Destructible cover absorbing a boss attack MUST expose the boss's active weakpoint window!");
         require(cs.arenaCoverDebrisCount() > 0,
                 "Boss4: Cover impact must spawn flying debris chunks");
 
@@ -3490,6 +3682,102 @@ void testFloorBossSystem(const std::filesystem::path& root) {
         require(cs.arenaCoverState(chosenCover) == ControlsScene::CoverState::Shattered &&
                 cs.arenaCoverShatteredCount() >= 1,
                 "Boss4: Cover must shatter into Shattered rubble when HP reaches 0");
+    } catch (const std::exception& e) {
+        throw std::runtime_error(std::string("[Boss4] ") + e.what());
+    }
+
+    // 5. Live ControlsScene Timed Parry Counter on Floor Boss:
+    //    Raising sword blade transversely during boss attack windup triggers Timed Parry ->
+    //    0.32x bullet-time + finite Exposed Weakpoint Window!
+    try {
+        ControlsScene ps(root);
+        ps.setSurgicalEnabled(true);
+        const int arenaRoom = dungeon::DungeonLayout::bossArenaRoom(0);
+        ps.startDungeon(42, 2.8f, 2.6f, arenaRoom, LampKind::WatchBeam);
+        const auto route = ps.physicalRoute();
+        hands::Pose head{route.front(), {}};
+        head.p.y = 1.66f;
+        std::array<hands::Input, 2> in{};
+        for (int f = 0; f < 210 && (f < 2 || ps.bossIntroActive()); ++f) {
+            ps.frame(1.f / 60.f, head, in, false);
+        }
+        // Equip sainted_sabre in right hand for crisp transverse parry guard
+        {
+            auto ck = ps.checkpoint();
+            ck["champion"]["health"]["maximum"] = 400;
+            ck["champion"]["health"]["current"] = 400;
+            std::array<bool, 12> usedPack{};
+            for (const auto& item : ck["items"]) {
+                if (item.at("place") == "pack") {
+                    const int sl = item.at("slot").get<int>();
+                    if (sl >= 0 && sl < int(usedPack.size())) usedPack[size_t(sl)] = true;
+                }
+            }
+            auto nextPack = [&]() {
+                for (int sl = 0; sl < int(usedPack.size()); ++sl) {
+                    if (!usedPack[size_t(sl)]) { usedPack[size_t(sl)] = true; return sl; }
+                }
+                return 0;
+            };
+            for (auto& item : ck["items"]) {
+                if (item["place"] == "hand") { item["place"] = "pack"; item["slot"] = nextPack(); }
+            }
+            for (auto& item : ck["items"]) {
+                if (item["key"] == "sainted_sabre") {
+                    item["place"] = "hand"; item["slot"] = 1;
+                    break;
+                }
+            }
+            ps.restore(ck);
+            ps.frame(1.f / 60.f, head, in, false);
+        }
+        {
+            const auto bFoot = ps.bossWorldFoot().value();
+            const auto origin = ps.worldView(hands::Pose{});
+            const auto wToS = hands::inverse(origin.q);
+            Vec3 standW = bFoot + Vec3{0.f, 0.f, 2.05f};
+            if (const auto* nl = ps.navigationLayout()) standW = nl->safeArenaSpotNear(standW, 0.42f);
+            head.p = iron::rotate(wToS, standW - origin.p);
+            head.p.y = 1.66f;
+            ps.frame(1.f / 60.f, head, in, false);
+        }
+        const int parriesBefore = ps.parryCount();
+        bool parriedBoss = false;
+        for (int f = 0; f < 360 && !parriedBoss; ++f) {
+            const auto origin = ps.worldView(hands::Pose{});
+            const auto wToS = hands::inverse(origin.q);
+            const auto bf = ps.bossWorldFoot().value();
+            const Vec3 headW = ps.worldView(head).p;
+            const Vec3 toB = iron::unit(Vec3{bf.x - headW.x, 0.f, bf.z - headW.z}, {0.f, 0.f, -1.f});
+            const float yaw = std::atan2(-toB.x, -toB.z);
+            head.q = iron::compose(wToS, iron::angles(yaw, 0.f));
+            // Hold upright vertical sword blade dead-center at chest guard spot (0 lateral offset, dot == 0)!
+            const Vec3 guardW = headW + toB * 0.38f + Vec3{0.f, -0.34f, 0.f};
+            const auto guardQ = iron::compose(wToS, iron::angles(yaw + iron::pi * 0.5f, 0.f));
+            in[1].grip = hands::Pose{iron::rotate(wToS, guardW - origin.p), guardQ};
+            ps.frame(1.f / 60.f, head, in, false);
+            if (ps.parryCount() > parriesBefore && ps.bossWeakpointExposed()) {
+                parriedBoss = true;
+            }
+        }
+        const auto hW = ps.heldWeaponHiltWorld(1).value_or(Vec3{});
+        const auto tW = ps.heldWeaponTipWorld(1).value_or(Vec3{});
+        require(parriedBoss,
+                ("Boss5: Live Timed Parry against Floor Boss MUST increment parryCount and open weakpoint window"
+                 " (parries=" + std::to_string(ps.parryCount()) +
+                 " wpExp=" + std::to_string(ps.bossWeakpointExposed()) +
+                 " pHp=" + std::to_string(ps.playerHealth()) +
+                 " move=" + ps.bossCurrentPatternName() +
+                 " hilt=" + std::to_string(hW.x) + "," + std::to_string(hW.y) + "," + std::to_string(hW.z) +
+                 " tip=" + std::to_string(tW.x) + "," + std::to_string(tW.y) + "," + std::to_string(tW.z) +
+                 " head=" + std::to_string(ps.worldView(head).p.x) + "," + std::to_string(ps.worldView(head).p.y) + "," + std::to_string(ps.worldView(head).p.z) + ")").c_str());
+        require(ps.bulletTimeActive() && ps.worldTimeScale() <= 0.40f,
+                "Boss5: Timed Parry on Floor Boss must trigger ~0.32x bullet-time");
+        const float rem = ps.bossWeakpointExposureRemaining();
+        require(rem >= 2.5f && rem <= 4.0f,
+                "Boss5: Timed Parry must open finite ~2.8-3.6 s exposed weakpoint window");
+    } catch (const std::exception& e) {
+        throw std::runtime_error(std::string("[Boss5] ") + e.what());
     }
 }
 

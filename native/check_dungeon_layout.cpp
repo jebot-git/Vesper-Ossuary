@@ -2214,6 +2214,148 @@ int main(int argc,char** argv) try {
         }
         require(arenasVerified==128,"Boss Arena layout regression audited unexpected arena count");
     }
-    std::cout<<"150 m floor minima, continuous rotunda laps, reciprocal forks, boss arenas and physical playspace checks passed\n";
+    // 3-Stage Live Rearrangeable Boss Arena Audit across all 8 floors & playspaces (1.40x2.20..4.0x4.0 m):
+    // Verify Stage 0 (Opening Nave), Stage 1 (Shifted Monolith / Escalation), and Stage 2 (Shattered Climax Pit)
+    // produce genuinely distinct obstacle & cover layouts, preserve continuous 360-degree flanking loops,
+    // keep safeArenaSpotNear() strictly walkable & outside raised pillars, and preserve sealed/unlocked Return Portal!
+    {
+        using L=DungeonLayout;
+        int stageTriplesVerified=0;
+        for(uint32_t seed:{42u,137u,777u}){
+            for(auto area:{Playspace{1.40f,2.20f},Playspace{2.0f,1.5f},Playspace{2.4f,2.4f},Playspace{2.8f,2.6f},Playspace{4.0f,4.0f}}){
+                L layout(seed,area,false);
+                for(int d=0;d<8;++d){
+                    const int arenaId=L::bossArenaRoom(d);
+                    layout.enter(arenaId);
+                    require(layout.bossArenaStage(d)==0 && layout.bossArenaStage()==0,"Boss Arena did not start in Stage 0");
+                    require(std::abs(layout.bossArenaStageTransition(d)-1.f)<1e-4f,"Boss Arena initial transition not settled");
+
+                    std::array<std::vector<BossObstaclePillar>,3> stageObs;
+                    std::array<std::vector<BossCoverSlot>,3> stageCov;
+                    std::array<float,3> meanRadius{};
+
+                    auto auditStage=[&](int s){
+                        const auto& room=layout.room();
+                        require(room.bossArena && room.bossFloor==d && room.bossArenaStage==s,
+                                "Boss Arena room stage metadata mismatch");
+                        require(room.bossGateSealed,"Boss Arena sealed gate unexpectedly opened during stage shift");
+                        float minX=1e9f,maxX=-1e9f,minZ=1e9f,maxZ=-1e9f;
+                        for(const auto& f:room.floors){
+                            minX=std::min(minX,f.minX);maxX=std::max(maxX,f.maxX);
+                            minZ=std::min(minZ,f.minZ);maxZ=std::max(maxZ,f.maxZ);
+                        }
+                        const float cx=.5f*(minX+maxX),cz=.5f*(minZ+maxZ);
+                        require(room.bossObstacles.size()==4,"Boss Arena stage missing 4 carved stone obstacles");
+                        float sumR=0.f;
+                        for(const auto& col:room.bossObstacles){
+                            require(!room.walkable(col.center),"Stage stone obstacle center unexpectedly walkable");
+                            require(col.center.x-col.halfWidth-minX>=.95f && maxX-(col.center.x+col.halfWidth)>=.95f &&
+                                    col.center.z-col.halfDepth-minZ>=.95f && maxZ-(col.center.z+col.halfDepth)>=.95f,
+                                    "Stage stone obstacle pinched outer flanking aisle below 0.95 m");
+                            sumR+=std::hypot(col.center.x-cx,col.center.z-cz);
+                            // safeArenaSpotNear must rescue any player trapped at/inside every raised pillar!
+                            const Vec3 rescued=layout.safeArenaSpotNear(col.center);
+                            require(room.walkable(rescued) && room.arenaSpotSafe(rescued,.40f),
+                                    "safeArenaSpotNear failed to rescue player from raised pillar center");
+                            const Vec3 rescuedOff=layout.safeArenaSpotNear(col.center+Vec3{col.halfWidth*.5f,0.f,0.f});
+                            require(room.walkable(rescuedOff) && room.arenaSpotSafe(rescuedOff,.40f),
+                                    "safeArenaSpotNear failed to rescue player from raised pillar flank");
+                        }
+                        meanRadius[size_t(s)]=sumR/float(room.bossObstacles.size());
+                        // Continuous 360-degree outer flanking loop must stay open in all 3 stages!
+                        const float ringPad=.60f;
+                        const std::array<Vec3,4> ringPts{{
+                            {minX+ringPad,0.f,minZ+ringPad},{maxX-ringPad,0.f,minZ+ringPad},
+                            {maxX-ringPad,0.f,maxZ-ringPad},{minX+ringPad,0.f,maxZ-ringPad}
+                        }};
+                        for(int k=0;k<4;++k){
+                            require(room.walkable(ringPts[k]) && room.lineOfSight(ringPts[k],ringPts[(k+1)%4]),
+                                    "Boss Arena 360-degree outer flanking loop blocked after stage rearrangement");
+                        }
+                        // Already-safe position stays untouched; out-of-bounds wall spot maps to valid safe floor.
+                        const Vec3 safeCorner=ringPts[0];
+                        const Vec3 kept=layout.safeArenaSpotNear(safeCorner);
+                        require(std::hypot(kept.x-safeCorner.x,kept.z-safeCorner.z)<1e-3f,
+                                "safeArenaSpotNear unexpectedly moved an already-safe player position");
+                        const Vec3 oob=layout.safeArenaSpotNear({minX-2.0f,0.f,minZ-2.0f});
+                        require(room.walkable(oob) && room.arenaSpotSafe(oob,.40f),
+                                "safeArenaSpotNear failed on out-of-bounds wall query");
+                        // Stage-specific cover slot counts: Stage 0 = 6 (4..6), Stage 1 = 5 (4..5), Stage 2 = 4.
+                        const size_t minCov=4u;
+                        const size_t maxCov=(s==0)?6u:(s==1)?5u:4u;
+                        require(room.bossCoverSlots.size()>=minCov && room.bossCoverSlots.size()<=maxCov,
+                                "Boss Arena stage cover slot count out of range");
+                        for(const auto& slot:room.bossCoverSlots){
+                            require(room.walkable(slot.position),"Stage BossCoverSlot center not walkable");
+                            const Vec3 cf{std::sin(slot.yaw),0.f,std::cos(slot.yaw)};
+                            const Vec3 cr{cf.z,0.f,-cf.x};
+                            for(float sx:{-1.f,1.f})for(float sz:{-1.f,1.f}){
+                                const Vec3 corner=slot.position+cr*(sx*slot.halfWidth)+cf*(sz*slot.halfDepth);
+                                require(room.walkable(corner),"Stage BossCoverSlot corner outside walkable floor");
+                            }
+                        }
+                        require(room.walkable(room.bossSpawnPoint),"Boss spawn point became unwalkable after stage shift");
+                        stageObs[size_t(s)]=room.bossObstacles;
+                        stageCov[size_t(s)]=room.bossCoverSlots;
+                    };
+
+                    auditStage(0);
+                    const uint64_t rev0=layout.revision();
+                    require(layout.setBossArenaStage(d,1,0.f),"setBossArenaStage(d, 1, 0) returned false");
+                    require(layout.revision()>rev0 && layout.bossArenaStage(d)==1 &&
+                            std::abs(layout.bossArenaStageTransition(d))<1e-4f &&
+                            !layout.room().bossPrevObstacles.empty(),
+                            "Stage 0->1 transition metadata/revision invalid");
+                    require(layout.setBossArenaTransition(.45f),"setBossArenaTransition(0.45) returned false");
+                    require(layout.setBossArenaTransition(1.f),"setBossArenaTransition(1.0) returned false");
+                    auditStage(1);
+
+                    const uint64_t rev1=layout.revision();
+                    require(layout.setBossArenaStage(d,2,0.f),"setBossArenaStage(d, 2, 0) returned false");
+                    require(layout.revision()>rev1 && layout.bossArenaStage(d)==2 &&
+                            !layout.room().bossPrevObstacles.empty() &&
+                            !layout.room().bossRubblePlinths.empty(),
+                            "Stage 1->2 transition metadata/rubble invalid");
+                    require(layout.setBossArenaTransition(.50f),"setBossArenaTransition(0.50) returned false");
+                    require(layout.setBossArenaTransition(1.f),"setBossArenaTransition(1.0) returned false");
+                    auditStage(2);
+
+                    // Verify genuinely distinct obstacle & cover geometry across Stage 0 vs 1 vs 2!
+                    auto minPairDist=[](const std::vector<BossObstaclePillar>& a,const std::vector<BossObstaclePillar>& b){
+                        float maxShift=0.f;
+                        for(const auto& pa:a){
+                            float nearest=1e9f;
+                            for(const auto& pb:b)nearest=std::min(nearest,std::hypot(pa.center.x-pb.center.x,pa.center.z-pb.center.z));
+                            maxShift=std::max(maxShift,nearest);
+                        }
+                        return maxShift;
+                    };
+                    auto coverShift=[](const std::vector<BossCoverSlot>& a,const std::vector<BossCoverSlot>& b){
+                        float maxShift=0.f;
+                        for(const auto& ca:a){
+                            float nearest=1e9f;
+                            for(const auto& cb:b)nearest=std::min(nearest,std::hypot(ca.position.x-cb.position.x,ca.position.z-cb.position.z));
+                            maxShift=std::max(maxShift,nearest);
+                        }
+                        return maxShift;
+                    };
+                    require(minPairDist(stageObs[0],stageObs[1])>=.65f,"Stage 1 obstacles did not meaningfully shift from Stage 0");
+                    require(minPairDist(stageObs[1],stageObs[2])>=.65f,"Stage 2 obstacles did not meaningfully shift from Stage 1");
+                    require(minPairDist(stageObs[0],stageObs[2])>=.45f,"Stage 2 perimeter plinths did not open wider pit than Stage 0");
+                    require(meanRadius[2]>meanRadius[0]+.35f,"Stage 2 climax pit did not widen central arena beyond Stage 0");
+                    require(coverShift(stageCov[0],stageCov[1])>=.45f,"Stage 1 cover did not rearrange from Stage 0");
+                    require(coverShift(stageCov[1],stageCov[2])>=.45f,"Stage 2 cover did not rearrange from Stage 1");
+                    // Unlocking Boss Return Portal in Stage 2 must survive stage inspection cleanly!
+                    require(layout.unlockBossGate(d) && layout.bossReturnPortalActive(),
+                            "unlockBossGate failed in Stage 2 Boss Arena");
+                    require(layout.setBossArenaStage(d,0,1.f) && !layout.bossGateSealed(d) && layout.bossReturnPortalActive(),
+                            "Boss Return Portal unexpectedly re-sealed on stage change");
+                    ++stageTriplesVerified;
+                }
+            }
+        }
+        require(stageTriplesVerified==120,"3-stage Boss Arena rearrangement regression covered unexpected count");
+    }
+    std::cout<<"150 m floor minima, continuous rotunda laps, reciprocal forks, 3-stage boss arenas and physical playspace checks passed\n";
     return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
