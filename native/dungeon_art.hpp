@@ -66,6 +66,7 @@ struct GateVista {
     std::vector<DungeonFixture> fixtures;
     bool outdoors=false;
     size_t electricFirst=0,electricCount=0;
+    size_t volumetricFirst=0,volumetricCount=0;
     struct Scissor {int x,y,width,height;};
     bool portalUnobstructed(const dungeon::DungeonRoom& cell,iron::Vec3 eye)const{
         const float facing=iron::dot(center-eye,outward);
@@ -202,6 +203,7 @@ struct DungeonArt {
     std::vector<WindowPortal> windowPortals;
     iron::WorldMesh beyond;
     iron::WorldMesh electricAir,beyondElectric;
+    iron::WorldMesh volumetric,beyondVolumetric;
     iron::WorldMesh windowSky;
     std::optional<ChestMount> chest,secondChest;
     iron::WorldMesh mesh;
@@ -353,6 +355,147 @@ public:
             push(top,1.f);push(p0,.5f);push(p1,.5f);
             push(bot,0.f);push(p1,.5f);push(p0,.5f);
         }
+    }
+    // Volumetric light primitives stored in data.volumetric (drawn after opaque world
+    // with glDepthMask(GL_FALSE) via controls_gl.hpp material codes 13/14/15):
+    //   13.0 = Directional gothic window volumetric god-ray (weather/lightning-reactive)
+    //   14.0 = Omnidirectional 360-deg radial volumetric glow halo (zero directional beams)
+    //   15.0 = Spectral / portal vertical volumetric column
+    // Closed frustums/cones pass uv.x = 0.5 (smooth 360-deg Fresnel silhouette fade);
+    // crossed ribbons pass uv.x = 0 -> 0.5 -> 1 across width. uv.y = 0 at source -> 1 at far tip.
+    // Radial halos pass uv in [0, 1]^2 centered at (0.5, 0.5) on 6 icosahedral symmetry planes.
+    void volumetricHalo(Vec3 center,Vec3 radii,Vec3 col,float materialTag=14.f){
+        if(radii.x<=1e-4f || radii.y<=1e-4f || radii.z<=1e-4f)return;
+        // 6 icosahedral symmetry normals form a spherical 5-design: sum_k |n_k . V|^2.5 is
+        // isotropic within ±2% across all 3D angles, and |n_i . n_j| = 0.447 < 0.75 keeps
+        // every plane's Gouraud normal crisp without cross-plane merging.
+        static constexpr std::array<Vec3,6> kIcoNormals{{
+            { 0.f,  0.52573111f,  0.85065081f},
+            { 0.f,  0.52573111f, -0.85065081f},
+            { 0.52573111f,  0.85065081f,  0.f},
+            {-0.52573111f,  0.85065081f,  0.f},
+            { 0.85065081f,  0.f,  0.52573111f},
+            { 0.85065081f,  0.f, -0.52573111f},
+        }};
+        auto push=[&](Vec3 p,float uvX,float uvY){
+            data.volumetric.push_back({world(p),col,uvX,uvY,materialTag});
+        };
+        for(const Vec3& n:kIcoNormals){
+            const Vec3 ref=std::abs(n.y)<.9f?up:Vec3{1.f,0.f,0.f};
+            const Vec3 u=iron::unit(cross(n,ref));
+            const Vec3 v=cross(n,u);
+            const Vec3 du{u.x*radii.x,u.y*radii.y,u.z*radii.z};
+            const Vec3 dv{v.x*radii.x,v.y*radii.y,v.z*radii.z};
+            const Vec3 c00=center-du-dv,c10=center+du-dv,c11=center+du+dv,c01=center-du+dv;
+            push(c00,0.f,0.f);push(c10,1.f,0.f);push(c11,1.f,1.f);
+            push(c00,0.f,0.f);push(c11,1.f,1.f);push(c01,0.f,1.f);
+        }
+    }
+    void volumetricHalo(Vec3 center,float radius,Vec3 col,float materialTag=14.f){
+        volumetricHalo(center,{radius,radius,radius},col,materialTag);
+    }
+    void volumetricCone(Vec3 top,Vec3 bottom,float rTop,float rBot,Vec3 col,float materialTag=15.f,int sides=12){
+        const Vec3 dir=bottom-top;
+        const float len=length(dir);
+        if(len<1e-3f || (rTop<=1e-4f && rBot<=1e-4f))return;
+        const Vec3 axis=dir*(1.f/len);
+        const Vec3 ref=std::abs(axis.y)<.94f?up:Vec3{1,0,0};
+        const Vec3 u=iron::unit(cross(axis,ref));
+        const Vec3 v=iron::unit(cross(axis,u));
+        auto push=[&](Vec3 p,float uvY){
+            data.volumetric.push_back({world(p),col,.5f,uvY,materialTag});
+        };
+        for(int i=0;i<sides;++i){
+            const float a0=2.f*pi*float(i)/float(sides),a1=2.f*pi*float(i+1)/float(sides);
+            const Vec3 d0=u*std::cos(a0)+v*std::sin(a0);
+            const Vec3 d1=u*std::cos(a1)+v*std::sin(a1);
+            const Vec3 t0=top+d0*rTop,t1=top+d1*rTop;
+            const Vec3 b0=bottom+d0*rBot,b1=bottom+d1*rBot;
+            push(t0,0.f);push(t1,0.f);push(b1,1.f);
+            push(t0,0.f);push(b1,1.f);push(b0,1.f);
+        }
+    }
+    void volumetricEllipticalFrustum(Vec3 startCenter,Vec3 axisX,Vec3 axisY,Vec3 endCenter,
+                                     float rx0,float ry0,float rx1,float ry1,Vec3 col,
+                                     float materialTag=13.f,int sides=12){
+        if(length(endCenter-startCenter)<1e-3f)return;
+        auto push=[&](Vec3 p,float uvY){
+            data.volumetric.push_back({world(p),col,.5f,uvY,materialTag});
+        };
+        for(int i=0;i<sides;++i){
+            const float a0=2.f*pi*float(i)/float(sides),a1=2.f*pi*float(i+1)/float(sides);
+            const float c0=std::cos(a0),s0=std::sin(a0),c1=std::cos(a1),s1=std::sin(a1);
+            const Vec3 p0=startCenter+axisX*(rx0*c0)+axisY*(ry0*s0);
+            const Vec3 p1=startCenter+axisX*(rx0*c1)+axisY*(ry0*s1);
+            const Vec3 q0=endCenter+axisX*(rx1*c0)+axisY*(ry1*s0);
+            const Vec3 q1=endCenter+axisX*(rx1*c1)+axisY*(ry1*s1);
+            push(p0,0.f);push(p1,0.f);push(q1,1.f);
+            push(p0,0.f);push(q1,1.f);push(q0,1.f);
+        }
+    }
+    void volumetricRibbon(Vec3 a0,Vec3 b0,Vec3 a1,Vec3 b1,Vec3 col,float materialTag=13.f){
+        const Vec3 m0=(a0+b0)*.5f,m1=(a1+b1)*.5f;
+        auto push=[&](Vec3 p,float uvX,float uvY){
+            data.volumetric.push_back({world(p),col,uvX,uvY,materialTag});
+        };
+        // Split along centerline (u = 0 -> 0.5 -> 1) so sin(u*pi) peaks crisply down the core.
+        push(a0,0.f,0.f);push(m0,.5f,0.f);push(m1,.5f,1.f);
+        push(a0,0.f,0.f);push(m1,.5f,1.f);push(a1,0.f,1.f);
+        push(m0,.5f,0.f);push(b0,1.f,0.f);push(b1,1.f,1.f);
+        push(m0,.5f,0.f);push(b1,1.f,1.f);push(m1,.5f,1.f);
+    }
+    void volumetricWindowShaft(Vec3 sillCenter,Vec3 axis,Vec3 inward,float width,float height,
+                               OutdoorWeather weather,bool broken,
+                               float maxHorizReach=2.40f,float floorDrop=-1.00f){
+        const Vec3 baseCol=(weather==OutdoorWeather::MistyDay)
+            ? Vec3{.92f,.94f,.96f}
+            : (weather==OutdoorWeather::RainyStorm)
+                ? Vec3{.54f,.70f,.94f}
+                : Vec3{.58f,.78f,1.00f};
+        const Vec3 col=baseCol*(broken?1.18f:0.96f);
+        const Vec3 rayHoriz=iron::unit({inward.x,0.f,inward.z},{0,0,1});
+        const float horizSpan=std::clamp(maxHorizReach,.65f,3.40f);
+        const float mouthY=height*.56f;
+        const Vec3 mouth=sillCenter+up*mouthY+rayHoriz*.06f;
+        const float targetFloorY=sillCenter.y+floorDrop+.04f;
+        // Slant cleanly inward & downward (~36-42 deg) toward the corridor floor.
+        const float dropY=std::max(.55f,mouth.y-targetFloorY);
+        const float reach=std::min(horizSpan,std::max(.70f,dropY*1.28f));
+        const Vec3 endCenter=mouth+rayHoriz*reach-up*std::min(dropY,reach*.88f);
+        const Vec3 rayDir=iron::unit(endCenter-mouth);
+        const Vec3 sideAxis=iron::unit(axis,{1,0,0});
+        const Vec3 perpUp=iron::unit(cross(sideAxis,rayDir),up);
+        const float rx0=std::max(.16f,width*.42f);
+        const float ry0=std::max(.20f,height*.34f);
+        const float expand=1.36f;
+        // 1. Smooth 12-sided slanted elliptical god-ray sheath (360-deg Fresnel fade).
+        volumetricEllipticalFrustum(mouth,sideAxis,perpUp,endCenter,rx0,ry0,rx0*expand,ry0*expand,col*.84f,13.f,12);
+        // 2. Inner luminous core shaft for atmospheric depth.
+        volumetricEllipticalFrustum(mouth,sideAxis,perpUp,endCenter,rx0*.48f,ry0*.46f,rx0*.72f,ry0*.68f,col*1.08f,13.f,10);
+        // 3. Crossed slanted god-ray planes across the lancet bays so side corridor views
+        //    read unmistakable diagonal sunbeam/moonbeam shafts!
+        for(float angDeg:{-32.f,0.f,32.f}){
+            const float rad=angDeg*(pi/180.f);
+            const Vec3 span=sideAxis*std::cos(rad)+perpUp*std::sin(rad);
+            const float w0=rx0*1.02f,w1=rx0*expand*1.06f;
+            volumetricRibbon(mouth-span*w0,mouth+span*w0,endCenter-span*w1,endCenter+span*w1,col*.78f,13.f);
+        }
+    }
+    void volumetricPortalColumn(Vec3 baseCenter,Vec3 outward,float halfWidth,float height,
+                                Vec3 primaryCol,Vec3 goldCol){
+        const Vec3 out=iron::unit({outward.x,0.f,outward.z},{0,0,1});
+        const Vec3 side{-out.z,0.f,out.x};
+        const float rOuter=std::clamp(halfWidth*.86f,.26f,.95f);
+        const float rInner=rOuter*.46f;
+        const Vec3 topCenter=baseCenter+up*height;
+        // Outer shimmering spectral column + brighter golden inner spire (materialTag 15.0).
+        volumetricCone(baseCenter,topCenter,rOuter,rOuter*.82f,primaryCol,15.f,14);
+        volumetricCone(baseCenter,topCenter,rInner,rInner*.68f,goldCol,15.f,10);
+        // Arch-spanning crossed spectral portal veils.
+        const float w=std::max(.22f,halfWidth*.92f);
+        volumetricRibbon(baseCenter-side*w,baseCenter+side*w,topCenter-side*(w*.72f),topCenter+side*(w*.72f),primaryCol*.85f,15.f);
+        volumetricRibbon(baseCenter-out*(rOuter*.55f),baseCenter+out*(rOuter*.55f),
+                         topCenter-out*(rOuter*.40f),topCenter+out*(rOuter*.40f),goldCol*.72f,15.f);
     }
     void tri(Vec3 a,Vec3 b,Vec3 c,Paint m) {
         vertex(a,m,0,1);vertex(b,m,1,1);vertex(c,m,.5f,0);
@@ -578,7 +721,13 @@ public:
             auto dx=Vec3{std::cos(i*pi/2),0,std::sin(i*pi/2)};
             rod(a+up*.08f+dx*.118f,a+up*.29f+dx*.145f,.014f,ironwork);
         }
-        if(burn)fixture(kind,a+up*.20f,{0,-1,0});
+        if(burn){
+            fixture(kind,a+up*.20f,{0,-1,0});
+            const Vec3 haloCol=ember?Vec3{1.0f,.46f,.16f}:
+                kind==FixtureKind::Gas?Vec3{.36f,.94f,.80f}:Vec3{1.0f,.84f,.50f};
+            // Centered 360-degree radial volumetric glow halo around the glass lantern cage (zero downward beam).
+            volumetricHalo(a+up*.185f,.62f,haloCol*.90f);
+        }
     }
     void skyline(float distance,float shift,int seed) {
         for(int i=-5;i<=5;++i) {
@@ -1562,7 +1711,8 @@ inline std::vector<WallBacking> wallBackings(const dungeon::DungeonRoom& room){
 // The roof is one height field over the floor union. Shared cell boundaries
 // sample the same eave, ribs and vault, including where a side passage joins.
 inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,Vec3 hi,bool chestOpen=false,bool secondOpen=false,bool hideChest=false,bool hideSecondChest=false,
-                          const std::vector<masonry::FloorGateBand>& floorBands={},int viewedFrom=-1) {
+                          const std::vector<masonry::FloorGateBand>& floorBands={},int viewedFrom=-1,
+                          OutdoorWeather weather=OutdoorWeather::MoonlitNight) {
     constexpr std::array<Paint,8> walls{soot,{Tilework,{.46f,.55f,.49f}},soot,green,
                                         stone,oak,stone,{Marble,{.36f,.28f,.36f}}};
     constexpr std::array<Paint,8> trims{stone,oak,ironwork,green,pale,brass,slate,gilding};
@@ -2223,7 +2373,25 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
             sill.y=std::max(a.y,b.y)+winSillH;
             const float height=room.bossArena?std::min(2.25f,top-sill.y-.14f):std::min(1.55f,top-sill.y-.11f);
             auto glass=room.level==3?fern:room.level==5||room.level==7?night:rose;
-            w.window(sill,axis,inward,width,height,trim,glass,true,&masonry,top-sill.y,static_cast<int>(i)==windows[0]?1:2,suppressBacking?0.f:back.depth,1.f,room.level);
+            const int paneIdx=static_cast<int>(i)==windows[0]?1:2;
+            w.window(sill,axis,inward,width,height,trim,glass,true,&masonry,top-sill.y,paneIdx,suppressBacking?0.f:back.depth,1.f,room.level);
+            // Emit slanting volumetric god-rays streaming inward & downward from every
+            // indoor gothic window (intact stained glass AND broken breaches) into data.volumetric,
+            // bounded strictly to walkable room width so shafts never poke through opposite walls.
+            const Vec3 sillW=w.world(sill);
+            const Vec3 inwardW=iron::unit(w.world(sill+inward)-sillW,{0,0,1});
+            const float maxProbe=room.bossArena?3.80f:2.55f;
+            float clearDist=.75f;
+            for(float d=.25f;d<=maxProbe;d+=.15f){
+                if(!room.walkable(sillW+inwardW*d))break;
+                clearDist=d;
+            }
+            const float floorAtReach=room.height(sillW.x+inwardW.x*std::min(clearDist,.65f),
+                                                 sillW.z+inwardW.z*std::min(clearDist,.65f));
+            bool paneBroken=false;
+            for(const auto& p:w.panes())if(p.index==paneIdx){paneBroken=p.broken;break;}
+            w.volumetricWindowShaft(sill,axis,inward,width,height,weather,paneBroken,
+                                    std::max(.70f,clearDist-.08f),floorAtReach-sillW.y);
         } else wall(0,1,false);
         w.endWall();
     }
@@ -2286,6 +2454,11 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
         w.shaft(lamp+up*.12f,lamp+up*.17f,.064f,.021f,trim,6);
         const auto kind=room.level==2||room.level==7?FixtureKind::Ember:room.level==3?FixtureKind::Gas:FixtureKind::Sconce;
         w.fixture(kind,lamp+up*.06f,inward-up*.35f);
+        // Centered 360-degree radial volumetric haze halo around every indoor wall gas sconce / ember lamp.
+        const Vec3 sconceCol=kind==FixtureKind::Ember?Vec3{1.0f,.46f,.16f}
+                            :kind==FixtureKind::Gas?Vec3{.36f,.94f,.80f}
+                            :Vec3{1.0f,.84f,.50f};
+        w.volumetricHalo(lamp+up*.06f+inward*.03f,.54f,sconceCol*.88f);
     }
 }
 
@@ -3823,6 +3996,11 @@ inline void drawBossArenaArchitecture(Workshop& w,const dungeon::DungeonRoom& ro
     }
     const auto lightKind=room.level==2||room.level==7?FixtureKind::Ember:room.level==3?FixtureKind::Gas:FixtureKind::Sconce;
     w.fixture(lightKind,wheelCenter-up*.06f,{0,-1,0});
+    // Soft 360-degree omnidirectional radial glow halo enveloping the chandelier candle ring (zero downward cone).
+    const Vec3 chandCol=room.level==3?Vec3{.42f,.94f,.80f}
+                       :(room.level==5||room.level==7)?Vec3{.78f,.72f,1.0f}
+                       :Vec3{1.0f,.82f,.46f};
+    w.volumetricHalo(wheelCenter+up*.16f,{wheelR*1.45f,.96f,wheelR*1.45f},chandCol*.94f);
     // 4. Ceremonial inlaid brass-and-stone battle ring flush on the central arena floor.
     const float ringR=1.95f;
     constexpr int ringSegs=16;
@@ -3862,13 +4040,17 @@ inline void drawBossDescentGate(Workshop& w,const dungeon::DungeonRoom& room,int
         w.shaft(cup-up*.04f,cup+up*.08f,.068f,.115f,ironwork,6);
         w.shaft(cup+up*.06f,cup+up*.09f,.120f,.120f,brass,6);
         w.shaft(cup+up*.09f,cup+up*.26f,.082f,0.f,brazierFlame,6);
+        const Vec3 bCol=room.bossGateSealed?Vec3{1.0f,.30f,.16f}:Vec3{.38f,.96f,.84f};
+        w.volumetricHalo(cup+up*.18f,.52f,bCol*.88f);
     }
     w.fixture(room.bossGateSealed?FixtureKind::Ember:FixtureKind::Sconce,
               pt(0.f,1.88f,-.24f),out*-1.f-up*.25f);
 
     if(!room.bossGateSealed){
-        // Unlocked / open state: retracted wrought-iron portcullis teeth tucked overhead
-        // under the arch crown, open brass jamb clasps, and 100% clear walkable passage [0..2.02 m].
+        // UNLOCKED RETURN PORTAL BACK TO THE CITY:
+        // Retracted wrought-iron portcullis teeth overhead, open brass jamb clasps,
+        // inlaid luminous teal-gold threshold floor sigil, swirling arch portal backdrop,
+        // and dramatic shimmering vertical volumetric light column (materialTag 15.0)!
         const int bars=std::max(5,int(std::round(2.f*hw/.16f)));
         for(int k=0;k<=bars;++k){
             const float u=-hw+.06f+(2.f*hw-.12f)*float(k)/float(bars);
@@ -3877,12 +4059,25 @@ inline void drawBossDescentGate(Workshop& w,const dungeon::DungeonRoom& room,int
             const float tipY=std::max(2.05f,archY-.12f);
             w.shaft(pt(u,tipY,zFace),pt(u,archY,zFace),.004f,.022f,ironwork,4);
         }
-        // Horizontal raised portcullis crossbar tucked safely at y = 2.09 m (clear of 1.95 m aisle).
         w.rod(pt(-hw+.04f,2.09f,zFace),pt(hw-.04f,2.09f,zFace),.020f,ironwork);
         for(float s:{-1.f,1.f}){
-            // Open brass lock clasps resting flush against the stone jambs.
             w.block(pt(s*(hw+.055f),1.28f,zFace),{.028f,.075f,.032f},brass,.5f);
         }
+        // Luminous inlaid brass & teal-gold Return Portal floor sigil right in front of the open arch.
+        const Paint portalTeal{Lozenge,{.38f,.96f,.86f},true};
+        const Paint portalGold{Gilt,{1.0f,.84f,.42f},true};
+        const Vec3 sigilC=pt(0.f,.010f,-.18f);
+        const float sigilR=std::clamp(hw*.72f,.36f,.72f);
+        w.hoop(sigilC,x,out,sigilR,.048f,portalGold,16);
+        w.hoop(sigilC+up*.003f,x,out,sigilR*.72f,.036f,portalTeal,16);
+        w.hoop(sigilC+up*.005f,x,out,sigilR*.34f,.030f,portalGold,12);
+        // Glowing Return Portal veil recessed cleanly behind the arch jambs (z = +0.20 m).
+        const float pZ=.20f;
+        const float pW=std::max(.26f,hw-.06f);
+        w.quad(pt(-pW,.04f,pZ),pt(pW,.04f,pZ),pt(pW,2.02f,pZ),pt(-pW,2.02f,pZ),portalTeal);
+        w.hoop(pt(0.f,1.22f,pZ-.015f),x,up,std::min(.52f,pW*.72f),.055f,portalGold,16);
+        // Dramatic shimmering vertical volumetric light column rising from the Return Portal!
+        w.volumetricPortalColumn(pt(0.f,.02f,-.04f),out,hw*.84f,2.34f,{.36f,.96f,.86f},{1.0f,.86f,.48f});
         return;
     }
 
@@ -4041,7 +4236,7 @@ inline DungeonArt buildDungeonArt(const dungeon::DungeonRoom& room,bool chestOpe
     paving(w,room,floorBands);
     drawSpiralStairTurret(w,room,floorBands,springY,roofY);
     const size_t pavingEnd=w.vertexCount();
-    corridorShell(w,room,lo,hi,chestOpen,secondOpen,hideChest,hideSecondChest,floorBands,viewedFrom);
+    corridorShell(w,room,lo,hi,chestOpen,secondOpen,hideChest,hideSecondChest,floorBands,viewedFrom,weather);
     drawBossArenaArchitecture(w,room,springY,roofY);
     drawGothicSill(w,room);
     drawCrawlArch(w,room,springY,roofY);

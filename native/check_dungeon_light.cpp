@@ -227,6 +227,130 @@ void checkDenizens() {
     auto after=hidden.step(.01f,6,strike,{0,1,-3.4f},chest,true);
     require(before.mode==LightBehaviour::Idle && after.mode==LightBehaviour::Pursue,"weather alters visibility");
 }
+void checkVolumetricParameters() {
+    // 1. Dedicated volumetric material tags (13 = window god-ray, 14 = lamp/lantern/chandelier,
+    //    15 = spectral/portal column) are cleanly disjoint from standard/weather/tiled/pistol ranges.
+    constexpr std::array<float,3> volTags{13.f, 14.f, 15.f};
+    for(float tag:volTags){
+        require(tag>=12.5f && tag<=15.5f,"volumetric shader tag range");
+        require(tag>12.f && tag<16.f,"volumetric tag must not collide with weather (9..12) or tiled masonry (16..31)");
+        require(tag<64.f,"volumetric tag must not collide with pistol materials (>=64)");
+    }
+
+    // 2. Analytic verification of the volumetric shader attenuation curves matching controls_gl.hpp:
+    //    - glow == 13 : Directional gothic window god-ray (weather & lightning reactive)
+    //    - glow == 14 : Omnidirectional 360-deg radial volumetric glow halo (zero directional beams!)
+    //    - glow == 15 : Spectral / portal vertical volumetric aura
+    auto evalVolumetricAlpha=[](float glow,float ndotv,float uvX,float uvY,float viewDist,float weatherMode,float flash){
+        const bool isWin=glow<13.5f, isSpec=glow>14.5f;
+        if(!isWin && !isSpec){
+            const float rDist=std::hypot(uvX-.5f,uvY-.5f)*2.f;
+            if(rDist>=1.f)return 0.f;
+            const float uEdge=1.f-rDist;
+            const float edgeMask=uEdge*uEdge*(3.f-2.f*uEdge);
+            const float coreGlow=std::exp(-rDist*rDist*6.8f);
+            const float outerHaze=std::exp(-rDist*rDist*2.1f)*.56f;
+            const float radialFalloff=(coreGlow+outerHaze)*edgeMask;
+            const float viewSoft=std::pow(std::clamp(ndotv,0.f,1.f),2.5f);
+            const float eyeT=std::clamp((viewDist-.07f)/(.36f-.07f),0.f,1.f);
+            const float eyeFade=eyeT*eyeT*(3.f-2.f*eyeT);
+            return std::clamp(radialFalloff*viewSoft*eyeFade*.22f,0.f,.34f);
+        }
+        const float fresnel=std::pow(std::clamp(ndotv,0.f,1.f),isWin?2.75f:1.80f);
+        const float crossEdge=std::sin(std::clamp(uvX,0.f,1.f)*3.14159265f);
+        const float c2=crossEdge*crossEdge;
+        const float radial=c2*c2*(3.f-2.f*c2);
+        const float axialT=std::clamp(uvY,0.f,1.f);
+        const float entryT=std::clamp(axialT/(isWin?.16f:.075f),0.f,1.f);
+        const float entryFade=entryT*entryT*(3.f-2.f*entryT);
+        const float tailFade=std::pow(1.f-axialT,isWin?1.55f:1.30f);
+        const float eyeT=std::clamp((viewDist-.08f)/(.44f-.08f),0.f,1.f);
+        const float eyeFade=eyeT*eyeT*(3.f-2.f*eyeT);
+        float intensity=fresnel*radial*entryFade*tailFade*eyeFade;
+        float maxAlpha=.62f;
+        if(isWin){
+            const float boost=(weatherMode<.5f)?1.02f:(std::abs(weatherMode-1.f)<.5f?(.82f+.68f*flash):.96f);
+            intensity*=boost*.14f;
+            maxAlpha=.20f;
+        }else{
+            intensity*=.44f;
+            maxAlpha=.36f;
+        }
+        return std::clamp(intensity,0.f,maxAlpha);
+    };
+    // Hard edges & near-eye must smoothly vanish below shader discard threshold (.004).
+    require(evalVolumetricAlpha(13.f,0.f,.5f,.3f,2.f,0.f,0.f)<.004f,"grazing Fresnel must vanish");
+    require(evalVolumetricAlpha(13.f,.22f,.5f,.3f,2.f,0.f,0.f)<.004f,"outer frustum silhouette must softly vanish");
+    require(evalVolumetricAlpha(13.f,1.f,0.f,.3f,2.f,0.f,0.f)<.004f,"ribbon outer edge u=0 must vanish");
+    require(evalVolumetricAlpha(13.f,1.f,1.f,.3f,2.f,0.f,0.f)<.004f,"ribbon outer edge u=1 must vanish");
+    require(evalVolumetricAlpha(13.f,1.f,.5f,1.f,2.f,0.f,0.f)<.004f,"far axial tip v=1 must vanish");
+    // Omnidirectional radial halo (glow == 14) borderless 360-deg falloff & near-eye checks:
+    require(evalVolumetricAlpha(14.f,1.f,0.f,.5f,1.5f,2.f,0.f)<.004f,"halo inscribed edge u=0 must vanish");
+    require(evalVolumetricAlpha(14.f,1.f,1.f,.5f,1.5f,2.f,0.f)<.004f,"halo inscribed edge u=1 must vanish");
+    require(evalVolumetricAlpha(14.f,1.f,.5f,0.f,1.5f,2.f,0.f)<.004f,"halo inscribed edge v=0 must vanish");
+    require(evalVolumetricAlpha(14.f,1.f,.5f,1.f,1.5f,2.f,0.f)<.004f,"halo inscribed edge v=1 must vanish");
+    require(evalVolumetricAlpha(14.f,1.f,0.f,0.f,1.5f,2.f,0.f)<.004f,"halo quad corner must vanish");
+    require(evalVolumetricAlpha(14.f,.10f,.5f,.5f,1.5f,2.f,0.f)<.004f,"halo edge-on plane must softly vanish");
+    require(evalVolumetricAlpha(14.f,1.f,.5f,.5f,.05f,2.f,0.f)<.004f,"near-eye comfort fade must suppress <7cm");
+    // Verify spherical-5-design 360-deg isotropy of the 6 icosahedral halo normals (< 5% angular variance).
+    {
+        static constexpr std::array<Vec3,6> kIco{{
+            { 0.f,  0.52573111f,  0.85065081f},
+            { 0.f,  0.52573111f, -0.85065081f},
+            { 0.52573111f,  0.85065081f,  0.f},
+            {-0.52573111f,  0.85065081f,  0.f},
+            { 0.85065081f,  0.f,  0.52573111f},
+            { 0.85065081f,  0.f, -0.52573111f},
+        }};
+        float minSum=1e9f,maxSum=0.f;
+        for(const Vec3 dir:{Vec3{1,0,0},Vec3{0,1,0},Vec3{0,0,1},
+                            iron::unit(Vec3{1,1,1}),iron::unit(Vec3{1,2,-1}),kIco[0]}){
+            float s=0.f;
+            for(const Vec3& n:kIco)s+=std::pow(std::abs(iron::dot(n,dir)),2.5f);
+            minSum=std::min(minSum,s);maxSum=std::max(maxSum,s);
+        }
+        require(maxSum/minSum<1.05f,"6-plane icosahedral halo must be isotropic within 5% across all 3D angles");
+    }
+    // Mid-shaft core & halo center must be clearly visible yet translucent (never blowing out to clipped white).
+    const float mistyWinA=evalVolumetricAlpha(13.f,.9f,.5f,.25f,2.2f,0.f,0.f);
+    const float nightWinA=evalVolumetricAlpha(13.f,.9f,.5f,.25f,2.2f,2.f,0.f);
+    const float stormQuietA=evalVolumetricAlpha(13.f,.9f,.5f,.25f,2.2f,1.f,0.f);
+    const float stormFlashA=evalVolumetricAlpha(13.f,.9f,.5f,.25f,2.2f,1.f,1.f);
+    const float haloCenterA=evalVolumetricAlpha(14.f,.9f,.5f,.5f,1.5f,2.f,0.f);
+    const float haloMidA=evalVolumetricAlpha(14.f,.9f,.75f,.5f,1.5f,2.f,0.f);
+    const float haloOuterA=evalVolumetricAlpha(14.f,.9f,.90f,.5f,1.5f,2.f,0.f);
+    const float portalA=evalVolumetricAlpha(15.f,.9f,.5f,.35f,2.5f,2.f,0.f);
+    require(mistyWinA>.05f && mistyWinA<=.20f && nightWinA>.045f && nightWinA<=.20f &&
+            stormQuietA>.04f && stormQuietA<=.20f,
+            "window volumetric per-layer alpha must be visible and translucent across all 3 weathers");
+    require(stormFlashA>stormQuietA*1.6f && stormFlashA<=.20f,
+            "RainyStorm lightning flash must boost window shaft without clipping");
+    require(haloCenterA>.20f && haloCenterA<=.34f && haloCenterA>haloMidA*2.2f && haloMidA>haloOuterA*3.f,
+            "omnidirectional radial halo (glow=14) must peak at center and decay smoothly toward r=0.5");
+    require(portalA>.16f && portalA<=.36f,
+            "spectral/portal volumetric aura (glow=15) must be clearly visible and non-clipping");
+
+    // 3. Verify intact & broken window fixtures plus lantern/gas/sconce/ember volumetric light sources.
+    for(const auto w:{OutdoorWeather::MistyDay,OutdoorWeather::RainyStorm,OutdoorWeather::MoonlitNight}){
+        const double t=(w==OutdoorWeather::RainyStorm)?nextLightningPeakTime(0u,10.0):1.0;
+        auto intact=dungeonLighting(0,0,t,0,w);
+        intact.addFixture(DungeonFixture{FixtureKind::Window,{0,2.2f,-2.f},{0,-.25f,1.f},false});
+        auto broken=dungeonLighting(0,0,t,0,w);
+        broken.addFixture(DungeonFixture{FixtureKind::Window,{0,2.2f,-2.f},{0,-.25f,1.f},true});
+        require(lightLuminance(intact.points[0].color)>.25f,"intact window must carry non-zero volumetric light color");
+        require(lightLuminance(broken.points[0].color)>lightLuminance(intact.points[0].color)*1.4f,
+                "broken window must admit stronger outdoor light than intact stained glass");
+    }
+    auto lampRoom=dungeonLighting(0,42,1.0,0,OutdoorWeather::MoonlitNight);
+    lampRoom.addFixture(FixtureKind::Gas,{1,2.4f,0});
+    lampRoom.addFixture(FixtureKind::Sconce,{-1,2.2f,0});
+    lampRoom.addFixture(FixtureKind::Ember,{0,3.6f,0});
+    lampRoom.addHand(LampKind::WatchBeam,{0,1.2f,0},{0,0,-1});
+    for(unsigned i=0;i<lampRoom.count;++i){
+        require(lampRoom.points[i].radius>1.8f && lightLuminance(lampRoom.points[i].color)>.25f,
+                "volumetric fixture or lantern light source invalid");
+    }
+}
 }
 int main() try {
     std::set<float> exposures;
@@ -256,7 +380,7 @@ int main() try {
       require(iron::length(before.ambient-expected.ambient)<.00001f && before.fogDensity==expected.fogDensity,"gameplay vista changed");
       normal.survey();auto vista=vistaLighting(normal,0,137,9545);
       require(vista.navigationSurvey && iron::length(vista.ambient-normal.ambient)<.00001f && vista.fogDensity<=.015f,"navigation vista lost survey illumination"); }
-    checkCornerNormals();checkSources();checkWeather();checkDenizens();checkLightmap();
-    std::cout<<"Eight atmospheres, portable and fixed emitters, storm clock, sight and phototaxis passed\n";
+    checkCornerNormals();checkSources();checkWeather();checkDenizens();checkLightmap();checkVolumetricParameters();
+    std::cout<<"Eight atmospheres, portable and fixed emitters, storm clock, sight, phototaxis and volumetrics passed\n";
     return 0;
 } catch(const std::exception& error) {std::cerr<<error.what()<<'\n';return 1;}

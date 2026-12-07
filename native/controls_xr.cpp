@@ -415,7 +415,7 @@ struct RoomXR {
                     *definedOrigin=RoomDefinition::inNewSpace(*definedOrigin,change.poseInPreviousSpace);
                     setOrigin(*definedOrigin);
                 }
-            }else if(autoBounds && scene.inDungeon()){
+            }else if(autoBounds && (scene.inDungeon() || scene.inCity())){
                 if(auto area=measured())scene.resizeDungeon(area->width,area->depth);
             }
             layer.space=floor;
@@ -465,7 +465,7 @@ struct RoomXR {
                                 scene.frame(dt,listener,input,input[0].menuDown);
                                 audio.update(scene,scene.worldView(listener));
                             }
-                            if(scene.inDungeon() && scene.soundPaused() && RoomDefinition::grab(input[0]) && RoomDefinition::grab(input[1])){
+                            if((scene.inDungeon() || scene.inCity()) && scene.soundPaused() && RoomDefinition::grab(input[0]) && RoomDefinition::grab(input[1])){
                                 redrawHold+=dt;
                                 if(redrawHold>=1.2f)requestRedraw=true;
                             }else redrawHold=0;
@@ -696,6 +696,10 @@ int main(int argc,char** argv) try {
     double previewSeconds=0;
     float fraction=.035f,pan=0,pitch=-12;
     bool dungeonMode=fs::path(argv[0]).stem()=="dungeon_xr";
+    bool cityPreviewMode=false;
+    bool directDungeon=false;
+    int cityDistrict=0;
+    std::optional<OutdoorWeather> explicitWeather;
     std::optional<dungeon::Playspace> area;
     std::optional<LampKind> startLamp=LampKind::WatchBeam;
     auto integer=[](std::string value,uint64_t maximum){
@@ -715,6 +719,16 @@ int main(int argc,char** argv) try {
     for (int i=1;i<argc;++i) {
         std::string arg=argv[i];
         if(arg=="--dungeon")dungeonMode=true;
+        else if(arg=="--city" || arg=="--hub"){dungeonMode=true;cityPreviewMode=true;}
+        else if(arg=="--direct-dungeon"){dungeonMode=true;directDungeon=true;}
+        else if(arg=="--district" && i+1<argc){cityDistrict=int(integer(argv[++i],4));}
+        else if(arg=="--weather" && i+1<argc){
+            std::string w=argv[++i];
+            if(w=="misty" || w=="day")explicitWeather=OutdoorWeather::MistyDay;
+            else if(w=="storm" || w=="rain")explicitWeather=OutdoorWeather::RainyStorm;
+            else if(w=="night" || w=="moon")explicitWeather=OutdoorWeather::MoonlitNight;
+            else throw std::invalid_argument("Use --weather misty, storm or night");
+        }
         else if(arg=="--navigation-record" && i+1<argc){navigationRecord=argv[++i];dungeonMode=true;}
         else if(arg=="--expand-playspace"){expanded=true;dungeonMode=true;}
         else if(arg=="--lamp" && i+1<argc){
@@ -916,10 +930,18 @@ int main(int argc,char** argv) try {
                 std::cout<<"Mapped walking area "<<size.width<<" x "<<size.depth<<" m at "
                          <<clear->center.x<<", "<<clear->center.z<<" from "<<map.features.size()<<" features\n";
             }
-            const uint32_t previewSeed=explicitSeed.value_or(dungeon::generateRunSeed());
-            std::cout<<"Preview dungeon seed "<<previewSeed<<" ("<<size.width<<" x "<<size.depth<<" m)\n";
-            scene.startDungeon(previewSeed,size.width,size.depth,chamber,startLamp,expanded);
-            if(!inventoryFile.empty())readSlot(inventoryFile,scene);
+            if(cityPreviewMode){
+                scene.startCityHub(size.width,size.depth,explicitSeed,startLamp,expanded,cityDistrict);
+                if(explicitWeather)scene.setCityWeather(*explicitWeather);
+                std::cout<<"Preview city hub seed "<<scene.citySeed()<<" district "<<scene.cityDistrict()
+                         <<" ("<<size.width<<" x "<<size.depth<<" m)\n";
+                if(!inventoryFile.empty())readSlot(inventoryFile,scene);
+            }else{
+                const uint32_t previewSeed=explicitSeed.value_or(dungeon::generateRunSeed());
+                std::cout<<"Preview dungeon seed "<<previewSeed<<" ("<<size.width<<" x "<<size.depth<<" m)\n";
+                scene.startDungeon(previewSeed,size.width,size.depth,chamber,startLamp,expanded);
+                if(!inventoryFile.empty())readSlot(inventoryFile,scene);
+            }
             dungeonPreview(scene,renderer,window,output,previewSeconds,fraction,pan,pitch);
         }else preview(scene,renderer,window,output);
         return 0;
@@ -944,18 +966,39 @@ int main(int argc,char** argv) try {
         else {area.reset();defineRoom=true;}
     }
     auto startScene=[&](float w,float d){
-        const uint32_t runSeed=explicitSeed.value_or(dungeon::generateRunSeed());
-        std::cout<<"Starting dungeon seed "<<runSeed<<" for playspace "<<w<<" x "<<d<<" m"<<std::endl;
         if(recording){
+            const uint32_t runSeed=explicitSeed.value_or(dungeon::generateRunSeed());
+            std::cout<<"Starting navigation seed "<<runSeed<<" for playspace "<<w<<" x "<<d<<" m"<<std::endl;
             scene.startNavigation(runSeed,w,d,chamber);
             const char* reference=xr.baseFloor.referenceSpaceType==XR_REFERENCE_SPACE_TYPE_STAGE?"STAGE":
                 xr.baseFloor.referenceSpaceType==XR_REFERENCE_SPACE_TYPE_LOCAL_FLOOR_EXT?"LOCAL_FLOOR":"LOCAL";
             recording->begin(runSeed,w,d,reference,xr.definedOrigin.value_or(hands::Pose{}));
+        }else if(directDungeon){
+            const uint32_t runSeed=explicitSeed.value_or(dungeon::generateRunSeed());
+            std::cout<<"Starting dungeon seed "<<runSeed<<" for playspace "<<w<<" x "<<d<<" m"<<std::endl;
+            scene.startDungeon(runSeed,w,d,chamber,startLamp,expanded);
+            restore();
+        }else{
+            // Normal game start enters the unified City Hub (rolling random weather on load/start!).
+            scene.startCityHub(w,d,explicitSeed,startLamp,expanded,cityDistrict);
+            if(!inventoryFile.empty()){
+                restore();
+            }else if(!explicitSeed){
+                try{
+                    const auto slot=defaultSlot();
+                    if(fs::exists(slot))readSlot(slot,scene);
+                }catch(const std::exception& e){
+                    std::cerr<<"Save slot auto-load skipped: "<<e.what()<<'\n';
+                }
+            }
+            if(explicitWeather && scene.inCity())scene.setCityWeather(*explicitWeather);
+            std::cout<<"Starting City Hub seed "<<scene.citySeed()<<" ("<<w<<" x "<<d<<" m)"<<std::endl;
         }
-        else{scene.startDungeon(runSeed,w,d,chamber,startLamp,expanded);restore();}
     };
     xr.autoBounds=dungeonMode && !area && !recording;
     int previousChamber=-1;
+    int previousCityDistrict=-1;
+    bool wasInDungeon=false;
     bool completed=false;
     bool requested=false,menuQuit=false;
 #ifdef __ANDROID__
@@ -990,7 +1033,7 @@ int main(int argc,char** argv) try {
                     xr.mapped=true;
                 }else if(!map && !xr.roomMap.failedPartial() && !xr.requestedCalibration && stage){
                     xr.setup.reset();xr.roomMap.reset();xr.definedOrigin.reset();
-                    if(scene.inDungeon()){scene.resizeDungeon(stage->width,stage->depth);scene.finishRoomSetup();}
+                    if(scene.inDungeon() || scene.inCity()){scene.resizeDungeon(stage->width,stage->depth);scene.finishRoomSetup();}
                     else startScene(stage->width,stage->depth);
                     std::cout<<"Using OpenXR stage bounds "<<stage->width<<" x "<<stage->depth<<" m"<<std::endl;
                 }else xr.defineRoom();
@@ -998,7 +1041,7 @@ int main(int argc,char** argv) try {
 #endif
             if(xr.setup && xr.setup->result){
                 auto room=*xr.setup->result;xr.definedOrigin=room.origin;xr.setOrigin(room.origin);xr.reset(scene);xr.setup.reset();
-                if(scene.inDungeon()){scene.resizeDungeon(room.area.width,room.area.depth);scene.finishRoomSetup();}
+                if(scene.inDungeon() || scene.inCity()){scene.resizeDungeon(room.area.width,room.area.depth);scene.finishRoomSetup();}
                 else startScene(room.area.width,room.area.depth);
 #ifdef __ANDROID__
                 if(xr.mapped && xr.roomMap.result)scene.setPhysicalRoom(*xr.roomMap.result,room.origin.p);
@@ -1006,7 +1049,7 @@ int main(int argc,char** argv) try {
 #endif
                 std::cout<<"Defined room "<<room.area.width<<" x "<<room.area.depth<<" m"<<std::endl;
             }
-            if(dungeonMode && !scene.inDungeon() && !xr.setup && xr.state==XR_SESSION_STATE_FOCUSED){
+            if(dungeonMode && !scene.inDungeon() && !scene.inCity() && !xr.setup && xr.state==XR_SESSION_STATE_FOCUSED){
 #ifdef __ANDROID__
                 if(!area && !defineRoom && xr.readRoomMap())continue;
 #endif
@@ -1033,9 +1076,20 @@ int main(int argc,char** argv) try {
                     std::cerr<<"Save slot: "<<e.what()<<'\n';
                 }
             }
+            if(scene.inDungeon()!=wasInDungeon){
+                wasInDungeon=scene.inDungeon();
+                previousChamber=-1;previousCityDistrict=-1;
+                if(!recording && scene.hubLoopEnabled()){
+                    try{writeSlot(inventoryFile.empty()?defaultSlot():inventoryFile,scene);}catch(...){}
+                }
+            }
             if(scene.inDungeon() && previousChamber!=scene.chamber()){
                 previousChamber=scene.chamber();
                 std::cout<<"Chamber "<<previousChamber<<"  "<<scene.districtName()<<std::endl;
+            }
+            if(scene.inCity() && previousCityDistrict!=scene.cityDistrict()){
+                previousCityDistrict=scene.cityDistrict();
+                std::cout<<"City District "<<previousCityDistrict<<"  "<<scene.districtName()<<std::endl;
             }
             if(scene.dungeonComplete() && !completed){completed=true;std::cout<<"Ossuary traversal complete."<<std::endl;}
         }
@@ -1045,6 +1099,11 @@ int main(int argc,char** argv) try {
 #ifdef __ANDROID__
     xr.video.reset();
 #endif
-    if(!recording && !menuQuit && !inventoryFile.empty() && (!dungeonMode || scene.inDungeon()))writeSlot(inventoryFile,scene);
+    if(!recording && !menuQuit && (!dungeonMode || scene.inDungeon() || scene.inCity())){
+        if(!inventoryFile.empty())writeSlot(inventoryFile,scene);
+        else if(scene.hubLoopEnabled()){
+            try{writeSlot(defaultSlot(),scene);}catch(...){}
+        }
+    }
     return 0;
 } catch(const std::exception& e) {std::cerr<<"Vesper controls: "<<e.what()<<'\n';return 1;}

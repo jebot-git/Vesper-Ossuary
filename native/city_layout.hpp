@@ -134,6 +134,15 @@ struct PortalTransform {
     }
 };
 
+struct FloorGateAnchor {
+    int floor = 0;               // 0..7 (displayed as Roman numerals I..VIII)
+    Vec3 position{};             // Grounded base position on the raised forecourt kerb
+    Vec3 glyphCenter{};          // Reachable chest-height touch/sigil center (~y = 1.14 m)
+    Vec3 standPosition{};        // Nearest walkable floor point directly in front of this glyph
+    Vec3 forward{1, 0, 0};       // Inward unit normal facing toward the player in the forecourt
+    float interactRadius = 0.18f;
+};
+
 struct CityDistrict {
     int index = 0;
     DistrictKind kind = DistrictKind::HighStreet;
@@ -157,6 +166,13 @@ struct CityDistrict {
     Vec3 ossuaryPortalCenter{};
     Vec3 ossuaryPortalInward{0, 0, 1};
     float ossuaryPortalHalfWidth = 0.85f;
+    Vec3 ossuaryPortalTriggerCenter{};
+    float ossuaryPortalTriggerRadius = 0.34f;
+    std::array<FloorGateAnchor, 8> floorGates{};
+    bool hasStorageChest = false;
+    Vec3 storageChestPos{};
+    Vec3 storageChestForward{0, 0, -1};
+    Vec3 storageChestStandPos{};
     Vec3 fountainCenter{};
     bool hasFountainCourt = false;
     Vec3 defaultSpawn{};
@@ -683,6 +699,42 @@ class CityLayout {
             d.ossuaryPortalCenter = toWorld(-hu_ - sw, 0.f, 0.08f);
             d.ossuaryPortalInward = dirToWorld(1.f, 0.f);
             d.ossuaryPortalHalfWidth = std::clamp(0.72f * hv_, 0.68f, 1.15f);
+            // Walkable Dungeon Entry Portal trigger right at the central forecourt brink.
+            d.ossuaryPortalTriggerCenter = toWorld(-hu_ + 0.08f, 0.f, 0.f);
+            d.ossuaryPortalTriggerRadius = std::clamp(0.30f * hv_, 0.24f, 0.44f);
+
+            // Eight diegetic Floor Gate Glyph Alcoves (I..VIII) seated along the raised West
+            // forecourt kerb flanking the central Ossuary Portal — 100% outside walkable aisles
+            // yet comfortably within natural 1-arm VR reach even inside a 1.40x2.20 m Guardian!
+            // Floors I..IV flank the North side (-v); Floors V..VIII flank the South side (+v).
+            const float innerV = std::clamp(0.30f * hv_, 0.27f, 0.44f);
+            const float outerV = std::clamp(0.88f * hv_, 0.72f, 1.32f);
+            for (int f = 0; f < 8; ++f) {
+                const bool northFlank = (f < 4);
+                const int idxInFlank = northFlank ? f : (f - 4);
+                const float frac = float(idxInFlank) / 3.f;
+                const float vPos = northFlank ? -(innerV + (outerV - innerV) * frac)
+                                              : +(innerV + (outerV - innerV) * frac);
+                FloorGateAnchor fg{};
+                fg.floor = f;
+                fg.position = toWorld(-hu_ - 0.15f, vPos, 0.08f);
+                fg.glyphCenter = toWorld(-hu_ - 0.12f, vPos, 1.14f);
+                fg.standPosition = toWorld(-hu_ + 0.09f, std::clamp(vPos, -hv_ + 0.08f, hv_ - 0.08f), 0.f);
+                fg.forward = dirToWorld(1.f, 0.f);
+                fg.interactRadius = 0.18f;
+                d.floorGates[size_t(f)] = fg;
+            }
+
+            // Dedicated grounded 20-Slot City Storage Chest Anchor on the raised South sanctuary
+            // apron: strictly clear of physical walking lanes & open gates even at 1.40x2.20 m,
+            // with comfortable 0.38 m arm reach from storageChestStandPos!
+            const float chestU = -0.72f * hu_;
+            const float chestV = hv_ + 0.24f;
+            d.hasStorageChest = true;
+            d.storageChestPos = toWorld(chestU, chestV, 0.08f);
+            d.storageChestForward = dirToWorld(0.f, -1.f);
+            d.storageChestStandPos = toWorld(chestU, hv_ - 0.14f, 0.f);
+
             d.defaultSpawn = toWorld(uLane, 0.f);
             d.defaultLookDir = dirToWorld(-1.f, 0.f);
             finalizeDistrict(d, {&d.room.entry, &d.room.exit}, visualExtra);
@@ -845,6 +897,16 @@ public:
     // Strict zero-encounter invariant.
     static constexpr int encounterCount() noexcept { return 0; }
     static constexpr int enemyCount() noexcept { return 0; }
+
+    // City Hub Ossuary Gate Area & 20-Slot Storage Chest anchors (District 4).
+    static constexpr int storageChestDistrict() noexcept { return int(DistrictKind::OssuaryGate); }
+    Vec3 storageChestPos() const noexcept { return districts_[storageChestDistrict()].storageChestPos; }
+    Vec3 storageChestForward() const noexcept { return districts_[storageChestDistrict()].storageChestForward; }
+    Vec3 storageChestStandPos() const noexcept { return districts_[storageChestDistrict()].storageChestStandPos; }
+    const std::array<FloorGateAnchor, 8>& floorGates() const noexcept { return districts_[storageChestDistrict()].floorGates; }
+    Vec3 dungeonEntryPortalPos() const noexcept { return districts_[storageChestDistrict()].ossuaryPortalTriggerCenter; }
+    Vec3 dungeonEntryPortalInward() const noexcept { return districts_[storageChestDistrict()].ossuaryPortalInward; }
+    float dungeonEntryPortalTriggerRadius() const noexcept { return districts_[storageChestDistrict()].ossuaryPortalTriggerRadius; }
 
     // Pure 1:1 rigid stage-to-world transform (matching controls_xr.cpp / dungeon_layout.hpp).
     Vec3 stageToWorld(Vec3 stage) const noexcept {

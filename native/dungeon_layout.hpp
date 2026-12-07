@@ -610,6 +610,7 @@ public:
     static constexpr int addressLimit=bossArenaBase+bossArenaCount;
     static constexpr int finalRoom=bossArenaBase+7;
     static constexpr int bossArenaRoom(int floor){return bossArenaBase+floor;}
+    static constexpr int startingRoomForFloor(int floor){return roomId(floor<0?0:(floor>=bossArenaCount?bossArenaCount-1:floor),0);}
     static constexpr bool isBossArena(int id){return id>=bossArenaBase && id<bossArenaBase+bossArenaCount;}
     static constexpr int bossFloor(int id){return isBossArena(id)?(id-bossArenaBase):-1;}
     static constexpr bool junction(int id){return id>=junctionBase && id<parallelBase;}
@@ -716,7 +717,9 @@ public:
         return {first+1+(n>=10?equivalent[n-10]:n),total};
     }
     int nextRoom(int id)const{
-        if(isBossArena(id)){const int d=id-bossArenaBase;return d==7?-1:roomId(d+1,0);}
+        // Boss Arenas terminate each single-floor delve with a Return Portal back to the City
+        // (never direct floor-to-floor descent into floor + 1).
+        if(isBossArena(id))return -1;
         if(auto it=streetNext.find(id);it!=streetNext.end())return it->second;
         if(isAnnex(id))return blindEnd(id)?-1:annexExit.at(id);
         if(id>=landmarkCount){
@@ -736,7 +739,7 @@ public:
         if(id>=landmarkCount)return ordinal(id)?id-16:roomId(district(id),(id-landmarkCount)%2?8:0);
         const int n=slot(id),d=district(id);
         if(n==1 || n==9){const int wing=2*d+(n==9);return passage(wing,counts[wing]-1);}
-        if(n==0)return d?bossArenaRoom(d-1):-1;
+        if(n==0)return -1;
         if(n==10 || n==13)return roomId(d,n==10?1:6);
         return roomId(d,n-1);
     }
@@ -763,7 +766,7 @@ public:
     }
     SpecialRoomGlyph doorwayGlyph(int fromRoom,int destRoom,bool isExitGate=false) const {
         if(destRoom<0){
-            return (isExitGate && fromRoom==finalRoom)?SpecialRoomGlyph::NextFloor:SpecialRoomGlyph::None;
+            return (isExitGate && isBossArena(fromRoom))?SpecialRoomGlyph::NextFloor:SpecialRoomGlyph::None;
         }
         if(fromRoom>=0){
             const int fromFloor=district(fromRoom),destFloor=district(destRoom);
@@ -874,7 +877,7 @@ public:
     void enter(int roomIndex,bool completed=false){
         if(!containsRoom(roomIndex))throw std::out_of_range("Unknown dungeon chamber");
         if(completed&&roomIndex!=finalRoom)throw std::invalid_argument("Only the final chamber can hold a completed descent");
-        returnAnchor.reset();finished=completed;arrivedFromRoom=-1;load(roomIndex);
+        returnAnchor.reset();finished=completed;returnToCity=false;arrivedFromRoom=-1;load(roomIndex);
     }
     const BodyTraversal& traversal()const{return body;}
     void restoreTraversal(bool far,float lift){
@@ -908,7 +911,13 @@ public:
     int crossroadDoor(int id)const{auto it=crossLinks.find(id);return it==crossLinks.end()?-1:it->second;}
     const std::vector<Vec3>& stageBranchPath(int roomIndex) const{return spurs.at(roomIndex);}
     int index() const{return current;}
+    int currentFloor() const noexcept{return district(current);}
     bool complete() const{return finished;}
+    bool returnToCityRequested() const noexcept{return returnToCity;}
+    void clearReturnToCityRequest() noexcept{returnToCity=false;}
+    bool bossReturnPortalActive() const noexcept{return active.bossArena && !bossGateSealed(active.bossFloor);}
+    Vec3 bossReturnPortalCenter() const noexcept{return active.exit.center;}
+    Vec3 bossReturnPortalOutward() const noexcept{return active.exit.forward;}
     uint64_t revision() const{return version;}
     static constexpr bool isSpiralStairRoom(int id){
         if(junction(id) || isAnnex(id) || parallel(id) || !gallery(id))return false;
@@ -1176,6 +1185,7 @@ private:
             if(target>=0){
                 const int fromRoom=current;
                 finished=false;
+                returnToCity=false;
                 // The receiving end, rather than the source port's label,
                 // determines which end of its main route we enter.
                 load(target,nextRoom(target)==current);
@@ -1184,7 +1194,12 @@ private:
                 feet=active.closest(next);
                 changed=true;
             }else{
-                if(forward && current==finalRoom)finished=true;
+                if(forward && active.bossArena && !bossGateSealed(active.bossFloor)){
+                    returnToCity=true;
+                    if(current==finalRoom)finished=true;
+                }else if(forward && current==finalRoom){
+                    finished=true;
+                }
                 if(next.x!=old.x||next.z!=old.z || active.obstacle.kind!=BodyMove::Walk)feet=active.walk(feet,next);
             }
         }
@@ -1238,7 +1253,7 @@ private:
     float gainX=1,gainZ=1;
     int current=0,turn=0,arrivedFromRoom=-1;
     uint64_t version=0;
-    bool finished=false,canAdvance=false,canRetreat=false,canBranch=false,crossingDeferred=false;
+    bool finished=false,returnToCity=false,canAdvance=false,canRetreat=false,canBranch=false,crossingDeferred=false;
     mutable int jambDeferredGate=-1;
     float width=0,margin=0,dockDelay=0;
     bool cabinArmed=true,restoredCar=false,approachUpper=false;

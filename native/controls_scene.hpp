@@ -35,8 +35,8 @@ inline constexpr size_t modelBatch(std::string_view path){
     if(path=="player/trail-sack.glb")return sackBatch;
     return wardBatch;
 }
-inline constexpr size_t combatEffectBatch=5,playerEffectBatch=6,retroEffectBatch=7,meleeCueBatch=8,menuBatch=9,phantomWallBatch=10,playerRuneBatch=11,playerHeldBatch=12;
-using SceneBatches=std::array<iron::WorldMesh,playerHeldBatch+1>;
+inline constexpr size_t combatEffectBatch=5,playerEffectBatch=6,retroEffectBatch=7,meleeCueBatch=8,menuBatch=9,phantomWallBatch=10,playerRuneBatch=11,playerHeldBatch=12,volumetricBatch=13;
+using SceneBatches=std::array<iron::WorldMesh,volumetricBatch+1>;
 struct PhysicalRoom;
 struct LookingGlass;
 struct DungeonArt;
@@ -101,6 +101,8 @@ public:
     std::optional<iron::Vec3> weaponSupportGripWorld(int hand) const;
     std::optional<iron::Vec3> heldWeaponHiltWorld(int hand) const;
     std::optional<iron::Vec3> heldWeaponTipWorld(int hand) const;
+    std::optional<iron::Vec3> heldWeaponMuzzleWorld(int hand) const;
+    std::optional<iron::Vec3> heldWeaponLoadSlotWorld(int hand) const;
     float heldWeaponBladeFlexM(int hand) const;
     bool mimicActive() const;
     std::optional<iron::Vec3> mimicCenterWorld() const;
@@ -286,6 +288,68 @@ public:
     int arenaCoverBlockedProjectiles() const;
     int arenaCoverShatteredCount() const;
     size_t arenaCoverDebrisCount() const;
+
+    // Unified City Hub <-> Dungeon Delve Gameplay Loop
+    static constexpr size_t kCityStorageSlots = 20;
+    void startCityHub(float width, float depth,
+                      std::optional<uint32_t> explicitCitySeed = std::nullopt,
+                      std::optional<LampKind> startingLamp = LampKind::WatchBeam,
+                      bool expanded = false, int district = 0);
+    bool inCity() const;
+    bool inCityHub() const { return inCity(); }
+    bool hubLoopEnabled() const;
+    uint32_t citySeed() const;
+    OutdoorWeather cityWeather() const;
+    void setCityWeather(OutdoorWeather weather);
+    OutdoorWeather rollCityWeather();
+    int cityDistrict() const;
+    void enterCityDistrict(int district);
+    size_t cityPropCount() const;
+
+    // Ossuary Gate Floor Selection & Single-Floor Delve
+    uint8_t unlockedFloorMask() const;
+    bool isFloorUnlocked(int floor) const;
+    int selectedGateFloor() const;
+    bool selectGateFloor(int floor);
+    bool enterFloorFromCity(int floor);
+    uint32_t floorSeed(int floor) const;
+    int currentDelveFloor() const;
+    std::optional<iron::Vec3> cityFloorGatePosition(int floor) const;
+    std::optional<iron::Vec3> cityDungeonEntryPortalPosition() const;
+    bool bossReturnPortalActive() const;
+    std::optional<iron::Vec3> bossReturnPortalPosition() const;
+    void returnToCity(bool fromDeath = false);
+
+    // Single Ghost Tombstone Corpse-Run
+    bool ghostTombstoneActive() const;
+    int ghostTombstoneFloor() const;
+    uint32_t ghostTombstoneSeed() const;
+    int ghostTombstoneRoom() const;
+    std::optional<iron::Vec3> ghostTombstonePosition() const;
+    size_t ghostTombstoneItemCount() const;
+    std::vector<std::string> ghostTombstoneItemKeys() const;
+    bool ghostTombstoneVisibleInCurrentRoom() const;
+    bool recoverGhostTombstone();
+
+    // Persistent 20-Slot City Storage Chest
+    size_t cityStorageSlotCount() const;
+    size_t cityStorageOccupiedCount() const;
+    bool cityStorageSlotOccupied(size_t slot) const;
+    std::string cityStorageSlotKey(size_t slot) const;
+    int cityStorageSlotDurability(size_t slot) const;
+    std::optional<iron::Vec3> cityStorageChestPosition() const;
+    std::optional<iron::Vec3> cityStorageSlotWorldPos(size_t slot) const;
+    bool cityStorageDeposit(int hand, int slot = -1);
+    bool cityStorageWithdraw(int hand, int slot);
+
+    // Volumetric light & PSX/Saturn pure-asset inspection
+    size_t dynamicVolumetricVertexCount() const;
+    size_t legacyAssetDrawsLastFrame() const;
+    bool psxCityStorageChestLoaded() const;
+    float cityStorageChestOpenProgress() const;
+    float cityStorageChestFrame() const;
+    bool psxPlayerArmsLoaded() const;
+    std::optional<iron::Vec3> psxPlayerArmSurfaceCentroid(int side, std::string_view surfaceName) const;
 private:
     struct State;
     std::unique_ptr<State> state;

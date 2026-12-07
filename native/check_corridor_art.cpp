@@ -1979,28 +1979,181 @@ int main(int argc,char** argv)try{
                                 throw std::runtime_error("Boss Arena stone column missing solid masonry face");
                         }
                     }
-                    // 3. Verify sealed wrought-iron gate + crimson-brass seal physically blocks descent archway!
+                    // 3. Verify sealed wrought-iron gate + crimson-brass seal physically blocks archway
+                    //    and volumetric chandelier/window cones are present (zero Return Portal column yet!).
                     const auto& ex=sealedRoom.exit;
                     if(!hits(sealedArt.mesh,ex.center+up*1.26f-ex.forward*.22f,ex.center+up*1.26f+ex.forward*.04f))
-                        throw std::runtime_error("Sealed Boss Arena descent gate missing crimson-brass seal / bars");
+                        throw std::runtime_error("Sealed Boss Arena gate missing crimson-brass seal / bars");
                     if(!hits(sealedArt.mesh,ex.center+up*.76f-ex.forward*.22f,ex.center+up*.76f+ex.forward*.04f))
-                        throw std::runtime_error("Sealed Boss Arena descent gate missing lower wrought-iron crossbar");
-                    // 4. Unlock gate & verify archway opens 100% cleanly!
+                        throw std::runtime_error("Sealed Boss Arena gate missing lower wrought-iron crossbar");
+                    bool hasChandHalo=false,hasWinBeam=false,hasSealedPortal=false;
+                    std::vector<iron::WorldVertex> arenaHalos,arenaWins;
+                    for(const auto& v:sealedArt.volumetric){
+                        if(std::abs(v.textured-14.f)<.5f){hasChandHalo=true;arenaHalos.push_back(v);}
+                        if(std::abs(v.textured-13.f)<.5f){hasWinBeam=true;arenaWins.push_back(v);}
+                        if(std::abs(v.textured-15.f)<.5f)hasSealedPortal=true;
+                    }
+                    if(!hasChandHalo)throw std::runtime_error("Boss Arena missing cathedral chandelier volumetric halo (glow=14)");
+                    if(!hasWinBeam)throw std::runtime_error("Boss Arena missing window volumetric lightbeams (glow=13)");
+                    if(hasSealedPortal)throw std::runtime_error("Sealed Boss Arena unexpectedly emitted Return Portal volumetric column");
+                    // Verify EVERY Boss Arena glow=14 emitter (chandelier + twin braziers) is a compact,
+                    // roughly symmetric 6-plane radial halo (36 verts each) with ZERO downward spotlight cone!
+                    if(arenaHalos.size()%36u!=0u || arenaHalos.size()<108u)
+                        throw std::runtime_error("Boss Arena glow=14 volumetric halos must be 36-vert icosahedral clusters");
+                    for(size_t off=0;off<arenaHalos.size();off+=36u){
+                        Vec3 lo{1e8f,1e8f,1e8f},hi{-1e8f,-1e8f,-1e8f};
+                        float minU=1e8f,maxU=-1e8f,minV=1e8f,maxV=-1e8f;
+                        for(size_t k=0;k<36u;++k){
+                            const auto& p=arenaHalos[off+k];
+                            lo={std::min(lo.x,p.position.x),std::min(lo.y,p.position.y),std::min(lo.z,p.position.z)};
+                            hi={std::max(hi.x,p.position.x),std::max(hi.y,p.position.y),std::max(hi.z,p.position.z)};
+                            minU=std::min(minU,p.u);maxU=std::max(maxU,p.u);
+                            minV=std::min(minV,p.v);maxV=std::max(maxV,p.v);
+                        }
+                        const float dx=hi.x-lo.x,dy=hi.y-lo.y,dz=hi.z-lo.z;
+                        const float horiz=std::max(dx,dz);
+                        if(minU>.01f || maxU<.99f || minV>.01f || maxV<.99f)
+                            throw std::runtime_error("Boss Arena glow=14 halo missing [0,1]^2 radial quad UVs");
+                        if(dy>horiz*1.15f || horiz>dy*1.75f || dy<0.40f || dy>2.60f)
+                            throw std::runtime_error("Boss Arena glow=14 halo has elongated directional cone aspect ratio");
+                    }
+                    // Verify Boss Arena chandelier halo stays centered high around the wheel (never dropping to floor!).
+                    {
+                        const float floorY=sealedRoom.height(sealedRoom.bossSpawnPoint.x,sealedRoom.bossSpawnPoint.z);
+                        bool foundChandelier=false;
+                        for(size_t off=0;off<arenaHalos.size();off+=36u){
+                            Vec3 lo{1e8f,1e8f,1e8f},hi{-1e8f,-1e8f,-1e8f};
+                            for(size_t k=0;k<36u;++k){
+                                const auto& p=arenaHalos[off+k].position;
+                                lo={std::min(lo.x,p.x),std::min(lo.y,p.y),std::min(lo.z,p.z)};
+                                hi={std::max(hi.x,p.x),std::max(hi.y,p.y),std::max(hi.z,p.z)};
+                            }
+                            const Vec3 ctr=(lo+hi)*.5f;
+                            if(std::hypot(ctr.x-sealedRoom.bossSpawnPoint.x,ctr.z-sealedRoom.bossSpawnPoint.z)<.25f){
+                                foundChandelier=true;
+                                if(lo.y<floorY+1.5f)
+                                    throw std::runtime_error("Boss Arena chandelier glow=14 halo dropped into floor cone");
+                            }
+                        }
+                        if(!foundChandelier)
+                            throw std::runtime_error("Boss Arena missing centered chandelier glow=14 radial halo");
+                    }
+                    // 4. Unlock gate & verify archway opens 100% cleanly + Return Portal volumetric column activates!
                     if(!g.unlockBossGate(d))throw std::runtime_error("unlockBossGate failed in art audit");
                     const auto& openRoom=g.room();
                     audit(openRoom,low,high,true);
                     const auto openArt=vr::buildDungeonArt(openRoom);
                     for(float y:{.45f,.76f,1.26f,1.60f,1.92f}){
                         if(hits(openArt.mesh,ex.center+up*y-ex.forward*.22f,ex.center+up*y+ex.forward*.08f))
-                            throw std::runtime_error("Unlocked Boss Arena descent archway remained obstructed");
+                            throw std::runtime_error("Unlocked Boss Arena Return Portal archway remained obstructed");
                     }
+                    bool hasOpenPortalVol=false;
+                    for(const auto& v:openArt.volumetric){
+                        if(std::abs(v.textured-15.f)<.5f)hasOpenPortalVol=true;
+                    }
+                    if(!hasOpenPortalVol)
+                        throw std::runtime_error("Unlocked Boss Arena missing Return Portal volumetric light column (glow=15)");
                     ++arenasAudited;
                 }
             }
         }
         if(arenasAudited!=128)throw std::runtime_error("Boss Arena art audit covered unexpected count");
     }
-    std::cout<<checked<<" corridor charts + 128 Boss Arenas, thresholds clear, walls and vaults continuous, "
+    // Volumetric Lightbeams Audit across intact & broken gothic windows in all 3 OutdoorWeather modes
+    // + indoor wall sconces (glow=13 window shafts, glow=14 sconce/lamp cones):
+    {
+        using namespace dungeon;
+        DungeonLayout g(137u,{2.4f,2.4f},false);
+        g.enter(0);
+        const auto& room0=g.room();
+        int intactWindowsChecked=0,brokenWindowsChecked=0;
+        std::array<Vec3,3> weatherTint{};
+        for(int wi=0;wi<3;++wi){
+            const auto weather=static_cast<vr::OutdoorWeather>(wi);
+            const auto intactArt=vr::buildDungeonArt(room0,false,false,false,-1,0u,{},false,false,137u,weather);
+            const auto brokenArt=vr::buildDungeonArt(room0,false,false,false,-1,6u,{},false,false,137u,weather);
+            int intactWinVerts=0,brokenWinVerts=0,sconceVerts=0;
+            Vec3 intactSum{},brokenSum{};
+            Vec3 winLo{1e8f,1e8f,1e8f},winHi{-1e8f,-1e8f,-1e8f};
+            std::vector<iron::WorldVertex> sconceHalos;
+            for(const auto& v:intactArt.volumetric){
+                if(!std::isfinite(v.position.x)||!std::isfinite(v.position.y)||!std::isfinite(v.position.z))
+                    throw std::runtime_error("Non-finite volumetric vertex in indoor room");
+                if(v.u<-1e-4f || v.u>1.0001f || v.v<-1e-4f || v.v>1.0001f)
+                    throw std::runtime_error("Volumetric UV outside [0, 1] in indoor room");
+                if(std::abs(v.textured-13.f)<.5f){
+                    ++intactWinVerts;intactSum=intactSum+v.color;
+                    winLo={std::min(winLo.x,v.position.x),std::min(winLo.y,v.position.y),std::min(winLo.z,v.position.z)};
+                    winHi={std::max(winHi.x,v.position.x),std::max(winHi.y,v.position.y),std::max(winHi.z,v.position.z)};
+                }
+                if(std::abs(v.textured-14.f)<.5f){++sconceVerts;sconceHalos.push_back(v);}
+            }
+            for(const auto& v:brokenArt.volumetric){
+                if(std::abs(v.textured-13.f)<.5f){++brokenWinVerts;brokenSum=brokenSum+v.color;}
+            }
+            if(intactWinVerts==0)throw std::runtime_error("Intact gothic window missing volumetric lightbeam shafts (glow=13)");
+            if(brokenWinVerts==0)throw std::runtime_error("Broken gothic window missing volumetric lightbeam shafts (glow=13)");
+            if(sconceVerts==0)throw std::runtime_error("Indoor wall sconce missing volumetric halo (glow=14)");
+            // Verify directional gothic window god-rays still project slanted into the room:
+            if(std::hypot(winHi.x-winLo.x,winHi.z-winLo.z)<.65f || (winHi.y-winLo.y)<.50f)
+                throw std::runtime_error("Gothic window glow=13 volumetric shaft lost slanted directional projection");
+            // Verify every indoor wall sconce glow=14 emitter is a compact spherical radial halo (no downward cone!):
+            if(sconceHalos.size()%36u!=0u)
+                throw std::runtime_error("Indoor wall sconce glow=14 halo vertex count not multiple of 36");
+            for(size_t off=0;off<sconceHalos.size();off+=36u){
+                Vec3 lo{1e8f,1e8f,1e8f},hi{-1e8f,-1e8f,-1e8f};
+                for(size_t k=0;k<36u;++k){
+                    const auto& p=sconceHalos[off+k].position;
+                    lo={std::min(lo.x,p.x),std::min(lo.y,p.y),std::min(lo.z,p.z)};
+                    hi={std::max(hi.x,p.x),std::max(hi.y,p.y),std::max(hi.z,p.z)};
+                }
+                const float dx=hi.x-lo.x,dy=hi.y-lo.y,dz=hi.z-lo.z;
+                const float mn=std::min({dx,dy,dz}),mx=std::max({dx,dy,dz});
+                if(mn<.40f || mx/mn>1.25f)
+                    throw std::runtime_error("Indoor wall sconce glow=14 halo lost compact spherical symmetry");
+            }
+            const Vec3 intactAvg=intactSum*(1.f/float(intactWinVerts));
+            const Vec3 brokenAvg=brokenSum*(1.f/float(brokenWinVerts));
+            if(iron::length(brokenAvg)<=iron::length(intactAvg))
+                throw std::runtime_error("Broken window volumetric beam did not brighten relative to intact stained glass");
+            weatherTint[size_t(wi)]=intactAvg;
+            ++intactWindowsChecked;++brokenWindowsChecked;
+        }
+        // Verify MistyDay pearl daylight is distinctly warmer/brighter than MoonlitNight/RainyStorm window beams.
+        if(weatherTint[0].x<=weatherTint[1].x+.15f || weatherTint[0].x<=weatherTint[2].x+.15f)
+            throw std::runtime_error("Window volumetric beam tint did not vary meaningfully across OutdoorWeather modes");
+        if(intactWindowsChecked!=3 || brokenWindowsChecked!=3)
+            throw std::runtime_error("Incomplete weather volumetric window audit");
+        // Also audit outdoor parapet lanterns to confirm compact spherical glow=14 radial halos (zero downward cones).
+        int outdoorRoomsChecked=0;
+        for(int wing=0;wing<6 && outdoorRoomsChecked<3;++wing){
+            const int ri=DungeonLayout::passage(wing,10);
+            if(!g.containsRoom(ri))continue;
+            g.enter(ri);
+            if(!g.room().outdoors)continue;
+            const auto outArt=vr::buildDungeonArt(g.room(),false,false,false,-1,0u,{},false,false,137u,vr::OutdoorWeather::MoonlitNight);
+            std::vector<iron::WorldVertex> outHalos;
+            for(const auto& v:outArt.volumetric)if(std::abs(v.textured-14.f)<.5f)outHalos.push_back(v);
+            if(outHalos.empty() || outHalos.size()%36u!=0u)
+                throw std::runtime_error("Outdoor parapet lantern missing 36-vert glow=14 radial halo");
+            for(size_t off=0;off<outHalos.size();off+=36u){
+                Vec3 lo{1e8f,1e8f,1e8f},hi{-1e8f,-1e8f,-1e8f};
+                for(size_t k=0;k<36u;++k){
+                    const auto& p=outHalos[off+k].position;
+                    lo={std::min(lo.x,p.x),std::min(lo.y,p.y),std::min(lo.z,p.z)};
+                    hi={std::max(hi.x,p.x),std::max(hi.y,p.y),std::max(hi.z,p.z)};
+                }
+                const float dx=hi.x-lo.x,dy=hi.y-lo.y,dz=hi.z-lo.z;
+                const float mn=std::min({dx,dy,dz}),mx=std::max({dx,dy,dz});
+                if(mn<.40f || mx/mn>1.25f)
+                    throw std::runtime_error("Outdoor parapet lantern glow=14 halo lost compact spherical symmetry");
+            }
+            ++outdoorRoomsChecked;
+        }
+        if(outdoorRoomsChecked==0)
+            throw std::runtime_error("Outdoor parapet lantern volumetric audit found no outdoor rooms");
+    }
+    std::cout<<checked<<" corridor charts + 128 Boss Arenas + volumetric lightbeams, thresholds clear, walls and vaults continuous, "
              <<low<<"-"<<high<<" static triangles\n";
     return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

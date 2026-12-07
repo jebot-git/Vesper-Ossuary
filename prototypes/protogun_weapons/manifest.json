@@ -1,0 +1,1337 @@
+{
+  "set_id": "protogun_weapons",
+  "title": "Protogun Final 12 Alternate Weapons (6 Pistols + 6 Swords, PSX / Sega Saturn MD3)",
+  "description": "Final 6 gothic-infirmary pistols/revolvers (mapped 1-to-1 onto all 6 game pistol balance slots {4,5,6,8,10,12}, with animated swing-out cylinders and accurate multi-barrel recessed dark bores: 6-bore Maul-Revolver, 3-bore Ivory Chimera, 2-bore Skeletor, and 1-bore Relic/Flintover/Dredvolver) plus 6 Gorn-style flexible-blade swords converted from /home/blux/Downloads/protogun into native Vesper MD3 + 256x256 uncompressed 32-bit RGB555/Bayer4x4 TGA.",
+  "source_dir": "/home/blux/Downloads/protogun",
+  "style": "sega_saturn_psx_rgb555_bayer4x4",
+  "coordinate_convention": {
+    "md3_space": "+X forward, +Y left, +Z up, 32 units = 1 m",
+    "native_engine_space": "+X right, +Y up, -Z forward (vesper::md3::Model)",
+    "grip_origin": "tag_grip = (0, 0, 0)"
+  },
+  "balance_pistol_capacities": [
+    4,
+    5,
+    6,
+    8,
+    10,
+    12
+  ],
+  "counts": {
+    "pistols": 6,
+    "swords": 6,
+    "retired_pistols": 2,
+    "omitted_rifles": 2,
+    "total_converted": 12
+  },
+  "audit_sheets": {
+    "pistols": "review/protogun-pistols-audit.jpg",
+    "swords": "review/protogun-swords-audit.jpg"
+  },
+  "retired_pistols": [
+    {
+      "previous_id": "pistol_02_blunt",
+      "label": "Blunt Snub-Cannon",
+      "source_file": "blunt.glb",
+      "reason": "Retired in final 6-pistol selection"
+    },
+    {
+      "previous_id": "pistol_05_goldie",
+      "label": "Gilded Ossuary",
+      "source_file": "goldie.glb",
+      "reason": "Retired in final 6-pistol selection"
+    }
+  ],
+  "omitted_rifles": [
+    {
+      "source_file": "acidgun.glb",
+      "reason": "Rifle/long gun omitted per user instruction"
+    },
+    {
+      "source_file": "clockrifle.glb",
+      "reason": "Rifle/long gun omitted per user instruction"
+    }
+  ],
+  "weapons": [
+    {
+      "code": "P01",
+      "slot_id": "pistol_01_revolver",
+      "id": "pistol_01_revolver",
+      "slug": "revolver",
+      "label": "Relic Revolver",
+      "class": "pistol",
+      "source_file": "revolver.glb",
+      "source_path": "/home/blux/Downloads/protogun/revolver.glb",
+      "source_sha256": "2483443d14e160542764817ad62a824b48d982f3807fc3ad99f60dc0e6989123",
+      "balance_slot_match": "baroness_glass",
+      "capacity": 6,
+      "bore_count": 1,
+      "bore_centers_m": [
+        [
+          0.31358,
+          0.0,
+          0.0945
+        ]
+      ],
+      "model": "models/pistol_01_revolver.md3",
+      "skins": [
+        "skins/pistol_01_revolver.tga"
+      ],
+      "render_views": "renders/pistol_01_revolver_views.png",
+      "frames": 60,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "fire": {
+          "start": 1,
+          "count": 19
+        },
+        "breech_open": {
+          "start": 20,
+          "count": 20
+        },
+        "rearm": {
+          "start": 40,
+          "count": 20
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder",
+        "tag_load_slot"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 2757,
+      "vertices": 3857,
+      "length_m": 0.3614,
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 6,
+        "index_deg": 60.0,
+        "cylinder_anchor_md3": [
+          0.098,
+          0.0,
+          0.078
+        ],
+        "drum_radius_m": 0.0275,
+        "drum_length_m": 0.054,
+        "open_travel_m": 0.07262,
+        "open_frame": 39
+      },
+      "muzzle_bore": {
+        "bore_count": 1,
+        "bore_centers_m": [
+          [
+            0.31358,
+            0.0,
+            0.0945
+          ]
+        ],
+        "radius_m": 0.0085,
+        "depth_m": 0.046,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.31358,
+          0.0,
+          0.0945
+        ],
+        "bores": [
+          {
+            "name": "main",
+            "center_m": [
+              0.31358,
+              0.0,
+              0.0945
+            ],
+            "radius_m": 0.0085,
+            "crown_radius_m": 0.012,
+            "depth_m": 0.046,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.0479,
+        -0.0312,
+        -0.0698
+      ],
+      "bounds_md3_max": [
+        0.3135,
+        0.0312,
+        0.1196
+      ],
+      "cylinder_swing_m": 0.0729,
+      "md3_sha256": "8e30b7055c41c5156b6246f70e6f37927d9e57e5ee61299112418f38e74b7823",
+      "skin_sha256": "388d603538143395855bfc63116a5ccd3b1f03bb9e13cf9d9a8656ff37330089"
+    },
+    {
+      "code": "P02",
+      "slot_id": "pistol_02_flintover",
+      "id": "pistol_02_flintover",
+      "slug": "flintover",
+      "label": "Flintover Longarm",
+      "class": "pistol",
+      "source_file": "flintover.glb",
+      "source_path": "/home/blux/Downloads/protogun/flintover.glb",
+      "source_sha256": "3ac58d4f178eaf011d1e50e5517bcc048ce2e681184bbde125f9ed37ba5b8eb8",
+      "balance_slot_match": "pilgrims_compass",
+      "capacity": 5,
+      "bore_count": 1,
+      "bore_centers_m": [
+        [
+          0.3464,
+          0.0,
+          0.0855
+        ]
+      ],
+      "model": "models/pistol_02_flintover.md3",
+      "skins": [
+        "skins/pistol_02_flintover.tga"
+      ],
+      "render_views": "renders/pistol_02_flintover_views.png",
+      "frames": 60,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "fire": {
+          "start": 1,
+          "count": 19
+        },
+        "breech_open": {
+          "start": 20,
+          "count": 20
+        },
+        "rearm": {
+          "start": 40,
+          "count": 20
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder",
+        "tag_load_slot"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 2760,
+      "vertices": 3772,
+      "length_m": 0.4014,
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 5,
+        "index_deg": 72.0,
+        "cylinder_anchor_md3": [
+          0.097,
+          0.0,
+          0.07
+        ],
+        "drum_radius_m": 0.0235,
+        "drum_length_m": 0.046,
+        "open_travel_m": 0.06482,
+        "open_frame": 39
+      },
+      "muzzle_bore": {
+        "bore_count": 1,
+        "bore_centers_m": [
+          [
+            0.3464,
+            0.0,
+            0.0855
+          ]
+        ],
+        "radius_m": 0.008,
+        "depth_m": 0.0456,
+        "center_luma": 2.7,
+        "tag_muzzle_md3": [
+          0.3464,
+          0.0,
+          0.0855
+        ],
+        "bores": [
+          {
+            "name": "main",
+            "center_m": [
+              0.3464,
+              0.0,
+              0.0855
+            ],
+            "radius_m": 0.008,
+            "crown_radius_m": 0.0114,
+            "depth_m": 0.0456,
+            "center_luma": 2.7
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.0552,
+        -0.0234,
+        -0.064
+      ],
+      "bounds_md3_max": [
+        0.3462,
+        0.0234,
+        0.1045
+      ],
+      "cylinder_swing_m": 0.065,
+      "md3_sha256": "09f2f3a149251d2395e8e50dfa46385fd236a6af726041c9114b4ccbdcdaba84",
+      "skin_sha256": "a68cce01e5e2c439b806ebfa51d85870f7b91ba426fb1f659d3478bd91c4f790"
+    },
+    {
+      "code": "P03",
+      "slot_id": "pistol_03_dredvolver",
+      "id": "pistol_03_dredvolver",
+      "slug": "dredvolver",
+      "label": "Dredvolver",
+      "class": "pistol",
+      "source_file": "dredvolver.glb",
+      "source_path": "/home/blux/Downloads/protogun/dredvolver.glb",
+      "source_sha256": "a3d42ba24b49310a48f2b78fbb3a49c6439c6e307899cfb5e350c23065133866",
+      "balance_slot_match": "condemned_visage",
+      "capacity": 4,
+      "bore_count": 1,
+      "bore_centers_m": [
+        [
+          0.30722,
+          -0.0005,
+          0.083
+        ]
+      ],
+      "model": "models/pistol_03_dredvolver.md3",
+      "skins": [
+        "skins/pistol_03_dredvolver.tga"
+      ],
+      "render_views": "renders/pistol_03_dredvolver_views.png",
+      "frames": 60,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "fire": {
+          "start": 1,
+          "count": 19
+        },
+        "breech_open": {
+          "start": 20,
+          "count": 20
+        },
+        "rearm": {
+          "start": 40,
+          "count": 20
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder",
+        "tag_load_slot"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 2439,
+      "vertices": 3256,
+      "length_m": 0.3887,
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 4,
+        "index_deg": 90.0,
+        "cylinder_anchor_md3": [
+          0.098,
+          0.0,
+          0.068
+        ],
+        "drum_radius_m": 0.026,
+        "drum_length_m": 0.05,
+        "open_travel_m": 0.0697,
+        "open_frame": 39
+      },
+      "muzzle_bore": {
+        "bore_count": 1,
+        "bore_centers_m": [
+          [
+            0.30722,
+            -0.0005,
+            0.083
+          ]
+        ],
+        "radius_m": 0.0102,
+        "depth_m": 0.046,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.30722,
+          -0.0005,
+          0.083
+        ],
+        "bores": [
+          {
+            "name": "main",
+            "center_m": [
+              0.30722,
+              -0.0005,
+              0.083
+            ],
+            "radius_m": 0.0102,
+            "crown_radius_m": 0.0142,
+            "depth_m": 0.046,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.0762,
+        -0.0278,
+        -0.0718
+      ],
+      "bounds_md3_max": [
+        0.3125,
+        0.0269,
+        0.1235
+      ],
+      "cylinder_swing_m": 0.0699,
+      "md3_sha256": "2c61960cdc4c5c9efaf137cde9ac29909739b3949f33f9a34c5d9d0695f08799",
+      "skin_sha256": "8262a70acfc80c889b36dde1ea4aaf4ed6f1a82efb5c63d7e0b63b37256eed25"
+    },
+    {
+      "code": "P04",
+      "slot_id": "pistol_04_ivory",
+      "id": "pistol_04_ivory",
+      "slug": "ivory",
+      "label": "Ivory Chimera",
+      "class": "pistol",
+      "source_file": "ivory.glb",
+      "source_path": "/home/blux/Downloads/protogun/ivory.glb",
+      "source_sha256": "c3955fb7607a020f466ccb04dcf60fe1644a7358f990814a507f9b83bc73e0c2",
+      "balance_slot_match": "sigil_fingers",
+      "capacity": 8,
+      "bore_count": 3,
+      "bore_centers_m": [
+        [
+          0.2834,
+          0.0,
+          0.1222
+        ],
+        [
+          0.27283,
+          0.0005,
+          0.0876
+        ],
+        [
+          0.28253,
+          0.0,
+          0.051
+        ]
+      ],
+      "model": "models/pistol_04_ivory.md3",
+      "skins": [
+        "skins/pistol_04_ivory.tga"
+      ],
+      "render_views": "renders/pistol_04_ivory_views.png",
+      "frames": 60,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "fire": {
+          "start": 1,
+          "count": 19
+        },
+        "breech_open": {
+          "start": 20,
+          "count": 20
+        },
+        "rearm": {
+          "start": 40,
+          "count": 20
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder",
+        "tag_load_slot"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 2756,
+      "vertices": 4005,
+      "length_m": 0.3413,
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 8,
+        "index_deg": 45.0,
+        "cylinder_anchor_md3": [
+          0.09,
+          0.0,
+          0.076
+        ],
+        "drum_radius_m": 0.028,
+        "drum_length_m": 0.05,
+        "open_travel_m": 0.0736,
+        "open_frame": 39
+      },
+      "muzzle_bore": {
+        "bore_count": 3,
+        "bore_centers_m": [
+          [
+            0.2834,
+            0.0,
+            0.1222
+          ],
+          [
+            0.27283,
+            0.0005,
+            0.0876
+          ],
+          [
+            0.28253,
+            0.0,
+            0.051
+          ]
+        ],
+        "radius_m": 0.0098,
+        "depth_m": 0.0456,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.27959,
+          0.00017,
+          0.08693
+        ],
+        "bores": [
+          {
+            "name": "top",
+            "center_m": [
+              0.2834,
+              0.0,
+              0.1222
+            ],
+            "radius_m": 0.0068,
+            "crown_radius_m": 0.0092,
+            "depth_m": 0.0456,
+            "center_luma": 8.0
+          },
+          {
+            "name": "center",
+            "center_m": [
+              0.27283,
+              0.0005,
+              0.0876
+            ],
+            "radius_m": 0.0098,
+            "crown_radius_m": 0.0134,
+            "depth_m": 0.0458,
+            "center_luma": 8.0
+          },
+          {
+            "name": "bottom",
+            "center_m": [
+              0.28253,
+              0.0,
+              0.051
+            ],
+            "radius_m": 0.006,
+            "crown_radius_m": 0.0082,
+            "depth_m": 0.0457,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.0581,
+        -0.0278,
+        -0.0742
+      ],
+      "bounds_md3_max": [
+        0.2832,
+        0.0288,
+        0.1475
+      ],
+      "cylinder_swing_m": 0.0738,
+      "md3_sha256": "a4d645506d4405176f13faf32201f89f5db9b236abaf6685e586802b5ffc280e",
+      "skin_sha256": "55c4d7fdc37fb5b5990eb3e67fbedafa88935a599f16c81b6378a2f3b0ca6c4f"
+    },
+    {
+      "code": "P05",
+      "slot_id": "pistol_05_skeletor",
+      "id": "pistol_05_skeletor",
+      "slug": "skeletor",
+      "label": "Skeletor",
+      "class": "pistol",
+      "source_file": "skeletor.glb",
+      "source_path": "/home/blux/Downloads/protogun/skeletor.glb",
+      "source_sha256": "01173c8011d122368b3a2e5f023a2be1ae479b3e4ed43cd15cf9063afd142ca8",
+      "balance_slot_match": "borrowed_minute",
+      "capacity": 10,
+      "bore_count": 2,
+      "bore_centers_m": [
+        [
+          0.27181,
+          -0.0012,
+          0.0918
+        ],
+        [
+          0.28216,
+          0.0015,
+          0.058
+        ]
+      ],
+      "model": "models/pistol_05_skeletor.md3",
+      "skins": [
+        "skins/pistol_05_skeletor.tga"
+      ],
+      "render_views": "renders/pistol_05_skeletor_views.png",
+      "frames": 60,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "fire": {
+          "start": 1,
+          "count": 19
+        },
+        "breech_open": {
+          "start": 20,
+          "count": 20
+        },
+        "rearm": {
+          "start": 40,
+          "count": 20
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder",
+        "tag_load_slot"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 2756,
+      "vertices": 3761,
+      "length_m": 0.3403,
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 10,
+        "index_deg": 36.0,
+        "cylinder_anchor_md3": [
+          0.104,
+          0.0,
+          0.064
+        ],
+        "drum_radius_m": 0.0295,
+        "drum_length_m": 0.05,
+        "open_travel_m": 0.07652,
+        "open_frame": 39
+      },
+      "muzzle_bore": {
+        "bore_count": 2,
+        "bore_centers_m": [
+          [
+            0.27181,
+            -0.0012,
+            0.0918
+          ],
+          [
+            0.28216,
+            0.0015,
+            0.058
+          ]
+        ],
+        "radius_m": 0.0072,
+        "depth_m": 0.0457,
+        "center_luma": 2.7,
+        "tag_muzzle_md3": [
+          0.27699,
+          0.00015,
+          0.0749
+        ],
+        "bores": [
+          {
+            "name": "upper",
+            "center_m": [
+              0.27181,
+              -0.0012,
+              0.0918
+            ],
+            "radius_m": 0.0072,
+            "crown_radius_m": 0.0098,
+            "depth_m": 0.0457,
+            "center_luma": 2.7
+          },
+          {
+            "name": "lower",
+            "center_m": [
+              0.28216,
+              0.0015,
+              0.058
+            ],
+            "radius_m": 0.007,
+            "crown_radius_m": 0.0094,
+            "depth_m": 0.0458,
+            "center_luma": 2.7
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.0581,
+        -0.0293,
+        -0.0679
+      ],
+      "bounds_md3_max": [
+        0.2822,
+        0.0356,
+        0.1177
+      ],
+      "cylinder_swing_m": 0.0768,
+      "md3_sha256": "ddf91bc1471a369b60c552e356ea4b4fe45d32b005afda3ad40490a7608b1fb6",
+      "skin_sha256": "ad81a76ae023a97901a6d745ea69654bf12f0adf64eb391c3d0f87eae29a6fc7"
+    },
+    {
+      "code": "P06",
+      "slot_id": "pistol_06_rock",
+      "id": "pistol_06_rock",
+      "slug": "rock",
+      "label": "Ossuary Maul-Revolver",
+      "class": "pistol",
+      "source_file": "rock.glb",
+      "source_path": "/home/blux/Downloads/protogun/rock.glb",
+      "source_sha256": "6d0ca740ea8b167d5fd045d4a48715a220c4a49f42d17eb1bcf18faf18e7a228",
+      "balance_slot_match": "vesper_bellows",
+      "capacity": 12,
+      "bore_count": 6,
+      "bore_centers_m": [
+        [
+          0.28704,
+          0.0238,
+          0.1015
+        ],
+        [
+          0.28729,
+          0.0118,
+          0.1195
+        ],
+        [
+          0.28767,
+          -0.0118,
+          0.1195
+        ],
+        [
+          0.28778,
+          -0.0238,
+          0.1015
+        ],
+        [
+          0.28755,
+          -0.0118,
+          0.0835
+        ],
+        [
+          0.28714,
+          0.0118,
+          0.0835
+        ]
+      ],
+      "model": "models/pistol_06_rock.md3",
+      "skins": [
+        "skins/pistol_06_rock.tga"
+      ],
+      "render_views": "renders/pistol_06_rock_views.png",
+      "frames": 60,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "fire": {
+          "start": 1,
+          "count": 19
+        },
+        "breech_open": {
+          "start": 20,
+          "count": 20
+        },
+        "rearm": {
+          "start": 40,
+          "count": 20
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_muzzle",
+        "tag_cylinder",
+        "tag_load_slot"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 2760,
+      "vertices": 4121,
+      "length_m": 0.3501,
+      "mechanism": {
+        "type": "revolver_cylinder",
+        "capacity": 12,
+        "index_deg": 30.0,
+        "cylinder_anchor_md3": [
+          0.097,
+          0.0,
+          0.094
+        ],
+        "drum_radius_m": 0.0325,
+        "drum_length_m": 0.054,
+        "open_travel_m": 0.08238,
+        "open_frame": 39
+      },
+      "muzzle_bore": {
+        "bore_count": 6,
+        "bore_centers_m": [
+          [
+            0.28704,
+            0.0238,
+            0.1015
+          ],
+          [
+            0.28729,
+            0.0118,
+            0.1195
+          ],
+          [
+            0.28767,
+            -0.0118,
+            0.1195
+          ],
+          [
+            0.28778,
+            -0.0238,
+            0.1015
+          ],
+          [
+            0.28755,
+            -0.0118,
+            0.0835
+          ],
+          [
+            0.28714,
+            0.0118,
+            0.0835
+          ]
+        ],
+        "radius_m": 0.0062,
+        "depth_m": 0.0456,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.28741,
+          0.0,
+          0.1015
+        ],
+        "bores": [
+          {
+            "name": "mid_left",
+            "center_m": [
+              0.28704,
+              0.0238,
+              0.1015
+            ],
+            "radius_m": 0.0062,
+            "crown_radius_m": 0.0085,
+            "depth_m": 0.0458,
+            "center_luma": 8.0
+          },
+          {
+            "name": "top_left",
+            "center_m": [
+              0.28729,
+              0.0118,
+              0.1195
+            ],
+            "radius_m": 0.0062,
+            "crown_radius_m": 0.0085,
+            "depth_m": 0.0456,
+            "center_luma": 8.0
+          },
+          {
+            "name": "top_right",
+            "center_m": [
+              0.28767,
+              -0.0118,
+              0.1195
+            ],
+            "radius_m": 0.0062,
+            "crown_radius_m": 0.0085,
+            "depth_m": 0.046,
+            "center_luma": 8.0
+          },
+          {
+            "name": "mid_right",
+            "center_m": [
+              0.28778,
+              -0.0238,
+              0.1015
+            ],
+            "radius_m": 0.0062,
+            "crown_radius_m": 0.0085,
+            "depth_m": 0.0456,
+            "center_luma": 8.0
+          },
+          {
+            "name": "bot_right",
+            "center_m": [
+              0.28755,
+              -0.0118,
+              0.0835
+            ],
+            "radius_m": 0.0062,
+            "crown_radius_m": 0.0085,
+            "depth_m": 0.0459,
+            "center_luma": 8.0
+          },
+          {
+            "name": "bot_left",
+            "center_m": [
+              0.28714,
+              0.0118,
+              0.0835
+            ],
+            "radius_m": 0.0062,
+            "crown_radius_m": 0.0085,
+            "depth_m": 0.0459,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.0552,
+        -0.0391,
+        -0.0718
+      ],
+      "bounds_md3_max": [
+        0.2949,
+        0.0381,
+        0.1709
+      ],
+      "cylinder_swing_m": 0.0826,
+      "md3_sha256": "1b945e4386bbb2c230bb6fd57fb36586c8a5d10c8e2cbb6f2335899fff2f5f80",
+      "skin_sha256": "c04ec004c98890082b0437f9d0c4baf624514a994361114241d71b602e85ba27"
+    },
+    {
+      "code": "S01",
+      "id": "sword_01_gladi",
+      "slot_id": "sword_01_gladi",
+      "slug": "gladi",
+      "label": "Ossuary Gladius",
+      "archetype": "Broad Gladius / Short Broadsword",
+      "class": "sword",
+      "source_file": "gladi.glb",
+      "source_sha256": "87a51b81abf2a1db4060177300cf1b613d3f08728366388cc046e025e1d47d36",
+      "model": "models/sword_01_gladi.md3",
+      "md3_sha256": "a6eee4bcdaf82e1dbe75caa7d230ae1d639b4617a024c97e113541b7e945a1d4",
+      "skin": "skins/sword_01_gladi.tga",
+      "skins": [
+        "skins/sword_01_gladi.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_01_gladi_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 1113,
+      "triangles": 1614,
+      "source_triangles": 1074,
+      "length_m": 0.74,
+      "total_length_m": 0.74,
+      "hilt_span_m": 0.1162,
+      "blade_length_m": 0.5387,
+      "guard_x_m": 0.0925,
+      "tip_pos_m": [
+        0.6549,
+        0.0129,
+        0.0156
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 28,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 9.88
+      }
+    },
+    {
+      "code": "S02",
+      "id": "sword_02_rapier",
+      "slot_id": "sword_02_rapier",
+      "slug": "rapier",
+      "label": "Lantern Swept Rapier",
+      "archetype": "Swept-Hilt Dueling Rapier",
+      "class": "sword",
+      "source_file": "rapier.glb",
+      "source_sha256": "ff9833c7b49790dcd86e26b9a6ab7bf307113704d5d12c4fd05d9880c49f4c1b",
+      "model": "models/sword_02_rapier.md3",
+      "md3_sha256": "e8e4cc68d4e89402de07abfa1fa56e286a3ecfc5487899eae38238f6c05541e9",
+      "skin": "skins/sword_02_rapier.tga",
+      "skins": [
+        "skins/sword_02_rapier.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_02_rapier_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 1034,
+      "triangles": 1473,
+      "source_triangles": 805,
+      "length_m": 0.86,
+      "total_length_m": 0.86,
+      "hilt_span_m": 0.1548,
+      "blade_length_m": 0.5977,
+      "guard_x_m": 0.0731,
+      "tip_pos_m": [
+        0.7525,
+        0.0042,
+        0.0007
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 32,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 12.78
+      }
+    },
+    {
+      "code": "S03",
+      "id": "sword_03_sabre",
+      "slot_id": "sword_03_sabre",
+      "slug": "sabre",
+      "label": "Ward Cavalry Sabre",
+      "archetype": "Curved D-Guard Cavalry Sabre",
+      "class": "sword",
+      "source_file": "sabre.glb",
+      "source_sha256": "c1f6788e9397df6da08794dc9962c7f66c17e65becf97391d0aa056611f655ba",
+      "model": "models/sword_03_sabre.md3",
+      "md3_sha256": "769531af2ab400f9ce2409f7133ccb77d8c3a341ce6deac193d39907bb1c8981",
+      "skin": "skins/sword_03_sabre.tga",
+      "skins": [
+        "skins/sword_03_sabre.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_03_sabre_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 1034,
+      "triangles": 1358,
+      "source_triangles": 1116,
+      "length_m": 0.84,
+      "total_length_m": 0.84,
+      "hilt_span_m": 0.1008,
+      "blade_length_m": 0.651,
+      "guard_x_m": 0.0588,
+      "tip_pos_m": [
+        0.7518,
+        0.0,
+        0.141
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 38,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 12.79
+      }
+    },
+    {
+      "code": "S04",
+      "id": "sword_04_scim",
+      "slot_id": "sword_04_scim",
+      "slug": "scim",
+      "label": "Blighthook Scimitar",
+      "archetype": "Deep-Curved Gothic Spiked Scimitar",
+      "class": "sword",
+      "source_file": "scim.glb",
+      "source_sha256": "9641ee10eec5841cd305ce9eedcb6137e91c082afb9a7aa961930e4dbcc73cdd",
+      "model": "models/sword_04_scim.md3",
+      "md3_sha256": "803916617b2b2fc2538240f7cbde857f3af92ea3b0d24e535fa4290228a67077",
+      "skin": "skins/sword_04_scim.tga",
+      "skins": [
+        "skins/sword_04_scim.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_04_scim_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 850,
+      "triangles": 1226,
+      "source_triangles": 985,
+      "length_m": 0.78,
+      "total_length_m": 0.78,
+      "hilt_span_m": 0.1583,
+      "blade_length_m": 0.5008,
+      "guard_x_m": 0.0858,
+      "tip_pos_m": [
+        0.6591,
+        -0.008,
+        0.1762
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 98,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 9.61
+      }
+    },
+    {
+      "code": "S05",
+      "id": "sword_05_shwert",
+      "slot_id": "sword_05_shwert",
+      "slug": "shwert",
+      "label": "Vespers Cruciform Longsword",
+      "archetype": "Straight Gothic Cruciform Longsword",
+      "class": "sword",
+      "source_file": "shwert.glb",
+      "source_sha256": "65fd9311871aa1a06803aa96381fec0d0aa5d414d606faacf955845f0250c9f6",
+      "model": "models/sword_05_shwert.md3",
+      "md3_sha256": "83df03aa3bc4a2ea96b1f1f012654aecda704aed6c49a18c1e1ed0a6bd08915a",
+      "skin": "skins/sword_05_shwert.tga",
+      "skins": [
+        "skins/sword_05_shwert.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_05_shwert_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 1223,
+      "triangles": 2081,
+      "source_triangles": 1087,
+      "length_m": 0.9,
+      "total_length_m": 0.9,
+      "hilt_span_m": 0.1467,
+      "blade_length_m": 0.6048,
+      "guard_x_m": 0.099,
+      "tip_pos_m": [
+        0.7515,
+        -0.0017,
+        -0.0325
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 21,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 11.4
+      }
+    },
+    {
+      "code": "S06",
+      "id": "sword_06_swert",
+      "slot_id": "sword_06_swert",
+      "slug": "swert",
+      "label": "Reliquary Filigree Broadsword",
+      "archetype": "Ornate Gothic Filigree Broadsword",
+      "class": "sword",
+      "source_file": "swert.glb",
+      "source_sha256": "cb1c5be27ef9163a7d9d0d3edbbb330ee55df329c5196cc4b612f3c241e89b17",
+      "model": "models/sword_06_swert.md3",
+      "md3_sha256": "07c540c7f91f59f6472a89e9fd0e8d4746c55ee19b486ea7f01bde4b47762f9f",
+      "skin": "skins/sword_06_swert.tga",
+      "skins": [
+        "skins/sword_06_swert.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_06_swert_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 1150,
+      "triangles": 1466,
+      "source_triangles": 1126,
+      "length_m": 0.82,
+      "total_length_m": 0.82,
+      "hilt_span_m": 0.1599,
+      "blade_length_m": 0.5494,
+      "guard_x_m": 0.1025,
+      "tip_pos_m": [
+        0.7093,
+        0.0085,
+        -0.0107
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 56,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 10.36
+      }
+    }
+  ]
+}

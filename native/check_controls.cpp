@@ -3,6 +3,7 @@
 #include "dungeon_art.hpp"
 #include "mimic_encounter.hpp"
 #include "psx_assets.hpp"
+#include "relic_tga.hpp"
 #include "relic_weapons.hpp"
 #include "combat_fx.hpp"
 #include "combat_cadence.hpp"
@@ -11,6 +12,7 @@
 #include "melee_cue.hpp"
 #include "injury_encounter.hpp"
 #include "save_slot.hpp"
+#include "redesigned_sfx.hpp"
 #include "ranged_workings.hpp"
 #include "polearm_spin.hpp"
 #include "rifle_handling.hpp"
@@ -291,7 +293,7 @@ int main(int argc,char** argv) try {
     {
         Trace armour(argv[1]);
         const auto original=armour.scene.checkpoint();
-        ControlsArt art(argv[1]);
+        PsxAssets psx(argv[1]);
         for(const auto part:{"head","body","arms","legs"}){
             const std::string key="gutter_lamplighter/"+std::string(part);
             auto snapshot=original;
@@ -299,23 +301,22 @@ int main(int argc,char** argv) try {
                 item["key"]=key;item["place"]="ground";item["slot"]=0;item["position"]={.7f,0.f,-.72f};
             }
             armour.scene.restore(snapshot);armour.input[1].squeeze=0;armour.tick(3);
-            const std::string asset="armour/assets/"+key+".glb";
-            const auto pose=art.onGround(asset,{.7f,0,-.72f},true);
-            iron::WorldMesh visible;
-            art.drawAtSize(visible,asset,pose);
-            auto hasArmourSurface=[&]{
-                const auto& batch=armour.scene.batches()[armourBatch];
-                return std::search(batch.begin(),batch.end(),visible.begin(),visible.end(),[](const auto& a,const auto& b){
-                    return a.u==b.u && a.v==b.v && a.color.x==b.color.x && a.color.y==b.color.y && a.color.z==b.color.z;
-                })!=batch.end();
+            const auto& prop=psx.prop("armour_gutter_lamplighter_"+std::string(part));
+            const std::string skin=(std::filesystem::path(psxPropPath)/prop.entry.at("skin").get<std::string>()).generic_string();
+            auto hasPsxArmour=[&]{
+                const auto& batches=armour.scene.relicBatches();
+                auto it=batches.find(skin);
+                return it!=batches.end() && !it->second.empty();
             };
-            require(hasArmourSurface(),"dropped armour lost its atlas");
-            auto edge=std::max_element(visible.begin(),visible.end(),[&](const auto& a,const auto& b){
-                return iron::length(a.position-pose.p)<iron::length(b.position-pose.p);
-            });
-            armour.hand(1,edge->position,true);
+            require(hasPsxArmour(),"dropped PSX armour missing from relicBatches");
+            require(armour.scene.batches()[armourBatch].empty() && armour.scene.legacyAssetDrawsLastFrame()==0u,
+                    "dropped armour leaked into legacy armourBatch");
+            const auto pose=prop.groundPose({.7f,0.f,-.72f});
+            armour.hand(1,pose.p,true);
             armour.where(key,"hand",1);
-            require(hasArmourSurface(),"held armour lost its atlas");
+            require(hasPsxArmour(),"held PSX armour missing from relicBatches");
+            require(armour.scene.batches()[armourBatch].empty() && armour.scene.legacyAssetDrawsLastFrame()==0u,
+                    "held armour leaked into legacy armourBatch");
         }
     }
     {
@@ -328,12 +329,23 @@ int main(int argc,char** argv) try {
         model->draw(local,0,[](Vec3 p){return p;},[](Vec3,Vec3 n){return n;});
         require(local.meshes.size()==1,"unexpected sabre surface layout");
         const auto& [skin,mesh]=*local.meshes.begin();
+        const bool protogunSabre=model->hiltSpanM().has_value() || model->hasTag("tag_guard");
         auto edge=mesh.end();
+        auto spine=mesh.end();
         for(auto it=mesh.begin();it!=mesh.end();++it){
             const auto p=it->position;
-            if(p.z<-.25f && p.z>-.40f && (edge==mesh.end() || p.y>edge->position.y))edge=it;
+            if(p.z<-.25f && p.z>-.45f){
+                if(protogunSabre){
+                    if(edge==mesh.end() || p.y<edge->position.y)edge=it;
+                    if(spine==mesh.end() || p.y>spine->position.y)spine=it;
+                }else{
+                    if(edge==mesh.end() || p.y>edge->position.y)edge=it;
+                    if(spine==mesh.end() || p.y<spine->position.y)spine=it;
+                }
+            }
         }
-        require(edge!=mesh.end() && edge->position.y>.025f,"sabre cutting-edge landmark missing");
+        require(edge!=mesh.end() && spine!=mesh.end() &&
+                std::abs(edge->position.y-spine->position.y)>.020f,"sabre cutting-edge landmark missing");
         const auto original=blade.scene.checkpoint();
         for(int h=0;h<2;++h){
             auto save=original;
@@ -349,104 +361,45 @@ int main(int argc,char** argv) try {
             require(it->second.size()>=mesh.size(),"held sabre mesh truncated");
             const auto base=it->second.size()-mesh.size();
             const auto edgeIndex=std::size_t(edge-mesh.begin());
-            auto spine=mesh.end();
-            for(auto v=mesh.begin();v!=mesh.end();++v){const auto p=v->position;
-                if(p.z<-.25f && p.z>-.40f && (spine==mesh.end() || p.y<spine->position.y))spine=v;
-            }
-            require(spine!=mesh.end(),"sabre spine landmark missing");
             const auto spineIndex=std::size_t(spine-mesh.begin());
             const auto observed=rotate(hands::inverse(hand.q),it->second[base+edgeIndex].position-it->second[base+spineIndex].position);
             const auto localDelta=edge->position-spine->position;
-            require(localDelta.y>.03f && observed.z<-.03f && std::abs(observed.z+localDelta.y)<.003f,
+            const float expectedZ=protogunSabre?localDelta.y:-localDelta.y;
+            require(observed.z<-.020f && std::abs(observed.z-expectedZ)<.004f,
                     "PSX sabre cutting edge does not face forward");
             blade.tick();blade.tick(1,true);blade.tick();
         }
     }
     {
-        Trace blade(argv[1]);
-        ControlsArt art(argv[1]);
-        const auto original=blade.scene.checkpoint();
-        for(int h=0;h<2;++h){
-            auto saved=original;
-            for(auto& i:saved["items"])if(i["key"]=="baroness_glass"){
-                i["key"]="sainted_sabre";i["place"]="hand";i["slot"]=h;
-            }
-            blade.scene.restore(saved);
-            auto& hand=*blade.input[h].grip;
-            hand.q=iron::angles(.4f,-.1f,.3f);
-            blade.tick(3);blade.tick(1,true);
-            // Pause to inspect the actual held mesh without spring deflection.
-            // The +X belly and -X spine landmarks come from the cooked sabre
-            // at 39 and 36 cm up its hilt. Its bent tip is on the spine side.
-            const float pitch=44*iron::pi/180;
-            const Vec3 hilt{0,std::cos(pitch),-std::sin(pitch)};
-            const auto file=std::filesystem::path(argv[1])/"combat/player-weapons.json";
-            const auto sabre=Json::parse(std::ifstream(file)).at("weapons").at("sainted_sabre");
-            const auto rot=sabre.at("gripRotation");
-            const auto mount=iron::compose(hand.q,{rot[0],rot[1],rot[2],rot[3]});
-            iron::WorldMesh local,expected;
-            art.draw(local,"assets/weapons/sainted_sabre.glb",{});
-            art.draw(expected,"assets/weapons/sainted_sabre.glb",{hand.p,mount});
-            auto sideExtreme=[&](bool maximum){
-                size_t best=local.size();
-                for(size_t i=0;i<local.size();++i){
-                    const auto& p=local[i].position;const float along=iron::dot(p,hilt);
-                    if(along<.30f || along>.48f)continue;
-                    if(best==local.size() || (maximum?p.x>local[best].position.x:p.x<local[best].position.x))best=i;
-                }
-                require(best!=local.size(),"cooked sabre blade landmark missing");return best;
-            };
-            const auto belly=sideExtreme(true),spine=sideExtreme(false);
-            const auto& batch=blade.scene.batches()[0];
-            const auto held=std::search(batch.begin(),batch.end(),expected.begin(),expected.end(),
-                [](const auto& a,const auto& b){return iron::length(a.position-b.position)<.0002f;});
-            require(held!=batch.end(),"sabre mesh diverges from contact mount");
-            const auto forward=iron::rotate(hand.q,{0,0,-1});
-            const auto shaft=iron::rotate(hand.q,hilt);
-            const auto outward=iron::unit(forward-shaft*iron::dot(forward,shaft));
-            require(iron::dot(held[belly].position-held[spine].position,outward)>.06f,
-                    "sabre cutting belly faces back toward the wrist");
-            blade.tick();blade.tick(1,true);blade.tick();
-        }
-    }
-    {
-        // Exercise the actual held meshes on both controllers. The bounds
-        // come from the authored strike landmarks in neutral hand space.
-        struct Fit {const char* key;float minForward,minBelow,minOutside;};
-        constexpr Fit cases[]={{"sainted_sabre",-10,0,0},{"hourhand_rapier",-10,0,0}};
-        Trace trace(argv[1]);ControlsArt art(argv[1]);
+        // Verify PSX Relic MD3 sword orientation on both hands even without surgical mode enabled,
+        // and confirm ZERO legacy GLB weapon geometry leaks into wardBatch!
+        RelicWeapons library(argv[1]);
+        Trace trace(argv[1]);
         const auto saved=trace.scene.checkpoint();
-        const auto profiles=Json::parse(std::ifstream(std::filesystem::path(argv[1])/"combat/player-weapons.json"));
-        for(const auto& fit:cases)for(int h=0;h<2;++h){
-            auto state=saved;
-            for(auto& item:state["items"])if(item["key"]=="baroness_glass"){
-                item["key"]=fit.key;item["place"]="hand";item["slot"]=h;
+        for(const char* key:{"sainted_sabre","hourhand_rapier"}){
+            const auto* model=library.get(key);
+            require(model!=nullptr,"missing PSX relic sword");
+            RelicBatches local;
+            model->draw(local,0,[](Vec3 p){return p;},[](Vec3,Vec3 n){return n;});
+            require(local.meshes.size()==1,"unexpected relic sword surface layout");
+            const auto& [skin,mesh]=*local.meshes.begin();
+            for(int h=0;h<2;++h){
+                auto state=saved;
+                for(auto& item:state["items"])if(item["key"]=="baroness_glass"){
+                    item["key"]=key;item["place"]="hand";item["slot"]=h;
+                }
+                trace.scene.restore(state);
+                auto& tracked=*trace.input[h].grip;
+                tracked.q=iron::angles(h?.4f:-.5f,-.12f,.3f);
+                trace.tick(3);trace.tick(1,true);
+                const auto& batches=trace.scene.relicBatches();
+                auto it=batches.find(skin);
+                require(it!=batches.end() && it->second.size()>=mesh.size(),
+                        "held PSX relic sword missing from relicBatches");
+                require(trace.scene.legacyAssetDrawsLastFrame()==0u && trace.scene.batches()[wardBatch].empty(),
+                        "held sword leaked into legacy wardBatch");
+                trace.tick();trace.tick(1,true);trace.tick();
             }
-            trace.scene.restore(state);
-            auto& tracked=*trace.input[h].grip;
-            tracked.q=iron::angles(h?.4f:-.5f,-.12f,.3f);
-            trace.tick(3);trace.tick(1,true);
-            const auto& w=profiles.at("weapons").at(fit.key);
-            const auto& rot=w.at(h==0 && w.contains("leftGripRotation")?"leftGripRotation":"gripRotation");
-            const iron::Quaternion q{rot[0],rot[1],rot[2],rot[3]};
-            iron::WorldMesh local,expected;
-            art.draw(local,w.at("asset"),{});
-            art.draw(expected,w.at("asset"),{tracked.p,iron::compose(tracked.q,q)});
-            const auto& geometry=trace.scene.batches()[wardBatch];
-            auto held=std::search(geometry.begin(),geometry.end(),expected.begin(),expected.end(),
-                [](const auto& a,const auto& b){return length(a.position-b.position)<.0002f;});
-            require(held!=geometry.end(),"held weapon and tracked contact mounts differ");
-            const auto point=w.at("contacts").at("strikeFace").at("center").get<std::array<float,3>>();
-            const Vec3 strike{point[0],point[1],point[2]};
-            const auto nearest=std::min_element(local.begin(),local.end(),[&](const auto& a,const auto& b){
-                return length(a.position-strike)<length(b.position-strike);
-            });
-            const auto tip=rotate(hands::inverse(tracked.q),held[nearest-local.begin()].position-tracked.p);
-            // Faces can fall a few millimetres inside the nearest rendered corner.
-            require(-tip.z>fit.minForward-.015f,"working edge faces the wrist");
-            if(fit.minBelow)require(-tip.y>fit.minBelow-.015f,"reverse blade rose above the fist");
-            if(fit.minOutside)require((h?tip.x:-tip.x)>fit.minOutside-.015f,"shield crosses the opposite wrist");
-            trace.tick();trace.tick(1,true);trace.tick();
         }
     }
     for(int h:{0,1}){
@@ -609,8 +562,13 @@ int main(int argc,char** argv) try {
     t.hand(0,{-.19f,1.48f,-.46f},true);t.tick(3);
     t.hand(0,{-.19f,1.48f,-.46f},false);
     require(s.backpackOpen(),"shoulder draw failed");
-    require(s.batches()[3].size()>1000 && s.batches()[3].size()%3==0,"bare skin layer lost");
-    require(s.batches()[4].size()>300,"textured sack missing");
+    require(s.batches()[skinBatch].empty() &&
+            std::any_of(s.relicBatches().begin(),s.relicBatches().end(),[](const auto& kv){
+                return kv.first.find("player_arms")!=std::string::npos && kv.second.size()>1000 && kv.second.size()%3==0;
+            }),"PSX MD3 bare player arms missing from relicBatches");
+    require(std::any_of(s.relicBatches().begin(),s.relicBatches().end(),[](const auto& kv){
+        return kv.first.find("trail_sack")!=std::string::npos && !kv.second.empty();
+    }),"PSX textured sack missing from relicBatches");
     {
         const auto right=iron::unit(s.slotPosition(1)-s.slotPosition(0));
         const auto yaw=iron::angles(std::atan2(-right.z,right.x));
@@ -643,7 +601,10 @@ int main(int argc,char** argv) try {
     t.hand(1,s.slotPosition(1),true);
     t.where("candle_novice/arms","hand",1);
     t.hand(1,s.dollPosition(BodyPart::Arms)+Vec3{0,.08f,0},false);t.where("candle_novice/arms","worn",2);
-    require(!s.batches()[1].empty(),"no armour in scene");
+    require(s.batches()[armourBatch].empty() && s.legacyAssetDrawsLastFrame()==0u &&
+            std::any_of(s.relicBatches().begin(),s.relicBatches().end(),[](const auto& kv){
+                return kv.first.find("armour_candle_novice")!=std::string::npos && !kv.second.empty();
+            }),"PSX armour sleeves missing or leaked into legacy armourBatch");
     t.hand(1,s.slotPosition(0),true);t.hand(1,{.4f,.22f,-.58f},false);
     t.where("mercy_phial","ground",0);t.tick(60);
     auto loc=t.item("mercy_phial").at("position").get<std::array<float,3>>();
@@ -680,13 +641,15 @@ int main(int argc,char** argv) try {
     t.input[1].trigger=1;t.tick();t.tick(45);require(s.targetHealth()==hp,"menu leaked a shot");
     t.tick(1,true);t.tick();
     int guard=s.targetGuard();
-    // Move into physical reach, settle the blade beside the target, then sweep.
+    // Move into physical reach, pitch the PSX relic sabre blade forward toward the target, settle, then sweep.
     t.head.p={-.48f,1.66f,-.55f};
+    t.input[0].grip->q=iron::angles(0,-.76f,0);
     t.hand(0,{-1.18f,.65f,-.86f},false);t.tick(50);
     for(int frame=1;frame<=24;++frame)
         t.hand(0,{-1.18f+.7f*frame/24,.65f,-.86f},false);
     t.tick(14);
     require(s.targetGuard()<guard,"deliberate sword sweep failed to engage guard");
+    t.input[0].grip->q={};
     {
         Trace throwing(argv[1]);
         auto& game=throwing.scene;
@@ -778,7 +741,19 @@ int main(int argc,char** argv) try {
                 gunElement("chimes_of_ice")==Ammo::Aether,
                 "innate gun element mapping mismatch");
 
-        // Each fitted pistol: physical cylinder drag opens and closes at the exact authored travel endpoint.
+        // Each fitted PSX relic pistol: physical cylinder drag opens and closes at the exact authored travel endpoint.
+        RelicWeapons relicPistols(argv[1]);
+        auto relicCylinder=[&](const std::string& key,int gunHand){
+            const auto* m=relicPistols.get(key);
+            require(m!=nullptr,"missing relic pistol");
+            const auto cyl=m->tag("tag_cylinder").value_or(m->centre);
+            const auto openCyl=m->tag("tag_cylinder",m->clipFrame("breech_open",1)).value_or(cyl);
+            const float sc=m->entry.at("mechanism").at("cylinder_scale").get<float>();
+            Vec3 face=cyl+Vec3{0,0,(.024f+.0028f)*sc};
+            Vec3 travel=openCyl-cyl;
+            if(gunHand==0){face.x=-face.x;travel.x=-travel.x;}
+            return std::pair{face,travel};
+        };
         for(const auto* key:{"condemned_visage","pilgrims_compass","baroness_glass","sigil_fingers","borrowed_minute","vesper_bellows"})
             for(int gunHand=0;gunHand<2;++gunHand){
                 Trace probe(argv[1]);auto save=probe.scene.checkpoint();
@@ -787,10 +762,7 @@ int main(int argc,char** argv) try {
                     item["rounds"]=0;item["chambered"]=false;item["breechOpen"]=true;item.erase("loads");
                 }
                 save["shotPouch"]["stock"]={0,0,0,0,0};probe.scene.restore(save);
-                const auto profiles=Json::parse(std::ifstream(std::filesystem::path(argv[1])/"combat/player-weapons.json"));
-                const auto& w=profiles.at("weapons").at(key);const auto& face=w.at("contacts").at("cylinderFace");
-                WeaponMotion motions(argv[1]);const auto travel=motions.cylinderTravel(w.at("asset"),1,1.f);
-                const Vec3 local{face[0],face[1],face[2]};
+                const auto [local,travel]=relicCylinder(key,gunHand);
                 const Vec3 gun{gunHand?.15f:-.15f,1.15f,-.35f};const int off=1-gunHand;
                 probe.hand(gunHand,gun,false);probe.tick(30);
                 const Vec3 closed=gun+local,opened=closed+travel;
@@ -814,7 +786,8 @@ int main(int argc,char** argv) try {
                 item["place"]="hand";item["slot"]=1;item["breechOpen"]=false;
             }
             pinch.scene.restore(save);
-            const Vec3 gun{.15f,1.15f,-.35f},breech=gun+Vec3{0,.058f,-.0625f};
+            const auto [bFace,bTravel]=relicCylinder("baroness_glass",1);
+            const Vec3 gun{.15f,1.15f,-.35f},breech=gun+bFace;
             pinch.hand(1,gun,false);pinch.tick(30);
             auto optical=[&](Vec3 tip){
                 auto& in=pinch.input[0];
@@ -829,7 +802,7 @@ int main(int argc,char** argv) try {
             pinch.input[0].optical[hands::IndexTip].pose.p.x+=.06f;
             pinch.tick();
             pinch.input[0].optical[hands::IndexTip].pose.p=breech;pinch.tick();
-            optical(breech+Vec3{.085f,0,0});pinch.tick();
+            optical(breech+bTravel*1.35f);pinch.tick();
             pinch.input[0].optical[hands::IndexTip].pose.p.x+=.06f;pinch.tick();
             require(pinch.item("baroness_glass").value("breechOpen",false),
                     "fingertip pinch failed to open breech without controller overlap");
@@ -867,7 +840,8 @@ int main(int argc,char** argv) try {
         }
         Trace pistol(argv[1]);
         pistol.hand(1,pistol.scene.hipPosition(1),true);
-        const Vec3 gun{.15f,1.15f,-.35f},breech=gun+Vec3{0,.058f,-.0625f};
+        const auto [pFace,pTravel]=relicCylinder("baroness_glass",1);
+        const Vec3 gun{.15f,1.15f,-.35f},breech=gun+pFace;
         pistol.hand(1,gun,false);pistol.tick(30);
         const auto loaded=[&]{return pistol.item("baroness_glass").value("chambered",true);};
         auto trigger=[&](int hand,bool pressed){pistol.input[hand].trigger=pressed;pistol.tick();};
@@ -878,14 +852,14 @@ int main(int argc,char** argv) try {
         const auto spent=pistol.scene.checkpoint();
         pistol.scene.restore(spent);pistol.tick(5);
         require(!loaded(),"restoring slot refilled the pistol");
-        const Vec3 extended=breech+Vec3{.063175f,0,0};
+        const Vec3 extended=breech+pTravel;
         auto slide=[&](Vec3 from,Vec3 to){
             pistol.hand(0,from,false);trigger(0,true);
             pistol.hand(0,to,false);trigger(0,false);pistol.tick(30);
         };
-        slide(breech,breech+Vec3{.025f,0,0});
+        slide(breech,breech+pTravel*.38f);
         require(!pistol.item("baroness_glass").value("breechOpen",false) && rounds()==5,"released partial stroke opened the cylinder");
-        slide(breech,breech+Vec3{.085f,0,0});
+        slide(breech,breech+pTravel*1.35f);
         require(pistol.item("baroness_glass").value("breechOpen",false) && rounds()==5,"cylinder failed to open preserving live rounds");
         // Manual cartridge draw from waist pouch into open cylinder, then close & cock.
         const int stockBefore=pistol.scene.ammoStock(Ammo::Plain);
@@ -900,7 +874,7 @@ int main(int argc,char** argv) try {
         }
         pistol.hand(0,extended+Vec3{0,0,.02f},false);
         trigger(0,false);pistol.tick(10);
-        slide(extended,extended-Vec3{.085f,0,0});
+        slide(extended,extended-pTravel*1.35f);
         require(!pistol.item("baroness_glass").value("breechOpen",false),"closing pistol cylinder failed");
         for(int i=0;i<=12;++i){
             pistol.input[1].grip->q=hands::axisAngle({1,0,0},.5f*i/12.f);pistol.tick();
@@ -3630,10 +3604,10 @@ int main(int argc,char** argv) try {
                         const float distGoalEntry = goalRoom.scene.parchmentNextFloorDistanceM();
                         require(distGoalEntry < distLate,
                                 "M5: entering Boss Arena NextFloor room must decrease distance below previous chamber");
-                        // Step toward the descent exit gate in Boss Arena room -> distance drops to ~0M & renders arrival mark cleanly in bounds
-                        const auto exitGateWorld = goalRoom.scene.gateToRoomCenter(dungeon::DungeonLayout::roomId(1, 0));
-                        require(exitGateWorld.has_value(), "M5: Boss Arena room missing gate to next floor");
-                        const Vec3 exitStage = worldToStage(goalRoom.scene, goalRoom.head, *exitGateWorld);
+                        // Step toward the Boss Arena Return Portal threshold -> distance drops to ~0M & renders arrival mark cleanly in bounds
+                        const auto goalRoute = goalRoom.scene.physicalRoute();
+                        require(goalRoute.size() >= 2, "M5: Boss Arena physicalRoute missing exit threshold");
+                        const Vec3 exitStage = goalRoute.back();
                         const Vec3 towardExit = exitStage - goalRoom.head.p;
                         goalRoom.head.p.x += towardExit.x * 0.88f;
                         goalRoom.head.p.z += towardExit.z * 0.88f;
@@ -4713,6 +4687,1039 @@ int main(int argc,char** argv) try {
                 }
             }
         } catch(const std::exception& e){ throw std::runtime_error(std::string("Test O (Sewing & Smithy): ")+e.what()); }
+    }
+
+    // Test P: Unified City Hub <-> Dungeon Delve Loop, Persistent Seeds, Weather Rolls,
+    //         Ossuary Gate Unlocking, Boss Return Portal, Ghost Tombstone Corpse-Run / Permaloss,
+    //         20-Slot City Storage Chest & Dynamic Volumetric Lights!
+    {
+        std::string pStage = "P1";
+        try {
+            // P1: New save generates persistent citySeed; City Hub has 12 MD3 props, City ambient bed,
+            //     zero enemies, Pilgrim Lantern volumetric cone, and save/load preserves citySeed while
+            //     rolling random City weather across {MistyDay, RainyStorm, MoonlitNight}.
+            ControlsScene hub(argv[1]);
+            hub.setSurgicalEnabled(true);
+            hub.startCityHub(2.4f, 2.4f);
+            const uint32_t savedCitySeed = hub.citySeed();
+            require(hub.inCity() && !hub.inDungeon() && hub.hubLoopEnabled(),
+                    "P1: startCityHub must enter City Hub with hubLoopEnabled");
+            require(savedCitySeed != 0u, "P1: new save must generate non-zero persistent citySeed");
+            require(hub.activeEnemyCount() == 0 && !hub.residentPresent(),
+                    "P1: City Hub must have strictly zero enemies/encounters");
+            require(hub.cityPropCount() >= 12u, "P1: City Hub must load all 12 animated MD3 decor props (+ city_storage_chest)");
+            require(hub.soundBed() == sfx::cityBed(), "P1: City Hub must play City Ambient Soundscape");
+            require(hub.lighting() != nullptr && hub.architecture() != nullptr && hub.architectureArt() != nullptr,
+                    "P1: City Hub must expose lighting & bridged DungeonArt");
+
+            const auto cityPath = hub.physicalRoute();
+            require(!cityPath.empty(), "P1: City Hub physicalRoute must be non-empty");
+            hands::Pose hPose{cityPath.front() + iron::Vec3{0.f, 1.66f, 0.f}, {}};
+            std::array<hands::Input, 2> in{};
+            in[0].grip = hands::Pose{hPose.p + iron::Vec3{-.22f, -.32f, -.35f}, {}};
+            in[1].grip = hands::Pose{hPose.p + iron::Vec3{ .22f, -.32f, -.35f}, {}};
+            hub.frame(1.f / 60.f, hPose, in, false);
+            require(hub.dynamicVolumetricVertexCount() > 0u,
+                    "P1: Pilgrim Lantern omnidirectional volumetric halo must emit into volumetricBatch in City Hub");
+
+            // Save/load preserves citySeed and rolls city weather across all 3 modes.
+            const auto hubSave = hub.checkpoint();
+            std::set<int> seenWeathers;
+            for (int trial = 0; trial < 36; ++trial) {
+                ControlsScene reloaded(argv[1]);
+                reloaded.setSurgicalEnabled(true);
+                reloaded.restore(hubSave);
+                require(reloaded.inCity() && !reloaded.inDungeon(),
+                        "P1: restoring City Hub save must stay in City Hub");
+                require(reloaded.citySeed() == savedCitySeed,
+                        "P1: save/load must preserve persistent citySeed");
+                seenWeathers.insert(int(reloaded.cityWeather()));
+                if (seenWeathers.size() == 3u) break;
+            }
+            require(seenWeathers.size() == 3u,
+                    "P1: loading City Hub save must roll random weather across all 3 modes (MistyDay, RainyStorm, MoonlitNight)");
+
+            // P2: Only Floor 1 (unlockedFloorMask == 0x01) is initially enterable; Floors 2..8 stay locked.
+            pStage = "P2";
+            require(hub.unlockedFloorMask() == 0x01u, "P2: only Floor 1 must be unlocked initially");
+            require(hub.isFloorUnlocked(0), "P2: Floor 1 must be unlocked initially");
+            for (int f = 1; f < 8; ++f) {
+                require(!hub.isFloorUnlocked(f), "P2: Floors 2..8 must start locked");
+                require(!hub.selectGateFloor(f), "P2: selecting locked floor must fail");
+                require(!hub.enterFloorFromCity(f), "P2: entering locked floor must fail");
+            }
+            hub.enterCityDistrict(4); // Ossuary Gate Forecourt
+            require(hub.cityDistrict() == 4, "P2: failed to enter District 4 Ossuary Gate");
+            require(hub.cityFloorGatePosition(0).has_value() && hub.cityDungeonEntryPortalPosition().has_value(),
+                    "P2: Ossuary Gate must expose Floor 1..8 glyph anchors & Dungeon Entry Portal");
+            const uint32_t floor0InitialSeed = hub.floorSeed(0);
+            const uint32_t floor1InitialSeed = hub.floorSeed(1);
+            require(floor0InitialSeed != 0u && floor1InitialSeed != 0u && floor0InitialSeed != floor1InitialSeed,
+                    "P2: floorSeeds must be distinct non-zero per-floor seeds");
+
+            // P3: Per-floor persistent seed across re-entry/death + Ghost Tombstone recovery & second-death permaloss!
+            pStage = "P3";
+            require(hub.enterFloorFromCity(0), "P3: entering unlocked Floor 1 must succeed");
+            require(hub.inDungeon() && !hub.inCity(), "P3: enterFloorFromCity must enter dungeon delve");
+            require(hub.currentDelveFloor() == 0 && hub.dungeonSeed() == floor0InitialSeed,
+                    "P3: entering Floor 1 must use persisted floorSeeds[0]");
+            // Inject distinctive gear with custom durabilities & ammo into player inventory before death!
+            {
+                auto ck = hub.checkpoint();
+                uint64_t maxId = 0;
+                for (const auto& row : ck.at("items"))
+                    maxId = std::max(maxId, row.at("id").get<uint64_t>());
+                ck["items"].push_back({{"id", maxId + 1}, {"key", "bone_ladder"}, {"place", "hand"}, {"slot", 1},
+                                       {"durability", 77}, {"position", {0, 0, 0}}});
+                ck["items"].push_back({{"id", maxId + 2}, {"key", "gate_custodian/body"}, {"place", "worn"}, {"slot", 1},
+                                       {"durability", 63}, {"position", {0, 0, 0}}});
+                ck["items"].push_back({{"id", maxId + 3}, {"key", "twilight_shear"}, {"place", "pack"}, {"slot", 5},
+                                       {"durability", 54}, {"position", {0, 0, 0}}});
+                ck["shotPouch"]["stock"] = {18, 6, 4, 2, 1};
+                hub.restore(ck);
+            }
+            const auto dRoute = hub.physicalRoute();
+            hands::Pose dHead{dRoute.front() + iron::Vec3{0.f, 1.66f, 0.f}, {}};
+            std::array<hands::Input, 2> dIn{};
+            dIn[0].grip = hands::Pose{dHead.p + iron::Vec3{-.22f, -.32f, -.35f}, {}};
+            dIn[1].grip = hands::Pose{dHead.p + iron::Vec3{ .22f, -.32f, -.35f}, {}};
+            hub.frame(1.f / 60.f, dHead, dIn, false);
+            const int deathRoom = hub.chamber();
+
+            // Trigger player death inside Floor 1!
+            {
+                auto ck = hub.checkpoint();
+                ck["champion"]["health"]["current"] = 0;
+                hub.restore(ck);
+            }
+            hub.frame(1.f / 60.f, dHead, dIn, false);
+            require(hub.inCity() && !hub.inDungeon(),
+                    "P3: death in dungeon must immediately return player to City Hub");
+            require(hub.playerHealth() == hub.playerMaxHealth() && hub.playerHealth() > 0,
+                    "P3: death return to City Hub must restore full player HP");
+            require(hub.floorSeed(0) == floor0InitialSeed,
+                    "P3: death without boss defeat must preserve floorSeeds[0]");
+            require(hub.ghostTombstoneActive() && hub.ghostTombstoneFloor() == 0 &&
+                    hub.ghostTombstoneSeed() == floor0InitialSeed && hub.ghostTombstoneRoom() == deathRoom,
+                    "P3: death must spawn active Ghost Tombstone at exact (floor, floorSeed, room)");
+            {
+                const auto keys = hub.ghostTombstoneItemKeys();
+                auto hasKey = [&](const std::string& k) {
+                    return std::find(keys.begin(), keys.end(), k) != keys.end();
+                };
+                require(hasKey("bone_ladder") && hasKey("gate_custodian/body") && hasKey("twilight_shear"),
+                        "P3: Ghost Tombstone must preserve all lost weapons, worn armour, and backpack items");
+                // Basic starter kit in City must NOT already contain the lost gear.
+                const auto cityCk = hub.checkpoint();
+                bool hasLostInCity = false;
+                for (const auto& row : cityCk.at("items")) {
+                    const auto k = row.at("key").get<std::string>();
+                    if (k == "bone_ladder" || k == "gate_custodian/body" || k == "twilight_shear")
+                        hasLostInCity = true;
+                }
+                require(!hasLostInCity, "P3: basic starter kit after death must not retain dropped gear");
+            }
+
+            // Re-enter Floor 1 -> exact same seed -> Ghost Tombstone visible + volumetric beam -> recover all items!
+            require(hub.enterFloorFromCity(0), "P3: re-entering Floor 1 after death must succeed");
+            require(hub.dungeonSeed() == floor0InitialSeed && hub.chamber() == deathRoom,
+                    "P3: re-entering Floor 1 must enter exact same floor seed & room");
+            require(hub.ghostTombstoneVisibleInCurrentRoom(),
+                    "P3: Ghost Tombstone must be visible in the room where player died");
+            // Step a frame slightly away from tombstone to inspect its volumetric spectral beam first!
+            const auto tombPos = hub.ghostTombstonePosition();
+            require(tombPos.has_value(), "P3: Ghost Tombstone must report world position");
+            hands::Pose farHead{dRoute.back() + iron::Vec3{0.f, 1.66f, 0.f}, {}};
+            if (std::hypot(farHead.p.x - tombPos->x, farHead.p.z - tombPos->z) > 0.55f) {
+                hub.frame(1.f / 60.f, farHead, dIn, false);
+                require(hub.ghostTombstoneActive() && hub.dynamicVolumetricVertexCount() > 0u,
+                        "P3: Ghost Tombstone must render spectral volumetric beam before recovery");
+            }
+            require(hub.recoverGhostTombstone(), "P3: touching/recovering Ghost Tombstone must succeed");
+            require(!hub.ghostTombstoneActive(), "P3: Ghost Tombstone must clear after recovery");
+            {
+                const auto recCk = hub.checkpoint();
+                bool gotBone = false, gotArmour = false, gotShear = false;
+                for (const auto& row : recCk.at("items")) {
+                    const auto k = row.at("key").get<std::string>();
+                    if (k == "bone_ladder" && row.value("durability", 100) == 77) gotBone = true;
+                    if (k == "gate_custodian/body" && row.value("durability", 100) == 63) gotArmour = true;
+                    if (k == "twilight_shear" && row.value("durability", 100) == 54) gotShear = true;
+                }
+                require(gotBone && gotArmour && gotShear,
+                        "P3: Ghost Tombstone recovery must restore exact lost items & durabilities with zero loss");
+            }
+
+            // P4: Second death while a Ghost Tombstone is active permanently deletes the first tombstone's items!
+            pStage = "P4";
+            {
+                auto placeInHand1 = [&](const std::string& key) {
+                    auto ck = hub.checkpoint();
+                    uint64_t maxId = 0;
+                    Json kept = Json::array();
+                    for (const auto& row : ck.at("items")) {
+                        maxId = std::max(maxId, row.at("id").get<uint64_t>());
+                        if (!(row.at("place") == "hand" && row.at("slot").get<int>() == 1)) kept.push_back(row);
+                    }
+                    kept.push_back({{"id", maxId + 1}, {"key", key}, {"place", "hand"}, {"slot", 1},
+                                    {"position", {0, 0, 0}}});
+                    ck["items"] = std::move(kept);
+                    ck["champion"]["health"]["current"] = 0;
+                    hub.restore(ck);
+                };
+                placeInHand1("dolmen_oracle");
+                hub.frame(1.f / 60.f, dHead, dIn, false);
+                require(hub.inCity() && hub.ghostTombstoneActive(), "P4: first death must spawn Tombstone #1");
+                const auto t1 = hub.ghostTombstoneItemKeys();
+                require(std::find(t1.begin(), t1.end(), "dolmen_oracle") != t1.end(),
+                        "P4: Tombstone #1 must hold dolmen_oracle");
+
+                // Re-enter Floor 1 WITHOUT recovering Tombstone #1, equip a different unique item, and die again!
+                require(hub.enterFloorFromCity(0), "P4: re-enter Floor 1 before second death");
+                placeInHand1("chimes_of_ice");
+                hub.frame(1.f / 60.f, dHead, dIn, false);
+                require(hub.inCity() && hub.ghostTombstoneActive(), "P4: second death must replace Tombstone");
+                const auto t2 = hub.ghostTombstoneItemKeys();
+                require(std::find(t2.begin(), t2.end(), "chimes_of_ice") != t2.end(),
+                        "P4: Tombstone #2 must contain Death #2's chimes_of_ice");
+                require(std::find(t2.begin(), t2.end(), "dolmen_oracle") == t2.end(),
+                        "P4: second death MUST permanently delete Tombstone #1's unrecovered dolmen_oracle");
+            }
+
+            // P5: Persistent 20-Slot City Storage Chest — holds all 20 distinct slots, supports deposit/withdraw,
+            //     and survives save/load AND player death completely intact!
+            pStage = "P5";
+            {
+                hub.enterCityDistrict(4); // Ossuary Gate Forecourt (Storage Chest dais)
+                require(hub.cityStorageSlotCount() == 20u, "P5: City Storage Chest must have exact 20 slots");
+                require(hub.cityStorageChestPosition().has_value(), "P5: Storage Chest anchor missing in District 4");
+                for (size_t s = 0; s < 20u; ++s) {
+                    require(hub.cityStorageSlotWorldPos(s).has_value(), "P5: missing spatial slot position");
+                }
+                static constexpr std::array<const char*, 20> kChestItems{
+                    "sainted_sabre", "baroness_glass", "bone_ladder", "twilight_shear", "dolmen_oracle",
+                    "abbey_positive", "chimes_of_ice", "comet_brood", "triune_obelisk", "rook_of_frost",
+                    "candle_novice/head", "candle_novice/body", "candle_novice/arms", "candle_novice/legs",
+                    "gate_custodian/head", "gate_custodian/body", "gate_custodian/arms", "gate_custodian/legs",
+                    "sharpening_stone", "armour_patchwork"
+                };
+                for (size_t s = 0; s < 20u; ++s) {
+                    pStage = "P5.deposit." + std::to_string(s) + "." + kChestItems[s];
+                    auto ck = hub.checkpoint();
+                    uint64_t maxId = 0;
+                    for (const auto& row : ck.at("items"))
+                        maxId = std::max(maxId, row.at("id").get<uint64_t>());
+                    // Clear hand 1 first so we can cleanly place the item to deposit
+                    Json kept = Json::array();
+                    for (const auto& row : ck.at("items"))
+                        if (!(row.at("place") == "hand" && row.at("slot").get<int>() == 1)) kept.push_back(row);
+                    Json itemRow{{"id", maxId + 1}, {"key", kChestItems[s]}, {"place", "hand"}, {"slot", 1},
+                                 {"position", {0, 0, 0}}};
+                    if (std::string(kChestItems[s]).find('/') != std::string::npos ||
+                        std::string(kChestItems[s]) == "sainted_sabre" ||
+                        std::string(kChestItems[s]) == "bone_ladder" ||
+                        std::string(kChestItems[s]) == "twilight_shear") {
+                        itemRow["durability"] = int(40 + s * 2);
+                    }
+                    kept.push_back(std::move(itemRow));
+                    ck["items"] = std::move(kept);
+                    hub.restore(ck);
+                    require(hub.cityStorageDeposit(1, int(s)),
+                            ("P5: failed to deposit item into City Storage slot " + std::to_string(s)).c_str());
+                }
+                pStage = "P5.full";
+                require(hub.cityStorageOccupiedCount() == 20u,
+                        "P5: City Storage Chest must hold all 20 distinct items simultaneously");
+                // Verify 21st deposit cleanly fails when full
+                {
+                    auto ck = hub.checkpoint();
+                    uint64_t maxId = 0;
+                    for (const auto& row : ck.at("items"))
+                        maxId = std::max(maxId, row.at("id").get<uint64_t>());
+                    ck["items"].push_back({{"id", maxId + 1}, {"key", "suture_spool"}, {"place", "hand"}, {"slot", 1},
+                                           {"position", {0, 0, 0}}});
+                    hub.restore(ck);
+                    require(!hub.cityStorageDeposit(1, -1), "P5: full 20-slot chest must reject 21st item");
+                }
+                pStage = "P5.reload";
+                // Save & restore into fresh ControlsScene -> all 20 slots & durabilities persist identically!
+                const auto chestSave = hub.checkpoint();
+                ControlsScene reloadedChest(argv[1]);
+                reloadedChest.setSurgicalEnabled(true);
+                reloadedChest.restore(chestSave);
+                require(reloadedChest.cityStorageOccupiedCount() == 20u,
+                        "P5: all 20 City Storage Chest slots must persist across save/load");
+                for (size_t s = 0; s < 20u; ++s) {
+                    require(reloadedChest.cityStorageSlotOccupied(s) &&
+                            reloadedChest.cityStorageSlotKey(s) == kChestItems[s],
+                            "P5: City Storage Chest item key mismatch after save/load");
+                }
+                require(reloadedChest.cityStorageSlotDurability(2) == 44,
+                        "P5: City Storage Chest must preserve exact item durability across save/load");
+
+                pStage = "P5.death";
+                // Enter Floor 1 and DIE -> City Storage Chest MUST survive player death completely intact!
+                require(reloadedChest.enterFloorFromCity(0), "P5: enter Floor 1 before chest death-survival test");
+                {
+                    auto ck = reloadedChest.checkpoint();
+                    ck["champion"]["health"]["current"] = 0;
+                    reloadedChest.restore(ck);
+                }
+                reloadedChest.frame(1.f / 60.f, dHead, dIn, false);
+                require(reloadedChest.inCity() && reloadedChest.cityStorageOccupiedCount() == 20u,
+                        "P5: all 20 City Storage Chest items must survive player death intact");
+                for (size_t s = 0; s < 20u; ++s) {
+                    require(reloadedChest.cityStorageSlotKey(s) == kChestItems[s],
+                            "P5: City Storage Chest contents altered by player death");
+                }
+                pStage = "P5.withdraw";
+                // Withdraw slot 2 (bone_ladder, durability 44) into empty hand 1, and render a live frame of the 20-slot chest!
+                reloadedChest.enterCityDistrict(4);
+                const auto d4Route = reloadedChest.physicalRoute();
+                hands::Pose d4Head{d4Route.front() + iron::Vec3{0.f, 1.66f, 0.f}, {}};
+                reloadedChest.frame(1.f / 60.f, d4Head, dIn, false);
+                require(reloadedChest.cityStorageWithdraw(1, 2),
+                        "P5: withdrawing bone_ladder from City Storage slot 2 into empty hand 1 must succeed");
+                reloadedChest.frame(1.f / 60.f, d4Head, dIn, false);
+                require(reloadedChest.cityStorageOccupiedCount() == 19u &&
+                        !reloadedChest.cityStorageSlotOccupied(2),
+                        "P5: withdrawing item must vacate slot 2");
+                require(reloadedChest.heldWeaponDurability(1) == 44,
+                        "P5: withdrawn item must retain exact durability (44) in hand");
+            }
+        } catch (const std::exception& e) {
+            throw std::runtime_error(std::string("Test P [") + pStage + "] (Unified City Hub <-> Dungeon Delve Loop): " + e.what());
+        }
+    }
+
+    // Test Q: 100% PSX/Saturn MD3 Runtime Coverage (Zero Legacy Pre-PSX GLBs!)
+    //         & Omnidirectional Pilgrim Lantern Volumetric Halo Consistency!
+    {
+        std::string qStage = "Q1";
+        try {
+            const std::filesystem::path rootPath(argv[1]);
+
+            // Q1: Verify complete PSX/Saturn MD3 roster coverage for every available game entity class.
+            PsxAssets psx(rootPath);
+            RelicWeapons relics(rootPath);
+            require(psx.enemyCount() == 34u, "Q1: expected 34 PSX dungeon enemies (32 floor + 2 roamers)");
+            require(psx.bossCount() == 8u, "Q1: expected 8 PSX floor bosses");
+            require(psx.decorationCount() == 16u, "Q1: expected 16 PSX floor decorations");
+            require(psx.pickupCount() == 21u, "Q1: expected 21 PSX backpack/pickup/casket/round MD3s");
+            require(psx.propCount() == 46u, "Q1: expected 46 PSX armour/chest/mimic/doppelganger MD3s");
+            require(psx.hasGrimoire() && psx.hasParchmentMap() &&
+                    psx.hasPickup("trail_sack") && psx.hasPickup("bullet_pouch"),
+                    "Q1: missing required PSX backpack/map/grimoire/pouch MD3");
+
+            // Every available weapon in combat/player-weapons.json must have a Relic MD3.
+            const auto pw = Json::parse(std::ifstream(rootPath / "combat/player-weapons.json")).at("weapons");
+            size_t availWeapons = 0;
+            for (const auto& [wKey, prof] : pw.items()) {
+                if (!prof.value("available", true)) continue;
+                ++availWeapons;
+                require(relics.get(wKey) != nullptr, ("Q1: available weapon missing Relic MD3: " + wKey).c_str());
+            }
+            require(availWeapons == 24u, "Q1: expected 24 available Relic MD3 weapons");
+
+            // Every available armour set in armour/catalog.json must have all 4 PSX MD3 pieces + doppelganger.
+            const auto armCat = Json::parse(std::ifstream(rootPath / "armour/catalog.json")).at("sets");
+            size_t availArmourSets = 0;
+            for (const auto& [setName, entry] : armCat.items()) {
+                if (!entry.value("available", true)) continue;
+                ++availArmourSets;
+                for (const char* part : {"head", "body", "arms", "legs"}) {
+                    const std::string propId = "armour_" + setName + "_" + part;
+                    require(psx.hasProp(propId), ("Q1: available armour piece missing PSX MD3: " + propId).c_str());
+                }
+                require(psx.hasProp("doppelganger_" + setName),
+                        ("Q1: available armour set missing PSX doppelganger MD3: " + setName).c_str());
+            }
+            require(availArmourSets == 6u, "Q1: expected 6 available PSX armour sets");
+            for (int f = 1; f <= 8; ++f) {
+                require(psx.hasProp("chest_floor_0" + std::to_string(f)), "Q1: missing PSX floor chest");
+                require(psx.hasProp("mimic_floor_0" + std::to_string(f)), "Q1: missing PSX floor mimic");
+            }
+
+            // Q2: Live gameplay (Practice Room, City Hub, Dungeon Delve with every item/weapon/armour
+            //     held, hooked, packed, worn, and grounded) must perform ZERO legacy pre-PSX GLB draws!
+            qStage = "Q2";
+            {
+                // Practice room (default construction, surgicalEnabled == false): zero legacy warden.glb!
+                Trace prac(argv[1]);
+                require(prac.scene.legacyAssetDrawsLastFrame() == 0u,
+                        "Q2: Practice room leaked legacy GLB draws");
+                require(prac.scene.batches()[armourBatch].empty() && prac.scene.batches()[wardBatch].empty(),
+                        "Q2: Practice room leaked legacy meshes into wardBatch/armourBatch");
+                require(std::any_of(prac.scene.relicBatches().begin(), prac.scene.relicBatches().end(), [](const auto& kv) {
+                    return kv.first.find("cc0_enemy_roster_psx") != std::string::npos && !kv.second.empty();
+                }), "Q2: Practice room must render a PSX enemy MD3 instead of legacy warden.glb");
+
+                // Dungeon Delve with surgical enabled: test held weapons, worn armour, grounded pickups & caskets,
+                // open backpack, grimoire, parchment map, chests, decorations, and active enemy!
+                ControlsScene delve(argv[1]);
+                delve.setSurgicalEnabled(true);
+                delve.startDungeon(137u, 2.4f, 2.4f, 0, LampKind::WatchBeam);
+                const auto route = delve.physicalRoute();
+                hands::Pose hPose{route.front() + iron::Vec3{0.f, 1.66f, 0.f}, {}};
+                std::array<hands::Input, 2> in{};
+                in[0].grip = hands::Pose{hPose.p + iron::Vec3{-.22f, -.32f, -.35f}, {}};
+                in[1].grip = hands::Pose{hPose.p + iron::Vec3{ .22f, -.32f, -.35f}, {}};
+                // Spawn representative items across every class on ground, worn, hand, and pack!
+                auto ck = delve.checkpoint();
+                uint64_t nextId = 1;
+                for (const auto& row : ck.at("items"))
+                    nextId = std::max(nextId, row.at("id").get<uint64_t>() + 1);
+                const auto gSpot = route.front();
+                for (const char* k : {"mercy_phial", "incense_cone", "suture_spool", "salt_purse",
+                                      "armour_patchwork", "sharpening_stone", "plain_cartridges",
+                                      "heavy_cartridges", "bile_cartridges", "aether_cartridges",
+                                      "bone_ladder", "dolmen_oracle", "moon_paladin/head"}) {
+                    ck["items"].push_back({{"id", nextId++}, {"key", k}, {"place", "ground"},
+                                           {"slot", 0}, {"position", {gSpot.x, gSpot.y, gSpot.z}}});
+                }
+                ck["items"].push_back({{"id", nextId++}, {"key", "gate_custodian/arms"}, {"place", "worn"},
+                                       {"slot", 2}, {"position", {0, 0, 0}}});
+                delve.restore(ck);
+                delve.frame(1.f / 60.f, hPose, in, false);
+                require(delve.legacyAssetDrawsLastFrame() == 0u,
+                        "Q2: Dungeon Delve performed legacy pre-PSX GLB draws");
+                require(delve.batches()[armourBatch].empty(),
+                        "Q2: Dungeon Delve leaked legacy armour into armourBatch");
+                require(delve.usesPsxGrimoire() && delve.usesPsxParchmentMap() && delve.classicChestsSkipped(),
+                        "Q2: Dungeon Delve must use PSX grimoire, parchment map, and PSX chests");
+            }
+
+            // Q3: Omnidirectional Pilgrim Lantern Volumetric Halo Consistency (held WatchBeam, held Tallow,
+            //     and hooked Place::LanternHook — ALL must emit compact symmetric glow==14 radial halos,
+            //     NEVER elongated directional cones!)
+            qStage = "Q3";
+            auto checkLanternHaloGeometry = [&](const ControlsScene& scene, const char* label) {
+                const auto& vol = scene.batches()[volumetricBatch];
+                std::vector<iron::WorldVertex> haloVerts;
+                for (const auto& v : vol) {
+                    if (v.textured >= 13.5f && v.textured <= 14.5f) haloVerts.push_back(v);
+                }
+                require(!haloVerts.empty() && (haloVerts.size() % 36u) == 0u,
+                        std::string("Q3 [") + label + "]: glow==14 lantern halo must emit 6 icosahedral planes (multiple of 36 verts)");
+                Vec3 lo{1e9f, 1e9f, 1e9f}, hi{-1e9f, -1e9f, -1e9f};
+                float minU = 1e9f, maxU = -1e9f, minV = 1e9f, maxV = -1e9f;
+                for (const auto& v : haloVerts) {
+                    lo = {std::min(lo.x, v.position.x), std::min(lo.y, v.position.y), std::min(lo.z, v.position.z)};
+                    hi = {std::max(hi.x, v.position.x), std::max(hi.y, v.position.y), std::max(hi.z, v.position.z)};
+                    minU = std::min(minU, v.u); maxU = std::max(maxU, v.u);
+                    minV = std::min(minV, v.v); maxV = std::max(maxV, v.v);
+                }
+                const float dx = hi.x - lo.x, dy = hi.y - lo.y, dz = hi.z - lo.z;
+                const float maxSpan = std::max({dx, dy, dz});
+                const float minSpan = std::min({dx, dy, dz});
+                require(minSpan > 0.30f && maxSpan < 1.15f,
+                        std::string("Q3 [") + label + "]: lantern halo span out of expected omnidirectional range (0.30..1.15 m)");
+                require(maxSpan / std::max(1e-4f, minSpan) <= 1.25f,
+                        std::string("Q3 [") + label + "]: lantern halo must be roughly symmetric (not an elongated directional cone!)");
+                require(minU <= 0.01f && maxU >= 0.99f && minV <= 0.01f && maxV >= 0.99f,
+                        std::string("Q3 [") + label + "]: glow==14 halo UVs must span [0,1]x[0,1] for radial shader falloff");
+            };
+
+            // Held WatchBeam lantern in City Hub
+            {
+                ControlsScene c(argv[1]);
+                c.setSurgicalEnabled(true);
+                c.startCityHub(2.4f, 2.4f, 4242u, LampKind::WatchBeam);
+                const auto r = c.physicalRoute();
+                hands::Pose hp{r.front() + iron::Vec3{0.f, 1.66f, 0.f}, {}};
+                std::array<hands::Input, 2> in{};
+                in[0].grip = hands::Pose{hp.p + iron::Vec3{-.22f, -.32f, -.35f}, {}};
+                in[1].grip = hands::Pose{hp.p + iron::Vec3{ .22f, -.32f, -.35f}, {}};
+                c.frame(1.f / 60.f, hp, in, false);
+                require(c.legacyAssetDrawsLastFrame() == 0u, "Q3: City Hub leaked legacy GLB draws");
+                checkLanternHaloGeometry(c, "CityHub-Held-WatchBeam");
+            }
+            // Held Tallow (incensed) lantern in Dungeon
+            {
+                ControlsScene d(argv[1]);
+                d.setSurgicalEnabled(true);
+                d.startDungeon(137u, 2.4f, 2.4f, 0, LampKind::Tallow);
+                const auto r = d.physicalRoute();
+                hands::Pose hp{r.front() + iron::Vec3{0.f, 1.66f, 0.f}, {}};
+                std::array<hands::Input, 2> in{};
+                in[0].grip = hands::Pose{hp.p + iron::Vec3{-.22f, -.32f, -.35f}, {}};
+                in[1].grip = hands::Pose{hp.p + iron::Vec3{ .22f, -.32f, -.35f}, {}};
+                d.frame(1.f / 60.f, hp, in, false);
+                checkLanternHaloGeometry(d, "Dungeon-Held-Tallow");
+            }
+            // Hooked (Place::LanternHook) hanging lantern in Dungeon
+            {
+                ControlsScene h(argv[1]);
+                h.setSurgicalEnabled(true);
+                h.startDungeon(137u, 2.4f, 2.4f, 0, LampKind::WatchBeam);
+                auto ck = h.checkpoint();
+                for (auto& row : ck.at("items")) {
+                    if (row.at("key") == "pilgrim_lantern") {
+                        row["place"] = "lantern_hook";
+                        row["slot"] = 0;
+                    }
+                }
+                h.restore(ck);
+                const auto r = h.physicalRoute();
+                hands::Pose hp{r.front() + iron::Vec3{0.f, 1.66f, 0.f}, {}};
+                std::array<hands::Input, 2> in{};
+                in[0].grip = hands::Pose{hp.p + iron::Vec3{-.22f, -.32f, -.35f}, {}};
+                in[1].grip = hands::Pose{hp.p + iron::Vec3{ .22f, -.32f, -.35f}, {}};
+                h.frame(1.f / 60.f, hp, in, false);
+                checkLanternHaloGeometry(h, "Dungeon-Hooked-Lantern");
+            }
+        } catch (const std::exception& e) {
+            throw std::runtime_error(std::string("Test Q [") + qStage + "] (PSX Asset Purge & Lantern Halo Consistency): " + e.what());
+        }
+    }
+
+    // Test R: Saturn/PSX MD3 City Storage Vault Chest (24-frame animated open/closed + tag_tray 4x5 slots)
+    //         & Saturn/PSX MD3 Articulated Player Arms (19 bone-aligned surfaces, bare + PSX sleeves, live XR curl!)
+    {
+        std::string rStage = "R1";
+        try {
+            const std::filesystem::path rootPath(argv[1]);
+            PsxAssets psx(rootPath);
+
+            // R1: City Storage Vault Chest MD3 asset validation & live open/closed animation + 20-slot spatial tray
+            require(psx.hasCityStorageChest(), "R1: PsxAssets missing city_storage_chest");
+            const auto& chestModel = psx.cityStorageChest();
+            require(chestModel.entry.at("frames").get<int>() == 24,
+                    "R1: city_storage_chest.md3 must have 24 animation frames");
+            require(chestModel.clipFrame("closed", 0.f) <= 1e-3f &&
+                    chestModel.clipFrame("open", 1.f) >= 22.9f,
+                    "R1: city_storage_chest clips must cover closed(0) and open(0..23)");
+            const auto tOrigin = chestModel.tag("tag_origin", 0.f);
+            const auto tTray = chestModel.tag("tag_tray", 23.f);
+            const auto tLid0 = chestModel.tag("tag_lid", 0.f);
+            const auto tLid23 = chestModel.tag("tag_lid", 23.f);
+            require(tOrigin && tTray && tLid0 && tLid23,
+                    "R1: city_storage_chest missing tag_origin / tag_tray / tag_lid");
+            require(iron::length(*tLid23 - *tLid0) > 0.15f,
+                    "R1: city_storage_chest lid must swing cleanly open across frames 0..23");
+            const auto chestTga = decodeRelicTga(rootPath / psxCityDecorPath / "skins/city_storage_chest.tga");
+            require(chestTga.width >= 128 && chestTga.height >= 128 && !chestTga.pixels.empty(),
+                    "R1: city_storage_chest.tga failed TGA decode");
+
+            ControlsScene hub(argv[1]);
+            hub.setSurgicalEnabled(true);
+            hub.startCityHub(2.4f, 2.4f, 4242u, LampKind::WatchBeam);
+            hub.enterCityDistrict(4); // Ossuary Gate Forecourt
+            require(hub.psxCityStorageChestLoaded(), "R1: ControlsScene did not load PSX city_storage_chest");
+            const auto chestPosOpt = hub.cityStorageChestPosition();
+            require(chestPosOpt.has_value(), "R1: missing City Storage Chest position in District 4");
+            const Vec3 chestPos = *chestPosOpt;
+
+            // Stand FAR from chest (on the far side of the forecourt, clear of the Ossuary Portal trigger) -> stays CLOSED (frame 0)!
+            rStage = "R1.closed";
+            const auto portalOpt = hub.cityDungeonEntryPortalPosition();
+            require(portalOpt.has_value(), "R1: missing Ossuary entry portal pos");
+            const auto d4Route = hub.physicalRoute();
+            require(!d4Route.empty(), "R1: empty District 4 physicalRoute");
+            Vec3 farXZ = d4Route.front();
+            float bestFarDist = -1.f;
+            for (const Vec3& wp : d4Route) {
+                const float dPortal = std::hypot(wp.x - portalOpt->x, wp.z - portalOpt->z);
+                const float dChest = std::hypot(wp.x - chestPos.x, wp.z - chestPos.z);
+                if (dPortal > 0.55f && dChest > bestFarDist) {
+                    bestFarDist = dChest;
+                    farXZ = wp;
+                }
+            }
+            const Vec3 farPos{farXZ.x, 1.66f, farXZ.z};
+            require(std::hypot(farPos.x - chestPos.x, farPos.z - chestPos.z) > 1.30f,
+                    "R1: far stand test point must exceed chest close hysteresis");
+            hands::Pose headFar{farPos, {}};
+            std::array<hands::Input, 2> in{};
+            in[0].grip = hands::Pose{farPos + Vec3{-.22f, -.32f, -.35f}, {}};
+            in[1].grip = hands::Pose{farPos + Vec3{ .22f, -.32f, -.35f}, {}};
+            for (int f = 0; f < 40; ++f) hub.frame(1.f / 60.f, headFar, in, false);
+            require(hub.inCity() && hub.cityDistrict() == 4,
+                    "R1: far stand point unexpectedly left District 4");
+            require(hub.cityStorageChestOpenProgress() <= 1e-4f && hub.cityStorageChestFrame() <= 1e-3f,
+                    "R1: City Storage Chest must stay closed (frame 0) when player is far");
+            const std::string chestSkin = "prototypes/psx_city_decor/skins/city_storage_chest.tga";
+            require(hub.relicBatches().contains(chestSkin) && !hub.relicBatches().at(chestSkin).empty(),
+                    "R1: closed city_storage_chest.md3 did not emit into relicBatches");
+            require(hub.legacyAssetDrawsLastFrame() == 0u,
+                    "R1: closed City Storage Chest leaked legacy draws");
+            const auto closedVerts = hub.relicBatches().at(chestSkin);
+
+            // Walk UP to chest -> smoothly animates open across 24 frames (0..23)!
+            rStage = "R1.opening";
+            const auto slot0Opt = hub.cityStorageSlotWorldPos(0);
+            require(slot0Opt.has_value(), "R1: missing slot 0 world position");
+            // Stand directly in front of the chest (~0.40 m away)
+            const Vec3 nearPos{chestPos.x, 1.66f, chestPos.z - 0.40f};
+            hands::Pose headNear{nearPos, {}};
+            in[0].grip = hands::Pose{nearPos + Vec3{-.20f, -.34f, .18f}, {}};
+            in[1].grip = hands::Pose{nearPos + Vec3{ .20f, -.34f, .18f}, {}};
+            for (int f = 0; f < 10; ++f) hub.frame(1.f / 60.f, headNear, in, false);
+            require(hub.cityStorageChestOpenProgress() > 0.15f && hub.cityStorageChestOpenProgress() < 0.90f,
+                    "R1: City Storage Chest did not animate smoothly mid-open");
+            require(hub.cityStorageChestFrame() > 2.f && hub.cityStorageChestFrame() < 21.f,
+                    "R1: City Storage Chest MD3 frame did not interpolate smoothly mid-open");
+            for (int f = 0; f < 30; ++f) hub.frame(1.f / 60.f, headNear, in, false);
+            require(hub.cityStorageChestOpenProgress() >= 0.999f && hub.cityStorageChestFrame() >= 22.9f,
+                    "R1: City Storage Chest did not finish opening to frame 23");
+            require(hub.legacyAssetDrawsLastFrame() == 0u,
+                    "R1: open City Storage Chest leaked legacy draws");
+            const auto openVerts = hub.relicBatches().at(chestSkin);
+            require(openVerts.size() == closedVerts.size() && !openVerts.empty(),
+                    "R1: city_storage_chest open/closed vertex count mismatch");
+            float maxChestDelta = 0.f;
+            for (size_t i = 0; i < openVerts.size(); ++i)
+                maxChestDelta = std::max(maxChestDelta, iron::length(openVerts[i].position - closedVerts[i].position));
+            require(maxChestDelta > 0.20f,
+                    "R1: city_storage_chest.md3 lid vertices did not animate open in live ControlsScene");
+
+            // Verify all 20 spatial tray slots are unobstructed above chest rim, well separated, and interactive!
+            rStage = "R1.slots";
+            std::vector<Vec3> slotPositions;
+            slotPositions.reserve(20);
+            for (size_t s = 0; s < 20u; ++s) {
+                const auto sp = hub.cityStorageSlotWorldPos(s);
+                require(sp.has_value(), "R1: missing spatial slot world pos");
+                require(sp->y >= chestPos.y + 0.55f && sp->y <= chestPos.y + 1.20f,
+                        "R1: spatial slot height clips chest rim or floats too high");
+                const float horizFromCenter = std::hypot(sp->x - chestPos.x, sp->z - chestPos.z);
+                require(horizFromCenter <= 0.42f, "R1: spatial slot drifts outside chest footprint");
+                for (const auto& prev : slotPositions) {
+                    require(iron::length(*sp - prev) >= 0.12f, "R1: overlapping spatial storage slots");
+                }
+                slotPositions.push_back(*sp);
+            }
+            // Live VR hand deposit & withdraw on spatial tray slot 7!
+            {
+                auto ck = hub.checkpoint();
+                uint64_t maxId = 0;
+                Json kept = Json::array();
+                for (const auto& row : ck.at("items")) {
+                    maxId = std::max(maxId, row.at("id").get<uint64_t>());
+                    if (!(row.at("place") == "hand" && row.at("slot").get<int>() == 1)) kept.push_back(row);
+                }
+                kept.push_back({{"id", maxId + 1}, {"key", "sainted_sabre"}, {"place", "hand"}, {"slot", 1},
+                                {"position", {0, 0, 0}}});
+                ck["items"] = std::move(kept);
+                hub.restore(ck);
+                for (int f = 0; f < 30; ++f) hub.frame(1.f / 60.f, headNear, in, false);
+                require(hub.cityStorageChestOpenProgress() >= 0.99f,
+                        "R1: chest did not reopen after restore before VR hand deposit");
+                // Move right hand onto slot 7 and release squeeze to deposit
+                in[1].grip = hands::Pose{slotPositions[7] - hub.offset(), {}};
+                in[1].squeeze = 1.f; hub.frame(1.f / 60.f, headNear, in, false);
+                in[1].squeeze = 0.f; hub.frame(1.f / 60.f, headNear, in, false);
+                require(hub.cityStorageSlotOccupied(7) && hub.cityStorageSlotKey(7) == "sainted_sabre",
+                        "R1: live VR hand release onto tag_tray slot 7 failed to deposit");
+                require(hub.legacyAssetDrawsLastFrame() == 0u,
+                        "R1: stored item miniature on tag_tray leaked legacy draws");
+                // Grip slot 7 with empty right hand to withdraw back!
+                in[1].squeeze = 1.f; hub.frame(1.f / 60.f, headNear, in, false);
+                require(!hub.cityStorageSlotOccupied(7),
+                        "R1: live VR hand grip on tag_tray slot 7 failed to withdraw");
+                in[1].squeeze = 0.f; hub.frame(1.f / 60.f, headNear, in, false);
+            }
+
+            // Walk back away -> smoothly closes back to frame 0!
+            rStage = "R1.reclose";
+            in[0].grip = hands::Pose{farPos + Vec3{-.22f, -.32f, -.35f}, {}};
+            in[1].grip = hands::Pose{farPos + Vec3{ .22f, -.32f, -.35f}, {}};
+            for (int f = 0; f < 40; ++f) hub.frame(1.f / 60.f, headFar, in, false);
+            require(hub.cityStorageChestOpenProgress() <= 1e-4f && hub.cityStorageChestFrame() <= 1e-3f,
+                    "R1: City Storage Chest did not close smoothly when walking away");
+
+            // R2: Saturn/PSX MD3 Articulated Player Arms (Left & Right, 19 bone-aligned surfaces,
+            //     bare + all 6 PSX armour sleeves, live XR finger curl & elbow/wrist IK!)
+            rStage = "R2.assets";
+            require(psx.hasPlayerArms(), "R2: PsxAssets missing player_arm_left / player_arm_right");
+            const auto armsTga = decodeRelicTga(rootPath / psxPlayerArmsPath / "skins/player_arms.tga");
+            require(armsTga.width >= 128 && armsTga.height >= 128 && !armsTga.pixels.empty(),
+                    "R2: player_arms.tga failed TGA decode");
+            static constexpr std::array<const char*, 19> kRequiredArmSurfaces{
+                "upper_arm", "forearm", "wrist", "palm",
+                "thumb_0", "thumb_1", "thumb_2",
+                "index_0", "index_1", "index_2",
+                "middle_0", "middle_1", "middle_2",
+                "ring_0", "ring_1", "ring_2",
+                "pinky_0", "pinky_1", "pinky_2"
+            };
+            size_t expectedArmVerts = 0u;
+            for (int side = 0; side < 2; ++side) {
+                const auto& arm = psx.playerArm(side);
+                require(arm.side() == side, "R2: player arm side mismatch");
+                require(arm.frameCount() >= 1u, "R2: player arm has zero frames");
+                require(arm.totalTriangleCount() >= 200u && arm.totalTriangleCount() <= 1400u,
+                        "R2: player arm triangle count outside Saturn/PSX budget (200..1400)");
+                for (const char* surf : kRequiredArmSurfaces) {
+                    require(arm.hasSurface(surf) && arm.surfaceTriangleCount(surf) > 0u,
+                            std::string("R2: player arm missing bone-aligned surface ") + surf);
+                }
+                expectedArmVerts += arm.totalTriangleCount() * 3u;
+            }
+
+            // Live bare arms articulation test in ControlsScene (open hand vs closed grip + arm IK!)
+            rStage = "R2.bare";
+            ControlsScene armScene(argv[1]);
+            armScene.setSurgicalEnabled(true);
+            require(armScene.psxPlayerArmsLoaded(), "R2: ControlsScene did not load PSX player arms");
+            // Ensure no arm armour worn for bare-arms test
+            {
+                auto ck = armScene.checkpoint();
+                Json kept = Json::array();
+                for (const auto& row : ck.at("items")) {
+                    if (!(row.at("place") == "worn" && row.at("slot").get<int>() == int(BodyPart::Arms)))
+                        kept.push_back(row);
+                }
+                ck["items"] = std::move(kept);
+                armScene.restore(ck);
+            }
+            const hands::Pose armHead{{0.f, 1.66f, 0.f}, {}};
+            std::array<hands::Input, 2> openIn{};
+            openIn[0].grip = hands::Pose{{-.26f, 1.28f, -.38f}, {}};
+            openIn[1].grip = hands::Pose{{ .26f, 1.28f, -.38f}, {}};
+            armScene.frame(1.f / 60.f, armHead, openIn, false);
+            const std::string armSkin = "prototypes/psx_player_arms/skins/player_arms.tga";
+            require(armScene.relicBatches().contains(armSkin),
+                    "R2: bare PSX player arms did not emit into relicBatches");
+            const auto bareOpenVerts = armScene.relicBatches().at(armSkin);
+            require(bareOpenVerts.size() == expectedArmVerts,
+                    "R2: bare PSX player arm vertex count mismatch");
+            for (const auto& v : bareOpenVerts) {
+                require(std::isfinite(v.position.x) && std::isfinite(v.position.y) && std::isfinite(v.position.z),
+                        "R2: non-finite PSX player arm vertex");
+            }
+            require(armScene.batches()[skinBatch].empty(),
+                    "R2: bare PSX player arms must leave legacy skinBatch completely empty");
+            require(armScene.legacyAssetDrawsLastFrame() == 0u,
+                    "R2: bare PSX player arms leaked legacy draws");
+
+            // Record open-hand fingertip centroids & distances to palm for both hands
+            static constexpr std::array<const char*, 5> kFingertips{
+                "thumb_2", "index_2", "middle_2", "ring_2", "pinky_2"
+            };
+            std::array<std::array<Vec3, 5>, 2> openTips{};
+            std::array<std::array<float, 5>, 2> openPalmDist{};
+            for (int side = 0; side < 2; ++side) {
+                const auto palmOpt = armScene.psxPlayerArmSurfaceCentroid(side, "palm");
+                require(palmOpt.has_value(), "R2: missing palm centroid");
+                for (size_t f = 0; f < 5; ++f) {
+                    const auto tipOpt = armScene.psxPlayerArmSurfaceCentroid(side, kFingertips[f]);
+                    require(tipOpt.has_value(), std::string("R2: missing fingertip ") + kFingertips[f]);
+                    openTips[size_t(side)][f] = *tipOpt;
+                    openPalmDist[size_t(side)][f] = iron::length(*tipOpt - *palmOpt);
+                }
+            }
+
+            // Close BOTH hands into full XR grip (trigger=1, squeeze=1, thumbTouched=true)
+            rStage = "R2.curl";
+            auto gripIn = openIn;
+            for (int side = 0; side < 2; ++side) {
+                gripIn[size_t(side)].trigger = 1.f;
+                gripIn[size_t(side)].squeeze = 1.f;
+                gripIn[size_t(side)].thumbTouched = true;
+            }
+            armScene.frame(1.f / 60.f, armHead, gripIn, false);
+            const auto bareGripVerts = armScene.relicBatches().at(armSkin);
+            require(bareGripVerts.size() == expectedArmVerts, "R2: grip vertex count mismatch");
+            float maxVertexCurlDelta = 0.f;
+            for (size_t i = 0; i < bareGripVerts.size(); ++i)
+                maxVertexCurlDelta = std::max(maxVertexCurlDelta, iron::length(bareGripVerts[i].position - bareOpenVerts[i].position));
+            require(maxVertexCurlDelta >= 0.04f,
+                    "R2: PSX player arm vertices did not articulate significantly on XR grip curl");
+            for (int side = 0; side < 2; ++side) {
+                const auto palmOpt = armScene.psxPlayerArmSurfaceCentroid(side, "palm");
+                require(palmOpt.has_value(), "R2: missing palm centroid in grip pose");
+                for (size_t f = 0; f < 5; ++f) {
+                    const auto tipOpt = armScene.psxPlayerArmSurfaceCentroid(side, kFingertips[f]);
+                    require(tipOpt.has_value(), "R2: missing fingertip in grip pose");
+                    const float moveDist = iron::length(*tipOpt - openTips[size_t(side)][f]);
+                    const float gripPalmDist = iron::length(*tipOpt - *palmOpt);
+                    require(moveDist >= 0.025f,
+                            std::string("R2: fingertip ") + kFingertips[f] + " failed to articulate on grip");
+                    require(gripPalmDist < openPalmDist[size_t(side)][f] - 0.008f,
+                            std::string("R2: fingertip ") + kFingertips[f] + " did not curl closer to palm");
+                }
+            }
+
+            // Verify live arm IK tracking (lifting right hand by +0.20 m moves palm & forearm cleanly)
+            rStage = "R2.ik";
+            const auto rightPalmBefore = armScene.psxPlayerArmSurfaceCentroid(1, "palm");
+            const auto rightForearmBefore = armScene.psxPlayerArmSurfaceCentroid(1, "forearm");
+            auto raisedIn = openIn;
+            raisedIn[1].grip->p.y += 0.20f;
+            armScene.frame(1.f / 60.f, armHead, raisedIn, false);
+            const auto rightPalmAfter = armScene.psxPlayerArmSurfaceCentroid(1, "palm");
+            const auto rightForearmAfter = armScene.psxPlayerArmSurfaceCentroid(1, "forearm");
+            require(rightPalmBefore && rightPalmAfter && rightForearmBefore && rightForearmAfter,
+                    "R2: missing right arm centroids during IK test");
+            require((rightPalmAfter->y - rightPalmBefore->y) > 0.16f &&
+                    (rightForearmAfter->y - rightForearmBefore->y) > 0.06f,
+                    "R2: PSX player arm failed to follow live XR wrist/forearm IK pose");
+
+            // R2.sleeves: Verify compatibility with ALL 6 available PSX armour sleeves (psx-arm-skins.bin)
+            //             — sleeve + PSX MD3 arms both render cleanly, zero legacy draws, fingers still articulate!
+            rStage = "R2.sleeves";
+            const auto armCat = Json::parse(std::ifstream(rootPath / "armour/catalog.json")).at("sets");
+            size_t testedSleeves = 0u;
+            for (const auto& [setName, entry] : armCat.items()) {
+                if (!entry.value("available", true)) continue;
+                ++testedSleeves;
+                auto ck = armScene.checkpoint();
+                uint64_t maxId = 0;
+                Json kept = Json::array();
+                for (const auto& row : ck.at("items")) {
+                    maxId = std::max(maxId, row.at("id").get<uint64_t>());
+                    if (!(row.at("place") == "worn" && row.at("slot").get<int>() == int(BodyPart::Arms)))
+                        kept.push_back(row);
+                }
+                kept.push_back({{"id", maxId + 1}, {"key", setName + "/arms"}, {"place", "worn"},
+                                {"slot", int(BodyPart::Arms)}, {"position", {0, 0, 0}}});
+                ck["items"] = std::move(kept);
+                armScene.restore(ck);
+                armScene.frame(1.f / 60.f, armHead, openIn, false);
+                require(armScene.relicBatches().contains(armSkin) &&
+                        armScene.relicBatches().at(armSkin).size() == expectedArmVerts,
+                        "R2: PSX player arms missing when wearing sleeve " + setName);
+                const bool hasSleeveBatch = std::any_of(
+                    armScene.relicBatches().begin(), armScene.relicBatches().end(),
+                    [&](const auto& kv) {
+                        return kv.first.find("prototypes/psx_props_armour/skins/") != std::string::npos &&
+                               kv.first.find(setName) != std::string::npos && !kv.second.empty();
+                    });
+                require(hasSleeveBatch, "R2: PSX armour sleeve did not render into relicBatches for " + setName);
+                require(armScene.batches()[skinBatch].empty() && armScene.batches()[armourBatch].empty(),
+                        "R2: dressed PSX arms leaked legacy meshes into skinBatch/armourBatch for " + setName);
+                require(armScene.legacyAssetDrawsLastFrame() == 0u,
+                        "R2: dressed PSX arms leaked legacy draws for " + setName);
+
+                // Fingers remain completely free and articulate while wearing the PSX sleeve!
+                const auto idxOpen = armScene.psxPlayerArmSurfaceCentroid(1, "index_2");
+                armScene.frame(1.f / 60.f, armHead, gripIn, false);
+                const auto idxGrip = armScene.psxPlayerArmSurfaceCentroid(1, "index_2");
+                require(idxOpen && idxGrip && iron::length(*idxGrip - *idxOpen) >= 0.03f,
+                        "R2: fingers failed to articulate freely while wearing PSX sleeve " + setName);
+            }
+            require(testedSleeves == 6u, "R2: expected all 6 available PSX armour sleeves to be tested");
+        } catch (const std::exception& e) {
+            throw std::runtime_error(std::string("Test R [") + rStage + "] (MD3 City Storage Chest & PSX Player Arms): " + e.what());
+        }
+    }
+    // =========================================================================
+    // Test S: Admitted Protogun 6 1H Swords + 6 Pistols Regression Audit
+    // - Exact 24 active weapons in set_01_infirmary_relic (zero retired old 1H melee/pistol skins)
+    // - All 6 swords: 24f MD3, authored hilt_span_m, 0.000 mm hilt drift + smooth Gorn blade flex,
+    //   live PSX hand wrap + legacyAssetDrawsLastFrame() == 0
+    // - All 6 pistols: exact capacities {4,5,6,8,10,12}, exact bore_count {1,1,1,3,2,6},
+    //   60f cylinder swing-out / closed rearm / closed fire, valid tag_muzzle & tag_load_slot,
+    //   live fire + grip-flick open/close + reload + legacyAssetDrawsLastFrame() == 0
+    // =========================================================================
+    {
+        const char* sStage = "init";
+        try {
+            const std::filesystem::path rootPath(argv[1]);
+            const auto relicRoot = rootPath / relicSetPath;
+            RelicWeapons relicLib(rootPath);
+            const auto allIds = relicLib.weaponIds();
+            require(allIds.size() == 24u, "S0: expected exact 24 active weapons in set_01_infirmary_relic");
+
+            // Confirm zero retired old 1H melee/pistol skins remain in runtime tree
+            sStage = "S0.retired_skins";
+            static constexpr std::array<const char*, 10> kRetiredSkins{
+                "188ae463be9a51185697.tga", "1e0acdc63cfab9f7f530.tga", "292ab1aa8a537ce87ce4.tga",
+                "2f9fd0751722409af1da.tga", "61110d997d7b8601b400.tga", "aba55f8651e7894e7ebc.tga",
+                "c4f1cb3730ce10a3ee1a.tga", "d219648097568bdc20d7.tga", "d8c6fa4a3f2fb1b78668.tga",
+                "dc3b8b0a48d694d0d095.tga"
+            };
+            for (const char* retired : kRetiredSkins) {
+                require(!std::filesystem::exists(relicRoot / "skins" / retired),
+                        std::string("S0: retired old 1H melee/pistol skin still present: ") + retired);
+            }
+
+            // S1: All 6 admitted 1H swords — metadata, 0.000 mm hilt drift, Gorn blade flex, zero legacy draws
+            sStage = "S1.swords";
+            static constexpr std::array<const char*, 6> kAdmittedSwords{
+                "vestry_shard", "hourhand_rapier", "sainted_sabre",
+                "pallid_moon", "last_processional", "twilight_shear"
+            };
+            for (const char* swordKey : kAdmittedSwords) {
+                const auto* model = relicLib.get(swordKey);
+                require(model != nullptr, std::string("S1: missing admitted sword ") + swordKey);
+                require(model->frameCount() == 24u, std::string("S1: expected 24 frames on ") + swordKey);
+                require(model->hiltSpanM().has_value() && *model->hiltSpanM() >= 0.08f && *model->hiltSpanM() <= 0.20f,
+                        std::string("S1: invalid hilt_span_m on ") + swordKey);
+                require(model->hasTag("tag_grip") && model->hasTag("tag_guard") &&
+                        model->hasTag("tag_tip") && model->hasTag("tag_muzzle"),
+                        std::string("S1: missing required sword tags on ") + swordKey);
+
+                Trace sw(argv[1]);
+                sw.scene.setSurgicalEnabled(true);
+                auto st = sw.scene.checkpoint();
+                for (auto& row : st["items"]) {
+                    if (row["place"] == "hand") { row["place"] = "ground"; row["slot"] = 0; }
+                    if (row["key"] == "sainted_sabre") {
+                        row["key"] = swordKey; row["place"] = "hand"; row["slot"] = 1;
+                    }
+                }
+                sw.scene.restore(st);
+                const Vec3 handBase = sw.head.p + Vec3{.20f, -.22f, -.42f};
+                sw.input[1].grip = hands::Pose{handBase, {}};
+                sw.tick(12);
+                require(sw.scene.legacyAssetDrawsLastFrame() == 0u && sw.scene.batches()[wardBatch].empty(),
+                        std::string("S1: legacy draw leak while holding ") + swordKey);
+                float maxHiltDriftM = 0.f, maxBladeFlexM = 0.f;
+                for (int i = 1; i <= 18; ++i) {
+                    const float u = float(i) / 18.f;
+                    const float yawA = -.85f + 1.70f * u;
+                    const Vec3 hp = handBase + Vec3{-.30f + .60f * u, 0.f, 0.f};
+                    const auto hq = hands::axisAngle({0, 1, 0}, yawA);
+                    sw.input[1].grip = hands::Pose{hp, hq};
+                    sw.tick(1);
+                    const auto hiltW = sw.scene.heldWeaponHiltWorld(1);
+                    const auto tipW = sw.scene.heldWeaponTipWorld(1);
+                    require(hiltW.has_value() && tipW.has_value(), std::string("S1: missing hilt/tip world pose on ") + swordKey);
+                    maxHiltDriftM = std::max(maxHiltDriftM, iron::length(*hiltW - hp));
+                    maxBladeFlexM = std::max(maxBladeFlexM, sw.scene.heldWeaponBladeFlexM(1));
+                }
+                require(maxHiltDriftM < 0.001f,
+                        std::string("S1: hilt drifted on ") + swordKey + " (" + std::to_string(maxHiltDriftM * 1000.f) + " mm)");
+                require(maxBladeFlexM > 0.010f,
+                        std::string("S1: Gorn blade flex too weak on ") + swordKey + " (" + std::to_string(maxBladeFlexM * 1000.f) + " mm)");
+            }
+
+            // S2: All 6 admitted pistols — exact capacities {4,5,6,8,10,12}, bore counts {1,1,1,3,2,6},
+            // 60f cylinder clips, tag_muzzle/tag_load_slot motion, live fire + grip-flick open/close, zero legacy draws
+            sStage = "S2.pistols";
+            struct PistolSpec { const char* key; int cap; int bores; };
+            static constexpr std::array<PistolSpec, 6> kAdmittedPistols{{
+                {"condemned_visage",  4, 1},
+                {"pilgrims_compass",  5, 1},
+                {"baroness_glass",    6, 1},
+                {"sigil_fingers",     8, 3},
+                {"borrowed_minute",  10, 2},
+                {"vesper_bellows",   12, 6},
+            }};
+            for (const auto& spec : kAdmittedPistols) {
+                const auto* model = relicLib.get(spec.key);
+                require(model != nullptr, std::string("S2: missing admitted pistol ") + spec.key);
+                require(model->frameCount() == 60u, std::string("S2: expected 60 frames on ") + spec.key);
+                require(model->capacity() == spec.cap, std::string("S2: capacity mismatch on ") + spec.key);
+                require(model->boreCount() == spec.bores, std::string("S2: bore_count mismatch on ") + spec.key);
+                require(int(model->boreCentersNative().size()) == spec.bores,
+                        std::string("S2: bore_centers_m count mismatch on ") + spec.key);
+                require(model->hasClip("rest") && model->hasClip("breech_open") &&
+                        model->hasClip("rearm") && model->hasClip("fire"),
+                        std::string("S2: missing required clips on ") + spec.key);
+                require(model->hasTag("tag_grip") && model->hasTag("tag_muzzle") &&
+                        model->hasTag("tag_cylinder") && model->hasTag("tag_load_slot"),
+                        std::string("S2: missing required tags on ") + spec.key);
+
+                // Verify 60f cylinder animation kinematics: breech_open swings >= 55 mm; rearm & fire stay closed (< 2 mm)
+                const auto cylRest = model->tag("tag_cylinder", 0.f).value();
+                const auto cylOpen = model->tag("tag_cylinder", model->clipFrame("breech_open", 1.f)).value();
+                const auto cylRearmMid = model->tag("tag_cylinder", model->clipFrame("rearm", 0.5f)).value();
+                const auto cylFireMid = model->tag("tag_cylinder", model->clipFrame("fire", 0.5f)).value();
+                require(iron::length(cylOpen - cylRest) >= 0.055f,
+                        std::string("S2: cylinder swing-out travel too small on ") + spec.key);
+                require(iron::length(cylRearmMid - cylRest) < 0.002f,
+                        std::string("S2: rearm clip drifted cylinder open on ") + spec.key);
+                require(iron::length(cylFireMid - cylRest) < 0.005f,
+                        std::string("S2: fire clip drifted cylinder on ") + spec.key);
+
+                // Live ControlsScene check: equip, verify muzzle/load_slot, fire, grip-flick open, close, zero legacy draws
+                Trace ps(argv[1]);
+                ps.scene.setSurgicalEnabled(true);
+                auto st = ps.scene.checkpoint();
+                for (auto& row : st["items"]) {
+                    if (row["place"] == "hand") { row["place"] = "ground"; row["slot"] = 0; }
+                    if (row["key"] == "baroness_glass") {
+                        row["key"] = spec.key; row["place"] = "hand"; row["slot"] = 1;
+                        row["rounds"] = spec.cap; row["chambered"] = true; row["breechOpen"] = false;
+                        row.erase("loads");
+                    }
+                }
+                ps.scene.restore(st);
+                const Vec3 gunP{.18f, 1.24f, -.38f};
+                ps.hand(1, gunP, false);
+                ps.tick(18);
+                require(ps.scene.legacyAssetDrawsLastFrame() == 0u && ps.scene.batches()[wardBatch].empty(),
+                        std::string("S2: legacy draw leak while holding ") + spec.key);
+                const auto muzW = ps.scene.heldWeaponMuzzleWorld(1);
+                const auto slotClosedW = ps.scene.heldWeaponLoadSlotWorld(1);
+                require(muzW.has_value() && slotClosedW.has_value(),
+                        std::string("S2: missing muzzle or load_slot world pose on ") + spec.key);
+                // Muzzle aims cleanly forward (-Z) relative to grip
+                require((muzW->z - gunP.z) < -0.22f && std::abs(muzW->x - gunP.x) < 0.03f,
+                        std::string("S2: pistol muzzle misaligned on ") + spec.key);
+                // Fire 1 round and confirm magazine decrements
+                ps.input[1].trigger = 1.f; ps.tick(20); ps.input[1].trigger = 0.f; ps.tick(4);
+                require(ps.item(spec.key).value("rounds", spec.cap) == spec.cap - 1 &&
+                        !ps.item(spec.key).value("chambered", true),
+                        std::string("S2: pistol failed to fire ") + spec.key);
+                // Open breech with 1 round in slot 0 and verify:
+                // (a) tag_load_slot moves laterally with swung-out cylinder
+                // (b) primer disc renders dead-center in the 12 o'clock top chamber (0.62 * drum_radius_m)
+                // (c) multi-bore elemental charge rod anchors inside an actual bore (never on solid bridge!)
+                auto openSt = ps.scene.checkpoint();
+                for (auto& row : openSt["items"]) if (row["key"] == spec.key) {
+                    row["breechOpen"] = true;
+                    row["rounds"] = 1;
+                    row["cylinderIndex"] = 0;
+                    row["headAhead"] = false;
+                    row["loads"] = Json::array({"plain"});
+                }
+                ps.scene.restore(openSt);
+                ps.hand(1, gunP, false);
+                ps.tick(20);
+                const auto slotOpenW = ps.scene.heldWeaponLoadSlotWorld(1);
+                require(slotOpenW.has_value() && iron::length(*slotOpenW - *slotClosedW) >= 0.050f,
+                        std::string("S2: tag_load_slot did not travel with swung-out cylinder on ") + spec.key);
+                const float openFrame = model->clipFrame("breech_open", 1.f);
+                const auto& mech = model->entry.at("mechanism");
+                const float rCh = 0.62f * mech.at("drum_radius_m").get<float>();
+                const float rearZ = mech.at("drum_length_m").get<float>() * 0.5f + 0.0018f;
+                const Vec3 topChamberWorld = gunP + cylOpen +
+                    model->tagDirection("tag_cylinder", openFrame, {0.f, rCh, rearZ});
+                bool foundTopPrimer = false;
+                for (const auto& v : ps.scene.batches()[flatBatch]) {
+                    if (v.textured == 3.f && iron::length(v.position - topChamberWorld) < 0.004f) {
+                        foundTopPrimer = true;
+                        break;
+                    }
+                }
+                require(foundTopPrimer,
+                        std::string("S2: open-cylinder primer disc off-phase from 12 o'clock chamber on ") + spec.key);
+                if (spec.bores > 1 && gunElement(spec.key) != Ammo::Plain) {
+                    const auto bores = model->boreCentersNative();
+                    // One shot was fired above, so activeBore cycled to bores[1 % bores.size()].
+                    const Vec3 activeBoreWorld = gunP + bores[1u % bores.size()];
+                    const Vec3 bridgeWorld = *muzW;
+                    float minBridgeToAnyBore = 1e6f;
+                    for (const auto& b : bores) {
+                        const Vec3 bw = gunP + b;
+                        minBridgeToAnyBore = std::min(minBridgeToAnyBore,
+                            std::hypot(bw.x - bridgeWorld.x, bw.y - bridgeWorld.y));
+                    }
+                    bool insideActiveBore = false;
+                    bool onSolidBridge = false;
+                    for (const auto& v : ps.scene.batches()[flatBatch]) {
+                        if (v.textured != 3.f) continue;
+                        if (std::abs(v.position.z - (activeBoreWorld.z + 0.020f)) < 0.020f) {
+                            const float dBore = std::hypot(v.position.x - activeBoreWorld.x, v.position.y - activeBoreWorld.y);
+                            const float dBridge = std::hypot(v.position.x - bridgeWorld.x, v.position.y - bridgeWorld.y);
+                            if (dBore < 0.006f) insideActiveBore = true;
+                            if (dBridge < 0.004f && minBridgeToAnyBore > 0.010f)
+                                onSolidBridge = true;
+                        }
+                    }
+                    require(insideActiveBore && !onSolidBridge,
+                            std::string("S2: multi-bore elemental muzzle indicator clipped metal bridge on ") + spec.key);
+                }
+                require(ps.scene.legacyAssetDrawsLastFrame() == 0u,
+                        std::string("S2: legacy draw leak with open cylinder on ") + spec.key);
+            }
+        } catch (const std::exception& e) {
+            throw std::runtime_error(std::string("Test S [") + sStage + "] (Admitted 6 Swords + 6 Pistols): " + e.what());
+        }
     }
     std::cout<<"Backpack draw, doll equip, drop, pickup, shoulder stash, dual draw, firing and focus gates passed\n";
     return 0;

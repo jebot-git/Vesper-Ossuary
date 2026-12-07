@@ -8,6 +8,7 @@
 #include "dungeon_layout.hpp"
 #include "dungeon_run.hpp"
 #include "gouraud_normals.hpp"
+#include "relic_weapons.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -330,21 +331,15 @@ void continuousThreshold(const char* root){
     require(iron::dot(forward,expected)>.999f,"portal yaw failed to settle");
 }
 void incenseLantern(const char* root){
-    for(int start:{0,dungeon::DungeonLayout::bossArenaRoom(0)}){
+    for(int start:{0,dungeon::DungeonLayout::roomId(0,9)}){
         dungeon::DungeonLayout map(137,{2,1.5f});map.enter(start);
         Walkthrough crossing(root);
         crossing.scene.startDungeon(137,2,1.5f,start,LampKind::Tallow);
-        if(dungeon::DungeonLayout::isBossArena(start)){
-            map.unlockBossGate(0);
-            auto doc=crossing.scene.checkpoint();
-            doc["dungeon"]["cleared"].push_back(start);
-            crossing.scene.restore(doc);
-        }
         crossing.head.p=crossing.scene.physicalRoute().front();crossing.head.p.y=1.66f;
         crossing.tick(2);crossing.checkEmitter(0,LampKind::Tallow);
         float height=0;crossing.climbRoute(map,2,1.5f,height,false);
         require(crossing.scene.chamber()==map.nextRoom(start),"incense fixture failed to cross the forward gate");
-        crossing.checkEmitter(0,start==0?LampKind::Tallow:LampKind::WatchBeam);
+        crossing.checkEmitter(0,LampKind::Tallow);
     }
     for(bool hooked:{false,true}){
         Walkthrough w(root);
@@ -474,7 +469,12 @@ void defeatAndReturn(const char* root) {
     require(checkedInjury,"no living injury persisted");
     require(before>0 && w.scene.targetHealth()==0,"tracked shots failed to clear the resident");
     require(w.cues[sfx::combat("pistol_fire")]>0,"Tracked weapon emitted no shot");
-    require(w.cues[sfx::enemy("enemy_defeat_collapse")]==1,"Expected one positioned death cue");
+    int deathCues=w.cues[sfx::enemy("enemy_defeat_collapse")];
+    for(const auto& [name,count]:w.cues){
+        if(name.find("psx_arch_")!=std::string::npos && name.find("_death")!=std::string::npos)
+            deathCues+=count;
+    }
+    require(deathCues==1,"Expected one positioned death cue");
     auto save=w.scene.checkpoint();
     require(save.at("items").size()==beforeItems+1,"missing resident drop");
     require(save.at("dungeon").at("cleared")==Json::array({1}),"resident clearance was not recorded");
@@ -988,12 +988,15 @@ void lethalEncounter(const char* root) {
     save["champion"]["health"]["current"]=1;
     for(auto& item:save["items"])if(item["key"]=="sainted_sabre"){item["place"]="hand";item["slot"]=1;}
     w.scene.restore(save);w.tick(2);
-    const auto weapon=Json::parse(std::ifstream(w.root/"combat/player-weapons.json")).at("weapons").at("sainted_sabre");
-    const auto& segment=weapon.at("contacts").at("guardSegment");
+    const RelicWeapons sabreLibrary(w.root);
+    const auto* sabreRelic=sabreLibrary.get("sainted_sabre");
+    require(sabreRelic!=nullptr,"missing PSX Relic MD3 for sainted_sabre");
     auto vector=[](const Json& p){return Vec3{p[0],p[1],p[2]};};
-    const auto a=(vector(segment[0])+vector(segment[1]))*.5f,b=vector(weapon.at("contacts").at("strikeFace").at("center"));
-    const auto& rot=weapon.at("gripRotation");
-    const iron::Quaternion mount{rot[0],rot[1],rot[2],rot[3]};
+    // PSX Relic sword contact & mount (controls_scene.cpp: guardSegment=[tip*.25, tip*.75], strikeFace=tip).
+    const auto a=sabreRelic->tip*.5f,b=sabreRelic->tip;
+    const iron::Quaternion mount=(sabreRelic->hiltSpanM().has_value() || sabreRelic->hasTag("tag_guard"))
+        ? hands::axisAngle({1,0,0},iron::pi*.5f)
+        : iron::compose(hands::axisAngle({1,0,0},iron::pi*.5f),hands::axisAngle({0,0,1},iron::pi));
     const std::string guarded=sfx::combat("contact_parry_steel");
     const auto attacks=Json::parse(std::ifstream(w.root/"combat/attacks.json"));
     const auto guardAxis=vector(attacks.at("actors").at("warden").at("attack").at("guardAxisByInjuryStage").at(0));
@@ -1097,11 +1100,13 @@ void dodgeEncounter(const char* root,bool armed=false){
             "visible dodge and early return failed to protect against the Bridle Hound");
     if(armed){
         require(w.scene.targetGuard()==0,"evading with a sabre failed to stun the hound");
-        const auto sabre=Json::parse(std::ifstream(w.root/"combat/player-weapons.json"))["weapons"]["sainted_sabre"];
-        const auto tip=sabre["contacts"]["strikeFace"]["center"].get<std::array<float,3>>();
-        const auto rot=sabre["gripRotation"].get<std::array<float,4>>();
-        const iron::Quaternion mount{rot[0],rot[1],rot[2],rot[3]};
-        const Vec3 localTip{tip[0],tip[1],tip[2]};
+        const RelicWeapons sabreLibrary(w.root);
+    const auto* sabreRelic=sabreLibrary.get("sainted_sabre");
+        require(sabreRelic!=nullptr,"missing PSX Relic MD3 for sainted_sabre");
+        const iron::Quaternion mount=(sabreRelic->hiltSpanM().has_value() || sabreRelic->hasTag("tag_guard"))
+        ? hands::axisAngle({1,0,0},iron::pi*.5f)
+        : iron::compose(hands::axisAngle({1,0,0},iron::pi*.5f),hands::axisAngle({0,0,1},iron::pi));
+        const Vec3 localTip=sabreRelic->tip;
         const auto forward=rotate(w.head.q,{0,0,-1});
         const auto downRight=rotate(w.head.q,iron::unit(Vec3{1,-1,0}));
         const auto blade=hands::align(iron::unit(localTip),forward);
@@ -1117,9 +1122,8 @@ void dodgeEncounter(const char* root,bool armed=false){
                 "tracked sabre counter failed to damage the stunned hound safely");
         const auto guardSound=sfx::combat("contact_parry_steel");
         // Aim at the authored jaw guard, independent of decorative mesh order.
-        const auto& guard=sabre["contacts"]["guardSegment"];
         auto point=[](const Json& p){return Vec3{p[0],p[1],p[2]};};
-        const Vec3 heel=(point(guard[0])+point(guard[1]))*.5f;
+        const Vec3 heel=localTip*.5f;
         const auto attacks=Json::parse(std::ifstream(w.root/"combat/attacks.json"));
         const auto guardAxes=attacks["actors"]["bridle_hound"]["counter"]["guardAxisByInjuryStage"];
         bool visibleEndpoints=false;
@@ -1179,53 +1183,71 @@ void run(const char* root) {
     walker.tick();
     require(!walker.scene.soundPaused() && !walker.scene.soundBed().empty(),"Resume did not restore ambience");
     walker.inputs[1].grip->q=iron::angles(.45f,-.18f,.16f);walker.tick();
+    auto clearedTemplate=walker.scene.checkpoint();
     std::set<std::string> styles;
     std::set<int> chartYaws;
     float highest=0;
-    for(int i=0;i>=0;i=layout.nextRoom(i)){
-        auto& scene=walker.scene;
-        require(scene.chamber()==i,"did not enter chamber "+std::to_string(i));
-        // Keep the unarmed navigation-only walkthrough fixture alive across all 8 floors
-        // even when boosted window/pass-by ambushers or pursuing foes strike during traversal.
-        if(i>0){
-            auto heal=scene.checkpoint();
-            if(heal.at("champion").at("health").at("current").get<int>()<500){
-                heal["champion"]["health"]["current"]=999;
-                scene.restore(heal);walker.tick();
-            }
+    int cityReturns=0;
+    for(int floor=0;floor<dungeon::DungeonLayout::bossArenaCount;++floor){
+        const int startChamber=dungeon::DungeonLayout::startingRoomForFloor(floor);
+        if(floor>0){
+            auto floorDoc=clearedTemplate;
+            floorDoc["dungeon"]["chamber"]=startChamber;
+            walker.scene.restore(floorDoc);
+            walker.head.p=walker.scene.physicalRoute().front();walker.head.p.y=1.66f;
+            walker.tick(2);
+            walker.inputs[1].grip->q=iron::angles(.45f,-.18f,.16f);walker.tick();
         }
-        require(scene.architecture() && scene.architecture()->size()>250,"empty architecture");
-        require(scene.lighting()->count<=9,"light budget exceeded");
-        require(scene.soundBed()==sfx::environment(sfx::studyForLevel(dungeon::DungeonLayout::district(i)).bed),"Wrong district bed");
-        styles.insert(scene.districtName());
-        const auto fwd=iron::rotate(scene.worldView(walker.head).q,{0,0,-1});
-        chartYaws.insert(static_cast<int>(std::lround(std::atan2(-fwd.x,-fwd.z)/(iron::pi*.5f))));
-        walker.checkEmitter(1,LampKind::BlueSalt);
-        auto rev=scene.geometryRevision();
-        layout.enter(i);walker.climbRoute(layout,width,depth,highest);
-        if(i!=dungeon::DungeonLayout::finalRoom)require(scene.geometryRevision()>rev,"geometry did not update after portal in room "+std::to_string(i));
-        if(i==10){
-            auto saved=scene.checkpoint();
-            require(saved.at("dungeon").at("seed")==routeSeed && saved.at("dungeon").at("chamber")==layout.nextRoom(i),"seed/chamber checkpoint mismatch");
-            auto path=scene.physicalRoute();
-            scene.startDungeon(91,width,depth,3);walker.tick(2);
-            scene.restore(saved);walker.tick(2);
-            require(scene.chamber()==layout.nextRoom(i),"resume did not restore chamber");
-            auto restored=scene.physicalRoute();
-            require(restored.size()==path.size() && std::equal(restored.begin(),restored.end(),path.begin(),near),"resume regenerated a different route");
+        for(int i=startChamber;i>=0;i=layout.nextRoom(i)){
+            auto& scene=walker.scene;
+            require(scene.chamber()==i,"did not enter chamber "+std::to_string(i));
+            // Keep the unarmed navigation-only walkthrough fixture alive across all 8 floors
+            // even when boosted window/pass-by ambushers or pursuing foes strike during traversal.
+            if(i>0){
+                auto heal=scene.checkpoint();
+                if(heal.at("champion").at("health").at("current").get<int>()<500){
+                    heal["champion"]["health"]["current"]=999;
+                    scene.restore(heal);walker.tick();
+                }
+            }
+            require(scene.architecture() && scene.architecture()->size()>250,"empty architecture");
+            require(scene.lighting()->count<=9,"light budget exceeded");
+            require(scene.soundBed()==sfx::environment(sfx::studyForLevel(dungeon::DungeonLayout::district(i)).bed),"Wrong district bed");
+            styles.insert(scene.districtName());
+            const auto fwd=iron::rotate(scene.worldView(walker.head).q,{0,0,-1});
+            chartYaws.insert(static_cast<int>(std::lround(std::atan2(-fwd.x,-fwd.z)/(iron::pi*.5f))));
             walker.checkEmitter(1,LampKind::BlueSalt);
+            auto rev=scene.geometryRevision();
+            layout.enter(i);walker.climbRoute(layout,width,depth,highest);
+            if(dungeon::DungeonLayout::isBossArena(i)){
+                require(scene.inCity(),"Boss Arena Return Portal did not return player cleanly to the City Hub on floor "+std::to_string(floor));
+                ++cityReturns;
+            }else{
+                require(scene.geometryRevision()>rev,"geometry did not update after portal in room "+std::to_string(i));
+            }
+            if(i==10){
+                auto saved=scene.checkpoint();
+                require(saved.at("dungeon").at("seed")==routeSeed && saved.at("dungeon").at("chamber")==layout.nextRoom(i),"seed/chamber checkpoint mismatch");
+                auto path=scene.physicalRoute();
+                scene.startDungeon(91,width,depth,3);walker.tick(2);
+                scene.restore(saved);walker.tick(2);
+                require(scene.chamber()==layout.nextRoom(i),"resume did not restore chamber");
+                auto restored=scene.physicalRoute();
+                require(restored.size()==path.size() && std::equal(restored.begin(),restored.end(),path.begin(),near),"resume regenerated a different route");
+                walker.checkEmitter(1,LampKind::BlueSalt);
+            }
         }
     }
     require(styles.size()==8 && chartYaws.size()>1 && highest>.7f,"district, non-Euclidean turn or elevation missing");
-    require(walker.scene.dungeonComplete(),"final gate missed");
+    require(cityReturns==8 && walker.scene.inCity(),"Boss Return Portal did not return player to City across all 8 floors");
     for(const char* cue:{"gate_heavy_iron","lift_ratchet_start","lift_cage_dock","descent_complete_chime"})
         require(walker.cues[sfx::environment(cue)]>0,std::string("No route cue ")+cue);
     for(const char* cue:{"step_wood_1","step_iron_2","step_stone_3"})
         require(walker.cues[sfx::foley(cue)]>0,std::string("No route cue ")+cue);
-    auto completed=walker.scene.checkpoint();
+    auto returnedCity=walker.scene.checkpoint();
     walker.scene.startDungeon(91,width,depth);walker.tick();
-    walker.scene.restore(completed);walker.tick();
-    require(walker.scene.dungeonComplete() && walker.scene.chamber()==dungeon::DungeonLayout::finalRoom,"completion lost after restore");
+    walker.scene.restore(returnedCity);walker.tick();
+    require(walker.scene.inCity(),"City Hub return state lost after restore");
 }
 }
 namespace {
@@ -1395,12 +1417,16 @@ void shatteredGlass(const char* root){
         for(auto& item:kit["items"])if(item["key"]=="sainted_sabre"){item["place"]="hand";item["slot"]=1;}
         blade.scene.restore(kit);blade.tick(2);
         const auto mirror=*blade.scene.lookingGlass();
-        const auto sabre=Json::parse(std::ifstream(blade.root/"combat/player-weapons.json"))["weapons"]["sainted_sabre"];
-        const auto tip=sabre["contacts"]["strikeFace"]["center"].get<std::array<float,3>>();
-        const auto r=sabre["gripRotation"].get<std::array<float,4>>();
-        const Vec3 edge{tip[0],tip[1],tip[2]};
+        const RelicWeapons bladeLibrary(blade.root);
+        const auto* sabreRelic=bladeLibrary.get("sainted_sabre");
+        require(sabreRelic!=nullptr,"missing PSX Relic MD3 for sainted_sabre");
+        const Vec3 edge=sabreRelic->tip;
         const auto mounted=hands::align(iron::unit(edge),mirror.inward*-1.f);
-        const auto controller=iron::compose(mounted,hands::inverse({r[0],r[1],r[2],r[3]}));
+        // PSX Relic sword mount quaternion (controls_scene.cpp weaponPose).
+        const auto swordMount=(sabreRelic->hiltSpanM().has_value() || sabreRelic->hasTag("tag_guard"))
+            ? hands::axisAngle({1,0,0},iron::pi*.5f)
+            : iron::compose(hands::axisAngle({1,0,0},iron::pi*.5f),hands::axisAngle({0,0,1},iron::pi));
+        const auto controller=iron::compose(mounted,hands::inverse(swordMount));
         blade.inputs[1].grip->q=iron::compose(hands::inverse(blade.scene.worldView(blade.head).q),controller);
         const auto contact=mirror.center-rotate(mounted,edge);
         blade.handWorld(1,contact+mirror.inward*.51f,false);blade.tick(6);
@@ -1586,7 +1612,7 @@ void auditSpecialRoomGlyphsAndUnseededProduction(const char* root){
                 ++serviceRoomsChecked;
             }
             auto checkGate=[&](const dungeon::Gate& gate,Vec3 outward,bool isExit){
-                if(gate.destination<0 && !(isExit && rid==L::finalRoom))return;
+                if(gate.destination<0 && !(isExit && L::isBossArena(rid)))return;
                 const auto g=run.doorwayGlyph(rid,gate.destination,isExit);
                 const bool destOutdoors=(gate.destination>=0 && L::isOutdoors(gate.destination));
                 const bool outdoorGh=cell.outdoors && !destOutdoors;
@@ -1853,15 +1879,20 @@ void questRec4Regressions(const char* root){
                     const float edge=flank<0?-ap.edges[1]:ap.edges[0];
                     const float xLo=std::min(edge,edge+flank*.43f)+.02f;
                     const float xHi=std::max(edge,edge+flank*.43f)-.02f;
-                    // Check moulding vertices in art.beyond near z=0 across the pier span.
-                    for(const auto& v:run.art.beyond){
-                        const auto d=v.position-gate.center;
-                        const float x=-iron::dot(d,across);
-                        const float z=iron::dot(d,outward);
-                        if(x>xLo && x<xHi && d.y>.15f && d.y<2.10f && std::abs(z)<.004f){
-                            // Only pier blocks (not floor/wall) can be brass/stone return blocks.
-                            if(v.textured==16+int(masonry::Ashlar) || v.textured==16+int(masonry::Copper))
-                                require(false,"solidReturn pier face coplanar with z=0 wall plane (z-fighting)");
+                    // Check moulding vertices in this gate's vista near z=0 across the pier span
+                    // (staying strictly below zClip=0.0025 so clipped Room B walls don't false-positive).
+                    for(const auto& vista:run.art.vistas){
+                        if(vista.destination!=gate.destination)continue;
+                        for(size_t vi=vista.first;vi<vista.first+vista.count && vi<run.art.beyond.size();++vi){
+                            const auto& v=run.art.beyond[vi];
+                            const auto d=v.position-gate.center;
+                            const float x=-iron::dot(d,across);
+                            const float z=iron::dot(d,outward);
+                            if(x>xLo && x<xHi && d.y>.15f && d.y<2.10f && std::abs(z)<.002f){
+                                // Only pier blocks (not floor/wall) can be brass/stone return blocks.
+                                if(v.textured==16+int(masonry::Ashlar) || v.textured==16+int(masonry::Copper))
+                                    require(false,"solidReturn pier face coplanar with z=0 wall plane (z-fighting)");
+                            }
                         }
                     }
                 }
@@ -2040,6 +2071,7 @@ void auditContinuousRoomTransitions(const char* root){
             auto nb=run.layout;
             std::vector<int> ids;
             for(int i=0;i<24;++i)ids.push_back(i);
+            for(int d=0;d<8;++d)ids.push_back(L::bossArenaRoom(d));
             for(int a=0;a<5;++a)ids.push_back(L::annex(0,a));
             for(int n=0;n<12;++n)if(run.layout.containsRoom(L::passage(0,n)))ids.push_back(L::passage(0,n));
             for(int p=0;p<4;++p)if(run.layout.containsRoom(L::junctionRoom(0,0,p)))ids.push_back(L::junctionRoom(0,0,p));
@@ -2552,11 +2584,35 @@ void auditBossArenaRunAndUnlock(const char* root){
                        dungeon::Playspace{2.8f,2.6f},dungeon::Playspace{4.0f,4.0f}}){
             DungeonRun r(root,seed,area.width,area.depth,0,false);
             for(int d=0;d<8;++d){
+                // Verify direct single-floor delve launch lands cleanly on Floor d's Chamber 0!
+                if(seed==137u && area.width==2.4f){
+                    auto singleFloor=DungeonRun::forFloor(root,d,seed+uint32_t(d),area);
+                    require(singleFloor.layout.index()==Layout::startingRoomForFloor(d) && singleFloor.currentFloor()==d,
+                            "DungeonRun::forFloor did not start in Floor d Chamber 0");
+                    singleFloor.refreshArt();
+                    require(!singleFloor.art.volumetric.empty(),"Single-floor starting chamber missing volumetric lightbeams");
+                    size_t haloVerts=0,winVerts=0;
+                    for(const auto& v:singleFloor.art.volumetric){
+                        if(std::abs(v.textured-14.f)<.5f)++haloVerts;
+                        if(std::abs(v.textured-13.f)<.5f)++winVerts;
+                    }
+                    require(haloVerts>0 && haloVerts%36u==0u,"Starting chamber glow=14 halo cluster malformed");
+                    require(winVerts>0,"Starting chamber missing slanted gothic window glow=13 shafts");
+                    bool anyVistaVol=false;
+                    for(const auto& v:singleFloor.art.vistas)if(v.volumetricCount>0)anyVistaVol=true;
+                    require(anyVistaVol && !singleFloor.art.beyondVolumetric.empty(),
+                            "DungeonRun::refreshArt did not stream beyondVolumetric across open GateVistas");
+                    for(const auto& v:singleFloor.art.beyondVolumetric){
+                        require(std::isfinite(v.position.x)&&std::isfinite(v.position.y)&&std::isfinite(v.position.z)&&
+                                v.u>=-1e-4f&&v.u<=1.0001f&&v.v>=-1e-4f&&v.v<=1.0001f,
+                                "Invalid beyondVolumetric vertex streamed across GateVista");
+                    }
+                }
                 const int arenaId=Layout::bossArenaRoom(d);
                 r.layout.enter(arenaId);
                 require(r.isBossArena() && r.isBossArena(arenaId) && r.bossFloor()==d,
                         "DungeonRun boss arena accessors mismatch");
-                require(r.bossGateSealed() && r.bossGateSealed(d),
+                require(r.bossGateSealed() && r.bossGateSealed(d) && !r.bossReturnPortalActive(),
                         "DungeonRun boss gate did not start sealed");
                 require(r.bossObstacles().size()==4,"DungeonRun missing 4 Boss Arena stone columns");
                 require(r.bossCoverSlots().size()>=4 && r.bossCoverSlots().size()<=6,
@@ -2568,11 +2624,38 @@ void auditBossArenaRunAndUnlock(const char* root){
                 require(!r.art.mesh.empty() && !r.art.vistas.empty(),
                         "Boss Arena missing architecture mesh or portal vistas");
                 const size_t sealedVerts=r.art.mesh.size();
+                const size_t sealedVolVerts=r.art.volumetric.size();
+                require(sealedVolVerts>0,"Boss Arena missing chandelier/window volumetric lightbeams");
+                {
+                    std::vector<iron::WorldVertex> bossHalos;
+                    size_t bossWinVerts=0;
+                    for(const auto& v:r.art.volumetric){
+                        if(std::abs(v.textured-14.f)<.5f)bossHalos.push_back(v);
+                        if(std::abs(v.textured-13.f)<.5f)++bossWinVerts;
+                    }
+                    require(bossWinVerts>0,"Boss Arena missing directional window god-rays (glow=13)");
+                    require(bossHalos.size()>=108u && bossHalos.size()%36u==0u,
+                            "Boss Arena glow=14 halos must be 36-vert radial clusters");
+                    for(size_t off=0;off<bossHalos.size();off+=36u){
+                        Vec3 lo{1e8f,1e8f,1e8f},hi{-1e8f,-1e8f,-1e8f};
+                        for(size_t k=0;k<36u;++k){
+                            const auto& p=bossHalos[off+k].position;
+                            lo={std::min(lo.x,p.x),std::min(lo.y,p.y),std::min(lo.z,p.z)};
+                            hi={std::max(hi.x,p.x),std::max(hi.y,p.y),std::max(hi.z,p.z)};
+                        }
+                        const float dx=hi.x-lo.x,dy=hi.y-lo.y,dz=hi.z-lo.z;
+                        const float horiz=std::max(dx,dz);
+                        require(dy<=horiz*1.15f && horiz<=dy*1.75f,
+                                "Boss Arena glow=14 halo lost compact symmetric aspect ratio");
+                    }
+                }
                 const uint64_t revBefore=r.layout.revision();
                 require(r.unlockBossGate(d),"DungeonRun::unlockBossGate returned false");
-                require(!r.bossGateSealed() && !r.bossGateSealed(d),"DungeonRun gate stayed sealed after unlock");
+                require(!r.bossGateSealed() && !r.bossGateSealed(d) && r.bossReturnPortalActive(),
+                        "DungeonRun Return Portal did not activate after unlockBossGate");
                 require(r.layout.revision()>revBefore,"unlockBossGate did not bump layout revision");
-                require(r.art.mesh.size()!=sealedVerts,"unlockBossGate did not rebuild arena gate mesh");
+                require(r.art.mesh.size()!=sealedVerts && r.art.volumetric.size()>sealedVolVerts,
+                        "unlockBossGate did not rebuild arena gate mesh + Return Portal volumetric column");
                 // Leave generation behind revision so ControlsScene::frame() detects the mesh change.
                 require(r.refresh(library),"DungeonRun::refresh did not flag revision bump after unlockBossGate");
                 ++checked;

@@ -2749,6 +2749,7 @@ void testControlsSceneIntegration(const char* root) {
                 bool sawGoldenGlint = false;
                 bool sawSteelSfx = false;
                 float raiseBlend = 0.f;
+                int windupFrames = 0;
                 for (int f = 0; f < 360 && !sawTimedParry; ++f) {
                     const auto origin = tp.worldView(hands::Pose{});
                     const auto toStage = [&](iron::Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
@@ -2760,14 +2761,15 @@ void testControlsSceneIntegration(const char* root) {
                     const auto wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
                     const auto wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
                     const bool windupActive = tp.attackingLimbTelegraphActive(0);
-                    raiseBlend = std::clamp(raiseBlend + (windupActive ? 0.25f : -0.20f), 0.f, 1.f);
-                    // Smoothly raise sword from relaxed hip pose to transverse chest guard when windup starts -> Timed Parry!
-                    const iron::Vec3 relaxW = wh + wFwd * .28f + wRight * .36f + iron::Vec3{0.f, -.52f, 0.f};
-                    const iron::Vec3 guardW = wh + wFwd * .42f + wRight * .24f + iron::Vec3{0.f, -.34f, 0.f};
+                    // Wait ~0.40 s into the enemy windup before snapping up from a low relaxed
+                    // hip pose (well below chest guard) into a transverse diagonal chest guard -> Timed Parry!
+                    windupFrames = windupActive ? (windupFrames + 1) : 0;
+                    raiseBlend = std::clamp(raiseBlend + (windupFrames >= 24 ? 0.18f : -0.18f), 0.f, 1.f);
+                    const iron::Vec3 relaxW = wh + wFwd * .10f + wRight * .48f + iron::Vec3{0.f, -.72f, 0.f};
+                    const iron::Vec3 guardW = wh + wFwd * .34f + wRight * .22f + iron::Vec3{0.f, -.42f, 0.f};
                     const iron::Vec3 gripW = relaxW + (guardW - relaxW) * raiseBlend;
-                    const float gYaw = yaw + iron::pi * .5f * raiseBlend;
-                    const float gPitch = -.65f * (1.f - raiseBlend);
-                    pin[1].grip = hands::Pose{toStage(gripW), stageQ(iron::angles(gYaw, gPitch))};
+                    const auto guardRoll = hands::axisAngle({0.f, 0.f, 1.f}, -1.25f * (1.f - raiseBlend) + .55f * raiseBlend);
+                    pin[1].grip = hands::Pose{toStage(gripW), stageQ(iron::compose(iron::angles(yaw, 0.f), guardRoll))};
                     tp.frame(1.f / 60.f, ph, pin, false);
                     for (const auto& snd : tp.takeSounds()) {
                         if (snd.path.find("contact_parry_steel") != std::string::npos) sawSteelSfx = true;
@@ -3216,13 +3218,13 @@ void testFloorBossSystem(const std::filesystem::path& root) {
         const size_t initialTris = bs.bossLastRenderedTriangles();
         require(initialTris > 0, "Boss3: Boss MD3 must emit triangles");
 
-        // Verify Floor Descent Gate blocks crossing while boss is alive!
+        // Verify Boss Arena Return Portal has NO direct Floor 1->2 warp and stays sealed while boss lives!
         {
-            const auto origin = bs.worldView(hands::Pose{});
-            const auto wToS = hands::inverse(origin.q);
-            const auto exitGateW = bs.gateToRoomCenter(dungeon::DungeonLayout::roomId(1, 0));
-            require(exitGateW.has_value(), "Boss3: Boss Arena must have exit gate to Floor 1");
-            const Vec3 exitStage = iron::rotate(wToS, *exitGateW - origin.p);
+            require(!bs.gateToRoomCenter(dungeon::DungeonLayout::roomId(1, 0)).has_value(),
+                    "Boss3: Boss Arena must NOT have direct floor-to-floor gate to Floor 2");
+            const auto routePts = bs.physicalRoute();
+            require(routePts.size() >= 2, "Boss3: Boss Arena physicalRoute too short");
+            const Vec3 exitStage = routePts.back();
             hands::Pose probeHead = head;
             for (int st = 1; st <= 24; ++st) {
                 const float u = float(st) / 24.f;
@@ -3230,8 +3232,8 @@ void testFloorBossSystem(const std::filesystem::path& root) {
                 probeHead.p.y = 1.66f;
                 bs.frame(1.f / 60.f, probeHead, in, false);
             }
-            require(bs.chamber() == arenaRoom && bs.bossGateSealed(0),
-                    "Boss3: sealed Descent Gate MUST block advancing to Floor 1 while boss lives");
+            require(bs.inDungeon() && bs.chamber() == arenaRoom && bs.bossGateSealed(0),
+                    "Boss3: sealed Boss Return Portal MUST block crossing while boss lives");
             // Return to arena center for combat
             bs.frame(1.f / 60.f, head, in, false);
         }
@@ -3343,14 +3345,21 @@ void testFloorBossSystem(const std::filesystem::path& root) {
         require(!bs.currentRoomGroundLootPositions().empty() && bs.allGroundLootInsideNavigablePlayspace(),
                 "Boss3: boss defeat must drop rich reward cache strictly on navigable floor");
 
-        // Verify walking along physicalRoute through the now-unlocked Descent Gate advances cleanly to Floor 1!
+        // Verify walking along physicalRoute through the now-unlocked Boss Return Portal
+        // returns cleanly to the City Hub (NO direct Floor 1->2 transition!), unlocks Floor 2,
+        // and rotates Floor 1's persistent seed!
         {
+            const uint32_t clearedFloor0Seed = bs.floorSeed(0);
+            require(bs.isFloorUnlocked(1),
+                    "Boss3: defeating Floor 1 Boss must unlock Floor 2 in unlockedFloorMask");
+            require(bs.bossReturnPortalActive(),
+                    "Boss3: defeating Floor 1 Boss must activate Boss Arena Return Portal");
             const auto exitRoute = bs.physicalRoute();
             require(exitRoute.size() >= 2, "Boss3: Boss Arena physicalRoute too short");
-            // Walk smoothly from current stage position to route start, then all the way through the exit gate!
+            // Walk smoothly from current stage position to route start, then all the way through the Return Portal!
             auto walkTo = [&](iron::Vec3 targetStage, int steps) {
                 const Vec3 startP = head.p;
-                for (int st = 1; st <= steps && bs.chamber() == arenaRoom; ++st) {
+                for (int st = 1; st <= steps && bs.inDungeon() && bs.chamber() == arenaRoom; ++st) {
                     const float u = float(st) / float(steps);
                     head.p = startP + (targetStage - startP) * u;
                     head.p.y = 1.66f;
@@ -3359,16 +3368,21 @@ void testFloorBossSystem(const std::filesystem::path& root) {
             };
             // Walk smoothly forward along exitRoute (starting from interior waypoint [1], never backing out entry!)
             const size_t startIdx = (exitRoute.size() >= 3) ? 1u : 0u;
-            for (size_t seg = startIdx; seg < exitRoute.size() && bs.chamber() == arenaRoom; ++seg) {
+            for (size_t seg = startIdx; seg < exitRoute.size() && bs.inDungeon() && bs.chamber() == arenaRoom; ++seg) {
                 walkTo(exitRoute[seg], 28);
             }
-            if (bs.chamber() == arenaRoom && exitRoute.size() >= 2) {
+            if (bs.inDungeon() && bs.chamber() == arenaRoom && exitRoute.size() >= 2) {
                 const Vec3 tailDir = iron::unit(exitRoute.back() - exitRoute[exitRoute.size() - 2], {0.f, 0.f, -1.f});
                 walkTo(exitRoute.back() + tailDir * 0.65f, 16);
             }
-            require(bs.chamber() == dungeon::DungeonLayout::roomId(1, 0),
-                    ("Boss3: walking through unsealed Descent Gate must advance to Floor 1 (chamber=" +
-                     std::to_string(bs.chamber()) + " sealed=" + std::to_string(bs.bossGateSealed(0)) + ")").c_str());
+            require(bs.inCity() && !bs.inDungeon(),
+                    ("Boss3: walking through Boss Return Portal must return to City Hub (inCity=" +
+                     std::to_string(bs.inCity()) + " inDungeon=" + std::to_string(bs.inDungeon()) +
+                     " chamber=" + std::to_string(bs.chamber()) + ")").c_str());
+            require(bs.isFloorUnlocked(1),
+                    "Boss3: Floor 2 must remain unlocked after returning to City Hub");
+            require(bs.floorSeed(0) != 0u && bs.floorSeed(0) != 137u && bs.floorSeed(0) == clearedFloor0Seed,
+                    "Boss3: Floor 1 seed must be rotated to a brand-new seed after boss clear");
         }
     }
 
@@ -3478,6 +3492,132 @@ void testFloorBossSystem(const std::filesystem::path& root) {
                 "Boss4: Cover must shatter into Shattered rubble when HP reaches 0");
     }
 }
+
+void testAdmittedTwelveWeaponsSurgicalCombat(const std::filesystem::path& root) {
+    // Verify ALL 6 admitted 1H swords land surgical melee hits cleanly and ALL 6 admitted pistols
+    // fire/cock/damage & kill cleanly in live surgical combat with zero legacy asset draws!
+    static constexpr std::array<const char*, 6> kSwords{
+        "vestry_shard", "hourhand_rapier", "sainted_sabre",
+        "pallid_moon", "last_processional", "twilight_shear"
+    };
+    for (const char* swordKey : kSwords) {
+        ControlsScene s(root);
+        s.setSurgicalEnabled(true);
+        s.startDungeon(824, 2.8f, 2.6f, 1, std::nullopt);
+        {
+            auto ck = s.checkpoint();
+            for (auto& item : ck["items"]) {
+                if (item["place"] == "hand") { item["place"] = "ground"; item["slot"] = 0; }
+                if (item["key"] == "sainted_sabre") {
+                    item["key"] = swordKey; item["place"] = "hand"; item["slot"] = 1;
+                }
+            }
+            s.restore(ck);
+        }
+        const auto route = s.physicalRoute();
+        hands::Pose head{route.front(), {}}; head.p.y = 1.66f;
+        std::array<hands::Input, 2> in{};
+        if (route.size() >= 2) {
+            const auto dir = iron::unit(route[1] - route[0], {0, 0, -1});
+            for (int step = 0; step < 30; ++step) {
+                head.p = route.front() + dir * (float(step) * .03f); head.p.y = 1.66f;
+                s.frame(1.f / 60.f, head, in, false);
+                const auto wh = s.worldView(head).p;
+                if (std::hypot(s.residentCenter().x - wh.x, s.residentCenter().z - wh.z) <= 1.25f) break;
+            }
+        }
+        const int hpStart = s.targetHealth();
+        require(hpStart > 0, (std::string("Admitted sword combat start missing live target for ") + swordKey).c_str());
+        for (int slash = 0; slash < 6 && s.targetHealth() == hpStart; ++slash) {
+            const float dirSign = (slash % 2 == 0) ? 1.f : -1.f;
+            for (int f = 0; f < 14; ++f) {
+                const auto origin = s.worldView(hands::Pose{});
+                const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const auto wh = s.worldView(head).p;
+                const auto targetW = s.surgicalZoneWorldPos(0, int(surgical::HitZone::WeaponArm)).value_or(s.residentCenter());
+                const auto toE = targetW - wh;
+                const float yaw = std::atan2(-toE.x, -toE.z);
+                head.q = stageQ(iron::angles(yaw, 0.f));
+                const auto wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+                const auto wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+                const float u = float(f) / 13.f;
+                const Vec3 handW = wh + wFwd * .46f + wRight * (dirSign * (-.38f + .76f * u)) + Vec3{0.f, -.32f, 0.f};
+                const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.50f), hands::axisAngle({0, 0, 1}, .35f * dirSign)));
+                in[1].grip = hands::Pose{toStage(handW), slashQ};
+                s.frame(1.f / 60.f, head, in, false);
+            }
+        }
+        require(s.targetHealth() < hpStart,
+                (std::string("Admitted 1H sword failed to land surgical melee hit: ") + swordKey).c_str());
+        require(s.legacyAssetDrawsLastFrame() == 0u,
+                (std::string("Admitted 1H sword leaked legacy asset draws: ") + swordKey).c_str());
+    }
+
+    struct PistolSpec { const char* key; int cap; };
+    static constexpr std::array<PistolSpec, 6> kPistols{{
+        {"condemned_visage", 4}, {"pilgrims_compass", 5}, {"baroness_glass", 6},
+        {"sigil_fingers", 8}, {"borrowed_minute", 10}, {"vesper_bellows", 12}
+    }};
+    for (const auto& spec : kPistols) {
+        ControlsScene s(root);
+        s.setSurgicalEnabled(true);
+        s.startDungeon(824, 2.8f, 2.6f, 1, std::nullopt);
+        {
+            auto ck = s.checkpoint();
+            for (auto& item : ck["items"]) {
+                if (item["place"] == "hand") { item["place"] = "ground"; item["slot"] = 0; }
+                if (item["key"] == "baroness_glass") {
+                    item["key"] = spec.key; item["place"] = "hand"; item["slot"] = 1;
+                    item["rounds"] = spec.cap; item["chambered"] = true; item["breechOpen"] = false;
+                    item["loads"] = Json::array();
+                    for (int i = 0; i < spec.cap; ++i) item["loads"].push_back("heavy");
+                }
+            }
+            s.restore(ck);
+        }
+        const auto route = s.physicalRoute();
+        hands::Pose head{route.front(), {}}; head.p.y = 1.66f;
+        std::array<hands::Input, 2> in{};
+        s.frame(1.f / 60.f, head, in, false);
+        const int hpStart = s.targetHealth();
+        require(hpStart > 0, (std::string("Admitted pistol combat start missing live target for ") + spec.key).c_str());
+        const int maxShots = std::min(spec.cap, 4);
+        for (int shot = 0; shot < maxShots && s.targetHealth() > 0; ++shot) {
+            const auto origin = s.worldView(hands::Pose{});
+            const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+            const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+            const auto wh = s.worldView(head).p;
+            const auto aimW = s.surgicalZoneWorldPos(0, int(surgical::HitZone::WeaponArm)).value_or(s.residentCenter());
+            const auto gunW = wh + iron::unit(aimW - wh, {0, 0, -1}) * .34f + Vec3{0.f, -.22f, 0.f};
+            const Vec3 dirW = iron::unit(aimW - gunW, {0, 0, -1});
+            const float yaw = std::atan2(-dirW.x, -dirW.z);
+            const float pitch = std::asin(std::clamp(dirW.y, -.95f, .95f));
+            head.q = stageQ(iron::angles(yaw, 0.f));
+            const auto aimQ = stageQ(iron::angles(yaw, pitch));
+            if (shot > 0) {
+                for (int c = 0; c <= 12; ++c) {
+                    in[1].grip = hands::Pose{toStage(gunW), iron::compose(aimQ, hands::axisAngle({1, 0, 0}, .55f * float(c) / 12.f))};
+                    in[1].trigger = 0.f;
+                    s.frame(1.f / 60.f, head, in, false);
+                }
+                for (int c = 0; c <= 8; ++c) {
+                    in[1].grip = hands::Pose{toStage(gunW), iron::compose(aimQ, hands::axisAngle({1, 0, 0}, .55f * float(8 - c) / 8.f))};
+                    in[1].trigger = 0.f;
+                    s.frame(1.f / 60.f, head, in, false);
+                }
+            }
+            in[1].grip = hands::Pose{toStage(gunW), aimQ};
+            for (int f = 0; f < 10; ++f) { in[1].trigger = 0.f; s.frame(1.f / 60.f, head, in, false); }
+            for (int f = 0; f < 16; ++f) { in[1].trigger = 1.f; s.frame(1.f / 60.f, head, in, false); }
+            for (int f = 0; f < 14; ++f) { in[1].trigger = 0.f; s.frame(1.f / 60.f, head, in, false); }
+        }
+        require(s.targetHealth() < hpStart,
+                (std::string("Admitted pistol failed to land surgical ranged hit: ") + spec.key).c_str());
+        require(s.legacyAssetDrawsLastFrame() == 0u,
+                (std::string("Admitted pistol leaked legacy asset draws: ") + spec.key).c_str());
+    }
+}
 } // namespace
 
 int main(int argc, char** argv) try {
@@ -3485,6 +3625,7 @@ int main(int argc, char** argv) try {
     testUnitMechanics();
     testControlsSceneIntegration(argv[1]);
     testFloorBossSystem(argv[1]);
+    testAdmittedTwelveWeaponsSurgicalCombat(argv[1]);
     std::cout << "check_surgical_dismemberment: ALL PASS\n";
     return 0;
 } catch (const std::exception& e) {

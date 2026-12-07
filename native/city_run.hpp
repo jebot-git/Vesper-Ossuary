@@ -11,6 +11,7 @@
 #include <fstream>
 #include <map>
 #include <optional>
+#include <random>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -151,7 +152,8 @@ inline float yawForWorldDir(Vec3 dir) noexcept {
 // and every open gate throat — even inside a tight 1.40x2.20 m Guardian playspace!
 inline bool isPropClearOfNavigation(const CityDistrict& d, Vec3 pos, float radius,
                                     const std::vector<PlacedCityProp>& existing,
-                                    bool allowFlushGround = false) {
+                                    bool allowFlushGround = false,
+                                    float fullFootprintRadius = -1.f) {
     const auto& room = d.room;
     if (!d.onVisualFloor({pos.x, 0.f, pos.z})) return false;
 
@@ -191,6 +193,19 @@ inline bool isPropClearOfNavigation(const CityDistrict& d, Vec3 pos, float radiu
     const float laneClear = allowFlushGround ? 0.15f : 0.32f;
     if (minPathDistXZ(room.path, pos) < laneClear) return false;
 
+    // Keep Ossuary Gate floor sigils, entry portal trigger, and Storage Chest sanctuary 100% unobstructed.
+    if (d.hasStorageChest) {
+        const float chestClear = std::max(radius, fullFootprintRadius) + 0.56f;
+        if (std::hypot(pos.x - d.storageChestPos.x, pos.z - d.storageChestPos.z) < chestClear) return false;
+    }
+    if (d.hasOssuaryPortal) {
+        if (std::hypot(pos.x - d.ossuaryPortalTriggerCenter.x, pos.z - d.ossuaryPortalTriggerCenter.z) < radius + 0.42f)
+            return false;
+        for (const auto& fg : d.floorGates) {
+            if (std::hypot(pos.x - fg.position.x, pos.z - fg.position.z) < radius + 0.24f) return false;
+        }
+    }
+
     // Keep clear of other placed props.
     for (const auto& other : existing) {
         const float dist = std::hypot(pos.x - other.position.x, pos.z - other.position.z);
@@ -212,10 +227,11 @@ inline std::vector<PlacedCityProp> placeDistrictProps(
         if (!catalog.has(id)) return;
         const auto& meta = catalog.meta(id);
         const bool isFlushDrain = (id == "iron_drain_grate");
-        const float effRadius = std::min(meta.footprintRadius * scale, isFlushDrain ? 0.12f : 0.22f);
+        const float fullRadius = meta.footprintRadius * scale;
+        const float effRadius = std::min(fullRadius, isFlushDrain ? 0.12f : 0.22f);
         Vec3 p = d.canonicalToWorld(u, v, 0.f);
         p.y = d.visualFloorHeight(p.x, p.z);
-        if (!isPropClearOfNavigation(d, p, effRadius, placed, isFlushDrain)) return;
+        if (!isPropClearOfNavigation(d, p, effRadius, placed, isFlushDrain, fullRadius)) return;
         const uint32_t h = cityHash(seed, uint32_t(d.index * 97 + placed.size() * 29 + id.size() * 7));
         placed.push_back({
             id,
@@ -281,7 +297,6 @@ inline std::vector<PlacedCityProp> placeDistrictProps(
             tryPlaceCanonical("chimney_gargoyle_plinth", gargU,               -gargV,           iron::unit(dirPosU + dirPosV * 0.25f), 0.88f);
             tryPlaceCanonical("chimney_gargoyle_plinth", gargU,               +gargV,           iron::unit(dirPosU - dirPosV * 0.25f), 0.88f);
             tryPlaceCanonical("iron_arch_gate",          -hu - sw * 0.42f,    -hv - 0.30f,      dirPosV, 0.80f);
-            tryPlaceCanonical("iron_arch_gate",          -hu - sw * 0.42f,    +hv + 0.30f,      dirNegV, 0.80f);
             tryPlaceCanonical("oxblood_street_banner",   -hu - sw * 0.36f,    -0.86f * hv,      dirPosU, 0.92f);
             tryPlaceCanonical("oxblood_street_banner",   -hu - sw * 0.36f,    +0.86f * hv,      dirPosU, 0.92f);
             tryPlaceCanonical("street_reliquary_shrine", -hu - sw * 0.68f,    +hv + 0.14f,      dirPosU, 0.84f);
@@ -306,7 +321,11 @@ class CityRun {
     CityPropCatalog catalog_;
     std::optional<OutdoorWeather> weatherOverride_;
     OutdoorWeather activeWeather_ = OutdoorWeather::MoonlitNight;
+    uint8_t unlockedFloorMask_ = 0x01u; // Floor 1 ONLY unlocked initially
+    int selectedFloor_ = 0;
+    uint32_t weatherRollCounter_ = 0;
     CityArt art_{};
+    vr::DungeonArt dungeonArt_{};
     DungeonLighting lighting_{};
     std::array<std::vector<PlacedCityProp>, cityDistrictCount> placedProps_{};
     vr::RelicBatches activePropBatches_{};
@@ -322,8 +341,50 @@ class CityRun {
     void rebuildArt() {
         const int idx = layout_.currentIndex();
         activeWeather_ = resolveWeather(idx);
-        art_ = buildCityArt(layout_, idx, activeWeather_);
+        art_ = buildCityArt(layout_, idx, activeWeather_, unlockedFloorMask_, selectedFloor_);
+        // Emit centered 360-degree radial volumetric gas-mantle halos on every placed iron_streetlamp MD3 prop.
+        for (const auto& p : placedProps_[idx]) {
+            if (p.id == "iron_streetlamp") {
+                appendStreetlampVolumetric(art_.volumetric, p.position, p.scale, activeWeather_, p.yaw);
+            }
+        }
+        // Append streetlamp volumetrics for adjacent vista districts into art_.beyondVolumetric cleanly.
+        if (!art_.vistas.empty()) {
+            iron::WorldMesh rebuiltBeyondVol;
+            for (auto& v : art_.vistas) {
+                const size_t newFirst = rebuiltBeyondVol.size();
+                if (v.volumetricCount > 0 && v.volumetricFirst + v.volumetricCount <= art_.beyondVolumetric.size()) {
+                    rebuiltBeyondVol.insert(rebuiltBeyondVol.end(),
+                                            art_.beyondVolumetric.begin() + ptrdiff_t(v.volumetricFirst),
+                                            art_.beyondVolumetric.begin() + ptrdiff_t(v.volumetricFirst + v.volumetricCount));
+                }
+                if (const auto xf = layout_.portalTransform(idx, v.destination)) {
+                    iron::WorldMesh lampVol;
+                    for (const auto& p : placedProps_[v.destination]) {
+                        if (p.id == "iron_streetlamp") {
+                            appendStreetlampVolumetric(lampVol, p.position, p.scale, activeWeather_, p.yaw);
+                        }
+                    }
+                    if (!lampVol.empty()) {
+                        art_detail::appendClippedBeyond(rebuiltBeyondVol, lampVol, *xf, 11.5f);
+                    }
+                }
+                v.volumetricFirst = newFirst;
+                v.volumetricCount = rebuiltBeyondVol.size() - newFirst;
+            }
+            art_.beyondVolumetric = std::move(rebuiltBeyondVol);
+        }
         lighting_ = buildCityLighting(layout_, idx, art_, simTime_, activeWeather_);
+        // Keep unified DungeonArt mirror synchronized for ControlsScene / ControlsGL rendering.
+        dungeonArt_ = vr::DungeonArt{};
+        dungeonArt_.mesh = art_.mesh;
+        dungeonArt_.beyond = art_.beyond;
+        dungeonArt_.volumetric = art_.volumetric;
+        dungeonArt_.beyondVolumetric = art_.beyondVolumetric;
+        dungeonArt_.outdoorSkyStart = art_.outdoorSkyStart;
+        dungeonArt_.weather = art_.weather;
+        dungeonArt_.fixtures = art_.fixtures;
+        dungeonArt_.vistas = art_.vistas;
         ++artRevision_;
     }
 
@@ -378,6 +439,7 @@ public:
     CityLayout& layout() noexcept { return layout_; }
     const CityPropCatalog& catalog() const noexcept { return catalog_; }
     const CityArt& art() const noexcept { return art_; }
+    const vr::DungeonArt& dungeonArt() const noexcept { return dungeonArt_; }
     const DungeonLighting& lighting() const noexcept { return lighting_; }
     OutdoorWeather weather() const noexcept { return activeWeather_; }
     double simTime() const noexcept { return simTime_; }
@@ -390,10 +452,53 @@ public:
     static constexpr int encounterCount() noexcept { return 0; }
     static constexpr int enemyCount() noexcept { return 0; }
 
+    // City Hub Dungeon Entry Gate & 20-Slot Storage Chest Anchor APIs.
+    static constexpr int storageChestDistrict() noexcept { return CityLayout::storageChestDistrict(); }
+    Vec3 storageChestPos() const noexcept { return layout_.storageChestPos(); }
+    Vec3 storageChestForward() const noexcept { return layout_.storageChestForward(); }
+    Vec3 storageChestStandPos() const noexcept { return layout_.storageChestStandPos(); }
+    const std::array<FloorGateAnchor, 8>& floorGates() const noexcept { return layout_.floorGates(); }
+    Vec3 dungeonEntryPortalPos() const noexcept { return layout_.dungeonEntryPortalPos(); }
+    Vec3 dungeonEntryPortalInward() const noexcept { return layout_.dungeonEntryPortalInward(); }
+    float dungeonEntryPortalTriggerRadius() const noexcept { return layout_.dungeonEntryPortalTriggerRadius(); }
+
+    uint8_t unlockedFloorMask() const noexcept { return unlockedFloorMask_; }
+    bool isFloorUnlocked(int floor) const noexcept {
+        return floor >= 0 && floor < 8 && ((unlockedFloorMask_ & uint8_t(1u << floor)) != 0u);
+    }
+    void setUnlockedFloorMask(uint8_t mask) {
+        const uint8_t effective = static_cast<uint8_t>(mask | 0x01u); // Floor 1 is always unlocked
+        if (effective == unlockedFloorMask_) return;
+        unlockedFloorMask_ = effective;
+        if (!isFloorUnlocked(selectedFloor_)) selectedFloor_ = 0;
+        rebuildArt();
+    }
+    int selectedFloor() const noexcept { return selectedFloor_; }
+    void setSelectedFloor(int floor) {
+        const int clamped = std::clamp(floor, 0, 7);
+        if (clamped == selectedFloor_) return;
+        selectedFloor_ = clamped;
+        rebuildArt();
+    }
+
     void setWeather(std::optional<OutdoorWeather> weatherOverride) {
         weatherOverride_ = weatherOverride;
         rebuildArt();
         rebuildPropBatches();
+    }
+
+    OutdoorWeather rollRandomWeather(uint32_t entropySeed) {
+        ++weatherRollCounter_;
+        const uint32_t h = cityHash(entropySeed ^ layout_.seed(), 0x57454154u + weatherRollCounter_ * 17u);
+        const OutdoorWeather chosen = static_cast<OutdoorWeather>(h % 3u);
+        setWeather(chosen);
+        return chosen;
+    }
+
+    OutdoorWeather rollRandomWeather() {
+        std::random_device rd;
+        const uint32_t entropy = rd() ^ (uint32_t(weatherRollCounter_ + 1u) * 0x9e3779b9u);
+        return rollRandomWeather(entropy);
     }
 
     void setTime(double seconds) {

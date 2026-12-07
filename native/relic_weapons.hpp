@@ -72,6 +72,64 @@ public:
     if (!(extent > 0))
       throw std::runtime_error("Empty relic model " + path.string());
   }
+  size_t frameCount() const noexcept { return model.frameCount(); }
+  size_t surfaceCount() const noexcept { return model.surfaces().size(); }
+  bool hasClip(std::string_view label) const {
+    if (!entry.contains("clips") || !entry.at("clips").is_object())
+      return false;
+    return entry.at("clips").contains(std::string(label));
+  }
+  bool hasTag(std::string_view name) const { return tag(name, 0.f).has_value(); }
+  int capacity() const {
+    if (entry.contains("capacity") && entry.at("capacity").is_number_integer())
+      return std::max(1, entry.at("capacity").get<int>());
+    if (entry.contains("mechanism") && entry.at("mechanism").is_object() &&
+        entry.at("mechanism").contains("capacity") &&
+        entry.at("mechanism").at("capacity").is_number_integer())
+      return std::max(1, entry.at("mechanism").at("capacity").get<int>());
+    return 1;
+  }
+  std::optional<float> hiltSpanM() const {
+    if (entry.contains("hilt_span_m") && entry.at("hilt_span_m").is_number()) {
+      const float span = entry.at("hilt_span_m").get<float>();
+      if (std::isfinite(span) && span > 0.f)
+        return span;
+    }
+    return std::nullopt;
+  }
+  int boreCount() const {
+    if (entry.contains("bore_count") && entry.at("bore_count").is_number_integer())
+      return std::max(1, entry.at("bore_count").get<int>());
+    if (entry.contains("muzzle_bore") && entry.at("muzzle_bore").is_object() &&
+        entry.at("muzzle_bore").contains("bore_count") &&
+        entry.at("muzzle_bore").at("bore_count").is_number_integer())
+      return std::max(1, entry.at("muzzle_bore").at("bore_count").get<int>());
+    return 1;
+  }
+  std::vector<Vec3> boreCentersNative() const {
+    std::vector<Vec3> out;
+    const Json *arr = nullptr;
+    if (entry.contains("bore_centers_m") && entry.at("bore_centers_m").is_array())
+      arr = &entry.at("bore_centers_m");
+    else if (entry.contains("muzzle_bore") && entry.at("muzzle_bore").is_object() &&
+             entry.at("muzzle_bore").contains("bore_centers_m") &&
+             entry.at("muzzle_bore").at("bore_centers_m").is_array())
+      arr = &entry.at("muzzle_bore").at("bore_centers_m");
+    if (arr) {
+      for (const auto &pt : *arr) {
+        if (pt.is_array() && pt.size() >= 3) {
+          const float mx = pt[0].get<float>();
+          const float my = pt[1].get<float>();
+          const float mz = pt[2].get<float>();
+          if (std::isfinite(mx) && std::isfinite(my) && std::isfinite(mz))
+            out.push_back(Vec3{-my, mz, -mx} - origin);
+        }
+      }
+    }
+    if (out.empty())
+      out.push_back(tag("tag_muzzle").value_or(tip));
+    return out;
+  }
   float clipFrame(std::string_view label, float fraction) const {
     const auto &clips = entry.at("clips");
     auto clip = clips.find(std::string(label));
@@ -164,8 +222,7 @@ public:
       const auto pivot = step ? tag("tag_cylinder", frame).value() : Vec3{};
       const auto turn =
           step ? hands::axisAngle({0, 0, -1},
-                                  step * 2 * iron::pi /
-                                      entry.at("capacity").get<int>())
+                                  step * 2 * iron::pi / capacity())
                : iron::Quaternion{};
       for (size_t j = 0; j < vertices.size(); ++j) {
         auto p = vector(pose.positions[j]) - origin;
@@ -271,6 +328,13 @@ public:
           !rows.emplace(id, row).second)
         throw std::runtime_error("Invalid weapon entry in " + root.string());
     }
+  }
+  std::vector<std::string> weaponIds() const {
+    std::vector<std::string> ids;
+    ids.reserve(rows.size());
+    for (const auto &[id, _] : rows)
+      ids.push_back(id);
+    return ids;
   }
   const RelicWeapon *get(const std::string &slot) const {
     auto row = rows.find(slot);

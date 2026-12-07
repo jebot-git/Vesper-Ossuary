@@ -70,7 +70,8 @@ public final class DungeonActivity extends SDLActivity {
             }
             String shading = getIntent().getStringExtra("shading");
             if (!"wrap".equals(shading) && !"sheen".equals(shading)) shading = "gouraud";
-            return new String[]{"--dungeon",
+            // Unified Quest 3 launch enters the City Hub <-> Dungeon Delve gameplay loop.
+            return new String[]{"--city",
                     "--shading", shading, "--root", new File(getFilesDir(), "game").getAbsolutePath()};
         } catch (IOException error) {
             Log.e("VesperOssuary", "Could not extract game assets", error);

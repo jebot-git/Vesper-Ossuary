@@ -6,17 +6,18 @@
     "engine_space": "+X right, +Y up, -Z forward, floor Y = 0.000 m (via vesper::md3::Model)"
   },
   "counts": {
-    "total": 12,
-    "animated": 7,
+    "total": 13,
+    "animated": 8,
     "static": 5,
-    "unique_skins": 12,
-    "unique_md3_sha256": 12,
+    "unique_skins": 13,
+    "unique_md3_sha256": 13,
     "by_role": {
       "curb": 3,
       "facade": 2,
       "alley": 2,
       "plaza": 3,
-      "gate": 2
+      "gate": 2,
+      "sanctuary": 1
     }
   },
   "entries": [
@@ -1243,6 +1244,129 @@
           "tag_head",
           "tag_origin",
           "tag_top",
+          "tag_weakpoint",
+          "tag_weapon"
+        ]
+      }
+    },
+    {
+      "id": "city_storage_chest",
+      "name": "Sanctuary Vault Storage Chest",
+      "style": "saturn_psx_angular",
+      "placement_role": "sanctuary",
+      "material_sound": "wood",
+      "model": "models/city_storage_chest.md3",
+      "skin": "skins/city_storage_chest.tga",
+      "skins": [
+        "skins/city_storage_chest.tga"
+      ],
+      "tex_size": 256,
+      "frames": 24,
+      "fps": 15,
+      "animated": true,
+      "open_angle_deg": 108.0,
+      "clips": {
+        "closed": {
+          "start": 0,
+          "count": 1
+        },
+        "open": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "footprint_radius_m": 0.461,
+      "height_m": 0.56,
+      "tris": 518,
+      "triangles": 518,
+      "vertices": 1554,
+      "surfaces": 1,
+      "tags": [
+        "tag_origin",
+        "tag_tray",
+        "tag_rim",
+        "tag_lid",
+        "tag_center",
+        "tag_top",
+        "tag_head",
+        "tag_weakpoint",
+        "tag_weapon"
+      ],
+      "tag_tray_engine_m": [
+        0.0,
+        0.83,
+        -0.035
+      ],
+      "tag_rim_engine_m": [
+        0.0,
+        0.37,
+        0.0
+      ],
+      "bounds_rest_m": {
+        "min": [
+          -0.277,
+          -0.461,
+          0.0
+        ],
+        "max": [
+          0.295,
+          0.461,
+          0.56
+        ],
+        "size": [
+          0.572,
+          0.922,
+          0.56
+        ]
+      },
+      "bounds_engine_m": {
+        "min": [
+          -0.461,
+          0.0,
+          -0.295
+        ],
+        "max": [
+          0.461,
+          0.56,
+          0.277
+        ],
+        "size": [
+          0.922,
+          0.56,
+          0.572
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.5224,
+          -0.461,
+          0.0
+        ],
+        "max": [
+          0.3232,
+          0.461,
+          0.9496
+        ]
+      },
+      "byte_size": 342836,
+      "md3_sha256": "11f7136dc746be06788fcab7876c9ad8755a39a177f120093c4da135e687d3e1",
+      "validation": {
+        "valid": true,
+        "frames": 24,
+        "surfaces": 1,
+        "triangles": 518,
+        "vertices": 1554,
+        "height_m": 0.5601,
+        "z_min_m": 0.0,
+        "z_max_m": 0.5601,
+        "tags": [
+          "tag_center",
+          "tag_head",
+          "tag_lid",
+          "tag_origin",
+          "tag_rim",
+          "tag_top",
+          "tag_tray",
           "tag_weakpoint",
           "tag_weapon"
         ]

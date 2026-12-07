@@ -61,8 +61,8 @@ class ControlsGL {
     std::optional<LookingGlass> mirror;
 
     DungeonLightmapBaker baker;
-    GLsizei stoneCount=0,stoneSolidCount=0,electricCount=0,windowSkyCount=0;
-    GLint electricStart=0,beyondElectricStart=0,windowSkyStart=0;
+    GLsizei stoneCount=0,stoneSolidCount=0,electricCount=0,windowSkyCount=0,volumetricCount=0;
+    GLint electricStart=0,beyondElectricStart=0,windowSkyStart=0,volumetricStart=0,beyondVolumetricStart=0;
     std::vector<GateVista> vistas;
     std::vector<WindowPortal> windowPortals;
     static constexpr int maxVistas=4; // entry, exit, branch, crossroad
@@ -135,7 +135,8 @@ class ControlsGL {
         const bool package=allowed("prototypes/cc0_weapon_studies") ||
             allowed("prototypes/cc0_enemy_roster_psx") || allowed("prototypes/psx_props_armour") ||
             allowed("prototypes/psx_backpack_pickups") || allowed("prototypes/psx_decorations") ||
-            allowed("prototypes/psx_boss_roster");
+            allowed("prototypes/psx_boss_roster") || allowed("prototypes/psx_city_decor") ||
+            allowed("prototypes/psx_player_arms");
         if(relative.is_absolute() || !package || relative.parent_path().filename()!="skins" || relative.extension()!=".tga")
             throw std::runtime_error("Invalid relic skin path: "+name);
         const auto image=decodeRelicTga(root/relative);
@@ -210,6 +211,10 @@ public:
                 #if ORGANIC_MODE
                 lightMoment=vec3(0);organicEnergy=vec3(0);
                 #endif
+                if(material>=12.5 && material<=15.5){
+                    illumination=vec3(0);
+                    return;
+                }
                 if(dungeon==0){
                     illumination=vec3(.70+.30*abs(dot(normal,normalize(vec3(-.4,.8,.5)))));
                     return;
@@ -315,7 +320,8 @@ public:
                 vec3 low=source+axis*2.36+side*(.12*sin(mistClock+source.x));
                 vec3 scales=vec3(1.05,.19,1.12);
                 float mist=airChord((eye-low)/scales,airRay/scales);
-                return dlColour[shaftIndex].xyz*(shaft*.22+mist*.08)*length(airRay)*min(.10,localMist*.25)*uRoomLightScale;
+                float stormSurge=(abs(uWeather.y-1.)<.5)?(1.+1.8*clamp(uWeather.x,0.,1.)):1.;
+                return dlColour[shaftIndex].xyz*(shaft*.22+mist*.08)*length(airRay)*min(.10,localMist*.25)*max(uRoomLightScale,.45)*stormSurge;
             }
             // Integrate a knee-high bank along the visible segment, including
             // horizontal sightlines and stairs that pass through the layer.
@@ -420,7 +426,7 @@ public:
                     // jamb and all source geometry before that plane keep depth.
                     if((vistaPass==1 && owner>=0) || (vistaPass>=2 && owner!=vistaPass-2))discard;
                 }
-                if(windowPass!=0){
+                if(windowPass!=0 && !(glow>=12.5 && glow<=15.5)){
                     bool inWin=false;
                     for(int i=0;i<4;++i){
                         if(i>=windowCount)break;
@@ -432,6 +438,102 @@ public:
                         }
                     }
                     if((windowPass==1 && inWin) || (windowPass>=2 && !inWin))discard;
+                }
+                if(glow>=12.5 && glow<=15.5){
+                    // Dedicated volumetric light pass:
+                    //   glow == 13 : Directional gothic window god-ray shaft (weather & lightning reactive)
+                    //   glow == 14 : Omnidirectional 360-deg radial volumetric glow halo (zero directional beams)
+                    //   glow == 15 : Spectral / Return Portal / Tombstone vertical light aura
+                    // Immune to uRoomLightScale dark-room crushing and windowPass indoor discard.
+                    bool isWindowBeam=glow<13.5;
+                    bool isSpectralBeam=glow>14.5;
+                    vec3 viewVec=eye-point;
+                    float viewDist=length(viewVec);
+                    vec3 viewDir=viewVec*inversesqrt(max(viewDist*viewDist,1e-8));
+                    vec3 nDir=normal*inversesqrt(max(dot(normal,normal),1e-12));
+                    float ndotv=abs(dot(nDir,viewDir));
+                    vec3 beamCol=tint;
+                    float intensity=0.;
+                    float maxAlpha=.62;
+                    float coreBoost=0.;
+                    if(!isWindowBeam && !isSpectralBeam){
+                        // Omnidirectional 360-degree radial volumetric haze halo centered at uv = (0.5, 0.5).
+                        // Smooth Gaussian/cubic radial falloff hits exact 0.0 at r = 0.5 (inscribed circle)
+                        // so quad borders & corners are 100% invisible from every 3D viewing angle.
+                        float rDist=length(uv-vec2(.5))*2.;
+                        if(rDist>=1.)discard;
+                        float uEdge=1.-rDist;
+                        float edgeMask=uEdge*uEdge*(3.-2.*uEdge);
+                        float coreGlow=exp(-rDist*rDist*6.8);
+                        float outerHaze=exp(-rDist*rDist*2.1)*.56;
+                        float radialFalloff=(coreGlow+outerHaze)*edgeMask;
+                        // Spherical-5-design isotropic view softness (6 icosahedral planes sum to ~1.70
+                        // across all 3D angles, while edge-on planes vanish smoothly as ndotv^2.5 -> 0).
+                        float viewSoft=pow(clamp(ndotv,0.,1.),2.5);
+                        // Near-eye comfort fade so holding a Pilgrim Lantern near the VR headset stays silky.
+                        float eyeFade=smoothstep(.07,.36,viewDist);
+                        // Subtle warm flame breathing + fine floating embers/dust inside the haze sphere.
+                        vec3 motePos=point*vec3(5.2,4.6,5.2)+vec3(mistClock*.16,-mistClock*.34,-mistClock*.12);
+                        float waveA=sin(motePos.x*1.9+sin(motePos.z*1.4+mistClock*.45));
+                        float waveB=sin(motePos.y*2.2-cos(motePos.x*1.6-mistClock*.38));
+                        float waveC=sin(motePos.z*1.8+sin(motePos.y*1.5+mistClock*.32));
+                        float moteSpark=pow(clamp(.5+.5*waveA*waveB*waveC,0.,1.),7.);
+                        float breathe=.92+.08*sin(mistClock*3.1+point.x*1.9+point.z*2.3);
+                        float dustMod=.90+.10*sin(point.y*4.-mistClock*1.4+point.x*2.1)+.36*moteSpark*(1.-rDist*.65);
+                        intensity=radialFalloff*viewSoft*eyeFade*breathe*dustMod*.22;
+                        maxAlpha=.34;
+                        coreBoost=coreGlow;
+                    }else{
+                        // Smooth view-angle Fresnel edge falloff removes hard polygon knife-edges
+                        // on closed frustums/cylinders and softens grazing crossed planes.
+                        float fresnelExp=isWindowBeam?2.75:1.80;
+                        float fresnel=pow(clamp(ndotv,0.,1.),fresnelExp);
+                        // Transverse cross-section softness: uv.x == 0.5 is bright core (1.0),
+                        // uv.x == 0.0 / 1.0 fades smoothly to 0.0 (closed frustums pass uv.x = 0.5).
+                        float crossEdge=sin(clamp(uv.x,0.,1.)*3.14159265);
+                        float radial=smoothstep(0.,1.,crossEdge*crossEdge);
+                        // Axial source-to-floor fade: soft entry near aperture, graceful decay to tip.
+                        float axialT=clamp(uv.y,0.,1.);
+                        float entryFade=smoothstep(0.,isWindowBeam?.16:.075,axialT);
+                        float tailFade=pow(1.-axialT,isWindowBeam?1.55:1.30);
+                        // Near-eye comfort fade so walking through a shaft in VR never blinds the player.
+                        float eyeFade=smoothstep(.08,.44,viewDist);
+                        // Subtle animated drifting dust motes and soft volumetric shimmer inside the shaft.
+                        vec3 motePos=point*vec3(4.2,3.4,4.2)+vec3(mistClock*.18,isSpectralBeam?-mistClock*.85:mistClock*.22,-mistClock*.14);
+                        float waveA=sin(motePos.x*1.7+sin(motePos.z*1.3+mistClock*.4));
+                        float waveB=sin(motePos.y*2.1-cos(motePos.x*1.5-mistClock*.35));
+                        float waveC=sin(motePos.z*1.9+sin(motePos.y*1.4+mistClock*.3));
+                        float moteSpark=pow(clamp(.5+.5*waveA*waveB*waveC,0.,1.),6.);
+                        float moteField=.84+.16*sin(point.y*3.2+mistClock*(isSpectralBeam?-3.2:.9)+point.x*1.7-point.z*1.5)+.42*moteSpark;
+                        intensity=fresnel*radial*entryFade*tailFade*eyeFade*moteField;
+                        if(isWindowBeam){
+                            // Calibrated for multi-layer additive window shafts (outer sheath + inner core
+                            // + crossed ribbons) so stained glass, jagged shards & skyline stay crisp behind rays.
+                            float weatherBoost=(uWeather.y<.5)?1.02:(abs(uWeather.y-1.)<.5?(.82+.68*clamp(uWeather.x,0.,1.)):.96);
+                            if(abs(uWeather.y-1.)<.5 && uWeather.x>.001){
+                                beamCol=mix(beamCol,vec3(.82,.92,1.),clamp(uWeather.x*.75,0.,1.));
+                            }
+                            intensity*=weatherBoost*.14;
+                            maxAlpha=.20;
+                        }else{
+                            float band=.78+.22*sin(axialT*18.849556-mistClock*4.6+point.x*2.4+point.z*2.4);
+                            intensity*=band*.44;
+                            maxAlpha=.36;
+                        }
+                    }
+                    float distSoft=exp(-max(0.,viewDist-14.)*.06);
+                    float alpha=clamp(intensity*distSoft,0.,maxAlpha);
+                    if(alpha<.004)discard;
+                    vec3 litBeam=isWindowBeam
+                        ? beamCol*(.55+.35*intensity)
+                        : (isSpectralBeam ? beamCol*(.66+.55*intensity) : beamCol*(.72+.42*coreBoost));
+                    if(uDesaturate>.001){
+                        float luma=dot(litBeam,vec3(.2126,.7152,.0722));
+                        litBeam=mix(litBeam,vec3(luma),uDesaturate*.35);
+                    }
+                    vec3 display=pow(clamp(litBeam,0.,1.),vec3(1./2.2));
+                    frag=vec4(display,alpha);
+                    return;
                 }
                 if(architecture!=0 && abs(glow-9.)<.5){
                     // Subtle atmospheric electrical charge suspended in gravity-shifted air:
@@ -844,7 +946,7 @@ public:
     }
     void uploadSingleMesh(const iron::WorldMesh& mesh,const DungeonLighting* modelLights,size_t batch){
         relicDraws.clear();
-        mirror.reset();vistas.clear();windowPortals.clear();windowSkyCount=0;skinCondition={};menuOpen=false;worldRollAngle=0.f;
+        mirror.reset();vistas.clear();windowPortals.clear();windowSkyCount=0;volumetricCount=0;skinCondition={};menuOpen=false;worldRollAngle=0.f;
         const auto& list=normals.build(mesh,modelLights!=nullptr);
         glBindBuffer(GL_ARRAY_BUFFER,normalsBuffer);
         glBufferData(GL_ARRAY_BUFFER,list.size()*sizeof(iron::Vec3),list.data(),GL_STREAM_DRAW);
@@ -855,7 +957,7 @@ public:
     }
 #ifndef __ANDROID__
     void uploadRelicPreview(const RelicBatches& batches,const DungeonLighting* modelLights){
-        relicDraws.clear();mirror.reset();vistas.clear();windowPortals.clear();windowSkyCount=0;skinCondition={};menuOpen=false;worldRollAngle=0.f;
+        relicDraws.clear();mirror.reset();vistas.clear();windowPortals.clear();windowSkyCount=0;volumetricCount=0;skinCondition={};menuOpen=false;worldRollAngle=0.f;
         lighting=modelLights;stoneCount=0;bakedCount=0;revision=0;count.fill(0);
         std::vector<iron::WorldVertex> vertices;
         std::vector<iron::Vec3> normalData;
@@ -875,7 +977,7 @@ public:
     // Studio portraits retain the same per-material batches as gameplay.
     void uploadPreviewBatches(const SceneBatches& batches,const DungeonLighting* modelLights){
         relicDraws.clear();
-        mirror.reset();vistas.clear();windowPortals.clear();windowSkyCount=0;skinCondition={};menuOpen=false;worldRollAngle=0.f;
+        mirror.reset();vistas.clear();windowPortals.clear();windowSkyCount=0;volumetricCount=0;skinCondition={};menuOpen=false;worldRollAngle=0.f;
         lighting=modelLights;stoneCount=0;bakedCount=0;revision=0;
         std::vector<iron::WorldVertex> vertices;
         std::vector<iron::Vec3> normalData;
@@ -912,22 +1014,34 @@ public:
             const auto& elec=scene.architectureArt()->electricAir;
             const auto& otherElec=scene.architectureArt()->beyondElectric;
             const auto& winSky=scene.architectureArt()->windowSky;
+            static const iron::WorldMesh emptyVolumetric;
+            const iron::WorldMesh* volPtr=&emptyVolumetric;
+            const iron::WorldMesh* beyondVolPtr=&emptyVolumetric;
+            if constexpr (requires(const DungeonArt& a){ a.volumetric; a.beyondVolumetric; }){
+                volPtr=&scene.architectureArt()->volumetric;
+                beyondVolPtr=&scene.architectureArt()->beyondVolumetric;
+            }
+            const auto& vol=*volPtr;
+            const auto& otherVol=*beyondVolPtr;
             vistas=scene.architectureArt()->vistas;
             windowPortals=scene.architectureArt()->windowPortals;
-            auto uploadFive=[](GLuint buffer,const auto& a,const auto& b,const auto& c,const auto& d,const auto& e){
+            auto uploadSeven=[](GLuint buffer,const auto& a,const auto& b,const auto& c,const auto& d,
+                                const auto& e,const auto& f,const auto& g){
                 using Value=typename std::decay_t<decltype(a)>::value_type;
                 const auto ba=a.size()*sizeof(Value),bb=b.size()*sizeof(Value),
                            bc=c.size()*sizeof(Value),bd=d.size()*sizeof(Value),
-                           be=e.size()*sizeof(Value);
+                           be=e.size()*sizeof(Value),bf=f.size()*sizeof(Value),
+                           bg=g.size()*sizeof(Value);
                 glBindBuffer(GL_ARRAY_BUFFER,buffer);
-                glBufferData(GL_ARRAY_BUFFER,ba+bb+bc+bd+be,nullptr,GL_STATIC_DRAW);
-                if(ba)glBufferSubData(GL_ARRAY_BUFFER,0,ba,a.data());
-                if(bb)glBufferSubData(GL_ARRAY_BUFFER,ba,bb,b.data());
-                if(bc)glBufferSubData(GL_ARRAY_BUFFER,ba+bb,bc,c.data());
-                if(bd)glBufferSubData(GL_ARRAY_BUFFER,ba+bb+bc,bd,d.data());
-                if(be)glBufferSubData(GL_ARRAY_BUFFER,ba+bb+bc+bd,be,e.data());
+                glBufferData(GL_ARRAY_BUFFER,ba+bb+bc+bd+be+bf+bg,nullptr,GL_STATIC_DRAW);
+                GLintptr off=0;
+                auto sub=[&](const auto& src,size_t bytes){
+                    if(bytes)glBufferSubData(GL_ARRAY_BUFFER,off,bytes,src.data());
+                    off+=GLintptr(bytes);
+                };
+                sub(a,ba);sub(b,bb);sub(c,bc);sub(d,bd);sub(e,be);sub(f,bf);sub(g,bg);
             };
-            uploadFive(stoneBuffer,mesh,other,elec,otherElec,winSky);
+            uploadSeven(stoneBuffer,mesh,other,elec,otherElec,winSky,vol,otherVol);
             // Build each normal vector sequentially into its own copy because
             // GouraudNormals::build() reuses a single internal vector (avoids
             // C++ argument-evaluation-order aliasing on ARM64 Clang / Quest 3!).
@@ -936,7 +1050,10 @@ public:
             const auto elecNormals=normals.build(elec,false);
             const auto beyondElecNormals=normals.build(otherElec,false);
             const auto winSkyNormals=normals.build(winSky,true);
-            uploadFive(stoneNormals,localNormals,beyondNormals,elecNormals,beyondElecNormals,winSkyNormals);
+            const auto volNormals=normals.build(vol,true);
+            const auto beyondVolNormals=normals.build(otherVol,true);
+            uploadSeven(stoneNormals,localNormals,beyondNormals,elecNormals,beyondElecNormals,
+                        winSkyNormals,volNormals,beyondVolNormals);
             baker.submit(scene.geometryRevision(),mesh,scene.architectureFixtures());
             glBindVertexArray(stoneVao);
             glDisableVertexAttribArray(5);
@@ -949,6 +1066,9 @@ public:
             beyondElectricStart=electricStart+electricCount;
             windowSkyStart=beyondElectricStart+GLint(otherElec.size());
             windowSkyCount=GLsizei(winSky.size());
+            volumetricStart=windowSkyStart+windowSkyCount;
+            volumetricCount=GLsizei(vol.size());
+            beyondVolumetricStart=volumetricStart+volumetricCount;
             revision=scene.geometryRevision();
         }
         if(auto bake=lighting?baker.take(revision):std::nullopt){
@@ -982,7 +1102,7 @@ public:
         GLintptr normalsOffset=0;
         for(size_t i=0;i<batches.size();++i){
             if(batches[i].empty())continue;
-            const bool smooth=i<=sackBatch || i==playerHeldBatch;
+            const bool smooth=i<=sackBatch || i==playerHeldBatch || i>playerHeldBatch;
             const auto& list=normals.build(batches[i],smooth);
             const auto size=list.size()*sizeof(iron::Vec3);
             glBufferSubData(GL_ARRAY_BUFFER,normalsOffset,size,list.data());
@@ -1015,6 +1135,8 @@ public:
             glBufferSubData(GL_ARRAY_BUFFER,offset,size,mesh.data());
             const bool isWorldRelic=skin.starts_with("prototypes/cc0_enemy_roster_psx/") ||
                 skin.starts_with("prototypes/psx_decorations/") ||
+                skin.starts_with("prototypes/psx_boss_roster/") ||
+                skin.starts_with("prototypes/psx_city_decor/") ||
                 skin.find("chest_")!=std::string::npos || skin.find("mimic_")!=std::string::npos;
             relicDraws.push_back({relicTexture(skin),GLint(offset/sizeof(iron::WorldVertex)),GLsizei(mesh.size()),!isWorldRelic,-1});
             offset+=size;
@@ -1080,14 +1202,17 @@ public:
         glUniform1i(architectureLocation,0);
         glUniform1i(winPass,0);
         glUniform1i(winCount,0);
+        struct PortalPass {const GateVista* gate; GateVista::Scissor rect; DungeonLighting lights;};
+        std::array<PortalPass,maxVistas> passes{};
+        int n=0;
+        auto setWeather=[&](const DungeonLighting& lt,bool exteriorPass){
+            glUniform4f(weatherLocation,lt.flash,static_cast<float>(lt.weather),
+                        static_cast<float>(lt.stormStrikeId%4u),exteriorPass?1.f:0.f);
+        };
         if(lighting){
             const auto& l=*lighting;
             glUniform1i(architectureLocation,1);glUniform1i(bakedCountLocation,bakedCount);
             glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D_ARRAY,stoneLightmap);glActiveTexture(GL_TEXTURE0);
-            auto setWeather=[&](const DungeonLighting& lt,bool exteriorPass){
-                glUniform4f(weatherLocation,lt.flash,static_cast<float>(lt.weather),
-                            static_cast<float>(lt.stormStrikeId%4u),exteriorPass?1.f:0.f);
-            };
             auto illuminate=[&](const DungeonLighting& l){
                 setWeather(l,false);
                 glUniform1f(fogBaseLocation,l.roomAnchor.y);
@@ -1130,11 +1255,8 @@ public:
             glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,stoneEmission);glActiveTexture(GL_TEXTURE0);
             glBindVertexArray(stoneVao);glBindTexture(GL_TEXTURE_2D,stoneTexture);
             const iron::Vec3 eye=worldEye;
-            struct PortalPass {const GateVista* gate; GateVista::Scissor rect; DungeonLighting lights;};
-            std::array<PortalPass,maxVistas> passes{};
             std::array<float,4*maxVistas> planes{},axes{},air{};
             std::array<float,12*maxVistas> field{};
-            int n=0;
             for(const auto& g:vistas){
                 auto rect=g.scissor(eye,vpWorld,w,h);
                 if(!rect || n==maxVistas)continue;
@@ -1359,26 +1481,18 @@ public:
             }
         }
         GLint first=0;
-        std::array<GLint,playerHeldBatch+1> batchFirst{};
+        std::array<GLint,std::tuple_size_v<SceneBatches>> batchFirst{};
         for (size_t i=0;i<count.size();++i) {
             batchFirst[i]=first;
             first+=count[i];
-            if(!count[i] || i==meleeCueBatch || i==menuBatch)continue;
+            if(!count[i] || i==meleeCueBatch || i==menuBatch || i==retroEffectBatch ||
+               i==phantomWallBatch || i>playerHeldBatch)continue;
             const bool playerColor=i==armourBatch || i==skinBatch || i==sackBatch ||
                 i==playerHeldBatch || i==playerRuneBatch;
             setCamera(playerColor);
             glUniform1f(desaturateLocation,playerColor?0.f:worldDesaturate);
             glUniform1i(dungeonLocation,lighting!=nullptr);
             int painted=int(textures[i]!=0);
-            if(i==retroEffectBatch){
-                painted=6;
-                glDepthMask(GL_FALSE);
-                glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
-            }else if(i==phantomWallBatch){
-                painted=8;
-                glDepthMask(GL_FALSE);
-                glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
-            }
             if(i==wardBatch || i==armourBatch || i==skinBatch || i==sackBatch || i==playerHeldBatch){
                 const size_t finish=i==skinBatch?1:i==sackBatch?2:0;
                 glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,finishMaps[finish]);glActiveTexture(GL_TEXTURE0);
@@ -1387,10 +1501,88 @@ public:
             glUniform1i(textureLocation,painted);
             glBindTexture(GL_TEXTURE_2D,textures[i]);
             glDrawArrays(GL_TRIANGLES,batchFirst[i],count[i]);
-            if(i==retroEffectBatch || i==phantomWallBatch){
+        }
+        // Dedicated translucent depth-tested additive volumetric lightbeams pass
+        // AFTER all opaque architecture, vistas, relics, enemies and hands so shafts
+        // depth-occlude cleanly against solid geometry with zero depth-write artifacts.
+        {
+            bool anyBeyondVol=false;
+            if constexpr (requires(const GateVista& g){ g.volumetricFirst; g.volumetricCount; }){
+                for(int i=0;i<n;++i)if(passes[i].gate->volumetricCount>0)anyBeyondVol=true;
+            }
+            bool anyDynamicVol=false;
+            for(size_t i=playerHeldBatch+1;i<count.size();++i)if(count[i]>0)anyDynamicVol=true;
+            if((lighting && (volumetricCount>0 || anyBeyondVol)) || anyDynamicVol){
+                setCamera(false);
+                glDepthMask(GL_FALSE);
+                glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+                glUniform1i(winPass,0);
+                glUniform1f(desaturateLocation,worldDesaturate);
+                glUniform1i(dungeonLocation,lighting!=nullptr);
+                if(lighting && (volumetricCount>0 || anyBeyondVol)){
+                    glBindVertexArray(stoneVao);
+                    glUniform1i(architectureLocation,1);
+                    glUniform1i(bakedCountLocation,0);
+                    glDisableVertexAttribArray(5);
+                    setWeather(*lighting,false);
+                    if(volumetricCount>0){
+                        glUniform1i(gatePass,n?1:0);
+                        glDrawArrays(GL_TRIANGLES,volumetricStart,volumetricCount);
+                    }
+                    if constexpr (requires(const GateVista& g){ g.volumetricFirst; g.volumetricCount; }){
+                        if(anyBeyondVol){
+                            glEnable(GL_SCISSOR_TEST);
+                            for(int i=0;i<n;++i){
+                                const auto& pass=passes[i];
+                                if(pass.gate->volumetricCount==0)continue;
+                                const auto r=pass.rect;
+                                glScissor(r.x,r.y,r.width,r.height);
+                                setWeather(pass.lights,false);
+                                glUniform1i(gatePass,2+i);
+                                glDrawArrays(GL_TRIANGLES,beyondVolumetricStart+GLint(pass.gate->volumetricFirst),
+                                             GLsizei(pass.gate->volumetricCount));
+                            }
+                            glDisable(GL_SCISSOR_TEST);
+                            setWeather(*lighting,false);
+                        }
+                    }
+                    glUniform1i(gatePass,0);
+                    if(bakedCount)glEnableVertexAttribArray(5);
+                    glUniform1i(architectureLocation,0);
+                    glBindVertexArray(vao);
+                }
+                if(anyDynamicVol){
+                    if(lighting)setWeather(*lighting,false);
+                    glUniform1i(architectureLocation,0);
+                    glUniform1i(gatePass,0);
+                    glUniform1i(textureLocation,9);
+                    for(size_t i=playerHeldBatch+1;i<count.size();++i){
+                        if(!count[i])continue;
+                        glDrawArrays(GL_TRIANGLES,batchFirst[i],count[i]);
+                    }
+                }
                 glDepthMask(GL_TRUE);
                 glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
             }
+        }
+        // Translucent retro flipbook particles and encounter phantom walls after volumetrics.
+        for(size_t i:{retroEffectBatch, phantomWallBatch}){
+            if(!count[i])continue;
+            setCamera(false);
+            glUniform1f(desaturateLocation,worldDesaturate);
+            glUniform1i(dungeonLocation,lighting!=nullptr);
+            glDepthMask(GL_FALSE);
+            if(i==retroEffectBatch){
+                glUniform1i(textureLocation,6);
+                glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+            }else{
+                glUniform1i(textureLocation,8);
+                glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+            }
+            glBindTexture(GL_TEXTURE_2D,textures[i]);
+            glDrawArrays(GL_TRIANGLES,batchFirst[i],count[i]);
+            glDepthMask(GL_TRUE);
+            glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
         }
         // Dedicated depth-disabled overlay pass AFTER all world geometry, enemies,
         // phantom walls, runes and held weapons so combat cues & menus are never obstructed.

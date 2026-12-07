@@ -25,6 +25,8 @@ using vr::OutdoorWeather;
 struct CityArt {
     iron::WorldMesh mesh;          // [0..outdoorSkyStart): solid street architecture; [outdoorSkyStart..end): 360 sky/roofscape/weather
     iron::WorldMesh beyond;        // Adjacent multi-hop street geometry visible through GateVistas
+    iron::WorldMesh volumetric;    // Active district volumetric lightbeams (streetlamps, sconces, portal, chest dais)
+    iron::WorldMesh beyondVolumetric; // Adjacent multi-hop volumetric lightbeams clipped beyond GateVistas
     size_t outdoorSkyStart = 0;
     OutdoorWeather weather = OutdoorWeather::MoonlitNight;
     std::vector<DungeonFixture> fixtures;
@@ -78,6 +80,20 @@ public:
     }
     void fixture(FixtureKind kind, Vec3 p, Vec3 dir) {
         w_.fixture(kind, P(p), V(dir));
+    }
+    void volumetricHalo(Vec3 center, Vec3 radii, Vec3 col, float materialTag = 14.f) {
+        w_.volumetricHalo(P(center), radii, col, materialTag);
+    }
+    void volumetricHalo(Vec3 center, float radius, Vec3 col, float materialTag = 14.f) {
+        w_.volumetricHalo(P(center), radius, col, materialTag);
+    }
+    void volumetricCone(Vec3 top, Vec3 bottom, float rTop, float rBot, Vec3 col,
+                        float materialTag = 15.f, int sides = 12) {
+        w_.volumetricCone(P(top), P(bottom), rTop, rBot, col, materialTag, sides);
+    }
+    void volumetricPortalColumn(Vec3 baseCenter, Vec3 outward, float halfWidth, float height,
+                                Vec3 primaryCol, Vec3 goldCol) {
+        w_.volumetricPortalColumn(P(baseCenter), V(outward), halfWidth, height, primaryCol, goldCol);
     }
     static Vec3 archPoint(Vec3 center, Vec3 axis, float width, float spring, float rise, float t) {
         const float q = 0.5f + 0.5f * std::abs(t);
@@ -605,6 +621,8 @@ inline void emitStreetFacade(WorldBuilder& w, const CityLayout& layout, const Ci
             w.shaft(tip - up * 0.25f, tip - up * 0.04f, 0.075f, 0.095f, glow, 6);
             w.shaft(tip - up * 0.04f, tip + up * 0.06f, 0.12f, 0.02f, pal.darkIron, 6);
             w.fixture(fk, tip - up * 0.14f, iron::unit(inward - up * 0.65f));
+            const Vec3 haloCol = (fk == FixtureKind::Gas) ? Vec3{.36f, .94f, .80f} : Vec3{1.0f, .82f, .46f};
+            w.volumetricHalo(tip - up * 0.145f, 0.66f, haloCol * 0.88f);
         }
     }
 }
@@ -727,6 +745,7 @@ inline void emitStreetArchway(WorldBuilder& w, const CityLayout& layout, const C
         const Paint glow{Lancet, {.98f, .74f, .34f}, true};
         w.shaft(lamp - up * 0.09f, lamp + up * 0.05f, 0.06f, 0.08f, glow, 6);
         w.fixture(FixtureKind::Sconce, lamp, {0, -1, 0});
+        w.volumetricHalo(lamp - up * 0.02f, 0.60f, Vec3{1.0f, .82f, .44f} * 0.88f);
     }
 }
 
@@ -823,9 +842,37 @@ inline void emitAlleyOverheadArches(WorldBuilder& w, const CityDistrict& d, cons
     }
 }
 
-// Monumental Vesper Ossuary Dungeon Portal anchoring District 4 (Ossuary Gate Forecourt),
+// Emit clean carved Roman numeral glyph strokes (I..VIII) on a floor gate tablet.
+inline void emitRomanNumeralGlyph(WorldBuilder& w, Vec3 center, Vec3 right, Vec3 normal,
+                                  int floorIndex, float halfW, float halfH, Paint paint) {
+    // Pattern strings for Floors 1..8 (indices 0..7): I, II, III, IV, V, VI, VII, VIII.
+    static constexpr std::array<const char*, 8> numerals{"I", "II", "III", "IV", "V", "VI", "VII", "VIII"};
+    const char* s = numerals[size_t(std::clamp(floorIndex, 0, 7))];
+    int len = 0;
+    while (s[len] != '\0') ++len;
+    const float cellW = (2.f * halfW) / float(std::max(1, len));
+    const float strokeR = std::clamp(cellW * 0.14f, 0.0055f, 0.0095f);
+    const Vec3 face = center + normal * 0.008f;
+    for (int i = 0; i < len; ++i) {
+        const float cx = -halfW + cellW * (float(i) + 0.5f);
+        const Vec3 mid = face + right * cx;
+        if (s[i] == 'I') {
+            w.rod(mid - up * halfH, mid + up * halfH, strokeR, paint);
+            w.rod(mid - right * (cellW * 0.24f) + up * halfH, mid + right * (cellW * 0.24f) + up * halfH, strokeR * 0.75f, paint);
+            w.rod(mid - right * (cellW * 0.24f) - up * halfH, mid + right * (cellW * 0.24f) - up * halfH, strokeR * 0.75f, paint);
+        } else if (s[i] == 'V') {
+            const float vw = cellW * 0.34f;
+            w.rod(mid - right * vw + up * halfH, mid - up * halfH, strokeR, paint);
+            w.rod(mid + right * vw + up * halfH, mid - up * halfH, strokeR, paint);
+        }
+    }
+}
+
+// Monumental Vesper Ossuary Dungeon Portal, diegetic Floor Gate Alcoves (I..VIII),
+// and Storage Chest Sanctuary Dais anchoring District 4 (Ossuary Gate Forecourt),
 // oriented cleanly along ANY horizontal inward direction (+X, -X, +Z, -Z).
-inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, const CityPalette& pal, bool addLights) {
+inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, const CityPalette& pal,
+                                     bool addLights, uint8_t unlockedFloorMask = 0x01u, int selectedFloor = 0) {
     if (!d.hasOssuaryPortal) return;
     const Vec3 c = d.ossuaryPortalCenter;
     const Vec3 in = iron::unit(d.ossuaryPortalInward, {0, 0, 1});
@@ -838,7 +885,8 @@ inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, con
     const Vec3 back = c - in * 1.85f;
     const Paint voidDark{Slate, {.024f, .028f, .038f}};
     const Paint tunnelStone{Ashlar, {.11f, .11f, .13f}};
-    const Paint deepGlow{Lozenge, {.24f, .52f, .48f}, true};
+    const Paint deepGlow{Lozenge, {.32f, .86f, .78f}, true};
+    const Paint portalGold{Gilt, {1.0f, .84f, .42f}, true};
     const float tunnelH = gateTop + 0.15f;
 
     // Fully enclosed dark recessed dungeon portal tunnel (zero sky leak above the arch!).
@@ -855,11 +903,13 @@ inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, con
                 back + right * (hw + 0.45f) + up * gateTop,
                 back - right * (hw + 0.45f) + up * gateTop, pal.parapetCap, 1.1f);
 
-    // Faint beckoning teal ossuary lantern glow deep inside the dungeon portal.
-    w.quad(back - right * 0.24f + up * 1.40f + in * 0.04f,
-           back + right * 0.24f + up * 1.40f + in * 0.04f,
-           back + right * 0.24f + up * 2.20f + in * 0.04f,
-           back - right * 0.24f + up * 2.20f + in * 0.04f, deepGlow);
+    // Beckoning luminous ossuary portal veil deep inside the dungeon archway.
+    const float portalW = std::max(0.32f, hw * 0.64f);
+    w.quad(back - right * portalW + up * 0.35f + in * 0.08f,
+           back + right * portalW + up * 0.35f + in * 0.08f,
+           back + right * portalW + up * 2.30f + in * 0.08f,
+           back - right * portalW + up * 2.30f + in * 0.08f, deepGlow);
+    w.hoop(back + up * 1.48f + in * 0.12f, right, up, std::min(0.46f, portalW * 0.78f), 0.055f, portalGold, 16);
 
     // Double-stepped gothic stone archivolt & solid intrados soffit.
     w.arch(c + in * 0.06f, right, hw * 2.f, spring, rise, 0.20f, pal.parapetCap, true, gateTop, &pal.lowerStone, 1.15f);
@@ -887,8 +937,7 @@ inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, con
               c + right * (hw * 0.92f) + up * barY - in * 0.14f, 0.030f, pal.darkIron);
     }
 
-    // Twin monumental flanking stone gatehouse watch-towers with steep slate spires
-    // (seated 4 cm inward to overlap solidly with the stone arch surround & flanking walls).
+    // Twin monumental flanking stone gatehouse watch-towers with steep slate spires.
     const Vec3 towHalf = inAlongX ? Vec3{0.58f, 3.4f, 0.54f} : Vec3{0.54f, 3.4f, 0.58f};
     const Vec3 capHalf = inAlongX ? Vec3{0.66f, 0.18f, 0.62f} : Vec3{0.62f, 0.18f, 0.66f};
     for (float s : {-1.f, 1.f}) {
@@ -914,6 +963,7 @@ inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, con
         w.shaft(braz + up * 1.08f, braz + up * 1.34f, 0.16f, 0.02f, emberGlow, 6);
         if (addLights) {
             w.fixture(FixtureKind::Ember, braz + up * 1.28f, {0, -1, 0});
+            w.volumetricHalo(braz + up * 1.24f, 0.64f, Vec3{1.0f, .52f, .20f} * 0.88f);
         }
     }
 
@@ -922,10 +972,95 @@ inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, con
     const Vec3 plaqueHalf = inAlongX ? Vec3{0.12f, 0.38f, 0.85f} : Vec3{0.85f, 0.38f, 0.12f};
     w.block(crown, plaqueHalf, pal.parapetCap, 0.8f);
     w.hoop(crown + in * 0.14f, right, up, 0.28f, 0.05f, pal.brassTrim, 12);
+
+    // Walkable Dungeon Entry Portal floor sigil + shimmering volumetric entry portal column!
+    const bool selectedUnlocked = (selectedFloor >= 0 && selectedFloor < 8) &&
+                                  ((unlockedFloorMask & uint8_t(1u << selectedFloor)) != 0u);
+    const Vec3 trig = d.ossuaryPortalTriggerCenter;
+    const float sigR = std::clamp(d.ossuaryPortalTriggerRadius * 0.92f, 0.22f, 0.42f);
+    w.hoop(trig + up * 0.010f, right, in, sigR, 0.036f, selectedUnlocked ? portalGold : pal.darkIron, 16);
+    w.hoop(trig + up * 0.013f, right, in, sigR * 0.66f, 0.026f, selectedUnlocked ? deepGlow : pal.curb, 14);
+    if (selectedUnlocked) {
+        w.volumetricPortalColumn(c + in * 0.16f, in * -1.f, hw * 0.66f, 2.75f,
+                                 Vec3{.36f, .94f, .86f}, Vec3{1.0f, .84f, .44f});
+        // Soft beckoning volumetric floor ring at the walkable trigger brink.
+        w.volumetricCone(trig + up * 0.02f, trig + up * 1.85f, sigR * 0.72f, sigR * 0.42f,
+                         Vec3{.36f, .94f, .86f} * 0.65f, 15.f, 12);
+    }
+
+    // Diegetic Floor Gate Alcoves / Carved Stone Sigil Steles (Floors I..VIII):
+    // Unlocked floors glow bright teal-gold; selected floor emits a golden beacon halo;
+    // locked floors sit dim behind vertical wrought-iron bars!
+    const Paint sealedBar = pal.darkIron;
+    const Paint sealedGlyph{Slate, {.20f, .23f, .28f}};
+    const Paint unlockedGlyph{Lozenge, {.38f, .94f, .84f}, true};
+    const Paint selectedGlyph{Gilt, {1.0f, .88f, .44f}, true};
+    for (const auto& fg : d.floorGates) {
+        const bool unlocked = (unlockedFloorMask & uint8_t(1u << fg.floor)) != 0u;
+        const bool selected = (fg.floor == selectedFloor) && unlocked;
+        const Vec3 fFwd = iron::unit(fg.forward, in);
+        const Vec3 fRight{-fFwd.z, 0.f, fFwd.x};
+        const bool fAlongX = std::abs(fFwd.x) > 0.5f;
+        const Vec3 base = fg.position;
+        const Vec3 pedHalf = fAlongX ? Vec3{0.065f, 0.44f, 0.068f} : Vec3{0.068f, 0.44f, 0.065f};
+        const Vec3 tabHalf = fAlongX ? Vec3{0.036f, 0.13f, 0.078f} : Vec3{0.078f, 0.13f, 0.036f};
+        // Grounded carved stone pedestal + recessed gothic glyph tablet at chest height (y ~ 1.14 m).
+        w.block(base + up * 0.44f, pedHalf, pal.lowerStone, 0.8f);
+        w.block(base + up * 0.90f, fAlongX ? Vec3{0.078f, 0.030f, 0.084f} : Vec3{0.084f, 0.030f, 0.078f},
+                selected ? portalGold : pal.parapetCap, 0.7f);
+        const Vec3 tabCenter{base.x, fg.glyphCenter.y, base.z};
+        w.block(tabCenter - fFwd * 0.015f, tabHalf, unlocked ? pal.curb : pal.darkIron, 0.7f);
+        // Roman numeral I..VIII on the front face of the tablet.
+        emitRomanNumeralGlyph(w, tabCenter + fFwd * 0.024f, fRight, fFwd, fg.floor,
+                              0.056f, 0.075f, selected ? selectedGlyph : unlocked ? unlockedGlyph : sealedGlyph);
+        if (unlocked) {
+            // Luminous top sigil crystal + golden rim on selected floor.
+            const Vec3 crystalBase = tabCenter + up * 0.145f;
+            w.shaft(crystalBase, crystalBase + up * 0.085f, 0.026f, 0.004f,
+                    selected ? selectedGlyph : unlockedGlyph, 6);
+            if (selected) {
+                w.hoop(tabCenter + fFwd * 0.036f, fRight, up, 0.095f, 0.014f, selectedGlyph, 12);
+                w.volumetricCone(crystalBase + up * 0.04f, crystalBase + up * 0.88f,
+                                 0.045f, 0.18f, Vec3{1.0f, .86f, .44f} * 0.75f, 15.f, 10);
+            }
+        } else {
+            // Sealed floor: vertical wrought-iron bars + horizontal lock bar sealing the glyph!
+            for (float u : {-0.048f, -0.016f, 0.016f, 0.048f}) {
+                w.rod(tabCenter + fFwd * 0.042f + fRight * u - up * 0.115f,
+                      tabCenter + fFwd * 0.042f + fRight * u + up * 0.115f, 0.0055f, sealedBar);
+            }
+            w.rod(tabCenter + fFwd * 0.046f - fRight * 0.062f,
+                  tabCenter + fFwd * 0.046f + fRight * 0.062f, 0.0075f, sealedBar);
+        }
+    }
+
+    // Dedicated Storage Chest Sanctuary Dais & overhead sanctuary lantern framing d.storageChestPos!
+    if (d.hasStorageChest) {
+        const Vec3 sc = d.storageChestPos;
+        const Vec3 sf = iron::unit(d.storageChestForward, {0, 0, -1});
+        const Vec3 sr{-sf.z, 0.f, sf.x};
+        const bool sfAlongZ = std::abs(sf.z) > 0.5f;
+        const Vec3 daisHalf = sfAlongZ ? Vec3{0.54f, 0.024f, 0.36f} : Vec3{0.36f, 0.024f, 0.54f};
+        w.block(sc + up * 0.024f, daisHalf, pal.parapetCap, 0.8f);
+        // Warm overhanging lantern post seated strictly outside the widened dais & open chest lid!
+        const Vec3 postBase = sc - sf * 0.32f + sr * 0.58f;
+        w.shaft(postBase, postBase + up * 2.28f, 0.036f, 0.024f, pal.darkIron, 6);
+        const Vec3 armTip = sc + up * 2.24f;
+        w.rod(postBase + up * 2.24f, armTip, 0.018f, pal.darkIron);
+        w.rod(postBase + up * 1.92f, (postBase + up * 2.24f + armTip) * 0.5f, 0.014f, pal.darkIron);
+        const Paint warmLamp{Lancet, {1.0f, .82f, .42f}, true};
+        w.shaft(armTip - up * 0.22f, armTip - up * 0.04f, 0.065f, 0.080f, warmLamp, 6);
+        w.shaft(armTip - up * 0.04f, armTip + up * 0.04f, 0.10f, 0.018f, pal.darkIron, 6);
+        if (addLights) {
+            w.fixture(FixtureKind::Sconce, armTip - up * 0.14f, {0, -1, 0});
+        }
+        w.volumetricHalo(armTip - up * 0.13f, 0.62f, Vec3{1.0f, .84f, .48f} * 0.90f);
+    }
 }
 
 inline vr::DungeonArt buildDistrictSolid(const CityLayout& layout, const CityDistrict& d,
-                                         uint32_t seed, OutdoorWeather weather, bool addLights) {
+                                         uint32_t seed, OutdoorWeather weather, bool addLights,
+                                         uint8_t unlockedFloorMask = 0x01u, int selectedFloor = 0) {
     WorldBuilder w;
     const CityPalette pal = paletteFor(d.kind, weather);
 
@@ -951,7 +1086,7 @@ inline vr::DungeonArt buildDistrictSolid(const CityLayout& layout, const CityDis
     if (d.kind == DistrictKind::VaultedAlley) {
         emitAlleyOverheadArches(w, d, pal);
     } else if (d.kind == DistrictKind::OssuaryGate) {
-        emitOssuaryDungeonPortal(w, d, pal, addLights);
+        emitOssuaryDungeonPortal(w, d, pal, addLights, unlockedFloorMask, selectedFloor);
     }
 
     return w.take();
@@ -1030,16 +1165,35 @@ inline void appendClippedSecondHop(iron::WorldMesh& dst, const iron::WorldMesh& 
 
 } // namespace art_detail
 
-inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, OutdoorWeather weather) {
+inline void appendStreetlampVolumetric(iron::WorldMesh& dst, Vec3 basePos, float scale,
+                                       OutdoorWeather weather, float yaw = 0.f) {
+    art_detail::WorldBuilder w;
+    // Center the 360-degree radial gas-mantle glow halo directly on the swaying 4-sided glass
+    // lantern cage of iron_streetlamp.md3 (MD3 +X=0.31, +Z=1.86 -> engine local (0, 1.86, -0.31)).
+    const Vec3 localFlame{0.f, 1.86f * scale, -0.31f * scale};
+    const Vec3 flamePos = basePos + iron::rotate(iron::angles(yaw), localFlame);
+    const Vec3 col = (weather == OutdoorWeather::MistyDay)
+        ? Vec3{0.96f, 0.86f, 0.62f} * 0.58f
+        : (weather == OutdoorWeather::RainyStorm)
+            ? Vec3{0.44f, 0.90f, 0.82f} * 0.92f
+            : Vec3{1.0f, 0.84f, 0.50f} * 0.92f;
+    w.volumetricHalo(flamePos, 0.72f * scale, col);
+    auto part = w.take();
+    dst.insert(dst.end(), part.volumetric.begin(), part.volumetric.end());
+}
+
+inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, OutdoorWeather weather,
+                            uint8_t unlockedFloorMask = 0x01u, int selectedFloor = 0) {
     const auto& d = layout.district(districtIndex);
     const uint32_t seed = layout.seed();
 
     // 1. Active district's solid street architecture (walkable cobbles + raised sidewalks + facades).
-    auto solid = art_detail::buildDistrictSolid(layout, d, seed, weather, true);
+    auto solid = art_detail::buildDistrictSolid(layout, d, seed, weather, true, unlockedFloorMask, selectedFloor);
 
     CityArt result{};
     result.weather = weather;
     result.mesh = std::move(solid.mesh);
+    result.volumetric = std::move(solid.volumetric);
     result.fixtures = std::move(solid.fixtures);
     result.outdoorSkyStart = result.mesh.size();
 
@@ -1049,10 +1203,12 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
         const auto xf = layout.portalTransform(districtIndex, gate.destination);
         if (!xf) return;
         const auto& dest = layout.district(gate.destination);
-        auto nextSolid = art_detail::buildDistrictSolid(layout, dest, seed, weather, true);
+        auto nextSolid = art_detail::buildDistrictSolid(layout, dest, seed, weather, true, unlockedFloorMask, selectedFloor);
 
         const size_t first = result.beyond.size();
         art_detail::appendClippedBeyond(result.beyond, nextSolid.mesh, *xf, 11.5f);
+        const size_t volFirst = result.beyondVolumetric.size();
+        art_detail::appendClippedBeyond(result.beyondVolumetric, nextSolid.volumetric, *xf, 11.5f);
 
         // 2nd-hop street continuation past the destination's far open gates:
         // render both real 2nd-hop district geometry AND a deep gothic receding street vista!
@@ -1061,7 +1217,7 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
             const auto xf2 = layout.portalTransform(gate.destination, farGate.destination);
             if (xf2) {
                 const auto& hopDest = layout.district(farGate.destination);
-                auto hopSolid = art_detail::buildDistrictSolid(layout, hopDest, seed, weather, false);
+                auto hopSolid = art_detail::buildDistrictSolid(layout, hopDest, seed, weather, false, unlockedFloorMask, selectedFloor);
                 art_detail::appendClippedSecondHop(result.beyond, hopSolid.mesh, *xf, *xf2, 11.2f);
             }
             const Vec3 farOut = iron::unit(farEntry ? (farGate.forward * -1.f) : farGate.forward, {0, 0, -1});
@@ -1116,7 +1272,9 @@ inline CityArt buildCityArt(const CityLayout& layout, int districtIndex, Outdoor
             std::move(mappedFixtures),
             true,
             0,
-            0
+            0,
+            volFirst,
+            result.beyondVolumetric.size() - volFirst
         });
     };
 

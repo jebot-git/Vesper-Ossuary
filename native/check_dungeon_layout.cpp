@@ -238,60 +238,75 @@ void pumpCage(){
 }
 void run(Playspace area,uint32_t seed,bool expanded=false){
     DungeonLayout layout(seed,area,expanded),same(seed,area,expanded);
-    layout.step({0,1.66f,0});
     std::set<int> styles;
-    int folds=0,stairRooms=0,bridges=0;
-    for(int i=0;i>=0;i=layout.nextRoom(i)){
-        if(layout.index()!=i)throw std::runtime_error("missed forward gate: expected "+std::to_string(i)+" got "+std::to_string(layout.index())+" area="+std::to_string(area.width)+"x"+std::to_string(area.depth)+" exp="+std::to_string(expanded));
-        auto& room=layout.room();styles.insert(room.level);
-        auto path=layout.stagePath(i);
-        require(path.size()==same.stagePath(i).size(),"bad repeatability");
-        for(size_t j=0;j<path.size();++j){
-            require(near(path[j],same.stagePath(i)[j]),"seed changed geometry");
-            require(std::abs(path[j].x)<area.width*.5f && std::abs(path[j].z)<area.depth*.5f,"physical path outside rectangle");
-            if(j)require(room.lineOfSight(room.path[j-1],room.path[j]),"route crosses obstacle");
-        }
-        if(room.part==1){
-            float hi=-1000,lo=1000;
-            for(const auto& p:room.path){hi=std::max(hi,p.y);lo=std::min(lo,p.y);}
-            require(hi-lo>.035f,"stairs did not change player elevation");++stairRooms;
-        }
-        if(room.part==2 && i!=8){
-            require(room.floors.front().surface==Surface::Bridge && room.path.front().y>1.f,"bridge deck missing");++bridges;
-        }
-        require(!room.edges.empty(),"no collision boundaries");
-        for(const auto& e:room.edges){
-            auto m=(e.a+e.b)*.5f;
-            Vec3 along=e.b-e.a;
-            auto n=iron::unit(Vec3{-along.z,0,along.x});
-            require(room.walkable(m+n*.001f) && !room.walkable(m-n*.001f),"edge orientation disagrees with floor");
-        }
-        auto yaw=layout.yaw();
-        if(room.bossArena){
-            // Sealed Next-Floor Descent Gate must block floor crossing until unlocked.
-            require(layout.bossGateSealed(room.bossFloor),"boss arena exit gate did not start sealed");
-            follow(layout,i,false);
-            require(layout.index()==i && !layout.complete(),"sealed boss gate allowed floor descent");
-            require(layout.unlockBossGate(room.bossFloor),"unlockBossGate failed on sealed arena");
-            require(!layout.bossGateSealed(room.bossFloor),"boss gate stayed sealed after unlock");
-            follow(layout,i,true);
-            // Re-enter from entry side to walk straight out the newly unsealed descent gate.
-            if(layout.index()!=i){
+    int folds=0,stairRooms=0,bridges=0,returnPortals=0;
+    bool completedFinal=false;
+    for(int floor=0;floor<DungeonLayout::bossArenaCount;++floor){
+        const int startRoom=DungeonLayout::startingRoomForFloor(floor);
+        require(layout.previousRoom(startRoom)<0,"floor start unexpectedly linked directly to previous floor");
+        layout.enter(startRoom);
+        auto initP=layout.stagePath(startRoom).front();initP.y=1.66f;
+        layout.step(initP);
+        for(int i=startRoom;i>=0;i=layout.nextRoom(i)){
+            if(layout.index()!=i)throw std::runtime_error("missed forward gate: expected "+std::to_string(i)+" got "+std::to_string(layout.index())+" area="+std::to_string(area.width)+"x"+std::to_string(area.depth)+" exp="+std::to_string(expanded));
+            auto& room=layout.room();styles.insert(room.level);
+            auto path=layout.stagePath(i);
+            require(path.size()==same.stagePath(i).size(),"bad repeatability");
+            for(size_t j=0;j<path.size();++j){
+                require(near(path[j],same.stagePath(i)[j]),"seed changed geometry");
+                require(std::abs(path[j].x)<area.width*.5f && std::abs(path[j].z)<area.depth*.5f,"physical path outside rectangle");
+                if(j)require(room.lineOfSight(room.path[j-1],room.path[j]),"route crosses obstacle");
+            }
+            if(room.part==1){
+                float hi=-1000,lo=1000;
+                for(const auto& p:room.path){hi=std::max(hi,p.y);lo=std::min(lo,p.y);}
+                require(hi-lo>.035f,"stairs did not change player elevation");++stairRooms;
+            }
+            if(room.part==2 && i!=8){
+                require(room.floors.front().surface==Surface::Bridge && room.path.front().y>1.f,"bridge deck missing");++bridges;
+            }
+            require(!room.edges.empty(),"no collision boundaries");
+            for(const auto& e:room.edges){
+                auto m=(e.a+e.b)*.5f;
+                Vec3 along=e.b-e.a;
+                auto n=iron::unit(Vec3{-along.z,0,along.x});
+                require(room.walkable(m+n*.001f) && !room.walkable(m-n*.001f),"edge orientation disagrees with floor");
+            }
+            auto yaw=layout.yaw();
+            if(room.bossArena){
+                // Sealed Boss Return Portal blocks exit until boss defeat, then opens Return Portal to City
+                // (never silently advancing into floor + 1!).
+                require(layout.nextRoom(i)<0,"boss arena exit unexpectedly linked directly to next floor");
+                require(layout.bossGateSealed(room.bossFloor),"boss arena exit gate did not start sealed");
+                follow(layout,i,false);
+                require(layout.index()==i && !layout.returnToCityRequested() && !layout.complete(),"sealed boss gate allowed exit");
+                require(layout.unlockBossGate(room.bossFloor),"unlockBossGate failed on sealed arena");
+                require(!layout.bossGateSealed(room.bossFloor) && layout.bossReturnPortalActive(),"boss return portal stayed sealed after unlock");
                 layout.enter(i);
                 auto startP=path.front();startP.y=1.66f;layout.step(startP);
+                follow(layout,i,false);
+                require(layout.index()==i,"boss return portal silently warped to another floor instead of requesting City return");
+                require(layout.returnToCityRequested(),"walking into unlocked Boss Return Portal did not request return to City");
+                if(i==DungeonLayout::finalRoom && layout.complete())completedFinal=true;
+                ++returnPortals;
+                break;
             }
+            follow(layout,i,false);
+            if(layout.yaw()!=yaw)++folds;
+            auto end=path.back();end.y=1.66f;
+            auto before=layout.index();
+            for(int n=0;n<12;++n)layout.step(end);
+            require(layout.index()==before,"standing on portal retriggered");
         }
-        follow(layout,i,false);
-        if(layout.yaw()!=yaw)++folds;
-        auto end=path.back();end.y=1.66f;
-        auto before=layout.index();
-        for(int n=0;n<12;++n)layout.step(end);
-        require(layout.index()==before,"standing on portal retriggered");
+        // Walk back from this floor's Boss Arena to its starting chamber.
+        const int arena=DungeonLayout::bossArenaRoom(floor);
+        layout.enter(arena);
+        auto revStart=layout.stagePath(arena).back();revStart.y=1.66f;layout.step(revStart);
+        for(int i=arena;i!=startRoom;i=layout.previousRoom(i)){
+            follow(layout,i,true);require(layout.index()==layout.previousRoom(i),"missed return gate");
+        }
     }
-    require(layout.complete()&&styles.size()==8&&bridges==7&&stairRooms==8&&folds>=8,"incomplete descent");
-    for(int i=DungeonLayout::finalRoom;i>0;i=layout.previousRoom(i)){
-        follow(layout,i,true);require(layout.index()==layout.previousRoom(i),"missed return gate");
-    }
+    require(completedFinal&&returnPortals==8&&styles.size()==8&&bridges==7&&stairRooms==8&&folds>=8,"incomplete single-floor delve audit");
 }
 void forks(Playspace area,unsigned seed,bool expanded=false){
     using L=DungeonLayout;
@@ -2100,13 +2115,12 @@ int main(int argc,char** argv) try {
                             "boss arena ID/floor classification mismatch");
                     require(layout.nextRoom(vestibule)==arenaId && layout.previousRoom(arenaId)==vestibule,
                             "floor vestibule did not link reciprocally to Boss Arena");
-                    const int expectedNext=(d<7)?L::roomId(d+1,0):-1;
-                    require(layout.nextRoom(arenaId)==expectedNext,
-                            "boss arena exit did not target next floor start (or final completion)");
-                    if(expectedNext>=0)
-                        require(layout.previousRoom(expectedNext)==arenaId,"next floor start did not link back to Boss Arena");
+                    require(layout.nextRoom(arenaId)==-1,
+                            "boss arena exit must open into City Return Portal (-1), not direct floor+1 warp");
+                    require(layout.previousRoom(L::startingRoomForFloor(d))==-1,
+                            "floor starting room must not link directly back into previous floor Boss Arena");
                     require(!L::residentRoom(arenaId),"boss arena unexpectedly flagged as generic residentRoom");
-                    require(layout.bossGateSealed(d),"boss arena descent gate did not start sealed");
+                    require(layout.bossGateSealed(d),"boss arena return gate did not start sealed");
 
                     layout.enter(arenaId);
                     const auto& room=layout.room();
@@ -2167,23 +2181,26 @@ int main(int argc,char** argv) try {
                         require(std::hypot(slot.position.x-room.bossSpawnPoint.x,slot.position.z-room.bossSpawnPoint.z)>=1.35f,
                                 "BossCoverSlot overlapped bossSpawnPoint");
                     }
-                    // 3. Sealed descent gate blocks crossing; unlockBossGate() bumps revision & opens immediately!
+                    // 3. Sealed return portal blocks crossing; unlockBossGate() bumps revision & activates Return Portal to City!
                     auto path=layout.stagePath(arenaId);
                     auto startP=path.front();startP.y=1.66f;
                     layout.step(startP);
                     follow(layout,arenaId,false);
-                    require(layout.index()==arenaId && !layout.complete(),
-                            "sealed Boss Arena gate failed to block floor descent");
+                    require(layout.index()==arenaId && !layout.returnToCityRequested() && !layout.complete(),
+                            "sealed Boss Arena gate failed to block exit");
                     const uint64_t revBefore=layout.revision();
                     require(layout.unlockBossGate(d),"unlockBossGate returned false on sealed floor");
-                    require(!layout.bossGateSealed(d) && !layout.room().bossGateSealed && layout.revision()>revBefore,
-                            "unlockBossGate did not clear bossGateSealed or bump revision");
+                    require(!layout.bossGateSealed(d) && !layout.room().bossGateSealed && layout.bossReturnPortalActive() && layout.revision()>revBefore,
+                            "unlockBossGate did not clear bossGateSealed or activate Return Portal");
                     require(!layout.unlockBossGate(d),"unlockBossGate was not idempotent");
                     layout.enter(arenaId);
                     layout.step(startP);
                     follow(layout,arenaId,false);
-                    if(d<7)require(layout.index()==expectedNext,"unlocked Boss Arena gate failed to descend to next floor");
-                    else require(layout.complete(),"unlocked final Boss Arena gate failed to complete run");
+                    require(layout.index()==arenaId,"unlocked Boss Arena Return Portal silently warped into another floor");
+                    require(layout.returnToCityRequested(),"unlocked Boss Arena Return Portal failed to set returnToCityRequested()");
+                    if(d==7)require(layout.complete(),"unlocked final Boss Arena Return Portal failed to mark final floor complete");
+                    layout.clearReturnToCityRequest();
+                    require(!layout.returnToCityRequested(),"clearReturnToCityRequest failed");
                     ++arenasVerified;
                 }
                 // Checkpoint mask round-trip check.

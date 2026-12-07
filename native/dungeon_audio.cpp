@@ -132,6 +132,11 @@ DungeonMixer::DungeonMixer(const std::filesystem::path& root){
         rainBed=&rain->second;
     else if(auto legacyRain=samples.find("audio/foley/district_3.wav");legacyRain!=samples.end())
         rainBed=&legacyRain->second;
+    if(auto city=samples.find(std::string(sfx::cityBedPath));city!=samples.end()){
+        cityBed=&city->second;
+        if(auto belfry=samples.find(std::string(sfx::cityArchitecturePath));belfry!=samples.end())
+            roomDetails.emplace(std::string(sfx::cityBedPath),&belfry->second);
+    }
 }
 
 void DungeonMixer::update(const hands::Pose& listener,std::span<const SoundEvent> events,
@@ -142,7 +147,8 @@ void DungeonMixer::update(const hands::Pose& listener,std::span<const SoundEvent
     }
     spatial.listener({listener.p*unitsPerMetre,iron::rotate(listener.q,{1,0,0}),
         iron::rotate(listener.q,{0,1,0}),iron::rotate(listener.q,{0,0,1})});
-    const auto found=samples.find(bedPath);
+    const std::string resolvedBed=(inCity && bedPath.empty())?std::string(sfx::cityBedPath):bedPath;
+    const auto found=samples.find(resolvedBed);
     const auto* wanted=found==samples.end()?nullptr:&found->second;
     if(wanted!=bed.data){
         previousBed=bed;
@@ -150,7 +156,7 @@ void DungeonMixer::update(const hands::Pose& listener,std::span<const SoundEvent
         outgoingArchitecture=architecture;
         outgoingCursor=architectureCursor;
         architecture=nullptr;
-        if(auto detail=roomDetails.find(bedPath);wanted && detail!=roomDetails.end()){
+        if(auto detail=roomDetails.find(resolvedBed);wanted && detail!=roomDetails.end()){
             architecture=detail->second;
             architectureCursor=architecture->size();
             roomSequence=uint32_t(chamber)*747796405u+2891336453u;
@@ -171,7 +177,7 @@ void DungeonMixer::update(const hands::Pose& listener,std::span<const SoundEvent
 void DungeonMixer::silence(){
     spatial.clear();
     bed={}; previousBed={}; limiterGain=1; currentChamber=-2;
-    musicGain=0; rainGain=0; rainCursor=0;
+    musicGain=0; rainGain=0; rainCursor=0; mistyLowpassState=0;
     architecture=outgoingArchitecture=nullptr; focusFrames=0; bedFocus=1;
 }
 
@@ -202,10 +208,30 @@ void DungeonMixer::mix(std::span<float> stereo){
         if(source.gain==0) source={};
         return sample;
     };
+    const bool cityActive=inCity || (cityBed && bed.data==cityBed);
+    const float bedTarget=cityActive
+        ? (currentWeather==OutdoorWeather::MistyDay ? bedGain*.72f
+           : currentWeather==OutdoorWeather::RainyStorm ? bedGain*.85f
+           : bedGain)
+        : bedGain;
+    const float archScale=cityActive
+        ? (currentWeather==OutdoorWeather::MistyDay ? .48f
+           : currentWeather==OutdoorWeather::RainyStorm ? .56f
+           : .72f)
+        : .68f;
+    const bool cityMistyHush=cityActive && currentWeather==OutdoorWeather::MistyDay;
     const float rainTarget=(currentWeather==OutdoorWeather::RainyStorm && rainBed && bed.data!=rainBed)
-        ? (weatherOutdoors ? bedGain*.62f : bedGain*.24f) : 0.f;
+        ? ((weatherOutdoors || cityActive) ? (cityActive ? bedGain*.68f : bedGain*.62f) : bedGain*.24f) : 0.f;
     for(size_t i=0;i+1<stereo.size();i+=2){
-        float room=tick(bed,bedGain)+tick(previousBed,0);
+        float baseBed=tick(bed,bedTarget)+tick(previousBed,0);
+        if(cityMistyHush){
+            // Soft 1-pole low-pass (~700 Hz at 48 kHz) veils the street wind into a hushed mist.
+            mistyLowpassState+=.085f*(baseBed-mistyLowpassState);
+            baseBed=mistyLowpassState;
+        }else{
+            mistyLowpassState=baseBed;
+        }
+        float room=baseBed;
         if(rainBed){
             rainGain+=std::clamp(rainTarget-rainGain,-bedSlew,bedSlew);
             if(rainGain>0.f){
@@ -217,7 +243,7 @@ void DungeonMixer::mix(std::span<float> stereo){
             room+=(*outgoingArchitecture)[outgoingCursor++]*previousBed.gain*.68f;
         if(architecture){
             if(architectureCursor<architecture->size()){
-                room+=(*architecture)[architectureCursor++]*bed.gain*.68f;
+                room+=(*architecture)[architectureCursor++]*bed.gain*archScale;
             }else if(untilArchitecture==0){
                 architectureCursor=0;
                 roomSequence=1664525u*roomSequence+1013904223u;
@@ -314,9 +340,14 @@ void DungeonAudio::update(ControlsScene& scene,const hands::Pose& listener){
     }
     const auto* light=scene.lighting();
     const OutdoorWeather weather=light?light->weather:OutdoorWeather::MoonlitNight;
-    const bool outdoors=light && light->isOpenSky;
+    bool sceneInCity=(bedPath==sfx::cityBedPath);
+    if constexpr (requires(const ControlsScene& s){ { s.inCity() } -> std::convertible_to<bool>; }){
+        sceneInCity=sceneInCity || static_cast<bool>(scene.inCity());
+    }
+    const bool outdoors=(light && light->isOpenSky) || sceneInCity;
     SDL_LockAudioDevice(device);
     mixer->setGain(scene.soundGain());
+    mixer->setInCity(sceneInCity);
     mixer->setWeather(weather,outdoors);
     mixer->update(listener,events,bedPath,scene.chamber());
     if(replace)loaded=mixer->replaceMusic(std::move(loaded));

@@ -323,6 +323,7 @@ void verifyPhysicalPlayspaceTraversal(const std::filesystem::path& root, uint32_
     }
     std::string missing;
     for (const auto& id : run.catalog().ids()) {
+        if (id == "city_storage_chest") continue; // placed uniquely on Ossuary Gate sanctuary dais
         if (!placedIds.contains(id)) missing += (missing.empty() ? "" : ", ") + id;
     }
     require(placedIds.size() == 12u,
@@ -332,13 +333,16 @@ void verifyPhysicalPlayspaceTraversal(const std::filesystem::path& root, uint32_
 
 void verifyMd3Catalog(const std::filesystem::path& root) {
     CityPropCatalog catalog(root);
-    require(catalog.size() == 12u, "Expected 12 city MD3 props in manifest, got " + std::to_string(catalog.size()));
+    require(catalog.size() == 13u,
+            "Expected 13 city MD3 entries (12 street props + city_storage_chest) in manifest, got " +
+            std::to_string(catalog.size()));
 
     const std::vector<std::string> expected{
         "iron_streetlamp", "hanging_apothecary_sign", "oxblood_street_banner",
         "plague_handcart", "gothic_stone_fountain", "street_reliquary_shrine",
         "cobbled_stone_bollard", "rain_barrel_cluster", "iron_arch_gate",
-        "chimney_gargoyle_plinth", "market_canvas_stall", "iron_drain_grate"
+        "chimney_gargoyle_plinth", "market_canvas_stall", "iron_drain_grate",
+        "city_storage_chest"
     };
     int animatedCount = 0;
     for (const auto& id : expected) {
@@ -377,7 +381,24 @@ void verifyMd3Catalog(const std::filesystem::path& root) {
             require(maxDelta > 1e-4f, "Animated city prop has zero vertex motion: " + id);
         }
     }
-    require(animatedCount >= 5, "Expected multiple animated city MD3 props");
+    require(animatedCount >= 6, "Expected multiple animated city MD3 props + city_storage_chest");
+
+    // Verify dedicated 24-frame Saturn/PSX City Storage Vault Chest tags & hinged lid motion
+    {
+        const auto& meta = catalog.meta("city_storage_chest");
+        const auto& chest = catalog.model("city_storage_chest");
+        require(meta.frames == 24, "city_storage_chest must have 24 animation frames");
+        const auto tOrigin = chest.tag("tag_origin", 0.f);
+        const auto tTray = chest.tag("tag_tray", 23.f);
+        const auto tLidClosed = chest.tag("tag_lid", 0.f);
+        const auto tLidOpen = chest.tag("tag_lid", 23.f);
+        require(tOrigin.has_value() && tTray.has_value() && tLidClosed.has_value() && tLidOpen.has_value(),
+                "city_storage_chest missing required tag_origin / tag_tray / tag_lid tags");
+        require(iron::length(*tLidOpen - *tLidClosed) > 0.15f,
+                "city_storage_chest tag_lid must swing cleanly open from frame 0 to frame 23");
+        require(tTray->y >= 0.50f && tTray->z <= 0.05f,
+                "city_storage_chest tag_tray must sit unobstructed above chest rim and clear of open lid");
+    }
 }
 
 void verifyWeatherModes(const std::filesystem::path& root) {
@@ -706,6 +727,159 @@ void verifySealedCityMasonry(const std::filesystem::path& root) {
     }
 }
 
+void verifyOssuaryGateStorageAndVolumetrics(const std::filesystem::path& root) {
+    const std::array<Playspace, 4> playspaces{{
+        {1.40f, 2.20f}, {2.0f, 1.5f}, {2.4f, 2.4f}, {4.0f, 4.0f}
+    }};
+    for (Playspace area : playspaces) {
+        for (uint32_t seed : {42u, 137u}) {
+            CityRun run(root, seed, area, OutdoorWeather::MoonlitNight);
+            require(run.unlockedFloorMask() == 0x01u, "CityRun must start with ONLY Floor 1 unlocked (0x01)");
+            require(run.isFloorUnlocked(0), "Floor 1 must be unlocked initially");
+            for (int f = 1; f < 8; ++f) {
+                require(!run.isFloorUnlocked(f), "Floors II..VIII must start locked");
+            }
+            require(run.selectedFloor() == 0, "Selected floor must default to Floor 1 (0)");
+            require(run.storageChestDistrict() == int(DistrictKind::OssuaryGate),
+                    "Storage chest must anchor in Ossuary Gate Forecourt (District 4)");
+
+            run.enterDistrict(int(DistrictKind::OssuaryGate));
+            const auto& d = run.layout().current();
+            require(d.hasOssuaryPortal && d.hasStorageChest, "District 4 missing Ossuary Portal or Storage Chest anchor");
+
+            // 1. Dungeon Entry Portal trigger sits strictly inside walkable forecourt.
+            const Vec3 trig = run.dungeonEntryPortalPos();
+            require(d.room.walkable({trig.x, 0.f, trig.z}), "Dungeon Entry Portal trigger outside walkable floor");
+            require(run.dungeonEntryPortalTriggerRadius() >= 0.22f, "Dungeon Entry Portal trigger radius too narrow");
+
+            // 2. All 8 Floor Gate Alcoves (I..VIII) sit off-aisle on raised kerb, mutually non-overlapping,
+            //    and within natural VR reach from their walkable standPosition even at 1.40x2.20 m!
+            const auto& gates = run.floorGates();
+            for (int f = 0; f < 8; ++f) {
+                const auto& fg = gates[size_t(f)];
+                require(fg.floor == f, "FloorGateAnchor floor index mismatch");
+                require(!d.room.walkable({fg.position.x, 0.f, fg.position.z}),
+                        "FloorGateAnchor pedestal intrudes into physical walkable floor");
+                require(d.onVisualFloor({fg.position.x, 0.f, fg.position.z}),
+                        "FloorGateAnchor pedestal not grounded on forecourt apron");
+                require(d.room.walkable({fg.standPosition.x, 0.f, fg.standPosition.z}),
+                        "FloorGateAnchor standPosition not walkable");
+                const float reach = std::hypot(fg.glyphCenter.x - fg.standPosition.x,
+                                               fg.glyphCenter.z - fg.standPosition.z);
+                require(reach >= 0.12f && reach <= 0.45f, "FloorGateAnchor outside comfortable VR arm reach");
+                for (int g = f + 1; g < 8; ++g) {
+                    const float sep = std::hypot(fg.position.x - gates[size_t(g)].position.x,
+                                                 fg.position.z - gates[size_t(g)].position.z);
+                    require(sep >= 0.16f, "Adjacent FloorGateAnchor pedestals overlap");
+                }
+            }
+
+            // 3. Dedicated 20-Slot City Storage Chest anchor sits grounded off-aisle, clear of walking
+            //    lanes & open gates, and comfortably reachable from storageChestStandPos even at 1.40x2.20 m!
+            const Vec3 sc = run.storageChestPos();
+            const Vec3 scStand = run.storageChestStandPos();
+            require(!d.room.walkable({sc.x, 0.f, sc.z}), "Storage Chest anchor intrudes into walkable aisle");
+            require(d.onVisualFloor({sc.x, 0.f, sc.z}), "Storage Chest anchor outside visual sanctuary dais");
+            require(d.room.walkable({scStand.x, 0.f, scStand.z}), "Storage Chest standPosition not walkable");
+            const float chestReach = std::hypot(sc.x - scStand.x, sc.z - scStand.z);
+            require(chestReach >= 0.20f && chestReach <= 0.48f, "Storage Chest outside comfortable VR reach");
+            require(prop_detail::minPathDistXZ(d.room.path, sc) >= 0.40f, "Storage Chest crowds street centerline");
+            for (const auto& p : run.districtProps(int(DistrictKind::OssuaryGate))) {
+                const float dProp = std::hypot(p.position.x - sc.x, p.position.z - sc.z);
+                const float fullRad = run.catalog().meta(p.id).footprintRadius * p.scale;
+                require(dProp >= std::max(0.45f, fullRad + 0.54f),
+                        "City MD3 prop " + p.id + " overlaps Storage Chest sanctuary (dist=" +
+                        std::to_string(dProp) + " m, req>=" + std::to_string(fullRad + 0.54f) + " m)");
+            }
+
+            // 4. Verify dynamic unlock & floor selection updates CityArt & DungeonArt mirror cleanly.
+            const uint64_t rev0 = run.artRevision();
+            const size_t vol0 = run.art().volumetric.size();
+            require(vol0 > 0 && run.dungeonArt().volumetric.size() == vol0,
+                    "Ossuary Gate Forecourt missing volumetric lightbeams or DungeonArt mirror");
+            run.setUnlockedFloorMask(0x03u);
+            require(run.isFloorUnlocked(0) && run.isFloorUnlocked(1) && !run.isFloorUnlocked(2),
+                    "setUnlockedFloorMask(0x03) unlock bitmask mismatch");
+            require(run.artRevision() > rev0, "setUnlockedFloorMask did not rebuild art");
+            run.setSelectedFloor(1);
+            require(run.selectedFloor() == 1, "setSelectedFloor(1) failed");
+        }
+    }
+
+    // 5. Verify random weather rolling hits all 3 OutdoorWeather modes & volumetric lights exist
+    //    across every district and weather mode (lamps/sconces glow==14, portal/beacon glow==15).
+    CityRun weatherRun(root, 137u, {1.40f, 2.20f});
+    std::set<int> rolled;
+    for (uint32_t s = 1u; s <= 24u; ++s) {
+        rolled.insert(int(weatherRun.rollRandomWeather(s * 977u)));
+    }
+    require(rolled.size() == 3u, "rollRandomWeather did not cover all 3 OutdoorWeather modes");
+
+    for (OutdoorWeather w : {OutdoorWeather::MistyDay, OutdoorWeather::RainyStorm, OutdoorWeather::MoonlitNight}) {
+        weatherRun.setWeather(w);
+        for (int idx = 0; idx < cityDistrictCount; ++idx) {
+            weatherRun.enterDistrict(idx);
+            const auto& art = weatherRun.art();
+            const auto& dArt = weatherRun.dungeonArt();
+            require(!art.volumetric.empty(), "Missing volumetric lightbeams in city district " + std::to_string(idx));
+            require(dArt.volumetric.size() == art.volumetric.size() &&
+                    dArt.beyondVolumetric.size() == art.beyondVolumetric.size(),
+                    "CityRun::dungeonArt() volumetric mirror out of sync");
+            bool hasLampHalo = false, hasPortalCol = false;
+            std::vector<iron::WorldVertex> cityHalos;
+            float portalMinY = 1e8f, portalMaxY = -1e8f;
+            for (const auto& v : art.volumetric) {
+                require(std::isfinite(v.position.x) && std::isfinite(v.position.y) && std::isfinite(v.position.z),
+                        "Non-finite city volumetric vertex");
+                require(v.u >= -1e-4f && v.u <= 1.0001f && v.v >= -1e-4f && v.v <= 1.0001f,
+                        "City volumetric UV outside [0, 1]");
+                if (std::abs(v.textured - 14.f) < 0.5f) { hasLampHalo = true; cityHalos.push_back(v); }
+                if (std::abs(v.textured - 15.f) < 0.5f) {
+                    hasPortalCol = true;
+                    portalMinY = std::min(portalMinY, v.position.y);
+                    portalMaxY = std::max(portalMaxY, v.position.y);
+                }
+            }
+            require(hasLampHalo, "Missing streetlamp/sconce volumetric halos (glow=14) in district " + std::to_string(idx));
+            require(cityHalos.size() % 36u == 0u,
+                    "City glow=14 halos must be 36-vert icosahedral clusters in district " + std::to_string(idx));
+            std::vector<Vec3> haloCenters;
+            for (size_t off = 0; off < cityHalos.size(); off += 36u) {
+                Vec3 lo{1e8f, 1e8f, 1e8f}, hi{-1e8f, -1e8f, -1e8f};
+                float minU = 1e8f, maxU = -1e8f, minV = 1e8f, maxV = -1e8f;
+                for (size_t k = 0; k < 36u; ++k) {
+                    const auto& p = cityHalos[off + k];
+                    lo = {std::min(lo.x, p.position.x), std::min(lo.y, p.position.y), std::min(lo.z, p.position.z)};
+                    hi = {std::max(hi.x, p.position.x), std::max(hi.y, p.position.y), std::max(hi.z, p.position.z)};
+                    minU = std::min(minU, p.u); maxU = std::max(maxU, p.u);
+                    minV = std::min(minV, p.v); maxV = std::max(maxV, p.v);
+                }
+                const float dx = hi.x - lo.x, dy = hi.y - lo.y, dz = hi.z - lo.z;
+                const float mn = std::min({dx, dy, dz}), mx = std::max({dx, dy, dz});
+                require(minU <= 0.01f && maxU >= 0.99f && minV <= 0.01f && maxV >= 0.99f,
+                        "City glow=14 halo missing [0,1]^2 radial quad UVs in district " + std::to_string(idx));
+                require(mn >= 0.45f && mx <= 1.85f && (mx / mn) <= 1.25f,
+                        "City glow=14 halo has elongated directional cone aspect ratio in district " + std::to_string(idx));
+                haloCenters.push_back((lo + hi) * 0.5f);
+            }
+            // Verify every placed iron_streetlamp prop has a glow=14 radial halo centered directly on its glass flame cage!
+            for (const auto& p : weatherRun.districtProps(idx)) {
+                if (p.id != "iron_streetlamp") continue;
+                const Vec3 flame = p.position + iron::rotate(iron::angles(p.yaw), Vec3{0.f, 1.86f * p.scale, -0.31f * p.scale});
+                bool matched = false;
+                for (const Vec3& c : haloCenters) {
+                    if (iron::length(c - flame) < 0.08f) { matched = true; break; }
+                }
+                require(matched, "iron_streetlamp missing centered glow=14 radial halo on glass lantern cage in district " + std::to_string(idx));
+            }
+            if (idx == int(DistrictKind::OssuaryGate)) {
+                require(hasPortalCol && (portalMaxY - portalMinY) >= 1.80f,
+                        "Missing vertical Ossuary Entry Portal volumetric column (glow=15) in District 4");
+            }
+        }
+    }
+}
+
 } // namespace
 
 int main(int argc, char** argv) try {
@@ -745,9 +919,12 @@ int main(int argc, char** argv) try {
     // Verify sealed watertight masonry (parapet coping, L-corners, viaduct gatehouse, archway jambs/spandrels).
     verifySealedCityMasonry(root);
 
+    // Verify Ossuary Gate Floor-Entry Area (Floors I..VIII), 20-Slot Storage Chest anchor, random weather & volumetrics!
+    verifyOssuaryGateStorageAndVolumetrics(root);
+
     std::cout << "check_city_enviro PASS: 100% physical 1:1 room-scale playspace folding across "
               << "4 Guardians (incl. 1.40x2.20 m) x 4 seeds, 5 districts forward+reverse on foot, "
-              << "12/12 MD3 props grounded & aisle-clear, 3 weather modes + lightning, 0 encounters.\n";
+              << "12/12 MD3 props grounded & aisle-clear, Ossuary Gate + Storage Chest + Volumetrics verified.\n";
     return 0;
 } catch (const std::exception& e) {
     std::cerr << e.what() << "\n";

@@ -1,0 +1,384 @@
+{
+  "class": "sword",
+  "count": 6,
+  "style": "sega_saturn_psx_dark_gothic_infirmary",
+  "coordinate_convention": {
+    "md3_space": "+X forward, +Y left, +Z up, 32 units = 1 m",
+    "native_engine_space": "+X right, +Y up, -Z forward (vesper::md3::Model)",
+    "grip_origin": "tag_grip = (0, 0, 0)"
+  },
+  "swords": [
+    {
+      "code": "S01",
+      "id": "sword_01_gladi",
+      "slot_id": "sword_01_gladi",
+      "slug": "gladi",
+      "label": "Ossuary Gladius",
+      "archetype": "Broad Gladius / Short Broadsword",
+      "class": "sword",
+      "source_file": "gladi.glb",
+      "source_sha256": "87a51b81abf2a1db4060177300cf1b613d3f08728366388cc046e025e1d47d36",
+      "model": "models/sword_01_gladi.md3",
+      "md3_sha256": "a6eee4bcdaf82e1dbe75caa7d230ae1d639b4617a024c97e113541b7e945a1d4",
+      "skin": "skins/sword_01_gladi.tga",
+      "skins": [
+        "skins/sword_01_gladi.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_01_gladi_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 1113,
+      "triangles": 1614,
+      "source_triangles": 1074,
+      "length_m": 0.74,
+      "total_length_m": 0.74,
+      "hilt_span_m": 0.1162,
+      "blade_length_m": 0.5387,
+      "guard_x_m": 0.0925,
+      "tip_pos_m": [
+        0.6549,
+        0.0129,
+        0.0156
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 28,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 9.88
+      }
+    },
+    {
+      "code": "S02",
+      "id": "sword_02_rapier",
+      "slot_id": "sword_02_rapier",
+      "slug": "rapier",
+      "label": "Lantern Swept Rapier",
+      "archetype": "Swept-Hilt Dueling Rapier",
+      "class": "sword",
+      "source_file": "rapier.glb",
+      "source_sha256": "ff9833c7b49790dcd86e26b9a6ab7bf307113704d5d12c4fd05d9880c49f4c1b",
+      "model": "models/sword_02_rapier.md3",
+      "md3_sha256": "e8e4cc68d4e89402de07abfa1fa56e286a3ecfc5487899eae38238f6c05541e9",
+      "skin": "skins/sword_02_rapier.tga",
+      "skins": [
+        "skins/sword_02_rapier.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_02_rapier_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 1034,
+      "triangles": 1473,
+      "source_triangles": 805,
+      "length_m": 0.86,
+      "total_length_m": 0.86,
+      "hilt_span_m": 0.1548,
+      "blade_length_m": 0.5977,
+      "guard_x_m": 0.0731,
+      "tip_pos_m": [
+        0.7525,
+        0.0042,
+        0.0007
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 32,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 12.78
+      }
+    },
+    {
+      "code": "S03",
+      "id": "sword_03_sabre",
+      "slot_id": "sword_03_sabre",
+      "slug": "sabre",
+      "label": "Ward Cavalry Sabre",
+      "archetype": "Curved D-Guard Cavalry Sabre",
+      "class": "sword",
+      "source_file": "sabre.glb",
+      "source_sha256": "c1f6788e9397df6da08794dc9962c7f66c17e65becf97391d0aa056611f655ba",
+      "model": "models/sword_03_sabre.md3",
+      "md3_sha256": "769531af2ab400f9ce2409f7133ccb77d8c3a341ce6deac193d39907bb1c8981",
+      "skin": "skins/sword_03_sabre.tga",
+      "skins": [
+        "skins/sword_03_sabre.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_03_sabre_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 1034,
+      "triangles": 1358,
+      "source_triangles": 1116,
+      "length_m": 0.84,
+      "total_length_m": 0.84,
+      "hilt_span_m": 0.1008,
+      "blade_length_m": 0.651,
+      "guard_x_m": 0.0588,
+      "tip_pos_m": [
+        0.7518,
+        0.0,
+        0.141
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 38,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 12.79
+      }
+    },
+    {
+      "code": "S04",
+      "id": "sword_04_scim",
+      "slot_id": "sword_04_scim",
+      "slug": "scim",
+      "label": "Blighthook Scimitar",
+      "archetype": "Deep-Curved Gothic Spiked Scimitar",
+      "class": "sword",
+      "source_file": "scim.glb",
+      "source_sha256": "9641ee10eec5841cd305ce9eedcb6137e91c082afb9a7aa961930e4dbcc73cdd",
+      "model": "models/sword_04_scim.md3",
+      "md3_sha256": "803916617b2b2fc2538240f7cbde857f3af92ea3b0d24e535fa4290228a67077",
+      "skin": "skins/sword_04_scim.tga",
+      "skins": [
+        "skins/sword_04_scim.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_04_scim_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 850,
+      "triangles": 1226,
+      "source_triangles": 985,
+      "length_m": 0.78,
+      "total_length_m": 0.78,
+      "hilt_span_m": 0.1583,
+      "blade_length_m": 0.5008,
+      "guard_x_m": 0.0858,
+      "tip_pos_m": [
+        0.6591,
+        -0.008,
+        0.1762
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 98,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 9.61
+      }
+    },
+    {
+      "code": "S05",
+      "id": "sword_05_shwert",
+      "slot_id": "sword_05_shwert",
+      "slug": "shwert",
+      "label": "Vespers Cruciform Longsword",
+      "archetype": "Straight Gothic Cruciform Longsword",
+      "class": "sword",
+      "source_file": "shwert.glb",
+      "source_sha256": "65fd9311871aa1a06803aa96381fec0d0aa5d414d606faacf955845f0250c9f6",
+      "model": "models/sword_05_shwert.md3",
+      "md3_sha256": "83df03aa3bc4a2ea96b1f1f012654aecda704aed6c49a18c1e1ed0a6bd08915a",
+      "skin": "skins/sword_05_shwert.tga",
+      "skins": [
+        "skins/sword_05_shwert.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_05_shwert_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 1223,
+      "triangles": 2081,
+      "source_triangles": 1087,
+      "length_m": 0.9,
+      "total_length_m": 0.9,
+      "hilt_span_m": 0.1467,
+      "blade_length_m": 0.6048,
+      "guard_x_m": 0.099,
+      "tip_pos_m": [
+        0.7515,
+        -0.0017,
+        -0.0325
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 21,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 11.4
+      }
+    },
+    {
+      "code": "S06",
+      "id": "sword_06_swert",
+      "slot_id": "sword_06_swert",
+      "slug": "swert",
+      "label": "Reliquary Filigree Broadsword",
+      "archetype": "Ornate Gothic Filigree Broadsword",
+      "class": "sword",
+      "source_file": "swert.glb",
+      "source_sha256": "cb1c5be27ef9163a7d9d0d3edbbb330ee55df329c5196cc4b612f3c241e89b17",
+      "model": "models/sword_06_swert.md3",
+      "md3_sha256": "07c540c7f91f59f6472a89e9fd0e8d4746c55ee19b486ea7f01bde4b47762f9f",
+      "skin": "skins/sword_06_swert.tga",
+      "skins": [
+        "skins/sword_06_swert.tga"
+      ],
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "render_views": "renders/sword_06_swert_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_guard",
+        "tag_tip"
+      ],
+      "vertices": 1150,
+      "triangles": 1466,
+      "source_triangles": 1126,
+      "length_m": 0.82,
+      "total_length_m": 0.82,
+      "hilt_span_m": 0.1599,
+      "blade_length_m": 0.5494,
+      "guard_x_m": 0.1025,
+      "tip_pos_m": [
+        0.7093,
+        0.0085,
+        -0.0107
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 56,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 10.36
+      }
+    }
+  ]
+}

@@ -16,6 +16,8 @@ public:
         weatherOutdoors=outdoors;
     }
     OutdoorWeather weather() const noexcept { return currentWeather; }
+    void setInCity(bool city) noexcept { inCity=city; }
+    bool isInCity() const noexcept { return inCity; }
     void silence();
     std::vector<int16_t> replaceMusic(std::vector<int16_t> stereo);
     void music(double position,double rate,float gain,bool enabled);
@@ -34,12 +36,13 @@ private:
     const std::vector<float>* architecture=nullptr;
     const std::vector<float>* outgoingArchitecture=nullptr;
     const std::vector<float>* rainBed=nullptr;
+    const std::vector<float>* cityBed=nullptr;
     size_t architectureCursor=0,outgoingCursor=0,rainCursor=0;
     unsigned untilArchitecture=0, focusFrames=0;
     uint32_t roomSequence=1;
-    float bedFocus=1, rainGain=0;
+    float bedFocus=1, rainGain=0, mistyLowpassState=0;
     OutdoorWeather currentWeather=OutdoorWeather::MoonlitNight;
-    bool weatherOutdoors=false;
+    bool weatherOutdoors=false, inCity=false;
     int currentChamber=-2;
     float limiterGain=1,masterGain=1;
     std::vector<int16_t> musicSamples;

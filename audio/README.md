@@ -39,3 +39,16 @@ The clock excerpt begins at 17.000 seconds in Joseph Sardin’s CC0 field record
 The interaction and warning strokes use kgeshev’s CC0 church bell. The archived `sources/church-bell-kgeshev.mp3` is the publisher’s high-quality preview, SHA-256 `cad92c88133bcb8ca5c3680070a0a6d269ee4d1e7f6a7921c4dee6233eef723b`. Its recorded attack and decay supply the full sound of both cues. [Church bell — Freesound](https://freesound.org/people/kgeshev/sounds/378799/)
 
 Rebuild the three cues offline with `python3 audio/make_toll.py` using FFmpeg and NumPy.
+
+## City Hub soundscape
+
+The gothic City Hub uses a dedicated 48 kHz mono seamless ambient bed and paired architectural response, matched in peak/RMS loudness (`-13.80 dBFS` peak, `-27.03 dBFS` RMS) and dark-gothic EQ to `bed_01_caisson`–`bed_06_carbon`:
+
+| File | Heard as | Length | Peak / RMS |
+| --- | --- | --- | --- |
+| `foley/bed_city_streets.wav` | Seamless nocturnal city streets bed (low alley wind, hollow masonry draft, distant cathedral-belfry undertones, subtle wrought-iron lamp resonance, damp gutter air) | 8.0 s | `-13.8 dBFS` / `-27.0 dBFS` |
+| `foley/arch_city_belfry.wav` | Periodic distant cathedral belfry resonance and wrought-iron streetlamp wind-creak (`13–27 s` interval) | 3.9 s | `-3.2 dBFS` / `-17.9 dBFS` |
+
+`DungeonMixer` layers `bed_city_streets.wav` dynamically with the active city `OutdoorWeather`: crisp nocturnal street/belfry ambience in `MoonlitNight`, hushed low-pass-veiled misty wind in `MistyDay`, and layered `bed_03_orchard` rain plus `storm_thunder_crack` strikes in `RainyStorm`.
+
+Both cues are generated deterministically from the archived CC0 field recordings in `audio/foley/sources/` (`wind.flac`, `flue.flac`, `drips.flac`, `gate_metal.flac`, `bowed_string.flac`, `yard_ir.flac`, `vault_ir.flac` — see [Foley sources and licenses](foley/sources/README.md)) and `audio/sources/` (`church-bell-sardin.flac`, `church-bell-kgeshev.mp3`). Rebuild offline with `python3 audio/make_city_ambience.py` using FFmpeg and NumPy.

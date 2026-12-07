@@ -1,6 +1,7 @@
 #pragma once
 #include "relic_weapons.hpp"
 #include "vr_inventory.hpp"
+#include "xr_hands.hpp"
 
 namespace vesper::vr {
 inline constexpr auto psxEnemyPath="prototypes/cc0_enemy_roster_psx";
@@ -8,6 +9,8 @@ inline constexpr auto psxPropPath="prototypes/psx_props_armour";
 inline constexpr auto psxPickupPath="prototypes/psx_backpack_pickups";
 inline constexpr auto psxDecorPath="prototypes/psx_decorations";
 inline constexpr auto psxBossPath="prototypes/psx_boss_roster";
+inline constexpr auto psxCityDecorPath="prototypes/psx_city_decor";
+inline constexpr auto psxPlayerArmsPath="prototypes/psx_player_arms";
 
 enum BossSurfaceBit : uint32_t {
     BossSurfaceTorsoBase  = 1u << 0,
@@ -201,15 +204,195 @@ public:
     }
 };
 
+// Segmented bone-aligned Saturn/PSX MD3 player arm & articulated hand.
+// Frame 0 vertices/normals live in exact player/rig.json bind-pose metres so every
+// surface articulates directly via liveJointWorld * inverseBindJoint (JointPose::transform).
+class PsxPlayerArm {
+    md3::Model model;
+    int sideIndex = 0; // 0 = Left, 1 = Right
+    std::vector<std::string> skins;
+    std::vector<md3::Pose> rest;
+    std::vector<int> surfaceJoints;
+    std::map<std::string,size_t> surfaceLookup;
+    static Vec3 vector(const md3::Vec3& v){return {v[0],v[1],v[2]};}
+public:
+    Json entry;
+
+    static int jointForSurface(std::string_view name) noexcept {
+        if(name=="upper_arm" || name=="UpperArm") return hands::UpperArm;
+        if(name=="forearm"   || name=="Forearm")  return hands::Forearm;
+        if(name=="wrist"     || name=="Wrist")    return hands::Wrist;
+        if(name=="palm"      || name=="Palm")     return hands::Palm;
+        if(name=="thumb_0"   || name=="ThumbMetacarpal")   return hands::ThumbMeta;
+        if(name=="thumb_1"   || name=="ThumbProximal")     return hands::ThumbProx;
+        if(name=="thumb_2"   || name=="ThumbDistal")       return hands::ThumbDist;
+        if(name=="index_0"   || name=="IndexProximal")     return hands::IndexProx;
+        if(name=="index_1"   || name=="IndexIntermediate") return hands::IndexMid;
+        if(name=="index_2"   || name=="IndexDistal")       return hands::IndexDist;
+        if(name=="middle_0"  || name=="MiddleProximal")    return hands::MiddleProx;
+        if(name=="middle_1"  || name=="MiddleIntermediate")return hands::MiddleMid;
+        if(name=="middle_2"  || name=="MiddleDistal")      return hands::MiddleDist;
+        if(name=="ring_0"    || name=="RingProximal")      return hands::RingProx;
+        if(name=="ring_1"    || name=="RingIntermediate")  return hands::RingMid;
+        if(name=="ring_2"    || name=="RingDistal")        return hands::RingDist;
+        if(name=="pinky_0"   || name=="little_0" || name=="LittleProximal")     return hands::LittleProx;
+        if(name=="pinky_1"   || name=="little_1" || name=="LittleIntermediate") return hands::LittleMid;
+        if(name=="pinky_2"   || name=="little_2" || name=="LittleDistal")       return hands::LittleDist;
+        return -1;
+    }
+
+    PsxPlayerArm(const std::filesystem::path& path,const Json& row,int side,
+                 const std::filesystem::path& setPath=psxPlayerArmsPath)
+        : model(path),sideIndex(side),entry(row) {
+        if(sideIndex<0 || sideIndex>1)
+            throw std::runtime_error("Invalid PSX player arm side");
+        if(entry.contains("clips") && entry.at("clips").is_object()){
+            Json normalized=Json::object();
+            for(const auto& [clipName,clipVal]:entry.at("clips").items()){
+                if(clipVal.is_array() && clipVal.size()>=2){
+                    normalized[clipName]={{"start",clipVal[0].get<int>()},{"count",clipVal[1].get<int>()}};
+                }else{
+                    normalized[clipName]=clipVal;
+                }
+            }
+            entry["clips"]=std::move(normalized);
+        }
+        if(entry.contains("frames") && entry.at("frames").get<size_t>()!=model.frameCount())
+            throw std::runtime_error("Wrong player arm frame count for "+path.string());
+        if(entry.contains("clips") && entry.at("clips").is_object()){
+            for(const auto& clip:entry.at("clips")){
+                const int start=clip.at("start"),count=clip.at("count");
+                if(start<0 || count<1 || size_t(start)>=model.frameCount() ||
+                   size_t(count)>model.frameCount()-size_t(start))
+                    throw std::runtime_error("Invalid player arm clip in "+path.string());
+            }
+        }
+        if(!entry.contains("skins") && entry.contains("skin"))
+            entry["skins"]=Json::array({entry.at("skin")});
+        const auto allowed=entry.at("skins").get<std::set<std::string>>();
+        if(model.surfaces().empty())
+            throw std::runtime_error("Empty PSX player arm MD3: "+path.string());
+        for(size_t i=0;i<model.surfaces().size();++i){
+            const auto& surface=model.surfaces()[i];
+            if(surface.shaders.empty() || !allowed.contains(surface.shaders.front()))
+                throw std::runtime_error("Unlisted player arm MD3 skin in "+path.string());
+            auto skin=std::filesystem::path(surface.shaders.front());
+            if(skin.parent_path()!="skins" || skin.extension()!=".tga" ||
+               skin.generic_string()!=surface.shaders.front())
+                throw std::runtime_error("Invalid player arm skin path in "+path.string());
+            const int joint=jointForSurface(surface.name);
+            if(joint<0 || joint>=hands::Count)
+                throw std::runtime_error("Unknown player arm MD3 surface joint: "+surface.name);
+            skins.push_back((setPath/skin).generic_string());
+            surfaceJoints.push_back(joint);
+            surfaceLookup.emplace(surface.name,i);
+            rest.push_back(model.sample(i,0));
+        }
+    }
+
+    int side() const noexcept { return sideIndex; }
+    size_t frameCount() const noexcept { return model.frameCount(); }
+    size_t surfaceCount() const noexcept { return model.surfaces().size(); }
+    const std::string& surfaceName(size_t i) const { return model.surfaces().at(i).name; }
+    int surfaceJoint(size_t i) const { return surfaceJoints.at(i); }
+    bool hasSurface(std::string_view name) const { return surfaceLookup.contains(std::string(name)); }
+    size_t surfaceTriangleCount(std::string_view name) const {
+        const auto it=surfaceLookup.find(std::string(name));
+        return it==surfaceLookup.end()?0u:model.surfaces()[it->second].triangles.size();
+    }
+    size_t totalTriangleCount() const noexcept {
+        size_t total=0;
+        for(const auto& s:model.surfaces())total+=s.triangles.size();
+        return total;
+    }
+    std::optional<Vec3> tag(std::string_view name,float frame=0.f) const {
+        if(model.frameCount()==0)return {};
+        frame=std::clamp(frame,0.f,float(model.frameCount()-1));
+        const auto first=size_t(frame);
+        const auto next=std::min(first+1,model.frameCount()-1);
+        const auto& tags=model.tags(first);
+        const auto& nextTags=model.tags(next);
+        for(size_t i=0;i<tags.size();++i){
+            if(tags[i].name!=name)continue;
+            const auto a=vector(tags[i].origin);
+            const auto b=i<nextTags.size()?vector(nextTags[i].origin):a;
+            return a+(b-a)*(frame-float(first));
+        }
+        return {};
+    }
+    bool hasTag(std::string_view name) const { return tag(name,0.f).has_value(); }
+
+    std::optional<Vec3> surfaceCentroidPosed(std::string_view name,
+                                             const hands::Skeleton& rig,
+                                             const hands::ArmPose& arm) const {
+        if(arm.source==hands::Source::Lost)return {};
+        const auto it=surfaceLookup.find(std::string(name));
+        if(it==surfaceLookup.end())return {};
+        const size_t i=it->second;
+        const auto& pose=rest[i];
+        if(pose.positions.empty())return {};
+        const int joint=surfaceJoints[i];
+        const auto& bone=arm.bones[size_t(joint)];
+        const Vec3 restOrigin=rig.rest[size_t(sideIndex)][size_t(joint)];
+        Vec3 sum{};
+        for(const auto& p:pose.positions)sum=sum+bone.transform(vector(p),restOrigin);
+        return sum*(1.f/float(pose.positions.size()));
+    }
+
+    template <class Point,class Normal>
+    size_t drawPosed(RelicBatches& out,const hands::Skeleton& rig,const hands::ArmPose& arm,
+                     Point postPoint,Normal postNormal,bool reflected=false,
+                     Vec3 tint={1.f,1.f,1.f}) const {
+        if(arm.source==hands::Source::Lost)return 0u;
+        std::vector<iron::WorldVertex> vertices;
+        std::vector<Vec3> directions;
+        size_t trianglesEmitted=0u;
+        for(size_t i=0;i<rest.size();++i){
+            const auto& surface=model.surfaces()[i];
+            const auto& pose=rest[i];
+            const int joint=surfaceJoints[i];
+            const auto& bone=arm.bones[size_t(joint)];
+            const Vec3 restOrigin=rig.rest[size_t(sideIndex)][size_t(joint)];
+            const bool stretchNormal=std::abs(bone.axialScale-1.f)>1e-4f && bone.axialScale>1e-3f;
+            vertices.resize(pose.positions.size());
+            directions.resize(vertices.size());
+            for(size_t j=0;j<vertices.size();++j){
+                const Vec3 bindP=vector(pose.positions[j]);
+                const Vec3 worldP=bone.transform(bindP,restOrigin);
+                Vec3 n=vector(pose.normals[j]);
+                if(stretchNormal){
+                    const float along=iron::dot(n,bone.restAxis);
+                    n=n+bone.restAxis*(along*(1.f/bone.axialScale-1.f));
+                }
+                const Vec3 worldN=iron::unit(iron::rotate(bone.pose.q,n),{0.f,1.f,0.f});
+                vertices[j]={postPoint(worldP),tint,surface.uv[j][0],surface.uv[j][1],1.f};
+                directions[j]=postNormal(worldP,worldN);
+            }
+            auto& mesh=out.meshes[skins[i]];
+            auto& normals=out.normals[skins[i]];
+            for(const auto& t:surface.triangles){
+                for(auto j:{t[0],t[reflected?2:1],t[reflected?1:2]}){
+                    mesh.push_back(vertices[j]);
+                    normals.push_back(directions[j]);
+                }
+                ++trianglesEmitted;
+            }
+        }
+        return trianglesEmitted;
+    }
+};
+
 class PsxAssets {
     std::filesystem::path root;
-    std::map<std::string,Json> enemyRows,propRows,pickupRows,decorRows,bossRows;
+    std::map<std::string,Json> enemyRows,propRows,pickupRows,decorRows,bossRows,cityDecorRows;
+    std::array<std::optional<Json>,2> playerArmRows;
     std::array<std::vector<std::string>,8> floors;
     std::array<std::vector<std::string>,8> floorDecors;
     std::array<std::string,8> floorBossIds;
     std::vector<std::string> roamers;
-    mutable std::map<std::string,RelicWeapon> enemies,props,pickups,decors;
+    mutable std::map<std::string,RelicWeapon> enemies,props,pickups,decors,cityDecors;
     mutable std::map<std::string,PsxBossModel> bosses;
+    mutable std::array<std::optional<PsxPlayerArm>,2> playerArms;
     static Json manifest(const std::filesystem::path& path) {
         std::ifstream in(path);if(!in)throw std::runtime_error("Missing PSX manifest: "+path.string());
         return Json::parse(in);
@@ -290,6 +473,32 @@ public:
                 if(floorIdx>=0 && floorIdx<8)floorBossIds[size_t(floorIdx)]=id;
             }
         }
+        const auto cityDecorManifestPath=root/psxCityDecorPath/"manifest.json";
+        if(std::filesystem::is_regular_file(cityDecorManifestPath)){
+            const auto cityManifest=manifest(cityDecorManifestPath);
+            const auto& list=cityManifest.contains("entries")?cityManifest.at("entries")
+                            :cityManifest.contains("decorations")?cityManifest.at("decorations")
+                                                                 :cityManifest.at("props");
+            for(const auto& row:list){
+                const auto id=row.at("id").get<std::string>();
+                if(!cityDecorRows.emplace(id,row).second)throw std::runtime_error("Duplicate PSX city decor: "+id);
+            }
+        }
+        const auto armsManifestPath=root/psxPlayerArmsPath/"manifest.json";
+        if(std::filesystem::is_regular_file(armsManifestPath)){
+            const auto armsManifest=manifest(armsManifestPath);
+            const auto& list=armsManifest.contains("entries")?armsManifest.at("entries"):armsManifest.at("arms");
+            for(const auto& row:list){
+                const auto id=row.at("id").get<std::string>();
+                const std::string sideStr=row.value("side",std::string{});
+                int sideIdx=-1;
+                if(sideStr=="left" || id=="player_arm_left")sideIdx=0;
+                else if(sideStr=="right" || id=="player_arm_right")sideIdx=1;
+                if(sideIdx<0 || playerArmRows[size_t(sideIdx)].has_value())
+                    throw std::runtime_error("Invalid or duplicate PSX player arm entry: "+id);
+                playerArmRows[size_t(sideIdx)]=row;
+            }
+        }
         for(const auto& floor:floors)if(floor.size()!=4)throw std::runtime_error("Invalid PSX floor roster");
         if(roamers.size()!=2)throw std::runtime_error("Invalid PSX roamers");
     }
@@ -360,6 +569,63 @@ public:
         out.reserve(bossRows.size());
         for(const auto& [id,_]:bossRows)out.push_back(id);
         return out;
+    }
+    size_t enemyCount()const noexcept{return enemyRows.size();}
+    size_t propCount()const noexcept{return propRows.size();}
+    size_t pickupCount()const noexcept{return pickupRows.size();}
+    size_t decorationCount()const noexcept{return decorRows.size();}
+    size_t cityDecorCount()const noexcept{return cityDecorRows.size();}
+    bool hasCityDecor(const std::string& id)const{return cityDecorRows.contains(id);}
+    const RelicWeapon& cityDecor(const std::string& id)const{
+        return load(root,psxCityDecorPath,cityDecorRows,cityDecors,id,false);
+    }
+    bool hasCityStorageChest()const{return hasCityDecor("city_storage_chest");}
+    const RelicWeapon& cityStorageChest()const{return cityDecor("city_storage_chest");}
+    bool hasPlayerArm(int side)const noexcept{
+        return side>=0 && side<2 && playerArmRows[size_t(side)].has_value();
+    }
+    bool hasPlayerArms()const noexcept{return hasPlayerArm(0) && hasPlayerArm(1);}
+    const PsxPlayerArm& playerArm(int side)const{
+        if(side<0 || side>1 || !playerArmRows[size_t(side)].has_value())
+            throw std::out_of_range("Missing PSX player arm for side "+std::to_string(side));
+        auto& slot=playerArms[size_t(side)];
+        if(slot.has_value())return *slot;
+        const auto& row=*playerArmRows[size_t(side)];
+        const auto relative=std::filesystem::path(row.at("model").get<std::string>());
+        if(relative.is_absolute() || relative.lexically_normal()!=relative || relative.empty() ||
+           *relative.begin()!="models" || relative.extension()!=".md3")
+            throw std::runtime_error("Invalid PSX player arm model path: "+relative.string());
+        slot.emplace(root/psxPlayerArmsPath/relative,row,side,std::filesystem::path(psxPlayerArmsPath));
+        return *slot;
+    }
+
+    // Authored physical pickup bounds (metres) so live gameplay never queries
+    // legacy GLB meshes in controls-models.bin for pickup sizing or placement.
+    struct PickupBounds {
+        float extent = .15f;
+        float height = .15f;
+        Vec3 centre{};
+        Vec3 half{};
+    };
+    static std::optional<PickupBounds> pickupBoundsForKey(std::string_view key) noexcept {
+        if (key == "pilgrim_lantern")
+            return PickupBounds{.24100f, .24100f, {0.f, .12050f, 0.f}, {.07000f, .12050f, .06700f}};
+        if (key == "mercy_phial")
+            return PickupBounds{.18900f, .18900f, {0.f, .09450f, .00115f}, {.05500f, .09450f, .04185f}};
+        if (key == "incense_cone")
+            return PickupBounds{.12600f, .12600f, {0.f, .06300f, 0.f}, {.04700f, .06300f, .04700f}};
+        if (key == "salt_purse")
+            return PickupBounds{.14176f, .14176f, {0.f, .06988f, 0.f}, {.05992f, .07088f, .04280f}};
+        if (key == "sharpening_stone")
+            return PickupBounds{.16340f, .05690f, {-.00470f, .02795f, 0.f}, {.08170f, .02845f, .02450f}};
+        if (key == "armour_patchwork")
+            return PickupBounds{.10650f, .03538f, {-.00075f, .01769f, -.00145f}, {.05325f, .01769f, .04205f}};
+        if (key == "suture_spool")
+            return PickupBounds{.09208f, .08400f, {-.00204f, .05000f, 0.f}, {.04604f, .04200f, .04185f}};
+        if (key == "plain_cartridges" || key == "heavy_cartridges" || key == "cinder_cartridges" ||
+            key == "bile_cartridges" || key == "aether_cartridges")
+            return PickupBounds{.12000f, .07700f, {0.f, .03850f, .00225f}, {.06000f, .03850f, .03825f}};
+        return std::nullopt;
     }
 };
 }

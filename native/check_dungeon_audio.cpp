@@ -212,6 +212,88 @@ int main(int argc,char** argv) try {
     mixer.setWeather(OutdoorWeather::MoonlitNight,false);
     mixer.silence();
 
+    // Verify City Hub ambient soundscape (bed_city_streets.wav + arch_city_belfry.wav):
+    // format/seamlessness, continuous looping, setInCity() auto-routing, and weather-mode layering.
+    {
+        const auto cityWav=std::filesystem::path(argv[1])/vesper::sfx::cityBedPath;
+        SDL_AudioSpec spec{};
+        Uint8* raw=nullptr;
+        Uint32 len=0;
+        require(SDL_LoadWAV(cityWav.string().c_str(),&spec,&raw,&len)!=nullptr,
+                "Missing or unreadable City Hub ambient bed WAV");
+        std::unique_ptr<Uint8,decltype(&SDL_FreeWAV)> owned(raw,SDL_FreeWAV);
+        require(spec.freq==48000 && spec.channels==1 && SDL_AUDIO_BITSIZE(spec.format)==16,
+                "City ambient bed must be 48 kHz mono 16-bit PCM WAV");
+        const size_t nFrames=len/sizeof(int16_t);
+        require(nFrames==48000u*8u,"City ambient bed must be an exact 8.0 s loop");
+        const auto* pcm=reinterpret_cast<const int16_t*>(raw);
+        const float seamDelta=std::abs(float(pcm[nFrames-1])-float(pcm[0]))/32768.f;
+        require(seamDelta<.002f,"City ambient bed loop boundary must be seamless");
+
+        // Continuous multi-loop playback via explicit cityBed() path.
+        mixer.silence();
+        mixer.setInCity(true);
+        require(mixer.isInCity(),"setInCity(true) must report active");
+        mixer.setWeather(OutdoorWeather::MoonlitNight,true);
+        mixer.update({},{},"",10); // Empty bedPath auto-routes to cityBed when inCity == true.
+        double nightEnergy=0;
+        for(int s=0;s<10;++s){
+            const auto e=ears(mixer,48000);
+            require(e[0]>0 && e[0]==e[1],"City ambient bed silent or asymmetric during 10s loop");
+            nightEnergy+=e[0];
+        }
+        require(nightEnergy>0.0,"City ambient bed total 10s loop energy must be positive");
+        // Verify MoonlitNight suppresses thunder in City Hub.
+        mixer.silence();
+        mixer.setInCity(true);
+        mixer.setWeather(OutdoorWeather::MoonlitNight,true);
+        mixer.update({},{&thunderEvent,1},"",11);
+        const auto cityNightNoThunder=ears(mixer,24000);
+        mixer.silence();
+        mixer.setWeather(OutdoorWeather::MoonlitNight,true);
+        mixer.update({},{},"",11);
+        const auto cityNightBase=ears(mixer,24000);
+        require(std::abs(cityNightNoThunder[0]-cityNightBase[0])<cityNightBase[0]*.02,
+                "City MoonlitNight must suppress thunder cracks");
+
+        // Verify MistyDay produces a hushed, softer wind bed than MoonlitNight.
+        mixer.silence();
+        mixer.setInCity(true);
+        mixer.setWeather(OutdoorWeather::MistyDay,true);
+        mixer.update({},{},vesper::sfx::cityBed(),12);
+        const auto cityMisty=ears(mixer,48000);
+        mixer.silence();
+        mixer.setWeather(OutdoorWeather::MoonlitNight,true);
+        mixer.update({},{},vesper::sfx::cityBed(),12);
+        const auto cityNight=ears(mixer,48000);
+        require(cityMisty[0]>0 && cityMisty[0]<cityNight[0]*.65,
+                "City MistyDay must play a hushed misty wind bed softer than MoonlitNight");
+
+        // Verify RainyStorm layers bed_03_orchard rain + allows thunder over bed_city_streets.
+        mixer.silence();
+        mixer.setInCity(true);
+        mixer.setWeather(OutdoorWeather::RainyStorm,true);
+        mixer.update({},{},vesper::sfx::cityBed(),13);
+        const auto cityStormBed=ears(mixer,48000);
+        require(cityStormBed[0]>cityMisty[0]*1.25,"City RainyStorm must layer audible rain over street bed");
+        mixer.silence();
+        mixer.setWeather(OutdoorWeather::RainyStorm,true);
+        mixer.update({},{&thunderEvent,1},vesper::sfx::cityBed(),14);
+        const auto cityStormThunder=ears(mixer,48000);
+        require(cityStormThunder[0]>cityStormBed[0]*1.15,"City RainyStorm must play thunder over street + rain bed");
+
+        // Verify paired periodic city belfry architectural detail cue is resident & audible.
+        mixer.silence();
+        mixer.setInCity(false);
+        require(!mixer.isInCity(),"setInCity(false) must clear city state");
+        const SoundEvent belfryEvent{vesper::sfx::cityArchitecture(),{0,0,-2.f},1.f,SoundPriority::Normal};
+        mixer.update({},{&belfryEvent,1},"",15);
+        const auto belfryPlayed=ears(mixer,48000);
+        require(belfryPlayed[0]>0 && belfryPlayed[1]>0,"City belfry architectural cue missing or inaudible");
+        mixer.setWeather(OutdoorWeather::MoonlitNight,false);
+        mixer.silence();
+    }
+
     DungeonAudio device(argv[1]);
     require(device.available(),"SDL test output could not open");
     ControlsScene scene(argv[1]);

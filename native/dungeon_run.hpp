@@ -276,7 +276,18 @@ struct DungeonRun {
         :seed(routeSeed?routeSeed:dungeon::generateRunSeed()),bounds{width,depth},layout(seed,bounds,expanded),motion(root) { if(savedWings)layout.restoreWings(*savedWings);layout.enter(chamber); }
     DungeonRun(const std::filesystem::path& root,float width,float depth,int chamber=0,bool expanded=false)
         :DungeonRun(root,dungeon::generateRunSeed(),width,depth,chamber,expanded,nullptr) {}
+    DungeonRun(const std::filesystem::path& root,int floor,uint32_t floorSeed,dungeon::Playspace area,bool expanded=false,const dungeon::DungeonLayout::WingCounts* savedWings=nullptr)
+        :DungeonRun(root,floorSeed,area.width,area.depth,dungeon::DungeonLayout::startingRoomForFloor(floor),expanded,savedWings) {}
+    static DungeonRun forFloor(const std::filesystem::path& root,int floor,uint32_t floorSeed,dungeon::Playspace area,bool expanded=false,const dungeon::DungeonLayout::WingCounts* savedWings=nullptr){
+        return DungeonRun(root,floor,floorSeed,area,expanded,savedWings);
+    }
     static uint32_t nextRunSeed(uint32_t avoid=0){return dungeon::generateRunSeed(avoid);}
+    int currentFloor() const noexcept {return layout.currentFloor();}
+    bool returnToCityRequested() const noexcept {return layout.returnToCityRequested();}
+    void clearReturnToCityRequest() noexcept {layout.clearReturnToCityRequest();}
+    bool bossReturnPortalActive() const noexcept {return layout.bossReturnPortalActive();}
+    Vec3 bossReturnPortalCenter() const noexcept {return layout.bossReturnPortalCenter();}
+    Vec3 bossReturnPortalOutward() const noexcept {return layout.bossReturnPortalOutward();}
     dungeon::SpecialRoomGlyph specialRoomGlyph(int roomIndex) const {return layout.specialRoomGlyph(roomIndex);}
     dungeon::SpecialRoomGlyph doorwayGlyph(int fromRoom,int destRoom,bool isExitGate=false) const {
         return layout.doorwayGlyph(fromRoom,destRoom,isExitGate);
@@ -1268,6 +1279,21 @@ struct DungeonRun {
                     art.beyondElectric.insert(art.beyondElectric.end(),tri.begin(),tri.end());
             }
             const size_t electricCount=art.beyondElectric.size()-electricFirst;
+            // Stream Room B's volumetric lightbeams (clipped strictly beyond the portal plane).
+            const size_t volumetricFirst=art.beyondVolumetric.size();
+            for(size_t vi=0;vi+2<next.volumetric.size();vi+=3){
+                std::array<iron::WorldVertex,3> tri;
+                float minZ=1e8f,maxZ=-1e8f;
+                for(int k=0;k<3;++k){
+                    tri[k]=next.volumetric[vi+k];
+                    tri[k].position=pointToGate(tri[k].position);
+                    const float z=iron::dot(tri[k].position-gate.center,outward);
+                    minZ=std::min(minZ,z);maxZ=std::max(maxZ,z);
+                }
+                if(minZ>.004f && maxZ<vistaMaxDepth)
+                    art.beyondVolumetric.insert(art.beyondVolumetric.end(),tri.begin(),tri.end());
+            }
+            const size_t volumetricCount=art.beyondVolumetric.size()-volumetricFirst;
             const bool hall=(&gate==&cell.entry && cell.hallEntry) || (&gate==&cell.exit && cell.hallExit);
             // Keep the portal scissor strictly below Room B's ceiling springline
             // (and strictly inside the gothic gatehouse arch on outdoor->indoor portals).
@@ -1276,7 +1302,7 @@ struct DungeonRun {
             const float height=room.outdoors?rawHeight:std::min(rawHeight,std::max(2.18f,roomSpringH-.01f));
             art.vistas.push_back({viewCenter,outward,viewHalf,height,gate.destination,first,
                                   art.beyond.size()-first,seed,std::move(next.fixtures),room.outdoors,
-                                  electricFirst,electricCount});
+                                  electricFirst,electricCount,volumetricFirst,volumetricCount});
         };
         vista(cell.entry,cell.entry.forward*-1.f);
         vista(cell.exit,cell.exit.forward);

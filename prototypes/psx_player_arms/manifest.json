@@ -1,0 +1,381 @@
+{
+  "schema_version": 1,
+  "style": "saturn_psx_angular",
+  "rig_source": "player/rig.json",
+  "coordinate_contract": {
+    "md3_space": "+X forward, +Y left, +Z up, 32 MD3 units = 1 m",
+    "engine_space": "+X right, +Y up, -Z forward (frame 0 matches player/rig.json bind pose directly via vesper::md3::Model)"
+  },
+  "counts": {
+    "total": 2,
+    "surfaces_per_arm": 19,
+    "unique_skins": 1,
+    "unique_md3_sha256": 2
+  },
+  "entries": [
+    {
+      "id": "player_arm_left",
+      "name": "PSX Infirmarian Left Arm & Articulated Hand",
+      "side": "left",
+      "style": "saturn_psx_angular",
+      "model": "models/player_arm_left.md3",
+      "skin": "skins/player_arms.tga",
+      "skins": [
+        "skins/player_arms.tga"
+      ],
+      "tex_size": 256,
+      "frames": 16,
+      "fps": 15,
+      "animated": true,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "grip": {
+          "start": 0,
+          "count": 16
+        }
+      },
+      "tris": 1152,
+      "triangles": 1152,
+      "vertices": 3456,
+      "surfaces": 19,
+      "surface_names": [
+        "upper_arm",
+        "forearm",
+        "wrist",
+        "palm",
+        "thumb_0",
+        "thumb_1",
+        "thumb_2",
+        "index_0",
+        "index_1",
+        "index_2",
+        "middle_0",
+        "middle_1",
+        "middle_2",
+        "ring_0",
+        "ring_1",
+        "ring_2",
+        "pinky_0",
+        "pinky_1",
+        "pinky_2"
+      ],
+      "surface_joints": {
+        "upper_arm": "UpperArm.L",
+        "forearm": "Forearm.L",
+        "wrist": "Wrist.L",
+        "palm": "Palm.L",
+        "thumb_0": "ThumbMetacarpal.L",
+        "thumb_1": "ThumbProximal.L",
+        "thumb_2": "ThumbDistal.L",
+        "index_0": "IndexProximal.L",
+        "index_1": "IndexIntermediate.L",
+        "index_2": "IndexDistal.L",
+        "middle_0": "MiddleProximal.L",
+        "middle_1": "MiddleIntermediate.L",
+        "middle_2": "MiddleDistal.L",
+        "ring_0": "RingProximal.L",
+        "ring_1": "RingIntermediate.L",
+        "ring_2": "RingDistal.L",
+        "pinky_0": "LittleProximal.L",
+        "pinky_1": "LittleIntermediate.L",
+        "pinky_2": "LittleDistal.L"
+      },
+      "surface_triangles": {
+        "upper_arm": 76,
+        "forearm": 136,
+        "wrist": 76,
+        "palm": 114,
+        "thumb_0": 46,
+        "thumb_1": 46,
+        "thumb_2": 58,
+        "index_0": 46,
+        "index_1": 46,
+        "index_2": 58,
+        "middle_0": 46,
+        "middle_1": 46,
+        "middle_2": 58,
+        "ring_0": 46,
+        "ring_1": 46,
+        "ring_2": 58,
+        "pinky_0": 46,
+        "pinky_1": 46,
+        "pinky_2": 58
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_upper_arm",
+        "tag_forearm",
+        "tag_wrist",
+        "tag_palm",
+        "tag_thumb_0",
+        "tag_thumb_1",
+        "tag_thumb_2",
+        "tag_index_0",
+        "tag_index_1",
+        "tag_index_2",
+        "tag_middle_0",
+        "tag_middle_1",
+        "tag_middle_2",
+        "tag_ring_0",
+        "tag_ring_1",
+        "tag_ring_2",
+        "tag_pinky_0",
+        "tag_pinky_1",
+        "tag_pinky_2"
+      ],
+      "bounds_rest_m": {
+        "min": [
+          -0.0375,
+          0.1686,
+          1.0268
+        ],
+        "max": [
+          0.3415,
+          0.5581,
+          1.4821
+        ],
+        "size": [
+          0.379,
+          0.3895,
+          0.4553
+        ]
+      },
+      "bounds_engine_m": {
+        "min": [
+          -0.5581,
+          1.0268,
+          -0.3415
+        ],
+        "max": [
+          -0.1686,
+          1.4821,
+          0.0375
+        ],
+        "size": [
+          0.3895,
+          0.4553,
+          0.379
+        ]
+      },
+      "grip_tip_displacement_m": 0.1006,
+      "byte_size": 525820,
+      "md3_sha256": "ebe5146a38a177eccbb66ae1180ca9e4bc4bd3823020f4bbe98a0095b84541a1",
+      "validation": {
+        "valid": true,
+        "frames": 16,
+        "surfaces": 19,
+        "triangles": 1152,
+        "vertices": 3456,
+        "tags": [
+          "tag_forearm",
+          "tag_grip",
+          "tag_index_0",
+          "tag_index_1",
+          "tag_index_2",
+          "tag_middle_0",
+          "tag_middle_1",
+          "tag_middle_2",
+          "tag_origin",
+          "tag_palm",
+          "tag_pinky_0",
+          "tag_pinky_1",
+          "tag_pinky_2",
+          "tag_ring_0",
+          "tag_ring_1",
+          "tag_ring_2",
+          "tag_thumb_0",
+          "tag_thumb_1",
+          "tag_thumb_2",
+          "tag_upper_arm",
+          "tag_wrist"
+        ]
+      }
+    },
+    {
+      "id": "player_arm_right",
+      "name": "PSX Infirmarian Right Arm & Articulated Hand",
+      "side": "right",
+      "style": "saturn_psx_angular",
+      "model": "models/player_arm_right.md3",
+      "skin": "skins/player_arms.tga",
+      "skins": [
+        "skins/player_arms.tga"
+      ],
+      "tex_size": 256,
+      "frames": 16,
+      "fps": 15,
+      "animated": true,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "grip": {
+          "start": 0,
+          "count": 16
+        }
+      },
+      "tris": 1152,
+      "triangles": 1152,
+      "vertices": 3456,
+      "surfaces": 19,
+      "surface_names": [
+        "upper_arm",
+        "forearm",
+        "wrist",
+        "palm",
+        "thumb_0",
+        "thumb_1",
+        "thumb_2",
+        "index_0",
+        "index_1",
+        "index_2",
+        "middle_0",
+        "middle_1",
+        "middle_2",
+        "ring_0",
+        "ring_1",
+        "ring_2",
+        "pinky_0",
+        "pinky_1",
+        "pinky_2"
+      ],
+      "surface_joints": {
+        "upper_arm": "UpperArm.R",
+        "forearm": "Forearm.R",
+        "wrist": "Wrist.R",
+        "palm": "Palm.R",
+        "thumb_0": "ThumbMetacarpal.R",
+        "thumb_1": "ThumbProximal.R",
+        "thumb_2": "ThumbDistal.R",
+        "index_0": "IndexProximal.R",
+        "index_1": "IndexIntermediate.R",
+        "index_2": "IndexDistal.R",
+        "middle_0": "MiddleProximal.R",
+        "middle_1": "MiddleIntermediate.R",
+        "middle_2": "MiddleDistal.R",
+        "ring_0": "RingProximal.R",
+        "ring_1": "RingIntermediate.R",
+        "ring_2": "RingDistal.R",
+        "pinky_0": "LittleProximal.R",
+        "pinky_1": "LittleIntermediate.R",
+        "pinky_2": "LittleDistal.R"
+      },
+      "surface_triangles": {
+        "upper_arm": 76,
+        "forearm": 136,
+        "wrist": 76,
+        "palm": 114,
+        "thumb_0": 46,
+        "thumb_1": 46,
+        "thumb_2": 58,
+        "index_0": 46,
+        "index_1": 46,
+        "index_2": 58,
+        "middle_0": 46,
+        "middle_1": 46,
+        "middle_2": 58,
+        "ring_0": 46,
+        "ring_1": 46,
+        "ring_2": 58,
+        "pinky_0": 46,
+        "pinky_1": 46,
+        "pinky_2": 58
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_upper_arm",
+        "tag_forearm",
+        "tag_wrist",
+        "tag_palm",
+        "tag_thumb_0",
+        "tag_thumb_1",
+        "tag_thumb_2",
+        "tag_index_0",
+        "tag_index_1",
+        "tag_index_2",
+        "tag_middle_0",
+        "tag_middle_1",
+        "tag_middle_2",
+        "tag_ring_0",
+        "tag_ring_1",
+        "tag_ring_2",
+        "tag_pinky_0",
+        "tag_pinky_1",
+        "tag_pinky_2"
+      ],
+      "bounds_rest_m": {
+        "min": [
+          -0.0375,
+          -0.5581,
+          1.0268
+        ],
+        "max": [
+          0.3415,
+          -0.1686,
+          1.4821
+        ],
+        "size": [
+          0.379,
+          0.3895,
+          0.4553
+        ]
+      },
+      "bounds_engine_m": {
+        "min": [
+          0.1686,
+          1.0268,
+          -0.3415
+        ],
+        "max": [
+          0.5581,
+          1.4821,
+          0.0375
+        ],
+        "size": [
+          0.3895,
+          0.4553,
+          0.379
+        ]
+      },
+      "grip_tip_displacement_m": 0.1006,
+      "byte_size": 525820,
+      "md3_sha256": "dbf4a1763cfba83e6cf9f59a0bca0ebed8805bbb0a1945657928a5be7339c25b",
+      "validation": {
+        "valid": true,
+        "frames": 16,
+        "surfaces": 19,
+        "triangles": 1152,
+        "vertices": 3456,
+        "tags": [
+          "tag_forearm",
+          "tag_grip",
+          "tag_index_0",
+          "tag_index_1",
+          "tag_index_2",
+          "tag_middle_0",
+          "tag_middle_1",
+          "tag_middle_2",
+          "tag_origin",
+          "tag_palm",
+          "tag_pinky_0",
+          "tag_pinky_1",
+          "tag_pinky_2",
+          "tag_ring_0",
+          "tag_ring_1",
+          "tag_ring_2",
+          "tag_thumb_0",
+          "tag_thumb_1",
+          "tag_thumb_2",
+          "tag_upper_arm",
+          "tag_wrist"
+        ]
+      }
+    }
+  ]
+}

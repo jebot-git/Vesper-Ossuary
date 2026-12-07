@@ -17,6 +17,11 @@ inline std::string enemy(std::string_view cue) { return wav(banks[1], cue); }
 inline std::string foley(std::string_view cue) { return wav(banks[2], cue); }
 inline std::string environment(std::string_view cue) { return wav(banks[3], cue); }
 
+inline constexpr std::string_view cityBedPath = "audio/foley/bed_city_streets.wav";
+inline constexpr std::string_view cityArchitecturePath = "audio/foley/arch_city_belfry.wav";
+inline std::string cityBed() { return std::string(cityBedPath); }
+inline std::string cityArchitecture() { return std::string(cityArchitecturePath); }
+
 struct Study { std::string_view family, bed, architecture; };
 inline constexpr std::array studies{
     Study{"01_caisson", "bed_01_caisson", "arch_01_caisson_valve"},
