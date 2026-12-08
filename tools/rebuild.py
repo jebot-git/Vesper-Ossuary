@@ -16,5 +16,6 @@ for build in ['build_injury_motion','build_armour','build_trail_sack',
               'fit_original_ornaments','fit_equipment_ornaments','original_surface',
               'build_attacks','build_player_attacks','build_balance','audit',
               'build_dungeon_textures','cook_dungeon_motion','cook_injury_anatomy','cook_avatar',
-              'cook_controls','cook_weapon_motion','cook_retro_vfx','build_combat_sfx','build_dungeon_foley','check_armour']:
+              'cook_controls','cook_weapon_motion','cook_retro_vfx','build_combat_sfx','build_dungeon_foley',
+              'cook_soundstage','check_armour']:
     subprocess.run([sys.executable,f'tools/{build}.py'],cwd=ROOT,check=True)

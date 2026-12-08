@@ -28,7 +28,7 @@ if [[ $libs == *'not found'* ]]; then
     echo "$libs" >&2
     exit 1
 fi
-awk '$1 ~ /^(libSDL2-|libSDL3\.|libgcc_s\.|libstdc\+\+\.|libjsoncpp\.|libopenxr_loader\.)/ {print $1, $3}' <<<"$libs" >"$work/libraries"
+awk '$1 ~ /^(libSDL2-|libSDL3\.|libgcc_s\.|libstdc\+\+\.|libjsoncpp\.|libopus\.|libopenxr_loader\.)/ {print $1, $3}' <<<"$libs" >"$work/libraries"
 # Fedora SDL2 compatibility loads SDL3 dynamically.
 sdl=$(awk '$1 ~ /^libSDL2-/ {print $3}' <<<"$libs")
 if [[ -n $sdl && $libs != *libSDL3.so* ]] &&

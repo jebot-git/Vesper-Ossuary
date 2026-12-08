@@ -18,6 +18,12 @@ ASSETS = {
     "audio/combat": "index.json cue-sources.json README.md",
     "audio/foley": "cue-sources.json README.md",
     "audio/foley/sources": "README.md LICENSE-Conner.txt",
+    "audio/soundstage": "README.md mixes.json",
+    "audio/soundstage/sources": "sources.json",
+    "audio/soundstage/score": " ".join(
+        [f"floor-{floor:02d}.mop" for floor in range(1, 9)]
+        + [f"{state}.mop" for state in ("outdoors", "safe", "combat", "gravity", "wounded", "ambush", "trap")]
+    ),
 }
 
 # Dead legacy GLB texture atlases (superseded by PSX/Saturn MD3 TGA skins, still opened by ControlsGL).
@@ -229,6 +235,10 @@ def stage(destination, engine):
             target = destination / directory / name
             target.parent.mkdir(parents=True, exist_ok=True)
             copy2(source, target)
+    # Restaging a prior installation should retire the PCM edition of these
+    # same cues, including when a packager reuses its output directory.
+    for name in assets["audio/soundstage/score"].split():
+        (destination / "audio/soundstage/wav" / Path(name).with_suffix(".wav")).unlink(missing_ok=True)
     _stage_bare_arm_skins(ROOT / "player/arm-skins.bin", destination / "player/arm-skins.bin")
     _stage_bounds_only_controls_models(ROOT / "player/controls-models.bin", destination / "player/controls-models.bin")
     _stage_empty_weapon_motion(destination / "player/weapon-motion.bin")

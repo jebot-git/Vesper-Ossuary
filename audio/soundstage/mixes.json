@@ -1,0 +1,284 @@
+{
+  "sample_rate": 48000,
+  "channels": 2,
+  "format": "MOP1",
+  "codec": "Opus",
+  "packet_frames": 960,
+  "target_bitrate": 64000,
+  "cues": {
+    "floor-01": {
+      "music_source": "sources/horror-atmosphere.opus",
+      "music_start_seconds": 227.0,
+      "room_tones": [
+        "audio/foley/sources/flue.flac",
+        "audio/foley/sources/pane.flac"
+      ],
+      "file": "score/floor-01.mop",
+      "loop": true,
+      "loop_overlap_seconds": 3.0,
+      "duration_seconds": 26,
+      "decoded_frames": 1248000,
+      "preskip_frames": 792,
+      "rms_dbfs": -25.98,
+      "peak_dbfs": -11.23,
+      "compression_residual_dbfs": -44.41,
+      "decoded_join_step_dbfs": -84.29,
+      "sha256": "3a454b0cbefe3a421be285247000b704404d0d9a2dad47cdf42cc2741a29eb5c"
+    },
+    "floor-02": {
+      "music_source": "sources/the-creep.opus",
+      "music_start_seconds": 48.0,
+      "room_tones": [
+        "audio/foley/sources/bowed_string.flac"
+      ],
+      "file": "score/floor-02.mop",
+      "loop": true,
+      "loop_overlap_seconds": 2.4,
+      "duration_seconds": 24,
+      "decoded_frames": 1152000,
+      "preskip_frames": 792,
+      "rms_dbfs": -24.96,
+      "peak_dbfs": -10.25,
+      "compression_residual_dbfs": -42.27,
+      "decoded_join_step_dbfs": -70.31,
+      "sha256": "8ae48c4839b254625f6b55870c27fcd3b16a9733d55d8f15fea26bc02ca809bf"
+    },
+    "floor-03": {
+      "music_source": "sources/bleak-terminal.opus",
+      "music_start_seconds": 53.0,
+      "room_tones": [
+        "audio/foley/sources/boiler.flac",
+        "audio/foley/sources/clank.flac"
+      ],
+      "file": "score/floor-03.mop",
+      "loop": true,
+      "loop_overlap_seconds": 1.5,
+      "duration_seconds": 26,
+      "decoded_frames": 1248000,
+      "preskip_frames": 792,
+      "rms_dbfs": -23.99,
+      "peak_dbfs": -9.44,
+      "compression_residual_dbfs": -41.81,
+      "decoded_join_step_dbfs": -74.75,
+      "sha256": "d91c00262725b88c0bf47abcf395c578febac333246c8cb85bd21dedf37210bf"
+    },
+    "floor-04": {
+      "music_source": "sources/when-the-shadows-gather.opus",
+      "music_start_seconds": 29.5,
+      "room_tones": [
+        "audio/foley/sources/leaves.flac",
+        "audio/foley/sources/pane.flac"
+      ],
+      "file": "score/floor-04.mop",
+      "loop": true,
+      "loop_overlap_seconds": 3.0,
+      "duration_seconds": 28,
+      "decoded_frames": 1344000,
+      "preskip_frames": 792,
+      "rms_dbfs": -26.0,
+      "peak_dbfs": -10.77,
+      "compression_residual_dbfs": -46.12,
+      "decoded_join_step_dbfs": -78.27,
+      "sha256": "d826062fa47a786c2163271c9025aa14d4057f598cafc24243e213b967f3d541"
+    },
+    "floor-05": {
+      "music_source": "sources/dark-cavern-ambient.opus",
+      "music_start_seconds": 45.4,
+      "room_tones": [
+        "audio/foley/sources/plucked_string.flac",
+        "audio/foley/sources/water.flac"
+      ],
+      "file": "score/floor-05.mop",
+      "loop": true,
+      "loop_overlap_seconds": 2.8,
+      "duration_seconds": 27,
+      "decoded_frames": 1296000,
+      "preskip_frames": 792,
+      "rms_dbfs": -24.96,
+      "peak_dbfs": -9.8,
+      "compression_residual_dbfs": -44.95,
+      "decoded_join_step_dbfs": -78.27,
+      "sha256": "a1035ae16fbeb1148650ea657b4a3bd0e963c583e8bc58ded6cebb8de5c7b680"
+    },
+    "floor-06": {
+      "music_source": "sources/fuhuiyolo.opus",
+      "music_start_seconds": 91.2,
+      "room_tones": [
+        "audio/foley/sources/plucked_string.flac"
+      ],
+      "file": "score/floor-06.mop",
+      "loop": true,
+      "loop_overlap_seconds": 3.0,
+      "duration_seconds": 24,
+      "decoded_frames": 1152000,
+      "preskip_frames": 792,
+      "rms_dbfs": -25.97,
+      "peak_dbfs": -14.16,
+      "compression_residual_dbfs": -44.65,
+      "decoded_join_step_dbfs": -74.75,
+      "sha256": "0f3f140a94a24dc0bd2185ef5539faefb5d1096fb503ebd2e00dc172649eba43"
+    },
+    "floor-07": {
+      "music_source": "sources/emptycity-background-music.opus",
+      "music_start_seconds": 56.0,
+      "room_tones": [
+        "audio/foley/sources/wind.flac"
+      ],
+      "file": "score/floor-07.mop",
+      "loop": true,
+      "loop_overlap_seconds": 3.0,
+      "duration_seconds": 27,
+      "decoded_frames": 1296000,
+      "preskip_frames": 792,
+      "rms_dbfs": -24.98,
+      "peak_dbfs": -9.65,
+      "compression_residual_dbfs": -46.5,
+      "decoded_join_step_dbfs": -90.31,
+      "sha256": "e3c386693bc8c1a72d0fe154c88c8990caed6f15f8257bb6b6feb2912fae35c4"
+    },
+    "floor-08": {
+      "music_source": "sources/ambient-horror-track-01.opus",
+      "music_start_seconds": 20.5,
+      "room_tones": [
+        "audio/foley/sources/bowed_string.flac",
+        "audio/foley/sources/gate_metal.flac"
+      ],
+      "file": "score/floor-08.mop",
+      "loop": true,
+      "loop_overlap_seconds": 2.5,
+      "duration_seconds": 24,
+      "decoded_frames": 1152000,
+      "preskip_frames": 792,
+      "rms_dbfs": -23.98,
+      "peak_dbfs": -9.53,
+      "compression_residual_dbfs": -43.37,
+      "decoded_join_step_dbfs": -74.75,
+      "sha256": "4a437130052111f8a8218eeb6edf97be21eb00369338642aa20f4bdc6e31f86c"
+    },
+    "outdoors": {
+      "music_source": "sources/night-of-the-streets-horrorsuspense.opus",
+      "music_start_seconds": 68.5,
+      "room_tones": [
+        "audio/foley/sources/leaves.flac",
+        "audio/foley/sources/wind.flac"
+      ],
+      "file": "score/outdoors.mop",
+      "loop": true,
+      "loop_overlap_seconds": 3.0,
+      "duration_seconds": 22,
+      "decoded_frames": 1056000,
+      "preskip_frames": 792,
+      "rms_dbfs": -25.05,
+      "peak_dbfs": -8.15,
+      "compression_residual_dbfs": -43.51,
+      "decoded_join_step_dbfs": -80.77,
+      "sha256": "71d4973a27e1faa06b68416ee85e5c2224998f1298710c532af1ed96a27c19e8"
+    },
+    "safe": {
+      "music_source": "sources/safe-space-0.opus",
+      "music_start_seconds": 64.8,
+      "room_tones": [],
+      "file": "score/safe.mop",
+      "loop": true,
+      "loop_overlap_seconds": 2.4,
+      "duration_seconds": 21.6,
+      "decoded_frames": 1036800,
+      "preskip_frames": 792,
+      "rms_dbfs": -24.5,
+      "peak_dbfs": -10.05,
+      "compression_residual_dbfs": -45.43,
+      "decoded_join_step_dbfs": -80.77,
+      "sha256": "98437f8c8161d565bdd6bd7dde986cdd77953fea8849986a272584ebd1f26279"
+    },
+    "combat": {
+      "music_source": "sources/doom-in-the-morning.opus",
+      "music_start_seconds": 77.4,
+      "room_tones": [],
+      "file": "score/combat.mop",
+      "loop": true,
+      "loop_overlap_seconds": 1.5,
+      "duration_seconds": 18,
+      "decoded_frames": 864000,
+      "preskip_frames": 792,
+      "rms_dbfs": -22.01,
+      "peak_dbfs": -9.74,
+      "compression_residual_dbfs": -39.69,
+      "decoded_join_step_dbfs": -80.77,
+      "sha256": "e21302963078d10fc7ed4b812900b1cdbbb38f8b804fb5334a935e89b8d8d0bc"
+    },
+    "ambush": {
+      "music_source": "sources/horror-loop.opus",
+      "music_start_seconds": 158.7,
+      "room_tones": [
+        "audio/foley/sources/gate_metal.flac"
+      ],
+      "file": "score/ambush.mop",
+      "loop": false,
+      "loop_overlap_seconds": 0,
+      "duration_seconds": 2.8,
+      "decoded_frames": 134400,
+      "preskip_frames": 312,
+      "rms_dbfs": -20.28,
+      "peak_dbfs": -7.07,
+      "compression_residual_dbfs": -36.06,
+      "decoded_join_step_dbfs": null,
+      "sha256": "d10df428b73289a6e8dc700dd876d4041db27f8dfca575b9dde04edb6f79ea48"
+    },
+    "wounded": {
+      "music_source": "sources/a-lurking-evil-horror-ambience.opus",
+      "music_start_seconds": 47.15,
+      "room_tones": [
+        "audio/foley/sources/breath.flac"
+      ],
+      "file": "score/wounded.mop",
+      "loop": true,
+      "loop_overlap_seconds": 1.5,
+      "duration_seconds": 13,
+      "decoded_frames": 624000,
+      "preskip_frames": 792,
+      "rms_dbfs": -24.98,
+      "peak_dbfs": -9.49,
+      "compression_residual_dbfs": -48.64,
+      "decoded_join_step_dbfs": -84.29,
+      "sha256": "6cf177238c27ff99dc5ba5be99ed245f3f1db34dc80e5d05918654000774abac"
+    },
+    "gravity": {
+      "music_source": "sources/menacing-otherworld.opus",
+      "music_start_seconds": 104.5,
+      "room_tones": [
+        "audio/foley/sources/bowed_string.flac",
+        "audio/foley/sources/gate_metal.flac"
+      ],
+      "file": "score/gravity.mop",
+      "loop": true,
+      "loop_overlap_seconds": 2.0,
+      "duration_seconds": 17,
+      "decoded_frames": 816000,
+      "preskip_frames": 792,
+      "rms_dbfs": -23.48,
+      "peak_dbfs": -9.52,
+      "compression_residual_dbfs": -42.42,
+      "decoded_join_step_dbfs": -90.31,
+      "sha256": "0b355c258d50fa1ae873de52f9a35065ba47c52ca4f18c826f0d8c5525929bef"
+    },
+    "trap": {
+      "music_source": "sources/paranoid-truth.opus",
+      "music_start_seconds": 87.6,
+      "room_tones": [
+        "audio/foley/sources/catch.flac",
+        "audio/foley/sources/plucked_string.flac"
+      ],
+      "file": "score/trap.mop",
+      "loop": false,
+      "loop_overlap_seconds": 0,
+      "duration_seconds": 1.8,
+      "decoded_frames": 86400,
+      "preskip_frames": 312,
+      "rms_dbfs": -22.36,
+      "peak_dbfs": -8.94,
+      "compression_residual_dbfs": -42.77,
+      "decoded_join_step_dbfs": null,
+      "sha256": "4972bb291f4c458812ac20f2719afc4912780cfaa9ea7f81ea411c57ec517311"
+    }
+  }
+}

@@ -22,6 +22,8 @@ A gap in the broken masonry can lead to an upper roof walk. Look for the landing
 
 On the marked ledge, stay on the bronze beam and walk slowly. The shifting floor carries you sideways with the plates. The collapsing plates sink if you linger. Watch the suspended blade pass before crossing its path. The cinder nozzles and retracting spikes cycle between exposed and quiet phases. In the navigation recorder these hazards move while you walk, so you can review their placement without combat.
 
+Each floor has its own exploration score. Open sky, refuges, combat, gravity wells and critical injury change the mix while the room recordings and positional cues continue. Confirmed ambushes and trap contacts have short score accents. [Eight-floor listening reel and source credits](../audio/soundstage/README.md)
+
 ## Pause menu and save slot
 
 Press Menu and point at an option with either controller. A pair of illuminated carets marks the selected inscription. Press the trigger to choose it. With tracked hands, point and pinch the index finger. **Floor** moves to the entrance of the previous or next district with the current inventory, or opens room definition. **Sound** adjusts the master level in 25-point steps or toggles mute. **Save** replaces the one checkpoint and **Load** restores it. The menu reports an empty slot or a failed read/write. **Quit** exits without saving further progress.

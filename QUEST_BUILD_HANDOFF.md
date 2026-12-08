@@ -32,7 +32,7 @@ export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 python3 tools/build_quest.py
 ```
 
-The Mecha Quest build must supply its arm64 Release SDL2 library and generated SDL2 headers. The Iron cache supplies the Android OpenXR loader and headers, SDL2 Java sources, JSON and audio dependencies. Both projects also supply distribution licences. The Quest CMake configuration and `tools/build_quest.py` list the exact paths accessed. Check the first missing path if configuration or packaging fails.
+The Mecha Quest build must supply its arm64 Release SDL2 library, generated SDL2 headers and static libopus archive. The Iron cache supplies the Android OpenXR loader and headers, SDL2 Java sources, JSON and audio dependencies. Both projects also supply distribution licences. The Quest CMake configuration and `tools/build_quest.py` list the exact paths accessed. Check the first missing path if configuration or packaging fails.
 
 The script stages the branch's runtime data, builds the native library, compiles the Java activity, aligns the APK, signs it and verifies its signature. The normal prototype build includes the Infirmary Relic set, the PSX assets, the playlist and the Nocte recordings. The navigation recorder has a separate package and launch path. Use the command above for a combat build.
 

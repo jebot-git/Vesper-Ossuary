@@ -3166,6 +3166,7 @@ struct ControlsScene::State {
     Json profiles, soundIndex, attacks;
     uint64_t contactSerial=0;
     std::vector<SoundEvent> sounds;
+    bool scoreAmbush=false, scoreTrap=false;
     float stride=0, enemyStride=0, exertionDelay=0;
     unsigned foot=0;
     std::array<unsigned,3> surfaceFoot{};
@@ -4479,6 +4480,7 @@ struct ControlsScene::State {
         emit(sfx::environment("arch_03_orchard_glass"),win->center,.95f,SoundPriority::Foreground);
         emit(sfx::foley("item_glass_phial_drop"),win->center,.85f,SoundPriority::Foreground);
         combat("enemies",run.actorId(),"alert",win->center,.92f,false,ambId);
+        scoreAmbush=true;
         hint("WINDOW BREACH!");
         return true;
     }
@@ -8626,6 +8628,7 @@ struct ControlsScene::State {
         return hit;
     }
     void emergeDouble(bool exorcised){
+        scoreAmbush=true;
         roomEffect("fx_doppelganger_shatter",dungeon->enemyCenter(),motion.head.p-dungeon->enemyCenter(),.62f,.60f);
         for(int h=0;h<2;++h)resetWeapon(h);
         target=std::make_unique<Encounter>(player,dungeon->actorId());
@@ -9146,6 +9149,7 @@ struct ControlsScene::State {
         extraEnemies.push_back(std::move(e));
         roomEffect("fx_mimic_snap",mount.latch,mount.inward,.55f,.48f);
         emit(sfx::enemy("mimic_jaw_snap"),mount.latch,.90f,SoundPriority::Foreground);
+        scoreAmbush=true;
         hint("THE CHEST HAS TEETH");
         return true;
     }
@@ -9221,6 +9225,7 @@ struct ControlsScene::State {
             }
             rememberWound();
             emit(sfx::enemy("mimic_jaw_snap"),mount->latch,.90f,SoundPriority::Foreground);
+            scoreAmbush=true;
             hint("THE CHEST HAS TEETH");return;
         }
     }
@@ -11423,6 +11428,7 @@ struct ControlsScene::State {
                         int absorbed=0;
                         player.champion.takeHit(BodyPart::Legs,DamageType::Physical,4,player.defence(BodyPart::Legs,"physical"),&absorbed);
                         inv.abrade(inv.at(Place::Worn,int(BodyPart::Legs)),absorbed);
+                        scoreTrap=true;
                         hint("NEEDLES  CROSS ON BRASS");
                     }
                 }
@@ -11445,6 +11451,7 @@ struct ControlsScene::State {
                             int absorbed=0;player.champion.takeHit(BodyPart::Legs,fire?DamageType::Fire:DamageType::Physical,
                                 4,player.defence(BodyPart::Legs,fire?"fire":"physical"),&absorbed);
                             inv.abrade(inv.at(Place::Worn,int(BodyPart::Legs)),absorbed);
+                            scoreTrap=true;
                             hint(fire?"FLAME JETS":"WATCH THE FLOOR");
                         }
                     }
@@ -15341,6 +15348,44 @@ void ControlsScene::frame(float dt,Pose head,const std::array<hands::Input,2>& i
     state->step(0,head,inputs,menu);
 }
 std::vector<SoundEvent> ControlsScene::takeSounds(){std::vector<SoundEvent> out;out.swap(state->sounds);return out;}
+SoundstageState ControlsScene::takeSoundstage(){
+    SoundstageState score;
+    const bool ambush=std::exchange(state->scoreAmbush,false);
+    const bool trap=std::exchange(state->scoreTrap,false);
+    if(!inDungeon() || state->paused || state->dungeon->builtRoom<0 ||
+       !state->player.champion.alive())return score;
+    const auto& run=*state->dungeon;
+    const auto& room=run.layout.room();
+    const auto& health=state->player.champion.health;
+    score.floor=room.level;
+    score.health=float(health.current)/std::max(1,health.maximum);
+    score.outdoors=room.outdoors || run.light.isOpenSky;
+    score.safe=State::isSafeChamber(room);
+    score.gravity=gravityWellActive() || gravityShiftCueActive();
+    score.ambush=ambush;
+    score.trap=trap;
+    if(score.safe)return score;
+
+    const bool lead=run.enemyPresent() && state->target && state->target->health()>0 &&
+        (run.attack.seconds>=0.f || run.reaction.mode==LightBehaviour::Pursue ||
+         state->target->exposed() || state->isEngagedWithPlayer(0));
+    const bool partner=run.partner && state->partnerTarget && state->partnerTarget->health()>0 &&
+        state->isEngagedWithPlayer(1);
+    const bool boss=state->floorBoss.active && !state->floorBoss.defeated;
+    const bool extra=std::ranges::any_of(state->extraEnemies,[&](const auto& enemy){
+        return enemy.roomIndex==room.index && enemy.foe && enemy.foe->health()>0 &&
+            (enemy.breachingWindow || enemy.windupTimer>=0.f || enemy.rangedWindupTimer>=0.f ||
+             (enemy.isPursuer && enemy.anatomy.isEngaged()));
+    });
+    const bool vista=std::ranges::any_of(state->vistaEnemies,[](const auto& enemy){
+        return !enemy.dead && enemy.hasVirtualLos &&
+            (enemy.rangedWindupTimer>=0.f || (enemy.aggroed && enemy.pursuingToGate));
+    });
+    score.combat=boss || lead || partner || extra || vista ||
+        (state->surgicalEncounterLive && state->anyLivingCombatant()) || ambush;
+    score.safe=!score.combat && room.service!=dungeon::Service::Vacant;
+    return score;
+}
 void ControlsScene::finishRoomSetup(){state->paused=false;state->menuReady=false;state->menuHeld=true;state->interrupt();}
 float ControlsScene::soundGain()const{return state->muted?0.f:state->volume*.01f;}
 bool ControlsScene::soundMuted()const{return state->muted;}
@@ -15364,6 +15409,7 @@ void ControlsScene::trackingLost(){
     state->deathMenu=false;
     state->menuReady=false;state->pauseMenu.resetInput();
     state->sounds.clear();
+    state->scoreAmbush=state->scoreTrap=false;
     state->interrupt();
     state->avatar.resetInjuryMotion();
     if(state->dungeon){state->dungeon->layout.interrupt();state->dungeon->attack.interrupt();}
@@ -15392,6 +15438,7 @@ void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamb
     state->freeLadder.reset();state->jumpVault.reset();state->verticalDrop.reset();state->gravityVisual.reset();
     state->elevatorChainTimer=0.f;state->elevatorCallHeld={};
     state->worldAnimTime=0.0;
+    state->scoreAmbush=state->scoreTrap=false;
     state->dockBook();state->open=false;
     state->psxChestStart.clear();
     state->savedAnatomy.clear();state->groupLootDropped.clear();state->chestLootIds.clear();

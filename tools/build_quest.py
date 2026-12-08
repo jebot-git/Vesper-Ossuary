@@ -56,7 +56,7 @@ def package(tmp, navigation, output):
     game = tmp / "assets/game"
     stage(game, ENGINE)
     licenses = game / "licenses"
-    for source, name in [(DEPS / "sdl2/LICENSE.txt", "SDL2.txt"), (DEPS / "openxr-android/META-INF/LICENSE", "openxr.txt"),
+    for source, name in [(DEPS / "opus/COPYING", "Opus.txt"), (DEPS / "sdl2/LICENSE.txt", "SDL2.txt"), (DEPS / "openxr-android/META-INF/LICENSE", "openxr.txt"),
                          (NDK / "NOTICE", "Android-NDK.txt"), (NDK / "NOTICE.toolchain", "Android-toolchain.txt")]:
         shutil.copy2(source, licenses / name)
     revision = hashlib.sha256()

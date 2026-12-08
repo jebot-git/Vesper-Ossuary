@@ -52,7 +52,7 @@ One champion grows through practice as a Fighter, Ninja, Priest and Wizard. Stam
 
 The OpenXR hosts also use Mecha’s prepared JPLSpatial and libmysofa sources, zlib, and the filter bank in its data/hrtf directory. CMake discovers the sibling portable dependency cache, or takes its location via `-DVESPER_IRON_DEPS=/path/to/.deps/src`. Use CMake 3.28 or newer for XR builds.
 
-Build the native tools from this directory with CMake, C++20, the sibling Mecha Hack XR headers, nlohmann/json, OpenXR, Assimp, FLTK 1.4, OpenGL/EGL, Fontconfig, libpng, SDL2 and the X11/GLX development libraries.
+Build the native tools from this directory with CMake, C++20, the sibling Mecha Hack XR headers, nlohmann/json, OpenXR, Assimp, FLTK 1.4, OpenGL/EGL, Fontconfig, libpng, SDL2, libopus and the X11/GLX development libraries.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -77,7 +77,7 @@ Drag each hand in the fitting room, change its gesture and equip different arms 
 
 The **157 models** contain 129,024 triangles across one instance of each. Each export has one indexed mesh surface, UVs, tinted vertices and a shared pair of 512 × 512 texture atlases. Each of the **67 enemies** has an articulated rig, seven base clips and four wounded takes. Inventory and weapon icons are transparent renders of the shipping models.
 
-The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. For a player build, also stage **armour/** and **player/**. Stage **assets/**, **textures/**, **combat/** and **effects/** together for combat playback. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) covers enemy voices, weapon signatures, player and item foley, eight district beds, the chapel bells and positional playback. Stage **audio/combat/**, **audio/foley/** and **audio/ward_bell.wav** with the native XR hosts. [Listening reel](review/dungeon-sfx.flac)
+The [machine-readable catalog](review/catalog.json) maps stable IDs to paths, names, roles, clips, actual triangle counts, caps and hashes. For a player build, also stage **armour/** and **player/**. Stage **assets/**, **textures/**, **combat/** and **effects/** together for combat playback. All meshes use metres, Y up. Enemy GLBs face +Z, while weapons extend from their grip origins toward −Z. Gallery pieces snap at two-metre intervals. The [chapel fittings](props.md) document original pickup sizes and door clearances. The [audio guide](audio/README.md) covers enemy voices, weapon signatures, player and item foley, eight district beds, the chapel bells and positional playback. The native packager stages **audio/combat/**, **audio/foley/**, **audio/ward_bell.wav** and the compressed adaptive score in **audio/soundstage/score/**. [Listening reel](review/dungeon-sfx.flac)
 
 ## Player weapon attacks
 
