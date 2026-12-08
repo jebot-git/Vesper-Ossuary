@@ -280,7 +280,7 @@ inline std::vector<PlacedCityProp> placeDistrictProps(
             tryPlaceCanonical("market_canvas_stall",     -hu - sw * 0.62f,    +0.96f * hv,      iron::unit(dirPosU - dirPosV * 0.35f), 0.82f);
             tryPlaceCanonical("iron_streetlamp",         -hu - sw * 0.32f,    -0.68f * hv,      dirPosU, 0.94f);
             tryPlaceCanonical("iron_streetlamp",         -hu - sw * 0.32f,    +0.68f * hv,      dirPosU, 0.94f);
-            tryPlaceCanonical("cobbled_stone_bollard",   -hu - 0.22f,         +0.34f * hv,      dirPosU, 0.84f);
+            tryPlaceCanonical("cobbled_stone_bollard",   -hu - 0.22f,         -0.34f * hv,      dirPosU, 0.84f);
             tryPlaceCanonical("oxblood_street_banner",   -0.55f * hu,         -hv - 0.36f,      dirPosV, 0.92f);
             break;
         }
@@ -452,8 +452,9 @@ public:
     static constexpr int encounterCount() noexcept { return 0; }
     static constexpr int enemyCount() noexcept { return 0; }
 
-    // City Hub Dungeon Entry Gate & 20-Slot Storage Chest Anchor APIs.
+    // City Hub Dungeon Entry Gate (District 4) & 20-Slot Storage Chest Sanctuary (District 2) Anchor APIs.
     static constexpr int storageChestDistrict() noexcept { return CityLayout::storageChestDistrict(); }
+    static constexpr int ossuaryGateDistrict() noexcept { return CityLayout::ossuaryGateDistrict(); }
     Vec3 storageChestPos() const noexcept { return layout_.storageChestPos(); }
     Vec3 storageChestForward() const noexcept { return layout_.storageChestForward(); }
     Vec3 storageChestStandPos() const noexcept { return layout_.storageChestStandPos(); }

@@ -499,12 +499,92 @@ struct WeaponProfile {
     HitZone preferred_zone = HitZone::WeaponArm;
 };
 
+// Low-damage blunt profile for rifle buttstock melee slashes/bashes:
+// zero clean blade-sever multiplier, modest armor impact, solid blunt stagger.
+inline constexpr WeaponProfile buttstockBluntProfile() noexcept {
+    return {0.0f, 0.12f, 0.0f, HitZone::HeadBell};
+}
+
+enum class BladeStrikeKind : int {
+    None = 0,
+    EdgeSlash = 1,
+    PointStab = 2,
+    FlatDeflect = 3,
+    ButtstockBlunt = 4,
+};
+
+struct BladeStrikeClassification {
+    BladeStrikeKind kind = BladeStrikeKind::FlatDeflect;
+    bool isPointStab = false;
+    float edgeDot = 0.f;
+    float stabAlign = 0.f;
+    float flatDot = 0.f;
+};
+
+// Strict cutting-edge slash & aligned tip-stab / hook-pierce classifier shared by
+// all 1H swords and 2H polearms. Flat-of-blade slaps (±X) and dull back-of-spine
+// slaps (+Y on single-edged blades) classify as FlatDeflect (0 melee damage / 0 sever).
+inline BladeStrikeClassification classifyBladeStrike(
+    Vec3 velocityDir, Vec3 edgeAxisW, Vec3 tipStabAxisW, Vec3 flatNormalW,
+    Vec3 shaftAxisW, bool doubleEdged, bool hookedScythe) noexcept {
+    BladeStrikeClassification out{};
+    const Vec3 vDir = iron::unit(velocityDir, shaftAxisW);
+    const Vec3 edgeW = iron::unit(edgeAxisW, {0.f, -1.f, 0.f});
+    const Vec3 tipW = iron::unit(tipStabAxisW, {0.f, 0.f, -1.f});
+    const Vec3 flatW = iron::unit(flatNormalW, {1.f, 0.f, 0.f});
+    const Vec3 shaftW = iron::unit(shaftAxisW, {0.f, 0.f, -1.f});
+
+    out.flatDot = std::abs(iron::dot(vDir, flatW));
+    out.stabAlign = iron::dot(vDir, tipW);
+    const float directEdge = iron::dot(vDir, edgeW);
+
+    if (hookedScythe) {
+        const Vec3 vPerpShaft = vDir - shaftW * iron::dot(vDir, shaftW);
+        const float vPerpShaftLen = iron::length(vPerpShaft);
+        const float shaftPerpEdge = (vPerpShaftLen > 0.12f)
+            ? iron::dot(vPerpShaft * (1.f / vPerpShaftLen), edgeW)
+            : 0.f;
+        out.edgeDot = std::max(directEdge, shaftPerpEdge);
+    } else {
+        const Vec3 vPerp = vDir - tipW * out.stabAlign;
+        const float vPerpLen = iron::length(vPerp);
+        out.edgeDot = (vPerpLen > 0.12f)
+            ? iron::dot(vPerp * (1.f / vPerpLen), edgeW)
+            : 0.f;
+    }
+
+    // Reject flat-of-blade slaps (±31 deg cone around flat normal: flatDot >= 0.85) while
+    // preserving natural 45-55 deg diagonal edge cuts (where edgeDot >= 0.50 <=> flatDot <= 0.866).
+    const bool notFlat = (out.flatDot < 0.85f);
+    const bool validEdge = notFlat && (doubleEdged ? (std::abs(out.edgeDot) >= 0.50f) : (out.edgeDot >= 0.50f));
+    const bool validStab = notFlat && (out.stabAlign >= 0.58f);
+    const float absDirectEdge = doubleEdged ? std::abs(directEdge) : std::max(0.f, directEdge);
+    const bool dominantStab = validStab && (out.stabAlign >= 0.78f) && (absDirectEdge < out.stabAlign);
+
+    if (dominantStab || (validStab && !validEdge)) {
+        out.kind = BladeStrikeKind::PointStab;
+        out.isPointStab = true;
+    } else if (validEdge) {
+        out.kind = BladeStrikeKind::EdgeSlash;
+        out.isPointStab = !hookedScythe && (out.stabAlign >= 0.72f);
+    } else {
+        out.kind = BladeStrikeKind::FlatDeflect;
+        out.isPointStab = false;
+    }
+    return out;
+}
+
 inline WeaponProfile profileForWeapon(std::string_view key, bool isRanged, bool twoHanded) noexcept {
     WeaponProfile p{};
     if (key.find("needle") != std::string_view::npos || key.find("rapier") != std::string_view::npos ||
         key.find("estoc") != std::string_view::npos || key.find("lancet") != std::string_view::npos) {
         p = {1.18f, 0.55f, 38.f, HitZone::CoreSeal};
-    } else if (key.find("scythe") != std::string_view::npos || key.find("halberd") != std::string_view::npos ||
+    } else if (key == "bone_ladder") {
+        // Winged Lance: double-edged polearm with superior thrusting armor pierce
+        p = {1.56f, 0.48f, 38.f, HitZone::CoreSeal};
+    } else if (key == "sunken_abbot" || key == "tithe_chisel" ||
+               key == "merchant_scales" || key == "requiem_crook" || key == "mourning_oar" ||
+               key.find("scythe") != std::string_view::npos || key.find("halberd") != std::string_view::npos ||
                key.find("cleaver") != std::string_view::npos || key.find("glaive") != std::string_view::npos) {
         p = {1.62f, 0.38f, 38.f, HitZone::WeaponArm};
     } else if (key.find("sabre") != std::string_view::npos || key.find("blade") != std::string_view::npos ||
@@ -557,6 +637,34 @@ struct ArchetypeStats {
     bool prefersRanged = false;
     float targetHeightM = 1.88f;
 };
+
+// Progressive per-floor enemy roster difficulty calibrated for +1 discipline level
+// gained per cleared floor across Floors 1..8 (floor index 0..7).
+struct FloorDifficultyScale {
+    int floor = 0;
+    int expectedDiscipline = 0;
+    float hpMult = 1.0f;
+    float limbIntegrityMult = 1.0f;
+    float poiseMult = 1.0f;
+    float damageMult = 1.0f;
+    float aggressionMult = 1.0f;
+    float eliteChance = 0.0f;
+};
+
+inline constexpr FloorDifficultyScale floorDifficultyFor(int floor) noexcept {
+    const int f = std::clamp(floor, 0, 7);
+    const float ff = static_cast<float>(f);
+    return FloorDifficultyScale{
+        f,
+        f,
+        1.00f + 0.12f * ff, // HP: 1.00x (F1) -> 1.84x (F8)
+        1.00f + 0.05f * ff, // Limb integrity: 1.00x -> 1.35x
+        1.00f + 0.10f * ff, // Poise duration/resistance: 1.00x -> 1.70x
+        1.00f + 0.08f * ff, // Damage output: 1.00x -> 1.56x
+        1.00f + 0.06f * ff, // Aggression / tempo: 1.00x -> 1.42x
+        0.08f * ff,         // Elite promotion mix: 0% (F1) -> 56% (F8)
+    };
+}
 
 // Life-size VR target heights for all 34 PSX enemies & classic actors:
 //   - Crawlers / quadrupeds / arachnids / smalls: 1.25 - 1.55 m
@@ -898,16 +1006,30 @@ struct AnatomyState {
     bool engaged_with_player = false;
     bool struck_by_player = false;
     float engagement_timer_s = 0.f;
+    int floor_index = 0;
+    bool is_elite = false;
+    float floor_poise_mult = 1.0f;
+    float floor_damage_mult = 1.0f;
+    float floor_aggression_mult = 1.0f;
 
     std::array<ZoneState, static_cast<size_t>(HitZone::Count)> zones{};
 
     void reset(Vec3 world_foot, float yaw, float health, float enemy_height = 1.80f,
-               ArchetypeStats arch = {}, bool swarmer = false) noexcept {
+               ArchetypeStats arch = {}, bool swarmer = false, int floor = 0, bool elite = false) noexcept {
         active = true;
         foot = world_foot;
         facing_yaw = yaw;
         archetype = arch;
         is_swarmer = swarmer;
+        floor_index = std::clamp(floor, 0, 7);
+        is_elite = elite && !swarmer;
+        const FloorDifficultyScale fScale = floorDifficultyFor(floor_index);
+        const float eliteHpBoost = is_elite ? 1.15f : 1.0f;
+        const float eliteLimbBoost = is_elite ? 1.12f : 1.0f;
+        const float eliteDmgBoost = is_elite ? 1.10f : 1.0f;
+        floor_poise_mult = fScale.poiseMult * (is_elite ? 1.15f : 1.0f);
+        floor_damage_mult = fScale.damageMult * eliteDmgBoost;
+        floor_aggression_mult = fScale.aggressionMult * (is_elite ? 1.06f : 1.0f);
         is_boss = false;
         boss_floor = -1;
         boss_stage = BossStage::None;
@@ -919,16 +1041,17 @@ struct AnatomyState {
         boss_intro_played = false;
         height_m = std::clamp(enemy_height, 1.25f, 3.45f);
         if (is_swarmer) {
-            // Individual swarmers sit in the crisp 26-38 HP band so 1-2 solid melee
-            // slashes or 1 bullet cleanly dismembers and kills each swarmer.
-            max_hp = std::clamp(health, 26.f, 38.f);
+            // Individual swarmers scale smoothly from 26-38 HP on Floor 1 upward across deeper floors.
+            const float baseSwarm = std::clamp(health, 26.f, 38.f);
+            max_hp = std::round(baseSwarm * fScale.hpMult);
         } else {
-            max_hp = std::max(1.f, health * std::max(0.25f, arch.hpMult));
+            max_hp = std::max(1.f, health * std::max(0.25f, arch.hpMult) * fScale.hpMult * eliteHpBoost);
         }
         hp = max_hp;
-        base_advance_speed_mps = 1.20f * std::max(0.25f, arch.speedMult);
+        base_advance_speed_mps = 1.20f * std::max(0.25f, arch.speedMult) *
+                                 std::clamp(1.f + (fScale.aggressionMult - 1.f) * 0.45f, 1.f, 1.28f);
         advance_speed_mps = base_advance_speed_mps;
-        max_guard = 100.f;
+        max_guard = 100.f * fScale.poiseMult;
         guard = max_guard;
         guard_broken = false;
         primary_tell_disarmed = false;
@@ -957,13 +1080,12 @@ struct AnatomyState {
         struck_by_player = false;
         engagement_timer_s = 0.f;
 
-        // Scale zone integrity proportionally to enemy max HP so even light
-        // skirmishers resist single-tap accidental severs while 2 deliberate
-        // targeted hits cleanly sever a limb before body HP runs out (and frail
-        // swarmers cleanly sever in 1 solid slash!).
+        // Scale zone integrity proportionally to enemy max HP and floor difficulty so deeper
+        // floors keep surgical dismemberment calibrated to +1 discipline level per floor.
         const float hpScale = is_swarmer
-            ? std::clamp(max_hp / 88.f, 0.34f, 0.46f)
-            : std::clamp(max_hp / 100.f, 0.65f, 1.35f);
+            ? std::clamp(max_hp / 88.f, 0.34f, 0.92f)
+            : std::clamp((health * std::max(0.25f, arch.hpMult)) / 100.f, 0.65f, 1.35f) *
+              fScale.limbIntegrityMult * eliteLimbBoost;
         const float swarmRadBoost = is_swarmer ? 0.08f : 0.f;
         zones[static_cast<size_t>(HitZone::HeadBell)] = ZoneState{
             HitZone::HeadBell, 44.f * hpScale, 44.f * hpScale, is_swarmer ? 0.10f : 0.24f,
@@ -1240,8 +1362,10 @@ struct AnatomyState {
     bool tryApplyStagger(float seconds, bool bypassPoise = false, float extraPoiseCooldownS = 2.4f) noexcept {
         if (!alive() || seconds <= 0.f) return false;
         if (!bypassPoise && poise_cooldown_s > 0.f) return false;
-        stagger_timer_s = std::max(stagger_timer_s, seconds);
-        poise_cooldown_s = std::max(poise_cooldown_s, stagger_timer_s + std::max(0.f, extraPoiseCooldownS));
+        const float poiseScale = std::max(1.f, floor_poise_mult);
+        const float adjSeconds = bypassPoise ? seconds : std::max(0.28f, seconds / std::sqrt(poiseScale));
+        stagger_timer_s = std::max(stagger_timer_s, adjSeconds);
+        poise_cooldown_s = std::max(poise_cooldown_s, stagger_timer_s + std::max(0.f, extraPoiseCooldownS) * poiseScale);
         return true;
     }
     bool isWallOrCeilingCrawling() const noexcept { return crawl_surface != CrawlSurface::Floor; }
@@ -1360,11 +1484,11 @@ struct AnatomyState {
         return std::max(0.25f, archetype.speedMult) * (legs_crippled ? 0.50f : 1.0f);
     }
 
-    // Functional combat degradation from severed limbs + archetype damage scaling:
+    // Functional combat degradation from severed limbs + archetype & floor damage scaling:
     // disarming WeaponArm halves output; shattering HeadBell or crippling LegsStilts degrades further.
     float attackDamageMultiplier() const noexcept {
         if (!alive()) return 0.f;
-        float mult = std::max(0.25f, archetype.damageMult);
+        float mult = std::max(0.25f, archetype.damageMult) * std::max(1.f, floor_damage_mult);
         if (primary_tell_disarmed) mult *= 0.50f;
         if (bell_shattered) mult *= 0.75f;
         if (legs_crippled) mult *= 0.75f;
@@ -1491,6 +1615,7 @@ struct SurgicalHitInput {
     float baseSeverDamage = 32.f;
     bool isRanged = false;
     bool isThrust = false;
+    bool isBluntButtstock = false;
     std::optional<Ammo> ammo{};
     WeaponProfile profile{};
 };
@@ -1504,6 +1629,7 @@ struct SurgicalHitResult {
     bool flankBonus = false;
     bool crouchBonus = false;
     bool counterBonus = false;
+    bool bluntStagger = false;
     bool armoredChipHit = false;
     bool exposedWeakpointHit = false;
     bool triggeredSever = false;
@@ -1738,19 +1864,25 @@ struct SurgicalEncounter {
 
     void syncSlotPose(int slot, Vec3 foot, float yaw, float currentHp, float maxHp,
                       float heightM = 1.80f, std::optional<ArchetypeStats> arch = std::nullopt,
-                      bool swarmer = false) noexcept {
+                      bool swarmer = false, int floor = 0, bool elite = false) noexcept {
         if (slot < 0 || slot >= static_cast<int>(kMaxSlots)) return;
         auto& s = slots[static_cast<size_t>(slot)];
+        const int clampedFloor = std::clamp(floor, 0, 7);
+        const bool isElite = elite && !swarmer;
+        const FloorDifficultyScale fScale = floorDifficultyFor(clampedFloor);
         const float archHpMult = arch.has_value() ? std::max(0.25f, arch->hpMult) : 1.f;
+        const float eliteHpBoost = isElite ? 1.15f : 1.0f;
         const float targetMaxHp = swarmer
-            ? std::clamp(maxHp, 26.f, 38.f)
-            : std::max(1.f, maxHp * archHpMult);
-        if (!s.active || s.is_swarmer != swarmer || std::abs(s.max_hp - targetMaxHp) > 0.5f) {
+            ? std::round(std::clamp(maxHp, 26.f, 38.f) * fScale.hpMult)
+            : std::max(1.f, maxHp * archHpMult * fScale.hpMult * eliteHpBoost);
+        if (!s.active || s.is_swarmer != swarmer || s.floor_index != clampedFloor ||
+            s.is_elite != isElite || std::abs(s.max_hp - targetMaxHp) > 0.5f) {
             ArchetypeStats initArch = arch.value_or(ArchetypeStats{});
-            s.reset(foot, yaw, std::max(1.f, maxHp), heightM, initArch, swarmer);
+            s.reset(foot, yaw, std::max(1.f, maxHp), heightM, initArch, swarmer, clampedFloor, isElite);
         } else if (arch.has_value()) {
             s.archetype = *arch;
-            s.base_advance_speed_mps = 1.20f * std::max(0.25f, s.archetype.speedMult);
+            s.base_advance_speed_mps = 1.20f * std::max(0.25f, s.archetype.speedMult) *
+                                       std::clamp(1.f + (fScale.aggressionMult - 1.f) * 0.45f, 1.f, 1.28f);
             s.advance_speed_mps = s.base_advance_speed_mps * (s.legs_crippled ? 0.50f : 1.0f);
         }
         s.foot = foot;
@@ -1763,7 +1895,8 @@ struct SurgicalEncounter {
         if (currentHp <= 0.f) {
             s.hp = 0.f;
         } else if (!s.core_ruptured) {
-            const float scaledCurrent = swarmer ? std::clamp(currentHp, 0.f, targetMaxHp) : (currentHp * archHpMult);
+            const float hpRatio = std::clamp(currentHp / std::max(1.f, maxHp), 0.f, 1.f);
+            const float scaledCurrent = targetMaxHp * hpRatio;
             s.hp = std::min(s.hp, scaledCurrent);
         }
     }
@@ -1927,14 +2060,14 @@ struct SurgicalEncounter {
 
         const bool flank = isFlanking(enemy, in.playerHeadWorld);
         const bool crouchLeg = (in.playerEyeHeightM <= kCrouchMaxEyeY && in.zone == HitZone::LegsStilts);
-        const bool cleanPlane = !in.isRanged && (in.isThrust || isCutPlaneAligned(
+        const bool cleanPlane = !in.isRanged && !in.isBluntButtstock && (in.isThrust || isCutPlaneAligned(
             in.cutDir, in.weaponForward, in.weaponUp, enemy, in.zone, in.profile.plane_tolerance_deg));
 
-        float severMult = in.profile.sever_multiplier;
+        float severMult = in.isBluntButtstock ? 0.f : in.profile.sever_multiplier;
         float hpMult = 1.0f;
         const bool counterOpeningHit = (enemy.parry_counter_timer_s > 0.f);
-        if (flank) severMult *= kFlankSeverMultiplier;
-        if (crouchLeg) severMult *= kCrouchLegMultiplier;
+        if (flank && !in.isBluntButtstock) severMult *= kFlankSeverMultiplier;
+        if (crouchLeg && !in.isBluntButtstock) severMult *= kCrouchLegMultiplier;
         if (cleanPlane) {
             severMult *= kCleanPlaneMultiplier;
             totalCleanPlaneCuts += 1;
@@ -1943,13 +2076,13 @@ struct SurgicalEncounter {
             if (enemy.is_boss) {
                 // Keep boss exposed-window HP damage cleanly inside 1.0x-1.75x while
                 // rewarding counter openings with crisp limb-sever follow-through!
-                severMult *= 1.45f;
+                if (!in.isBluntButtstock) severMult *= 1.45f;
                 enemy.parry_counter_timer_s = 0.f;
             } else {
                 // Timed Parry / Physical Dodge Counter Opening: 2.0x HP & sever damage
                 // to cleanly dismember the staggered attacker's limb!
-                severMult *= kCounterSlashDamageMult;
-                hpMult *= kCounterSlashDamageMult;
+                if (!in.isBluntButtstock) severMult *= kCounterSlashDamageMult;
+                hpMult *= in.isBluntButtstock ? 1.25f : kCounterSlashDamageMult;
                 enemy.parry_counter_timer_s = 0.f;
             }
         }
@@ -2002,14 +2135,21 @@ struct SurgicalEncounter {
             : (zs.severed ? (enemy.is_swarmer ? 0.95f : (enemy.is_boss ? 1.05f : kSeveredLimbHpRatio)) : limbRatio);
         const float armorDamp = enemy.is_boss ? (1.f - effArmor * 0.15f) : (1.f - effArmor * 0.5f);
         const float finalHp = in.baseHpDamage * hpMult * zoneHpRatio * armorDamp;
-        const float finalSever = in.baseSeverDamage * severMult * (1.f - effArmor * (enemy.is_boss ? 0.25f : 1.0f));
+        const float finalSever = in.isBluntButtstock
+            ? 0.f
+            : (in.baseSeverDamage * severMult * (1.f - effArmor * (enemy.is_boss ? 0.25f : 1.0f)));
 
         enemy.hp = std::max(0.f, enemy.hp - finalHp);
         zs.integrity = std::max(0.f, zs.integrity - finalSever);
-        if (!zs.cauterized) {
+        if (!zs.cauterized && !in.isBluntButtstock) {
             enemy.bleed_timer_s = std::max(enemy.bleed_timer_s, 3.0f);
         }
-        fluidDropsActive = std::min(kFluidDropBudget, fluidDropsActive + 10);
+        if (!in.isBluntButtstock) {
+            fluidDropsActive = std::min(kFluidDropBudget, fluidDropsActive + 10);
+        } else if (enemy.alive()) {
+            // Solid blunt wood/iron buttstock stagger!
+            out.bluntStagger = enemy.tryApplyStagger(enemy.is_boss ? 0.38f : 0.65f, !hadPoiseBeforeHit, 1.8f);
+        }
 
         out.hpDamage = finalHp;
         out.severDamage = finalSever;
@@ -2017,7 +2157,9 @@ struct SurgicalEncounter {
         out.flankBonus = flank;
         out.crouchBonus = crouchLeg;
         out.counterBonus = counterOpeningHit;
-        out.tag = counterOpeningHit ? "+COUNTER SLASH" : (cleanPlane ? "+CLEAN PLANE" : "+SURGICAL HIT");
+        out.tag = in.isBluntButtstock
+            ? "+BUTTSTOCK BASH"
+            : (counterOpeningHit ? "+COUNTER SLASH" : (cleanPlane ? "+CLEAN PLANE" : "+SURGICAL HIT"));
 
         const Vec3 zonePos = enemy.zoneWorldPos(in.zone);
         const Vec3 planeN = enemy.zonePlaneNormalWorld(in.zone);
@@ -2029,7 +2171,7 @@ struct SurgicalEncounter {
         const bool bossCanExecute = !enemy.is_boss ||
             (enemy.boss_stage == BossStage::Stage3 &&
              (enemy.hp <= enemy.max_hp * 0.22f || enemy.zone(HitZone::CoreSeal).integrity <= 0.f));
-        if (enemy.grounded_coup_de_grace_open && bossCanExecute &&
+        if (!in.isBluntButtstock && enemy.grounded_coup_de_grace_open && bossCanExecute &&
             (in.isThrust || in.zone == HitZone::CoreSeal || in.zone == HitZone::HeadBell)) {
             enemy.core_ruptured = true;
             enemy.hp = 0.f;
@@ -2044,7 +2186,7 @@ struct SurgicalEncounter {
             totalSevers += 1;
             fluidDropsActive = std::min(kFluidDropBudget, fluidDropsActive + 24);
             spawnSeverVfx(enemy, HitZone::CoreSeal, zonePos, planeN, in.cutDir, true);
-        } else if (in.zone == HitZone::CoreSeal &&
+        } else if (!in.isBluntButtstock && in.zone == HitZone::CoreSeal &&
                    enemy.coreSealExposed() &&
                    bossCanExecute &&
                    (in.isThrust || in.profile.armor_pierce >= 0.45f || zs.seam_revealed || zs.integrity <= 0.f ||
@@ -2063,7 +2205,7 @@ struct SurgicalEncounter {
             totalSevers += 1;
             fluidDropsActive = std::min(kFluidDropBudget, fluidDropsActive + 24);
             spawnSeverVfx(enemy, HitZone::CoreSeal, zonePos, planeN, in.cutDir, true);
-        } else if (!zs.severed && zs.enabled && zs.integrity <= 0.f &&
+        } else if (!in.isBluntButtstock && !zs.severed && zs.enabled && zs.integrity <= 0.f &&
                    !(enemy.is_boss && in.zone == HitZone::CoreSeal && !enemy.coreSealExposed())) {
             // 3. Anatomical limb / bell sever with functional enemy degradation!
             zs.severed = true;
@@ -2121,9 +2263,9 @@ struct SurgicalEncounter {
                 case HitZone::Count:
                     break;
             }
-        } else if (flank) {
+        } else if (!in.isBluntButtstock && flank) {
             out.tag = "+FLANK SEVER";
-        } else if (crouchLeg) {
+        } else if (!in.isBluntButtstock && crouchLeg) {
             out.tag = "+LOW SEVER";
         }
 

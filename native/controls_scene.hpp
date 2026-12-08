@@ -100,8 +100,10 @@ public:
     std::optional<iron::Vec3> rifleLoadPortWorld(int hand) const;
     std::optional<iron::Vec3> weaponSupportGripWorld(int hand) const;
     std::optional<iron::Vec3> heldWeaponHiltWorld(int hand) const;
+    std::optional<iron::Vec3> heldWeaponHeadWorld(int hand) const;
     std::optional<iron::Vec3> heldWeaponTipWorld(int hand) const;
     std::optional<iron::Vec3> heldWeaponMuzzleWorld(int hand) const;
+    std::optional<iron::Vec3> heldWeaponButtstockWorld(int hand) const;
     std::optional<iron::Vec3> heldWeaponLoadSlotWorld(int hand) const;
     float heldWeaponBladeFlexM(int hand) const;
     bool mimicActive() const;
@@ -371,6 +373,34 @@ public:
     float cityStorageChestFrame() const;
     bool psxPlayerArmsLoaded() const;
     std::optional<iron::Vec3> psxPlayerArmSurfaceCentroid(int side, std::string_view surfaceName) const;
+    bool usesPsxPaperDoll() const;
+
+    // Secondary entry/exit confirmation, persistent floor map, atmospheric death screen,
+    // sword edge-alignment, thrown blade tracking, and progressive per-floor difficulty inspection.
+    bool cityGateConfirmReady() const;
+    bool dungeonEntranceLeaveConfirmReady() const;
+    bool confirmPrematureDungeonLeave();
+    size_t exploredRoomCount() const;
+    bool isRoomExplored(int roomIndex) const;
+    bool deathScreenActive() const;
+    float deathScreenProgress() const;
+    bool deathScreenLostPreviousTombstone() const;
+    int lastMeleeStrikeKind() const; // 0=none, 1=edge_slash, 2=point_stab, 3=flat_deflect, 4=buttstock_blunt
+    bool weaponThrown(int hand) const;
+    float thrownWeaponRemaining(int hand) const;
+    float thrownWeaponSpinAngle(int hand) const;
+    bool thrownWeaponAutoAimed(int hand) const;
+    float floorEnemyHpScale(int floor) const;
+    float floorEnemyLimbScale(int floor) const;
+    float floorEnemyDamageScale(int floor) const;
+    float floorEnemyAggressionScale(int floor) const;
+    float floorEnemyEliteChance(int floor) const;
+    int playerStamina() const;
+    int playerMaxStamina() const;
+    bool playerWounded(BodyPart part) const;
+    int disciplineExperience(int disciplineIndex) const;
+    int disciplineLevel(int disciplineIndex) const;
+    void setPlayerConditionForPreview(int staminaCur, int foodVal, int waterVal);
 private:
     struct State;
     std::unique_ptr<State> state;

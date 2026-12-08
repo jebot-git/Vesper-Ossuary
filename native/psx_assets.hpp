@@ -342,11 +342,14 @@ public:
     template <class Point,class Normal>
     size_t drawPosed(RelicBatches& out,const hands::Skeleton& rig,const hands::ArmPose& arm,
                      Point postPoint,Normal postNormal,bool reflected=false,
-                     Vec3 tint={1.f,1.f,1.f}) const {
+                     Vec3 tint={1.f,1.f,1.f},Vec3 skinCond={0.f,0.f,0.f}) const {
         if(arm.source==hands::Source::Lost)return 0u;
         std::vector<iron::WorldVertex> vertices;
         std::vector<Vec3> directions;
         size_t trianglesEmitted=0u;
+        const float fatigue=std::clamp(skinCond.x,0.f,1.f);
+        const float hunger=std::clamp(skinCond.y,0.f,1.f);
+        const float thirst=std::clamp(skinCond.z,0.f,1.f);
         for(size_t i=0;i<rest.size();++i){
             const auto& surface=model.surfaces()[i];
             const auto& pose=rest[i];
@@ -354,6 +357,19 @@ public:
             const auto& bone=arm.bones[size_t(joint)];
             const Vec3 restOrigin=rig.rest[size_t(sideIndex)][size_t(joint)];
             const bool stretchNormal=std::abs(bone.axialScale-1.f)>1e-4f && bone.axialScale>1e-3f;
+            // Pronounced diegetic skin markings baked directly onto the lit PSX MD3 skin vertices
+            // (zero floating emissive geometry):
+            // - Fatigue (stamina): dark bruised blue-violet branching venous cords along forearm/wrist/palm
+            // - Hunger: sallow gaunt ochre tone + darkened sunken tendon hollows across wrist/hand
+            // - Thirst: pale chalky-parched desaturation + crisp dry skin cracks & mottled flakes
+            const bool isForearmWristPalm=(joint==hands::Forearm || joint==hands::Wrist || joint==hands::Palm);
+            const float distalWeight=isForearmWristPalm?1.0f:0.80f;
+            const float sideSign=(sideIndex==0)?-1.f:1.f;
+            const Vec3 wristOrigin=rig.rest[size_t(sideIndex)][size_t(hands::Wrist)];
+            auto mix3=[](Vec3 a,Vec3 b,float w)->Vec3{
+                const float k=std::clamp(w,0.f,1.f);
+                return {a.x*(1.f-k)+b.x*k,a.y*(1.f-k)+b.y*k,a.z*(1.f-k)+b.z*k};
+            };
             vertices.resize(pose.positions.size());
             directions.resize(vertices.size());
             for(size_t j=0;j<vertices.size();++j){
@@ -365,7 +381,43 @@ public:
                     n=n+bone.restAxis*(along*(1.f/bone.axialScale-1.f));
                 }
                 const Vec3 worldN=iron::unit(iron::rotate(bone.pose.q,n),{0.f,1.f,0.f});
-                vertices[j]={postPoint(worldP),tint,surface.uv[j][0],surface.uv[j][1],1.f};
+                Vec3 vCol=tint;
+                if(fatigue>0.01f || hunger>0.01f || thirst>0.01f){
+                    // Coordinates centered at the wrist bind joint (symmetric across left/right arms)
+                    const Vec3 rel{ (bindP.x-wristOrigin.x)*sideSign,
+                                     bindP.y-wristOrigin.y,
+                                     bindP.z-wristOrigin.z };
+                    // 1. Hunger: sallow gaunt ochre wash + sunken darkened dorsal/wrist tendon troughs
+                    if(hunger>0.01f){
+                        const float wash=hunger*0.48f*distalWeight;
+                        vCol=mix3(vCol,{0.78f,0.58f,0.22f},wash);
+                        const float rib=0.5f+0.5f*std::sin(rel.x*115.f+rel.z*26.f);
+                        const float hollow=std::pow(std::clamp(1.f-rib,0.f,1.f),2.4f);
+                        const float dorsalMask=std::clamp(0.45f+0.55f*(n.y+0.35f),0.25f,1.f);
+                        vCol=mix3(vCol,{0.24f,0.16f,0.06f},hunger*0.62f*hollow*dorsalMask*distalWeight);
+                    }
+                    // 2. Thirst: chalky parched pallor + crisp dry-crack fissure network & pale flakes
+                    if(thirst>0.01f){
+                        const float wash=thirst*0.42f*distalWeight;
+                        vCol=mix3(vCol,{0.78f,0.84f,0.84f},wash);
+                        const float c1=std::abs(std::sin(rel.x*88.f+rel.z*72.f+std::sin(rel.y*64.f)*0.8f));
+                        const float c2=std::abs(std::cos(rel.x*64.f-rel.z*96.f+rel.y*48.f));
+                        const float crack=std::pow(std::clamp(1.f-std::min(c1,c2)*2.6f,0.f,1.f),1.8f);
+                        const float flake=std::pow(std::clamp(c1*c2,0.f,1.f),1.4f);
+                        vCol=mix3(vCol,{1.14f,1.18f,1.16f},thirst*0.50f*flake*distalWeight);
+                        vCol=mix3(vCol,{0.28f,0.22f,0.20f},thirst*0.72f*crack*distalWeight);
+                    }
+                    // 3. Stamina / Fatigue: deep bruised blue-violet branching venous cords along forearm/wrist/hand
+                    if(fatigue>0.01f){
+                        const float wash=fatigue*0.36f*distalWeight;
+                        vCol=mix3(vCol,{0.50f,0.38f,0.68f},wash);
+                        const float vPath1=std::abs(rel.x*68.f+std::sin(rel.z*34.f+rel.y*22.f)*0.85f-0.35f);
+                        const float vPath2=std::abs((rel.x+rel.z*0.38f)*74.f-std::cos(rel.z*28.f)*0.75f+0.42f);
+                        const float vCord=std::max(std::exp(-vPath1*vPath1*5.5f),std::exp(-vPath2*vPath2*6.0f));
+                        vCol=mix3(vCol,{0.14f,0.08f,0.36f},fatigue*0.86f*vCord*distalWeight);
+                    }
+                }
+                vertices[j]={postPoint(worldP),vCol,surface.uv[j][0],surface.uv[j][1],1.f};
                 directions[j]=postNormal(worldP,worldN);
             }
             auto& mesh=out.meshes[skins[i]];
@@ -531,6 +583,8 @@ public:
     const RelicWeapon& grimoire()const{return pickup("grimoire");}
     bool hasParchmentMap()const{return hasPickup("parchment_map");}
     const RelicWeapon& parchmentMap()const{return pickup("parchment_map");}
+    bool hasPaperDoll()const{return hasPickup("paper_doll");}
+    const RelicWeapon& paperDoll()const{return pickup("paper_doll");}
     bool hasProp(const std::string& id)const{return propRows.contains(id);}
     const RelicWeapon& prop(const std::string& id)const{return load(root,psxPropPath,propRows,props,id);}
     bool hasDecorations()const{return !decorRows.empty();}

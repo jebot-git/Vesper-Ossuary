@@ -596,6 +596,18 @@ class CityLayout {
             };
             d.hasFountainCourt = true;
             d.fountainCenter = toWorld(-hu_ - sw * 0.54f, 0.f, 0.08f);
+
+            // Dedicated grounded 20-Slot City Storage Chest Sanctuary on the raised South plaza
+            // apron (relocated out of District 4 Ossuary Gate Forecourt!): strictly clear of
+            // physical walking lanes, open gates, and all 12 MD3 city props even at 1.40x2.20 m,
+            // with comfortable 0.38 m arm reach from storageChestStandPos!
+            const float chestU = -0.72f * hu_;
+            const float chestV = hv_ + 0.24f;
+            d.hasStorageChest = true;
+            d.storageChestPos = toWorld(chestU, chestV, 0.08f);
+            d.storageChestForward = dirToWorld(0.f, -1.f);
+            d.storageChestStandPos = toWorld(chestU, hv_ - 0.14f, 0.f);
+
             d.defaultSpawn = toWorld(uLane, -0.58f * hv_);
             d.defaultLookDir = iron::unit(dirToWorld(-0.78f, 0.58f));
             finalizeDistrict(d, {&d.room.entry, &d.room.exit}, visualExtra);
@@ -725,15 +737,9 @@ class CityLayout {
                 d.floorGates[size_t(f)] = fg;
             }
 
-            // Dedicated grounded 20-Slot City Storage Chest Anchor on the raised South sanctuary
-            // apron: strictly clear of physical walking lanes & open gates even at 1.40x2.20 m,
-            // with comfortable 0.38 m arm reach from storageChestStandPos!
-            const float chestU = -0.72f * hu_;
-            const float chestV = hv_ + 0.24f;
-            d.hasStorageChest = true;
-            d.storageChestPos = toWorld(chestU, chestV, 0.08f);
-            d.storageChestForward = dirToWorld(0.f, -1.f);
-            d.storageChestStandPos = toWorld(chestU, hv_ - 0.14f, 0.f);
+            // District 4 stays clean and dedicated exclusively to the Ossuary Dungeon
+            // Entry Gate and Floor Steles I..VIII (20-Slot Storage Chest lives in District 2).
+            d.hasStorageChest = false;
 
             d.defaultSpawn = toWorld(uLane, 0.f);
             d.defaultLookDir = dirToWorld(-1.f, 0.f);
@@ -898,15 +904,17 @@ public:
     static constexpr int encounterCount() noexcept { return 0; }
     static constexpr int enemyCount() noexcept { return 0; }
 
-    // City Hub Ossuary Gate Area & 20-Slot Storage Chest anchors (District 4).
-    static constexpr int storageChestDistrict() noexcept { return int(DistrictKind::OssuaryGate); }
+    // Dedicated City Storage Sanctuary (District 2: Cathedral Cistern Plaza) &
+    // Ossuary Dungeon Gate Forecourt (District 4: Floor Steles I..VIII + Portal).
+    static constexpr int storageChestDistrict() noexcept { return int(DistrictKind::CisternPlaza); }
+    static constexpr int ossuaryGateDistrict() noexcept { return int(DistrictKind::OssuaryGate); }
     Vec3 storageChestPos() const noexcept { return districts_[storageChestDistrict()].storageChestPos; }
     Vec3 storageChestForward() const noexcept { return districts_[storageChestDistrict()].storageChestForward; }
     Vec3 storageChestStandPos() const noexcept { return districts_[storageChestDistrict()].storageChestStandPos; }
-    const std::array<FloorGateAnchor, 8>& floorGates() const noexcept { return districts_[storageChestDistrict()].floorGates; }
-    Vec3 dungeonEntryPortalPos() const noexcept { return districts_[storageChestDistrict()].ossuaryPortalTriggerCenter; }
-    Vec3 dungeonEntryPortalInward() const noexcept { return districts_[storageChestDistrict()].ossuaryPortalInward; }
-    float dungeonEntryPortalTriggerRadius() const noexcept { return districts_[storageChestDistrict()].ossuaryPortalTriggerRadius; }
+    const std::array<FloorGateAnchor, 8>& floorGates() const noexcept { return districts_[ossuaryGateDistrict()].floorGates; }
+    Vec3 dungeonEntryPortalPos() const noexcept { return districts_[ossuaryGateDistrict()].ossuaryPortalTriggerCenter; }
+    Vec3 dungeonEntryPortalInward() const noexcept { return districts_[ossuaryGateDistrict()].ossuaryPortalInward; }
+    float dungeonEntryPortalTriggerRadius() const noexcept { return districts_[ossuaryGateDistrict()].ossuaryPortalTriggerRadius; }
 
     // Pure 1:1 rigid stage-to-world transform (matching controls_xr.cpp / dungeon_layout.hpp).
     Vec3 stageToWorld(Vec3 stage) const noexcept {

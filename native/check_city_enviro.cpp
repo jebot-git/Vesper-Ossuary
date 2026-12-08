@@ -740,12 +740,15 @@ void verifyOssuaryGateStorageAndVolumetrics(const std::filesystem::path& root) {
                 require(!run.isFloorUnlocked(f), "Floors II..VIII must start locked");
             }
             require(run.selectedFloor() == 0, "Selected floor must default to Floor 1 (0)");
-            require(run.storageChestDistrict() == int(DistrictKind::OssuaryGate),
-                    "Storage chest must anchor in Ossuary Gate Forecourt (District 4)");
+            require(run.storageChestDistrict() != int(DistrictKind::OssuaryGate),
+                    "Storage chest must be relocated OUT of District 4 (Ossuary Gate Forecourt)");
+            require(run.storageChestDistrict() == int(DistrictKind::CisternPlaza),
+                    "Storage chest must anchor in District 2 (Cathedral Cistern Plaza sanctuary)");
 
             run.enterDistrict(int(DistrictKind::OssuaryGate));
             const auto& d = run.layout().current();
-            require(d.hasOssuaryPortal && d.hasStorageChest, "District 4 missing Ossuary Portal or Storage Chest anchor");
+            require(d.hasOssuaryPortal && !d.hasStorageChest,
+                    "District 4 must hold Ossuary Portal exclusively with NO Storage Chest");
 
             // 1. Dungeon Entry Portal trigger sits strictly inside walkable forecourt.
             const Vec3 trig = run.dungeonEntryPortalPos();
@@ -774,17 +777,33 @@ void verifyOssuaryGateStorageAndVolumetrics(const std::filesystem::path& root) {
                 }
             }
 
-            // 3. Dedicated 20-Slot City Storage Chest anchor sits grounded off-aisle, clear of walking
-            //    lanes & open gates, and comfortably reachable from storageChestStandPos even at 1.40x2.20 m!
+            // 3. Dedicated 20-Slot City Storage Chest Sanctuary in District 2 (Cathedral Cistern Plaza):
+            //    grounded off-aisle on its raised sanctuary dais with a warm radial lantern halo,
+            //    clear of walking lanes, open gates, and all 12 MD3 city props even at 1.40x2.20 m!
+            run.enterDistrict(run.storageChestDistrict());
+            const auto& dChest = run.layout().current();
+            require(dChest.hasStorageChest && !dChest.hasOssuaryPortal,
+                    "Storage Chest Sanctuary district must have hasStorageChest and NO Ossuary Portal");
             const Vec3 sc = run.storageChestPos();
             const Vec3 scStand = run.storageChestStandPos();
-            require(!d.room.walkable({sc.x, 0.f, sc.z}), "Storage Chest anchor intrudes into walkable aisle");
-            require(d.onVisualFloor({sc.x, 0.f, sc.z}), "Storage Chest anchor outside visual sanctuary dais");
-            require(d.room.walkable({scStand.x, 0.f, scStand.z}), "Storage Chest standPosition not walkable");
+            require(!dChest.room.walkable({sc.x, 0.f, sc.z}), "Storage Chest anchor intrudes into walkable aisle");
+            require(dChest.onVisualFloor({sc.x, 0.f, sc.z}), "Storage Chest anchor outside visual sanctuary dais");
+            require(dChest.room.walkable({scStand.x, 0.f, scStand.z}), "Storage Chest standPosition not walkable");
             const float chestReach = std::hypot(sc.x - scStand.x, sc.z - scStand.z);
             require(chestReach >= 0.20f && chestReach <= 0.48f, "Storage Chest outside comfortable VR reach");
-            require(prop_detail::minPathDistXZ(d.room.path, sc) >= 0.40f, "Storage Chest crowds street centerline");
-            for (const auto& p : run.districtProps(int(DistrictKind::OssuaryGate))) {
+            require(prop_detail::minPathDistXZ(dChest.room.path, sc) >= 0.40f, "Storage Chest crowds street centerline");
+            // Verify warm radial lantern halo emits above the sanctuary dais in District 2!
+            bool hasSanctuaryHalo = false;
+            for (const auto& v : run.art().volumetric) {
+                if (std::abs(v.textured - 14.f) < 0.5f &&
+                    std::hypot(v.position.x - sc.x, v.position.z - sc.z) < 0.85f &&
+                    v.position.y > 1.3f) {
+                    hasSanctuaryHalo = true;
+                    break;
+                }
+            }
+            require(hasSanctuaryHalo, "Storage Chest Sanctuary missing warm radial volumetric lantern halo");
+            for (const auto& p : run.districtProps(run.storageChestDistrict())) {
                 const float dProp = std::hypot(p.position.x - sc.x, p.position.z - sc.z);
                 const float fullRad = run.catalog().meta(p.id).footprintRadius * p.scale;
                 require(dProp >= std::max(0.45f, fullRad + 0.54f),
@@ -792,7 +811,8 @@ void verifyOssuaryGateStorageAndVolumetrics(const std::filesystem::path& root) {
                         std::to_string(dProp) + " m, req>=" + std::to_string(fullRad + 0.54f) + " m)");
             }
 
-            // 4. Verify dynamic unlock & floor selection updates CityArt & DungeonArt mirror cleanly.
+            // 4. Verify dynamic unlock & floor selection updates CityArt & DungeonArt mirror cleanly on District 4.
+            run.enterDistrict(int(DistrictKind::OssuaryGate));
             const uint64_t rev0 = run.artRevision();
             const size_t vol0 = run.art().volumetric.size();
             require(vol0 > 0 && run.dungeonArt().volumetric.size() == vol0,

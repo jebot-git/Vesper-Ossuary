@@ -87,7 +87,34 @@
         "skins/hourhand_rapier.tga"
       ],
       "md3_sha256": "a452469e8323f312b3c11bb75770d045c783082487fd2b97710c7d329849d8e7",
-      "skin_sha256": "d057247cc69d0903667d9782c7e002c0a1441da4d4bfa4e12bb0d0cad8430f1f"
+      "skin_sha256": "d057247cc69d0903667d9782c7e002c0a1441da4d4bfa4e12bb0d0cad8430f1f",
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "double_edged": true,
+      "tip_dir": [
+        -0.0056,
+        0.001,
+        -1.0
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        1.0,
+        0.0056,
+        0.001
+      ],
+      "reach_m": 0.7525
     },
     {
       "slot_id": "last_processional",
@@ -144,7 +171,34 @@
         "skins/last_processional.tga"
       ],
       "md3_sha256": "f97631249b53f84bdc654b9b55d11f629217f2305b5dd5f0b6f384c52331790f",
-      "skin_sha256": "1283d6e866a3aac4d8c2c6bc70307721cd78d3f996c4d471c2580dccb8a18266"
+      "skin_sha256": "1283d6e866a3aac4d8c2c6bc70307721cd78d3f996c4d471c2580dccb8a18266",
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "double_edged": true,
+      "tip_dir": [
+        0.0022,
+        -0.0432,
+        -0.9991
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        0.9991,
+        -0.0022,
+        -0.0432
+      ],
+      "reach_m": 0.7522
     },
     {
       "slot_id": "pallid_moon",
@@ -201,7 +255,34 @@
         "skins/pallid_moon.tga"
       ],
       "md3_sha256": "19d8450ae4e96506944d84c2386edd277acb2cf39e2db4745a126448bd80e72d",
-      "skin_sha256": "49fc57d5ae908b0f9b7cba92c37d8c53470298e20393563a78311020e15083ab"
+      "skin_sha256": "49fc57d5ae908b0f9b7cba92c37d8c53470298e20393563a78311020e15083ab",
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "double_edged": false,
+      "tip_dir": [
+        0.0117,
+        0.2582,
+        -0.966
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        0.966,
+        -0.0117,
+        0.2582
+      ],
+      "reach_m": 0.6823
     },
     {
       "slot_id": "sainted_sabre",
@@ -258,7 +339,34 @@
         "skins/sainted_sabre.tga"
       ],
       "md3_sha256": "d6dae270b2c2b155717664d21316bc02086b499ab52127c80364b75e7e16e482",
-      "skin_sha256": "e580ebb89cfa8c24d81b5cbcdf790ac02deb4356a00226fe6d39b5303a225334"
+      "skin_sha256": "e580ebb89cfa8c24d81b5cbcdf790ac02deb4356a00226fe6d39b5303a225334",
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "double_edged": false,
+      "tip_dir": [
+        0.0,
+        0.1844,
+        -0.9829
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        0.9829,
+        0.0,
+        0.1844
+      ],
+      "reach_m": 0.7649
     },
     {
       "slot_id": "twilight_shear",
@@ -315,7 +423,34 @@
         "skins/twilight_shear.tga"
       ],
       "md3_sha256": "c95ab5dc369c16d4637e951a72e0b32f660d072663907833ca08a0d9e597f966",
-      "skin_sha256": "34d0b39de0841539951d7477a5193531bd96b1a38e91147ba86799b4963c2e5f"
+      "skin_sha256": "34d0b39de0841539951d7477a5193531bd96b1a38e91147ba86799b4963c2e5f",
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "double_edged": true,
+      "tip_dir": [
+        -0.012,
+        -0.0151,
+        -0.9998
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        0.9998,
+        0.012,
+        -0.0151
+      ],
+      "reach_m": 0.7094
     },
     {
       "slot_id": "vestry_shard",
@@ -372,366 +507,886 @@
         "skins/vestry_shard.tga"
       ],
       "md3_sha256": "369235160d139d0d3880995f1c30a04467206278f594b2fc324edec9c4cad0ab",
-      "skin_sha256": "10a6d99252b49ba9d1855b189c358a6901415228f6618ee122dfa891455395e0"
+      "skin_sha256": "10a6d99252b49ba9d1855b189c358a6901415228f6618ee122dfa891455395e0",
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "double_edged": true,
+      "tip_dir": [
+        -0.0196,
+        0.0239,
+        -0.9995
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        0.9995,
+        0.0196,
+        0.0239
+      ],
+      "reach_m": 0.6552
     },
     {
       "slot_id": "bone_ladder",
-      "label": "Bone Ladder",
-      "night_study_id": "caisson_gaff_halberd",
-      "night_study_label": "Caisson Gaff-Halberd",
+      "label": "Verdigris Winged Lance",
+      "legacy_label": "Bone Ladder",
+      "protogun_id": "polearm_04_lanc",
+      "archetype": "Barbed Gothic Winged War Spear / Lance",
       "class": "polearm",
+      "balance_family": "halberd",
       "model": "models/polearm/bone_ladder.md3",
-      "frames": 1,
-      "fps": 30,
+      "frames": 24,
+      "fps": 15,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
         "tag_muzzle"
       ],
       "mechanism": null,
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "extend_pole"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "lanc.glb",
+      "source_sha256": "5818045100ea187c7491ef92e59a359384c2a5d83a0f49dc54280468ee4a53ea",
+      "vertices": 1751,
+      "triangles": 1550,
+      "surfaces": 1,
+      "length_m": 1.52,
+      "total_length_m": 1.52,
+      "hilt_span_m": 0.4104,
+      "flex_start_m": 0.4104,
+      "support_x_m": 0.3344,
+      "head_x_m": 0.5928,
+      "distal_length_m": 0.6992,
+      "reach_m": 1.1099,
+      "tip_pos_m": [
+        1.1096,
+        0.0001,
+        0.0247
       ],
-      "source_page": "https://opengameart.org/content/single-blade",
-      "source_file": "single-blade/slashing_spear.obj",
-      "source_sha256": "059adc7a8aa54fed4c51de4b5e412137eb883ff1ba7ee799976e2886d6587037",
-      "source_pages": [
-        "https://opengameart.org/content/single-blade"
+      "muzzle_pos_m": [
+        1.1096,
+        0.0001,
+        0.0247
       ],
-      "source_files": [
-        "single-blade/slashing_spear.obj"
+      "blade_shape": "winged_lance",
+      "double_edged": true,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.5928
       ],
-      "source_sha256s": {
-        "single-blade/slashing_spear.obj": "059adc7a8aa54fed4c51de4b5e412137eb883ff1ba7ee799976e2886d6587037"
+      "blade_tip_native": [
+        -0.00013,
+        0.02468,
+        -1.1096
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.3344
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.5928
+      ],
+      "tag_tip_native": [
+        -0.00013,
+        0.02468,
+        -1.1096
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_native": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "tip_stab_dir_md3": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 185,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 11.62
       },
-      "source_objects": [
-        "shaft",
-        "blade1"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/single-blade",
-          "source_file": "single-blade/slashing_spear.obj",
-          "source_sha256": "059adc7a8aa54fed4c51de4b5e412137eb883ff1ba7ee799976e2886d6587037",
-          "source_objects": [
-            "shaft",
-            "blade1"
-          ],
-          "triangles": 1164
-        }
-      ],
-      "triangles": 2268,
-      "surfaces": 3,
-      "length_m": 1.3830000342178344,
       "skins": [
-        "skins/439ffc5338cfa9fcf8a1.tga",
-        "skins/d9d766697b13f1ae15e9.tga"
+        "skins/bone_ladder.tga"
       ],
-      "md3_sha256": "d4b0e60367c71f6388c925df3ba3e169bc07dd7a3d5dfc563ebb3e12c3c0970c"
+      "md3_sha256": "c951a8b3c096906da48a5ce3ae1954fa2b53f2f13f8130554a5f639f11f263ca",
+      "skin_sha256": "181a5544ed84f81265aa90ff0a1dee38b12fba7ca2b85fce6f50bd4fcb760314"
     },
     {
       "slot_id": "merchant_scales",
-      "label": "Merchant's Scales",
-      "night_study_id": "meridian_halberd",
-      "night_study_label": "Meridian Transit Halberd",
+      "label": "Ossuary War Scythe",
+      "legacy_label": "Merchant's Scales",
+      "protogun_id": "polearm_01_scythe",
+      "archetype": "Sweeping Gothic War Scythe",
       "class": "polearm",
+      "balance_family": "scythe",
       "model": "models/polearm/merchant_scales.md3",
-      "frames": 1,
-      "fps": 30,
+      "frames": 24,
+      "fps": 15,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
         "tag_muzzle"
       ],
       "mechanism": null,
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "extend_pole"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "scythe.glb",
+      "source_sha256": "bc866d006bfb13e699b163c3d086558dab3473c546e766157a0a43ec5efeffc6",
+      "vertices": 1736,
+      "triangles": 1665,
+      "surfaces": 1,
+      "length_m": 1.44,
+      "total_length_m": 1.44,
+      "hilt_span_m": 0.4176,
+      "flex_start_m": 0.4176,
+      "support_x_m": 0.3456,
+      "head_x_m": 0.6048,
+      "distal_length_m": 0.6624,
+      "reach_m": 1.0816,
+      "tip_pos_m": [
+        0.6105,
+        -0.0044,
+        -0.5537
       ],
-      "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
-      "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/scythe.obj",
-      "source_sha256": "f4e2e2b828d04939528aca7f90daac5b12f32624193225d576f0ba841fd67223",
-      "source_pages": [
-        "https://opengameart.org/content/kutejnikovs-weapons-3d"
+      "muzzle_pos_m": [
+        1.08,
+        0.003,
+        0.0595
       ],
-      "source_files": [
-        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/scythe.obj"
+      "blade_shape": "hooked_scythe",
+      "double_edged": false,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.6048
       ],
-      "source_sha256s": {
-        "kutejnikovs-weapons-3d/extracted/weapons_5.zip/scythe.obj": "f4e2e2b828d04939528aca7f90daac5b12f32624193225d576f0ba841fd67223"
+      "blade_tip_native": [
+        0.00445,
+        -0.55366,
+        -0.61045
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.3456
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.6048
+      ],
+      "tag_tip_native": [
+        0.00445,
+        -0.55366,
+        -0.61045
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        -0.4838,
+        0.8752
+      ],
+      "tip_dir_native": [
+        0.0,
+        -0.4838,
+        0.8752
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        -0.4838,
+        0.8752
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        -0.8752,
+        0.0,
+        -0.4838
+      ],
+      "tip_stab_dir_md3": [
+        -0.8752,
+        0.0,
+        -0.4838
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 232,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 11.43
       },
-      "source_objects": [
-        "scythe"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/kutejnikovs-weapons-3d",
-          "source_file": "kutejnikovs-weapons-3d/extracted/weapons_5.zip/scythe.obj",
-          "source_sha256": "f4e2e2b828d04939528aca7f90daac5b12f32624193225d576f0ba841fd67223",
-          "source_objects": [
-            "scythe"
-          ],
-          "triangles": 188
-        }
-      ],
-      "triangles": 392,
-      "surfaces": 2,
-      "length_m": 1.0710000038719176,
       "skins": [
-        "skins/1130f2aac493dcd05e40.tga",
-        "skins/439ffc5338cfa9fcf8a1.tga"
+        "skins/merchant_scales.tga"
       ],
-      "md3_sha256": "356997774215e217aca7d96e1d620e52e800c013704d79c8abb36fcc38c5da94"
+      "md3_sha256": "a5c570024f86cbeafba0e19f2fcfbc77702c7fc33fd2c080578a8864aae587fa",
+      "skin_sha256": "162e8a0d304898decd6e06dda3c048a93b00434ede516498cf61636ff85a612e"
     },
     {
       "slot_id": "mourning_oar",
-      "label": "Mourning Oar",
-      "night_study_id": "pruning_crown_halberd",
-      "night_study_label": "Pruning-Crown Halberd",
+      "label": "Oxblood Flamberge Glaive",
+      "legacy_label": "Mourning Oar",
+      "protogun_id": "polearm_06_flam",
+      "archetype": "Sinuous Crimson-Veined Flamberge Glaive",
       "class": "polearm",
+      "balance_family": "scythe",
       "model": "models/polearm/mourning_oar.md3",
-      "frames": 1,
-      "fps": 30,
+      "frames": 24,
+      "fps": 15,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
         "tag_muzzle"
       ],
       "mechanism": null,
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "extend_pole"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "flam.glb",
+      "source_sha256": "509bd23d6d7466b276bb1d5f14e63d404159582fa9205e92adbc84f1d2718ffa",
+      "vertices": 1358,
+      "triangles": 1255,
+      "surfaces": 1,
+      "length_m": 1.44,
+      "total_length_m": 1.44,
+      "hilt_span_m": 0.4032,
+      "flex_start_m": 0.4032,
+      "support_x_m": 0.3168,
+      "head_x_m": 0.5328,
+      "distal_length_m": 0.8064,
+      "reach_m": 1.2224,
+      "tip_pos_m": [
+        1.2077,
+        0.0005,
+        0.1887
       ],
-      "source_page": "https://opengameart.org/content/double-blade",
-      "source_file": "double-blade/extracted/double_blade.zip/double blade.blend",
-      "source_sha256": "2bb69194c0864e1814da29ba50e077f3e3e3a32a5ba5f099c9de622abd7780cc",
-      "source_pages": [
-        "https://opengameart.org/content/double-blade"
+      "muzzle_pos_m": [
+        1.2077,
+        0.0005,
+        0.1887
       ],
-      "source_files": [
-        "double-blade/extracted/double_blade.zip/double blade.blend"
+      "blade_shape": "curved_glaive",
+      "double_edged": false,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.5328
       ],
-      "source_sha256s": {
-        "double-blade/extracted/double_blade.zip/double blade.blend": "2bb69194c0864e1814da29ba50e077f3e3e3a32a5ba5f099c9de622abd7780cc"
+      "blade_tip_native": [
+        -0.00051,
+        0.18873,
+        -1.20774
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.3168
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.5328
+      ],
+      "tag_tip_native": [
+        -0.00051,
+        0.18873,
+        -1.20774
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        0.2693,
+        -0.9631
+      ],
+      "tip_dir_native": [
+        0.0,
+        0.2693,
+        -0.9631
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        0.2693,
+        -0.9631
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        0.9631,
+        0.0,
+        0.2693
+      ],
+      "tip_stab_dir_md3": [
+        0.9631,
+        0.0,
+        0.2693
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 168,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 14.05
       },
-      "source_objects": [
-        "shaft",
-        "blade1",
-        "blade2"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/double-blade",
-          "source_file": "double-blade/extracted/double_blade.zip/double blade.blend",
-          "source_sha256": "2bb69194c0864e1814da29ba50e077f3e3e3a32a5ba5f099c9de622abd7780cc",
-          "source_objects": [
-            "shaft",
-            "blade1",
-            "blade2"
-          ],
-          "triangles": 1500
-        }
-      ],
-      "triangles": 2408,
-      "surfaces": 2,
-      "length_m": 1.2280000448226929,
       "skins": [
-        "skins/d9d766697b13f1ae15e9.tga"
+        "skins/mourning_oar.tga"
       ],
-      "md3_sha256": "54da77bf4c905b0e5743baffc47768a103cf757a40a802c272cd882b4883f2fa"
+      "md3_sha256": "3cffbb8ea67f6622599b7fc1096c329791f52157beb7b768277c6b45a535a4bc",
+      "skin_sha256": "b19fb39f2870efb6881109285ef025fcabe1b969638566b1f5650eb3499d522b"
     },
     {
       "slot_id": "requiem_crook",
-      "label": "Requiem Crook",
-      "night_study_id": "kiln_peel_glaive",
-      "night_study_label": "Kiln-Peel Glaive",
+      "label": "Sun-Cross Naginata",
+      "legacy_label": "Requiem Crook",
+      "protogun_id": "polearm_05_yagi",
+      "archetype": "Curved Gothic Naginata / Sun-Guard Glaive",
       "class": "polearm",
+      "balance_family": "scythe",
       "model": "models/polearm/requiem_crook.md3",
-      "frames": 1,
-      "fps": 30,
+      "frames": 24,
+      "fps": 15,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
         "tag_muzzle"
       ],
       "mechanism": null,
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "extend_pole"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "yagi.glb",
+      "source_sha256": "140bc57f1a13e1cdb506913b5cfd2c916bf4886d7c557beb6c621b6834cec760",
+      "vertices": 1912,
+      "triangles": 1557,
+      "surfaces": 1,
+      "length_m": 1.44,
+      "total_length_m": 1.44,
+      "hilt_span_m": 0.4176,
+      "flex_start_m": 0.4176,
+      "support_x_m": 0.3312,
+      "head_x_m": 0.6624,
+      "distal_length_m": 0.648,
+      "reach_m": 1.0675,
+      "tip_pos_m": [
+        1.0656,
+        0.0068,
+        0.0632
       ],
-      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-      "source_pages": [
-        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      "muzzle_pos_m": [
+        1.0656,
+        0.0068,
+        0.0632
       ],
-      "source_files": [
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      "blade_shape": "curved_naginata",
+      "double_edged": false,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.6624
       ],
-      "source_sha256s": {
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      "blade_tip_native": [
+        -0.00676,
+        0.06317,
+        -1.0656
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.3312
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.6624
+      ],
+      "tag_tip_native": [
+        -0.00676,
+        0.06317,
+        -1.0656
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        0.1548,
+        -0.9879
+      ],
+      "tip_dir_native": [
+        0.0,
+        0.1548,
+        -0.9879
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        0.1548,
+        -0.9879
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        0.9879,
+        0.0,
+        0.1548
+      ],
+      "tip_stab_dir_md3": [
+        0.9879,
+        0.0,
+        0.1548
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 176,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 11.6
       },
-      "source_objects": [
-        "weapon_throw_hatchet"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-          "source_objects": [
-            "weapon_throw_hatchet"
-          ],
-          "triangles": 92
-        }
-      ],
-      "triangles": 386,
-      "surfaces": 2,
-      "length_m": 1.3210000300979614,
       "skins": [
-        "skins/439ffc5338cfa9fcf8a1.tga",
-        "skins/e141a67a065d5980bc1d.tga"
+        "skins/requiem_crook.tga"
       ],
-      "md3_sha256": "af3864e5c055c61f59ed9955ec83348583f3025721f2864036cdf89164220c09"
+      "md3_sha256": "594431ce303aaecdf4c2052a01aca78da04b51e8cc84b38d626f735d917d316e",
+      "skin_sha256": "3b21f72f0ae7fb47787720e53e9b28103c58755d7fee6f27c3483f69215c24fc"
     },
     {
       "slot_id": "sunken_abbot",
-      "label": "Proscenium Shear-Halberd",
-      "night_study_id": "proscenium_halberd",
-      "night_study_label": "Proscenium Shear-Halberd",
+      "label": "Abbey Crown Halberd",
+      "legacy_label": "Proscenium Shear-Halberd",
+      "protogun_id": "polearm_02_halb",
+      "archetype": "Heavy Gothic Axe-Fluke-Spear Halberd",
       "class": "polearm",
+      "balance_family": "halberd",
       "model": "models/polearm/sunken_abbot.md3",
-      "frames": 1,
-      "fps": 30,
+      "frames": 24,
+      "fps": 15,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
         "tag_muzzle"
       ],
       "mechanism": null,
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "extend_pole"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "halb.glb",
+      "source_sha256": "8673f80f1b974eef52acd968a6a251ca8e56e73610c9ea61bb602ed98e279fd4",
+      "vertices": 1234,
+      "triangles": 1604,
+      "surfaces": 1,
+      "length_m": 1.5,
+      "total_length_m": 1.5,
+      "hilt_span_m": 0.42,
+      "flex_start_m": 0.42,
+      "support_x_m": 0.345,
+      "head_x_m": 0.585,
+      "distal_length_m": 0.705,
+      "reach_m": 1.1255,
+      "tip_pos_m": [
+        1.125,
+        -0.006,
+        0.0326
       ],
-      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-      "source_pages": [
-        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      "muzzle_pos_m": [
+        1.125,
+        -0.006,
+        0.0326
       ],
-      "source_files": [
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      "blade_shape": "halberd_axe_spear",
+      "double_edged": true,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.585
       ],
-      "source_sha256s": {
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      "blade_tip_native": [
+        0.00595,
+        0.03262,
+        -1.125
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.345
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.585
+      ],
+      "tag_tip_native": [
+        0.00595,
+        0.03262,
+        -1.125
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_native": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "tip_stab_dir_md3": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 199,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 10.73
       },
-      "source_objects": [
-        "weapon_slash_axe"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-          "source_objects": [
-            "weapon_slash_axe"
-          ],
-          "triangles": 92
-        }
-      ],
-      "triangles": 388,
-      "surfaces": 2,
-      "length_m": 1.370000000667572,
       "skins": [
-        "skins/439ffc5338cfa9fcf8a1.tga",
-        "skins/e141a67a065d5980bc1d.tga"
+        "skins/sunken_abbot.tga"
       ],
-      "md3_sha256": "e842c8e298a544d360c7cfcfe33c51c1c32ae205bac37de89683a7d0289ed303"
+      "md3_sha256": "09733ccf255bbc5846002ef2ee3374de46fcbf17b2dd42de0878703053df77be",
+      "skin_sha256": "ea3bf887ae65d9720640256dd5464bd98e4f8375b3f59ab4adf11a7790f25ba2"
     },
     {
       "slot_id": "tithe_chisel",
-      "label": "Tithe Chisel",
-      "night_study_id": "imposition_glaive",
-      "night_study_label": "Imposition Glaive",
+      "label": "Brass-Hafted Bardiche",
+      "legacy_label": "Tithe Chisel",
+      "protogun_id": "polearm_03_axe",
+      "archetype": "Heavy Bearded Gothic Poleaxe / Bardiche",
       "class": "polearm",
+      "balance_family": "halberd",
       "model": "models/polearm/tithe_chisel.md3",
-      "frames": 1,
-      "fps": 30,
+      "frames": 24,
+      "fps": 15,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
         "tag_muzzle"
       ],
       "mechanism": null,
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "extend_pole"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "axe.glb",
+      "source_sha256": "f509546b9e71d8ca894bdda1ba8a22a0b33a018eec1ad1af04585f7c4d726919",
+      "vertices": 2083,
+      "triangles": 1780,
+      "surfaces": 1,
+      "length_m": 1.46,
+      "total_length_m": 1.46,
+      "hilt_span_m": 0.4088,
+      "flex_start_m": 0.4088,
+      "support_x_m": 0.3358,
+      "head_x_m": 0.5548,
+      "distal_length_m": 0.7008,
+      "reach_m": 1.1116,
+      "tip_pos_m": [
+        1.1096,
+        -0.001,
+        0.0662
       ],
-      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-      "source_pages": [
-        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
+      "muzzle_pos_m": [
+        1.1096,
+        -0.001,
+        0.0662
       ],
-      "source_files": [
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
+      "blade_shape": "bearded_bardiche",
+      "double_edged": false,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.5548
       ],
-      "source_sha256s": {
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
+      "blade_tip_native": [
+        0.00096,
+        0.06624,
+        -1.1096
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.3358
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.5548
+      ],
+      "tag_tip_native": [
+        0.00096,
+        0.06624,
+        -1.1096
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        0.1185,
+        -0.9929
+      ],
+      "tip_dir_native": [
+        0.0,
+        0.1185,
+        -0.9929
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        0.1185,
+        -0.9929
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        0.9929,
+        0.0,
+        0.1185
+      ],
+      "tip_stab_dir_md3": [
+        0.9929,
+        0.0,
+        0.1185
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 210,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 10.64
       },
-      "source_objects": [
-        "weapon_throw_pilum"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-          "source_objects": [
-            "weapon_throw_pilum"
-          ],
-          "triangles": 22
-        }
-      ],
-      "triangles": 214,
-      "surfaces": 2,
-      "length_m": 1.3109999813652038,
       "skins": [
-        "skins/00db2b7506c98b13eec3.tga",
-        "skins/439ffc5338cfa9fcf8a1.tga"
+        "skins/tithe_chisel.tga"
       ],
-      "md3_sha256": "421d78be37115e46ebe4971f0c38b6f4b681c36cbdf0707ec4cfb27c301b69f8"
+      "md3_sha256": "f8e417a87f8736895d1401ec46b36dd70fcc7c7462f8a2cd20442e0770962e5f",
+      "skin_sha256": "42d8e186ff9e5a3584f999ca24f5ecd99df5680f25fd4a1547aead06b3a54847"
     },
     {
       "slot_id": "baroness_glass",
@@ -825,20 +1480,36 @@
         "cylinder_scale": 1.125,
         "drum_radius_m": 0.0275,
         "drum_length_m": 0.054,
-        "open_travel_m": 0.07262,
-        "open_frame": 20
+        "open_travel_m": 0.06053,
+        "open_frame": 20,
+        "hinge_anchor_md3": [
+          0.098,
+          0.0198,
+          0.04005
+        ],
+        "open_swing_deg": -90.0,
+        "open_center_md3": [
+          0.098,
+          0.05775,
+          0.05985
+        ],
+        "rear_face_offset_m": 0.027,
+        "chamber_floor_offset_m": 0.0282,
+        "chamber_lip_offset_m": 0.0292,
+        "primer_offset_m": 0.0304,
+        "chamber_ring_radius_m": 0.01705
       },
       "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
       "source_file": "revolver.glb",
       "source_sha256": "2483443d14e160542764817ad62a824b48d982f3807fc3ad99f60dc0e6989123",
-      "vertices": 3857,
-      "triangles": 2757,
+      "vertices": 3635,
+      "triangles": 2517,
       "surfaces": 5,
       "length_m": 0.3614,
       "skins": [
         "skins/baroness_glass.tga"
       ],
-      "md3_sha256": "4a49370beda68bfc5c88ba457b7fad44fe8730a8f6a7925e67bf7e6e976066e2",
+      "md3_sha256": "af8c1e2c506f0b5963cc19440a17f1813d0d2d8509d4c3bcf9efbfc77df58cce",
       "skin_sha256": "388d603538143395855bfc63116a5ccd3b1f03bb9e13cf9d9a8656ff37330089"
     },
     {
@@ -955,20 +1626,36 @@
         "cylinder_scale": 1.0417,
         "drum_radius_m": 0.0295,
         "drum_length_m": 0.05,
-        "open_travel_m": 0.07652,
-        "open_frame": 20
+        "open_travel_m": 0.06494,
+        "open_frame": 20,
+        "hinge_anchor_md3": [
+          0.104,
+          0.02124,
+          0.02329
+        ],
+        "open_swing_deg": -90.0,
+        "open_center_md3": [
+          0.104,
+          0.06195,
+          0.04453
+        ],
+        "rear_face_offset_m": 0.025,
+        "chamber_floor_offset_m": 0.0262,
+        "chamber_lip_offset_m": 0.0272,
+        "primer_offset_m": 0.0284,
+        "chamber_ring_radius_m": 0.01829
       },
       "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
       "source_file": "skeletor.glb",
       "source_sha256": "01173c8011d122368b3a2e5f023a2be1ae479b3e4ed43cd15cf9063afd142ca8",
-      "vertices": 3761,
-      "triangles": 2756,
+      "vertices": 3713,
+      "triangles": 2690,
       "surfaces": 5,
       "length_m": 0.3403,
       "skins": [
         "skins/borrowed_minute.tga"
       ],
-      "md3_sha256": "d1c56823bcb5ad08135352ebf36b7f5214167a1a084851000a384fd9878e01dd",
+      "md3_sha256": "8f533ecc9effb354837456bda7f962c6fcd907da56cf1dd2ee082ff0b9afe875",
       "skin_sha256": "ad81a76ae023a97901a6d745ea69654bf12f0adf64eb391c3d0f87eae29a6fc7"
     },
     {
@@ -1063,20 +1750,36 @@
         "cylinder_scale": 1.0417,
         "drum_radius_m": 0.026,
         "drum_length_m": 0.05,
-        "open_travel_m": 0.0697,
-        "open_frame": 20
+        "open_travel_m": 0.05723,
+        "open_frame": 20,
+        "hinge_anchor_md3": [
+          0.098,
+          0.01872,
+          0.03212
+        ],
+        "open_swing_deg": -90.0,
+        "open_center_md3": [
+          0.098,
+          0.0546,
+          0.05084
+        ],
+        "rear_face_offset_m": 0.025,
+        "chamber_floor_offset_m": 0.0262,
+        "chamber_lip_offset_m": 0.0272,
+        "primer_offset_m": 0.0284,
+        "chamber_ring_radius_m": 0.01612
       },
       "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
       "source_file": "dredvolver.glb",
       "source_sha256": "a3d42ba24b49310a48f2b78fbb3a49c6439c6e307899cfb5e350c23065133866",
-      "vertices": 3256,
-      "triangles": 2439,
+      "vertices": 3142,
+      "triangles": 2307,
       "surfaces": 5,
       "length_m": 0.3887,
       "skins": [
         "skins/condemned_visage.tga"
       ],
-      "md3_sha256": "86ba8f86ac994e2e352c5055c91119cf92a2991c85776f9e6378e998ffcde80e",
+      "md3_sha256": "8fbba044acad56de5aa3e6cbdd500b4fa4e5f8b992bd6138a79890496e095288",
       "skin_sha256": "8262a70acfc80c889b36dde1ea4aaf4ed6f1a82efb5c63d7e0b63b37256eed25"
     },
     {
@@ -1171,20 +1874,36 @@
         "cylinder_scale": 0.9583,
         "drum_radius_m": 0.0235,
         "drum_length_m": 0.046,
-        "open_travel_m": 0.06482,
-        "open_frame": 20
+        "open_travel_m": 0.05173,
+        "open_frame": 20,
+        "hinge_anchor_md3": [
+          0.097,
+          0.01692,
+          0.03757
+        ],
+        "open_swing_deg": -90.0,
+        "open_center_md3": [
+          0.097,
+          0.04935,
+          0.05449
+        ],
+        "rear_face_offset_m": 0.023,
+        "chamber_floor_offset_m": 0.0242,
+        "chamber_lip_offset_m": 0.0252,
+        "primer_offset_m": 0.0264,
+        "chamber_ring_radius_m": 0.01457
       },
       "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
       "source_file": "flintover.glb",
       "source_sha256": "3ac58d4f178eaf011d1e50e5517bcc048ce2e681184bbde125f9ed37ba5b8eb8",
-      "vertices": 3772,
-      "triangles": 2760,
+      "vertices": 3604,
+      "triangles": 2574,
       "surfaces": 5,
       "length_m": 0.4014,
       "skins": [
         "skins/pilgrims_compass.tga"
       ],
-      "md3_sha256": "a02a669f9a4f6335f253fcdf1e39fd7bd3c46811f830169c6622051f6b2e7536",
+      "md3_sha256": "1d377d9642d1a7f08cf21e1e4a1e29313f51aec83c9df13b88b5a86055a4bd2b",
       "skin_sha256": "a68cce01e5e2c439b806ebfa51d85870f7b91ba426fb1f659d3478bd91c4f790"
     },
     {
@@ -1323,20 +2042,36 @@
         "cylinder_scale": 1.0417,
         "drum_radius_m": 0.028,
         "drum_length_m": 0.05,
-        "open_travel_m": 0.0736,
-        "open_frame": 20
+        "open_travel_m": 0.06164,
+        "open_frame": 20,
+        "hinge_anchor_md3": [
+          0.09,
+          0.02016,
+          0.03736
+        ],
+        "open_swing_deg": -90.0,
+        "open_center_md3": [
+          0.09,
+          0.0588,
+          0.05752
+        ],
+        "rear_face_offset_m": 0.025,
+        "chamber_floor_offset_m": 0.0262,
+        "chamber_lip_offset_m": 0.0272,
+        "primer_offset_m": 0.0284,
+        "chamber_ring_radius_m": 0.01736
       },
       "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
       "source_file": "ivory.glb",
       "source_sha256": "c3955fb7607a020f466ccb04dcf60fe1644a7358f990814a507f9b83bc73e0c2",
-      "vertices": 4005,
-      "triangles": 2756,
+      "vertices": 3795,
+      "triangles": 2528,
       "surfaces": 5,
       "length_m": 0.3413,
       "skins": [
         "skins/sigil_fingers.tga"
       ],
-      "md3_sha256": "383fdb1205ff7422d81acc7999b71ef807c88767dc13e8579378f0cbeb9fe997",
+      "md3_sha256": "53d640b31b3d742560e8bbf5d1739b12e6fceb10a72b444fa4d4f49423f6d21e",
       "skin_sha256": "55c4d7fdc37fb5b5990eb3e67fbedafa88935a599f16c81b6378a2f3b0ca6c4f"
     },
     {
@@ -1541,117 +2276,202 @@
         "cylinder_scale": 1.125,
         "drum_radius_m": 0.0325,
         "drum_length_m": 0.054,
-        "open_travel_m": 0.08238,
-        "open_frame": 20
+        "open_travel_m": 0.07154,
+        "open_frame": 20,
+        "hinge_anchor_md3": [
+          0.097,
+          0.0234,
+          0.04915
+        ],
+        "open_swing_deg": -90.0,
+        "open_center_md3": [
+          0.097,
+          0.06825,
+          0.07255
+        ],
+        "rear_face_offset_m": 0.027,
+        "chamber_floor_offset_m": 0.0282,
+        "chamber_lip_offset_m": 0.0292,
+        "primer_offset_m": 0.0304,
+        "chamber_ring_radius_m": 0.02015
       },
       "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
       "source_file": "rock.glb",
       "source_sha256": "6d0ca740ea8b167d5fd045d4a48715a220c4a49f42d17eb1bcf18faf18e7a228",
-      "vertices": 4121,
-      "triangles": 2760,
+      "vertices": 4043,
+      "triangles": 2664,
       "surfaces": 5,
       "length_m": 0.3501,
       "skins": [
         "skins/vesper_bellows.tga"
       ],
-      "md3_sha256": "f996e92d067e894773901025bc7db9a64718bb9e68c14f14c8a2adf65136f24f",
+      "md3_sha256": "c4bf2ed15c6f5283e63e91fff082d7f469565dc22a7e4801e463d48359943d55",
       "skin_sha256": "c04ec004c98890082b0437f9d0c4baf624514a994361114241d71b602e85ba27"
     },
     {
       "slot_id": "abbey_positive",
-      "label": "Abbey Positive",
-      "night_study_id": "barometric_lever_rifle",
-      "night_study_label": "Barometric Lever-Rifle",
+      "label": "Abbey Revolving Carbine",
+      "legacy_label": "Abbey Positive",
+      "protogun_id": "rifle_01_rif",
       "class": "rifle",
       "model": "models/rifle/abbey_positive.md3",
-      "frames": 40,
+      "frames": 60,
       "fps": 30,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
         },
-        "rearm": {
+        "breech_open": {
           "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
           "count": 24
         },
         "fire": {
-          "start": 25,
+          "start": 45,
           "count": 15
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
         "tag_muzzle",
         "tag_lever",
-        "tag_support_grip",
+        "tag_cylinder",
         "tag_load_slot",
-        "tag_glyph_mount",
         "tag_glyph_mount_r",
         "tag_glyph_mount_l"
       ],
-      "mechanism": {
-        "type": "lever_action",
-        "capacity": 6,
-        "lever_pivot": [
-          0.10603,
+      "capacity": 10,
+      "bore_count": 1,
+      "bore_centers_m": [
+        [
+          0.802,
           0.0,
-          0.008
-        ],
-        "lever_scale": 1.22,
-        "throw_deg": 52.0,
-        "bolt_travel_m": 0.06832,
-        "loading_slot": {
-          "center_md3": [
-            0.088,
+          0.1145
+        ]
+      ],
+      "muzzle_bore": {
+        "bore_count": 1,
+        "bore_centers_m": [
+          [
+            0.802,
             0.0,
-            0.079
-          ],
-          "center_native": [
-            -0.0,
-            0.079,
-            -0.088
-          ],
-          "right_face_native": [
-            0.04593,
-            0.079,
-            -0.088
-          ],
-          "left_face_native": [
-            -0.04593,
-            0.079,
-            -0.088
-          ],
-          "underside_native": [
-            -0.0,
-            0.0616,
-            -0.14995
-          ],
-          "aperture_len_m": 0.044,
-          "aperture_height_m": 0.0145,
-          "recess_depth_m": 0.007
-        },
+            0.1145
+          ]
+        ],
+        "depth_m": 0.0598,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.802,
+          0.0,
+          0.1145
+        ],
+        "bores": [
+          {
+            "name": "main",
+            "center_m": [
+              0.802,
+              0.0,
+              0.1145
+            ],
+            "radius_m": 0.0155,
+            "crown_radius_m": 0.0225,
+            "depth_m": 0.0598,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "primer_offset_m": 0.0434,
+      "chamber_ring_radius_m": 0.02947,
+      "buttstock_z_m": 0.26,
+      "tag_butt_md3": [
+        -0.26,
+        0.0,
+        -0.09125
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.09125,
+        0.26
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 10,
+        "index_deg": 36.0,
+        "cylinder_anchor": [
+          0.16,
+          0.0,
+          0.094
+        ],
+        "cylinder_anchor_md3": [
+          0.16,
+          0.0,
+          0.094
+        ],
+        "cylinder_scale": 1.7292,
+        "hinge_anchor_md3": [
+          0.16,
+          0.02988,
+          0.04254
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.16,
+          0.08134,
+          0.07242
+        ],
+        "open_travel_m": 0.08415,
+        "drum_radius_m": 0.0415,
+        "drum_length_m": 0.08,
+        "rear_face_offset_m": 0.04,
+        "chamber_floor_offset_m": 0.0412,
+        "chamber_lip_offset_m": 0.0422,
+        "primer_offset_m": 0.0434,
+        "chamber_ring_radius_m": 0.02947,
+        "lever_pivot_md3": [
+          0.112,
+          0.0,
+          -0.006
+        ],
+        "lever_scale": 1.08,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.26,
+        "tag_butt_md3": [
+          -0.26,
+          0.0,
+          -0.09125
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.09125,
+          0.26
+        ],
         "glyph_channels": {
-          "capacity": 6,
-          "spacing_m": 0.0145,
-          "slot_width_m": 0.011,
-          "slot_height_m": 0.0156,
-          "recess_depth_m": 0.0042,
+          "capacity": 10,
+          "spacing_m": 0.0102,
+          "slot_width_m": 0.00796,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
           "right": {
-            "y_base_md3": -0.03753,
-            "y_glyph_bed_md3": -0.03973,
-            "y_glyph_glow_md3": -0.04063,
-            "y_plate_outer_md3": -0.04393,
-            "y_bezel_outer_md3": -0.04593,
             "glyph_center_md3": [
-              0.088,
-              -0.04063,
+              0.275,
+              -0.02998,
               0.106
             ],
             "glyph_center_native": [
-              0.04063,
+              0.02998,
               0.106,
-              -0.088
+              -0.275
             ],
             "glyph_normal_md3": [
               0.0,
@@ -1662,65 +2482,18 @@
               1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                0.04063,
-                0.106,
-                -0.05175
-              ],
-              [
-                0.04063,
-                0.106,
-                -0.06625
-              ],
-              [
-                0.04063,
-                0.106,
-                -0.08075
-              ],
-              [
-                0.04063,
-                0.106,
-                -0.09525
-              ],
-              [
-                0.04063,
-                0.106,
-                -0.10975
-              ],
-              [
-                0.04063,
-                0.106,
-                -0.12425
-              ]
-            ],
-            "load_port_face_md3": [
-              0.088,
-              -0.04593,
-              0.079
-            ],
-            "load_port_face_native": [
-              0.04593,
-              0.079,
-              -0.088
             ]
           },
           "left": {
-            "y_base_md3": 0.03753,
-            "y_glyph_bed_md3": 0.03973,
-            "y_glyph_glow_md3": 0.04063,
-            "y_plate_outer_md3": 0.04393,
-            "y_bezel_outer_md3": 0.04593,
             "glyph_center_md3": [
-              0.088,
-              0.04063,
+              0.275,
+              0.02998,
               0.106
             ],
             "glyph_center_native": [
-              -0.04063,
+              -0.02998,
               0.106,
-              -0.088
+              -0.275
             ],
             "glyph_normal_md3": [
               0.0,
@@ -1731,188 +2504,195 @@
               -1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                -0.04063,
-                0.106,
-                -0.05175
-              ],
-              [
-                -0.04063,
-                0.106,
-                -0.06625
-              ],
-              [
-                -0.04063,
-                0.106,
-                -0.08075
-              ],
-              [
-                -0.04063,
-                0.106,
-                -0.09525
-              ],
-              [
-                -0.04063,
-                0.106,
-                -0.10975
-              ],
-              [
-                -0.04063,
-                0.106,
-                -0.12425
-              ]
-            ],
-            "load_port_face_md3": [
-              0.088,
-              0.04593,
-              0.079
-            ],
-            "load_port_face_native": [
-              -0.04593,
-              0.079,
-              -0.088
             ]
           }
         }
       },
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "barrel_reshape"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "rif.glb",
+      "source_sha256": "b0f3b85123e7e3e5c2d6124319358ae871a9e7d45a20d186458230629231e2a8",
+      "vertices": 3276,
+      "triangles": 2649,
+      "surfaces": 6,
+      "surface_names": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
       ],
-      "source_page": "https://opengameart.org/content/antique-guns",
-      "source_file": "antique-guns/antique guns.blend",
-      "source_sha256": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca",
-      "source_pages": [
-        "https://opengameart.org/content/antique-guns"
-      ],
-      "source_files": [
-        "antique-guns/antique guns.blend"
-      ],
-      "source_sha256s": {
-        "antique-guns/antique guns.blend": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca"
-      },
-      "source_objects": [
-        "blunderbuss"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/antique-guns",
-          "source_file": "antique-guns/antique guns.blend",
-          "source_sha256": "459fb1788e48ef3f460db2b0f3c503e477abba589808c2694d4822a6bd7233ca",
-          "source_objects": [
-            "blunderbuss"
-          ],
-          "triangles": 1248
-        }
-      ],
-      "triangles": 2448,
-      "surfaces": 4,
-      "length_m": 1.185,
+      "length_m": 1.0616,
       "skins": [
-        "skins/439ffc5338cfa9fcf8a1.tga",
-        "skins/d89a3d3420fa32c662bb.tga",
-        "skins/d9d766697b13f1ae15e9.tga"
+        "skins/abbey_positive.tga"
       ],
-      "md3_sha256": "dfdab17290bd5dd0f788ad704d4b38cf8c577016c1d8b05fe7baa116fb92d18b",
-      "capacity": 6
+      "md3_sha256": "8400ab6f5bcc1273f2b12276028e2e3568311357fa94e8b0347635e942cb6b62",
+      "skin_sha256": "f08e76bef19228ae13e30be8c787238f9d97662ce500861efc4d4b3733c99d5f"
     },
     {
       "slot_id": "chimes_of_ice",
-      "label": "Chimes of Ice",
-      "night_study_id": "lodestone_carbine",
-      "night_study_label": "Lodestone Lever-Carbine",
+      "label": "Forged Ward Lever-Carbine",
+      "legacy_label": "Chimes of Ice",
+      "protogun_id": "rifle_04_bar",
       "class": "rifle",
       "model": "models/rifle/chimes_of_ice.md3",
-      "frames": 40,
+      "frames": 60,
       "fps": 30,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
         },
-        "rearm": {
+        "breech_open": {
           "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
           "count": 24
         },
         "fire": {
-          "start": 25,
+          "start": 45,
           "count": 15
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
         "tag_muzzle",
         "tag_lever",
-        "tag_support_grip",
+        "tag_cylinder",
         "tag_load_slot",
-        "tag_glyph_mount",
         "tag_glyph_mount_r",
         "tag_glyph_mount_l"
       ],
-      "mechanism": {
-        "type": "lever_action",
-        "capacity": 5,
-        "lever_pivot": [
-          0.08455,
-          0.0,
-          -0.058
+      "capacity": 6,
+      "bore_count": 1,
+      "bore_centers_m": [
+        [
+          0.75653,
+          -0.0015,
+          0.083
+        ]
+      ],
+      "muzzle_bore": {
+        "bore_count": 1,
+        "bore_centers_m": [
+          [
+            0.75653,
+            -0.0015,
+            0.083
+          ]
         ],
-        "lever_scale": 0.9844,
-        "throw_deg": 52.0,
-        "bolt_travel_m": 0.05513,
-        "loading_slot": {
-          "center_md3": [
-            0.124,
-            0.0,
-            0.018
-          ],
-          "center_native": [
-            -0.0,
-            0.018,
-            -0.124
-          ],
-          "right_face_native": [
-            0.05888,
-            0.018,
-            -0.124
-          ],
-          "left_face_native": [
-            -0.05888,
-            0.018,
-            -0.124
-          ],
-          "underside_native": [
-            -0.0,
-            -0.0144,
-            -0.14
-          ],
-          "aperture_len_m": 0.044,
-          "aperture_height_m": 0.0145,
-          "recess_depth_m": 0.007
-        },
+        "depth_m": 0.0578,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.75653,
+          -0.0015,
+          0.083
+        ],
+        "bores": [
+          {
+            "name": "main",
+            "center_m": [
+              0.75653,
+              -0.0015,
+              0.083
+            ],
+            "radius_m": 0.0102,
+            "crown_radius_m": 0.0142,
+            "depth_m": 0.0578,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "primer_offset_m": 0.0404,
+      "chamber_ring_radius_m": 0.01953,
+      "buttstock_z_m": 0.265,
+      "tag_butt_md3": [
+        -0.265,
+        0.0,
+        -0.07973
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.07973,
+        0.265
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 6,
+        "index_deg": 60.0,
+        "cylinder_anchor": [
+          0.143,
+          0.0,
+          0.052
+        ],
+        "cylinder_anchor_md3": [
+          0.143,
+          0.0,
+          0.052
+        ],
+        "cylinder_scale": 1.3125,
+        "hinge_anchor_md3": [
+          0.143,
+          0.02268,
+          0.01294
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.143,
+          0.06174,
+          0.03562
+        ],
+        "open_travel_m": 0.06388,
+        "drum_radius_m": 0.0315,
+        "drum_length_m": 0.074,
+        "rear_face_offset_m": 0.037,
+        "chamber_floor_offset_m": 0.0382,
+        "chamber_lip_offset_m": 0.0392,
+        "primer_offset_m": 0.0404,
+        "chamber_ring_radius_m": 0.01953,
+        "lever_pivot_md3": [
+          0.111,
+          0.0,
+          0.007
+        ],
+        "lever_scale": 1.04,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.265,
+        "tag_butt_md3": [
+          -0.265,
+          0.0,
+          -0.07973
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.07973,
+          0.265
+        ],
         "glyph_channels": {
-          "capacity": 5,
-          "spacing_m": 0.0145,
-          "slot_width_m": 0.011,
-          "slot_height_m": 0.0156,
-          "recess_depth_m": 0.0042,
+          "capacity": 6,
+          "spacing_m": 0.0135,
+          "slot_width_m": 0.01053,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
           "right": {
-            "y_base_md3": -0.05048,
-            "y_glyph_bed_md3": -0.05268,
-            "y_glyph_glow_md3": -0.05358,
-            "y_plate_outer_md3": -0.05688,
-            "y_bezel_outer_md3": -0.05888,
             "glyph_center_md3": [
-              0.124,
-              -0.05358,
-              0.044
+              0.26,
+              -0.0375,
+              0.05
             ],
             "glyph_center_native": [
-              0.05358,
-              0.044,
-              -0.124
+              0.0375,
+              0.05,
+              -0.26
             ],
             "glyph_normal_md3": [
               0.0,
@@ -1923,60 +2703,18 @@
               1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                0.05358,
-                0.044,
-                -0.095
-              ],
-              [
-                0.05358,
-                0.044,
-                -0.1095
-              ],
-              [
-                0.05358,
-                0.044,
-                -0.124
-              ],
-              [
-                0.05358,
-                0.044,
-                -0.1385
-              ],
-              [
-                0.05358,
-                0.044,
-                -0.153
-              ]
-            ],
-            "load_port_face_md3": [
-              0.124,
-              -0.05888,
-              0.018
-            ],
-            "load_port_face_native": [
-              0.05888,
-              0.018,
-              -0.124
             ]
           },
           "left": {
-            "y_base_md3": 0.05048,
-            "y_glyph_bed_md3": 0.05268,
-            "y_glyph_glow_md3": 0.05358,
-            "y_plate_outer_md3": 0.05688,
-            "y_bezel_outer_md3": 0.05888,
             "glyph_center_md3": [
-              0.124,
-              0.05358,
-              0.044
+              0.26,
+              0.0375,
+              0.05
             ],
             "glyph_center_native": [
-              -0.05358,
-              0.044,
-              -0.124
+              -0.0375,
+              0.05,
+              -0.26
             ],
             "glyph_normal_md3": [
               0.0,
@@ -1987,183 +2725,217 @@
               -1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                -0.05358,
-                0.044,
-                -0.095
-              ],
-              [
-                -0.05358,
-                0.044,
-                -0.1095
-              ],
-              [
-                -0.05358,
-                0.044,
-                -0.124
-              ],
-              [
-                -0.05358,
-                0.044,
-                -0.1385
-              ],
-              [
-                -0.05358,
-                0.044,
-                -0.153
-              ]
-            ],
-            "load_port_face_md3": [
-              0.124,
-              0.05888,
-              0.018
-            ],
-            "load_port_face_native": [
-              -0.05888,
-              0.018,
-              -0.124
             ]
           }
         }
       },
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "barrel_reshape"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "bar.glb",
+      "source_sha256": "2041957a210116217572580ed26f99fdb694b13cd2fa5a6dbc7e0c893efcbb51",
+      "vertices": 3330,
+      "triangles": 2517,
+      "surfaces": 6,
+      "surface_names": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
       ],
-      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-      "source_pages": [
-        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
-      ],
-      "source_files": [
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
-      ],
-      "source_sha256s": {
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
-      },
-      "source_objects": [
-        "weapon_medium_arquebus"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-          "source_objects": [
-            "weapon_medium_arquebus"
-          ],
-          "triangles": 238
-        }
-      ],
-      "triangles": 1390,
-      "surfaces": 4,
-      "length_m": 0.945,
+      "length_m": 1.0214,
       "skins": [
-        "skins/439ffc5338cfa9fcf8a1.tga",
-        "skins/a0badc8b64ade35c7d02.tga",
-        "skins/d89a3d3420fa32c662bb.tga"
+        "skins/chimes_of_ice.tga"
       ],
-      "md3_sha256": "1b699244197deb7e572c79b8ed9beb6593fc05b49f39219f4e9fef34321e82a8",
-      "capacity": 5
+      "md3_sha256": "7050a070252e416906d8888e26e319e93512562fec8d69adfa36f1675141ce95",
+      "skin_sha256": "0ab62c3a55e524ca4a814a307473f91e9ffdd53386c606bc66280dbbf3744c4c"
     },
     {
       "slot_id": "comet_brood",
-      "label": "Comet Brood",
-      "night_study_id": "orangery_pip_rifle",
-      "night_study_label": "Orangery Pip-Rifle",
+      "label": "Twin-Bore Comet Coach-Rifle",
+      "legacy_label": "Comet Brood",
+      "protogun_id": "rifle_06_shotty",
       "class": "rifle",
       "model": "models/rifle/comet_brood.md3",
-      "frames": 40,
+      "frames": 60,
       "fps": 30,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
         },
-        "rearm": {
+        "breech_open": {
           "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
           "count": 24
         },
         "fire": {
-          "start": 25,
+          "start": 45,
           "count": 15
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
         "tag_muzzle",
         "tag_lever",
-        "tag_support_grip",
+        "tag_cylinder",
         "tag_load_slot",
-        "tag_glyph_mount",
         "tag_glyph_mount_r",
         "tag_glyph_mount_l"
       ],
-      "mechanism": {
-        "type": "lever_action",
-        "capacity": 4,
-        "lever_pivot": [
-          0.08097,
-          0.0,
-          -0.03545
+      "capacity": 4,
+      "bore_count": 2,
+      "bore_centers_m": [
+        [
+          0.635,
+          0.0108,
+          0.049
         ],
-        "lever_scale": 0.9427,
-        "throw_deg": 52.0,
-        "bolt_travel_m": 0.05279,
-        "loading_slot": {
-          "center_md3": [
-            0.102,
-            0.0,
-            -0.014
+        [
+          0.635,
+          -0.0108,
+          0.049
+        ]
+      ],
+      "muzzle_bore": {
+        "bore_count": 2,
+        "bore_centers_m": [
+          [
+            0.635,
+            0.0108,
+            0.049
           ],
-          "center_native": [
-            -0.0,
-            -0.014,
-            -0.102
-          ],
-          "right_face_native": [
-            0.06558,
-            -0.014,
-            -0.102
-          ],
-          "left_face_native": [
-            -0.03163,
-            -0.014,
-            -0.102
-          ],
-          "underside_native": [
-            -0.0,
-            -0.0384,
-            -0.118
-          ],
-          "aperture_len_m": 0.044,
-          "aperture_height_m": 0.0145,
-          "recess_depth_m": 0.007
-        },
+          [
+            0.635,
+            -0.0108,
+            0.049
+          ]
+        ],
+        "depth_m": 0.0598,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.635,
+          0.0,
+          0.049
+        ],
+        "bores": [
+          {
+            "name": "left",
+            "center_m": [
+              0.635,
+              0.0108,
+              0.049
+            ],
+            "radius_m": 0.0078,
+            "crown_radius_m": 0.0108,
+            "depth_m": 0.0598,
+            "center_luma": 8.0
+          },
+          {
+            "name": "right",
+            "center_m": [
+              0.635,
+              -0.0108,
+              0.049
+            ],
+            "radius_m": 0.0078,
+            "crown_radius_m": 0.0108,
+            "depth_m": 0.0598,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "primer_offset_m": 0.0374,
+      "chamber_ring_radius_m": 0.01829,
+      "buttstock_z_m": 0.305,
+      "tag_butt_md3": [
+        -0.305,
+        0.0,
+        -0.0775
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.0775,
+        0.305
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 4,
+        "index_deg": 90.0,
+        "cylinder_anchor": [
+          0.153,
+          0.0,
+          0.034
+        ],
+        "cylinder_anchor_md3": [
+          0.153,
+          0.0,
+          0.034
+        ],
+        "cylinder_scale": 1.2292,
+        "hinge_anchor_md3": [
+          0.153,
+          0.02124,
+          -0.00258
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.153,
+          0.05782,
+          0.01866
+        ],
+        "open_travel_m": 0.05982,
+        "drum_radius_m": 0.0295,
+        "drum_length_m": 0.068,
+        "rear_face_offset_m": 0.034,
+        "chamber_floor_offset_m": 0.0352,
+        "chamber_lip_offset_m": 0.0362,
+        "primer_offset_m": 0.0374,
+        "chamber_ring_radius_m": 0.01829,
+        "lever_pivot_md3": [
+          0.107,
+          0.0,
+          -0.004
+        ],
+        "lever_scale": 1.02,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.305,
+        "tag_butt_md3": [
+          -0.305,
+          0.0,
+          -0.0775
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.0775,
+          0.305
+        ],
         "glyph_channels": {
           "capacity": 4,
-          "spacing_m": 0.0145,
-          "slot_width_m": 0.011,
-          "slot_height_m": 0.0156,
-          "recess_depth_m": 0.0042,
+          "spacing_m": 0.0135,
+          "slot_width_m": 0.01053,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
           "right": {
-            "y_base_md3": -0.05718,
-            "y_glyph_bed_md3": -0.05938,
-            "y_glyph_glow_md3": -0.06028,
-            "y_plate_outer_md3": -0.06358,
-            "y_bezel_outer_md3": -0.06558,
             "glyph_center_md3": [
-              0.102,
-              -0.06028,
-              0.048
+              0.253,
+              -0.02453,
+              0.028
             ],
             "glyph_center_native": [
-              0.06028,
-              0.048,
-              -0.102
+              0.02453,
+              0.028,
+              -0.253
             ],
             "glyph_normal_md3": [
               0.0,
@@ -2174,55 +2946,18 @@
               1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                0.06028,
-                0.048,
-                -0.08025
-              ],
-              [
-                0.06028,
-                0.048,
-                -0.09475
-              ],
-              [
-                0.06028,
-                0.048,
-                -0.10925
-              ],
-              [
-                0.06028,
-                0.048,
-                -0.12375
-              ]
-            ],
-            "load_port_face_md3": [
-              0.102,
-              -0.06558,
-              -0.014
-            ],
-            "load_port_face_native": [
-              0.06558,
-              -0.014,
-              -0.102
             ]
           },
           "left": {
-            "y_base_md3": 0.02323,
-            "y_glyph_bed_md3": 0.02543,
-            "y_glyph_glow_md3": 0.02633,
-            "y_plate_outer_md3": 0.02963,
-            "y_bezel_outer_md3": 0.03163,
             "glyph_center_md3": [
-              0.102,
-              0.02633,
-              0.048
+              0.253,
+              0.02453,
+              0.028
             ],
             "glyph_center_native": [
-              -0.02633,
-              0.048,
-              -0.102
+              -0.02453,
+              0.028,
+              -0.253
             ],
             "glyph_normal_md3": [
               0.0,
@@ -2233,178 +2968,195 @@
               -1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                -0.02633,
-                0.048,
-                -0.08025
-              ],
-              [
-                -0.02633,
-                0.048,
-                -0.09475
-              ],
-              [
-                -0.02633,
-                0.048,
-                -0.10925
-              ],
-              [
-                -0.02633,
-                0.048,
-                -0.12375
-              ]
-            ],
-            "load_port_face_md3": [
-              0.102,
-              0.03163,
-              -0.014
-            ],
-            "load_port_face_native": [
-              -0.03163,
-              -0.014,
-              -0.102
             ]
           }
         }
       },
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "barrel_reshape"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "shotty.glb",
+      "source_sha256": "aff326cbf8a35e9862c4d3525140c88e4cc8c864a11355b998a31abffee54d52",
+      "vertices": 2098,
+      "triangles": 1796,
+      "surfaces": 6,
+      "surface_names": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
       ],
-      "source_page": "https://opengameart.org/content/low-poly-crank-gun",
-      "source_file": "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle.fbx",
-      "source_sha256": "837f70bc569f19b77bd8f063f05726ce43d88b883fc71c370b5acc8a7a16fd70",
-      "source_pages": [
-        "https://opengameart.org/content/low-poly-crank-gun"
-      ],
-      "source_files": [
-        "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle.fbx"
-      ],
-      "source_sha256s": {
-        "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle.fbx": "837f70bc569f19b77bd8f063f05726ce43d88b883fc71c370b5acc8a7a16fd70"
-      },
-      "source_objects": [
-        "Crank Gun"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/low-poly-crank-gun",
-          "source_file": "low-poly-crank-gun/extracted/Electric crank rifle.zip/Crank_Rifle.fbx",
-          "source_sha256": "837f70bc569f19b77bd8f063f05726ce43d88b883fc71c370b5acc8a7a16fd70",
-          "source_objects": [
-            "Crank Gun"
-          ],
-          "triangles": 1808
-        }
-      ],
-      "triangles": 2888,
-      "surfaces": 5,
-      "length_m": 0.9049999999999999,
+      "length_m": 0.94,
       "skins": [
-        "skins/439ffc5338cfa9fcf8a1.tga",
-        "skins/d89a3d3420fa32c662bb.tga",
-        "skins/d9d766697b13f1ae15e9.tga"
+        "skins/comet_brood.tga"
       ],
-      "md3_sha256": "feb0577dce0f29302675ef6f44863e18d7502a5209c995cedd0d7dea6fb83f1e",
-      "capacity": 4
+      "md3_sha256": "d1bec0b94520d069dbb3709db332df2dd8da15451051f03fdb94bef8816c7139",
+      "skin_sha256": "43f0ef7fac5c87c0f93c15fbb1db5f0e578d0597e2746375d5907a06389fcb56"
     },
     {
       "slot_id": "dolmen_oracle",
-      "label": "Dolmen Oracle",
-      "night_study_id": "pyrometer_carbine",
-      "night_study_label": "Pyrometer Carbine",
+      "label": "Oxblood Dolmen Repeater",
+      "legacy_label": "Dolmen Oracle",
+      "protogun_id": "rifle_05_lee",
       "class": "rifle",
       "model": "models/rifle/dolmen_oracle.md3",
-      "frames": 40,
+      "frames": 60,
       "fps": 30,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
         },
-        "rearm": {
+        "breech_open": {
           "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
           "count": 24
         },
         "fire": {
-          "start": 25,
+          "start": 45,
           "count": 15
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
         "tag_muzzle",
         "tag_lever",
-        "tag_support_grip",
+        "tag_cylinder",
         "tag_load_slot",
-        "tag_glyph_mount",
         "tag_glyph_mount_r",
         "tag_glyph_mount_l"
       ],
-      "mechanism": {
-        "type": "lever_action",
-        "capacity": 4,
-        "lever_pivot": [
-          0.09529,
-          0.0,
-          -0.0427
+      "capacity": 5,
+      "bore_count": 1,
+      "bore_centers_m": [
+        [
+          0.80514,
+          0.0014,
+          0.0505
+        ]
+      ],
+      "muzzle_bore": {
+        "bore_count": 1,
+        "bore_centers_m": [
+          [
+            0.80514,
+            0.0014,
+            0.0505
+          ]
         ],
-        "lever_scale": 1.1094,
-        "throw_deg": 52.0,
-        "bolt_travel_m": 0.06212,
-        "loading_slot": {
-          "center_md3": [
-            0.082,
-            0.0,
-            0.007
-          ],
-          "center_native": [
-            -0.0,
-            0.007,
-            -0.082
-          ],
-          "right_face_native": [
-            0.03941,
-            0.007,
-            -0.082
-          ],
-          "left_face_native": [
-            -0.03941,
-            0.007,
-            -0.082
-          ],
-          "underside_native": [
-            -0.0,
-            -0.0364,
-            -0.13523
-          ],
-          "aperture_len_m": 0.044,
-          "aperture_height_m": 0.0145,
-          "recess_depth_m": 0.007
-        },
+        "depth_m": 0.0542,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.80514,
+          0.0014,
+          0.0505
+        ],
+        "bores": [
+          {
+            "name": "main",
+            "center_m": [
+              0.80514,
+              0.0014,
+              0.0505
+            ],
+            "radius_m": 0.0076,
+            "crown_radius_m": 0.0102,
+            "depth_m": 0.0542,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "primer_offset_m": 0.0394,
+      "chamber_ring_radius_m": 0.01829,
+      "buttstock_z_m": 0.295,
+      "tag_butt_md3": [
+        -0.295,
+        0.0,
+        -0.0455
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.0455,
+        0.295
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 5,
+        "index_deg": 72.0,
+        "cylinder_anchor": [
+          0.161,
+          0.0,
+          0.027
+        ],
+        "cylinder_anchor_md3": [
+          0.161,
+          0.0,
+          0.027
+        ],
+        "cylinder_scale": 1.2292,
+        "hinge_anchor_md3": [
+          0.161,
+          0.02124,
+          -0.00958
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.161,
+          0.05782,
+          0.01166
+        ],
+        "open_travel_m": 0.05982,
+        "drum_radius_m": 0.0295,
+        "drum_length_m": 0.072,
+        "rear_face_offset_m": 0.036,
+        "chamber_floor_offset_m": 0.0372,
+        "chamber_lip_offset_m": 0.0382,
+        "primer_offset_m": 0.0394,
+        "chamber_ring_radius_m": 0.01829,
+        "lever_pivot_md3": [
+          0.113,
+          0.0,
+          -0.007
+        ],
+        "lever_scale": 1.04,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.295,
+        "tag_butt_md3": [
+          -0.295,
+          0.0,
+          -0.0455
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.0455,
+          0.295
+        ],
         "glyph_channels": {
-          "capacity": 4,
-          "spacing_m": 0.0145,
-          "slot_width_m": 0.011,
-          "slot_height_m": 0.0156,
-          "recess_depth_m": 0.0042,
+          "capacity": 5,
+          "spacing_m": 0.0135,
+          "slot_width_m": 0.01053,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
           "right": {
-            "y_base_md3": -0.03101,
-            "y_glyph_bed_md3": -0.03321,
-            "y_glyph_glow_md3": -0.03411,
-            "y_plate_outer_md3": -0.03741,
-            "y_bezel_outer_md3": -0.03941,
             "glyph_center_md3": [
-              0.082,
-              -0.03411,
-              0.032
+              0.27,
+              -0.02927,
+              0.035
             ],
             "glyph_center_native": [
-              0.03411,
-              0.032,
-              -0.082
+              0.02927,
+              0.035,
+              -0.27
             ],
             "glyph_normal_md3": [
               0.0,
@@ -2415,55 +3167,18 @@
               1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                0.03411,
-                0.032,
-                -0.06025
-              ],
-              [
-                0.03411,
-                0.032,
-                -0.07475
-              ],
-              [
-                0.03411,
-                0.032,
-                -0.08925
-              ],
-              [
-                0.03411,
-                0.032,
-                -0.10375
-              ]
-            ],
-            "load_port_face_md3": [
-              0.082,
-              -0.03941,
-              0.007
-            ],
-            "load_port_face_native": [
-              0.03941,
-              0.007,
-              -0.082
             ]
           },
           "left": {
-            "y_base_md3": 0.03101,
-            "y_glyph_bed_md3": 0.03321,
-            "y_glyph_glow_md3": 0.03411,
-            "y_plate_outer_md3": 0.03741,
-            "y_bezel_outer_md3": 0.03941,
             "glyph_center_md3": [
-              0.082,
-              0.03411,
-              0.032
+              0.27,
+              0.02927,
+              0.035
             ],
             "glyph_center_native": [
-              -0.03411,
-              0.032,
-              -0.082
+              -0.02927,
+              0.035,
+              -0.27
             ],
             "glyph_normal_md3": [
               0.0,
@@ -2474,178 +3189,305 @@
               -1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                -0.03411,
-                0.032,
-                -0.06025
-              ],
-              [
-                -0.03411,
-                0.032,
-                -0.07475
-              ],
-              [
-                -0.03411,
-                0.032,
-                -0.08925
-              ],
-              [
-                -0.03411,
-                0.032,
-                -0.10375
-              ]
-            ],
-            "load_port_face_md3": [
-              0.082,
-              0.03941,
-              0.007
-            ],
-            "load_port_face_native": [
-              -0.03941,
-              0.007,
-              -0.082
             ]
           }
         }
       },
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "barrel_reshape"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "lee.glb",
+      "source_sha256": "8ef177c45b920811589fc2af4bb55bf80b48bc55dbf24322c9fd1168e3d27dd0",
+      "vertices": 3065,
+      "triangles": 2316,
+      "surfaces": 6,
+      "surface_names": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
       ],
-      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-      "source_pages": [
-        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
-      ],
-      "source_files": [
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
-      ],
-      "source_sha256s": {
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
-      },
-      "source_objects": [
-        "weapon_medium_vaporia"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-          "source_objects": [
-            "weapon_medium_vaporia"
-          ],
-          "triangles": 648
-        }
-      ],
-      "triangles": 1752,
-      "surfaces": 4,
-      "length_m": 1.065,
+      "length_m": 1.1001,
       "skins": [
-        "skins/0e413a427a2a3985f04c.tga",
-        "skins/439ffc5338cfa9fcf8a1.tga",
-        "skins/d89a3d3420fa32c662bb.tga"
+        "skins/dolmen_oracle.tga"
       ],
-      "md3_sha256": "5447b8ae9c8575baf07476211c40e3dc5db69f701afee7f7067807ffab4e2dd8",
-      "capacity": 4
+      "md3_sha256": "ae6a095df3df8adb96475cef8e23099773c3f4a7b079d92bdcb46e653fb187f8",
+      "skin_sha256": "ecf7f079a2f9a3dd1cbb77443daf17c14f012b68588d323b33ce1bc347acf414"
     },
     {
       "slot_id": "rook_of_frost",
-      "label": "Rook of Frost",
-      "night_study_id": "footlight_carbine",
-      "night_study_label": "Footlight Lever-Carbine",
+      "label": "Hex-Bore Frost Repeater",
+      "legacy_label": "Rook of Frost",
+      "protogun_id": "rifle_02_blapp",
       "class": "rifle",
       "model": "models/rifle/rook_of_frost.md3",
-      "frames": 40,
+      "frames": 60,
       "fps": 30,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
         },
-        "rearm": {
+        "breech_open": {
           "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
           "count": 24
         },
         "fire": {
-          "start": 25,
+          "start": 45,
           "count": 15
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
         "tag_muzzle",
         "tag_lever",
-        "tag_support_grip",
+        "tag_cylinder",
         "tag_load_slot",
-        "tag_glyph_mount",
         "tag_glyph_mount_r",
         "tag_glyph_mount_l"
       ],
-      "mechanism": {
-        "type": "lever_action",
-        "capacity": 6,
-        "lever_pivot": [
-          0.07113,
-          0.0,
-          -0.02537
+      "capacity": 12,
+      "bore_count": 6,
+      "bore_centers_m": [
+        [
+          0.69655,
+          0.0144,
+          0.0977
         ],
-        "lever_scale": 0.88,
-        "throw_deg": 52.0,
-        "bolt_travel_m": 0.04928,
-        "loading_slot": {
-          "center_md3": [
-            0.078,
-            0.0,
-            -0.008
+        [
+          0.69659,
+          -0.0155,
+          0.0966
+        ],
+        [
+          0.6962,
+          0.0239,
+          0.069
+        ],
+        [
+          0.69619,
+          -0.0247,
+          0.0685
+        ],
+        [
+          0.69574,
+          0.015,
+          0.0402
+        ],
+        [
+          0.69588,
+          -0.0156,
+          0.0405
+        ]
+      ],
+      "muzzle_bore": {
+        "bore_count": 6,
+        "bore_centers_m": [
+          [
+            0.69655,
+            0.0144,
+            0.0977
           ],
-          "center_native": [
-            -0.0,
-            -0.008,
-            -0.078
+          [
+            0.69659,
+            -0.0155,
+            0.0966
           ],
-          "right_face_native": [
-            0.0352,
-            -0.008,
-            -0.078
+          [
+            0.6962,
+            0.0239,
+            0.069
           ],
-          "left_face_native": [
-            -0.0352,
-            -0.008,
-            -0.078
+          [
+            0.69619,
+            -0.0247,
+            0.0685
           ],
-          "underside_native": [
-            -0.0,
-            -0.0204,
-            -0.10281
+          [
+            0.69574,
+            0.015,
+            0.0402
           ],
-          "aperture_len_m": 0.044,
-          "aperture_height_m": 0.0145,
-          "recess_depth_m": 0.007
-        },
+          [
+            0.69588,
+            -0.0156,
+            0.0405
+          ]
+        ],
+        "depth_m": 0.0538,
+        "center_luma": 2.7,
+        "tag_muzzle_md3": [
+          0.69619,
+          -0.00042,
+          0.06875
+        ],
+        "bores": [
+          {
+            "name": "top_left",
+            "center_m": [
+              0.69655,
+              0.0144,
+              0.0977
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.054,
+            "center_luma": 2.7
+          },
+          {
+            "name": "top_right",
+            "center_m": [
+              0.69659,
+              -0.0155,
+              0.0966
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.054,
+            "center_luma": 2.7
+          },
+          {
+            "name": "mid_left",
+            "center_m": [
+              0.6962,
+              0.0239,
+              0.069
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.0541,
+            "center_luma": 2.7
+          },
+          {
+            "name": "mid_right",
+            "center_m": [
+              0.69619,
+              -0.0247,
+              0.0685
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.0541,
+            "center_luma": 2.7
+          },
+          {
+            "name": "bot_left",
+            "center_m": [
+              0.69574,
+              0.015,
+              0.0402
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.0541,
+            "center_luma": 2.7
+          },
+          {
+            "name": "bot_right",
+            "center_m": [
+              0.69588,
+              -0.0156,
+              0.0405
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.0538,
+            "center_luma": 2.7
+          }
+        ]
+      },
+      "primer_offset_m": 0.0404,
+      "chamber_ring_radius_m": 0.03271,
+      "buttstock_z_m": 0.245,
+      "tag_butt_md3": [
+        -0.245,
+        0.0,
+        -0.09187
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.09187,
+        0.245
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 12,
+        "index_deg": 30.0,
+        "cylinder_anchor": [
+          0.141,
+          0.0,
+          0.076
+        ],
+        "cylinder_anchor_md3": [
+          0.141,
+          0.0,
+          0.076
+        ],
+        "cylinder_scale": 1.8542,
+        "hinge_anchor_md3": [
+          0.141,
+          0.03204,
+          0.02082
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.141,
+          0.08722,
+          0.05286
+        ],
+        "open_travel_m": 0.09024,
+        "drum_radius_m": 0.0445,
+        "drum_length_m": 0.074,
+        "rear_face_offset_m": 0.037,
+        "chamber_floor_offset_m": 0.0382,
+        "chamber_lip_offset_m": 0.0392,
+        "primer_offset_m": 0.0404,
+        "chamber_ring_radius_m": 0.03271,
+        "lever_pivot_md3": [
+          0.12,
+          0.0,
+          -0.01
+        ],
+        "lever_scale": 1.12,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.245,
+        "tag_butt_md3": [
+          -0.245,
+          0.0,
+          -0.09187
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.09187,
+          0.245
+        ],
         "glyph_channels": {
-          "capacity": 6,
-          "spacing_m": 0.0145,
-          "slot_width_m": 0.011,
-          "slot_height_m": 0.0156,
-          "recess_depth_m": 0.0042,
+          "capacity": 12,
+          "spacing_m": 0.0092,
+          "slot_width_m": 0.00718,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
           "right": {
-            "y_base_md3": -0.0268,
-            "y_glyph_bed_md3": -0.029,
-            "y_glyph_glow_md3": -0.0299,
-            "y_plate_outer_md3": -0.0332,
-            "y_bezel_outer_md3": -0.0352,
             "glyph_center_md3": [
-              0.078,
-              -0.0299,
-              0.018
+              0.25,
+              -0.0375,
+              0.058
             ],
             "glyph_center_native": [
-              0.0299,
-              0.018,
-              -0.078
+              0.0375,
+              0.058,
+              -0.25
             ],
             "glyph_normal_md3": [
               0.0,
@@ -2656,65 +3498,18 @@
               1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                0.0299,
-                0.018,
-                -0.04175
-              ],
-              [
-                0.0299,
-                0.018,
-                -0.05625
-              ],
-              [
-                0.0299,
-                0.018,
-                -0.07075
-              ],
-              [
-                0.0299,
-                0.018,
-                -0.08525
-              ],
-              [
-                0.0299,
-                0.018,
-                -0.09975
-              ],
-              [
-                0.0299,
-                0.018,
-                -0.11425
-              ]
-            ],
-            "load_port_face_md3": [
-              0.078,
-              -0.0352,
-              -0.008
-            ],
-            "load_port_face_native": [
-              0.0352,
-              -0.008,
-              -0.078
             ]
           },
           "left": {
-            "y_base_md3": 0.0268,
-            "y_glyph_bed_md3": 0.029,
-            "y_glyph_glow_md3": 0.0299,
-            "y_plate_outer_md3": 0.0332,
-            "y_bezel_outer_md3": 0.0352,
             "glyph_center_md3": [
-              0.078,
-              0.0299,
-              0.018
+              0.25,
+              0.0375,
+              0.058
             ],
             "glyph_center_native": [
-              -0.0299,
-              0.018,
-              -0.078
+              -0.0375,
+              0.058,
+              -0.25
             ],
             "glyph_normal_md3": [
               0.0,
@@ -2725,188 +3520,195 @@
               -1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                -0.0299,
-                0.018,
-                -0.04175
-              ],
-              [
-                -0.0299,
-                0.018,
-                -0.05625
-              ],
-              [
-                -0.0299,
-                0.018,
-                -0.07075
-              ],
-              [
-                -0.0299,
-                0.018,
-                -0.08525
-              ],
-              [
-                -0.0299,
-                0.018,
-                -0.09975
-              ],
-              [
-                -0.0299,
-                0.018,
-                -0.11425
-              ]
-            ],
-            "load_port_face_md3": [
-              0.078,
-              0.0352,
-              -0.008
-            ],
-            "load_port_face_native": [
-              -0.0352,
-              -0.008,
-              -0.078
             ]
           }
         }
       },
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "barrel_reshape"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "blapp.glb",
+      "source_sha256": "0af6cb2cdcc4d473e65d6c571f2b107b2159fd15f8e5a760e8ffbf0021a548bd",
+      "vertices": 3454,
+      "triangles": 2715,
+      "surfaces": 6,
+      "surface_names": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
       ],
-      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-      "source_pages": [
-        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
-      ],
-      "source_files": [
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
-      ],
-      "source_sha256s": {
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
-      },
-      "source_objects": [
-        "weapon_medium_noctua"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-          "source_objects": [
-            "weapon_medium_noctua"
-          ],
-          "triangles": 186
-        }
-      ],
-      "triangles": 1386,
-      "surfaces": 4,
-      "length_m": 0.795,
+      "length_m": 0.9419,
       "skins": [
-        "skins/33a80fa7a01379c605e6.tga",
-        "skins/439ffc5338cfa9fcf8a1.tga",
-        "skins/d89a3d3420fa32c662bb.tga"
+        "skins/rook_of_frost.tga"
       ],
-      "md3_sha256": "534740b2f983d2b7464f290bc68a2750244e32e7a573c0400969fe8193b9212f",
-      "capacity": 6
+      "md3_sha256": "84090c6dab7e7760dca9e9ffd390ecd5dcc75b8dc153af6aecce03ccbc018dd5",
+      "skin_sha256": "bb2f97e46fc6aa931fd1b74ed77ee50197020bc3b2db87d6183fc34b8fa32df2"
     },
     {
       "slot_id": "triune_obelisk",
-      "label": "Triune Projector",
-      "night_study_id": "linotype_carbine",
-      "night_study_label": "Linotype Carbine",
+      "label": "Ivory Reliquary Repeater",
+      "legacy_label": "Triune Projector",
+      "protogun_id": "rifle_03_blund",
       "class": "rifle",
       "model": "models/rifle/triune_obelisk.md3",
-      "frames": 40,
+      "frames": 60,
       "fps": 30,
       "clips": {
         "rest": {
           "start": 0,
           "count": 1
         },
-        "rearm": {
+        "breech_open": {
           "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
           "count": 24
         },
         "fire": {
-          "start": 25,
+          "start": 45,
           "count": 15
         }
       },
       "tags": [
+        "tag_origin",
         "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
         "tag_muzzle",
         "tag_lever",
-        "tag_support_grip",
+        "tag_cylinder",
         "tag_load_slot",
-        "tag_glyph_mount",
         "tag_glyph_mount_r",
         "tag_glyph_mount_l"
       ],
-      "mechanism": {
-        "type": "lever_action",
-        "capacity": 5,
-        "lever_pivot": [
-          0.10111,
+      "capacity": 8,
+      "bore_count": 1,
+      "bore_centers_m": [
+        [
+          0.77497,
           0.0,
-          -0.01948
-        ],
-        "lever_scale": 1.1771,
-        "throw_deg": 52.0,
-        "bolt_travel_m": 0.06592,
-        "loading_slot": {
-          "center_md3": [
-            0.094,
+          0.09
+        ]
+      ],
+      "muzzle_bore": {
+        "bore_count": 1,
+        "bore_centers_m": [
+          [
+            0.77497,
             0.0,
-            -0.008
-          ],
-          "center_native": [
-            -0.0,
-            -0.008,
-            -0.094
-          ],
-          "right_face_native": [
-            0.03265,
-            -0.008,
-            -0.094
-          ],
-          "left_face_native": [
-            -0.03265,
-            -0.008,
-            -0.094
-          ],
-          "underside_native": [
-            -0.0,
-            -0.0284,
-            -0.14348
-          ],
-          "aperture_len_m": 0.044,
-          "aperture_height_m": 0.0145,
-          "recess_depth_m": 0.007
-        },
+            0.09
+          ]
+        ],
+        "depth_m": 0.0621,
+        "center_luma": 0.0,
+        "tag_muzzle_md3": [
+          0.77497,
+          0.0,
+          0.09
+        ],
+        "bores": [
+          {
+            "name": "main",
+            "center_m": [
+              0.77497,
+              0.0,
+              0.09
+            ],
+            "radius_m": 0.0145,
+            "crown_radius_m": 0.0195,
+            "depth_m": 0.0621,
+            "center_luma": 0.0
+          }
+        ]
+      },
+      "primer_offset_m": 0.0494,
+      "chamber_ring_radius_m": 0.02788,
+      "buttstock_z_m": 0.265,
+      "tag_butt_md3": [
+        -0.265,
+        0.0,
+        -0.05719
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.05719,
+        0.265
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 8,
+        "index_deg": 45.0,
+        "cylinder_anchor": [
+          0.167,
+          0.0,
+          0.072
+        ],
+        "cylinder_anchor_md3": [
+          0.167,
+          0.0,
+          0.072
+        ],
+        "cylinder_scale": 1.7083,
+        "hinge_anchor_md3": [
+          0.167,
+          0.02952,
+          0.02116
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.167,
+          0.08036,
+          0.05068
+        ],
+        "open_travel_m": 0.08314,
+        "drum_radius_m": 0.041,
+        "drum_length_m": 0.092,
+        "rear_face_offset_m": 0.046,
+        "chamber_floor_offset_m": 0.0472,
+        "chamber_lip_offset_m": 0.0482,
+        "primer_offset_m": 0.0494,
+        "chamber_ring_radius_m": 0.02788,
+        "lever_pivot_md3": [
+          0.14,
+          0.0,
+          -0.01
+        ],
+        "lever_scale": 1.12,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.265,
+        "tag_butt_md3": [
+          -0.265,
+          0.0,
+          -0.05719
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.05719,
+          0.265
+        ],
         "glyph_channels": {
-          "capacity": 5,
-          "spacing_m": 0.0145,
-          "slot_width_m": 0.011,
-          "slot_height_m": 0.0156,
-          "recess_depth_m": 0.0042,
+          "capacity": 8,
+          "spacing_m": 0.0115,
+          "slot_width_m": 0.00897,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
           "right": {
-            "y_base_md3": -0.02425,
-            "y_glyph_bed_md3": -0.02645,
-            "y_glyph_glow_md3": -0.02735,
-            "y_plate_outer_md3": -0.03065,
-            "y_bezel_outer_md3": -0.03265,
             "glyph_center_md3": [
-              0.094,
-              -0.02735,
-              0.018
+              0.383,
+              -0.02843,
+              0.08
             ],
             "glyph_center_native": [
-              0.02735,
-              0.018,
-              -0.094
+              0.02843,
+              0.08,
+              -0.383
             ],
             "glyph_normal_md3": [
               0.0,
@@ -2917,60 +3719,18 @@
               1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                0.02735,
-                0.018,
-                -0.065
-              ],
-              [
-                0.02735,
-                0.018,
-                -0.0795
-              ],
-              [
-                0.02735,
-                0.018,
-                -0.094
-              ],
-              [
-                0.02735,
-                0.018,
-                -0.1085
-              ],
-              [
-                0.02735,
-                0.018,
-                -0.123
-              ]
-            ],
-            "load_port_face_md3": [
-              0.094,
-              -0.03265,
-              -0.008
-            ],
-            "load_port_face_native": [
-              0.03265,
-              -0.008,
-              -0.094
             ]
           },
           "left": {
-            "y_base_md3": 0.02425,
-            "y_glyph_bed_md3": 0.02645,
-            "y_glyph_glow_md3": 0.02735,
-            "y_plate_outer_md3": 0.03065,
-            "y_bezel_outer_md3": 0.03265,
             "glyph_center_md3": [
-              0.094,
-              0.02735,
-              0.018
+              0.383,
+              0.02843,
+              0.08
             ],
             "glyph_center_native": [
-              -0.02735,
-              0.018,
-              -0.094
+              -0.02843,
+              0.08,
+              -0.383
             ],
             "glyph_normal_md3": [
               0.0,
@@ -2981,87 +3741,30 @@
               -1.0,
               0.0,
               0.0
-            ],
-            "glyph_slot_centers_native": [
-              [
-                -0.02735,
-                0.018,
-                -0.065
-              ],
-              [
-                -0.02735,
-                0.018,
-                -0.0795
-              ],
-              [
-                -0.02735,
-                0.018,
-                -0.094
-              ],
-              [
-                -0.02735,
-                0.018,
-                -0.1085
-              ],
-              [
-                -0.02735,
-                0.018,
-                -0.123
-              ]
-            ],
-            "load_port_face_md3": [
-              0.094,
-              0.03265,
-              -0.008
-            ],
-            "load_port_face_native": [
-              -0.03265,
-              -0.008,
-              -0.094
             ]
           }
         }
       },
-      "texture_style": "infirmary_relic",
-      "mesh_ops": [
-        "barrel_reshape"
+      "texture_style": "sega_saturn_psx_rgb555_bayer4x4",
+      "source_file": "blund.glb",
+      "source_sha256": "1415eddf3d1b975210b2fc38636cdd0da22b17fb1108ab77696439dd5916084b",
+      "vertices": 3112,
+      "triangles": 2490,
+      "surfaces": 6,
+      "surface_names": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
       ],
-      "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-      "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-      "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-      "source_pages": [
-        "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items"
-      ],
-      "source_files": [
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend"
-      ],
-      "source_sha256s": {
-        "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839"
-      },
-      "source_objects": [
-        "weapon_medium_harpoon"
-      ],
-      "parts": [
-        {
-          "source_page": "https://opengameart.org/content/n64-style-fantasy-guns-weapons-and-items",
-          "source_file": "n64-style-fantasy-guns-weapons-and-items/extracted/hymnosweapons.zip/HymnosWeapons/player_weapons_tileset.blend",
-          "source_sha256": "f44af7287143fb022d0ce0882507bd8c666f3c8005bd18d2575594f7ab33c839",
-          "source_objects": [
-            "weapon_medium_harpoon"
-          ],
-          "triangles": 280
-        }
-      ],
-      "triangles": 1432,
-      "surfaces": 4,
-      "length_m": 1.13,
+      "length_m": 1.04,
       "skins": [
-        "skins/439ffc5338cfa9fcf8a1.tga",
-        "skins/505089dbffc5850a18f6.tga",
-        "skins/d89a3d3420fa32c662bb.tga"
+        "skins/triune_obelisk.tga"
       ],
-      "md3_sha256": "abbf43cc9ce85108eb10266cf9ef1b77d8fa2fc16343c17f7238e2c29b9b583c",
-      "capacity": 5
+      "md3_sha256": "06f2c0bf3d84e65521ab09ae57f5ba0cce6e426da6375ff367e43f106bc8f6a1",
+      "skin_sha256": "8a28e3afec7421eb1d40138a16f94fe9ce87b6c5e6e96ede1d5a147b25f3d20e"
     }
   ]
 }

@@ -297,19 +297,42 @@ void capacity(const std::filesystem::path& root) {
 
 void rifleContracts(const std::filesystem::path& root){
     Balance balance(root);
-    for(const auto& [key,cap]:std::vector<std::pair<std::string,int>>{{"abbey_positive",6},{"chimes_of_ice",5},{"comet_brood",4},{"dolmen_oracle",4},{"rook_of_frost",6},{"triune_obelisk",5}}){
+    for(const auto& [key,cap]:std::vector<std::pair<std::string,int>>{
+            {"comet_brood",4},{"dolmen_oracle",5},{"chimes_of_ice",6},
+            {"triune_obelisk",8},{"abbey_positive",10},{"rook_of_frost",12}}){
         Adventurer actor(balance);actor.wield(1,key);Inventory bag(root,actor);const auto id=bag.at(Place::Hand,1);
-        require(id && bag.definition(key).twoHanded && bag.definition(key).magazineCapacity==cap,"rifle profile or support missing");
-        auto save=bag.save();save["shotPouch"]["stock"]={1,1,1,1,1};
-        for(auto& row:save["items"])if(row["id"]==id){row["rounds"]=0;row["chambered"]=false;row.erase("loads");}
-        bag.restore(save);require(!bag.cock(id),"empty rifle cocked");
-        for(auto type:{Ammo::Plain,Ammo::Heavy,Ammo::Cinder})require(bag.seatFromPouch(id,type),"rifle side-feed could not seat round");
-        require(!bag.seatFromPouch(id,Ammo::Plain),"rifle consumed unavailable pouch stock");
-        auto stored=bag.save();bag.restore(stored);require(bag.save()==stored,"rifle mixed load save lost state");
-        for(auto type:{Ammo::Plain,Ammo::Heavy,Ammo::Cinder}){
-            require(bag.items().at(id).magazine.front()==type && bag.cock(id),"rifle cock/order failed");
-            bag.discharge(id);require(!bag.items().at(id).chambered,"rifle shot stayed chambered");
+        require(id && bag.definition(key).twoHanded && bag.definition(key).cylinder && !bag.definition(key).pistol &&
+                bag.definition(key).magazineCapacity==cap,"rifle revolving cylinder profile or support missing");
+        auto save=bag.save();save["shotPouch"]["stock"]={cap,cap,cap,cap,cap};
+        for(auto& row:save["items"])if(row["id"]==id){
+            row["rounds"]=0;row["chambered"]=false;row.erase("loads");row.erase("breechOpen");
+            row.erase("spent");row.erase("headAhead");row.erase("cylinderIndex");
         }
+        bag.restore(save);
+        require(!bag.cock(id),"empty rifle cocked");
+        require(!bag.cycleStack(id),"empty rifle lever cycle cocked");
+        require(!bag.seatFromPouch(id,Ammo::Plain,true) && !bag.seatFromPouch(id,Ammo::Plain),
+                "closed rifle revolver cylinder accepted ammunition");
+        bag.openFeed(id);
+        for(auto type:{Ammo::Plain,Ammo::Heavy,Ammo::Cinder})
+            require(bag.seatFromPouch(id,type,true),"open rifle cylinder could not seat round");
+        require(!bag.cock(id) && !bag.cycleStack(id),"open rifle cylinder cocked");
+        auto openSave=bag.save();bag.restore(openSave);
+        require(bag.save()==openSave && bag.items().at(id).breechOpen,"open rifle cylinder save lost state");
+        bag.closeFeed(id);
+        auto stored=bag.save();bag.restore(stored);require(bag.save()==stored,"rifle mixed load save lost state");
+        int expectedIdx=0;
+        for(auto type:{Ammo::Plain,Ammo::Heavy,Ammo::Cinder}){
+            require(bag.items().at(id).magazine.front()==type && bag.cycleStack(id),"rifle lever pump/order failed");
+            require(bag.items().at(id).cylinderIndex==expectedIdx%cap && !bag.items().at(id).headAhead,
+                    "rifle cylinder index did not advance properly on lever pump");
+            auto indexed=bag.save();bag.restore(indexed);
+            require(bag.items().at(id).cylinderIndex==expectedIdx%cap,"rifle cylinder index lost on save");
+            bag.discharge(id);
+            require(!bag.items().at(id).chambered && bag.items().at(id).headAhead,"rifle shot stayed chambered or lost headAhead");
+            ++expectedIdx;
+        }
+        require(!bag.cycleStack(id) && !bag.items().at(id).breechOpen,"empty lever pump must not auto-open side window");
     }
 }
 void pistolContracts(const std::filesystem::path& root){
@@ -374,6 +397,25 @@ void pistolContracts(const std::filesystem::path& root){
     old["shotPouch"]["stock"]={0,0,0,0,0};for(auto& row:old["items"])if(row["id"]==id){row["rounds"]=6;row["loads"]={"plain","plain","plain","plain","plain","cinder"};row["chambered"]=false;row["breechOpen"]=true;}
     bag.restore(old);require(bag.items().at(id).magazine.size()==5 && bag.items().at(id).breechOpen && bag.stock(Ammo::Cinder)==1,"legacy 6-round migration lost ammunition");
 }
+void polearmContracts(const std::filesystem::path& root){
+    Balance balance(root);
+    for(const std::string& key:{"merchant_scales","sunken_abbot","tithe_chisel",
+                                "bone_ladder","requiem_crook","mourning_oar"}){
+        Adventurer actor(balance);actor.wield(1,key);Inventory bag(root,actor);
+        const auto id=bag.at(Place::Hand,1);
+        require(id!=0,"polearm equip missing");
+        const auto& def=bag.definition(key);
+        require(def.kind==Kind::Weapon && def.twoHanded && def.magazineCapacity==0 &&
+                !def.cylinder && !def.pistol,"polearm inventory definition mismatch");
+        require(bag.move(id,{Place::Hip,0}) && bag.at(Place::Hip,0)==id,"polearm hip holster failed");
+        auto saved=bag.save();bag.restore(saved);
+        require(bag.save()==saved && bag.at(Place::Hip,0)==id,"polearm hip save roundtrip failed");
+        require(bag.move(id,{Place::Hand,1}) && actor.weapon(1)==key,"polearm draw from hip failed");
+        bag.abrade(id,40);
+        require(actor.bladeCondition(1)==60,"polearm abrasion failed");
+        require(bag.repair(id,Kind::Weapon) && actor.bladeCondition(1)==100,"polearm station repair failed");
+    }
+}
 
 }
 int main(int argc,char** argv) try {
@@ -383,6 +425,7 @@ int main(int argc,char** argv) try {
     ammunition(argv[1]);
     pistolContracts(argv[1]);
     rifleContracts(argv[1]);
+    polearmContracts(argv[1]);
     capacity(argv[1]);
     carriedLoad(argv[1]);
     provisions(argv[1]);

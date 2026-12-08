@@ -45,7 +45,7 @@ struct BreechFlick {
 struct CylinderFlick {
     std::optional<iron::Quaternion> previous,previousWorld;
     std::optional<Vec3> previousPos;
-    float travel=0,elapsed=0,latTravel=0,latElapsed=0,quiet=0;
+    float travel=0,elapsed=0,latTravel=0,latElapsed=0,rollTravel=0,rollElapsed=0,quiet=0;
     bool armed=true;
     // One-flick-per-grip-press latch: once a flick toggles the cylinder while
     // grip is held, ignore further flicks until grip is completely released.
@@ -56,7 +56,7 @@ struct CylinderFlick {
         if(!gripHeld){*this={};return 0;}
         if(gripLatched){
             previous=relative;previousWorld=world;previousPos=handPos;
-            travel=elapsed=latTravel=latElapsed=quiet=0;
+            travel=elapsed=latTravel=latElapsed=rollTravel=rollElapsed=quiet=0;
             return 0;
         }
         const int dir=sample(relative,world,dt,handPos);
@@ -83,45 +83,61 @@ struct CylinderFlick {
         previousPos=handPos;
         const float lateral=std::hypot(step.x,step.z);
         const float angle=2*std::atan2(step.w<0?-step.y:step.y,std::abs(step.w));
-        if(std::hypot(angle,2*lateral)>.65f){*this={};return 0;}
+        const float rollAngle=2*std::atan2(step.w<0?-step.z:step.z,std::abs(step.w));
+        if(std::hypot(angle,2*lateral)>.85f){*this={};return 0;}
         if(!armed){
-            const bool rotQuiet=std::hypot(angle,2*lateral)<.60f*dt;
-            const bool posQuiet=linearSpeed<.25f;
+            const bool rotQuiet=std::hypot(angle,2*lateral)<.65f*dt;
+            const bool posQuiet=linearSpeed<.28f;
             quiet=(rotQuiet && posQuiet)?quiet+dt:0;
-            if(quiet>=.10f){armed=true;quiet=0;}
+            if(quiet>=.08f){armed=true;quiet=0;}
             return 0;
         }
-        // 1. Hand-local lateral X translation flick (clear dominance over Y and Z).
+        // 1. Hand-local lateral X translation flick (effortless sideways wrist/arm flick).
         if(handPos){
             const float vLat=localDelta.x/dt;
             const float vOther=std::hypot(localDelta.y,localDelta.z)/dt;
-            if(std::abs(vLat)>=.42f && std::abs(vLat)>=1.65f*vOther){
-                if(latTravel*localDelta.x<0 || latElapsed+dt>.34f)latTravel=latElapsed=0;
+            if(std::abs(vLat)>=.28f && std::abs(vLat)>=1.35f*vOther){
+                if(latTravel*localDelta.x<0 || latElapsed+dt>.42f)latTravel=latElapsed=0;
                 latTravel+=localDelta.x;
                 latElapsed+=dt;
-                if(std::abs(latTravel)>=.055f){
+                if(std::abs(latTravel)>=.035f){
                     const int direction=latTravel>0?1:-1;
                     armed=false;
-                    travel=elapsed=latTravel=latElapsed=0;
+                    travel=elapsed=latTravel=latElapsed=rollTravel=rollElapsed=0;
                     return direction;
                 }
             }else{
                 latTravel=latElapsed=0;
             }
         }
-        // 2. Lenient body-relative yaw flick (strict yaw dominance over pitch/roll).
+        // 2. Natural revolver forearm roll-snap flick (twisting wrist to swing/snap cylinder).
+        if(std::abs(rollAngle)>=1.35f*dt && std::abs(step.z)>=1.30f*std::abs(step.x)){
+            if(rollTravel*rollAngle<0 || rollElapsed+dt>.42f)rollTravel=rollElapsed=0;
+            rollTravel+=rollAngle;
+            rollElapsed+=dt;
+            if(std::abs(rollTravel)>=.18f){
+                const int direction=rollTravel>0?1:-1;
+                armed=false;
+                travel=elapsed=latTravel=latElapsed=rollTravel=rollElapsed=0;
+                return direction;
+            }
+        }else{
+            rollTravel=rollElapsed=0;
+        }
+        // 3. Responsive body-relative yaw flick (stays strictly above slow aiming <= 1.10 rad/s
+        //    while requiring significantly less travel than before).
         const float handMotion=2*std::hypot(physical.y,std::hypot(physical.x,physical.z));
-        if(std::abs(angle)<1.22f*dt || std::abs(step.y)<1.60f*lateral || handMotion<.90f*dt){
+        if(std::abs(angle)<1.18f*dt || std::abs(step.y)<1.35f*lateral || handMotion<.80f*dt){
             travel=elapsed=0;
             return 0;
         }
-        if(travel*angle<0 || elapsed+dt>.34f)travel=elapsed=0;
+        if(travel*angle<0 || elapsed+dt>.42f)travel=elapsed=0;
         travel+=angle;
         elapsed+=dt;
-        if(std::abs(travel)<.19f)return 0;
+        if(std::abs(travel)<.13f)return 0;
         const int direction=travel>0?1:-1;
         armed=false;
-        travel=elapsed=latTravel=latElapsed=0;
+        travel=elapsed=latTravel=latElapsed=rollTravel=rollElapsed=0;
         return direction;
     }
 };

@@ -176,18 +176,28 @@ def _retired_legacy_wav(relative: Path) -> bool:
     return False
 
 
-# Retired old 1H melee & pistol skins replaced by the promoted Protogun weapons.
+# Retired old 1H melee, pistol, rifle & polearm skins replaced by the promoted Protogun weapons.
 RETIRED_INFIRMARY_RELIC_SKINS = {
+    "skins/00db2b7506c98b13eec3.tga",
+    "skins/0e413a427a2a3985f04c.tga",
+    "skins/1130f2aac493dcd05e40.tga",
     "skins/188ae463be9a51185697.tga",
     "skins/1e0acdc63cfab9f7f530.tga",
     "skins/292ab1aa8a537ce87ce4.tga",
     "skins/2f9fd0751722409af1da.tga",
+    "skins/33a80fa7a01379c605e6.tga",
+    "skins/439ffc5338cfa9fcf8a1.tga",
+    "skins/505089dbffc5850a18f6.tga",
     "skins/61110d997d7b8601b400.tga",
+    "skins/a0badc8b64ade35c7d02.tga",
     "skins/aba55f8651e7894e7ebc.tga",
     "skins/c4f1cb3730ce10a3ee1a.tga",
     "skins/d219648097568bdc20d7.tga",
+    "skins/d89a3d3420fa32c662bb.tga",
     "skins/d8c6fa4a3f2fb1b78668.tga",
+    "skins/d9d766697b13f1ae15e9.tga",
     "skins/dc3b8b0a48d694d0d095.tga",
+    "skins/e141a67a065d5980bc1d.tga",
 }
 
 
@@ -257,7 +267,7 @@ def stage(destination, engine):
     # The native relic weapon loader uses the same package-relative paths in
     # development, Linux/Windows releases and Quest's extracted asset tree.
     # Stages ONLY the 24 active weapons & skins listed in set_01_infirmary_relic/manifest.json
-    # (never prototypes/protogun_weapons/ duplicates or retired 1H melee/pistol models/skins).
+    # (never prototypes/protogun_weapons/, prototypes/protogun_rifles/, or prototypes/protogun_polearms/ duplicates or retired skins).
     relic = Path("prototypes/cc0_weapon_studies/sets/set_01_infirmary_relic")
     manifest_path = ROOT / relic / "manifest.json"
     weapons = json.loads(manifest_path.read_text())["weapons"]
@@ -269,6 +279,9 @@ def stage(destination, engine):
     pistol_caps = sorted(int(w["capacity"]) for w in weapons if w["class"] == "pistol")
     if pistol_caps != [4, 5, 6, 8, 10, 12]:
         raise ValueError(f"Invalid Infirmary Relic pistol capacities: {pistol_caps}")
+    rifle_caps = sorted(int(w["capacity"]) for w in weapons if w["class"] == "rifle")
+    if rifle_caps != [4, 5, 6, 8, 10, 12]:
+        raise ValueError(f"Invalid Infirmary Relic rifle capacities: {rifle_caps}")
     files = {Path("manifest.json")}
     for weapon in weapons:
         model_rel = Path(weapon["model"])
@@ -294,6 +307,16 @@ def stage(destination, engine):
         target = destination / relic / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(source, target)
+    # Prune any stale/retired skins or models left behind when re-staging into an existing directory.
+    staged_relic = destination / relic
+    for subdir, pattern in (("skins", "*.tga"), ("models", "*.md3")):
+        sub_path = staged_relic / subdir
+        if not sub_path.is_dir():
+            continue
+        for existing in sub_path.rglob(pattern):
+            rel = existing.relative_to(staged_relic)
+            if rel not in files:
+                existing.unlink()
     # PSX dungeon enemies and equipment use the same validated MD3/TGA loader.
     pickup_pack = Path("prototypes/psx_backpack_pickups")
     for package, key in ((Path("prototypes/cc0_enemy_roster_psx"), "enemies"),
@@ -307,7 +330,7 @@ def stage(destination, engine):
             retired = set(json.loads("[" + (ROOT / "combat/retired-pickups.inc").read_text() + "]"))
             entries = [e for e in data[key] if e["id"] not in retired]
             by_id = {e["id"]: e for e in entries}
-            for required_id in ("trail_sack", "bullet_pouch", "grimoire", "parchment_map"):
+            for required_id in ("trail_sack", "bullet_pouch", "grimoire", "parchment_map", "paper_doll"):
                 if required_id not in by_id:
                     raise ValueError(f"Missing required PSX backpack asset in manifest: {required_id}")
             counts = {name: sum(e["category"] == name for e in entries)

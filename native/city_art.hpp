@@ -868,9 +868,9 @@ inline void emitRomanNumeralGlyph(WorldBuilder& w, Vec3 center, Vec3 right, Vec3
     }
 }
 
-// Monumental Vesper Ossuary Dungeon Portal, diegetic Floor Gate Alcoves (I..VIII),
-// and Storage Chest Sanctuary Dais anchoring District 4 (Ossuary Gate Forecourt),
-// oriented cleanly along ANY horizontal inward direction (+X, -X, +Z, -Z).
+// Monumental Vesper Ossuary Dungeon Portal & diegetic Floor Gate Alcoves (I..VIII)
+// anchoring District 4 (Ossuary Gate Forecourt), oriented cleanly along ANY
+// horizontal inward direction (+X, -X, +Z, -Z).
 inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, const CityPalette& pal,
                                      bool addLights, uint8_t unlockedFloorMask = 0x01u, int selectedFloor = 0) {
     if (!d.hasOssuaryPortal) return;
@@ -1033,29 +1033,44 @@ inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, con
                   tabCenter + fFwd * 0.046f + fRight * 0.062f, 0.0075f, sealedBar);
         }
     }
+}
 
-    // Dedicated Storage Chest Sanctuary Dais & overhead sanctuary lantern framing d.storageChestPos!
-    if (d.hasStorageChest) {
-        const Vec3 sc = d.storageChestPos;
-        const Vec3 sf = iron::unit(d.storageChestForward, {0, 0, -1});
-        const Vec3 sr{-sf.z, 0.f, sf.x};
-        const bool sfAlongZ = std::abs(sf.z) > 0.5f;
-        const Vec3 daisHalf = sfAlongZ ? Vec3{0.54f, 0.024f, 0.36f} : Vec3{0.36f, 0.024f, 0.54f};
-        w.block(sc + up * 0.024f, daisHalf, pal.parapetCap, 0.8f);
-        // Warm overhanging lantern post seated strictly outside the widened dais & open chest lid!
-        const Vec3 postBase = sc - sf * 0.32f + sr * 0.58f;
-        w.shaft(postBase, postBase + up * 2.28f, 0.036f, 0.024f, pal.darkIron, 6);
-        const Vec3 armTip = sc + up * 2.24f;
-        w.rod(postBase + up * 2.24f, armTip, 0.018f, pal.darkIron);
-        w.rod(postBase + up * 1.92f, (postBase + up * 2.24f + armTip) * 0.5f, 0.014f, pal.darkIron);
-        const Paint warmLamp{Lancet, {1.0f, .82f, .42f}, true};
-        w.shaft(armTip - up * 0.22f, armTip - up * 0.04f, 0.065f, 0.080f, warmLamp, 6);
-        w.shaft(armTip - up * 0.04f, armTip + up * 0.04f, 0.10f, 0.018f, pal.darkIron, 6);
-        if (addLights) {
-            w.fixture(FixtureKind::Sconce, armTip - up * 0.14f, {0, -1, 0});
+// Dedicated raised stone Sanctuary Dais & warm radial lantern halo framing the
+// 20-Slot City Storage Chest in its own sanctuary room (District 2: Cathedral Cistern Plaza).
+inline void emitStorageChestSanctuary(WorldBuilder& w, const CityDistrict& d, const CityPalette& pal, bool addLights) {
+    if (!d.hasStorageChest) return;
+    const Vec3 sc = d.storageChestPos;
+    const Vec3 sf = iron::unit(d.storageChestForward, {0, 0, -1});
+    const Vec3 sr{-sf.z, 0.f, sf.x};
+    const bool sfAlongZ = std::abs(sf.z) > 0.5f;
+    // Two-tier carved stone sanctuary dais with warm bronze/gilt corner studs.
+    const Vec3 lowerHalf = sfAlongZ ? Vec3{0.58f, 0.016f, 0.34f} : Vec3{0.34f, 0.016f, 0.58f};
+    const Vec3 upperHalf = sfAlongZ ? Vec3{0.50f, 0.016f, 0.28f} : Vec3{0.28f, 0.016f, 0.50f};
+    w.block(sc + up * 0.016f, lowerHalf, pal.curb, 0.8f);
+    w.block(sc + up * 0.036f, upperHalf, pal.parapetCap, 0.8f);
+    const Paint giltStud{Gilt, {0.86f, 0.68f, 0.34f}};
+    for (float sx : {-1.f, 1.f}) {
+        for (float sz : {-1.f, 1.f}) {
+            const Vec3 corner = sc + sr * (sx * 0.46f) + sf * (sz * 0.24f) + up * 0.054f;
+            w.block(corner, {0.024f, 0.008f, 0.024f}, giltStud, 0.4f);
         }
-        w.volumetricHalo(armTip - up * 0.13f, 0.62f, Vec3{1.0f, .84f, .48f} * 0.90f);
     }
+    // Warm overhanging lantern post seated strictly on the visual stone apron,
+    // automatically choosing whichever side of the dais stays inside the plaza!
+    const Vec3 postA = sc - sf * 0.30f + sr * 0.56f;
+    const Vec3 postB = sc - sf * 0.30f - sr * 0.56f;
+    const Vec3 postBase = d.onVisualFloor({postA.x, 0.f, postA.z}) ? postA : postB;
+    w.shaft(postBase, postBase + up * 2.28f, 0.036f, 0.024f, pal.darkIron, 6);
+    const Vec3 armTip = sc + up * 2.24f;
+    w.rod(postBase + up * 2.24f, armTip, 0.018f, pal.darkIron);
+    w.rod(postBase + up * 1.92f, (postBase + up * 2.24f + armTip) * 0.5f, 0.014f, pal.darkIron);
+    const Paint warmLamp{Lancet, {1.0f, .82f, .42f}, true};
+    w.shaft(armTip - up * 0.22f, armTip - up * 0.04f, 0.065f, 0.080f, warmLamp, 6);
+    w.shaft(armTip - up * 0.04f, armTip + up * 0.04f, 0.10f, 0.018f, pal.darkIron, 6);
+    if (addLights) {
+        w.fixture(FixtureKind::Sconce, armTip - up * 0.14f, {0, -1, 0});
+    }
+    w.volumetricHalo(armTip - up * 0.13f, 0.68f, Vec3{1.0f, .84f, .48f} * 0.94f);
 }
 
 inline vr::DungeonArt buildDistrictSolid(const CityLayout& layout, const CityDistrict& d,
@@ -1087,6 +1102,9 @@ inline vr::DungeonArt buildDistrictSolid(const CityLayout& layout, const CityDis
         emitAlleyOverheadArches(w, d, pal);
     } else if (d.kind == DistrictKind::OssuaryGate) {
         emitOssuaryDungeonPortal(w, d, pal, addLights, unlockedFloorMask, selectedFloor);
+    }
+    if (d.hasStorageChest) {
+        emitStorageChestSanctuary(w, d, pal, addLights);
     }
 
     return w.take();

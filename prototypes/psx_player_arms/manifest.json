@@ -37,9 +37,9 @@
           "count": 16
         }
       },
-      "tris": 1152,
-      "triangles": 1152,
-      "vertices": 3456,
+      "tris": 1144,
+      "triangles": 1144,
+      "vertices": 3432,
       "surfaces": 19,
       "surface_names": [
         "upper_arm",
@@ -87,8 +87,8 @@
         "upper_arm": 76,
         "forearm": 136,
         "wrist": 76,
-        "palm": 114,
-        "thumb_0": 46,
+        "palm": 96,
+        "thumb_0": 56,
         "thumb_1": 46,
         "thumb_2": 58,
         "index_0": 46,
@@ -162,14 +162,14 @@
         ]
       },
       "grip_tip_displacement_m": 0.1006,
-      "byte_size": 525820,
-      "md3_sha256": "ebe5146a38a177eccbb66ae1180ca9e4bc4bd3823020f4bbe98a0095b84541a1",
+      "byte_size": 522460,
+      "md3_sha256": "12b4fa1a8b8893271d652bbfcd2bfc32db8945929a08aa90792ff4694a99c589",
       "validation": {
         "valid": true,
         "frames": 16,
         "surfaces": 19,
-        "triangles": 1152,
-        "vertices": 3456,
+        "triangles": 1144,
+        "vertices": 3432,
         "tags": [
           "tag_forearm",
           "tag_grip",
@@ -219,9 +219,9 @@
           "count": 16
         }
       },
-      "tris": 1152,
-      "triangles": 1152,
-      "vertices": 3456,
+      "tris": 1144,
+      "triangles": 1144,
+      "vertices": 3432,
       "surfaces": 19,
       "surface_names": [
         "upper_arm",
@@ -269,8 +269,8 @@
         "upper_arm": 76,
         "forearm": 136,
         "wrist": 76,
-        "palm": 114,
-        "thumb_0": 46,
+        "palm": 96,
+        "thumb_0": 56,
         "thumb_1": 46,
         "thumb_2": 58,
         "index_0": 46,
@@ -344,14 +344,14 @@
         ]
       },
       "grip_tip_displacement_m": 0.1006,
-      "byte_size": 525820,
-      "md3_sha256": "dbf4a1763cfba83e6cf9f59a0bca0ebed8805bbb0a1945657928a5be7339c25b",
+      "byte_size": 522460,
+      "md3_sha256": "664cb8b3fe22bb8083fa3cb39d407dc54bea9e2b546447770d3288c5ee27a80f",
       "validation": {
         "valid": true,
         "frames": 16,
         "surfaces": 19,
-        "triangles": 1152,
-        "vertices": 3456,
+        "triangles": 1144,
+        "vertices": 3432,
         "tags": [
           "tag_forearm",
           "tag_grip",

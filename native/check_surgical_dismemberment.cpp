@@ -435,6 +435,53 @@ void testUnitMechanics() {
         require(!isEnemyInDirectFovCone(*fovEnc.slotState(0), headPos, upFwd),
                 "looking +55 deg up at ceiling must reject floor enemy from direct FOV cone");
     }
+
+    // 13. Rifle Buttstock Blunt Melee: low damage (< 1H sword slash), 0 blade severing, solid blunt stagger!
+    {
+        SurgicalEncounter swordEnc, buttEnc;
+        const auto duelist = archetypeForEnemy("ward_husk");
+        swordEnc.resetSlot(0, {0.f, 0.f, -1.2f}, 0.f, 100.f, duelist.targetHeightM, duelist);
+        buttEnc.resetSlot(0, {0.f, 0.f, -1.2f}, 0.f, 100.f, duelist.targetHeightM, duelist);
+
+        SurgicalHitInput swordIn{};
+        swordIn.slot = 0;
+        swordIn.zone = HitZone::WeaponArm;
+        swordIn.hitPoint = swordEnc.slotState(0)->zoneWorldPos(HitZone::WeaponArm);
+        swordIn.cutDir = {1.f, -1.f, 0.f};
+        swordIn.weaponForward = {0.f, 0.f, -1.f};
+        swordIn.weaponUp = {0.f, 1.f, 0.f};
+        swordIn.playerHeadWorld = {0.f, 1.66f, 0.f};
+        swordIn.baseHpDamage = 12.f;
+        swordIn.baseSeverDamage = 24.f;
+        swordIn.isRanged = false;
+        swordIn.profile = profileForWeapon("sainted_sabre", false, false);
+        const auto swordRes = swordEnc.applyHit(swordIn);
+
+        SurgicalHitInput buttIn{};
+        buttIn.slot = 0;
+        buttIn.zone = HitZone::WeaponArm;
+        buttIn.hitPoint = buttEnc.slotState(0)->zoneWorldPos(HitZone::WeaponArm);
+        buttIn.cutDir = {1.f, 0.f, 0.f};
+        buttIn.weaponForward = {0.f, 0.f, 1.f};
+        buttIn.weaponUp = {0.f, 1.f, 0.f};
+        buttIn.playerHeadWorld = {0.f, 1.66f, 0.f};
+        buttIn.baseHpDamage = 6.5f;
+        buttIn.baseSeverDamage = 0.f;
+        buttIn.isRanged = false;
+        buttIn.isBluntButtstock = true;
+        buttIn.profile = buttstockBluntProfile();
+        const float preIntegrity = buttEnc.slotState(0)->zone(HitZone::WeaponArm).integrity;
+        const auto buttRes = buttEnc.applyHit(buttIn);
+
+        require(buttRes.hpDamage > 0.f && buttRes.hpDamage < swordRes.hpDamage,
+                "rifle buttstock blunt bash must deal > 0 HP and strictly less HP than a 1H sword slash");
+        require(buttRes.severDamage == 0.f && !buttRes.cleanPlane && !buttRes.triggeredSever &&
+                buttEnc.slotState(0)->zone(HitZone::WeaponArm).integrity == preIntegrity,
+                "rifle buttstock blunt bash must deal zero clean blade-sever damage");
+        require(buttRes.bluntStagger && buttEnc.slotState(0)->isStaggered() &&
+                buttRes.tag == "+BUTTSTOCK BASH",
+                "rifle buttstock blunt bash must apply solid blunt stagger and +BUTTSTOCK BASH tag");
+    }
 }
 
 void testControlsSceneIntegration(const char* root) {
@@ -519,7 +566,7 @@ void testControlsSceneIntegration(const char* root) {
         const auto gunWorldP = scene.worldView(hands::Pose{gunStageP, head.q}).p;
         const auto ray = targetPos - gunWorldP;
         const auto aim = hands::align({0, 0, -1}, iron::unit(ray));
-        const auto sight = hands::align({0, 0, -1}, iron::unit(ray - iron::rotate(aim, {0.f, .139f, 0.f})));
+        const auto sight = hands::align({0, 0, -1}, iron::unit(ray - iron::rotate(aim, {0.f, .0945f, 0.f})));
         const auto stageAimQ = iron::compose(worldToStageQ, sight);
         // Hold left-hand sainted_sabre in an active chest guard while firing the single-action pistol
         inputs[0].grip = hands::Pose{
@@ -565,7 +612,7 @@ void testControlsSceneIntegration(const char* root) {
                 head.p.y = 1.66f;
             }
             const float dirSign = (pass % 2 == 0) ? 1.f : -1.f;
-            const auto slashQ = iron::compose(wToSQ, iron::compose(iron::angles(yawE, -.45f), hands::axisAngle({0, 0, 1}, .35f * dirSign)));
+            const auto slashQ = iron::compose(wToSQ, iron::compose(iron::angles(yawE, -.45f), hands::axisAngle({0, 1, 0}, -dirSign * 1.50f)));
             const iron::Vec3 hc = scene.worldView(head).p + fwd * .42f + iron::Vec3{0.f, std::clamp(aimExtra->y - 1.66f, -.75f, .55f), 0.f};
             inputs[0].grip = hands::Pose{iron::rotate(wToSQ, (hc - right * (.36f * dirSign)) - sToW.p), slashQ};
             for (int w = 0; w < 2; ++w) tick();
@@ -713,7 +760,7 @@ void testControlsSceneIntegration(const char* root) {
                         const auto gunStage = h.p + iron::Vec3{.10f, -.18f, -.32f};
                         const auto gunWorld = freeScene.worldView(hands::Pose{gunStage, h.q}).p;
                         const auto aim = hands::align({0, 0, -1}, iron::unit(armP - gunWorld));
-                        const auto sight = hands::align({0, 0, -1}, iron::unit((armP - gunWorld) - iron::rotate(aim, {0.f, .139f, 0.f})));
+                        const auto sight = hands::align({0, 0, -1}, iron::unit((armP - gunWorld) - iron::rotate(aim, {0.f, .0945f, 0.f})));
                         in[1].grip = hands::Pose{gunStage, iron::compose(hands::inverse(stw.q), sight)};
                         for (int k = 0; k < 10 && freeScene.chamber() == room; ++k) freeScene.frame(1.f / 60.f, h, in, false);
                         if (freeScene.chamber() == room) {
@@ -986,7 +1033,7 @@ void testControlsSceneIntegration(const char* root) {
             const float yaw = std::atan2(-fwd.x, -fwd.z);
             mh.q = stageQ(iron::angles(yaw, 0.f));
             const float dirSign = (slash % 2 == 0) ? 1.f : -1.f;
-            const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.25f), hands::axisAngle({0, 0, 1}, .35f * dirSign)));
+            const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.25f), hands::axisAngle({0, 1, 0}, -dirSign * 1.50f)));
             // Wind up slightly to one side, then slash cleanly across enemy body over 12 frames
             const iron::Vec3 handCenter = wh + fwd * .45f + iron::Vec3{0.f, targetPt.y - wh.y, 0.f};
             min[1].grip = hands::Pose{toStage(handCenter - right * (.36f * dirSign)), slashQ};
@@ -1134,7 +1181,7 @@ void testControlsSceneIntegration(const char* root) {
                 const float yaw = std::atan2(-fwd.x, -fwd.z);
                 ch.q = curStageQ(iron::angles(yaw, 0.f));
                 const float dirSign = (slash % 2 == 0) ? 1.f : -1.f;
-                const auto slashQ = curStageQ(iron::compose(iron::angles(yaw, -.20f), hands::axisAngle({0, 0, 1}, .35f * dirSign)));
+                const auto slashQ = curStageQ(iron::compose(iron::angles(yaw, -.20f), hands::axisAngle({0, 1, 0}, -dirSign * 1.50f)));
                 const float hDist = std::hypot(targetPt.x - wh.x, targetPt.z - wh.z);
                 if (hDist > 1.20f) {
                     const auto stepStage = iron::rotate(hands::inverse(curOrigin.q), fwd * std::min(.35f, hDist - 1.05f));
@@ -1315,7 +1362,22 @@ void testControlsSceneIntegration(const char* root) {
 
         // Kill slot 0 (lead enemy) first using precision right-hand pistol shots so targetHealth() == 0
         // while extraEnemy (slot 2) stays alive (wide melee slashes now cleave multiple swarmers at once!).
-        for (int attempt = 0; attempt < 6 && cs.targetHealth() > 0; ++attempt) {
+        // Higher-floor enemies have scaled HP (Floor 1..8 difficulty progression), so allow a fresh cylinder if needed.
+        for (int attempt = 0; attempt < 12 && cs.targetHealth() > 0; ++attempt) {
+            if (attempt == 6) {
+                auto ckReload = cs.checkpoint();
+                for (auto& item : ckReload["items"]) {
+                    if (item["key"] == "baroness_glass") {
+                        item["chambered"] = true;
+                        item["rounds"] = 6;
+                        item["spent"] = 0;
+                        item["cylinder"] = 0;
+                        item["breechOpen"] = false;
+                        item["magazine"] = nlohmann::json::array({0, 0, 0, 0, 0, 0});
+                    }
+                }
+                cs.restore(ckReload);
+            }
             const auto targetPt = cs.surgicalZoneWorldPos(0, int(HitZone::CoreSeal)).value_or(cs.residentCenter());
             const auto origin = cs.worldView(hands::Pose{});
             const auto toStage = [&](iron::Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
@@ -1333,7 +1395,7 @@ void testControlsSceneIntegration(const char* root) {
             const iron::Vec3 gunWorld = whNow + fwd * .32f + iron::Vec3{0.f, -.18f, 0.f};
             const iron::Vec3 ray = targetPt - gunWorld;
             const auto aimQ = hands::align({0, 0, -1}, iron::unit(ray));
-            const auto sightQ = hands::align({0, 0, -1}, iron::unit(ray - iron::rotate(aimQ, {0.f, .139f, 0.f})));
+            const auto sightQ = hands::align({0, 0, -1}, iron::unit(ray - iron::rotate(aimQ, {0.f, .0945f, 0.f})));
             cin[1].grip = hands::Pose{toStage(gunWorld), stageQ(sightQ)};
             cin[1].trigger = 0.f;
             for (int w = 0; w < 8; ++w) cs.frame(1.f / 60.f, ch, cin, false);
@@ -1386,7 +1448,7 @@ void testControlsSceneIntegration(const char* root) {
                 ch.p.y = 1.66f;
             }
             const float dirSign = (slash % 2 == 0) ? 1.f : -1.f;
-            const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.50f), hands::axisAngle({0, 0, 1}, .35f * dirSign)));
+            const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.50f), hands::axisAngle({0, 1, 0}, -dirSign * 1.50f)));
             const iron::Vec3 handCenter = cs.worldView(ch).p + fwd * .44f + iron::Vec3{0.f, std::clamp(zpos->y - 1.66f, -.75f, .20f), 0.f};
             cin[0].grip = hands::Pose{toStage(handCenter - right * (.36f * dirSign)), slashQ};
             for (int w = 0; w < 2; ++w) cs.frame(1.f / 60.f, ch, cin, false);
@@ -1474,7 +1536,10 @@ void testControlsSceneIntegration(const char* root) {
                 mh.p.y = 1.66f;
             }
             const float dirSign = (slash % 2 == 0) ? 1.f : -1.f;
-            const auto slashQ = stageQ(iron::angles(yaw, -.10f));
+            // Roll the double-edged winged lance 90 deg around its shaft (-Z) so its cutting edges (±Y)
+            // lead the horizontal swing instead of slapping with the flat (±X) side!
+            const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.10f),
+                                                     hands::axisAngle({0, 0, -1}, iron::pi * .5f)));
             const iron::Vec3 handCenter = poleScene.worldView(mh).p + fwd * .34f + iron::Vec3{0.f, std::clamp(targetPt.y - 1.66f, -.45f, .15f), 0.f};
             min[1].grip = hands::Pose{toStage(handCenter - right * (.32f * dirSign)), slashQ};
             if (!braced) {
@@ -1489,14 +1554,14 @@ void testControlsSceneIntegration(const char* root) {
                     braced = true;
                 }
             } else {
-                min[0].grip = hands::Pose{toStage(handCenter - right * (.32f * dirSign) + fwd * .30f), slashQ};
+                min[0].grip = hands::Pose{toStage(handCenter - right * (.32f * dirSign) + fwd * .33f), slashQ};
                 for (int w = 0; w < 2; ++w) poleScene.frame(1.f / 60.f, mh, min, false);
             }
             for (int f = 1; f <= 6; ++f) {
                 const float u = float(f) / 6.f;
                 const iron::Vec3 hp = handCenter + right * ((-.32f + .68f * u) * dirSign);
                 min[1].grip = hands::Pose{toStage(hp), slashQ};
-                min[0].grip = hands::Pose{toStage(hp + fwd * .30f), slashQ};
+                min[0].grip = hands::Pose{toStage(hp + fwd * .33f), slashQ};
                 min[0].squeeze = 1.f;
                 poleScene.frame(1.f / 60.f, mh, min, false);
             }
@@ -1654,7 +1719,7 @@ void testControlsSceneIntegration(const char* root) {
                 sh.p.y = 1.66f;
             }
             const float dirSign = (pass % 2 == 0) ? 1.f : -1.f;
-            const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.45f), hands::axisAngle({0, 0, 1}, .35f * dirSign)));
+            const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.45f), hands::axisAngle({0, 1, 0}, -dirSign * 1.50f)));
             const iron::Vec3 hc = sw.worldView(sh).p + fwd * .42f + iron::Vec3{0.f, std::clamp(aimPt->y - 1.66f, -.75f, .55f), 0.f};
             sin[0].grip = hands::Pose{toStage(hc - right * (.36f * dirSign)), slashQ};
             for (int w = 0; w < 2; ++w) sw.frame(1.f / 60.f, sh, sin, false);
@@ -2133,7 +2198,7 @@ void testControlsSceneIntegration(const char* root) {
             const auto gw = ws.worldView(hands::Pose{gp, ph.q}).p;
             const auto ray = aimA - gw;
             const auto aimQ = hands::align({0, 0, -1}, iron::unit(ray));
-            const auto sightQ = hands::align({0, 0, -1}, iron::unit(ray - iron::rotate(aimQ, {0.f, .139f, 0.f})));
+            const auto sightQ = hands::align({0, 0, -1}, iron::unit(ray - iron::rotate(aimQ, {0.f, .0945f, 0.f})));
             pin[1].grip = hands::Pose{gp, iron::compose(wToS, sightQ)};
             for (int f = 0; f < 10; ++f) ws.frame(1.f / 60.f, ph, pin, false);
             pin[1].trigger = 1.f; ws.frame(1.f / 60.f, ph, pin, false);
@@ -2664,7 +2729,7 @@ void testControlsSceneIntegration(const char* root) {
                         ph.p.y = 1.66f;
                     }
                     const float dirSign = (sw % 2 == 0) ? 1.f : -1.f;
-                    const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.40f), hands::axisAngle({0, 0, 1}, .30f * dirSign)));
+                    const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.40f), hands::axisAngle({0, 1, 0}, -dirSign * 1.50f)));
                     const iron::Vec3 hc = cl.worldView(ph).p + fwd * .44f + iron::Vec3{0.f, -.52f, 0.f};
                     pin[0].grip = hands::Pose{toStage(hc - right * (.46f * dirSign)), slashQ};
                     for (int w = 0; w < 2; ++w) cl.frame(1.f / 60.f, ph, pin, false);
@@ -3253,7 +3318,7 @@ void testFloorBossSystem(const std::filesystem::path& root) {
             const Vec3 gunWorldP = cs.worldView(hands::Pose{gunStageP, head.q}).p;
             const Vec3 ray = targetWorld - gunWorldP;
             const auto aimQ = hands::align({0.f, 0.f, -1.f}, iron::unit(ray, {0.f, 0.f, -1.f}));
-            const auto sightQ = hands::align({0.f, 0.f, -1.f}, iron::unit(ray - iron::rotate(aimQ, {0.f, .139f, 0.f}), {0.f, 0.f, -1.f}));
+            const auto sightQ = hands::align({0.f, 0.f, -1.f}, iron::unit(ray - iron::rotate(aimQ, {0.f, .0945f, 0.f}), {0.f, 0.f, -1.f}));
             const auto stageAimQ = iron::compose(wToS, sightQ);
             in[h].grip = hands::Pose{gunStageP, stageAimQ};
             in[h].aim.reset();
@@ -3831,7 +3896,7 @@ void testAdmittedTwelveWeaponsSurgicalCombat(const std::filesystem::path& root) 
                 const auto wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
                 const float u = float(f) / 13.f;
                 const Vec3 handW = wh + wFwd * .46f + wRight * (dirSign * (-.38f + .76f * u)) + Vec3{0.f, -.32f, 0.f};
-                const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.50f), hands::axisAngle({0, 0, 1}, .35f * dirSign)));
+                const auto slashQ = stageQ(iron::compose(iron::angles(yaw, -.50f), hands::axisAngle({0, 1, 0}, -dirSign * 1.50f)));
                 in[1].grip = hands::Pose{toStage(handW), slashQ};
                 s.frame(1.f / 60.f, head, in, false);
             }
@@ -3906,6 +3971,187 @@ void testAdmittedTwelveWeaponsSurgicalCombat(const std::filesystem::path& root) 
                 (std::string("Admitted pistol leaked legacy asset draws: ") + spec.key).c_str());
     }
 }
+
+void testSwordEdgeAndFloorDifficulty(const char* root) {
+    using namespace vesper::vr;
+    using iron::Vec3;
+
+    // 1. Progressive Floor 1..8 enemy difficulty scaling (HP, limb integrity, poise, damage, aggression, elite mix)
+    for (int f = 0; f < 7; ++f) {
+        const auto a = surgical::floorDifficultyFor(f);
+        const auto b = surgical::floorDifficultyFor(f + 1);
+        require(b.hpMult > a.hpMult && b.limbIntegrityMult > a.limbIntegrityMult &&
+                b.poiseMult > a.poiseMult && b.damageMult > a.damageMult &&
+                b.aggressionMult > a.aggressionMult && b.eliteChance > a.eliteChance,
+                "Floor 1..8 difficulty scale must increase monotonically for all stats");
+        surgical::AnatomyState stA{}, stB{};
+        stA.reset({0, 0, 0}, 0.f, 100.f, 1.90f, surgical::archetypeForEnemy("ward_husk"), false, f, false);
+        stB.reset({0, 0, 0}, 0.f, 100.f, 1.90f, surgical::archetypeForEnemy("ward_husk"), false, f + 1, false);
+        require(stB.max_hp > stA.max_hp, "AnatomyState max_hp must increase per floor");
+        require(stB.zone(surgical::HitZone::WeaponArm).max_integrity >
+                stA.zone(surgical::HitZone::WeaponArm).max_integrity,
+                "AnatomyState limb integrity must increase per floor");
+        require(stB.attackDamageMultiplier() > stA.attackDamageMultiplier(),
+                "AnatomyState attack damage multiplier must increase per floor");
+    }
+
+    // 2. Sword Edge-Slash & Point-Stab Only Damage (flat-of-blade slap rejected with 0 damage & 0 sever!)
+    ControlsScene s(root);
+    s.setSurgicalEnabled(true);
+    s.startDungeon(824, 2.8f, 2.6f, 1, std::nullopt);
+    {
+        auto ck = s.checkpoint();
+        for (auto& item : ck["items"]) {
+            if (item["place"] == "hand") { item["place"] = "ground"; item["slot"] = 0; }
+            if (item["key"] == "sainted_sabre") { item["place"] = "hand"; item["slot"] = 1; }
+        }
+        s.restore(ck);
+    }
+    const auto route = s.physicalRoute();
+    hands::Pose head{route.front(), {}}; head.p.y = 1.66f;
+    std::array<hands::Input, 2> in{};
+    if (route.size() >= 2) {
+        const auto dir = iron::unit(route[1] - route[0], {0, 0, -1});
+        for (int step = 0; step < 30; ++step) {
+            head.p = route.front() + dir * (float(step) * .03f); head.p.y = 1.66f;
+            s.frame(1.f / 60.f, head, in, false);
+            const auto wh = s.worldView(head).p;
+            if (std::hypot(s.residentCenter().x - wh.x, s.residentCenter().z - wh.z) <= 1.15f) break;
+        }
+    }
+    const int hpStart = s.targetHealth();
+    const int seversStart = s.surgicalSeverCount();
+    require(hpStart > 0, "Edge-gate test missing live target");
+
+    // 2a. Flat-of-blade horizontal slap (edge faces forward -Z, swinging sideways +X -> flat face hits!)
+    for (int f = 0; f < 14; ++f) {
+        const auto origin = s.worldView(hands::Pose{});
+        const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+        const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+        const auto wh = s.worldView(head).p;
+        const auto targetW = s.surgicalZoneWorldPos(0, int(surgical::HitZone::WeaponArm)).value_or(s.residentCenter());
+        const auto toE = targetW - wh;
+        const float yaw = std::atan2(-toE.x, -toE.z);
+        head.q = stageQ(iron::angles(yaw, 0.f));
+        const auto wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+        const auto wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+        const float u = float(f) / 13.f;
+        const Vec3 handW = wh + wFwd * .46f + wRight * (-.38f + .76f * u) + Vec3{0.f, -.32f, 0.f};
+        // No yaw/roll into +right => flat face (+X) leads sideways sweep!
+        const auto flatQ = stageQ(iron::angles(yaw, -.50f));
+        in[1].grip = hands::Pose{toStage(handW), flatQ};
+        s.frame(1.f / 60.f, head, in, false);
+    }
+    require(s.lastMeleeStrikeKind() == 3, "Flat-of-blade slap must register as flat deflection (kind == 3)");
+    require(s.targetHealth() == hpStart && s.surgicalSeverCount() == seversStart,
+            "Flat-of-blade slap must deal ZERO damage and ZERO severing");
+
+    // 2b. Forward point-stab (tip_dir aligned forward into enemy, thrusting straight forward!)
+    for (int f = 0; f < 12; ++f) {
+        const auto origin = s.worldView(hands::Pose{});
+        const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+        const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+        const auto wh = s.worldView(head).p;
+        const auto targetW = s.surgicalZoneWorldPos(0, int(surgical::HitZone::CoreSeal)).value_or(s.residentCenter());
+        const auto toE = targetW - wh;
+        const float yaw = std::atan2(-toE.x, -toE.z);
+        head.q = stageQ(iron::angles(yaw, 0.f));
+        const auto wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+        const float u = float(f) / 11.f;
+        const Vec3 handW = wh + wFwd * (.10f + .56f * u) + Vec3{0.f, -.30f, 0.f};
+        // Pitch -1.52 rad points tip_hand (+Y) straight forward (-Z) into the enemy!
+        const auto stabQ = stageQ(iron::angles(yaw, -1.52f));
+        in[1].grip = hands::Pose{toStage(handW), stabQ};
+        s.frame(1.f / 60.f, head, in, false);
+    }
+    require(s.lastMeleeStrikeKind() == 2 && s.targetHealth() < hpStart,
+            "Forward point stab must register (kind == 2) and deal real damage");
+
+    // 2c. Sharp-edge slash (cutting edge aligned along horizontal sweep!)
+    const int hpAfterStab = s.targetHealth();
+    for (int f = 0; f < 16; ++f) s.frame(1.f / 60.f, head, in, false);
+    for (int f = 0; f < 14; ++f) {
+        const auto origin = s.worldView(hands::Pose{});
+        const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+        const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+        const auto wh = s.worldView(head).p;
+        const auto targetW = s.surgicalZoneWorldPos(0, int(surgical::HitZone::WeaponArm)).value_or(s.residentCenter());
+        const auto toE = targetW - wh;
+        const float yaw = std::atan2(-toE.x, -toE.z);
+        head.q = stageQ(iron::angles(yaw, 0.f));
+        const auto wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+        const auto wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+        const float u = float(f) / 13.f;
+        const Vec3 handW = wh + wFwd * .46f + wRight * (-.38f + .76f * u) + Vec3{0.f, -.32f, 0.f};
+        const auto edgeQ = stageQ(iron::compose(iron::angles(yaw, -.50f), hands::axisAngle({0, 1, 0}, -1.50f)));
+        in[1].grip = hands::Pose{toStage(handW), edgeQ};
+        s.frame(1.f / 60.f, head, in, false);
+    }
+    require(s.lastMeleeStrikeKind() == 1 && s.targetHealth() < hpAfterStab,
+            "Sharp-edge slash must register (kind == 1) and deal real damage");
+}
+
+void testPolearmEdgeAndTipAlignment(const char* root) {
+    using namespace vesper::vr;
+    using namespace vesper::vr::surgical;
+    using iron::Vec3;
+
+    // 1. Unit checks of classifyBladeStrike & profileForWeapon across all 6 admitted polearms
+    RelicWeapons relicLib(root);
+    struct PoleSpec { const char* key; bool doubleEdged; const char* shape; };
+    static constexpr std::array<PoleSpec, 6> kPolearms{{
+        {"merchant_scales", false, "hooked_scythe"},
+        {"sunken_abbot",    true,  "halberd_axe_spear"},
+        {"tithe_chisel",    false, "bearded_bardiche"},
+        {"bone_ladder",     true,  "winged_lance"},
+        {"requiem_crook",   false, "curved_naginata"},
+        {"mourning_oar",    false, "curved_glaive"},
+    }};
+    for (const auto& sp : kPolearms) {
+        const auto* m = relicLib.get(sp.key);
+        require(m != nullptr && m->isPolearm(), (std::string("Missing admitted polearm: ") + sp.key).c_str());
+        require(m->doubleEdged() == sp.doubleEdged, (std::string("double_edged mismatch: ") + sp.key).c_str());
+        require(m->bladeShape() == sp.shape, (std::string("blade_shape mismatch: ") + sp.key).c_str());
+
+        const auto prof = profileForWeapon(sp.key, false, true);
+        require(prof.sever_multiplier >= 1.55f && prof.armor_pierce >= 0.35f,
+                (std::string("profileForWeapon missing polearm specialization: ") + sp.key).c_str());
+
+        const Vec3 edgeW = m->edgeDirNative();
+        const Vec3 tipW = m->tipStabDirNative();
+        const Vec3 flatW = m->bladeFlatNormalNative();
+        const Vec3 shaftW{0.f, 0.f, -1.f};
+        const bool hooked = (m->bladeShape() == "hooked_scythe");
+
+        // Aligned -Y edge slash -> EdgeSlash
+        const auto cEdge = classifyBladeStrike({0.f, -1.f, 0.f}, edgeW, tipW, flatW, shaftW, sp.doubleEdged, hooked);
+        require(cEdge.kind == BladeStrikeKind::EdgeSlash,
+                (std::string("Unit: -Y edge slash failed on ") + sp.key).c_str());
+
+        // Flat +X and -X slaps -> FlatDeflect
+        const auto cFlatPos = classifyBladeStrike({1.f, 0.f, 0.f}, edgeW, tipW, flatW, shaftW, sp.doubleEdged, hooked);
+        const auto cFlatNeg = classifyBladeStrike({-1.f, 0.f, 0.f}, edgeW, tipW, flatW, shaftW, sp.doubleEdged, hooked);
+        require(cFlatPos.kind == BladeStrikeKind::FlatDeflect && cFlatNeg.kind == BladeStrikeKind::FlatDeflect,
+                (std::string("Unit: flat ±X slap must deflect on ") + sp.key).c_str());
+
+        // Back-of-spine +Y slap -> FlatDeflect on single-edged, EdgeSlash on double-edged
+        const auto cBack = classifyBladeStrike({0.f, 1.f, 0.f}, edgeW, tipW, flatW, shaftW, sp.doubleEdged, hooked);
+        require(cBack.kind == (sp.doubleEdged ? BladeStrikeKind::EdgeSlash : BladeStrikeKind::FlatDeflect),
+                (std::string("Unit: back +Y classification mismatch on ") + sp.key).c_str());
+
+        // Aligned tip stab / hook pierce along tip_stab_dir -> PointStab
+        const auto cStab = classifyBladeStrike(tipW, edgeW, tipW, flatW, shaftW, sp.doubleEdged, hooked);
+        require(cStab.kind == BladeStrikeKind::PointStab && cStab.isPointStab,
+                (std::string("Unit: tip_stab_dir pierce failed on ") + sp.key).c_str());
+
+        if (hooked) {
+            // Forward blunt outer-spine poke (-Z) on hooked war scythe MUST deflect!
+            const auto cBluntPoke = classifyBladeStrike({0.f, 0.f, -1.f}, edgeW, tipW, flatW, shaftW, false, true);
+            require(cBluntPoke.kind == BladeStrikeKind::FlatDeflect,
+                    "Unit: forward blunt-spine poke on merchant_scales war scythe must deflect");
+        }
+    }
+}
 } // namespace
 
 int main(int argc, char** argv) try {
@@ -3914,6 +4160,8 @@ int main(int argc, char** argv) try {
     testControlsSceneIntegration(argv[1]);
     testFloorBossSystem(argv[1]);
     testAdmittedTwelveWeaponsSurgicalCombat(argv[1]);
+    testSwordEdgeAndFloorDifficulty(argv[1]);
+    testPolearmEdgeAndTipAlignment(argv[1]);
     std::cout << "check_surgical_dismemberment: ALL PASS\n";
     return 0;
 } catch (const std::exception& e) {

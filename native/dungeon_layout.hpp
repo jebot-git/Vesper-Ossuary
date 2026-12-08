@@ -741,6 +741,17 @@ public:
         if(!gallery(a) || !gallery(b) || std::abs(a-b)!=16)return false;
         return ordinal(std::min(a,b))%16==5;
     }
+    static constexpr float gravityEdgeLeewayM=.32f;   // Spatial dead-band past gravity boundary before opposite flip
+    static constexpr float gravityFlipCooldownS=.75f; // Temporal hysteresis cooldown after a gravity orientation flip
+    static constexpr bool isEscherFlightRoom(int id) noexcept {
+        if(id<0 || junction(id) || isAnnex(id))return false;
+        const int src=primaryPassage(id);
+        return gallery(src) && (ordinal(src)%16)==6;
+    }
+    static constexpr bool gravityTransition(int a,int b) noexcept {
+        if(a<0 || b<0 || a==b)return false;
+        return gravityGate(a,b) || (isEscherFlightRoom(a) != isEscherFlightRoom(b));
+    }
     static constexpr int exposureId(int id){
         if(gallery(id) && ordinal(id)%16==11)return -2;
         return hallId(id);
@@ -1023,8 +1034,10 @@ public:
     void enter(int roomIndex,bool completed=false){
         if(!containsRoom(roomIndex))throw std::out_of_range("Unknown dungeon chamber");
         if(completed&&roomIndex!=finalRoom)throw std::invalid_argument("Only the final chamber can hold a completed descent");
-        returnAnchor.reset();finished=completed;returnToCity=false;arrivedFromRoom=-1;load(roomIndex);
+        returnAnchor.reset();finished=completed;returnToCity=false;arrivedFromRoom=-1;gravityCooldown=0.f;gravityLockTarget=-1;load(roomIndex);
     }
+    float gravityShiftCooldownRemaining() const noexcept { return gravityCooldown; }
+    int gravityShiftLockTarget() const noexcept { return gravityLockTarget; }
     const BodyTraversal& traversal()const{return body;}
     void restoreTraversal(bool far,float lift){
         if(active.obstacle.kind==BodyMove::Walk)throw std::invalid_argument("No traversal obstacle in saved room");
@@ -1224,6 +1237,7 @@ private:
     std::optional<ReturnAnchor> returnAnchor;
     bool stepChart(Vec3 stageHead,float dt,bool allowCrossing,const std::array<hands::Input,2>& trackedHands){
         dt=std::isfinite(dt)&&dt>=0&&dt<=.25f?dt:0;
+        if(dt>0.f && gravityCooldown>0.f)gravityCooldown=std::max(0.f,gravityCooldown-dt);
         Vec3 stage=bound(stageHead);
         Vec3 next=chart(stage);
         // Tracking loss and reference-space jumps re-establish the pose without
@@ -1330,12 +1344,19 @@ private:
             const int target=cross?active.crossroad->destination:forward?nextRoom(current):reverse?previousRoom(current):branch?active.branch->destination:-1;
             if(target>=0){
                 const int fromRoom=current;
+                const bool gravityFlip=gravityTransition(fromRoom,target);
                 finished=false;
                 returnToCity=false;
                 // The receiving end, rather than the source port's label,
                 // determines which end of its main route we enter.
                 load(target,nextRoom(target)==current);
                 arrivedFromRoom=fromRoom;
+                if(gravityFlip){
+                    gravityCooldown=gravityFlipCooldownS;
+                    gravityLockTarget=fromRoom;
+                }else if(gravityLockTarget>=0 && target!=gravityLockTarget){
+                    gravityLockTarget=-1;
+                }
                 next=chart(stage);
                 feet=active.closest(next);
                 changed=true;
@@ -1360,16 +1381,33 @@ private:
         if(active.carrier)ride(oldFeet,next,dt,acquiring||changed);
         // Only arm a door from its approach side. Resting on the threshold,
         // looking around or reversing head orientation does not retrigger it.
+        // Gravity-shift return boundaries enforce BOTH a >= 0.75 s temporal cooldown
+        // AND a >= 0.32 m physical stage-space dead-band radius from the threshold
+        // (working cleanly across straight, corner-bent, and circular galleries!).
         const float band=std::min(.08f,active.halfWidth*.44f);
         auto approachBand=[&](const std::vector<Vec3>& path,bool front){
             if(path.size()<2)return band;
             const auto delta=front?path[1]-path.front():path.back()-path[path.size()-2];
             return std::min(band,iron::length(delta)*.25f);
         };
-        if(iron::dot(feet-active.exit.center,active.exit.forward)<-approachBand(active.path,false))canAdvance=true;
-        if(iron::dot(feet-active.entry.center,active.entry.forward)>approachBand(active.path,true))canRetreat=true;
-        if(active.crossroad && iron::dot(feet-active.crossroad->center,active.crossroad->forward)<-approachBand(active.crossroadPath,false))canCrossroad=true;
-        if(active.branch && iron::dot(feet-active.branch->center,active.branch->forward)<-approachBand(active.branchPath,false))canBranch=true;
+        auto gravityLeewayCleared=[&](int dest,Vec3 gateCenter){
+            if(dest<0 || dest!=gravityLockTarget || !gravityTransition(current,dest))return true;
+            if(gravityCooldown>0.f)return false;
+            const Vec3 ds=galleryStageDelta(feet-gateCenter);
+            return std::hypot(ds.x,ds.z)>=gravityEdgeLeewayM;
+        };
+        if(gravityLeewayCleared(active.exit.destination,active.exit.center) &&
+           iron::dot(feet-active.exit.center,active.exit.forward)<-approachBand(active.path,false))
+            canAdvance=true;
+        if(gravityLeewayCleared(active.entry.destination,active.entry.center) &&
+           iron::dot(feet-active.entry.center,active.entry.forward)>approachBand(active.path,true))
+            canRetreat=true;
+        if(active.crossroad && gravityLeewayCleared(active.crossroad->destination,active.crossroad->center) &&
+           iron::dot(feet-active.crossroad->center,active.crossroad->forward)<-approachBand(active.crossroadPath,false))
+            canCrossroad=true;
+        if(active.branch && gravityLeewayCleared(active.branch->destination,active.branch->center) &&
+           iron::dot(feet-active.branch->center,active.branch->forward)<-approachBand(active.branchPath,false))
+            canBranch=true;
         hazardTriggered=false;
         if(active.hazard && dt>0){
             const auto before=previous?chart(bound(*previous)):feet;
@@ -1397,7 +1435,8 @@ private:
     const bool expanded;
     Playspace area,visual;
     float gainX=1,gainZ=1;
-    int current=0,turn=0,arrivedFromRoom=-1;
+    int current=0,turn=0,arrivedFromRoom=-1,gravityLockTarget=-1;
+    float gravityCooldown=0.f;
     uint64_t version=0;
     bool finished=false,returnToCity=false,canAdvance=false,canRetreat=false,canBranch=false,crossingDeferred=false;
     mutable int jambDeferredGate=-1;
@@ -1497,12 +1536,24 @@ private:
         Vec3 travel=next-old;travel.y=0;
         const float travelLen=iron::length(travel);
         if(travelLen<=1e-6f)return false;
+        const bool gravEdge=gate.destination>=0 && gravityTransition(current,gate.destination);
+        const bool gravReturnLock=gravEdge && gate.destination==gravityLockTarget;
+        // Temporal hysteresis cooldown: strictly suppress opposite-direction gravity
+        // re-triggers until gravityFlipCooldownS (>= 0.75 s) elapses after a flip.
+        if(gravReturnLock && gravityCooldown>0.f)return false;
         // Hysteresis for freshly-entered (unarmed) thresholds: resting, head-sway,
-        // or small threshold jitter never retriggers; only a deliberate deep step
-        // back (>= 0.14m chart-space) on a plain walking doorway allows immediate retreat.
+        // or small threshold jitter never retriggers; plain walking doorways allow
+        // deliberate retreat past 0.14m, while gravity-shift boundaries require a
+        // full >= 0.32m spatial dead-band past the threshold before re-triggering.
         if(!armed){
             if(active.platform || active.carrier || gate.destination<0 || gate.destination!=arrivedFromRoom)return false;
-            const float deepBack=std::max(.14f,std::min(.24f,active.halfWidth*.22f));
+            float deepBack=std::max(.14f,std::min(.24f,active.halfWidth*.22f));
+            if(gravEdge){
+                const Vec3 stageUnit=galleryStageDelta(out);
+                const float stageLen=iron::length({stageUnit.x,0.f,stageUnit.z});
+                const float chartPerStage=stageLen>1e-4f?(1.f/stageLen):1.f;
+                deepBack=gravityEdgeLeewayM*std::max(1.f,chartPerStage);
+            }
             if(b<deepBack || progress<=1e-5f)return false;
         }
         auto throatReachable=[&](Vec3 at){

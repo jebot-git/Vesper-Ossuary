@@ -332,9 +332,10 @@
         }
       },
       "feed": {
-        "capacity": 6,
+        "capacity": 10,
         "working": "lever",
-        "spinCock": false
+        "spinCock": false,
+        "chamberRadius": 0.02947
       }
     },
     "archivists_feather": {
@@ -1254,9 +1255,10 @@
         }
       },
       "feed": {
-        "capacity": 5,
+        "capacity": 6,
         "working": "lever",
-        "spinCock": false
+        "spinCock": false,
+        "chamberRadius": 0.01953
       }
     },
     "choir_diadem": {
@@ -2021,7 +2023,8 @@
       "feed": {
         "capacity": 4,
         "working": "lever",
-        "spinCock": false
+        "spinCock": false,
+        "chamberRadius": 0.01829
       }
     },
     "condemned_visage": {
@@ -2426,9 +2429,10 @@
         }
       },
       "feed": {
-        "capacity": 4,
+        "capacity": 5,
         "working": "lever",
-        "spinCock": false
+        "spinCock": false,
+        "chamberRadius": 0.01829
       }
     },
     "eclipse_monocle": {
@@ -5592,9 +5596,10 @@
         }
       },
       "feed": {
-        "capacity": 6,
+        "capacity": 12,
         "working": "lever",
-        "spinCock": false
+        "spinCock": false,
+        "chamberRadius": 0.03271
       }
     },
     "rose_of_thorns": {
@@ -7538,9 +7543,10 @@
         }
       },
       "feed": {
-        "capacity": 5,
+        "capacity": 8,
         "working": "lever",
-        "spinCock": false
+        "spinCock": false,
+        "chamberRadius": 0.02788
       }
     },
     "twilight_shear": {
@@ -8178,7 +8184,7 @@
       "available": false,
       "gripStyle": "single cane grip",
       "technique": {
-        "name": "Widow’s Cadence",
+        "name": "Widow\u2019s Cadence",
         "stroke": "edge"
       },
       "contacts": {

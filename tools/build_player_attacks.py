@@ -61,8 +61,8 @@ def feeding(slug, family, profile=None, final=None):
         radius = final['r_chamber_m'] if final else (profile or {}).get('chamberRadius', 0.017)
         return {'capacity': capacity, 'working': 'hammer', 'spinCock': spin, 'chamberRadius': round(float(radius), 4)}
     if slug in RIFLES:
-        capacity={'dolmen_oracle':4,'abbey_positive':6,'chimes_of_ice':5,
-                  'comet_brood':4,'triune_obelisk':5,'rook_of_frost':6}[slug]
+        capacity={'comet_brood':4,'dolmen_oracle':5,'chimes_of_ice':6,
+                  'triune_obelisk':8,'abbey_positive':10,'rook_of_frost':12}[slug]
         return {'capacity':capacity,'working':'lever','spinCock':False}
     if family == 'rifle':
         pump = slug in {'abbey_positive','fog_horn','ossicle_hive','witness_spindle'}

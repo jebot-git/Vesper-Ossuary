@@ -68,12 +68,14 @@ public:
             const bool support=!profile.at("contacts").at("supportGrip").is_null();
             const auto& action=stats.at("actions").at(profile.at("role")=="ranged"?"fire":"strike");
             const auto capacity=profile.contains("feed")?profile.at("feed").at("capacity").get<int>():0;
+            const bool isPistol=profile.at("family")=="pistol";
+            const bool isCylinder=isPistol || leverRifle(key);
             const auto description=profile.at("family").get<std::string>()+". "+
                 (support?"Two hand grip. ":"One hand grip. ")+action.at("damageType").get<std::string>()+" power "+std::to_string(action.at("power").get<int>())+".";
-            const auto detail=description+(profile.at("family")=="pistol"?" Capacity "+std::to_string(capacity)+".":"");
+            const auto detail=description+(isCylinder?" Capacity "+std::to_string(capacity)+".":"");
             definitions.emplace(key,ItemDef{Kind::Weapon,profile.at("asset"),stats.at("weightKg"),{},support,0,false,
                                             profile.value("displayName",roster.at(key).at("name").get<std::string>()),detail,
-                                            capacity,profile.at("family")=="pistol",profile.at("family")=="pistol"});
+                                            capacity,isCylinder,isPistol});
         }
         const auto armour=Json::parse(std::ifstream(root/"armour/catalog.json"));
         for (const auto& [set,entry]:armour.at("sets").items()) {
@@ -202,20 +204,32 @@ public:
     bool cycleStack(uint64_t id){
         auto& item=objects.at(id);
         const auto& def=definition(item.key);
+        if(leverRifle(item.key)){
+            // Revolving lever-action rifles rotate & chamber via lever pump ONLY while cylinder is closed.
+            if(item.breechOpen || def.magazineCapacity<=1)return false;
+            if(item.chambered){
+                if(!item.magazine.empty())item.magazine.erase(item.magazine.begin());
+                item.chambered=false;
+                item.spent=std::min(item.spent+1,def.magazineCapacity-int(item.magazine.size()));
+                item.headAhead=true;
+            }
+            if(item.magazine.empty())return false;
+            return cock(id);
+        }
         if(def.cylinder || def.magazineCapacity<=1)return false;
         if(item.chambered)item.magazine.erase(item.magazine.begin());
         if(item.magazine.empty())openFeed(id);
         else{closeFeed(id);cock(id);}
         return true;
     }
-    bool loadAccessible(uint64_t id,bool requirePistolBreech=false)const{
+    bool loadAccessible(uint64_t id,bool requireCylinderBreech=false)const{
         const auto& item=objects.at(id);
         const auto& def=definition(item.key);
-        if(requirePistolBreech && def.pistol)return item.breechOpen;
-        return leverRifle(item.key) || item.breechOpen || (!def.cylinder && (def.magazineCapacity==1 || !item.magazine.empty()));
+        if(requireCylinderBreech && def.cylinder)return item.breechOpen;
+        return item.breechOpen || (!def.cylinder && (def.magazineCapacity==1 || !item.magazine.empty()));
     }
-    bool seatFromPouch(uint64_t id,Ammo type,bool requirePistolBreech=false){
-        if(!loadAccessible(id,requirePistolBreech) || !stock(type) || !insertRound(id,type))return false;
+    bool seatFromPouch(uint64_t id,Ammo type,bool requireCylinderBreech=false){
+        if(!loadAccessible(id,requireCylinderBreech) || !stock(type) || !insertRound(id,type))return false;
         --pouch[size_t(type)];
         return true;
     }
@@ -230,7 +244,7 @@ public:
         auto& item=objects.at(id);
         if(item.breechOpen || item.magazine.empty() || item.chambered)return false;
         item.chambered=true;
-        if(definition(item.key).pistol && item.headAhead)
+        if(definition(item.key).cylinder && item.headAhead)
             item.cylinderIndex=(item.cylinderIndex+1)%definition(item.key).magazineCapacity;
         item.headAhead=false;
         return true;
@@ -239,7 +253,7 @@ public:
         auto& item=objects.at(id);
         if(!item.chambered || item.magazine.empty())throw std::logic_error("Dry discharge");
         item.magazine.erase(item.magazine.begin());item.chambered=false;
-        if(definition(item.key).pistol){
+        if(definition(item.key).cylinder){
             item.spent=std::min(item.spent+1,definition(item.key).magazineCapacity-int(item.magazine.size()));
             item.headAhead=true;
         }
@@ -368,7 +382,7 @@ public:
             if(item.breechOpen)rows.back()["breechOpen"]=true;
             if(item.spent)rows.back()["spent"]=item.spent;
             if(item.cylinderIndex)rows.back()["cylinderIndex"]=item.cylinderIndex;
-            if(definition(item.key).pistol)rows.back()["headAhead"]=item.headAhead;
+            if(definition(item.key).cylinder)rows.back()["headAhead"]=item.headAhead;
             if(!item.chambered)rows.back()["chambered"]=false;
             if(item.durability!=100)rows.back()["durability"]=item.durability;
             if(item.incensed)rows.back()["incensed"]=true;
@@ -464,18 +478,18 @@ public:
                     || !restored.emplace(id,Item{id,key,loc,cocked,std::move(magazine),incensed}).second)
                     throw std::invalid_argument("Invalid inventory item or duplicate location");
                 const bool opened=row.value("breechOpen",false);
-                if(opened && ((!definition(key).pistol && capacity<=1) || cocked))throw std::invalid_argument("Invalid open feed");
+                if(opened && ((!definition(key).cylinder && capacity<=1) || cocked))throw std::invalid_argument("Invalid open feed");
                 restored.at(id).breechOpen=opened;
                 const int spent=row.value("spent",0);
-                if(spent<0 || spent>capacity-int(restored.at(id).magazine.size()) || (spent && !definition(key).pistol))
+                if(spent<0 || spent>capacity-int(restored.at(id).magazine.size()) || (spent && !definition(key).cylinder))
                     throw std::invalid_argument("Invalid spent cartridge count");
                 restored.at(id).spent=spent;
                 const bool headAhead=row.value("headAhead",!cocked && spent>0);
-                if(headAhead && (!definition(key).pistol || cocked))throw std::invalid_argument("Invalid pistol queue position");
+                if(headAhead && (!definition(key).cylinder || cocked))throw std::invalid_argument("Invalid cylinder queue position");
                 restored.at(id).headAhead=headAhead;
                 int cylinderIndex=row.value("cylinderIndex",0);
                 if(shrinkMigration && cylinderIndex>=capacity && cylinderIndex<legacyMax)cylinderIndex%=capacity;
-                if(cylinderIndex<0 || (cylinderIndex && (!definition(key).pistol || cylinderIndex>=capacity)))throw std::invalid_argument("Invalid cylinder index");
+                if(cylinderIndex<0 || (cylinderIndex && (!definition(key).cylinder || cylinderIndex>=capacity)))throw std::invalid_argument("Invalid cylinder index");
                 restored.at(id).cylinderIndex=cylinderIndex;
                 const bool carried=row.value("carriedOnly",false);
                 if(carried && (loc.place!=Place::Hand || definition(key).kind!=Kind::Weapon))

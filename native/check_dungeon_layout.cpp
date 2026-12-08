@@ -1778,13 +1778,14 @@ int main(int argc,char** argv) try {
                             }
                             require(crossedFwd,"rec15 forward crossing failed before back-and-forth");
                             const bool plainDest=!grid.room().platform && !grid.room().carrier;
+                            const bool isGravEdge=DungeonLayout::gravityTransition(rid,tg.g.destination);
                             // Slight +/-1.5cm jitter on newly entered threshold must NOT bounce back.
                             const Vec3 jitterA=hitStage+outStage*.015f;
                             const Vec3 jitterB=hitStage+outStage*.002f;
                             require(!grid.step({jitterA.x,1.65f,jitterA.z},1.f/90.f) &&
                                     !grid.step({jitterB.x,1.65f,jitterB.z},1.f/90.f),
                                     "rec15 threshold bounce-locked on tiny jitter");
-                            if(plainDest){
+                            if(plainDest && !isGravEdge){
                                 // Immediate shallow-entry retreat (never stepped >8cm into destination)
                                 bool retreated=false;
                                 for(int k=1;k<=80;++k){
@@ -1795,6 +1796,14 @@ int main(int argc,char** argv) try {
                                     }
                                 }
                                 require(retreated,("rec15 shallow quick-retreat stuck returning to room "+std::to_string(rid)).c_str());
+                            }else if(plainDest && isGravEdge){
+                                // Gravity-shift edges intentionally suppress rapid oscillation during
+                                // cooldown (>= 0.65 s) and inside the 0.32 m spatial dead-band!
+                                for(int k=1;k<=30;++k){
+                                    const Vec3 q=jitterB-outStage*(.005f*k);
+                                    require(!grid.step({q.x,1.65f,q.z},1.f/90.f),
+                                            ("rec18 gravity-shift edge oscillated back too early in room "+std::to_string(rid)).c_str());
+                                }
                             }
                         }
                     }
@@ -2356,6 +2365,116 @@ int main(int argc,char** argv) try {
         }
         require(stageTriplesVerified==120,"3-stage Boss Arena rearrangement regression covered unexpected count");
     }
-    std::cout<<"150 m floor minima, continuous rotunda laps, reciprocal forks, 3-stage boss arenas and physical playspace checks passed\n";
+    // Gravity-Well Edge Leeway & Temporal Hysteresis Regression (quest_rec18):
+    // Standing, leaning, or stepping back-and-forth across a gravity-well edge
+    // within spatial dead-band (0.32 m) or temporal cooldown (0.75 s) MUST trigger
+    // at most 1 flip (0 rapid oscillation!).
+    {
+        int gravityEdgesChecked=0;
+        for(Playspace area:std::array<Playspace,3>{{{1.40f,2.20f},{2.40f,2.40f},{3.20f,2.60f}}}){
+            for(uint32_t seed:{42u,137u}){
+                DungeonLayout g(seed,area);
+                const int preId=DungeonLayout::passage(0,5);
+                const int escherId=DungeonLayout::passage(0,6);
+                if(!g.containsRoom(preId) || !g.containsRoom(escherId))continue;
+                require(DungeonLayout::gravityGate(preId,escherId) &&
+                        DungeonLayout::gravityTransition(preId,escherId),
+                        "expected gravityTransition between passage(0,5) and passage(0,6)");
+                g.enter(preId);
+                const auto prePath=g.stagePath(preId);
+                const auto eschPath=g.stagePath(escherId);
+                require(prePath.size()>=2 && eschPath.size()>=2,"gravity edge paths too short");
+                const Vec3 edge=prePath.back();
+                const Vec3 fwdStage=iron::unit(prePath.back()-prePath[prePath.size()-2]);
+                // 1. Approach, negotiate any ladder/sill, and cross preId -> escherId (exact 1 flip).
+                const Vec3 startP=prePath.front()+Vec3{0.f,1.66f,0.f};
+                g.step(startP,1.f/90.f);
+                follow(g,preId,false);
+                int flips=(g.index()==escherId)?1:0;
+                int lastRoom=g.index();
+                auto walkStep=[&](Vec3 stagePos,float dt){
+                    stagePos.y=1.66f;
+                    g.step(stagePos,dt);
+                    if(g.index()!=lastRoom){++flips;lastRoom=g.index();}
+                };
+                require(g.index()==escherId && flips==1,
+                        "gravity edge initial forward crossing failed");
+                require(g.gravityShiftCooldownRemaining()>=0.65f &&
+                        g.gravityShiftLockTarget()==preId,
+                        "gravity shift did not arm >= 0.65 s cooldown & lock target");
+
+                // 2. Rapidly oscillate back-and-forth across the gravity boundary during cooldown
+                //    (5 full reversals inside 0.50 s) -> MUST trigger ZERO additional flips!
+                const Vec3 inStage=iron::unit(eschPath[1]-eschPath.front());
+                for(int cycle=0;cycle<5;++cycle){
+                    for(float off:{-.18f,-.26f,-.10f,.06f,.16f,.04f}){
+                        walkStep(edge+inStage*off,1.f/90.f);
+                    }
+                }
+                require(flips==1 && g.index()==escherId,
+                        "gravity well edge oscillated during temporal cooldown hysteresis");
+
+                // 3. Wait out the full cooldown (>= 0.85 s) while micro-stepping +/- 0.20 m
+                //    around the gravity boundary (staying strictly inside the 0.32 m spatial dead-band)
+                //    -> STILL ZERO opposite flips!
+                for(int f=0;f<80;++f){
+                    const float sway=.14f*std::sin(float(f)*.35f);
+                    walkStep(edge+inStage*sway,1.f/90.f);
+                }
+                require(g.gravityShiftCooldownRemaining()<=1e-4f,
+                        "gravity shift cooldown failed to decay after 0.88 s");
+                require(flips==1 && g.index()==escherId,
+                        "gravity well edge oscillated within 0.32 m spatial dead-band after cooldown");
+
+                // 4. Deliberately commit >= 0.45 m along escherId's route, then walk deliberately back
+                //    along the entry path -> intentional return succeeds cleanly and re-locks!
+                std::vector<Vec3> commitPath{eschPath.front()};
+                float accum=0.f;
+                for(size_t si=1;si<eschPath.size() && accum<.55f;++si){
+                    const float seg=iron::length(eschPath[si]-eschPath[si-1]);
+                    if(accum+seg>=.55f && seg>1e-4f){
+                        commitPath.push_back(eschPath[si-1]+(eschPath[si]-eschPath[si-1])*((.55f-accum)/seg));
+                        accum=.55f;
+                    }else{
+                        commitPath.push_back(eschPath[si]);
+                        accum+=seg;
+                    }
+                }
+                for(size_t si=1;si<commitPath.size();++si){
+                    const int steps=std::max(1,int(std::ceil(iron::length(commitPath[si]-commitPath[si-1])/.03f)));
+                    for(int i=1;i<=steps;++i){
+                        walkStep(commitPath[si-1]+(commitPath[si]-commitPath[si-1])*(float(i)/float(steps)),1.f/90.f);
+                    }
+                }
+                require(g.index()==escherId && flips==1,"committing inside escherId unexpectedly flipped");
+                for(size_t si=commitPath.size();si-->1 && g.index()==escherId;){
+                    const int steps=std::max(1,int(std::ceil(iron::length(commitPath[si]-commitPath[si-1])/.03f)));
+                    for(int i=1;i<=steps && g.index()==escherId;++i){
+                        walkStep(commitPath[si]+(commitPath[si-1]-commitPath[si])*(float(i)/float(steps)),1.f/90.f);
+                    }
+                }
+                if(g.index()==escherId){
+                    // Step slightly past entry threshold along -inStage in case exact endpoint sits on seam.
+                    for(int i=1;i<=12 && g.index()==escherId;++i){
+                        walkStep(edge-inStage*(.015f*float(i)),1.f/90.f);
+                    }
+                }
+                require(g.index()==preId && flips==2 && g.gravityShiftLockTarget()==escherId &&
+                        g.gravityShiftCooldownRemaining()>=0.65f,
+                        (std::string("deliberate post-leeway return across gravity gate failed to transition & re-lock (area=")
+                        +std::to_string(area.width)+"x"+std::to_string(area.depth)
+                        +" seed="+std::to_string(seed)
+                        +" idx="+std::to_string(g.index())
+                        +" pre="+std::to_string(preId)
+                        +" esch="+std::to_string(escherId)
+                        +" flips="+std::to_string(flips)
+                        +" lock="+std::to_string(g.gravityShiftLockTarget())
+                        +" cd="+std::to_string(g.gravityShiftCooldownRemaining())+")").c_str());
+                ++gravityEdgesChecked;
+            }
+        }
+        require(gravityEdgesChecked==6,"gravity well hysteresis regression checked unexpected count");
+    }
+    std::cout<<"150 m floor minima, continuous rotunda laps, reciprocal forks, 3-stage boss arenas, gravity hysteresis and physical playspace checks passed\n";
     return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

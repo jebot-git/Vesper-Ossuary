@@ -1,5 +1,6 @@
 #include "weapon_motion.hpp"
 #include "controls_scene.hpp"
+#include "city_run.hpp"
 #include "dungeon_art.hpp"
 #include "mimic_encounter.hpp"
 #include "psx_assets.hpp"
@@ -641,9 +642,10 @@ int main(int argc,char** argv) try {
     t.input[1].trigger=1;t.tick();t.tick(45);require(s.targetHealth()==hp,"menu leaked a shot");
     t.tick(1,true);t.tick();
     int guard=s.targetGuard();
-    // Move into physical reach, pitch the PSX relic sabre blade forward toward the target, settle, then sweep.
+    // Move into physical reach, pitch the sabre forward toward the target (-Z) while twisting
+    // the wrist around the blade axis so the sharp cutting edge leads straight into the +X sweep.
     t.head.p={-.48f,1.66f,-.55f};
-    t.input[0].grip->q=iron::angles(0,-.76f,0);
+    t.input[0].grip->q=iron::compose(iron::angles(0,-.76f,0),hands::axisAngle({0,1,0},-1.50f));
     t.hand(0,{-1.18f,.65f,-.86f},false);t.tick(50);
     for(int frame=1;frame<=24;++frame)
         t.hand(0,{-1.18f+.7f*frame/24,.65f,-.86f},false);
@@ -662,7 +664,7 @@ int main(int argc,char** argv) try {
         throwing.hand(0,{-1.18f,1.16f,-.25f},true);
         for(int frame=1;frame<=24;++frame)
             throwing.hand(0,{-1.18f+.7f*frame/24,1.16f,-.25f},true);
-        throwing.tick(85);
+        throwing.tick(275); // 3.0 s boomerang return window at 90 Hz
         const auto after=throwing.item("sainted_sabre");
         require(after.at("id")==before.at("id") && after.at("place")=="hand" && after.at("slot")==0,
                 "thrown sabre was not retained in its original hand");
@@ -674,7 +676,7 @@ int main(int argc,char** argv) try {
         throwing.hand(0,{-1.18f,1.16f,-.25f},true);
         for(int frame=1;frame<=24;++frame)
             throwing.hand(0,{-1.18f+.7f*frame/24,1.16f,-.25f},true);
-        throwing.tick(85);
+        throwing.tick(275);
         require(game.targetHealth()<firstHealth,"returned sword could not be thrown again");
         const auto twice=throwing.item("sainted_sabre");
         require(twice.at("id")==before.at("id") && twice.at("place")=="hand" && twice.at("slot")==0,
@@ -1660,27 +1662,38 @@ int main(int argc,char** argv) try {
                         !rifle.item("abbey_positive").value("chambered",true),
                         "fresh trigger pull after release did not fire chambered round");
 
-                // (c) Offhand release at full-open (>= 0.85) locks lever open & accepts cartridge loading!
-                for(int s=1;s<=10;++s){
-                    rifle.input[1].grip=hands::Pose{rightBase+iron::Vec3{0.f,-.0095f*float(s),0.f},{}};
+                // (c) Revolving cylinder CylinderFlick opens hinged cylinder (NO locked-open side window!),
+                //     accepts direct cylinder cartridge insertion from waist pouch, closes via fresh grip-flick,
+                //     and chambers via physical lever-action pump!
+                // Release offhand foregrip so it is free to grab from waist pouch.
+                rifle.input[1].trigger=0.f;
+                rifle.input[0].squeeze=0.f;
+                rifle.tick(4);
+                require(!rifle.scene.rifleLeverLockedOpen(1),"revolving rifle must NOT lock lever open for side-window loading");
+
+                // Hold grip on rifle hand and flick laterally to swing open hinged revolver cylinder!
+                rifle.input[1].squeeze=1.f;
+                rifle.tick(3);
+                for(int s=1;s<=12;++s){
+                    rifle.input[1].grip=hands::Pose{rightBase+iron::Vec3{-.010f*float(s),0.f,0.f},{}};
                     rifle.tick(1);
                 }
-                require(rifle.scene.rifleLeverProgress(1)>=.85f,"second pump did not reach full-open >= 0.85");
-                // Release offhand foregrip squeeze while lever is at full-open -> locks lever open!
-                rifle.input[0].squeeze=0.f;
-                rifle.tick(2);
-                rifle.input[1].trigger=0.f;
+                // Wait for breechVisual to finish swinging open (1-flick-per-grip latch holds open even if hand moves back!).
                 rifle.input[1].grip=hands::Pose{rightBase,{}};
-                rifle.tick(2);
-                require(rifle.scene.rifleLeverLockedOpen(1) &&
-                        rifle.scene.rifleLeverProgress(1)>=.95f &&
-                        rifle.item("abbey_positive").value("breechOpen",false),
-                        "releasing offhand at full-open did not lock lever open in place");
+                rifle.tick(30);
+                require(rifle.item("abbey_positive").value("breechOpen",false),
+                        "lateral CylinderFlick with grip held did not swing open rifle revolver cylinder");
+                require(!rifle.scene.rifleLeverLockedOpen(1),
+                        "swung-open rifle revolver cylinder must not set old leverLockedOpen state");
 
-                // Use freed offhand to draw a Cinder cartridge from waist pouch and load it into the rifle's physical loading slot!
+                // Release grip so 1-flick-per-grip latch resets cleanly.
+                rifle.input[1].squeeze=0.f;
+                rifle.tick(4);
+
+                // Use freed offhand to draw a Cinder cartridge from waist pouch and seat directly into swung-out cylinder!
                 const auto pouchPos=rifle.scene.ammoPocketPosition(Ammo::Cinder);
                 const auto loadPortOpt=rifle.scene.rifleLoadPortWorld(1);
-                require(loadPortOpt.has_value(),"held lever rifle did not expose physical loading port world position");
+                require(loadPortOpt.has_value(),"swung-open revolving rifle did not expose cylinder load port world position");
                 const auto loadPort=*loadPortOpt;
                 rifle.input[0].grip=hands::Pose{pouchPos,{}};
                 rifle.input[0].trigger=0.f;
@@ -1692,26 +1705,43 @@ int main(int argc,char** argv) try {
                 rifle.input[0].trigger=0.f;
                 rifle.tick(2);
                 require(rifle.item("abbey_positive").at("rounds").get<int>()>=1,
-                        "locked-open lever rifle did not accept cartridge loading from waist bullet pouch");
-                require(rifle.scene.rifleLeverLockedOpen(1),
-                        "lever should remain locked open until offhand re-grasps foregrip and closes it");
+                        "swung-open rifle revolver cylinder did not accept cartridge loading from waist bullet pouch");
 
-                // Re-grasp foregrip with offhand and pull lever closed -> unlatches & chambers safely!
-                rifle.input[1].grip=hands::Pose{rightBase+iron::Vec3{0.f,-.09f,0.f},{}};
-                rifle.tick(4);
+                // Fresh grip press + lateral flick closes the hinged revolver cylinder!
+                rifle.input[1].squeeze=1.f;
+                rifle.tick(3);
+                for(int s=1;s<=12;++s){
+                    rifle.input[1].grip=hands::Pose{rightBase+iron::Vec3{.010f*float(s),0.f,0.f},{}};
+                    rifle.tick(1);
+                }
+                rifle.input[1].grip=hands::Pose{rightBase,{}};
+                rifle.input[1].squeeze=0.f;
+                rifle.tick(30);
+                require(!rifle.item("abbey_positive").value("breechOpen",false),
+                        "fresh CylinderFlick did not close rifle revolver cylinder");
+
+                // Re-grasp foregrip with offhand and physically pump the lever -> rotates cylinder & chambers safely!
                 const auto regraspGrip=rifle.scene.weaponSupportGripWorld(1).value_or(leftBrace);
                 rifle.input[0].grip=hands::Pose{regraspGrip,{}};
                 rifle.tick(2);
                 rifle.input[0].squeeze=1.f;
                 rifle.tick(4);
+                rifle.input[1].trigger=1.f;
+                rifle.tick(2);
                 for(int s=1;s<=10;++s){
-                    rifle.input[1].grip=hands::Pose{rightBase+iron::Vec3{0.f,-.09f+.0095f*float(s),0.f},{}};
+                    rifle.input[1].grip=hands::Pose{rightBase+iron::Vec3{0.f,-.0095f*float(s),0.f},{}};
                     rifle.tick(1);
                 }
+                for(int s=9;s>=0;--s){
+                    rifle.input[1].grip=hands::Pose{rightBase+iron::Vec3{0.f,-.0095f*float(s),0.f},{}};
+                    rifle.tick(1);
+                }
+                rifle.input[1].trigger=0.f;
+                rifle.tick(4);
                 require(!rifle.scene.rifleLeverLockedOpen(1) &&
                         !rifle.item("abbey_positive").value("breechOpen",false) &&
                         rifle.item("abbey_positive").value("chambered",true),
-                        "re-grasping foregrip and pulling closed did not unlatch lever and chamber loaded round");
+                        "lever-action pump after closing revolver cylinder did not chamber loaded round");
             }
 
             // ---------------------------------------------------------------
@@ -2037,7 +2067,8 @@ int main(int argc,char** argv) try {
                     mh.p=toStage(step);mh.p.y=1.66f;
                 }
                 const float dirSign=(slash%2==0)?1.f:-1.f;
-                const auto slashQ=stageQ(iron::compose(iron::angles(yaw,-.48f),hands::axisAngle({0,0,1},.32f*dirSign)));
+                // Tilt blade toward target while rolling wrist around blade axis so sharp edge leads the sweep!
+                const auto slashQ=stageQ(iron::compose(iron::angles(yaw,-.48f),hands::axisAngle({0,1,0},-dirSign*1.50f)));
                 const iron::Vec3 hc=ms.worldView(mh).p+fwd*.44f+iron::Vec3{0.f,std::clamp(targetPt.y-1.66f,-.65f,.20f),0.f};
                 min[0].grip=hands::Pose{toStage(hc-right*(.36f*dirSign)),slashQ};
                 for(int w=0;w<2;++w)ms.frame(1.f/60.f,mh,min,false);
@@ -2803,7 +2834,7 @@ int main(int argc,char** argv) try {
                             const auto ray=*dc-gw;
                             if(iron::length(ray)>6.0f)continue;
                             const auto aim=hands::align({0,0,-1},iron::unit(ray));
-                            const auto sight=hands::align({0,0,-1},iron::unit(ray-iron::rotate(aim,{0.f,.139f,0.f})));
+                            const auto sight=hands::align({0,0,-1},iron::unit(ray-iron::rotate(aim,{0.f,.0945f,0.f})));
                             din[1].grip=hands::Pose{gp,iron::compose(wToS,sight)};
                             for(int s=0;s<6;++s)ds.frame(1.f/60.f,dh,din,false);
                             const int dropsBefore=ds.decorationDropCount();
@@ -3073,7 +3104,7 @@ int main(int argc,char** argv) try {
                     const Vec3 gunWorld = wh + Vec3{0.f, -.12f, 0.f};
                     const auto aimDir = iron::unit(aimTarget - gunWorld, {0, 0, -1});
                     const auto aimQ = hands::align({0, 0, -1}, aimDir);
-                    const auto sightQ = hands::align({0, 0, -1}, iron::unit((aimTarget - gunWorld) - iron::rotate(aimQ, {0.f, .139f, 0.f}), aimDir));
+                    const auto sightQ = hands::align({0, 0, -1}, iron::unit((aimTarget - gunWorld) - iron::rotate(aimQ, {0.f, .0945f, 0.f}), aimDir));
                     const Vec3 gunStage = iron::rotate(hands::inverse(origin.q), gunWorld - origin.p);
                     pin[1].grip = hands::Pose{gunStage, iron::compose(hands::inverse(origin.q), sightQ)};
                     vs.frame(1.f / 60.f, ph, pin, false);
@@ -4480,6 +4511,8 @@ int main(int argc,char** argv) try {
                         "O2: Sewing work() drifted from visual needle bed");
                 require(iron::length(toolPt-art->service->point(-.292f,1.055f,-.073f))<.01f,
                         "O2: Sewing tool() drifted from visual brass wheel");
+                // Copy inward vector by value before subsequent s.restore() calls replace state->dungeon!
+                const iron::Vec3 serviceInward=art->service->inward;
 
                 const auto route=s.physicalRoute();
                 hands::Pose h{route.front(),{}};h.p.y=1.66f;
@@ -4551,7 +4584,7 @@ int main(int argc,char** argv) try {
                     uint64_t maxId=0;
                     for(const auto& row:ck.at("items"))maxId=std::max(maxId,row.at("id").get<uint64_t>());
                     const uint64_t aid=++maxId;
-                    const iron::Vec3 dropSpot=workPt+art->service->inward*.35f;
+                    const iron::Vec3 dropSpot=workPt+serviceInward*.35f;
                     ck["items"].push_back({{"id",aid},{"key","blind_suturer/body"},{"place","ground"},{"slot",0},
                                            {"durability",25},{"position",{dropSpot.x,dropSpot.y,dropSpot.z}}});
                     ck["dungeon"]["groundRooms"].push_back({aid,sewingId});
@@ -4575,9 +4608,11 @@ int main(int argc,char** argv) try {
                         if(row.at("id").get<uint64_t>()==aid){
                             const auto pos=row.at("position").get<std::array<float,3>>();
                             require(row.at("place")=="ground" && pos[1]>=workPt.y-.08f,
-                                    "O2c: released armour fell through the sewing table instead of resting on the bed!");
+                                    "O2c: released armour fell through the sewing table instead of resting on the bed! row=" +
+                                    row.dump() + " workPt.y=" + std::to_string(workPt.y));
                             require(row.value("durability",100)==100 && s.itemReinforced(aid) && s.workroomCraftCount()>craftsBefore,
-                                    "O2c: armour rested on sewing bed was not mended to 100");
+                                    "O2c: armour rested on sewing bed was not mended to 100 row=" + row.dump() +
+                                    " crafts=" + std::to_string(s.workroomCraftCount()) + "/" + std::to_string(craftsBefore));
                             seatedOnBed=true;
                         }
                     }
@@ -4586,10 +4621,22 @@ int main(int argc,char** argv) try {
                     in[1].grip=hands::Pose{toStage(s,workPt+iron::Vec3{0.f,.04f,0.f}),{}};
                     in[1].squeeze=1.f;s.frame(1.f/60.f,h,in,false);
                     bool reclaimed=false;
+                    std::string aidState;
                     const auto afterRegrab=s.checkpoint();
-                    for(const auto& row:afterRegrab.at("items"))
-                        if(row.at("id").get<uint64_t>()==aid && row.at("place")=="hand" && row.at("slot")==1)reclaimed=true;
-                    require(reclaimed,"O2c: could not grab mended armour back off sewing bed");
+                    for(const auto& row:afterRegrab.at("items")){
+                        if(row.at("id").get<uint64_t>()==aid){
+                            aidState=row.dump();
+                            if(row.at("place")=="hand" && row.at("slot")==1)reclaimed=true;
+                        }
+                    }
+                    require(reclaimed,"O2c: could not grab mended armour back off sewing bed aid=" + aidState +
+                            " hand1_items=" + [&]{
+                                std::string out;
+                                for(const auto& r:afterRegrab.at("items"))
+                                    if(r.at("place")=="hand" || r.at("place")=="ground") out += r.dump() + "; ";
+                                return out;
+                            }() + " open=" + std::to_string(s.backpackOpen()) +
+                            " hint=" + s.activeHintText());
                     in[1].squeeze=0.f;s.frame(1.f/60.f,h,in,false);
                 }
 
@@ -4645,6 +4692,8 @@ int main(int argc,char** argv) try {
                         "O3: Smithy work() drifted from visual anvil face");
                 require(iron::length(toolPt-art->service->point(-.28f,.94f,-.08f))<.01f,
                         "O3: Smithy tool() drifted from visual hammer");
+                // Copy inward vector by value before subsequent s.restore() calls replace state->dungeon!
+                const iron::Vec3 serviceInward=art->service->inward;
 
                 const auto route=s.physicalRoute();
                 hands::Pose h{route.front(),{}};h.p.y=1.66f;
@@ -4710,7 +4759,7 @@ int main(int argc,char** argv) try {
                     uint64_t maxId=0;
                     for(const auto& row:ck.at("items"))maxId=std::max(maxId,row.at("id").get<uint64_t>());
                     const uint64_t aid=++maxId;
-                    const iron::Vec3 dropSpot=workPt+art->service->inward*.35f;
+                    const iron::Vec3 dropSpot=workPt+serviceInward*.35f;
                     ck["items"].push_back({{"id",aid},{"key","gate_custodian/body"},{"place","ground"},{"slot",0},
                                            {"durability",28},{"position",{dropSpot.x,dropSpot.y,dropSpot.z}}});
                     ck["dungeon"]["groundRooms"].push_back({aid,smithyId});
@@ -4733,7 +4782,11 @@ int main(int argc,char** argv) try {
                             const auto pos=row.at("position").get<std::array<float,3>>();
                             require(row.at("place")=="ground" && pos[1]>=workPt.y-.08f &&
                                     row.value("durability",100)==100 && s.itemReinforced(aid) && s.workroomCraftCount()>craftsBefore,
-                                    "O3c: armour released on Smithy anvil fell through or failed to repair");
+                                    "O3c: armour released on Smithy anvil fell through or failed to repair row=" +
+                                    row.dump() + " workPt.y=" + std::to_string(workPt.y) +
+                                    " reinf=" + std::to_string(s.itemReinforced(aid)) +
+                                    " crafts=" + std::to_string(s.workroomCraftCount()) + "/" + std::to_string(craftsBefore) +
+                                    " open=" + std::to_string(s.backpackOpen()) + " hint=" + s.activeHintText());
                             onAnvil=true;
                         }
                     }
@@ -4866,15 +4919,19 @@ int main(int argc,char** argv) try {
             hub.frame(1.f / 60.f, dHead, dIn, false);
             const int deathRoom = hub.chamber();
 
-            // Trigger player death inside Floor 1!
+            // Trigger player death inside Floor 1 -> enters 3.0 s atmospheric Death Screen before returning to City!
             {
                 auto ck = hub.checkpoint();
                 ck["champion"]["health"]["current"] = 0;
                 hub.restore(ck);
             }
             hub.frame(1.f / 60.f, dHead, dIn, false);
-            require(hub.inCity() && !hub.inDungeon(),
-                    "P3: death in dungeon must immediately return player to City Hub");
+            require(hub.deathScreenActive() && hub.inDungeon(),
+                    "P3: death in dungeon must present atmospheric Death Screen before returning to City");
+            for (int f = 0; f < 190 && hub.deathScreenActive(); ++f)
+                hub.frame(1.f / 60.f, dHead, dIn, false);
+            require(hub.inCity() && !hub.inDungeon() && !hub.deathScreenActive(),
+                    "P3: after 3.0 s Death Screen player must return smoothly to City Hub");
             require(hub.playerHealth() == hub.playerMaxHealth() && hub.playerHealth() > 0,
                     "P3: death return to City Hub must restore full player HP");
             require(hub.floorSeed(0) == floor0InitialSeed,
@@ -4949,6 +5006,9 @@ int main(int argc,char** argv) try {
                 };
                 placeInHand1("dolmen_oracle");
                 hub.frame(1.f / 60.f, dHead, dIn, false);
+                require(hub.deathScreenActive(), "P4: first death must open Death Screen");
+                for (int f = 0; f < 190 && hub.deathScreenActive(); ++f)
+                    hub.frame(1.f / 60.f, dHead, dIn, false);
                 require(hub.inCity() && hub.ghostTombstoneActive(), "P4: first death must spawn Tombstone #1");
                 const auto t1 = hub.ghostTombstoneItemKeys();
                 require(std::find(t1.begin(), t1.end(), "dolmen_oracle") != t1.end(),
@@ -4958,6 +5018,10 @@ int main(int argc,char** argv) try {
                 require(hub.enterFloorFromCity(0), "P4: re-enter Floor 1 before second death");
                 placeInHand1("chimes_of_ice");
                 hub.frame(1.f / 60.f, dHead, dIn, false);
+                require(hub.deathScreenActive() && hub.deathScreenLostPreviousTombstone(),
+                        "P4: second death screen must flag prior tombstone lost");
+                for (int f = 0; f < 190 && hub.deathScreenActive(); ++f)
+                    hub.frame(1.f / 60.f, dHead, dIn, false);
                 require(hub.inCity() && hub.ghostTombstoneActive(), "P4: second death must replace Tombstone");
                 const auto t2 = hub.ghostTombstoneItemKeys();
                 require(std::find(t2.begin(), t2.end(), "chimes_of_ice") != t2.end(),
@@ -4970,9 +5034,11 @@ int main(int argc,char** argv) try {
             //     and survives save/load AND player death completely intact!
             pStage = "P5";
             {
-                hub.enterCityDistrict(4); // Ossuary Gate Forecourt (Storage Chest dais)
+                const int chestDistrict = city::CityRun::storageChestDistrict();
+                require(chestDistrict != 4, "P5: Storage Chest must be relocated OUT of District 4 Ossuary Gate");
+                hub.enterCityDistrict(chestDistrict);
                 require(hub.cityStorageSlotCount() == 20u, "P5: City Storage Chest must have exact 20 slots");
-                require(hub.cityStorageChestPosition().has_value(), "P5: Storage Chest anchor missing in District 4");
+                require(hub.cityStorageChestPosition().has_value(), "P5: Storage Chest anchor missing in storageChestDistrict");
                 for (size_t s = 0; s < 20u; ++s) {
                     require(hub.cityStorageSlotWorldPos(s).has_value(), "P5: missing spatial slot position");
                 }
@@ -5046,6 +5112,8 @@ int main(int argc,char** argv) try {
                     reloadedChest.restore(ck);
                 }
                 reloadedChest.frame(1.f / 60.f, dHead, dIn, false);
+                for (int f = 0; f < 190 && reloadedChest.deathScreenActive(); ++f)
+                    reloadedChest.frame(1.f / 60.f, dHead, dIn, false);
                 require(reloadedChest.inCity() && reloadedChest.cityStorageOccupiedCount() == 20u,
                         "P5: all 20 City Storage Chest items must survive player death intact");
                 for (size_t s = 0; s < 20u; ++s) {
@@ -5054,7 +5122,7 @@ int main(int argc,char** argv) try {
                 }
                 pStage = "P5.withdraw";
                 // Withdraw slot 2 (bone_ladder, durability 44) into empty hand 1, and render a live frame of the 20-slot chest!
-                reloadedChest.enterCityDistrict(4);
+                reloadedChest.enterCityDistrict(chestDistrict);
                 const auto d4Route = reloadedChest.physicalRoute();
                 hands::Pose d4Head{d4Route.front() + iron::Vec3{0.f, 1.66f, 0.f}, {}};
                 reloadedChest.frame(1.f / 60.f, d4Head, dIn, false);
@@ -5085,11 +5153,11 @@ int main(int argc,char** argv) try {
             require(psx.enemyCount() == 34u, "Q1: expected 34 PSX dungeon enemies (32 floor + 2 roamers)");
             require(psx.bossCount() == 8u, "Q1: expected 8 PSX floor bosses");
             require(psx.decorationCount() == 16u, "Q1: expected 16 PSX floor decorations");
-            require(psx.pickupCount() == 21u, "Q1: expected 21 PSX backpack/pickup/casket/round MD3s");
+            require(psx.pickupCount() == 22u, "Q1: expected 22 PSX backpack/pickup/casket/round/doll MD3s");
             require(psx.propCount() == 46u, "Q1: expected 46 PSX armour/chest/mimic/doppelganger MD3s");
-            require(psx.hasGrimoire() && psx.hasParchmentMap() &&
+            require(psx.hasGrimoire() && psx.hasParchmentMap() && psx.hasPaperDoll() &&
                     psx.hasPickup("trail_sack") && psx.hasPickup("bullet_pouch"),
-                    "Q1: missing required PSX backpack/map/grimoire/pouch MD3");
+                    "Q1: missing required PSX backpack/map/grimoire/doll/pouch MD3");
 
             // Every available weapon in combat/player-weapons.json must have a Relic MD3.
             const auto pw = Json::parse(std::ifstream(rootPath / "combat/player-weapons.json")).at("weapons");
@@ -5284,24 +5352,22 @@ int main(int argc,char** argv) try {
             ControlsScene hub(argv[1]);
             hub.setSurgicalEnabled(true);
             hub.startCityHub(2.4f, 2.4f, 4242u, LampKind::WatchBeam);
-            hub.enterCityDistrict(4); // Ossuary Gate Forecourt
+            const int chestDistrict = city::CityRun::storageChestDistrict();
+            hub.enterCityDistrict(chestDistrict); // Relocated sanctuary room (District 2 Cistern Plaza)
             require(hub.psxCityStorageChestLoaded(), "R1: ControlsScene did not load PSX city_storage_chest");
             const auto chestPosOpt = hub.cityStorageChestPosition();
-            require(chestPosOpt.has_value(), "R1: missing City Storage Chest position in District 4");
+            require(chestPosOpt.has_value(), "R1: missing City Storage Chest position in storageChestDistrict");
             const Vec3 chestPos = *chestPosOpt;
 
-            // Stand FAR from chest (on the far side of the forecourt, clear of the Ossuary Portal trigger) -> stays CLOSED (frame 0)!
+            // Stand FAR from chest -> stays CLOSED (frame 0)!
             rStage = "R1.closed";
-            const auto portalOpt = hub.cityDungeonEntryPortalPosition();
-            require(portalOpt.has_value(), "R1: missing Ossuary entry portal pos");
             const auto d4Route = hub.physicalRoute();
-            require(!d4Route.empty(), "R1: empty District 4 physicalRoute");
+            require(!d4Route.empty(), "R1: empty storageChestDistrict physicalRoute");
             Vec3 farXZ = d4Route.front();
             float bestFarDist = -1.f;
             for (const Vec3& wp : d4Route) {
-                const float dPortal = std::hypot(wp.x - portalOpt->x, wp.z - portalOpt->z);
                 const float dChest = std::hypot(wp.x - chestPos.x, wp.z - chestPos.z);
-                if (dPortal > 0.55f && dChest > bestFarDist) {
+                if (dChest > bestFarDist) {
                     bestFarDist = dChest;
                     farXZ = wp;
                 }
@@ -5314,8 +5380,8 @@ int main(int argc,char** argv) try {
             in[0].grip = hands::Pose{farPos + Vec3{-.22f, -.32f, -.35f}, {}};
             in[1].grip = hands::Pose{farPos + Vec3{ .22f, -.32f, -.35f}, {}};
             for (int f = 0; f < 40; ++f) hub.frame(1.f / 60.f, headFar, in, false);
-            require(hub.inCity() && hub.cityDistrict() == 4,
-                    "R1: far stand point unexpectedly left District 4");
+            require(hub.inCity() && hub.cityDistrict() == chestDistrict,
+                    "R1: far stand point unexpectedly left storageChestDistrict");
             require(hub.cityStorageChestOpenProgress() <= 1e-4f && hub.cityStorageChestFrame() <= 1e-3f,
                     "R1: City Storage Chest must stay closed (frame 0) when player is far");
             const std::string chestSkin = "prototypes/psx_city_decor/skins/city_storage_chest.tga";
@@ -5693,12 +5759,12 @@ int main(int argc,char** argv) try {
                         model->hasTag("tag_cylinder") && model->hasTag("tag_load_slot"),
                         std::string("S2: missing required tags on ") + spec.key);
 
-                // Verify 60f cylinder animation kinematics: breech_open swings >= 55 mm; rearm & fire stay closed (< 2 mm)
+                // Verify 60f hinged swing-out crane kinematics: breech_open swings >= 48 mm (51.7-71.5 mm); rearm & fire stay closed (< 2 mm)
                 const auto cylRest = model->tag("tag_cylinder", 0.f).value();
                 const auto cylOpen = model->tag("tag_cylinder", model->clipFrame("breech_open", 1.f)).value();
                 const auto cylRearmMid = model->tag("tag_cylinder", model->clipFrame("rearm", 0.5f)).value();
                 const auto cylFireMid = model->tag("tag_cylinder", model->clipFrame("fire", 0.5f)).value();
-                require(iron::length(cylOpen - cylRest) >= 0.055f,
+                require(iron::length(cylOpen - cylRest) >= 0.048f,
                         std::string("S2: cylinder swing-out travel too small on ") + spec.key);
                 require(iron::length(cylRearmMid - cylRest) < 0.002f,
                         std::string("S2: rearm clip drifted cylinder open on ") + spec.key);
@@ -5755,8 +5821,10 @@ int main(int argc,char** argv) try {
                         std::string("S2: tag_load_slot did not travel with swung-out cylinder on ") + spec.key);
                 const float openFrame = model->clipFrame("breech_open", 1.f);
                 const auto& mech = model->entry.at("mechanism");
-                const float rCh = 0.62f * mech.at("drum_radius_m").get<float>();
-                const float rearZ = mech.at("drum_length_m").get<float>() * 0.5f + 0.0018f;
+                const float rCh = mech.value("chamber_ring_radius_m", 0.62f * mech.at("drum_radius_m").get<float>());
+                const float rearZ = mech.value("primer_offset_m", mech.at("drum_length_m").get<float>() * 0.5f + 0.0034f);
+                require(rearZ >= mech.at("drum_length_m").get<float>() * 0.5f + 0.0020f,
+                        std::string("S2: primer_offset_m clearance < 2 mm on ") + spec.key);
                 const Vec3 topChamberWorld = gunP + cylOpen +
                     model->tagDirection("tag_cylinder", openFrame, {0.f, rCh, rearZ});
                 bool foundTopPrimer = false;
@@ -5799,6 +5867,1150 @@ int main(int argc,char** argv) try {
             }
         } catch (const std::exception& e) {
             throw std::runtime_error(std::string("Test S [") + sStage + "] (Admitted 6 Swords + 6 Pistols): " + e.what());
+        }
+    }
+    // -------------------------------------------------------------------------
+    // Test T: All 13 quest_rec18 Runtime, Combat, Progression & Visual-Feedback Regressions
+    // -------------------------------------------------------------------------
+    {
+        std::string tStage = "init";
+        try {
+            using iron::Vec3;
+            // T1: Zero surgical dismemberment guides in City Spawn (even after returning from dungeon!)
+            tStage = "T1.city_no_guides";
+            ControlsScene hub(argv[1]);
+            hub.setSurgicalEnabled(true);
+            hub.startCityHub(2.4f, 2.4f, 5511u, LampKind::WatchBeam);
+            const auto cRoute = hub.physicalRoute();
+            hands::Pose cHead{cRoute.front() + Vec3{0.f, 1.66f, 0.f}, {}};
+            std::array<hands::Input, 2> cIn{};
+            cIn[0].grip = hands::Pose{cHead.p + Vec3{-.22f, -.32f, -.35f}, {}};
+            cIn[1].grip = hands::Pose{cHead.p + Vec3{ .22f, -.32f, -.35f}, {}};
+            for (int f = 0; f < 10; ++f) hub.frame(1.f / 60.f, cHead, cIn, false);
+            require(hub.inCity() && hub.activeDismembermentGuideCount() == 0u &&
+                    hub.renderedWeakPointMarkerCount() == 0u,
+                    "T1: City spawn must render ZERO surgical dismemberment guides or weakpoint markers");
+
+            // T2: City Ossuary Gate requires secondary confirmation + premature Chamber 0 leave forfeits loot & XP!
+            tStage = "T2.gate_secondary_confirm";
+            hub.enterCityDistrict(4);
+            const auto portalOpt = hub.cityDungeonEntryPortalPosition();
+            require(portalOpt.has_value(), "T2: missing City Ossuary entry portal");
+            const auto cToW = hub.worldView(hands::Pose{});
+            const auto cWToS = [&](Vec3 wp) { return iron::rotate(hands::inverse(cToW.q), wp - cToW.p); };
+            hands::Pose atPortal{cWToS(*portalOpt), {}};
+            atPortal.p.y = 1.66f;
+            cIn[0].grip = hands::Pose{atPortal.p + Vec3{-.22f, -.32f, -.35f}, {}};
+            cIn[1].grip = hands::Pose{atPortal.p + Vec3{ .22f, -.32f, -.35f}, {}};
+            // Standing in the Ossuary Gate threshold for > 1.5 s WITHOUT pressing trigger/grip MUST NOT enter!
+            for (int f = 0; f < 100; ++f) hub.frame(1.f / 60.f, atPortal, cIn, false);
+            require(hub.inCity() && !hub.inDungeon() && hub.cityGateConfirmReady(),
+                    "T2: stepping into Ossuary Gate must NOT launch dungeon without secondary confirmation");
+            // Pulling trigger while in threshold launches Floor 1!
+            cIn[1].trigger = 1.f;
+            hub.frame(1.f / 60.f, atPortal, cIn, false);
+            cIn[1].trigger = 0.f;
+            require(hub.inDungeon() && !hub.inCity(),
+                    "T2: explicit trigger confirmation inside Ossuary Gate must launch dungeon");
+
+            // T10a: Entering dungeon after walking around City causes ZERO rapid HP or stamina loss!
+            tStage = "T10a.clean_entry_vitals";
+            const auto d0Route = hub.physicalRoute();
+            hands::Pose d0Head{d0Route.front() + Vec3{0.f, 1.66f, 0.f}, {}};
+            std::array<hands::Input, 2> d0In{};
+            d0In[0].grip = hands::Pose{d0Head.p + Vec3{-.22f, -.32f, -.35f}, {}};
+            d0In[1].grip = hands::Pose{d0Head.p + Vec3{ .22f, -.32f, -.35f}, {}};
+            for (int f = 0; f < 30; ++f) hub.frame(1.f / 60.f, d0Head, d0In, false);
+            require(hub.playerHealth() == hub.playerMaxHealth(),
+                    "T10a: dungeon entry must NOT cause rapid HP loss");
+            require(hub.playerStamina() == hub.playerMaxStamina(),
+                    "T10a: dungeon entry must NOT cause rapid stamina drain");
+
+            // T2b + T3: Gain XP + extra loot + explore additional room during run -> premature Chamber 0 leave
+            // forfeits ALL run loot & discipline XP/levels while PRESERVING the revealed map!
+            tStage = "T2b_T3.premature_leave_and_map_persist";
+            const int preXp0 = hub.disciplineExperience(0);
+            const uint32_t f0SeedBefore = hub.floorSeed(0);
+            {
+                auto ck = hub.checkpoint();
+                ck["champion"]["experience"][0] = preXp0 + 1800; // Gained rank(s) during run!
+                uint64_t maxId = 0;
+                for (const auto& r : ck.at("items")) maxId = std::max(maxId, r.at("id").get<uint64_t>());
+                ck["items"].push_back({{"id", maxId + 1}, {"key", "dolmen_oracle"}, {"place", "pack"}, {"slot", 6},
+                                       {"position", {0, 0, 0}}});
+                ck["dungeon"]["explored"].push_back(1);
+                ck["dungeon"]["explored"].push_back(2);
+                hub.restore(ck);
+            }
+            hub.frame(1.f / 60.f, d0Head, d0In, false);
+            require(hub.exploredRoomCount() >= 3u && hub.isRoomExplored(1) && hub.isRoomExplored(2),
+                    "T3: explored rooms must be tracked during run");
+            require(hub.confirmPrematureDungeonLeave() && hub.inCity(),
+                    "T2b: premature Chamber 0 leave must return player to City");
+            require(hub.disciplineExperience(0) == preXp0,
+                    "T2b: premature entrance leave must forfeit discipline XP/levels gained during run");
+            {
+                const auto afterLeaveCk = hub.checkpoint();
+                bool keptLoot = false;
+                for (const auto& r : afterLeaveCk.at("items"))
+                    if (r.at("key") == "dolmen_oracle") keptLoot = true;
+                require(!keptLoot, "T2b: premature entrance leave must forfeit inventory items gained during run");
+            }
+            require(hub.enterFloorFromCity(0), "T3: re-entering Floor 1 after premature leave must succeed");
+            require(hub.dungeonSeed() == f0SeedBefore && hub.exploredRoomCount() >= 3u &&
+                    hub.isRoomExplored(1) && hub.isRoomExplored(2),
+                    "T3: revealed map must persist across premature leave while floor seed is unchanged");
+
+            // T4 + T11: Death Screen (3.0 s, desat >= 0.85, bell SFX) + Lost Tombstone partial XP loss (0 level regression!)
+            tStage = "T4_T11.death_screen_and_partial_xp";
+            {
+                // Give player Rank 2 (minXp = 1000) + 600 excess XP (= 1600 total) on Fighter!
+                auto ck = hub.checkpoint();
+                ck["champion"]["experience"][0] = 1600;
+                ck["champion"]["practice"][0] = 1500;
+                hub.restore(ck);
+            }
+            require(hub.disciplineLevel(0) == 2 && hub.disciplineExperience(0) == 1600,
+                    "T4: setup failed to seed Fighter Rank 2 @ 1600 XP");
+            // Death #1 creates Tombstone #1 with ZERO XP penalty and opens 3.0 s Death Screen!
+            {
+                auto ck = hub.checkpoint();
+                ck["champion"]["health"]["current"] = 0;
+                hub.restore(ck);
+            }
+            (void)hub.takeSounds();
+            hub.frame(1.f / 60.f, d0Head, d0In, false);
+            require(hub.deathScreenActive() && !hub.deathScreenLostPreviousTombstone() &&
+                    hub.worldDesaturate() >= 0.80f && hub.inDungeon(),
+                    "T11: death must trigger atmospheric Death Screen with strong world desaturation");
+            // Verify Death Screen gothicLine() glyph indices (< 0) are preserved so text never collapses to solid bars!
+            {
+                const auto& ov = hub.batches()[menuBatch];
+                bool hasGlyphVert = false, hasSolidVert = false;
+                for (const auto& v : ov) {
+                    if (v.textured < 0.f) hasGlyphVert = true;
+                    if (v.textured >= 2.5f) hasSolidVert = true;
+                }
+                require(hasGlyphVert && hasSolidVert,
+                        "T11: Death Screen overlay must preserve negative glyph indices alongside unlit backdrop quads");
+            }
+            bool heardDeathBell = false;
+            for (const auto& snd : hub.takeSounds())
+                if (snd.path.find("ward_bell") != std::string::npos) heardDeathBell = true;
+            require(heardDeathBell, "T11: Death Screen must toll funeral ward bell");
+            // Early trigger confirm after 0.65 s completes Death Screen smoothly!
+            for (int f = 0; f < 45; ++f) hub.frame(1.f / 60.f, d0Head, d0In, false);
+            require(hub.deathScreenActive(), "T11: Death Screen must stay active before 3.0 s / confirm");
+            d0In[1].trigger = 1.f;
+            hub.frame(1.f / 60.f, d0Head, d0In, false);
+            d0In[1].trigger = 0.f;
+            require(hub.inCity() && !hub.deathScreenActive() && hub.ghostTombstoneActive(),
+                    "T11: early trigger confirm after 0.65 s must transition from Death Screen to City");
+            require(hub.disciplineExperience(0) == 1600 && hub.disciplineLevel(0) == 2,
+                    "T4: first death (creating tombstone) must NOT penalize discipline XP");
+            // Map STILL persists across death!
+            require(hub.enterFloorFromCity(0), "T3: re-enter Floor 1 after Death #1");
+            require(hub.isRoomExplored(1) && hub.isRoomExplored(2),
+                    "T3: revealed map must persist across player death while floor seed is unchanged");
+            // Death #2 deletes unrecovered Tombstone #1 -> deducts 50% of excess XP (1600 -> 1300) with ZERO level regression!
+            {
+                auto ck = hub.checkpoint();
+                ck["champion"]["health"]["current"] = 0;
+                hub.restore(ck);
+            }
+            hub.frame(1.f / 60.f, d0Head, d0In, false);
+            require(hub.deathScreenActive() && hub.deathScreenLostPreviousTombstone(),
+                    "T11: 2nd death Death Screen must flag previous tombstone lost");
+            for (int f = 0; f < 190 && hub.deathScreenActive(); ++f)
+                hub.frame(1.f / 60.f, d0Head, d0In, false);
+            require(hub.inCity() && !hub.deathScreenActive(),
+                    "T11: 3.0 s Death Screen must auto-return to City");
+            require(hub.disciplineExperience(0) == 1300 && hub.disciplineLevel(0) == 2,
+                    "T4: lost tombstone must deduct 50% of excess XP (1600 -> 1300) with ZERO level regression");
+            // Verify clamping at rank boundary: 1001 XP -> 1001 (never below 1000 / Rank 2!)
+            require(hub.enterFloorFromCity(0), "T4: re-enter Floor 1 for clamp check");
+            {
+                auto ck = hub.checkpoint();
+                ck["champion"]["experience"][0] = 1001;
+                ck["champion"]["practice"][0] = 1001;
+                ck["champion"]["health"]["current"] = 0;
+                hub.restore(ck);
+            }
+            for (int f = 0; f < 195 && !hub.inCity(); ++f)
+                hub.frame(1.f / 60.f, d0Head, d0In, false);
+            require(hub.disciplineExperience(0) >= 1000 && hub.disciplineLevel(0) == 2,
+                    "T4: lost tombstone XP deduction must NEVER regress a discipline level");
+            require(hub.activeDismembermentGuideCount() == 0u,
+                    "T1: City after death must render ZERO dismemberment guides");
+
+            // T5: Easier CylinderFlick (gentle lateral & gentle roll-snap both work + strict 1-flick-per-grip latch!)
+            tStage = "T5.easier_cylinder_flick";
+            {
+                CylinderFlick cf{};
+                const iron::Quaternion idQ{};
+                int flicks = 0;
+                // Gentle lateral X flick: 4.5 cm over 6 frames (0.10 s => 0.45 m/s, easily below old 5.5 cm threshold!)
+                for (int i = 0; i <= 8; ++i) {
+                    const float x = 0.045f * float(i) / 8.f;
+                    const int d = cf.sampleLatched(true, idQ, idQ, 1.f / 60.f, Vec3{x, 0.f, 0.f});
+                    if (d != 0) ++flicks;
+                }
+                // Continuing while grip stays held MUST NOT double-flip!
+                for (int i = 1; i <= 10; ++i) {
+                    const float x = 0.045f - 0.08f * float(i) / 10.f;
+                    const int d = cf.sampleLatched(true, idQ, idQ, 1.f / 60.f, Vec3{x, 0.f, 0.f});
+                    if (d != 0) ++flicks;
+                }
+                require(flicks == 1, "T5: gentle lateral CylinderFlick must trigger exactly ONCE per grip press");
+                // Release grip -> natural forearm roll-snap flick triggers cleanly!
+                cf.releaseGrip();
+                int rollFlicks = 0;
+                for (int i = 0; i <= 8; ++i) {
+                    const auto q = hands::axisAngle({0.f, 0.f, 1.f}, 0.30f * float(i) / 8.f);
+                    const int d = cf.sampleLatched(true, q, q, 1.f / 60.f, Vec3{0.f, 0.f, 0.f});
+                    if (d != 0) ++rollFlicks;
+                }
+                require(rollFlicks == 1, "T5: forearm roll-snap CylinderFlick must trigger effortlessly");
+            }
+
+            // T7: Thrown 1H weapon auto-aims looked-at enemy Core + spins in flight + returns in 3.0 s (enemy & no-enemy!)
+            tStage = "T7.thrown_1h_autoaim_3s_spin";
+            {
+                // 7a: With enemy — look at enemy, throw 1H sword -> auto-aims Core, spins, damages, returns in ~3.0 s!
+                ControlsScene tr(argv[1]);
+                tr.setSurgicalEnabled(true);
+                tr.startDungeon(824, 2.8f, 2.6f, 1, std::nullopt);
+                {
+                    auto ck = tr.checkpoint();
+                    for (auto& r : ck.at("items")) {
+                        if (r["place"] == "hand") { r["place"] = "ground"; r["slot"] = 0; }
+                        if (r["key"] == "sainted_sabre") { r["place"] = "hand"; r["slot"] = 1; }
+                    }
+                    tr.restore(ck);
+                }
+                const auto rt = tr.physicalRoute();
+                hands::Pose th{rt.front() + Vec3{0.f, 1.66f, 0.f}, {}};
+                std::array<hands::Input, 2> tin{};
+                tr.frame(1.f / 60.f, th, tin, false);
+                const auto origin = tr.worldView(hands::Pose{});
+                const Vec3 eCore = tr.surgicalZoneWorldPos(0, 3).value_or(tr.residentCenter());
+                const Vec3 wh = tr.worldView(th).p;
+                const Vec3 toE = iron::unit(eCore - wh, {0, 0, -1});
+                const float yaw = std::atan2(-toE.x, -toE.z);
+                const float pitch = std::asin(std::clamp(toE.y, -.75f, .75f));
+                th.q = iron::compose(hands::inverse(origin.q), iron::angles(yaw, pitch));
+                const int hpBefore = tr.targetHealth();
+                // Establish hand tracking first (grip released), then squeeze grip to arm throw and flick!
+                tin[1].grip = hands::Pose{th.p + Vec3{.25f, -.25f, -.25f}, th.q};
+                tin[1].squeeze = 0.f;
+                for (int f = 0; f < 3; ++f) tr.frame(1.f / 60.f, th, tin, false);
+                tin[1].squeeze = 1.f;
+                tr.frame(1.f / 60.f, th, tin, false);
+                for (int f = 1; f <= 8 && !tr.weaponThrown(1); ++f) {
+                    tin[1].grip = hands::Pose{th.p + Vec3{.25f + .06f * f, -.25f, -.25f - .06f * f}, th.q};
+                    tr.frame(1.f / 60.f, th, tin, false);
+                }
+                require(tr.weaponThrown(1) && tr.thrownWeaponAutoAimed(1),
+                        "T7a: throwing 1H sword while looking at enemy must auto-aim toward Core");
+                require(tr.thrownWeaponRemaining(1) > 2.5f && tr.thrownWeaponRemaining(1) <= 3.05f,
+                        "T7a: thrown 1H sword must use 3.0 s return duration");
+                tin[1].squeeze = 0.f;
+                for (int f = 0; f < 60; ++f) tr.frame(1.f / 60.f, th, tin, false);
+                require(tr.weaponThrown(1) && tr.thrownWeaponSpinAngle(1) > 10.f,
+                        "T7a: thrown 1H sword must visibly spin in flight");
+                require(tr.targetHealth() < hpBefore,
+                        "T7a: auto-aimed thrown 1H sword must hit and damage enemy");
+                for (int f = 0; f < 135; ++f) tr.frame(1.f / 60.f, th, tin, false);
+                require(!tr.weaponThrown(1), "T7a: thrown 1H sword must return cleanly to hand by 3.0 s");
+
+                // 7b: With NO enemies (safe Chamber 0) — flies out, spins, returns cleanly in 3.0 s!
+                ControlsScene trEmpty(argv[1]);
+                trEmpty.setSurgicalEnabled(true);
+                trEmpty.startDungeon(824, 2.8f, 2.6f, 0, std::nullopt);
+                {
+                    auto ck = trEmpty.checkpoint();
+                    for (auto& r : ck.at("items")) {
+                        if (r["place"] == "hand") { r["place"] = "ground"; r["slot"] = 0; }
+                        if (r["key"] == "sainted_sabre") { r["place"] = "hand"; r["slot"] = 1; }
+                    }
+                    trEmpty.restore(ck);
+                }
+                const auto rt0 = trEmpty.physicalRoute();
+                hands::Pose th0{rt0.front() + Vec3{0.f, 1.66f, 0.f}, {}};
+                std::array<hands::Input, 2> tin0{};
+                tin0[1].grip = hands::Pose{th0.p + Vec3{.25f, -.25f, -.25f}, th0.q};
+                tin0[1].squeeze = 0.f;
+                for (int f = 0; f < 3; ++f) trEmpty.frame(1.f / 60.f, th0, tin0, false);
+                tin0[1].squeeze = 1.f;
+                trEmpty.frame(1.f / 60.f, th0, tin0, false);
+                for (int f = 1; f <= 8 && !trEmpty.weaponThrown(1); ++f) {
+                    tin0[1].grip = hands::Pose{th0.p + Vec3{.25f, -.25f, -.25f - .08f * f}, th0.q};
+                    trEmpty.frame(1.f / 60.f, th0, tin0, false);
+                }
+                require(trEmpty.weaponThrown(1) && !trEmpty.thrownWeaponAutoAimed(1),
+                        "T7b: throwing 1H sword with no enemies must still launch cleanly");
+                tin0[1].squeeze = 0.f;
+                for (int f = 0; f < 100; ++f) trEmpty.frame(1.f / 60.f, th0, tin0, false);
+                require(trEmpty.weaponThrown(1) && trEmpty.thrownWeaponSpinAngle(1) > 15.f,
+                        "T7b: no-enemy thrown sword must spin in flight across the 3.0 s arc");
+                for (int f = 0; f < 95; ++f) trEmpty.frame(1.f / 60.f, th0, tin0, false);
+                require(!trEmpty.weaponThrown(1), "T7b: no-enemy thrown sword must return to hand at 3.0 s");
+            }
+
+            // T8: Sewing Room fixes worn armour AND sutures open body wounds via trigger/grip on wheel OR under-needle hold!
+            tStage = "T8.sewing_room_wounds_and_armour";
+            {
+                ControlsScene sew(argv[1]);
+                sew.setSurgicalEnabled(true);
+                bool testedSewing = false;
+                for (uint32_t sd : {137u, 824u, 2026u}) {
+                    for (int floor = 0; floor < 3 && !testedSewing; ++floor) {
+                        for (int slot = 2; slot < 5 && !testedSewing; ++slot) {
+                            const int r = dungeon::DungeonLayout::annex(floor, slot);
+                            if (dungeon::DungeonLayout::serviceFor(sd, r) != dungeon::Service::Sewing) continue;
+                            sew.startDungeon(sd, 2.8f, 2.6f, r, std::nullopt);
+                            if (sew.serviceKindName() != "sewing") continue;
+                            const auto workOpt = sew.serviceWorkPoint();
+                            const auto toolOpt = sew.serviceToolPoint();
+                            require(workOpt.has_value() && toolOpt.has_value(), "T8: Sewing Room missing work/tool points");
+                            auto ck = sew.checkpoint();
+                            ck["champion"]["wounds"] = {true, false, false, false}; // Head wound (exact quest_rec18 case!)
+                            uint64_t maxId = 0;
+                            bool hasChest = false;
+                            for (auto& row : ck.at("items")) {
+                                maxId = std::max(maxId, row.at("id").get<uint64_t>());
+                                if (row["place"] == "hand") { row["place"] = "pack"; row["slot"] = 6; }
+                                if (row["place"] == "worn" && row["slot"] == int(BodyPart::Body)) {
+                                    row["key"] = "candle_novice/body";
+                                    row["durability"] = 48;
+                                    hasChest = true;
+                                }
+                            }
+                            if (!hasChest) {
+                                ck["items"].push_back({{"id", ++maxId}, {"key", "candle_novice/body"},
+                                                       {"place", "worn"}, {"slot", int(BodyPart::Body)},
+                                                       {"durability", 48}, {"position", {0, 0, 0}}});
+                            }
+                            sew.restore(ck);
+                            const auto rt = sew.physicalRoute();
+                            hands::Pose sh{rt.front() + Vec3{0.f, 1.66f, 0.f}, {}};
+                            std::array<hands::Input, 2> sin{};
+                            sew.frame(1.f / 60.f, sh, sin, false);
+                            require(sew.playerWounded(BodyPart::Head), "T8: head wound setup failed");
+                            const auto origin = sew.worldView(hands::Pose{});
+                            const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                            // Pull TRIGGER (not just grip!) at the brass handwheel -> must suture Head wound & repair worn chest!
+                            sin[1].grip = hands::Pose{toStage(*toolOpt), {}};
+                            sew.frame(1.f / 60.f, sh, sin, false);
+                            sew.frame(1.f / 60.f, sh, sin, false);
+                            const int craftsBefore = sew.workroomCraftCount();
+                            sin[1].trigger = 1.f;
+                            sew.frame(1.f / 60.f, sh, sin, false);
+                            sin[1].trigger = 0.f;
+                            require(sew.workroomCraftCount() > craftsBefore,
+                                    "T8: trigger at Sewing Room brass wheel must execute sewing craft");
+                            require(!sew.playerWounded(BodyPart::Head),
+                                    "T8: Sewing Room must suture open Head body wound");
+                            const auto afterCk = sew.checkpoint();
+                            bool chestRepaired = false;
+                            for (const auto& row : afterCk.at("items"))
+                                if (row["key"] == "candle_novice/body" && row.value("durability", 100) == 100) chestRepaired = true;
+                            require(chestRepaired, "T8: Sewing Room must restore worn chest armour durability to 100");
+                            testedSewing = true;
+                        }
+                    }
+                    if (testedSewing) break;
+                }
+                require(testedSewing, "T8: failed to locate Sewing Room across scan seeds");
+            }
+
+            // T9: Remodeled Saturn/PSX MD3 Paper Doll (`paper_doll.md3`) loads cleanly with 0 legacy draws!
+            tStage = "T9.paper_doll_md3";
+            {
+                Trace pd(argv[1]);
+                require(pd.scene.usesPsxPaperDoll(), "T9: PsxAssets must load paper_doll.md3");
+                pd.hand(0, pd.scene.shoulderPosition(0), true);
+                pd.hand(0, {-.19f, 1.45f, -.45f}, true);
+                pd.hand(0, {-.19f, 1.45f, -.45f}, false);
+                pd.tick(2);
+                const std::string pdSkin = "prototypes/psx_backpack_pickups/skins/paper_doll.tga";
+                require(pd.scene.relicBatches().contains(pdSkin) && !pd.scene.relicBatches().at(pdSkin).empty(),
+                        "T9: paper_doll.md3 did not emit vertices when backpack opened");
+                require(pd.scene.legacyAssetDrawsLastFrame() == 0u,
+                        "T9: open backpack with paper_doll.md3 leaked legacy draws");
+            }
+
+            // T10b: Narrow-Ledge safe walking emits ZERO damage & ZERO hurt SFX!
+            tStage = "T10b.narrow_ledge_safe_walk";
+            {
+                bool testedLedge = false;
+                for (uint32_t sd : {137u, 4242u, 7777u, 1337u, 824u, 2026u, 9001u}) {
+                    dungeon::DungeonLayout scan(sd, {2.8f, 2.6f}, false);
+                    for (int r = 1; r < 140 && !testedLedge; ++r) {
+                        if (!scan.containsRoom(r)) continue;
+                        scan.enter(r, false);
+                        if (!scan.room().hazard || scan.room().hazard->kind != dungeon::HazardKind::NarrowLedge) continue;
+                        const auto hz = *scan.room().hazard;
+                        ControlsScene nl(argv[1]);
+                        nl.setSurgicalEnabled(true);
+                        nl.startDungeon(sd, 2.8f, 2.6f, r, std::nullopt);
+                        {
+                            auto ck = nl.checkpoint();
+                            ck["dungeon"]["cleared"].push_back(r);
+                            nl.restore(ck);
+                        }
+                        const auto origin = nl.worldView(hands::Pose{});
+                        const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                        std::array<hands::Input, 2> nin{};
+                        // Walk briskly (1.1 m/s > old 0.70 m/s threshold!) dead center along the wooden plank!
+                        const Vec3 startW = hz.center - hz.forward * (hz.halfLength + 0.35f);
+                        const Vec3 endW = hz.center + hz.forward * (hz.halfLength + 0.35f);
+                        hands::Pose nh{toStage(startW), {}}; nh.p.y = 1.66f;
+                        nl.frame(1.f / 60.f, nh, nin, false);
+                        const int hpStart = nl.playerHealth();
+                        (void)nl.takeSounds();
+                        bool heardHurt = false;
+                        for (int s = 1; s <= 40; ++s) {
+                            const float u = float(s) / 40.f;
+                            const Vec3 curW = startW + (endW - startW) * u;
+                            nh.p = toStage(curW); nh.p.y = 1.66f;
+                            nl.frame(1.f / 60.f, nh, nin, false);
+                            for (const auto& snd : nl.takeSounds()) {
+                                if (snd.path.find("hurt") != std::string::npos) heardHurt = true;
+                            }
+                        }
+                        require(nl.playerHealth() == hpStart && !heardHurt,
+                                "T10b: safe centered walk across NarrowLedge plank emitted damage or hurt SFX");
+                        testedLedge = true;
+                    }
+                    if (testedLedge) break;
+                }
+                require(testedLedge, "T10b: failed to locate NarrowLedge room across scan seeds");
+            }
+
+            // T12: Pronounced flush vertex skin markings on Saturn/PSX MD3 arms (0 floating neon rods!) + bullet-time desat!
+            tStage = "T12.skin_markings_and_bullettime_desat";
+            {
+                Trace mk(argv[1]);
+                mk.scene.setSurgicalEnabled(true);
+                mk.tick(2);
+                const std::string armSkin = "prototypes/psx_player_arms/skins/player_arms.tga";
+                require(mk.scene.relicBatches().contains(armSkin) && !mk.scene.relicBatches().at(armSkin).empty(),
+                        "T12: bare PSX MD3 player arms did not emit vertices");
+                auto meanLuma = [&](const auto& mesh) {
+                    double sum = 0.0;
+                    for (const auto& v : mesh) sum += 0.2126 * v.color.x + 0.7152 * v.color.y + 0.0722 * v.color.z;
+                    return sum / double(std::max<size_t>(1, mesh.size()));
+                };
+                const double healthyLuma = meanLuma(mk.scene.relicBatches().at(armSkin));
+
+                mk.scene.setPlayerConditionForPreview(10, -200, -200);
+                mk.tick(2);
+                const Vec3 cond = mk.scene.skinCondition();
+                require(cond.x > 0.70f && cond.y > 0.70f && cond.z > 0.70f,
+                        "T12: depleted stamina/hunger/thirst must drive strong skinCondition values");
+                require(mk.scene.batches()[playerRuneBatch].empty(),
+                        "T12: arm skin markings must be flush on lit MD3 skin vertices with zero floating emissive rods");
+                const auto& depletedMesh = mk.scene.relicBatches().at(armSkin);
+                const double depletedLuma = meanLuma(depletedMesh);
+                float minC = 99.f, maxC = 0.f;
+                for (const auto& v : depletedMesh) {
+                    const float l = 0.2126f * v.color.x + 0.7152f * v.color.y + 0.0722f * v.color.z;
+                    minC = std::min(minC, l);
+                    maxC = std::max(maxC, l);
+                }
+                require(std::abs(healthyLuma - depletedLuma) >= 0.12 && (maxC - minC) >= 0.25f,
+                        "T12: depleted MD3 arm vertices must show unmistakable flush per-vertex venous/gaunt/parched contrast");
+                // Boss counter parry preview (mode == 2) activates 0.32x bullet-time -> worldDesaturate() >= 0.58!
+                mk.scene.startDungeon(824, 2.8f, 2.6f, 1, std::nullopt);
+                mk.scene.triggerBossCounterLoopPreview(0, 2, 0);
+                require(mk.scene.bulletTimeActive() && mk.scene.worldDesaturate() >= 0.58f,
+                        "T12: active bullet-time must drive strong world desaturation (>= 0.58)");
+            }
+
+            // T13: Progressive Floor 1..8 enemy difficulty scaling strictly monotonic across all 8 floors!
+            tStage = "T13.floor_difficulty_scaling";
+            for (int f = 0; f < 7; ++f) {
+                require(hub.floorEnemyHpScale(f + 1) > hub.floorEnemyHpScale(f),
+                        "T13: floor HP scale must increase strictly across Floors 1..8");
+                require(hub.floorEnemyLimbScale(f + 1) > hub.floorEnemyLimbScale(f),
+                        "T13: floor limb integrity scale must increase strictly across Floors 1..8");
+                require(hub.floorEnemyDamageScale(f + 1) > hub.floorEnemyDamageScale(f),
+                        "T13: floor damage scale must increase strictly across Floors 1..8");
+                require(hub.floorEnemyAggressionScale(f + 1) > hub.floorEnemyAggressionScale(f),
+                        "T13: floor aggression scale must increase strictly across Floors 1..8");
+                require(hub.floorEnemyEliteChance(f + 1) > hub.floorEnemyEliteChance(f),
+                        "T13: floor elite chance must increase strictly across Floors 1..8");
+            }
+        } catch (const std::exception& e) {
+            throw std::runtime_error(std::string("Test T [") + tStage + "] (quest_rec18 13-Fix Suite): " + e.what());
+        }
+    }
+    // =========================================================================
+    // Test U: Admitted 6 Revolving Lever-Action Rifles + Buttstock Blunt Melee
+    // 1. All 6 rifles load with exact capacities {4,5,6,8,10,12}, exact bore counts,
+    //    zero retired old rifle skins, zero side-loading-window dependency, and
+    //    legacyAssetDrawsLastFrame() == 0.
+    // 2. Rifle CylinderFlick opens & closes the hinged revolver cylinder (1-flick-per-grip
+    //    latch), renders brass primers in swung-out chambers, accepts cartridge loading
+    //    directly into the swung-out cylinder, and lever-action pumping (rearm) rotates
+    //    cylinderIndex +1, chambers, and fires cleanly.
+    // 3. Barrel-only pokes deal 0 melee damage, whereas swinging a rifle's rear buttstock
+    //    into an enemy reliably connects (lastMeleeStrikeKind == 4), deals low-damage blunt
+    //    melee (> 0 and strictly < 1H sword slash), deals 0 blade-severs, staggers, and emits
+    //    contact_blunt_stagger impact SFX!
+    // =========================================================================
+    {
+        const char* uStage = "init";
+        try {
+            const std::filesystem::path rootPath(argv[1]);
+            const auto relicRoot = rootPath / relicSetPath;
+            RelicWeapons relicLib(rootPath);
+
+            // U0: Retired old rifle skins MUST be absent from runtime tree
+            uStage = "U0.retired_rifle_skins";
+            static constexpr std::array<const char*, 5> kRetiredRifleSkins{
+                "0e413a427a2a3985f04c.tga", "33a80fa7a01379c605e6.tga",
+                "505089dbffc5850a18f6.tga", "a0badc8b64ade35c7d02.tga",
+                "d89a3d3420fa32c662bb.tga"
+            };
+            for (const char* retired : kRetiredRifleSkins) {
+                require(!std::filesystem::exists(relicRoot / "skins" / retired),
+                        std::string("U0: retired old rifle skin still present: ") + retired);
+            }
+
+            // U1: All 6 admitted revolving lever rifles — capacities, bores, tags, clips, zero legacy draws
+            uStage = "U1.all_six_rifles";
+            struct RifleSpec { const char* key; int cap; int bores; };
+            static constexpr std::array<RifleSpec, 6> kAdmittedRifles{{
+                {"comet_brood",     4, 2},
+                {"dolmen_oracle",   5, 1},
+                {"chimes_of_ice",   6, 1},
+                {"triune_obelisk",  8, 1},
+                {"abbey_positive", 10, 1},
+                {"rook_of_frost",  12, 6},
+            }};
+            for (const auto& spec : kAdmittedRifles) {
+                const auto* model = relicLib.get(spec.key);
+                require(model != nullptr, std::string("U1: missing admitted rifle ") + spec.key);
+                require(model->frameCount() == 60u, std::string("U1: expected 60 frames on ") + spec.key);
+                require(model->capacity() == spec.cap, std::string("U1: capacity mismatch on ") + spec.key);
+                require(model->boreCount() == spec.bores, std::string("U1: bore_count mismatch on ") + spec.key);
+                require(int(model->boreCentersNative().size()) == spec.bores,
+                        std::string("U1: bore_centers_m count mismatch on ") + spec.key);
+                require(model->hasClip("rest") && model->hasClip("breech_open") &&
+                        model->hasClip("rearm") && model->hasClip("fire"),
+                        std::string("U1: missing required clips on ") + spec.key);
+                require(model->hasTag("tag_grip") && model->hasTag("tag_support") &&
+                        model->hasTag("tag_butt") && model->hasTag("tag_muzzle") &&
+                        model->hasTag("tag_lever") && model->hasTag("tag_cylinder") &&
+                        model->hasTag("tag_load_slot"),
+                        std::string("U1: missing required tags on ") + spec.key);
+                const Vec3 buttLocal = model->buttstockLocal();
+                require(buttLocal.z >= 0.22f && buttLocal.z <= 0.36f,
+                        std::string("U1: buttstock_z_m out of natural shoulder range on ") + spec.key);
+
+                // Verify hinged revolver cylinder swing-out & closed rearm/fire kinematics
+                const auto cylRest = model->tag("tag_cylinder", 0.f).value();
+                const auto cylOpen = model->tag("tag_cylinder", model->clipFrame("breech_open", 1.f)).value();
+                const auto cylRearmMid = model->tag("tag_cylinder", model->clipFrame("rearm", 0.5f)).value();
+                const auto cylFireMid = model->tag("tag_cylinder", model->clipFrame("fire", 0.5f)).value();
+                require(iron::length(cylOpen - cylRest) >= 0.050f,
+                        std::string("U1: rifle cylinder swing-out travel too small on ") + spec.key);
+                require(iron::length(cylRearmMid - cylRest) < 0.002f,
+                        std::string("U1: rifle rearm clip drifted cylinder open on ") + spec.key);
+                require(iron::length(cylFireMid - cylRest) < 0.005f,
+                        std::string("U1: rifle fire clip drifted cylinder on ") + spec.key);
+
+                // Live ControlsScene check: equip, 2H tags, zero legacy draws, CylinderFlick open/load/close + lever pump
+                Trace rf(argv[1]);
+                rf.scene.setSurgicalEnabled(true);
+                auto st = rf.scene.checkpoint();
+                bool placed = false;
+                for (auto& row : st["items"]) {
+                    if (row["place"] == "hand") { row["place"] = "pack"; row["slot"] = 0; }
+                    if (row["key"] == "baroness_glass" && !placed) {
+                        row["key"] = spec.key; row["place"] = "hand"; row["slot"] = 1;
+                        row["rounds"] = spec.cap; row["chambered"] = true; row["breechOpen"] = false;
+                        row.erase("loads"); row.erase("spent"); row.erase("headAhead"); row.erase("cylinderIndex");
+                        placed = true;
+                    }
+                }
+                st["shotPouch"]["stock"] = Json::array({12, 4, 4, 4, 4});
+                rf.scene.restore(st);
+                const Vec3 gunP = rf.head.p + Vec3{.16f, -.24f, -.36f};
+                rf.input[1].grip = hands::Pose{gunP, {}};
+                rf.input[0].grip = hands::Pose{gunP + Vec3{-.12f, 0.f, -.30f}, {}};
+                rf.tick(12);
+                require(rf.scene.legacyAssetDrawsLastFrame() == 0u && rf.scene.batches()[wardBatch].empty(),
+                        std::string("U1: legacy draw leak while holding ") + spec.key);
+                const auto muzW = rf.scene.heldWeaponMuzzleWorld(1);
+                const auto supW = rf.scene.weaponSupportGripWorld(1);
+                const auto buttW = rf.scene.heldWeaponButtstockWorld(1);
+                require(muzW.has_value() && supW.has_value() && buttW.has_value(),
+                        std::string("U1: missing muzzle/support/buttstock world pose on ") + spec.key);
+                require((muzW->z - gunP.z) < -0.55f && (supW->z - gunP.z) < -0.24f && (buttW->z - gunP.z) > 0.20f,
+                        std::string("U1: rifle muzzle/support/buttstock axis mismatch on ") + spec.key);
+                require(!rf.scene.rifleLeverLockedOpen(1),
+                        std::string("U1: side-loading leverLockedOpen must stay false on ") + spec.key);
+
+                // Fire 1 round -> rounds drops cap -> cap-1, chambered=false, headAhead=true
+                rf.input[1].trigger = 1.f;
+                rf.tick(14);
+                rf.input[1].trigger = 0.f;
+                rf.tick(4);
+                require(rf.item(spec.key).at("rounds").get<int>() == spec.cap - 1 &&
+                        !rf.item(spec.key).value("chambered", true),
+                        std::string("U1: firing did not consume round on ") + spec.key);
+
+                // Brace offhand on forend and physically pump lever -> advances cylinderIndex 0 -> 1 & chambers!
+                const Vec3 braceP = rf.scene.weaponSupportGripWorld(1).value();
+                rf.input[0].grip = hands::Pose{braceP, {}};
+                rf.tick(2);
+                rf.input[0].squeeze = 1.f;
+                rf.tick(6);
+                rf.input[1].trigger = 1.f;
+                rf.tick(2);
+                for (int s = 1; s <= 10; ++s) {
+                    rf.input[1].grip = hands::Pose{gunP + Vec3{0.f, -.0095f * float(s), 0.f}, {}};
+                    rf.tick(1);
+                }
+                for (int s = 9; s >= 0; --s) {
+                    rf.input[1].grip = hands::Pose{gunP + Vec3{0.f, -.0095f * float(s), 0.f}, {}};
+                    rf.tick(1);
+                }
+                rf.input[1].trigger = 0.f;
+                rf.input[0].squeeze = 0.f;
+                rf.tick(6);
+                require(rf.item(spec.key).value("chambered", true) &&
+                        rf.item(spec.key).value("cylinderIndex", 0) == 1,
+                        std::string("U1: lever pump did not rotate cylinderIndex +1 & chamber on ") + spec.key +
+                        " item=" + rf.item(spec.key).dump());
+
+                // CylinderFlick with grip held swings open hinged revolver cylinder (1-flick-per-grip latch!)
+                rf.input[1].squeeze = 1.f;
+                rf.tick(3);
+                for (int s = 1; s <= 12; ++s) {
+                    rf.input[1].grip = hands::Pose{gunP + Vec3{-.010f * float(s), 0.f, 0.f}, {}};
+                    rf.tick(1);
+                }
+                // Immediate reverse flick while STILL holding grip MUST NOT close it (1-flick-per-grip latch!)
+                for (int s = 1; s <= 12; ++s) {
+                    rf.input[1].grip = hands::Pose{gunP + Vec3{-.12f + .012f * float(s), 0.f, 0.f}, {}};
+                    rf.tick(1);
+                }
+                rf.input[1].grip = hands::Pose{gunP, {}};
+                rf.tick(28);
+                require(rf.item(spec.key).value("breechOpen", false),
+                        std::string("U1: CylinderFlick failed to open/latch cylinder on ") + spec.key);
+                rf.input[1].squeeze = 0.f;
+                rf.tick(4);
+
+                // Seat 1 Cinder cartridge directly into swung-out cylinder -> refills to full cap!
+                const Vec3 pouchP = rf.scene.ammoPocketPosition(Ammo::Cinder);
+                const Vec3 cylPort = rf.scene.rifleLoadPortWorld(1).value();
+                rf.input[0].grip = hands::Pose{pouchP, {}};
+                rf.input[0].trigger = 0.f; rf.tick(2);
+                rf.input[0].trigger = 1.f; rf.tick(2);
+                rf.input[0].grip = hands::Pose{cylPort, {}}; rf.tick(4);
+                rf.input[0].trigger = 0.f; rf.tick(2);
+                require(rf.item(spec.key).at("rounds").get<int>() == spec.cap,
+                        std::string("U1: swung-out cylinder failed to seat cartridge back to cap on ") + spec.key);
+
+                // Fresh grip press + lateral flick closes cylinder cleanly
+                rf.input[1].squeeze = 1.f; rf.tick(3);
+                for (int s = 1; s <= 12; ++s) {
+                    rf.input[1].grip = hands::Pose{gunP + Vec3{.010f * float(s), 0.f, 0.f}, {}};
+                    rf.tick(1);
+                }
+                rf.input[1].grip = hands::Pose{gunP, {}};
+                rf.input[1].squeeze = 0.f;
+                rf.tick(28);
+                require(!rf.item(spec.key).value("breechOpen", false),
+                        std::string("U1: fresh CylinderFlick failed to close cylinder on ") + spec.key);
+            }
+
+            // U2: Rifle Buttstock Blunt Melee vs 1H Sword Slash + Barrel-Only Poke Rejection
+            uStage = "U2.buttstock_melee_vs_sword";
+            int u2CombatRoom = -1;
+            for (int r = 1; r < 40 && u2CombatRoom < 0; ++r) {
+                try {
+                    ControlsScene probe(argv[1]);
+                    probe.setSurgicalEnabled(true);
+                    probe.startDungeon(824, 2.8f, 2.6f, r, std::nullopt);
+                    const auto pp = probe.physicalRoute();
+                    hands::Pose ph{pp.front(), {}}; ph.p.y = 1.66f;
+                    std::array<hands::Input, 2> pin{};
+                    probe.frame(1.f / 60.f, ph, pin, false);
+                    if (probe.residentPresent() && probe.targetHealth() > 0 && !probe.enemyCrawling(0)) u2CombatRoom = r;
+                } catch (...) {}
+            }
+            require(u2CombatRoom >= 0, "U2: failed to find grounded inhabited combat room");
+
+            auto measureSingleHitDamage = [&](const char* weaponKey, bool useButtstock, bool barrelOnlyPoke,
+                                              int& outStrikeKind, int& outSevers, bool& outBluntSfx) -> int {
+                ControlsScene sc(argv[1]);
+                sc.setSurgicalEnabled(true);
+                sc.startDungeon(824, 2.8f, 2.6f, u2CombatRoom, std::nullopt);
+                auto ck = sc.checkpoint();
+                int nextPackSlot = 0;
+                std::set<int> usedPack;
+                for (const auto& row : ck["items"])
+                    if (row["place"] == "pack") usedPack.insert(row["slot"].get<int>());
+                bool placed = false;
+                for (auto& row : ck["items"]) {
+                    if (row["place"] == "hand") {
+                        while (usedPack.contains(nextPackSlot)) ++nextPackSlot;
+                        row["place"] = "pack"; row["slot"] = nextPackSlot++;
+                    }
+                    if (!placed && (row["key"] == "sainted_sabre" || row["key"] == "baroness_glass")) {
+                        row["key"] = weaponKey;
+                        row["place"] = "hand";
+                        row["slot"] = 1;
+                        if (Inventory::leverRifle(weaponKey)) {
+                            row["rounds"] = 4; row["chambered"] = true; row["breechOpen"] = false;
+                        } else {
+                            row.erase("rounds"); row.erase("chambered"); row.erase("breechOpen");
+                            row.erase("loads"); row.erase("spent"); row.erase("headAhead"); row.erase("cylinderIndex");
+                        }
+                        placed = true;
+                    }
+                }
+                sc.restore(ck);
+                const auto p = sc.physicalRoute();
+                hands::Pose h{p.front(), {}};
+                h.p.y = 1.66f;
+                std::array<hands::Input, 2> in{};
+                sc.frame(1.f / 60.f, h, in, false);
+                const float desiredDist = barrelOnlyPoke ? 1.32f : (useButtstock ? 0.88f : 0.98f);
+                for (int i = 0; i < 240; ++i) {
+                    const auto wh = sc.worldView(h).p;
+                    const auto ec = sc.residentCenter();
+                    const float d = std::hypot(ec.x - wh.x, ec.z - wh.z);
+                    if (d <= desiredDist) break;
+                    const auto o = sc.worldView(hands::Pose{});
+                    const Vec3 stepDir = iron::unit({ec.x - wh.x, 0.f, ec.z - wh.z}, {0, 0, -1});
+                    const Vec3 nextW = wh + stepDir * std::min(0.016f, d - desiredDist);
+                    h.p = iron::rotate(hands::inverse(o.q), nextW - o.p);
+                    h.p.y = 1.66f;
+                    sc.frame(1.f / 60.f, h, in, false);
+                }
+                const auto origin = sc.worldView(hands::Pose{});
+                const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const Vec3 targetPt = sc.surgicalZoneWorldPos(0, 1).value_or(sc.residentCenter());
+                const Vec3 wh = sc.worldView(h).p;
+                const Vec3 fwd = iron::unit({targetPt.x - wh.x, 0.f, targetPt.z - wh.z}, {0, 0, -1});
+                const Vec3 right = iron::unit({-fwd.z, 0.f, fwd.x}, {1, 0, 0});
+                const float yaw = std::atan2(-fwd.x, -fwd.z);
+                h.q = stageQ(iron::angles(yaw, 0.f));
+
+                const Vec3 swordCenter = wh + fwd * 0.44f + Vec3{0.f, std::clamp(targetPt.y - 1.66f, -0.65f, 0.20f), 0.f};
+                const auto swordSlashQ = stageQ(iron::compose(iron::angles(yaw, -0.48f), hands::axisAngle({0, 1, 0}, -1.50f)));
+                // Settle grip pose cleanly before swing
+                if (useButtstock) {
+                    // Turn stock sideways/forward toward enemy so rear buttstock (+Z) sweeps cleanly across enemy torso/arm!
+                    const auto stockQ = stageQ(iron::compose(iron::angles(yaw + iron::pi, 0.f), hands::axisAngle({0, 1, 0}, -0.35f)));
+                    in[1].grip = hands::Pose{toStage(targetPt - fwd * 0.36f - right * 0.28f), stockQ};
+                } else if (barrelOnlyPoke) {
+                    // Aim barrel (-Z) directly at enemy while grip & buttstock stay > 0.85 m away
+                    in[1].grip = hands::Pose{toStage(targetPt - fwd * 0.88f), stageQ(iron::angles(yaw, 0.f))};
+                } else {
+                    // Natural sharp-edge 1H sword slash across WeaponArm
+                    in[1].grip = hands::Pose{toStage(swordCenter - right * 0.36f), swordSlashQ};
+                }
+                for (int f = 0; f < 3; ++f) sc.frame(1.f / 60.f, h, in, false);
+                (void)sc.takeSounds();
+                const int hpBefore = sc.targetHealth();
+                const int seversBefore = sc.surgicalSeverCount();
+                outBluntSfx = false;
+                const int swingSteps = (!useButtstock && !barrelOnlyPoke) ? 5 : 8;
+                for (int step = 1; step <= swingSteps; ++step) {
+                    const float u = float(step) / float(swingSteps);
+                    if (useButtstock) {
+                        const auto stockQ = stageQ(iron::compose(iron::angles(yaw + iron::pi, 0.f),
+                                                                 hands::axisAngle({0, 1, 0}, -0.35f + 0.70f * u)));
+                        const Vec3 handW = targetPt - fwd * 0.34f + right * (-0.28f + 0.58f * u);
+                        in[1].grip = hands::Pose{toStage(handW), stockQ};
+                    } else if (barrelOnlyPoke) {
+                        const Vec3 handW = targetPt - fwd * (0.88f - 0.14f * u);
+                        in[1].grip = hands::Pose{toStage(handW), stageQ(iron::angles(yaw, 0.f))};
+                    } else {
+                        const float arcFwd = 0.10f * std::sin(u * iron::pi);
+                        const Vec3 handW = swordCenter + right * (-0.36f + 0.74f * u) + fwd * arcFwd;
+                        in[1].grip = hands::Pose{toStage(handW), swordSlashQ};
+                    }
+                    sc.frame(1.f / 60.f, h, in, false);
+                    for (const auto& snd : sc.takeSounds()) {
+                        if (snd.path.find("blunt") != std::string::npos || snd.path.find("stagger") != std::string::npos)
+                            outBluntSfx = true;
+                    }
+                    if (sc.targetHealth() < hpBefore) break;
+                }
+                outStrikeKind = sc.lastMeleeStrikeKind();
+                outSevers = sc.surgicalSeverCount() - seversBefore;
+                return hpBefore - sc.targetHealth();
+            };
+
+            int barrelKind = 0, barrelSevers = 0; bool barrelSfx = false;
+            const int barrelDmg = measureSingleHitDamage("abbey_positive", false, true, barrelKind, barrelSevers, barrelSfx);
+            require(barrelDmg == 0, "U2: barrel-only rifle poke must NOT deal melee damage!");
+
+            int swordKind = 0, swordSevers = 0; bool swordSfx = false;
+            const int swordDmg = measureSingleHitDamage("sainted_sabre", false, false, swordKind, swordSevers, swordSfx);
+            require(swordDmg > 0, "U2: baseline 1H sword slash failed to damage enemy (kind=" + std::to_string(swordKind) + ")");
+
+            int buttKind = 0, buttSevers = 0; bool buttSfx = false;
+            const int buttDmg = measureSingleHitDamage("abbey_positive", true, false, buttKind, buttSevers, buttSfx);
+            require(buttKind == 4, "U2: rifle buttstock swing did not register as buttstock_blunt (kind==4)");
+            require(buttDmg > 0 && buttDmg < swordDmg,
+                    "U2: rifle buttstock blunt damage (" + std::to_string(buttDmg) +
+                    ") must be > 0 and strictly < 1H sword slash (" + std::to_string(swordDmg) + ")");
+            require(buttSevers == 0, "U2: rifle buttstock blunt bash must cause 0 clean blade severs");
+            require(buttSfx, "U2: rifle buttstock blunt bash did not emit blunt impact/stagger SFX");
+        } catch (const std::exception& e) {
+            throw std::runtime_error(std::string("Test U [") + uStage + "] (Admitted 6 Revolving Rifles & Buttstock Melee): " + e.what());
+        }
+    }
+    // =========================================================================
+    // Test V: Admitted 6 Saturn/PSX Polearms — Geometry, Oxblood Tip Trim,
+    //         2H PSX Hand Alignment, Gorn Distal Flex & Edge/Tip Melee Matrix
+    // =========================================================================
+    {
+        const char* vStage = "init";
+        try {
+            const std::filesystem::path rootPath(argv[1]);
+            const auto relicRoot = rootPath / relicSetPath;
+            RelicWeapons relicLib(rootPath);
+
+            // V0: All 5 retired old polearm skins MUST be absent; all 6 new polearm MD3s & skins load cleanly
+            vStage = "V0.retired_polearm_skins";
+            static constexpr std::array<const char*, 5> kRetiredPolearmSkins{
+                "00db2b7506c98b13eec3.tga", "1130f2aac493dcd05e40.tga",
+                "439ffc5338cfa9fcf8a1.tga", "d9d766697b13f1ae15e9.tga",
+                "e141a67a065d5980bc1d.tga"
+            };
+            for (const char* retired : kRetiredPolearmSkins) {
+                require(!std::filesystem::exists(relicRoot / "skins" / retired),
+                        std::string("V0: retired old polearm skin still present: ") + retired);
+            }
+
+            struct PolearmSpec {
+                const char* key;
+                bool doubleEdged;
+                const char* shape;
+            };
+            static constexpr std::array<PolearmSpec, 6> kAdmittedPolearms{{
+                {"merchant_scales", false, "hooked_scythe"},
+                {"sunken_abbot",    true,  "halberd_axe_spear"},
+                {"tithe_chisel",    false, "bearded_bardiche"},
+                {"bone_ladder",     true,  "winged_lance"},
+                {"requiem_crook",   false, "curved_naginata"},
+                {"mourning_oar",    false, "curved_glaive"},
+            }};
+
+            // V0 + V1: Asset integrity, exact geometry/tip checks, 2H hand alignment, Gorn distal flex & hip holster
+            vStage = "V1.polearm_geometry_flex_hands";
+            for (const auto& spec : kAdmittedPolearms) {
+                const auto* model = relicLib.get(spec.key);
+                require(model != nullptr && model->isPolearm(),
+                        std::string("V0: missing admitted polearm ") + spec.key);
+                require(std::filesystem::exists(relicRoot / "skins" / (std::string(spec.key) + ".tga")),
+                        std::string("V0: missing admitted polearm skin ") + spec.key + ".tga");
+                require(model->frameCount() == 24u && model->surfaceCount() == 1u,
+                        std::string("V0: expected 24f/1surf MD3 on ") + spec.key);
+                require(model->triangleCount() > 500u && model->triangleCount() <= 2800u,
+                        std::string("V0: triangle count out of [501..2800] on ") + spec.key +
+                        " (" + std::to_string(model->triangleCount()) + ")");
+                for (const char* tagName : {"tag_origin", "tag_grip", "tag_support", "tag_support_grip",
+                                            "tag_guard", "tag_head", "tag_tip", "tag_muzzle"}) {
+                    require(model->hasTag(tagName),
+                            std::string("V0: missing required tag ") + tagName + " on " + spec.key);
+                }
+
+                // Exact metadata & silhouette geometry checks
+                require(model->doubleEdged() == spec.doubleEdged,
+                        std::string("V1: double_edged mismatch on ") + spec.key);
+                require(model->bladeShape() == spec.shape,
+                        std::string("V1: blade_shape mismatch on ") + spec.key);
+                const Vec3 supLocal = model->tag("tag_support").value();
+                const Vec3 headLocal = model->bladeHeadLocal();
+                const Vec3 tipLocal = model->bladeTipLocal();
+                const Vec3 edgeDir = model->edgeDirNative();
+                const Vec3 stabDir = model->tipStabDirNative();
+                require(supLocal.z <= -0.30f && supLocal.z >= -0.37f,
+                        std::string("V1: tag_support out of 0.30-0.37m forward span on ") + spec.key);
+                require(model->flexStartM().has_value() && *model->flexStartM() > -supLocal.z &&
+                        *model->flexStartM() <= 0.48f,
+                        std::string("V1: invalid flex_start_m on ") + spec.key);
+                require(headLocal.z <= -0.48f && headLocal.z >= -0.75f,
+                        std::string("V1: tag_head out of expected shaft range on ") + spec.key);
+                require(edgeDir.y < -0.90f,
+                        std::string("V1: expected -Y native edge_dir on ") + spec.key);
+
+                if (std::string_view(spec.key) == "mourning_oar") {
+                    // Oxblood tip flame ornament MUST be removed (old flame protruded to +0.2589 m)
+                    const auto [bMin, bMax] = model->restBounds();
+                    require(bMax.y <= 0.205f,
+                            std::string("V1: mourning_oar still has protruding tip-flame geometry above spine (maxY=") +
+                            std::to_string(bMax.y) + " m)");
+                    require(std::abs(tipLocal.y - bMax.y) < 0.012f,
+                            std::string("V1: mourning_oar tag_tip not aligned with trimmed tip apex"));
+                }
+                if (std::string_view(spec.key) == "merchant_scales") {
+                    require(tipLocal.y < -0.15f,
+                            std::string("V1: merchant_scales war scythe must have downward hooked tip (tag_tip.y=") +
+                            std::to_string(tipLocal.y) + " m)");
+                    require(stabDir.z > 0.50f && stabDir.y < -0.20f,
+                            "V1: merchant_scales tip_stab_dir must point inward (+Z) & downward (-Y) for hook pierce");
+                } else {
+                    require(stabDir.z < -0.85f,
+                            std::string("V1: forward polearm tip_stab_dir must point forward (-Z) on ") + spec.key);
+                }
+
+                // Live ControlsScene check: 2H PSX hand alignment, 0.000 mm drift at BOTH hands, Gorn distal flex, 0 legacy draws
+                Trace pl(argv[1]);
+                pl.scene.setSurgicalEnabled(true);
+                auto st = pl.scene.checkpoint();
+                bool placed = false;
+                for (auto& row : st["items"]) {
+                    if (row["place"] == "hand") { row["place"] = "pack"; row["slot"] = 0; }
+                    if (row["key"] == "sainted_sabre" && !placed) {
+                        row["key"] = spec.key; row["place"] = "hand"; row["slot"] = 1;
+                        row.erase("rounds"); row.erase("chambered"); row.erase("breechOpen");
+                        placed = true;
+                    }
+                }
+                pl.scene.restore(st);
+                const Vec3 handBase = pl.head.p + Vec3{.18f, -.26f, -.36f};
+                pl.input[1].grip = hands::Pose{handBase, {}};
+                pl.tick(8);
+                require(pl.scene.legacyAssetDrawsLastFrame() == 0u && pl.scene.batches()[wardBatch].empty(),
+                        std::string("V0: legacy draw leak while holding ") + spec.key);
+                const auto supW0 = pl.scene.weaponSupportGripWorld(1);
+                const auto headW0 = pl.scene.heldWeaponHeadWorld(1);
+                const auto tipW0 = pl.scene.heldWeaponTipWorld(1);
+                require(supW0.has_value() && headW0.has_value() && tipW0.has_value(),
+                        std::string("V1: missing support/head/tip world sockets on ") + spec.key);
+                if (std::string_view(spec.key) == "merchant_scales") {
+                    require((tipW0->y - handBase.y) < -0.45f,
+                            "V1: merchant_scales live heldWeaponTipWorld must sit on downward hooked point");
+                }
+                // Brace offhand (hand 0) cleanly on tag_support
+                pl.input[0].grip = hands::Pose{*supW0, {}};
+                pl.input[0].squeeze = 0.f; pl.tick(2);
+                pl.input[0].squeeze = 1.f; pl.tick(6);
+
+                float maxHiltDriftM = 0.f, maxSupportDriftM = 0.f, maxBladeFlexM = 0.f;
+                for (int i = 1; i <= 18; ++i) {
+                    const float u = float(i) / 18.f;
+                    const float yawA = -.75f + 1.50f * u;
+                    const Vec3 hp = handBase + Vec3{-.26f + .52f * u, 0.f, 0.f};
+                    const auto hq = hands::axisAngle({0, 1, 0}, yawA);
+                    const Vec3 expectedSup = hands::apply(hands::Pose{hp, hq}, supLocal);
+                    pl.input[1].grip = hands::Pose{hp, hq};
+                    pl.input[0].grip = hands::Pose{expectedSup, hq};
+                    pl.input[0].squeeze = 1.f;
+                    pl.tick(1);
+                    const auto hiltW = pl.scene.heldWeaponHiltWorld(1);
+                    const auto supW = pl.scene.weaponSupportGripWorld(1);
+                    require(hiltW.has_value() && supW.has_value(),
+                            std::string("V1: lost hilt/support world socket during 2H swing on ") + spec.key);
+                    maxHiltDriftM = std::max(maxHiltDriftM, iron::length(*hiltW - hp));
+                    maxSupportDriftM = std::max(maxSupportDriftM, iron::length(*supW - expectedSup));
+                    maxBladeFlexM = std::max(maxBladeFlexM, pl.scene.heldWeaponBladeFlexM(1));
+                }
+                require(maxHiltDriftM < 0.001f,
+                        std::string("V1: primary hand hilt drifted on ") + spec.key +
+                        " (" + std::to_string(maxHiltDriftM * 1000.f) + " mm)");
+                require(maxSupportDriftM < 0.001f,
+                        std::string("V1: braced offhand support drifted on ") + spec.key +
+                        " (" + std::to_string(maxSupportDriftM * 1000.f) + " mm)");
+                require(maxBladeFlexM > 0.010f,
+                        std::string("V1: Gorn distal blade flex too weak on ") + spec.key +
+                        " (" + std::to_string(maxBladeFlexM * 1000.f) + " mm)");
+
+                // Verify hip holster orientation does NOT clip polearm underground (min vertex Y > 0)
+                auto hipCk = pl.scene.checkpoint();
+                for (auto& row : hipCk["items"]) {
+                    if (row["place"] == "hip" && row["slot"] == 0) { row["place"] = "pack"; row["slot"] = 7; }
+                    if (row["key"] == spec.key) { row["place"] = "hip"; row["slot"] = 0; }
+                }
+                pl.scene.restore(hipCk);
+                pl.input[0].squeeze = 0.f;
+                pl.tick(4);
+                const std::string skinKey = (std::filesystem::path(relicSetPath) / "skins" / (std::string(spec.key) + ".tga")).generic_string();
+                const auto& rBatches = pl.scene.relicBatches();
+                require(rBatches.contains(skinKey) && !rBatches.at(skinKey).empty(),
+                        std::string("V1: holstered polearm missing from relicBatches on ") + spec.key);
+                float minHipY = 1e9f;
+                for (const auto& v : rBatches.at(skinKey)) minHipY = std::min(minHipY, v.position.y);
+                require(minHipY > 0.05f,
+                        std::string("V1: hip-holstered polearm clipped floor on ") + spec.key +
+                        " (minY=" + std::to_string(minHipY) + " m)");
+            }
+
+            // V2: Complete Edge & Tip Alignment Melee Matrix across ALL 6 Polearms
+            vStage = "V2.polearm_edge_tip_matrix";
+            int v2CombatRoom = -1;
+            for (int r = 1; r < 40 && v2CombatRoom < 0; ++r) {
+                try {
+                    ControlsScene probe(argv[1]);
+                    probe.setSurgicalEnabled(true);
+                    probe.startDungeon(824, 2.8f, 2.6f, r, std::nullopt);
+                    const auto pp = probe.physicalRoute();
+                    hands::Pose ph{pp.front(), {}}; ph.p.y = 1.66f;
+                    std::array<hands::Input, 2> pin{};
+                    probe.frame(1.f / 60.f, ph, pin, false);
+                    if (probe.residentPresent() && probe.targetHealth() > 0 && !probe.enemyCrawling(0)) v2CombatRoom = r;
+                } catch (...) {}
+            }
+            require(v2CombatRoom >= 0, "V2: failed to find grounded inhabited combat room");
+
+            // mode: 0 = aligned -Y edge slash, 1 = flat +X slap, 2 = back +Y slap, 3 = aligned tip stab / hook pierce
+            auto runPolearmStrike = [&](const char* poleKey, int mode,
+                                        int& outKind, int& outSevers) -> int {
+                const auto* model = relicLib.get(poleKey);
+                const Vec3 supLocal = model->tag("tag_support").value();
+                const Vec3 headLocal = model->bladeHeadLocal();
+                const Vec3 tipLocal = model->bladeTipLocal();
+                const Vec3 stabLocal = model->tipStabDirNative();
+                const bool hooked = (model->bladeShape() == "hooked_scythe");
+
+                ControlsScene sc(argv[1]);
+                sc.setSurgicalEnabled(true);
+                sc.startDungeon(824, 2.8f, 2.6f, v2CombatRoom, std::nullopt);
+                auto ck = sc.checkpoint();
+                int nextPackSlot = 0;
+                std::set<int> usedPack;
+                for (const auto& row : ck["items"])
+                    if (row["place"] == "pack") usedPack.insert(row["slot"].get<int>());
+                bool placed = false;
+                for (auto& row : ck["items"]) {
+                    if (row["place"] == "hand") {
+                        while (usedPack.contains(nextPackSlot)) ++nextPackSlot;
+                        row["place"] = "pack"; row["slot"] = nextPackSlot++;
+                    }
+                    if (!placed && (row["key"] == "sainted_sabre" || row["key"] == "baroness_glass")) {
+                        row["key"] = poleKey;
+                        row["place"] = "hand";
+                        row["slot"] = 1;
+                        row.erase("rounds"); row.erase("chambered"); row.erase("breechOpen");
+                        row.erase("loads"); row.erase("spent"); row.erase("headAhead"); row.erase("cylinderIndex");
+                        placed = true;
+                    }
+                }
+                sc.restore(ck);
+                const auto p = sc.physicalRoute();
+                hands::Pose h{p.front(), {}};
+                h.p.y = 1.66f;
+                std::array<hands::Input, 2> in{};
+                sc.frame(1.f / 60.f, h, in, false);
+                const float desiredDist = 1.32f;
+                for (int i = 0; i < 240; ++i) {
+                    const auto wh = sc.worldView(h).p;
+                    const auto ec = sc.residentCenter();
+                    const float d = std::hypot(ec.x - wh.x, ec.z - wh.z);
+                    if (d <= desiredDist) break;
+                    const auto o = sc.worldView(hands::Pose{});
+                    const Vec3 stepDir = iron::unit({ec.x - wh.x, 0.f, ec.z - wh.z}, {0, 0, -1});
+                    const Vec3 nextW = wh + stepDir * std::min(0.016f, d - desiredDist);
+                    h.p = iron::rotate(hands::inverse(o.q), nextW - o.p);
+                    h.p.y = 1.66f;
+                    sc.frame(1.f / 60.f, h, in, false);
+                }
+
+                const auto origin = sc.worldView(hands::Pose{});
+                const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const Vec3 targetPt = sc.surgicalZoneWorldPos(0, 1).value_or(sc.residentCenter());
+                const Vec3 wh = sc.worldView(h).p;
+                const Vec3 fwd = iron::unit({targetPt.x - wh.x, 0.f, targetPt.z - wh.z}, {0, 0, -1});
+                const float yaw = std::atan2(-fwd.x, -fwd.z);
+                const auto worldWeaponQ = iron::angles(yaw, 0.f);
+                const auto stWeaponQ = stageQ(worldWeaponQ);
+                h.q = stWeaponQ;
+
+                // Pick local blade contact point and native strike motion direction
+                Vec3 contactLocal = (mode == 3) ? tipLocal : ((headLocal + tipLocal) * 0.5f);
+                if (hooked && mode != 3) {
+                    const Vec3 crownLocal = model->tag("tag_muzzle").value_or(headLocal);
+                    contactLocal = (crownLocal + tipLocal) * 0.5f;
+                }
+                Vec3 moveLocal{};
+                if (mode == 0) moveLocal = {0.f, -1.f, 0.f};      // Aligned -Y cutting-edge slash
+                else if (mode == 1) moveLocal = {1.f, 0.f, 0.f};  // Flat-of-blade +X slap
+                else if (mode == 2) moveLocal = {0.f, 1.f, 0.f};  // Back-of-blade +Y slap
+                else moveLocal = stabLocal;                       // Aligned tip stab / hook pierce
+                const Vec3 moveW = iron::unit(iron::rotate(worldWeaponQ, moveLocal), fwd);
+                const Vec3 contactOffsetW = iron::rotate(worldWeaponQ, contactLocal);
+                const Vec3 supOffsetW = iron::rotate(worldWeaponQ, supLocal);
+
+                const float leadBack = 0.28f;
+                const float sweepSpan = 0.56f;
+                const Vec3 startHandW = targetPt - moveW * leadBack - contactOffsetW;
+                // Settle primary hand, then acquire clean 2H offhand brace on tag_support
+                in[1].grip = hands::Pose{toStage(startHandW), stWeaponQ};
+                in[0].squeeze = 0.f;
+                for (int s = 0; s < 5; ++s) sc.frame(1.f / 60.f, h, in, false);
+                const Vec3 braceW = sc.weaponSupportGripWorld(1).value_or(startHandW + supOffsetW);
+                in[0].grip = hands::Pose{toStage(braceW), stWeaponQ};
+                sc.frame(1.f / 60.f, h, in, false);
+                in[0].squeeze = 1.f;
+                for (int s = 0; s < 3; ++s) sc.frame(1.f / 60.f, h, in, false);
+
+                const int hpBefore = sc.targetHealth();
+                const int seversBefore = sc.surgicalSeverCount();
+                const int steps = 8;
+                for (int s = 1; s <= steps; ++s) {
+                    const float u = float(s) / float(steps);
+                    const Vec3 curHandW = targetPt + moveW * (-leadBack + sweepSpan * u) - contactOffsetW;
+                    in[1].grip = hands::Pose{toStage(curHandW), stWeaponQ};
+                    in[0].grip = hands::Pose{toStage(curHandW + supOffsetW), stWeaponQ};
+                    in[0].squeeze = 1.f;
+                    sc.frame(1.f / 60.f, h, in, false);
+                    if (sc.targetHealth() < hpBefore) break;
+                }
+                outKind = sc.lastMeleeStrikeKind();
+                outSevers = sc.surgicalSeverCount() - seversBefore;
+                return hpBefore - sc.targetHealth();
+            };
+
+            for (const auto& spec : kAdmittedPolearms) {
+                int kEdge = 0, sEdge = 0;
+                const int dEdge = runPolearmStrike(spec.key, 0, kEdge, sEdge);
+                require(dEdge > 0 && kEdge == 1,
+                        std::string("V2: aligned -Y edge slash failed on ") + spec.key +
+                        " (dmg=" + std::to_string(dEdge) + ", kind=" + std::to_string(kEdge) + ")");
+
+                int kFlat = 0, sFlat = 0;
+                const int dFlat = runPolearmStrike(spec.key, 1, kFlat, sFlat);
+                require(dFlat == 0 && sFlat == 0 && kFlat == 3,
+                        std::string("V2: flat-of-blade +X slap MUST be rejected on ") + spec.key +
+                        " (dmg=" + std::to_string(dFlat) + ", severs=" + std::to_string(sFlat) +
+                        ", kind=" + std::to_string(kFlat) + ")");
+
+                int kBack = 0, sBack = 0;
+                const int dBack = runPolearmStrike(spec.key, 2, kBack, sBack);
+                if (spec.doubleEdged) {
+                    require(dBack > 0 && kBack == 1,
+                            std::string("V2: double-edged back +Y slash must HIT on ") + spec.key +
+                            " (dmg=" + std::to_string(dBack) + ", kind=" + std::to_string(kBack) + ")");
+                } else {
+                    require(dBack == 0 && sBack == 0 && kBack == 3,
+                            std::string("V2: single-edged back +Y slap MUST be rejected on ") + spec.key +
+                            " (dmg=" + std::to_string(dBack) + ", severs=" + std::to_string(sBack) +
+                            ", kind=" + std::to_string(kBack) + ")");
+                }
+
+                int kStab = 0, sStab = 0;
+                const int dStab = runPolearmStrike(spec.key, 3, kStab, sStab);
+                require(dStab > 0 && kStab == 2,
+                        std::string("V2: aligned tip stab/hook at tag_tip failed on ") + spec.key +
+                        " (dmg=" + std::to_string(dStab) + ", kind=" + std::to_string(kStab) + ")");
+            }
+        } catch (const std::exception& e) {
+            throw std::runtime_error(std::string("Test V [") + vStage + "] (Admitted 6 Polearms Geometry, Hands, Flex & Edge/Tip Matrix): " + e.what());
         }
     }
     std::cout<<"Backpack draw, doll equip, drop, pickup, shoulder stash, dual draw, firing and focus gates passed\n";

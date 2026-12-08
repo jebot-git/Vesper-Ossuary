@@ -9,8 +9,13 @@
 #include "dungeon_run.hpp"
 #include "gouraud_normals.hpp"
 #include "relic_weapons.hpp"
+#define VESPER_CONTROLS_GL_SHADERS_ONLY
+#include "controls_gl.hpp"
+#undef VESPER_CONTROLS_GL_SHADERS_ONLY
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <fstream>
 #include <iostream>
 #include <set>
 
@@ -1107,9 +1112,14 @@ void dodgeEncounter(const char* root,bool armed=false){
         ? hands::axisAngle({1,0,0},iron::pi*.5f)
         : iron::compose(hands::axisAngle({1,0,0},iron::pi*.5f),hands::axisAngle({0,0,1},iron::pi));
         const Vec3 localTip=sabreRelic->tip;
-        const auto forward=rotate(w.head.q,{0,0,-1});
         const auto downRight=rotate(w.head.q,iron::unit(Vec3{1,-1,0}));
-        const auto blade=hands::align(iron::unit(localTip),forward);
+        // Align sabre tip forward (-Z) and roll +45 deg around +Z in head space so the
+        // single-edged sabre's cutting edge (-Y) leads the diagonal downRight counter cut
+        // cleanly at every room yaw (instead of arbitrary roll from shortest-arc align).
+        const auto blade=iron::compose(
+            w.head.q,
+            iron::compose(hands::axisAngle({0,0,1},iron::pi*.25f),
+                          hands::align(iron::unit(localTip),{0,0,-1})));
         w.inputs[1].grip->q=iron::compose(blade,hands::inverse(mount));
         const auto center=rotate(w.head.q,{0,-.015f,-.60f});
         const int hp=w.scene.targetHealth();
@@ -2742,8 +2752,126 @@ void auditBossArenaThreeStageRearrangement(const char* root){
     require(verified==24,"3-stage Boss Arena DungeonRun regression covered unexpected count");
 }
 
+// Validate ALL 12+ ControlsGL GLSL shader profiles (#version 330 core & #version 300 es
+// x ORGANIC_MODE 0,1,2 x vert/frag) via glslangValidator (0 errors, 0 warnings) AND
+// verify bullet-time desaturation uniform/grade is wired cleanly across every pass,
+// plus Sewing Room geometry/mount integrity & DungeonRun gravity-well hysteresis.
+void auditBulletTimeShadersSewingAndGravity(const std::filesystem::path& root){
+    // 1. Validate all 12+ ControlsGL GLSL profiles with glslangValidator!
+    const char* tmpEnv=std::getenv("TMPDIR");
+    const std::filesystem::path tmpDir=(tmpEnv && *tmpEnv)?std::filesystem::path(tmpEnv):(root/"build/.tmp");
+    std::filesystem::create_directories(tmpDir);
+    int profilesValidated=0;
+    for(bool gles:{false,true}){
+        for(int study:{0,1,2}){
+            const auto src=vesper::vr::buildControlsShaderSources(gles,study,study==0?7:0);
+            require(src.fragment.find("uniform float uDesaturate;")!=std::string::npos,
+                    "ControlsGL fragment shader missing uDesaturate uniform");
+            require(src.fragment.find("applyBulletTimeGrade")!=std::string::npos,
+                    "ControlsGL fragment shader missing applyBulletTimeGrade helper");
+            const std::string tag=(gles?"es300":"gl330")+std::string("_org")+std::to_string(study);
+            for(bool isFrag:{false,true}){
+                const std::filesystem::path path=tmpDir/("vesper_bt_"+tag+(isFrag?".frag":".vert"));
+                {
+                    std::ofstream out(path,std::ios::binary|std::ios::trunc);
+                    require(bool(out),"Failed to open temporary shader file for validation");
+                    out<<(isFrag?src.fragment:src.vertex);
+                }
+                const std::string cmd="glslangValidator -S "+(isFrag?std::string("frag"):std::string("vert"))
+                    +" \""+path.string()+"\" > \""+(path.string()+".log")+"\" 2>&1";
+                const int rc=std::system(cmd.c_str());
+                std::string log;
+                {
+                    std::ifstream in(path.string()+".log");
+                    log.assign(std::istreambuf_iterator<char>(in),std::istreambuf_iterator<char>());
+                }
+                std::error_code ec;
+                std::filesystem::remove(path,ec);
+                std::filesystem::remove(path.string()+".log",ec);
+                require(rc==0,"glslangValidator failed for "+tag+(isFrag?".frag":".vert")+":\n"+log);
+                require(log.find("WARNING:")==std::string::npos && log.find("ERROR:")==std::string::npos,
+                        "glslangValidator emitted warning/error for "+tag+(isFrag?".frag":".vert")+":\n"+log);
+                ++profilesValidated;
+            }
+        }
+    }
+    require(profilesValidated==12,"Expected 12 GLSL profiles validated (GL 330 + GLES 300 x 3 organic modes x vert/frag)");
+
+    // 2. Audit Sewing Room station/chest layout geometry across compact & roomy playspaces.
+    const ControlsArt library(root);
+    int sewingRoomsChecked=0;
+    for(dungeon::Playspace area:std::array<dungeon::Playspace,3>{{{1.40f,2.20f},{2.40f,2.40f},{3.20f,2.60f}}}){
+        DungeonRun run(root,137u,area.width,area.depth,0,false);
+        for(int slot=2;slot<5;++slot){
+            const int id=dungeon::DungeonLayout::annex(0,slot);
+            if(!run.layout.containsRoom(id))continue;
+            run.layout.enter(id);
+            if(run.layout.room().service!=dungeon::Service::Sewing)continue;
+            run.refresh(library);
+            require(run.art.service.has_value() && run.art.service->kind==dungeon::Service::Sewing,
+                    "Sewing Room missing ServiceMount");
+            require(run.art.chest.has_value(),"Sewing Room missing vault chest");
+            const auto& site=*run.art.service;
+            const Vec3 expectedWork=site.point(.14f,.87f,-.10f);
+            const Vec3 expectedTool=site.point(-.292f,1.055f,-.073f);
+            require(iron::length(site.work()-expectedWork)<.005f &&
+                    iron::length(site.tool()-expectedTool)<.005f,
+                    "Sewing Room ServiceMount drifted from needle/flywheel geometry");
+            require(site.work().y-site.foot.y>=.75f && site.work().y-site.foot.y<=.96f,
+                    "Sewing Room work bed outside ergonomic waist height");
+            require(site.tool().y-site.foot.y>=.95f && site.tool().y-site.foot.y<=1.16f,
+                    "Sewing Room brass handwheel outside ergonomic hand height");
+            // Front stand point 0.22 m inward from bench foot must be walkable and clear!
+            const Vec3 standIn=site.point(0.f,0.f,.22f);
+            require(run.layout.room().walkable(standIn),
+                    "Sewing Room front stand point obstructed or unwalkable");
+            ++sewingRoomsChecked;
+            break;
+        }
+    }
+    require(sewingRoomsChecked==3,"Sewing Room geometry audit covered unexpected count");
+
+    // 3. Verify DungeonRun gravity-well cooldown/lock forwarding prevents rapid edge flips.
+    {
+        DungeonRun run(root,137u,2.40f,2.40f,0,false);
+        const int escherId=dungeon::DungeonLayout::passage(0,6);
+        require(run.layout.containsRoom(escherId),"DungeonRun missing escherFlight room passage(0,6)");
+        run.layout.enter(escherId);
+        const int nextId=run.layout.nextRoom(escherId);
+        require(nextId>=0 && dungeon::DungeonLayout::gravityTransition(escherId,nextId),
+                "DungeonRun missing gravity-transition exit from escherFlight");
+        const auto eschPath=run.layout.stagePath(escherId);
+        const auto nextPath=run.layout.stagePath(nextId);
+        const Vec3 edge=eschPath.back();
+        const Vec3 inStage=iron::unit(nextPath[1]-nextPath.front());
+        run.layout.step(eschPath.front()+Vec3{0.f,1.66f,0.f},1.f/90.f);
+        int flips=0,prev=run.layout.index();
+        for(size_t seg=1;seg<eschPath.size() && run.layout.index()==escherId;++seg){
+            const int steps=std::max(1,int(std::ceil(iron::length(eschPath[seg]-eschPath[seg-1])/.035f)));
+            for(int i=1;i<=steps;++i){
+                const Vec3 p=eschPath[seg-1]+(eschPath[seg]-eschPath[seg-1])*(float(i)/float(steps))+Vec3{0.f,1.66f,0.f};
+                run.layout.step(p,1.f/90.f);
+                if(run.layout.index()!=prev){++flips;prev=run.layout.index();}
+                if(run.layout.index()==nextId)break;
+            }
+        }
+        require(flips==1 && run.layout.index()==nextId &&
+                run.gravityShiftCooldownRemaining()>=0.65f && run.gravityShiftLockTarget()==escherId,
+                "DungeonRun gravity-well hysteresis failed to engage on flip");
+        for(int rep=0;rep<4;++rep){
+            for(float off:{-.20f,.10f,-.15f,.08f}){
+                run.layout.step(edge+inStage*off+Vec3{0.f,1.66f,0.f},1.f/90.f);
+                if(run.layout.index()!=prev){++flips;prev=run.layout.index();}
+            }
+        }
+        require(flips==1 && run.layout.index()==nextId,
+                "DungeonRun gravity-well edge oscillated on micro-steps");
+    }
+}
+
 int main(int argc,char** argv) try {
     if(argc!=2)throw std::runtime_error("Usage: check_dungeon_run ROOT");
+    auditBulletTimeShadersSewingAndGravity(argv[1]);
     reciprocalVistaFixture(argv[1]);
     recordedVistaClearance(argv[1]);
     sharedApertureRegression(argv[1]);

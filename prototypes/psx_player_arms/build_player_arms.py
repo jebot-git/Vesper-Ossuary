@@ -610,26 +610,24 @@ def build_arm_surfaces(rig_joints: dict[str, Any], side: str) -> dict[str, tuple
     # Exact knuckle medial/lateral spans from rig.json:
     # MiddleProx.z - Palm.z = -0.033; Wrist.z - Palm.z = +0.047
     # IndexProx dx_medial = +0.0232; LittleProx dx_medial = -0.0350
+    # Keep medial edge sleek & anatomical (+0.027..+0.032) with NO static thumb stub protruding from palm!
     palm_rings = [
         palm_ring(+0.048, +0.022, -0.024, +0.0095, -0.0095, 0.000, 0.28),  # Inside wrist cuff overlap
-        palm_ring(+0.034, +0.030, -0.032, +0.0112, -0.0125, -0.002, 0.24), # Heel of hand / carpal base
-        palm_ring(+0.004, +0.036, -0.039, +0.0115, -0.0128, -0.003, 0.22), # Mid-palm / thenar prominence
-        palm_ring(-0.024, +0.033, -0.040, +0.0115, -0.0115, +0.001, 0.20), # Knuckle bar
+        palm_ring(+0.034, +0.027, -0.032, +0.0110, -0.0122, -0.001, 0.26), # Heel of hand / carpal base
+        palm_ring(+0.004, +0.031, -0.039, +0.0114, -0.0124, -0.002, 0.24), # Mid-palm (flush behind thumb_0!)
+        palm_ring(-0.024, +0.032, -0.040, +0.0115, -0.0115, +0.001, 0.20), # Knuckle bar
         palm_ring(-0.035, +0.027, -0.034, +0.0092, -0.0090, +0.000, 0.22), # Distal knuckle bevel overlap
     ]
     b_pa.add_loft(palm_rings, zone="skin")
 
-    # Sculpted angular thenar thumb-web wedge bridging Palm -> ThumbMetacarpal seamlessly
-    b_pa.add_axial_prism(
-        p_palm + np.array([mx * 0.012, -0.004, +0.026]),
-        thm_p,
-        dorsal_thumb,
-        stations=[
-            (0.000, 0.011, 0.011, 0.0),
-            (0.024, 0.013, 0.012, 0.0),
-            (0.040, 0.010, 0.010, 0.0),
-        ],
-        sides=5, zone="skin", phase_rad=0.15,
+    # Compact flush thenar crease/socket bevel tucked strictly inside Palm beneath ThumbMetacarpal
+    # (never protrudes past thumb_0's proximal cap at any curl, opposition, or abduction angle!)
+    u_th, v_th, w_th = _ortho_frame(thm_p - thm_m, dorsal_thumb)
+    b_pa.add_octahedron_frame(
+        thm_m - w_th * 0.004 + np.array([-mx * 0.003, -0.0015, +0.002]),
+        u_th, v_th, w_th,
+        (0.0092, 0.0088, 0.0102),
+        zone="skin",
     )
 
     # 4 crisp angular knuckle ridges on dorsal palm (pure low-profile diamond facets, y_max <= +0.0124 m!)
@@ -702,8 +700,23 @@ def build_arm_surfaces(rig_joints: dict[str, Any], side: str) -> dict[str, tuple
             )
 
     # Thumb (ThumbMetacarpal -> ThumbProximal -> ThumbDistal -> ThumbTip)
-    build_phalanx("thumb_0", J("ThumbMetacarpal"), J("ThumbProximal"), dorsal_thumb,
-                  0.0115, 0.0110, 0.0102, 0.0096, is_distal=False, sides=5)
+    # thumb_0 carries the full rounded thenar metacarpal socket root with it so NO static stub
+    # remains on palm while wide abduction, curl, and opposition stay completely watertight!
+    b_t0 = builders["thumb_0"]
+    L_t0 = float(np.linalg.norm(thm_p - thm_m))
+    t0_phase = math.pi / 2.0 + math.pi / 5.0
+    b_t0.add_axial_prism(
+        thm_m, thm_p, dorsal_thumb,
+        stations=[
+            (-0.0095, 0.0076, 0.0074, 0.0),      # Deep bevel socket cap tucked inside palm
+            (-0.0030, 0.0120, 0.0114, -0.0006),  # Rounded thenar root shoulder
+            (L_t0 * 0.28, 0.0126, 0.0118, -0.0008),  # Full moving thenar belly
+            (L_t0 * 0.68, 0.0110, 0.0102, -0.0003),  # Mid-metacarpal taper
+            (L_t0 - 0.001, 0.0102, 0.0096, 0.0),     # Distal MCP knuckle
+            (L_t0 + 0.0046, 0.0074, 0.0070, 0.0),    # Overlap bevel cap inside thumb_1
+        ],
+        sides=5, zone="skin", phase_rad=t0_phase,
+    )
     build_phalanx("thumb_1", J("ThumbProximal"), J("ThumbDistal"), dorsal_thumb,
                   0.0100, 0.0092, 0.0088, 0.0080, is_distal=False, sides=5)
     build_phalanx("thumb_2", J("ThumbDistal"), J("ThumbTip"), dorsal_thumb,

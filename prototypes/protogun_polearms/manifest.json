@@ -1,0 +1,1033 @@
+{
+  "schema": "vesper_protogun_polearms_v1",
+  "set_id": "protogun_polearms",
+  "title": "Protogun 6 Saturn/PSX Polearms (Prototype Review Pack)",
+  "description": "All 6 polearm GLBs from /home/blux/Downloads (scythe, halb, axe, lanc, yagi, flam) authored as Sega Saturn / PSX MD3 prototype replacements mapped 1-to-1 onto all 6 Vesper Ossuary 2H polearm slots, with rigid two-hand grip spans (0.000 mm drift at tag_grip & tag_support), smooth Gorn quadratic cantilever distal shaft/head flex, and 256x256 RGB555 + 4x4 Bayer-dithered TGA skins.",
+  "source_dir": "/home/blux/Downloads",
+  "style": "sega_saturn_psx_rgb555_bayer4x4",
+  "md3_scale_units_per_m": 32.0,
+  "coordinate_convention": {
+    "md3_space": "+X forward, +Y left, +Z up, 32 units = 1 m",
+    "native_engine_space": "+X right, +Y up, -Z forward (vesper::md3::Model)",
+    "grip_origin": "tag_grip = (0, 0, 0)"
+  },
+  "animation_contract": {
+    "frames": 24,
+    "fps": 15,
+    "clips": {
+      "rest": {
+        "start": 0,
+        "count": 1
+      },
+      "flex_preview": {
+        "start": 0,
+        "count": 24
+      }
+    }
+  },
+  "count": 6,
+  "weapons": [
+    {
+      "code": "PA01",
+      "id": "polearm_01_scythe",
+      "slot_id": "polearm_01_scythe",
+      "balance_slot": "merchant_scales",
+      "legacy_label": "Merchant's Scales",
+      "balance_family": "scythe",
+      "slug": "scythe",
+      "label": "Ossuary War Scythe",
+      "archetype": "Sweeping Gothic War Scythe",
+      "class": "polearm",
+      "source_file": "scythe.glb",
+      "source_path": "/home/blux/Downloads/scythe.glb",
+      "source_sha256": "bc866d006bfb13e699b163c3d086558dab3473c546e766157a0a43ec5efeffc6",
+      "model": "models/polearm_01_scythe.md3",
+      "md3_sha256": "debdf759b859569859fd7dad648d0d0142873c0bd2d146a675fb4798d75d1306",
+      "skin": "skins/polearm_01_scythe.tga",
+      "skins": [
+        "skins/polearm_01_scythe.tga"
+      ],
+      "skin_sha256": "162e8a0d304898decd6e06dda3c048a93b00434ede516498cf61636ff85a612e",
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "skin_unique_levels_rgb": [
+        32,
+        31,
+        32
+      ],
+      "render_views": "renders/polearm_01_scythe_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
+        "tag_muzzle"
+      ],
+      "vertices": 1736,
+      "triangles": 1665,
+      "source_triangles": 1051,
+      "surfaces": 1,
+      "length_m": 1.44,
+      "total_length_m": 1.44,
+      "hilt_span_m": 0.4176,
+      "flex_start_m": 0.4176,
+      "support_x_m": 0.3456,
+      "head_x_m": 0.6048,
+      "distal_length_m": 0.6624,
+      "reach_m": 1.0816,
+      "bounds_md3_min": [
+        -0.36,
+        -0.0398,
+        -0.5537
+      ],
+      "bounds_md3_max": [
+        1.08,
+        0.0311,
+        0.2282
+      ],
+      "tip_pos_m": [
+        0.6105,
+        -0.0044,
+        -0.5537
+      ],
+      "muzzle_pos_m": [
+        1.08,
+        0.003,
+        0.0595
+      ],
+      "blade_shape": "hooked_scythe",
+      "double_edged": false,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.6048
+      ],
+      "blade_tip_native": [
+        0.0044,
+        -0.5537,
+        -0.6105
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.3456
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.6048
+      ],
+      "tag_tip_native": [
+        0.0044,
+        -0.5537,
+        -0.6105
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        -0.4838,
+        0.8752
+      ],
+      "tip_dir_native": [
+        0.0,
+        -0.4838,
+        0.8752
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        -0.4838,
+        0.8752
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        -0.8752,
+        0.0,
+        -0.4838
+      ],
+      "tip_stab_dir_md3": [
+        -0.8752,
+        0.0,
+        -0.4838
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 232,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 11.43
+      }
+    },
+    {
+      "code": "PA02",
+      "id": "polearm_02_halb",
+      "slot_id": "polearm_02_halb",
+      "balance_slot": "sunken_abbot",
+      "legacy_label": "Proscenium Shear-Halberd",
+      "balance_family": "halberd",
+      "slug": "halb",
+      "label": "Abbey Crown Halberd",
+      "archetype": "Heavy Gothic Axe-Fluke-Spear Halberd",
+      "class": "polearm",
+      "source_file": "halb.glb",
+      "source_path": "/home/blux/Downloads/halb.glb",
+      "source_sha256": "8673f80f1b974eef52acd968a6a251ca8e56e73610c9ea61bb602ed98e279fd4",
+      "model": "models/polearm_02_halb.md3",
+      "md3_sha256": "d74ea0d2147c37f723e5342470c47cf75fe11a63a6562587d8532b1cc5e02744",
+      "skin": "skins/polearm_02_halb.tga",
+      "skins": [
+        "skins/polearm_02_halb.tga"
+      ],
+      "skin_sha256": "ea3bf887ae65d9720640256dd5464bd98e4f8375b3f59ab4adf11a7790f25ba2",
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "skin_unique_levels_rgb": [
+        32,
+        31,
+        32
+      ],
+      "render_views": "renders/polearm_02_halb_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
+        "tag_muzzle"
+      ],
+      "vertices": 1234,
+      "triangles": 1604,
+      "source_triangles": 1040,
+      "surfaces": 1,
+      "length_m": 1.5,
+      "total_length_m": 1.5,
+      "hilt_span_m": 0.42,
+      "flex_start_m": 0.42,
+      "support_x_m": 0.345,
+      "head_x_m": 0.585,
+      "distal_length_m": 0.705,
+      "reach_m": 1.1255,
+      "bounds_md3_min": [
+        -0.375,
+        -0.0372,
+        -0.1952
+      ],
+      "bounds_md3_max": [
+        1.125,
+        0.0362,
+        0.1487
+      ],
+      "tip_pos_m": [
+        1.125,
+        -0.006,
+        0.0326
+      ],
+      "muzzle_pos_m": [
+        1.125,
+        -0.006,
+        0.0326
+      ],
+      "blade_shape": "halberd_axe_spear",
+      "double_edged": true,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.585
+      ],
+      "blade_tip_native": [
+        0.006,
+        0.0326,
+        -1.125
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.345
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.585
+      ],
+      "tag_tip_native": [
+        0.006,
+        0.0326,
+        -1.125
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_native": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "tip_stab_dir_md3": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 199,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 10.73
+      }
+    },
+    {
+      "code": "PA03",
+      "id": "polearm_03_axe",
+      "slot_id": "polearm_03_axe",
+      "balance_slot": "tithe_chisel",
+      "legacy_label": "Tithe Chisel",
+      "balance_family": "halberd",
+      "slug": "axe",
+      "label": "Brass-Hafted Bardiche",
+      "archetype": "Heavy Bearded Gothic Poleaxe / Bardiche",
+      "class": "polearm",
+      "source_file": "axe.glb",
+      "source_path": "/home/blux/Downloads/axe.glb",
+      "source_sha256": "f509546b9e71d8ca894bdda1ba8a22a0b33a018eec1ad1af04585f7c4d726919",
+      "model": "models/polearm_03_axe.md3",
+      "md3_sha256": "e2e75b9a043aab5ccb8e328ade6718add393fbc7f0b22a18560cc0ea0a4bec9c",
+      "skin": "skins/polearm_03_axe.tga",
+      "skins": [
+        "skins/polearm_03_axe.tga"
+      ],
+      "skin_sha256": "42d8e186ff9e5a3584f999ca24f5ecd99df5680f25fd4a1547aead06b3a54847",
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "skin_unique_levels_rgb": [
+        31,
+        31,
+        27
+      ],
+      "render_views": "renders/polearm_03_axe_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
+        "tag_muzzle"
+      ],
+      "vertices": 2083,
+      "triangles": 1780,
+      "source_triangles": 1216,
+      "surfaces": 1,
+      "length_m": 1.46,
+      "total_length_m": 1.46,
+      "hilt_span_m": 0.4088,
+      "flex_start_m": 0.4088,
+      "support_x_m": 0.3358,
+      "head_x_m": 0.5548,
+      "distal_length_m": 0.7008,
+      "reach_m": 1.1116,
+      "bounds_md3_min": [
+        -0.3504,
+        -0.0194,
+        -0.1701
+      ],
+      "bounds_md3_max": [
+        1.1096,
+        0.0275,
+        0.104
+      ],
+      "tip_pos_m": [
+        1.1096,
+        -0.001,
+        0.0662
+      ],
+      "muzzle_pos_m": [
+        1.1096,
+        -0.001,
+        0.0662
+      ],
+      "blade_shape": "bearded_bardiche",
+      "double_edged": false,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.5548
+      ],
+      "blade_tip_native": [
+        0.001,
+        0.0662,
+        -1.1096
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.3358
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.5548
+      ],
+      "tag_tip_native": [
+        0.001,
+        0.0662,
+        -1.1096
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        0.1185,
+        -0.9929
+      ],
+      "tip_dir_native": [
+        0.0,
+        0.1185,
+        -0.9929
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        0.1185,
+        -0.9929
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        0.9929,
+        0.0,
+        0.1185
+      ],
+      "tip_stab_dir_md3": [
+        0.9929,
+        0.0,
+        0.1185
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 210,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 10.64
+      }
+    },
+    {
+      "code": "PA04",
+      "id": "polearm_04_lanc",
+      "slot_id": "polearm_04_lanc",
+      "balance_slot": "bone_ladder",
+      "legacy_label": "Bone Ladder",
+      "balance_family": "halberd",
+      "slug": "lanc",
+      "label": "Verdigris Winged Lance",
+      "archetype": "Barbed Gothic Winged War Spear / Lance",
+      "class": "polearm",
+      "source_file": "lanc.glb",
+      "source_path": "/home/blux/Downloads/lanc.glb",
+      "source_sha256": "5818045100ea187c7491ef92e59a359384c2a5d83a0f49dc54280468ee4a53ea",
+      "model": "models/polearm_04_lanc.md3",
+      "md3_sha256": "0df6fdd398069851d9cf23d619091f6ebe96986f2af9803e953db06884f9bb10",
+      "skin": "skins/polearm_04_lanc.tga",
+      "skins": [
+        "skins/polearm_04_lanc.tga"
+      ],
+      "skin_sha256": "181a5544ed84f81265aa90ff0a1dee38b12fba7ca2b85fce6f50bd4fcb760314",
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "skin_unique_levels_rgb": [
+        25,
+        31,
+        30
+      ],
+      "render_views": "renders/polearm_04_lanc_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
+        "tag_muzzle"
+      ],
+      "vertices": 1751,
+      "triangles": 1550,
+      "source_triangles": 1114,
+      "surfaces": 1,
+      "length_m": 1.52,
+      "total_length_m": 1.52,
+      "hilt_span_m": 0.4104,
+      "flex_start_m": 0.4104,
+      "support_x_m": 0.3344,
+      "head_x_m": 0.5928,
+      "distal_length_m": 0.6992,
+      "reach_m": 1.1099,
+      "bounds_md3_min": [
+        -0.4104,
+        -0.0256,
+        -0.0837
+      ],
+      "bounds_md3_max": [
+        1.1096,
+        0.036,
+        0.0967
+      ],
+      "tip_pos_m": [
+        1.1096,
+        0.0001,
+        0.0247
+      ],
+      "muzzle_pos_m": [
+        1.1096,
+        0.0001,
+        0.0247
+      ],
+      "blade_shape": "winged_lance",
+      "double_edged": true,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.5928
+      ],
+      "blade_tip_native": [
+        -0.0001,
+        0.0247,
+        -1.1096
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.3344
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.5928
+      ],
+      "tag_tip_native": [
+        -0.0001,
+        0.0247,
+        -1.1096
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_native": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "tip_stab_dir_md3": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 185,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 11.62
+      }
+    },
+    {
+      "code": "PA05",
+      "id": "polearm_05_yagi",
+      "slot_id": "polearm_05_yagi",
+      "balance_slot": "requiem_crook",
+      "legacy_label": "Requiem Crook",
+      "balance_family": "scythe",
+      "slug": "yagi",
+      "label": "Sun-Cross Naginata",
+      "archetype": "Curved Gothic Naginata / Sun-Guard Glaive",
+      "class": "polearm",
+      "source_file": "yagi.glb",
+      "source_path": "/home/blux/Downloads/yagi.glb",
+      "source_sha256": "140bc57f1a13e1cdb506913b5cfd2c916bf4886d7c557beb6c621b6834cec760",
+      "model": "models/polearm_05_yagi.md3",
+      "md3_sha256": "f8d88ce42385ac6ff397ec35e76c5a27a1149ee74a157c58511bf92b72032786",
+      "skin": "skins/polearm_05_yagi.tga",
+      "skins": [
+        "skins/polearm_05_yagi.tga"
+      ],
+      "skin_sha256": "3b21f72f0ae7fb47787720e53e9b28103c58755d7fee6f27c3483f69215c24fc",
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "skin_unique_levels_rgb": [
+        32,
+        31,
+        32
+      ],
+      "render_views": "renders/polearm_05_yagi_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
+        "tag_muzzle"
+      ],
+      "vertices": 1912,
+      "triangles": 1557,
+      "source_triangles": 1023,
+      "surfaces": 1,
+      "length_m": 1.44,
+      "total_length_m": 1.44,
+      "hilt_span_m": 0.4176,
+      "flex_start_m": 0.4176,
+      "support_x_m": 0.3312,
+      "head_x_m": 0.6624,
+      "distal_length_m": 0.648,
+      "reach_m": 1.0675,
+      "bounds_md3_min": [
+        -0.3744,
+        -0.0315,
+        -0.0978
+      ],
+      "bounds_md3_max": [
+        1.0656,
+        0.0295,
+        0.0915
+      ],
+      "tip_pos_m": [
+        1.0656,
+        0.0068,
+        0.0632
+      ],
+      "muzzle_pos_m": [
+        1.0656,
+        0.0068,
+        0.0632
+      ],
+      "blade_shape": "curved_naginata",
+      "double_edged": false,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.6624
+      ],
+      "blade_tip_native": [
+        -0.0068,
+        0.0632,
+        -1.0656
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.3312
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.6624
+      ],
+      "tag_tip_native": [
+        -0.0068,
+        0.0632,
+        -1.0656
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        0.1548,
+        -0.9879
+      ],
+      "tip_dir_native": [
+        0.0,
+        0.1548,
+        -0.9879
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        0.1548,
+        -0.9879
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        0.9879,
+        0.0,
+        0.1548
+      ],
+      "tip_stab_dir_md3": [
+        0.9879,
+        0.0,
+        0.1548
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 176,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 11.6
+      }
+    },
+    {
+      "code": "PA06",
+      "id": "polearm_06_flam",
+      "slot_id": "polearm_06_flam",
+      "balance_slot": "mourning_oar",
+      "legacy_label": "Mourning Oar",
+      "balance_family": "scythe",
+      "slug": "flam",
+      "label": "Oxblood Flamberge Glaive",
+      "archetype": "Sinuous Crimson-Veined Flamberge Glaive",
+      "class": "polearm",
+      "source_file": "flam.glb",
+      "source_path": "/home/blux/Downloads/flam.glb",
+      "source_sha256": "509bd23d6d7466b276bb1d5f14e63d404159582fa9205e92adbc84f1d2718ffa",
+      "model": "models/polearm_06_flam.md3",
+      "md3_sha256": "a94d44ec435c38d89c77a3bb84e4c83462d932c5bf0201712207b4e154064f14",
+      "skin": "skins/polearm_06_flam.tga",
+      "skins": [
+        "skins/polearm_06_flam.tga"
+      ],
+      "skin_sha256": "b19fb39f2870efb6881109285ef025fcabe1b969638566b1f5650eb3499d522b",
+      "skin_size": [
+        256,
+        256
+      ],
+      "skin_format": "uncompressed_32bit_tga_rgb555_bayer4x4",
+      "skin_unique_levels_rgb": [
+        31,
+        26,
+        21
+      ],
+      "render_views": "renders/polearm_06_flam_views.png",
+      "frames": 24,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "flex_preview": {
+          "start": 0,
+          "count": 24
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_guard",
+        "tag_head",
+        "tag_tip",
+        "tag_muzzle"
+      ],
+      "vertices": 1358,
+      "triangles": 1255,
+      "source_triangles": 1063,
+      "surfaces": 1,
+      "length_m": 1.44,
+      "total_length_m": 1.44,
+      "hilt_span_m": 0.4032,
+      "flex_start_m": 0.4032,
+      "support_x_m": 0.3168,
+      "head_x_m": 0.5328,
+      "distal_length_m": 0.8064,
+      "reach_m": 1.2224,
+      "bounds_md3_min": [
+        -0.2304,
+        -0.0365,
+        -0.0944
+      ],
+      "bounds_md3_max": [
+        1.2096,
+        0.04,
+        0.1887
+      ],
+      "tip_pos_m": [
+        1.2077,
+        0.0005,
+        0.1887
+      ],
+      "muzzle_pos_m": [
+        1.2077,
+        0.0005,
+        0.1887
+      ],
+      "blade_shape": "curved_glaive",
+      "double_edged": false,
+      "blade_start_native": [
+        0.0,
+        0.0,
+        -0.5328
+      ],
+      "blade_tip_native": [
+        -0.0005,
+        0.1887,
+        -1.2077
+      ],
+      "tag_support_native": [
+        0.0,
+        0.0,
+        -0.3168
+      ],
+      "tag_head_native": [
+        0.0,
+        0.0,
+        -0.5328
+      ],
+      "tag_tip_native": [
+        -0.0005,
+        0.1887,
+        -1.2077
+      ],
+      "edge_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "edge_dir_native": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tip_dir": [
+        0.0,
+        0.2693,
+        -0.9631
+      ],
+      "tip_dir_native": [
+        0.0,
+        0.2693,
+        -0.9631
+      ],
+      "tip_stab_dir_native": [
+        0.0,
+        0.2693,
+        -0.9631
+      ],
+      "blade_flat_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "edge_dir_md3": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "tip_dir_md3": [
+        0.9631,
+        0.0,
+        0.2693
+      ],
+      "tip_stab_dir_md3": [
+        0.9631,
+        0.0,
+        0.2693
+      ],
+      "blade_flex": {
+        "model": "BladeFlexState_quadratic_cantilever",
+        "blade_slices": 12,
+        "blade_rings": 168,
+        "peak_flex_frame": 6,
+        "max_hilt_drift_mm": 0.0,
+        "max_tip_flex_cm": 14.05
+      }
+    }
+  ]
+}

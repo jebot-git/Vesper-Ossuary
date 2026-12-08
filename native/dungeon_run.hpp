@@ -285,6 +285,8 @@ struct DungeonRun {
     }
     static uint32_t nextRunSeed(uint32_t avoid=0){return dungeon::generateRunSeed(avoid);}
     int currentFloor() const noexcept {return layout.currentFloor();}
+    float gravityShiftCooldownRemaining() const noexcept {return layout.gravityShiftCooldownRemaining();}
+    int gravityShiftLockTarget() const noexcept {return layout.gravityShiftLockTarget();}
     bool returnToCityRequested() const noexcept {return layout.returnToCityRequested();}
     void clearReturnToCityRequest() noexcept {layout.clearReturnToCityRequest();}
     bool bossReturnPortalActive() const noexcept {return layout.bossReturnPortalActive();}

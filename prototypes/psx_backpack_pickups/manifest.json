@@ -2,13 +2,13 @@
   "schema_version": 1,
   "style": "saturn_psx_angular",
   "counts": {
-    "total": 21,
-    "backpack": 4,
+    "backpack": 5,
     "pickup": 7,
     "casket": 5,
     "round": 5,
-    "unique_skins": 21,
-    "unique_md3_sha256": 21
+    "total": 22,
+    "unique_skins": 22,
+    "unique_md3_sha256": 22
   },
   "into_the_radius_contract": {
     "design_doc": "DESIGN.md",
@@ -468,6 +468,139 @@
       },
       "byte_size": 356564,
       "md3_sha256": "e75e6ff4056d89d149a6ab66c508b7aaa7ef754986d13ddaf93bd31d1ebc2585"
+    },
+    {
+      "id": "paper_doll",
+      "name": "Articulated Infirmary Dressmaker's Mannequin",
+      "title": "Articulated Infirmary Dressmaker's Mannequin",
+      "category": "backpack",
+      "style": "saturn_psx_angular",
+      "model": "models/paper_doll.md3",
+      "skin": "skins/paper_doll.tga",
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_slot_head",
+        "tag_slot_chest",
+        "tag_slot_arms",
+        "tag_slot_legs"
+      ],
+      "armour_scale": 0.151,
+      "native_axes": "+X right, +Y up, -Z forward (matches worn PSX armour origin at feet)",
+      "native_sockets_m": {
+        "tag_origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "tag_slot_head": [
+          0.0,
+          0.25217,
+          0.0
+        ],
+        "tag_slot_chest": [
+          0.0,
+          0.17818,
+          0.0
+        ],
+        "tag_slot_arms": [
+          0.03775,
+          0.1661,
+          -0.00181
+        ],
+        "tag_slot_legs": [
+          0.0,
+          0.07097,
+          -0.00151
+        ]
+      },
+      "sockets_m": {
+        "tag_origin": [
+          -0.0,
+          -0.0,
+          0.0
+        ],
+        "tag_slot_head": [
+          -0.0,
+          -0.0,
+          0.25217
+        ],
+        "tag_slot_chest": [
+          -0.0,
+          -0.0,
+          0.17818
+        ],
+        "tag_slot_arms": [
+          0.00181,
+          -0.03775,
+          0.1661
+        ],
+        "tag_slot_legs": [
+          0.00151,
+          -0.0,
+          0.07097
+        ]
+      },
+      "native_bounds_m": {
+        "min": [
+          -0.0439,
+          -0.0044,
+          -0.0239
+        ],
+        "max": [
+          0.0439,
+          0.2773,
+          0.0181
+        ],
+        "size": [
+          0.0879,
+          0.2817,
+          0.042
+        ]
+      },
+      "surfaces": 1,
+      "triangles": 652,
+      "tris": 652,
+      "vertices": 1956,
+      "bounds_rest_m": {
+        "min": [
+          -0.0179,
+          -0.0438,
+          -0.0045
+        ],
+        "max": [
+          0.0239,
+          0.0438,
+          0.2775
+        ],
+        "size": [
+          0.0419,
+          0.0876,
+          0.2821
+        ]
+      },
+      "bounds_all_m": {
+        "min": [
+          -0.0179,
+          -0.0438,
+          -0.0045
+        ],
+        "max": [
+          0.0239,
+          0.0438,
+          0.2775
+        ]
+      },
+      "byte_size": 40020,
+      "md3_sha256": "1ac3f1a2ce409b120422d275b6dafd2cc2f8e2a60716dbe3367392470a463a83"
     },
     {
       "id": "mercy_phial",

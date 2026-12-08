@@ -1,0 +1,1610 @@
+{
+  "schema": "vesper_protogun_rifles_v1",
+  "set_id": "protogun_rifles",
+  "title": "Protogun 6 Lever-Action Revolving Rifles (PSX / Sega Saturn MD3)",
+  "description": "All 6 top-level rifle models from /home/blux/Downloads converted into Saturn/PSX-styled MD3 lever-action revolving rifles mapped 1-to-1 onto all 6 Vesper Ossuary rifle balance slots, featuring real >=45 mm dark recessed muzzle bores (1-bore, 2-bore side-by-side, 6-bore hex), animated under-receiver lever-action loops, hinged swing-out revolver cylinders with zero-gap crane/yoke anchors, solid closed receiver side walls (no side/underside loading windows), and exact tag_butt buttstock melee anchors.",
+  "source_dir": "/home/blux/Downloads",
+  "style": "sega_saturn_psx_rgb555_bayer4x4",
+  "md3_scale_units_per_m": 32.0,
+  "coordinate_convention": {
+    "md3_space": "+X forward, +Y left, +Z up, 32 units = 1 m",
+    "native_engine_space": "+X right, +Y up, -Z forward (vesper::md3::Model)",
+    "grip_origin": "tag_grip = (0, 0, 0)"
+  },
+  "animation_contract": {
+    "frames": 60,
+    "fps": 30,
+    "clips": {
+      "rest": {
+        "start": 0,
+        "count": 1
+      },
+      "breech_open": {
+        "start": 1,
+        "count": 20
+      },
+      "rearm": {
+        "start": 21,
+        "count": 24
+      },
+      "fire": {
+        "start": 45,
+        "count": 15
+      }
+    }
+  },
+  "count": 6,
+  "omitted_models": [
+    {
+      "source_file": "scythe.glb",
+      "source_path": "/home/blux/Downloads/scythe.glb",
+      "reason": "Scythe/polearm model omitted per user instruction (not one of the 6 rifles)"
+    },
+    {
+      "source_file": "protogun/acidgun.glb",
+      "source_path": "/home/blux/Downloads/protogun/acidgun.glb",
+      "reason": "Earlier subfolder archive asset separate from the 6 top-level Downloads rifles"
+    },
+    {
+      "source_file": "protogun/clockrifle.glb",
+      "source_path": "/home/blux/Downloads/protogun/clockrifle.glb",
+      "reason": "Earlier subfolder archive asset separate from the 6 top-level Downloads rifles"
+    }
+  ],
+  "weapons": [
+    {
+      "code": "R01",
+      "slot_id": "rifle_01_rif",
+      "id": "rifle_01_rif",
+      "slug": "rif",
+      "label": "Abbey Revolving Carbine",
+      "class": "rifle",
+      "balance_slot": "abbey_positive",
+      "source_file": "rif.glb",
+      "source_path": "/home/blux/Downloads/rif.glb",
+      "source_sha256": "b0f3b85123e7e3e5c2d6124319358ae871a9e7d45a20d186458230629231e2a8",
+      "had_source_cylinder": true,
+      "capacity": 10,
+      "bore_count": 1,
+      "bore_centers_m": [
+        [
+          0.802,
+          0.0,
+          0.1145
+        ]
+      ],
+      "primer_offset_m": 0.0434,
+      "chamber_ring_radius_m": 0.02947,
+      "model": "models/rifle_01_rif.md3",
+      "skins": [
+        "skins/rifle_01_rif.tga"
+      ],
+      "render_views": "renders/rifle_01_rif_views.png",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_cylinder",
+        "tag_load_slot",
+        "tag_glyph_mount_r",
+        "tag_glyph_mount_l"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 2649,
+      "vertices": 3276,
+      "length_m": 1.0616,
+      "buttstock_z_m": 0.26,
+      "tag_butt_md3": [
+        -0.26,
+        0.0,
+        -0.09125
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.09125,
+        0.26
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 10,
+        "index_deg": 36.0,
+        "cylinder_anchor": [
+          0.16,
+          0.0,
+          0.094
+        ],
+        "cylinder_anchor_md3": [
+          0.16,
+          0.0,
+          0.094
+        ],
+        "cylinder_scale": 1.7292,
+        "hinge_anchor_md3": [
+          0.16,
+          0.02988,
+          0.04254
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.16,
+          0.08134,
+          0.07242
+        ],
+        "open_travel_m": 0.08415,
+        "drum_radius_m": 0.0415,
+        "drum_length_m": 0.08,
+        "rear_face_offset_m": 0.04,
+        "chamber_floor_offset_m": 0.0412,
+        "chamber_lip_offset_m": 0.0422,
+        "primer_offset_m": 0.0434,
+        "chamber_ring_radius_m": 0.02947,
+        "lever_pivot_md3": [
+          0.112,
+          0.0,
+          -0.006
+        ],
+        "lever_scale": 1.08,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.26,
+        "tag_butt_md3": [
+          -0.26,
+          0.0,
+          -0.09125
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.09125,
+          0.26
+        ],
+        "glyph_channels": {
+          "capacity": 10,
+          "spacing_m": 0.0102,
+          "slot_width_m": 0.00796,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
+          "right": {
+            "glyph_center_md3": [
+              0.275,
+              -0.02998,
+              0.106
+            ],
+            "glyph_center_native": [
+              0.02998,
+              0.106,
+              -0.275
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "left": {
+            "glyph_center_md3": [
+              0.275,
+              0.02998,
+              0.106
+            ],
+            "glyph_center_native": [
+              -0.02998,
+              0.106,
+              -0.275
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "muzzle_bore": {
+        "bore_count": 1,
+        "bore_centers_m": [
+          [
+            0.802,
+            0.0,
+            0.1145
+          ]
+        ],
+        "depth_m": 0.0598,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.802,
+          0.0,
+          0.1145
+        ],
+        "bores": [
+          {
+            "name": "main",
+            "center_m": [
+              0.802,
+              0.0,
+              0.1145
+            ],
+            "radius_m": 0.0155,
+            "crown_radius_m": 0.0225,
+            "depth_m": 0.0598,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.2598,
+        -0.0415,
+        -0.1421
+      ],
+      "bounds_md3_max": [
+        0.8018,
+        0.0415,
+        0.1899
+      ],
+      "cylinder_swing_m": 0.0842,
+      "lever_drop_m": 0.0791,
+      "rear_cap_floor_sep_mm": 1.46,
+      "md3_sha256": "38b9fa5e9b7eae83e7b69c304124280a04fb6a0ca8bed47e4eac3ef142052b1d",
+      "skin_sha256": "f08e76bef19228ae13e30be8c787238f9d97662ce500861efc4d4b3733c99d5f"
+    },
+    {
+      "code": "R02",
+      "slot_id": "rifle_02_blapp",
+      "id": "rifle_02_blapp",
+      "slug": "blapp",
+      "label": "Hex-Bore Frost Repeater",
+      "class": "rifle",
+      "balance_slot": "rook_of_frost",
+      "source_file": "blapp.glb",
+      "source_path": "/home/blux/Downloads/blapp.glb",
+      "source_sha256": "0af6cb2cdcc4d473e65d6c571f2b107b2159fd15f8e5a760e8ffbf0021a548bd",
+      "had_source_cylinder": true,
+      "capacity": 12,
+      "bore_count": 6,
+      "bore_centers_m": [
+        [
+          0.69655,
+          0.0144,
+          0.0977
+        ],
+        [
+          0.69659,
+          -0.0155,
+          0.0966
+        ],
+        [
+          0.6962,
+          0.0239,
+          0.069
+        ],
+        [
+          0.69619,
+          -0.0247,
+          0.0685
+        ],
+        [
+          0.69574,
+          0.015,
+          0.0402
+        ],
+        [
+          0.69588,
+          -0.0156,
+          0.0405
+        ]
+      ],
+      "primer_offset_m": 0.0404,
+      "chamber_ring_radius_m": 0.03271,
+      "model": "models/rifle_02_blapp.md3",
+      "skins": [
+        "skins/rifle_02_blapp.tga"
+      ],
+      "render_views": "renders/rifle_02_blapp_views.png",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_cylinder",
+        "tag_load_slot",
+        "tag_glyph_mount_r",
+        "tag_glyph_mount_l"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 2715,
+      "vertices": 3454,
+      "length_m": 0.9419,
+      "buttstock_z_m": 0.245,
+      "tag_butt_md3": [
+        -0.245,
+        0.0,
+        -0.09187
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.09187,
+        0.245
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 12,
+        "index_deg": 30.0,
+        "cylinder_anchor": [
+          0.141,
+          0.0,
+          0.076
+        ],
+        "cylinder_anchor_md3": [
+          0.141,
+          0.0,
+          0.076
+        ],
+        "cylinder_scale": 1.8542,
+        "hinge_anchor_md3": [
+          0.141,
+          0.03204,
+          0.02082
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.141,
+          0.08722,
+          0.05286
+        ],
+        "open_travel_m": 0.09024,
+        "drum_radius_m": 0.0445,
+        "drum_length_m": 0.074,
+        "rear_face_offset_m": 0.037,
+        "chamber_floor_offset_m": 0.0382,
+        "chamber_lip_offset_m": 0.0392,
+        "primer_offset_m": 0.0404,
+        "chamber_ring_radius_m": 0.03271,
+        "lever_pivot_md3": [
+          0.12,
+          0.0,
+          -0.01
+        ],
+        "lever_scale": 1.12,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.245,
+        "tag_butt_md3": [
+          -0.245,
+          0.0,
+          -0.09187
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.09187,
+          0.245
+        ],
+        "glyph_channels": {
+          "capacity": 12,
+          "spacing_m": 0.0092,
+          "slot_width_m": 0.00718,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
+          "right": {
+            "glyph_center_md3": [
+              0.25,
+              -0.0375,
+              0.058
+            ],
+            "glyph_center_native": [
+              0.0375,
+              0.058,
+              -0.25
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "left": {
+            "glyph_center_md3": [
+              0.25,
+              0.0375,
+              0.058
+            ],
+            "glyph_center_native": [
+              -0.0375,
+              0.058,
+              -0.25
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "muzzle_bore": {
+        "bore_count": 6,
+        "bore_centers_m": [
+          [
+            0.69655,
+            0.0144,
+            0.0977
+          ],
+          [
+            0.69659,
+            -0.0155,
+            0.0966
+          ],
+          [
+            0.6962,
+            0.0239,
+            0.069
+          ],
+          [
+            0.69619,
+            -0.0247,
+            0.0685
+          ],
+          [
+            0.69574,
+            0.015,
+            0.0402
+          ],
+          [
+            0.69588,
+            -0.0156,
+            0.0405
+          ]
+        ],
+        "depth_m": 0.0538,
+        "center_luma": 2.7,
+        "tag_muzzle_md3": [
+          0.69619,
+          -0.00042,
+          0.06875
+        ],
+        "bores": [
+          {
+            "name": "top_left",
+            "center_m": [
+              0.69655,
+              0.0144,
+              0.0977
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.054,
+            "center_luma": 2.7
+          },
+          {
+            "name": "top_right",
+            "center_m": [
+              0.69659,
+              -0.0155,
+              0.0966
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.054,
+            "center_luma": 2.7
+          },
+          {
+            "name": "mid_left",
+            "center_m": [
+              0.6962,
+              0.0239,
+              0.069
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.0541,
+            "center_luma": 2.7
+          },
+          {
+            "name": "mid_right",
+            "center_m": [
+              0.69619,
+              -0.0247,
+              0.0685
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.0541,
+            "center_luma": 2.7
+          },
+          {
+            "name": "bot_left",
+            "center_m": [
+              0.69574,
+              0.015,
+              0.0402
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.0541,
+            "center_luma": 2.7
+          },
+          {
+            "name": "bot_right",
+            "center_m": [
+              0.69588,
+              -0.0156,
+              0.0405
+            ],
+            "radius_m": 0.0086,
+            "crown_radius_m": 0.0126,
+            "depth_m": 0.0538,
+            "center_luma": 2.7
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.2451,
+        -0.0513,
+        -0.1138
+      ],
+      "bounds_md3_max": [
+        0.6968,
+        0.0488,
+        0.1562
+      ],
+      "cylinder_swing_m": 0.0902,
+      "lever_drop_m": 0.082,
+      "rear_cap_floor_sep_mm": 0.98,
+      "md3_sha256": "acc25ead8d59b7995bb6eb1876c61ee30943184b07a0752eccc14c83d9612b6f",
+      "skin_sha256": "bb2f97e46fc6aa931fd1b74ed77ee50197020bc3b2db87d6183fc34b8fa32df2"
+    },
+    {
+      "code": "R03",
+      "slot_id": "rifle_03_blund",
+      "id": "rifle_03_blund",
+      "slug": "blund",
+      "label": "Ivory Reliquary Repeater",
+      "class": "rifle",
+      "balance_slot": "triune_obelisk",
+      "source_file": "blund.glb",
+      "source_path": "/home/blux/Downloads/blund.glb",
+      "source_sha256": "1415eddf3d1b975210b2fc38636cdd0da22b17fb1108ab77696439dd5916084b",
+      "had_source_cylinder": true,
+      "capacity": 8,
+      "bore_count": 1,
+      "bore_centers_m": [
+        [
+          0.77497,
+          0.0,
+          0.09
+        ]
+      ],
+      "primer_offset_m": 0.0494,
+      "chamber_ring_radius_m": 0.02788,
+      "model": "models/rifle_03_blund.md3",
+      "skins": [
+        "skins/rifle_03_blund.tga"
+      ],
+      "render_views": "renders/rifle_03_blund_views.png",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_cylinder",
+        "tag_load_slot",
+        "tag_glyph_mount_r",
+        "tag_glyph_mount_l"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 2490,
+      "vertices": 3112,
+      "length_m": 1.04,
+      "buttstock_z_m": 0.265,
+      "tag_butt_md3": [
+        -0.265,
+        0.0,
+        -0.05719
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.05719,
+        0.265
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 8,
+        "index_deg": 45.0,
+        "cylinder_anchor": [
+          0.167,
+          0.0,
+          0.072
+        ],
+        "cylinder_anchor_md3": [
+          0.167,
+          0.0,
+          0.072
+        ],
+        "cylinder_scale": 1.7083,
+        "hinge_anchor_md3": [
+          0.167,
+          0.02952,
+          0.02116
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.167,
+          0.08036,
+          0.05068
+        ],
+        "open_travel_m": 0.08314,
+        "drum_radius_m": 0.041,
+        "drum_length_m": 0.092,
+        "rear_face_offset_m": 0.046,
+        "chamber_floor_offset_m": 0.0472,
+        "chamber_lip_offset_m": 0.0482,
+        "primer_offset_m": 0.0494,
+        "chamber_ring_radius_m": 0.02788,
+        "lever_pivot_md3": [
+          0.14,
+          0.0,
+          -0.01
+        ],
+        "lever_scale": 1.12,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.265,
+        "tag_butt_md3": [
+          -0.265,
+          0.0,
+          -0.05719
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.05719,
+          0.265
+        ],
+        "glyph_channels": {
+          "capacity": 8,
+          "spacing_m": 0.0115,
+          "slot_width_m": 0.00897,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
+          "right": {
+            "glyph_center_md3": [
+              0.383,
+              -0.02843,
+              0.08
+            ],
+            "glyph_center_native": [
+              0.02843,
+              0.08,
+              -0.383
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "left": {
+            "glyph_center_md3": [
+              0.383,
+              0.02843,
+              0.08
+            ],
+            "glyph_center_native": [
+              -0.02843,
+              0.08,
+              -0.383
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "muzzle_bore": {
+        "bore_count": 1,
+        "bore_centers_m": [
+          [
+            0.77497,
+            0.0,
+            0.09
+          ]
+        ],
+        "depth_m": 0.0621,
+        "center_luma": 0.0,
+        "tag_muzzle_md3": [
+          0.77497,
+          0.0,
+          0.09
+        ],
+        "bores": [
+          {
+            "name": "main",
+            "center_m": [
+              0.77497,
+              0.0,
+              0.09
+            ],
+            "radius_m": 0.0145,
+            "crown_radius_m": 0.0195,
+            "depth_m": 0.0621,
+            "center_luma": 0.0
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.2651,
+        -0.0479,
+        -0.1401
+      ],
+      "bounds_md3_max": [
+        0.7749,
+        0.0522,
+        0.1338
+      ],
+      "cylinder_swing_m": 0.0831,
+      "lever_drop_m": 0.082,
+      "rear_cap_floor_sep_mm": 1.46,
+      "md3_sha256": "e5d9c967584dcb9bc0dccbdb2e1f86ef26c8cf52a3a9ed8aff1b5b227e0d44d0",
+      "skin_sha256": "8a28e3afec7421eb1d40138a16f94fe9ce87b6c5e6e96ede1d5a147b25f3d20e"
+    },
+    {
+      "code": "R04",
+      "slot_id": "rifle_04_bar",
+      "id": "rifle_04_bar",
+      "slug": "bar",
+      "label": "Forged Ward Lever-Carbine",
+      "class": "rifle",
+      "balance_slot": "chimes_of_ice",
+      "source_file": "bar.glb",
+      "source_path": "/home/blux/Downloads/bar.glb",
+      "source_sha256": "2041957a210116217572580ed26f99fdb694b13cd2fa5a6dbc7e0c893efcbb51",
+      "had_source_cylinder": false,
+      "capacity": 6,
+      "bore_count": 1,
+      "bore_centers_m": [
+        [
+          0.75653,
+          -0.0015,
+          0.083
+        ]
+      ],
+      "primer_offset_m": 0.0404,
+      "chamber_ring_radius_m": 0.01953,
+      "model": "models/rifle_04_bar.md3",
+      "skins": [
+        "skins/rifle_04_bar.tga"
+      ],
+      "render_views": "renders/rifle_04_bar_views.png",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_cylinder",
+        "tag_load_slot",
+        "tag_glyph_mount_r",
+        "tag_glyph_mount_l"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 2517,
+      "vertices": 3330,
+      "length_m": 1.0214,
+      "buttstock_z_m": 0.265,
+      "tag_butt_md3": [
+        -0.265,
+        0.0,
+        -0.07973
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.07973,
+        0.265
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 6,
+        "index_deg": 60.0,
+        "cylinder_anchor": [
+          0.143,
+          0.0,
+          0.052
+        ],
+        "cylinder_anchor_md3": [
+          0.143,
+          0.0,
+          0.052
+        ],
+        "cylinder_scale": 1.3125,
+        "hinge_anchor_md3": [
+          0.143,
+          0.02268,
+          0.01294
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.143,
+          0.06174,
+          0.03562
+        ],
+        "open_travel_m": 0.06388,
+        "drum_radius_m": 0.0315,
+        "drum_length_m": 0.074,
+        "rear_face_offset_m": 0.037,
+        "chamber_floor_offset_m": 0.0382,
+        "chamber_lip_offset_m": 0.0392,
+        "primer_offset_m": 0.0404,
+        "chamber_ring_radius_m": 0.01953,
+        "lever_pivot_md3": [
+          0.111,
+          0.0,
+          0.007
+        ],
+        "lever_scale": 1.04,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.265,
+        "tag_butt_md3": [
+          -0.265,
+          0.0,
+          -0.07973
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.07973,
+          0.265
+        ],
+        "glyph_channels": {
+          "capacity": 6,
+          "spacing_m": 0.0135,
+          "slot_width_m": 0.01053,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
+          "right": {
+            "glyph_center_md3": [
+              0.26,
+              -0.0375,
+              0.05
+            ],
+            "glyph_center_native": [
+              0.0375,
+              0.05,
+              -0.26
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "left": {
+            "glyph_center_md3": [
+              0.26,
+              0.0375,
+              0.05
+            ],
+            "glyph_center_native": [
+              -0.0375,
+              0.05,
+              -0.26
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "muzzle_bore": {
+        "bore_count": 1,
+        "bore_centers_m": [
+          [
+            0.75653,
+            -0.0015,
+            0.083
+          ]
+        ],
+        "depth_m": 0.0578,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.75653,
+          -0.0015,
+          0.083
+        ],
+        "bores": [
+          {
+            "name": "main",
+            "center_m": [
+              0.75653,
+              -0.0015,
+              0.083
+            ],
+            "radius_m": 0.0102,
+            "crown_radius_m": 0.0142,
+            "depth_m": 0.0578,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.2651,
+        -0.0342,
+        -0.145
+      ],
+      "bounds_md3_max": [
+        0.7563,
+        0.0449,
+        0.1284
+      ],
+      "cylinder_swing_m": 0.0639,
+      "lever_drop_m": 0.0762,
+      "rear_cap_floor_sep_mm": 0.98,
+      "md3_sha256": "6b2c38a572b57a675e443817ca2e37c1b613a9ec40f0cc1b7beed762fb21c9f5",
+      "skin_sha256": "0ab62c3a55e524ca4a814a307473f91e9ffdd53386c606bc66280dbbf3744c4c"
+    },
+    {
+      "code": "R05",
+      "slot_id": "rifle_05_lee",
+      "id": "rifle_05_lee",
+      "slug": "lee",
+      "label": "Oxblood Dolmen Repeater",
+      "class": "rifle",
+      "balance_slot": "dolmen_oracle",
+      "source_file": "lee.glb",
+      "source_path": "/home/blux/Downloads/lee.glb",
+      "source_sha256": "8ef177c45b920811589fc2af4bb55bf80b48bc55dbf24322c9fd1168e3d27dd0",
+      "had_source_cylinder": false,
+      "capacity": 5,
+      "bore_count": 1,
+      "bore_centers_m": [
+        [
+          0.80514,
+          0.0014,
+          0.0505
+        ]
+      ],
+      "primer_offset_m": 0.0394,
+      "chamber_ring_radius_m": 0.01829,
+      "model": "models/rifle_05_lee.md3",
+      "skins": [
+        "skins/rifle_05_lee.tga"
+      ],
+      "render_views": "renders/rifle_05_lee_views.png",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_cylinder",
+        "tag_load_slot",
+        "tag_glyph_mount_r",
+        "tag_glyph_mount_l"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 2316,
+      "vertices": 3065,
+      "length_m": 1.1001,
+      "buttstock_z_m": 0.295,
+      "tag_butt_md3": [
+        -0.295,
+        0.0,
+        -0.0455
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.0455,
+        0.295
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 5,
+        "index_deg": 72.0,
+        "cylinder_anchor": [
+          0.161,
+          0.0,
+          0.027
+        ],
+        "cylinder_anchor_md3": [
+          0.161,
+          0.0,
+          0.027
+        ],
+        "cylinder_scale": 1.2292,
+        "hinge_anchor_md3": [
+          0.161,
+          0.02124,
+          -0.00958
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.161,
+          0.05782,
+          0.01166
+        ],
+        "open_travel_m": 0.05982,
+        "drum_radius_m": 0.0295,
+        "drum_length_m": 0.072,
+        "rear_face_offset_m": 0.036,
+        "chamber_floor_offset_m": 0.0372,
+        "chamber_lip_offset_m": 0.0382,
+        "primer_offset_m": 0.0394,
+        "chamber_ring_radius_m": 0.01829,
+        "lever_pivot_md3": [
+          0.113,
+          0.0,
+          -0.007
+        ],
+        "lever_scale": 1.04,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.295,
+        "tag_butt_md3": [
+          -0.295,
+          0.0,
+          -0.0455
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.0455,
+          0.295
+        ],
+        "glyph_channels": {
+          "capacity": 5,
+          "spacing_m": 0.0135,
+          "slot_width_m": 0.01053,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
+          "right": {
+            "glyph_center_md3": [
+              0.27,
+              -0.02927,
+              0.035
+            ],
+            "glyph_center_native": [
+              0.02927,
+              0.035,
+              -0.27
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "left": {
+            "glyph_center_md3": [
+              0.27,
+              0.02927,
+              0.035
+            ],
+            "glyph_center_native": [
+              -0.02927,
+              0.035,
+              -0.27
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "muzzle_bore": {
+        "bore_count": 1,
+        "bore_centers_m": [
+          [
+            0.80514,
+            0.0014,
+            0.0505
+          ]
+        ],
+        "depth_m": 0.0542,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.80514,
+          0.0014,
+          0.0505
+        ],
+        "bores": [
+          {
+            "name": "main",
+            "center_m": [
+              0.80514,
+              0.0014,
+              0.0505
+            ],
+            "radius_m": 0.0076,
+            "crown_radius_m": 0.0102,
+            "depth_m": 0.0542,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.2949,
+        -0.0381,
+        -0.145
+      ],
+      "bounds_md3_max": [
+        0.8052,
+        0.0435,
+        0.0933
+      ],
+      "cylinder_swing_m": 0.0598,
+      "lever_drop_m": 0.0762,
+      "rear_cap_floor_sep_mm": 0.98,
+      "md3_sha256": "fe43453347032be34b78db52b33401a6861d352dde9f59fd75eb046b8adf4a30",
+      "skin_sha256": "ecf7f079a2f9a3dd1cbb77443daf17c14f012b68588d323b33ce1bc347acf414"
+    },
+    {
+      "code": "R06",
+      "slot_id": "rifle_06_shotty",
+      "id": "rifle_06_shotty",
+      "slug": "shotty",
+      "label": "Twin-Bore Comet Coach-Rifle",
+      "class": "rifle",
+      "balance_slot": "comet_brood",
+      "source_file": "shotty.glb",
+      "source_path": "/home/blux/Downloads/shotty.glb",
+      "source_sha256": "aff326cbf8a35e9862c4d3525140c88e4cc8c864a11355b998a31abffee54d52",
+      "had_source_cylinder": false,
+      "capacity": 4,
+      "bore_count": 2,
+      "bore_centers_m": [
+        [
+          0.635,
+          0.0108,
+          0.049
+        ],
+        [
+          0.635,
+          -0.0108,
+          0.049
+        ]
+      ],
+      "primer_offset_m": 0.0374,
+      "chamber_ring_radius_m": 0.01829,
+      "model": "models/rifle_06_shotty.md3",
+      "skins": [
+        "skins/rifle_06_shotty.tga"
+      ],
+      "render_views": "renders/rifle_06_shotty_views.png",
+      "frames": 60,
+      "fps": 30,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        },
+        "breech_open": {
+          "start": 1,
+          "count": 20
+        },
+        "rearm": {
+          "start": 21,
+          "count": 24
+        },
+        "fire": {
+          "start": 45,
+          "count": 15
+        }
+      },
+      "tags": [
+        "tag_origin",
+        "tag_grip",
+        "tag_support",
+        "tag_support_grip",
+        "tag_butt",
+        "tag_muzzle",
+        "tag_lever",
+        "tag_cylinder",
+        "tag_load_slot",
+        "tag_glyph_mount_r",
+        "tag_glyph_mount_l"
+      ],
+      "surfaces": [
+        "weapon_body",
+        "weapon_cylinder",
+        "weapon_cradle",
+        "weapon_lever",
+        "weapon_hammer",
+        "weapon_trigger"
+      ],
+      "triangles": 1796,
+      "vertices": 2098,
+      "length_m": 0.94,
+      "buttstock_z_m": 0.305,
+      "tag_butt_md3": [
+        -0.305,
+        0.0,
+        -0.0775
+      ],
+      "tag_butt_native": [
+        -0.0,
+        -0.0775,
+        0.305
+      ],
+      "mechanism": {
+        "type": "lever_revolving_rifle",
+        "capacity": 4,
+        "index_deg": 90.0,
+        "cylinder_anchor": [
+          0.153,
+          0.0,
+          0.034
+        ],
+        "cylinder_anchor_md3": [
+          0.153,
+          0.0,
+          0.034
+        ],
+        "cylinder_scale": 1.2292,
+        "hinge_anchor_md3": [
+          0.153,
+          0.02124,
+          -0.00258
+        ],
+        "open_swing_deg": -90.0,
+        "open_frame": 20,
+        "open_center_md3": [
+          0.153,
+          0.05782,
+          0.01866
+        ],
+        "open_travel_m": 0.05982,
+        "drum_radius_m": 0.0295,
+        "drum_length_m": 0.068,
+        "rear_face_offset_m": 0.034,
+        "chamber_floor_offset_m": 0.0352,
+        "chamber_lip_offset_m": 0.0362,
+        "primer_offset_m": 0.0374,
+        "chamber_ring_radius_m": 0.01829,
+        "lever_pivot_md3": [
+          0.107,
+          0.0,
+          -0.004
+        ],
+        "lever_scale": 1.02,
+        "lever_throw_deg": 58.0,
+        "lever_peak_frame": 32,
+        "buttstock_z_m": 0.305,
+        "tag_butt_md3": [
+          -0.305,
+          0.0,
+          -0.0775
+        ],
+        "tag_butt_native": [
+          -0.0,
+          -0.0775,
+          0.305
+        ],
+        "glyph_channels": {
+          "capacity": 4,
+          "spacing_m": 0.0135,
+          "slot_width_m": 0.01053,
+          "slot_height_m": 0.0145,
+          "recess_depth_m": 0.0,
+          "flush_offset_m": 0.0015,
+          "right": {
+            "glyph_center_md3": [
+              0.253,
+              -0.02453,
+              0.028
+            ],
+            "glyph_center_native": [
+              0.02453,
+              0.028,
+              -0.253
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "left": {
+            "glyph_center_md3": [
+              0.253,
+              0.02453,
+              0.028
+            ],
+            "glyph_center_native": [
+              -0.02453,
+              0.028,
+              -0.253
+            ],
+            "glyph_normal_md3": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "glyph_normal_native": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "muzzle_bore": {
+        "bore_count": 2,
+        "bore_centers_m": [
+          [
+            0.635,
+            0.0108,
+            0.049
+          ],
+          [
+            0.635,
+            -0.0108,
+            0.049
+          ]
+        ],
+        "depth_m": 0.0598,
+        "center_luma": 8.0,
+        "tag_muzzle_md3": [
+          0.635,
+          0.0,
+          0.049
+        ],
+        "bores": [
+          {
+            "name": "left",
+            "center_m": [
+              0.635,
+              0.0108,
+              0.049
+            ],
+            "radius_m": 0.0078,
+            "crown_radius_m": 0.0108,
+            "depth_m": 0.0598,
+            "center_luma": 8.0
+          },
+          {
+            "name": "right",
+            "center_m": [
+              0.635,
+              -0.0108,
+              0.049
+            ],
+            "radius_m": 0.0078,
+            "crown_radius_m": 0.0108,
+            "depth_m": 0.0598,
+            "center_luma": 8.0
+          }
+        ]
+      },
+      "bounds_md3_min": [
+        -0.3052,
+        -0.0293,
+        -0.1362
+      ],
+      "bounds_md3_max": [
+        0.6348,
+        0.0293,
+        0.0791
+      ],
+      "cylinder_swing_m": 0.0598,
+      "lever_drop_m": 0.0747,
+      "rear_cap_floor_sep_mm": 1.46,
+      "md3_sha256": "b13cba3cd868054d555f22a11d8ccfda133fe70700c2b7bdbb11bf4b0c9c38e0",
+      "skin_sha256": "43f0ef7fac5c87c0f93c15fbb1db5f0e578d0597e2746375d5907a06389fcb56"
+    }
+  ]
+}

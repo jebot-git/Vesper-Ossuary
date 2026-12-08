@@ -74,6 +74,21 @@ public:
   }
   size_t frameCount() const noexcept { return model.frameCount(); }
   size_t surfaceCount() const noexcept { return model.surfaces().size(); }
+  size_t triangleCount() const noexcept {
+    size_t total = 0;
+    for (const auto &s : model.surfaces())
+      total += s.triangles.size();
+    return total;
+  }
+  std::pair<Vec3, Vec3> restBounds() const noexcept {
+    return {centre - half, centre + half};
+  }
+  bool isPolearm() const {
+    return entry.value("class", std::string{}) == "polearm";
+  }
+  bool isSword() const {
+    return entry.value("class", std::string{}) == "sword";
+  }
   bool hasClip(std::string_view label) const {
     if (!entry.contains("clips") || !entry.at("clips").is_object())
       return false;
@@ -97,6 +112,154 @@ public:
     }
     return std::nullopt;
   }
+  std::optional<float> flexStartM() const {
+    if (entry.contains("flex_start_m") && entry.at("flex_start_m").is_number()) {
+      const float span = entry.at("flex_start_m").get<float>();
+      if (std::isfinite(span) && span > 0.f)
+        return span;
+    }
+    if (entry.contains("blade_geometry") && entry.at("blade_geometry").is_object() &&
+        entry.at("blade_geometry").contains("flex_start_m") &&
+        entry.at("blade_geometry").at("flex_start_m").is_number()) {
+      const float span = entry.at("blade_geometry").at("flex_start_m").get<float>();
+      if (std::isfinite(span) && span > 0.f)
+        return span;
+    }
+    return hiltSpanM();
+  }
+  std::string bladeShape() const {
+    if (entry.contains("blade_shape") && entry.at("blade_shape").is_string())
+      return entry.at("blade_shape").get<std::string>();
+    if (entry.contains("blade_geometry") && entry.at("blade_geometry").is_object() &&
+        entry.at("blade_geometry").contains("blade_shape") &&
+        entry.at("blade_geometry").at("blade_shape").is_string())
+      return entry.at("blade_geometry").at("blade_shape").get<std::string>();
+    return {};
+  }
+  Vec3 bladeHeadLocal(float frame = 0.f) const {
+    if (auto h = tag("tag_head", frame))
+      return *h;
+    auto parsePoint = [](const Json &arr) -> std::optional<Vec3> {
+      if (!arr.is_array() || arr.size() < 3) return std::nullopt;
+      const float x = arr[0].get<float>(), y = arr[1].get<float>(), z = arr[2].get<float>();
+      if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return std::nullopt;
+      return Vec3{x, y, z};
+    };
+    for (const char *k : {"blade_start_native", "tag_head_native"}) {
+      if (entry.contains(k)) {
+        if (auto p = parsePoint(entry.at(k))) return *p;
+      }
+    }
+    if (auto g = tag("tag_guard", frame))
+      return *g;
+    return tip * 0.55f;
+  }
+  Vec3 bladeTipLocal(float frame = 0.f) const {
+    if (auto t = tag("tag_tip", frame))
+      return *t;
+    auto parsePoint = [](const Json &arr) -> std::optional<Vec3> {
+      if (!arr.is_array() || arr.size() < 3) return std::nullopt;
+      const float x = arr[0].get<float>(), y = arr[1].get<float>(), z = arr[2].get<float>();
+      if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return std::nullopt;
+      return Vec3{x, y, z};
+    };
+    for (const char *k : {"blade_tip_native", "tag_tip_native"}) {
+      if (entry.contains(k)) {
+        if (auto p = parsePoint(entry.at(k))) return *p;
+      }
+    }
+    return tip;
+  }
+  Vec3 bladeFlatNormalNative() const {
+    auto parseVec = [](const Json &arr) -> std::optional<Vec3> {
+      if (!arr.is_array() || arr.size() < 3) return std::nullopt;
+      const float x = arr[0].get<float>(), y = arr[1].get<float>(), z = arr[2].get<float>();
+      if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return std::nullopt;
+      const Vec3 v{x, y, z};
+      if (iron::length(v) < 1e-4f) return std::nullopt;
+      return iron::unit(v, {1.f, 0.f, 0.f});
+    };
+    if (entry.contains("blade_flat_normal")) {
+      if (auto v = parseVec(entry.at("blade_flat_normal"))) return *v;
+    }
+    if (entry.contains("blade_geometry") && entry.at("blade_geometry").is_object() &&
+        entry.at("blade_geometry").contains("blade_flat_normal")) {
+      if (auto v = parseVec(entry.at("blade_geometry").at("blade_flat_normal"))) return *v;
+    }
+    return {1.f, 0.f, 0.f};
+  }
+  // Exact cutting-edge normal (native model space) for sword & polearm edge-slash vs flat-slap gating.
+  // Reads manifest `edge_dir_native` / `edge_dir` (authored directly in native model space: [0, -1, 0]).
+  Vec3 edgeDirNative() const {
+    auto parseVec = [](const Json &arr) -> std::optional<Vec3> {
+      if (!arr.is_array() || arr.size() < 3) return std::nullopt;
+      const float x = arr[0].get<float>(), y = arr[1].get<float>(), z = arr[2].get<float>();
+      if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return std::nullopt;
+      const Vec3 v{x, y, z};
+      if (iron::length(v) < 1e-4f) return std::nullopt;
+      return iron::unit(v, {0.f, -1.f, 0.f});
+    };
+    if (entry.contains("edge_dir_native")) {
+      if (auto v = parseVec(entry.at("edge_dir_native"))) return *v;
+    }
+    if (entry.contains("edge_dir")) {
+      if (auto v = parseVec(entry.at("edge_dir"))) return *v;
+    }
+    if (entry.contains("blade_geometry") && entry.at("blade_geometry").is_object()) {
+      const auto &bg = entry.at("blade_geometry");
+      if (bg.contains("edge_dir_native")) {
+        if (auto v = parseVec(bg.at("edge_dir_native"))) return *v;
+      }
+      if (bg.contains("edge_dir")) {
+        if (auto v = parseVec(bg.at("edge_dir"))) return *v;
+      }
+    }
+    return {0.f, -1.f, 0.f};
+  }
+  Vec3 swordEdgeDirNative() const { return edgeDirNative(); }
+  Vec3 tipStabDirNative() const {
+    auto parseVec = [](const Json &arr) -> std::optional<Vec3> {
+      if (!arr.is_array() || arr.size() < 3) return std::nullopt;
+      const float x = arr[0].get<float>(), y = arr[1].get<float>(), z = arr[2].get<float>();
+      if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return std::nullopt;
+      const Vec3 v{x, y, z};
+      if (iron::length(v) < 1e-4f) return std::nullopt;
+      return iron::unit(v, {0.f, 0.f, -1.f});
+    };
+    for (const char *k : {"tip_stab_dir_native", "tip_stab_dir", "tip_dir_native", "tip_dir"}) {
+      if (entry.contains(k)) {
+        if (auto v = parseVec(entry.at(k))) return *v;
+      }
+    }
+    if (entry.contains("blade_geometry") && entry.at("blade_geometry").is_object()) {
+      const auto &bg = entry.at("blade_geometry");
+      for (const char *k : {"tip_stab_dir_native", "tip_stab_dir", "tip_dir_native", "tip_dir"}) {
+        if (bg.contains(k)) {
+          if (auto v = parseVec(bg.at(k))) return *v;
+        }
+      }
+    }
+    if (auto t = tag("tag_tip")) {
+      if (iron::length(*t) > 1e-4f) return iron::unit(*t, {0.f, 0.f, -1.f});
+    }
+    return iron::unit(tip, {0.f, 0.f, -1.f});
+  }
+  Vec3 swordTipDirNative() const { return tipStabDirNative(); }
+  bool doubleEdged() const {
+    if (entry.contains("double_edged") && entry.at("double_edged").is_boolean())
+      return entry.at("double_edged").get<bool>();
+    if (entry.contains("blade_geometry") && entry.at("blade_geometry").is_object() &&
+        entry.at("blade_geometry").contains("double_edged") &&
+        entry.at("blade_geometry").at("double_edged").is_boolean())
+      return entry.at("blade_geometry").at("double_edged").get<bool>();
+    const auto id = entry.value("slot_id", std::string{});
+    if (id == "sainted_sabre" || id == "pallid_moon" ||
+        id == "merchant_scales" || id == "tithe_chisel" ||
+        id == "requiem_crook" || id == "mourning_oar")
+      return false;
+    return true;
+  }
+  bool swordDoubleEdged() const { return doubleEdged(); }
   int boreCount() const {
     if (entry.contains("bore_count") && entry.at("bore_count").is_number_integer())
       return std::max(1, entry.at("bore_count").get<int>());
@@ -129,6 +292,44 @@ public:
     if (out.empty())
       out.push_back(tag("tag_muzzle").value_or(tip));
     return out;
+  }
+  // Exact rear buttplate position in native grip space (+Z behind tag_grip).
+  // Reads authored `tag_butt` first, then manifest `buttstock_z_m`, then rear mesh extent.
+  Vec3 buttstockLocal() const {
+    if (auto butt = tag("tag_butt", 0.f)) {
+      if (butt->z > 0.05f && std::isfinite(butt->x) && std::isfinite(butt->y) && std::isfinite(butt->z))
+        return *butt;
+    }
+    auto parseButtZ = [](const Json &obj) -> std::optional<float> {
+      if (!obj.is_object()) return std::nullopt;
+      if (obj.contains("buttstock_z_m") && obj.at("buttstock_z_m").is_number()) {
+        const float z = std::abs(obj.at("buttstock_z_m").get<float>());
+        if (std::isfinite(z) && z > 0.05f) return z;
+      }
+      return std::nullopt;
+    };
+    if (auto bz = parseButtZ(entry))
+      return {0.f, -0.02f, *bz};
+    if (entry.contains("mechanism")) {
+      if (auto bz = parseButtZ(entry.at("mechanism")))
+        return {0.f, -0.02f, *bz};
+    }
+    const float rearExtent = std::max(0.22f, centre.z + half.z);
+    return {0.f, -0.02f, rearExtent};
+  }
+  float buttstockZM() const { return buttstockLocal().z; }
+  float glyphChannelSpacingM() const {
+    if (entry.contains("mechanism") && entry.at("mechanism").is_object()) {
+      const auto &mech = entry.at("mechanism");
+      if (mech.contains("glyph_channels") && mech.at("glyph_channels").is_object()) {
+        const auto &gc = mech.at("glyph_channels");
+        if (gc.contains("spacing_m") && gc.at("spacing_m").is_number()) {
+          const float s = gc.at("spacing_m").get<float>();
+          if (std::isfinite(s) && s > 0.003f && s < 0.030f) return s;
+        }
+      }
+    }
+    return 0.f;
   }
   float clipFrame(std::string_view label, float fraction) const {
     const auto &clips = entry.at("clips");
@@ -175,14 +376,17 @@ public:
     }
     return offset;
   }
-  int cylinderBaseIndex(float frame, int index) const {
-    // The rearm take already contains a one-chamber turn, and the game commits
-    // the new chamber index when that take starts.
+  int cylinderBaseIndex(float frame, int index, bool rearmCommitted = true) const {
+    // The rearm take already contains a one-chamber turn. When the game has
+    // already committed the new chamber index at take start (rearmCommitted=true),
+    // subtract one step so the clip rotates smoothly from (index-1) into index.
+    // During an interactive mid-pump stroke before commit (rearmCommitted=false),
+    // rotate smoothly forward from the current uncommitted index without snapping back.
     const auto &clips = entry.at("clips");
     if (!index && !clips.contains("breech_open"))
       return 0;
     const auto at = clips.find("rearm");
-    if (at != clips.end() && frame >= at->at("start").get<int>() &&
+    if (rearmCommitted && at != clips.end() && frame >= at->at("start").get<int>() &&
         frame < at->at("start").get<int>() + at->at("count").get<int>())
       return index - 1;
     return index;
@@ -203,7 +407,7 @@ public:
   template <class Point, class Normal>
   void draw(RelicBatches &out, float frame, Point point, Normal normal,
             bool reflected = false, Vec3 tint = {1, 1, 1},
-            int cylinderIndex = 0) const {
+            int cylinderIndex = 0, bool rearmCommitted = true) const {
     // Transform each indexed vertex once. Keep the two stereo views on the same
     // sampled pose.
     std::vector<iron::WorldVertex> vertices;
@@ -217,7 +421,7 @@ public:
       vertices.resize(pose.positions.size());
       directions.resize(vertices.size());
       const auto step = surface.name == "weapon_cylinder"
-                            ? cylinderBaseIndex(frame, cylinderIndex)
+                            ? cylinderBaseIndex(frame, cylinderIndex, rearmCommitted)
                             : 0;
       const auto pivot = step ? tag("tag_cylinder", frame).value() : Vec3{};
       const auto turn =

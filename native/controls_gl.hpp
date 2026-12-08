@@ -1,15 +1,18 @@
 // Desktop OpenGL and standalone GLES renderer. Upload the simulation once and share it across both eyes.
 #pragma once
-#include "controls_scene.hpp"
-#include "dungeon_art.hpp"
-#include "looking_glass_glsl.hpp"
-#include "gouraud_normals.hpp"
+#include "dungeon_light.hpp"
 #include "organic_wrap.hpp"
 #include "organic_sheen.hpp"
 #include "membrane_light.hpp"
 #include "tissue_paint.hpp"
-#include "dungeon_lightmap.hpp"
 #include "material_response.hpp"
+#include <string>
+#ifndef VESPER_CONTROLS_GL_SHADERS_ONLY
+#include "controls_scene.hpp"
+#include "dungeon_art.hpp"
+#include "looking_glass_glsl.hpp"
+#include "gouraud_normals.hpp"
+#include "dungeon_lightmap.hpp"
 #include "math.hpp"
 #ifdef __ANDROID__
 #include <GLES3/gl3.h>
@@ -26,10 +29,662 @@
 #include <map>
 #include <stdexcept>
 #include <vector>
+#endif
 
 namespace vesper::vr {
 enum class OrganicShading { Gouraud, Wrap, Sheen, Reference, Damp, Membrane, Paint };
 
+struct ControlsShaderSources {
+    std::string vertex;
+    std::string fragment;
+};
+inline ControlsShaderSources buildControlsShaderSources(bool gles,int study,int treatments) {
+    const char* preamble=gles
+        ? "#version 300 es\nprecision highp float;\nprecision highp int;\n"
+        : "#version 330 core\n";
+    const auto shaderBase=std::string(preamble)+"#define ORGANIC_MODE "+std::to_string(study)
+        +"\n#define TISSUE_GOURAUD "+std::to_string(treatments)+"\n"+dungeonLightingGLSL;
+    // Final pistol VCR materials start at 64; keep the original repeating
+    // UVs in each 256-pixel tile with 16 pixels of wrap padding per edge.
+    const std::string pistolMaterials=R"(
+        uniform sampler2D pistolAlbedo,pistolORM;
+        vec2 pistolUvScale(){
+            vec2 size=vec2(textureSize(pistolORM,0));
+            return (256./288.)/vec2(8.,8.*size.y/size.x);
+        }
+        vec2 pistolUV(vec2 st,float material){
+            int slot=int(material)-64;
+            vec2 tile=vec2(slot%8,slot/8);
+            return (tile*(288./256.)+(16./256.)+fract(st))*pistolUvScale();
+        }
+    )";
+    const std::string vertex=shaderBase+pistolMaterials+membraneLightGLSL+R"(
+        layout(location=0) in vec3 world;
+        layout(location=1) in vec3 color;
+        layout(location=2) in vec2 texcoord;
+        layout(location=3) in float material;
+        layout(location=4) in vec3 cornerNormal;
+        layout(location=5) in vec2 lightmapCoord;
+        flat out float glow;
+        uniform mat4 vp; uniform int painted,dungeon,architecture,firstHand;
+        uniform float uRoomLightScale;
+        uniform vec4 uWeather;
+        uniform vec3 eye; uniform sampler2D surfaceORM;
+        out vec3 tint,point,illumination,specular,normal;
+        out vec2 uv,bakeUV;
+        out vec3 stoneFacing[4];
+        #if ORGANIC_MODE
+        out vec3 lightMoment,organicEnergy;
+        #endif
+        void main(){
+            glow=material;tint=color;point=world;uv=texcoord;bakeUV=lightmapCoord;
+            gl_Position=vp*vec4(world,1);
+            if(material<0.)return; // Bitmap lettering has its own unlit fragment path.
+            vec3 viewLine=eye-world;
+            vec3 viewDir=viewLine*inversesqrt(max(dot(viewLine,viewLine),1e-8));
+            float cn2=dot(cornerNormal,cornerNormal);
+            normal=cn2>1e-12?cornerNormal*inversesqrt(cn2):vec3(0.,1.,0.);
+            if(dot(normal,viewDir)<0.)normal=-normal;
+            specular=vec3(0);
+            #if ORGANIC_MODE
+            lightMoment=vec3(0);organicEnergy=vec3(0);
+            #endif
+            if(material>=12.5 && material<=15.5){
+                illumination=vec3(0);
+                return;
+            }
+            if(dungeon==0){
+                illumination=vec3(.70+.30*abs(dot(normal,normalize(vec3(-.4,.8,.5)))));
+                return;
+            }
+            float flashScale=mix(uRoomLightScale,max(uRoomLightScale,.88),clamp(uWeather.x,0.,1.));
+            illumination=dlAmbient*flashScale*(.68+.32*max(0.,normal.y));
+            if(uWeather.x>.001 && abs(uWeather.y-1.)<.5 && uWeather.w>.5){
+                illumination+=vec3(.45,.58,.86)*uWeather.x*(.45+.55*max(0.,normal.y));
+            }
+            if(architecture!=0){
+                // The shadow atlas carries visibility and range. Interpolate
+                // the angular response across shallow bends in ribs and arches.
+                for(int i=0;i<dlCount;++i){
+                    vec3 delta=world-dlPosition[i].xyz;
+                    vec3 ray=delta*inversesqrt(max(dot(delta,delta),1e-8));
+                    stoneFacing[i/3][i%3]=diffuseFacing(normal,ray);
+                }
+                return;
+            }
+            bool pistol=material>=64.;
+            bool hasFinish=pistol || (painted>=3 && painted<=5 && material<16.);
+            float gloss=pistol?1.-textureLod(pistolORM,pistolUV(texcoord,material),0.).g:
+                        hasFinish?1.-textureLod(surfaceORM,texcoord,0.).g:0.;
+            float exponent=mix(5.,80.,gloss*gloss);
+            for(int i=0;i<dlCount;++i){
+                vec3 ray;
+                float lightScale=(i<firstHand)?flashScale:1.;
+                vec3 light=dlColour[i].xyz*(sourceWeight(i,world,ray)*lightScale);
+                #if ORGANIC_MODE
+                if(hasFinish){
+                    lightMoment-=ray*dot(light,vec3(.2126,.7152,.0722));
+                    organicEnergy+=light;
+                }
+                #endif
+                illumination+=light*diffuseFacing(normal,ray);
+                #if (TISSUE_GOURAUD & 2)
+                if(painted==3 && material==5.)
+                    illumination+=membraneTransmission(normal,viewDir,-ray,light);
+                #endif
+                if(hasFinish){
+                    vec3 h=viewDir-ray;
+                    float peak=max(0.,dot(normal,h)*inversesqrt(max(dot(h,h),1e-8)));
+                    float facing=max(0.,dot(normal,-ray));
+                    float highlight=gloss*facing*pow(peak,exponent);
+                    #if (TISSUE_GOURAUD & 1)
+                    // A broad dielectric reflection remains visible across sparse flesh vertices.
+                    if(painted==3 && (material==4. || material==6.)){
+                        float grazing=1.-clamp(dot(normal,viewDir),0.,1.);
+                        highlight+=facing*(.80+.60*grazing*grazing)*pow(peak,6.);
+                    }
+                    #endif
+                    specular+=light*highlight;
+                }
+            }
+        })";
+    const std::string fragment=shaderBase+pistolMaterials+organicWrapGLSL+organicSheenGLSL+tissuePaintGLSL+materialResponseGLSL+R"(
+        in vec3 tint,point,illumination,specular,normal;
+        in vec2 uv,bakeUV; flat in float glow;
+        in vec3 stoneFacing[4];
+        #if ORGANIC_MODE
+        in vec3 lightMoment,organicEnergy;
+        // ward_detail.png and ward_orm.png share this 4x4 material layout.
+        float organicMask(vec2 st){
+            ivec2 cell=clamp(ivec2(floor(st*4.)),ivec2(0),ivec2(3));
+            int tile=cell.x+4*cell.y;
+            if(tile==2 || tile==4 || tile==5 || tile==10 || tile==11)return 1.; // bone, hide, blood, wax, scales
+            return tile==13?.55:0.; // tanned leather
+        }
+        #endif
+        uniform sampler2D atlas, emissionAtlas, surfaceORM;
+        uniform highp sampler2DArray transferAtlas, glyphAtlas;
+        uniform int painted,dungeon,architecture; uniform vec3 eye;
+        uniform int shaftIndex, beamIndex;
+        uniform float fogBase;
+        uniform float mistClock;
+        uniform float uMistDensity, uRoomLightScale;
+        uniform vec4 uDistantFog;
+        uniform vec4 uWeather;
+        // Analytic line integral of a soft ellipsoid's density (1-r²).
+        // Clip at opaque scene depth; both eyes see the same world volume.
+        float airChord(vec3 start,vec3 travel){
+            float a=max(.000001,dot(travel,travel));
+            float mid=-dot(start,travel)/a;
+            vec3 nearest=start+travel*mid;
+            float density=1.-dot(nearest,nearest);
+            if(density<=0.)return 0.;
+            float radius=sqrt(density/a);
+            float lo=clamp(mid-radius,0.,1.)-mid;
+            float hi=clamp(mid+radius,0.,1.)-mid;
+            return max(0.,(hi-lo)*(density-a*(hi*hi+lo*hi+lo*lo)/3.));
+        }
+        vec3 windowAir(vec3 airRay){
+            float localMist=max(0.,uMistDensity);
+            if(shaftIndex<0 || localMist<=.0001)return vec3(0);
+            vec3 source=dlPosition[shaftIndex].xyz;
+            vec3 axis=normalize(dlDirection[shaftIndex].xyz+vec3(0,-.46,0));
+            vec3 side=abs(axis.y)>.999 ? vec3(1,0,0) : normalize(vec3(axis.z,0.,-axis.x));
+            vec3 up=cross(side,axis);
+            mat3 basis=transpose(mat3(side/.31,up/.48,axis/1.48));
+            vec3 centre=source+axis*1.52;
+            float shaft=airChord(basis*(eye-centre),basis*airRay);
+            vec3 low=source+axis*2.36+side*(.12*sin(mistClock+source.x));
+            vec3 scales=vec3(1.05,.19,1.12);
+            float mist=airChord((eye-low)/scales,airRay/scales);
+            float stormSurge=(abs(uWeather.y-1.)<.5)?(1.+1.8*clamp(uWeather.x,0.,1.)):1.;
+            return dlColour[shaftIndex].xyz*(shaft*.22+mist*.08)*length(airRay)*min(.10,localMist*.25)*max(uRoomLightScale,.45)*stormSurge;
+        }
+        // Integrate a knee-high bank along the visible segment, including
+        // horizontal sightlines and stairs that pass through the layer.
+        float layerPrimitive(float h){
+            float t=clamp(h,0.,1.);
+            return min(h,0.)+t*(1.-.5*t);
+        }
+        float lowMist(float base){
+            float a=(eye.y-base)/.85;
+            float b=(point.y-base)/.85;
+            if(abs(b-a)<.001)return clamp(1.-.5*(a+b),0.,1.);
+            return clamp((layerPrimitive(b)-layerPrimitive(a))/(b-a),0.,1.);
+        }
+        vec3 beamAir(vec3 ray){
+            float localMist=max(0.,uMistDensity);
+            if(beamIndex<0 || localMist<=.0001)return vec3(0);
+            vec3 axis=dlDirection[beamIndex].xyz;
+            vec3 origin=dlPosition[beamIndex].xyz;
+            float reach=dlPosition[beamIndex].w*.61;
+            vec3 relative=eye-origin-axis*(reach*.51);
+            float along=dot(relative,axis),advance=dot(ray,axis);
+            // Stretch the ellipsoid down the shutter axis. Keep the
+            // near quarter narrow so the lamp does not put a halo on the hand.
+            float width=.13*reach;
+            vec3 start=(relative-axis*along)/width+axis*(along/(reach*.50));
+            vec3 travel=(ray-axis*advance)/width+axis*(advance/(reach*.50));
+            float fraction=airChord(start,travel);
+            // Keep volumetric glare ultra-subtle even inside damp pockets so
+            // the Pilgrim Lantern illuminates cleanly instead of blinding.
+            return dlColour[beamIndex].xyz*(fraction*length(ray)*localMist*.025);
+        }
+        uniform vec3 skinCondition;
+        uniform vec4 vistaPlane[4],vistaAxis[4],seamAir[4];
+        uniform vec3 seamField[16];
+        uniform int firstHand;
+        uniform int vistaPass,vistaCount,hideWorldText;
+        uniform vec4 windowPlane[4],windowAxis[4];
+        uniform float windowRise[4];
+        uniform int windowPass,windowCount;
+        uniform float uDesaturate;
+        out vec4 frag;
+        // Smooth, unmistakable bullet-time desaturation with slight cool slate tint
+        // and preserved bright warm/golden weakpoint & spark pop.
+        vec3 applyBulletTimeGrade(vec3 col,float amount,bool preserveWarmPop){
+            float amt=clamp(amount,0.,1.);
+            if(amt<=.001)return col;
+            float strength=clamp(pow(amt,.68)*.92,0.,.92);
+            float luma=dot(col,vec3(.2126,.7152,.0722));
+            vec3 slate=vec3(luma)*vec3(.86,.94,1.06);
+            float eff=strength;
+            if(preserveWarmPop){
+                float warmGold=clamp((min(col.r,col.g*1.15)-col.b)*2.2,0.,1.)
+                              *smoothstep(.58,.92,max(col.r,col.g));
+                eff*=(1.-.55*warmGold);
+            }
+            return clamp(mix(col,slate,eff),0.,1.);
+        }
+        bool rayInWindow(vec4 plane,vec4 axis,float rise){
+            vec3 d=point-plane.xyz;
+            float depth=dot(d,axis.xyz);
+            if(depth<=.003)return false;
+            vec3 across=vec3(axis.z,0.,-axis.x);
+            float eyeSide=dot(plane.xyz-eye,axis.xyz);
+            vec3 crossing;
+            if(eyeSide>.001){
+                float t=eyeSide/(eyeSide+depth);
+                crossing=mix(eye,point,t)-plane.xyz;
+            }else if(eyeSide>-.045){
+                crossing=eye-plane.xyz;
+            }else{
+                return false;
+            }
+            float u=abs(dot(crossing,across))/max(plane.w,.001);
+            if(u>1.005 || crossing.y<-.005)return false;
+            float q=.5+.5*min(1.,u);
+            float archH=axis.w+rise*sqrt(max(0.,1.-q*q))/.8660254;
+            return crossing.y<=archH+.008;
+        }
+        void main(){
+            float seam=0.;
+            vec2 probeUV=vec2(0.);
+            int seamIndex=0;
+            if(vistaPass!=0){
+                int owner=-1;
+                float first=2.;
+                for(int i=0;i<vistaCount;++i){
+                    vec4 plane=vistaPlane[i],axis=vistaAxis[i];
+                    vec3 d=point-plane.xyz;
+                    float depth=dot(d,axis.xyz);
+                    vec3 across=vec3(axis.z,0.,-axis.x);
+                    if(depth>.003){
+                        float eyeSide=dot(plane.xyz-eye,axis.xyz);
+                        if(eyeSide>.001){
+                            float t=eyeSide/(eyeSide+depth);
+                            vec3 crossing=mix(eye,point,t)-plane.xyz;
+                            if(t>=0. && t<first && abs(dot(crossing,across))<=plane.w &&
+                               crossing.y>=-.015 && crossing.y<=axis.w){
+                                owner=i;first=t;
+                            }
+                        }else if(eyeSide>-.045){
+                            vec3 eyeRel=eye-plane.xyz;
+                            if(abs(dot(eyeRel,across))<=plane.w &&
+                               eyeRel.y>=-.015 && eyeRel.y<=axis.w && 0.<first){
+                                owner=i;first=0.;
+                            }
+                        }
+                    }
+                    if(vistaPass==1 || vistaPass==2+i){
+                        float lateral=dot(d,across);
+                        float weight=(1.-smoothstep(0.,1.4,abs(depth)))*(1.-smoothstep(plane.w,plane.w+.45,abs(lateral)));
+                        if(weight>seam){
+                            seam=weight;seamIndex=i;
+                            probeUV=clamp(vec2(.5+.5*lateral/plane.w,d.y/axis.w),0.,1.);
+                        }
+                    }
+                }
+                // A ray belongs to the first crossed doorway. The nearer
+                // jamb and all source geometry before that plane keep depth.
+                if((vistaPass==1 && owner>=0) || (vistaPass>=2 && owner!=vistaPass-2))discard;
+            }
+            if(windowPass!=0 && !(glow>=12.5 && glow<=15.5)){
+                bool inWin=false;
+                for(int i=0;i<4;++i){
+                    if(i>=windowCount)break;
+                    if(windowPass==1){
+                        if(rayInWindow(windowPlane[i],windowAxis[i],windowRise[i])){inWin=true;break;}
+                    }else if(windowPass==2+i){
+                        inWin=rayInWindow(windowPlane[i],windowAxis[i],windowRise[i]);
+                        break;
+                    }
+                }
+                if((windowPass==1 && inWin) || (windowPass>=2 && !inWin))discard;
+            }
+            if(glow>=12.5 && glow<=15.5){
+                // Dedicated volumetric light pass:
+                //   glow == 13 : Directional gothic window god-ray shaft (weather & lightning reactive)
+                //   glow == 14 : Omnidirectional 360-deg radial volumetric glow halo (zero directional beams)
+                //   glow == 15 : Spectral / Return Portal / Tombstone vertical light aura
+                // Immune to uRoomLightScale dark-room crushing and windowPass indoor discard.
+                bool isWindowBeam=glow<13.5;
+                bool isSpectralBeam=glow>14.5;
+                vec3 viewVec=eye-point;
+                float viewDist=length(viewVec);
+                vec3 viewDir=viewVec*inversesqrt(max(viewDist*viewDist,1e-8));
+                vec3 nDir=normal*inversesqrt(max(dot(normal,normal),1e-12));
+                float ndotv=abs(dot(nDir,viewDir));
+                vec3 beamCol=tint;
+                float intensity=0.;
+                float maxAlpha=.62;
+                float coreBoost=0.;
+                if(!isWindowBeam && !isSpectralBeam){
+                    // Omnidirectional 360-degree radial volumetric haze halo centered at uv = (0.5, 0.5).
+                    // Smooth Gaussian/cubic radial falloff hits exact 0.0 at r = 0.5 (inscribed circle)
+                    // so quad borders & corners are 100% invisible from every 3D viewing angle.
+                    float rDist=length(uv-vec2(.5))*2.;
+                    if(rDist>=1.)discard;
+                    float uEdge=1.-rDist;
+                    float edgeMask=uEdge*uEdge*(3.-2.*uEdge);
+                    float coreGlow=exp(-rDist*rDist*6.8);
+                    float outerHaze=exp(-rDist*rDist*2.1)*.56;
+                    float radialFalloff=(coreGlow+outerHaze)*edgeMask;
+                    // Spherical-5-design isotropic view softness (6 icosahedral planes sum to ~1.70
+                    // across all 3D angles, while edge-on planes vanish smoothly as ndotv^2.5 -> 0).
+                    float viewSoft=pow(clamp(ndotv,0.,1.),2.5);
+                    // Near-eye comfort fade so holding a Pilgrim Lantern near the VR headset stays silky.
+                    float eyeFade=smoothstep(.07,.36,viewDist);
+                    // Subtle warm flame breathing + fine floating embers/dust inside the haze sphere.
+                    vec3 motePos=point*vec3(5.2,4.6,5.2)+vec3(mistClock*.16,-mistClock*.34,-mistClock*.12);
+                    float waveA=sin(motePos.x*1.9+sin(motePos.z*1.4+mistClock*.45));
+                    float waveB=sin(motePos.y*2.2-cos(motePos.x*1.6-mistClock*.38));
+                    float waveC=sin(motePos.z*1.8+sin(motePos.y*1.5+mistClock*.32));
+                    float moteSpark=pow(clamp(.5+.5*waveA*waveB*waveC,0.,1.),7.);
+                    float breathe=.92+.08*sin(mistClock*3.1+point.x*1.9+point.z*2.3);
+                    float dustMod=.90+.10*sin(point.y*4.-mistClock*1.4+point.x*2.1)+.36*moteSpark*(1.-rDist*.65);
+                    intensity=radialFalloff*viewSoft*eyeFade*breathe*dustMod*.22;
+                    maxAlpha=.34;
+                    coreBoost=coreGlow;
+                }else{
+                    // Smooth view-angle Fresnel edge falloff removes hard polygon knife-edges
+                    // on closed frustums/cylinders and softens grazing crossed planes.
+                    float fresnelExp=isWindowBeam?2.75:1.80;
+                    float fresnel=pow(clamp(ndotv,0.,1.),fresnelExp);
+                    // Transverse cross-section softness: uv.x == 0.5 is bright core (1.0),
+                    // uv.x == 0.0 / 1.0 fades smoothly to 0.0 (closed frustums pass uv.x = 0.5).
+                    float crossEdge=sin(clamp(uv.x,0.,1.)*3.14159265);
+                    float radial=smoothstep(0.,1.,crossEdge*crossEdge);
+                    // Axial source-to-floor fade: soft entry near aperture, graceful decay to tip.
+                    float axialT=clamp(uv.y,0.,1.);
+                    float entryFade=smoothstep(0.,isWindowBeam?.16:.075,axialT);
+                    float tailFade=pow(1.-axialT,isWindowBeam?1.55:1.30);
+                    // Near-eye comfort fade so walking through a shaft in VR never blinds the player.
+                    float eyeFade=smoothstep(.08,.44,viewDist);
+                    // Subtle animated drifting dust motes and soft volumetric shimmer inside the shaft.
+                    vec3 motePos=point*vec3(4.2,3.4,4.2)+vec3(mistClock*.18,isSpectralBeam?-mistClock*.85:mistClock*.22,-mistClock*.14);
+                    float waveA=sin(motePos.x*1.7+sin(motePos.z*1.3+mistClock*.4));
+                    float waveB=sin(motePos.y*2.1-cos(motePos.x*1.5-mistClock*.35));
+                    float waveC=sin(motePos.z*1.9+sin(motePos.y*1.4+mistClock*.3));
+                    float moteSpark=pow(clamp(.5+.5*waveA*waveB*waveC,0.,1.),6.);
+                    float moteField=.84+.16*sin(point.y*3.2+mistClock*(isSpectralBeam?-3.2:.9)+point.x*1.7-point.z*1.5)+.42*moteSpark;
+                    intensity=fresnel*radial*entryFade*tailFade*eyeFade*moteField;
+                    if(isWindowBeam){
+                        // Calibrated for multi-layer additive window shafts (outer sheath + inner core
+                        // + crossed ribbons) so stained glass, jagged shards & skyline stay crisp behind rays.
+                        float weatherBoost=(uWeather.y<.5)?1.02:(abs(uWeather.y-1.)<.5?(.82+.68*clamp(uWeather.x,0.,1.)):.96);
+                        if(abs(uWeather.y-1.)<.5 && uWeather.x>.001){
+                            beamCol=mix(beamCol,vec3(.82,.92,1.),clamp(uWeather.x*.75,0.,1.));
+                        }
+                        intensity*=weatherBoost*.14;
+                        maxAlpha=.20;
+                    }else{
+                        float band=.78+.22*sin(axialT*18.849556-mistClock*4.6+point.x*2.4+point.z*2.4);
+                        intensity*=band*.44;
+                        maxAlpha=.36;
+                    }
+                }
+                float distSoft=exp(-max(0.,viewDist-14.)*.06);
+                float alpha=clamp(intensity*distSoft,0.,maxAlpha);
+                if(alpha<.004)discard;
+                vec3 litBeam=isWindowBeam
+                    ? beamCol*(.55+.35*intensity)
+                    : (isSpectralBeam ? beamCol*(.66+.55*intensity) : beamCol*(.72+.42*coreBoost));
+                vec3 display=applyBulletTimeGrade(pow(clamp(litBeam,0.,1.),vec3(1./2.2)),uDesaturate*.75,true);
+                frag=vec4(display,alpha);
+                return;
+            }
+            if(architecture!=0 && abs(glow-9.)<.5){
+                // Subtle atmospheric electrical charge suspended in gravity-shifted air:
+                // delicate crackling pale-blue/teal micro-arcs and drifting ionized motes.
+                float phase=uv.x*6.2831853;
+                float cell=floor(point.x*3.1)+floor(point.y*3.7)*13.+floor(point.z*3.1)*29.;
+                float t=mistClock*12.+phase+cell*1.17;
+                float wave=.5+.5*sin(t);
+                float crackle=pow(max(0.,sin(t*2.1+sin(t*.73)*2.1)),5.);
+                float sparkle=.36+.28*wave+.78*crackle;
+                float distFade=exp(-length(point-eye)*.08);
+                vec3 charge=tint*sparkle*distFade;
+                vec3 display=applyBulletTimeGrade(pow(clamp(charge,0.,1.),vec3(1./2.2)),uDesaturate*.70,false);
+                frag=vec4(display,clamp((.24+.48*crackle+.14*wave)*distFade,0.,.88));
+                return;
+            }
+            if(architecture!=0 && abs(glow-10.)<.5){
+                // Active forked sky lightning bolt (RainyStorm only, flashes on strike).
+                if(uWeather.x<=.02 || abs(uWeather.y-1.)>.5)discard;
+                float boltParity=step(.5,uv.x);
+                float strikeParity=mod(floor(uWeather.z+.5),2.);
+                if(abs(boltParity-strikeParity)>.25)discard;
+                float core=step(.5,uv.y);
+                float alpha=clamp(uWeather.x*(core>.5?1.35:.62),0.,1.);
+                vec3 boltCol=mix(vec3(.56,.78,1.),vec3(1.,1.,1.),core)*(core>.5?(1.25+1.65*uWeather.x):(.68+.95*uWeather.x));
+                vec3 display=applyBulletTimeGrade(pow(clamp(boltCol,0.,1.),vec3(1./2.2)),uDesaturate*.60,false);
+                frag=vec4(display,alpha);
+                return;
+            }
+            if(architecture!=0 && abs(glow-11.)<.5){
+                // Fine high-altitude multi-layer slanting rain needles (RainyStorm only, brightens on lightning flash).
+                if(abs(uWeather.y-1.)>.5)discard;
+                float ringPhase=tint.r*37.;
+                float lane1=uv.x*56.+ringPhase;
+                float colId1=floor(lane1);
+                float h1=fract(sin(colId1*127.1+31.7)*43758.5453);
+                float h2=fract(sin(colId1*269.5+18.3)*43758.5453);
+                float yCoord1=uv.y*(18.+10.*h2)+mistClock*(9.5+6.5*h1)+h1*17.3;
+                float dropY1=fract(yCoord1);
+                float cellY1=floor(yCoord1);
+                float gate1=step(.30,fract(sin(colId1*91.7+cellY1*43.3)*43758.5453));
+                float jitter1=(fract(sin(colId1*53.1+cellY1*19.7)*43758.5453)-.5)*.48;
+                float streak1=smoothstep(0.,.045,dropY1)*(1.-smoothstep(.18,.44,dropY1));
+                float thin1=1.-smoothstep(.022,.075,abs(fract(lane1)-.5-jitter1));
+
+                float lane2=uv.x*92.+ringPhase*1.7+13.7;
+                float colId2=floor(lane2);
+                float h3=fract(sin(colId2*193.3+47.1)*43758.5453);
+                float h4=fract(sin(colId2*311.7+11.9)*43758.5453);
+                float yCoord2=uv.y*(26.+12.*h4)+mistClock*(12.5+7.5*h3)+h3*29.1;
+                float dropY2=fract(yCoord2);
+                float cellY2=floor(yCoord2);
+                float gate2=step(.38,fract(sin(colId2*71.3+cellY2*59.1)*43758.5453));
+                float jitter2=(fract(sin(colId2*37.9+cellY2*23.3)*43758.5453)-.5)*.44;
+                float streak2=smoothstep(0.,.04,dropY2)*(1.-smoothstep(.16,.38,dropY2));
+                float thin2=1.-smoothstep(.020,.072,abs(fract(lane2)-.5-jitter2));
+
+                float vFade=smoothstep(0.,.06,uv.y)*smoothstep(1.,.78,uv.y);
+                float rain=clamp(streak1*thin1*gate1+.52*streak2*thin2*gate2,0.,1.);
+                float alpha=rain*vFade*(.30+.44*uWeather.x);
+                if(alpha<.025)discard;
+                vec3 rainCol=mix(tint,vec3(.86,.93,1.),clamp(.15+uWeather.x*.95,0.,1.));
+                vec3 display=applyBulletTimeGrade(pow(clamp(rainCol,0.,1.),vec3(1./2.2)),uDesaturate*.75,false);
+                frag=vec4(display,clamp(alpha,0.,.72));
+                return;
+            }
+            if(architecture!=0 && abs(glow-12.)<.5){
+                // Soft atmospheric horizon mist veil (MistyDay only).
+                if(uWeather.y>.5)discard;
+                float vFade=smoothstep(0.,.22,uv.y)*(1.-smoothstep(.45,1.,uv.y));
+                float drift=.85+.15*sin(uv.x*18.849556+mistClock*.75+uv.y*4.);
+                float alpha=vFade*drift*.38;
+                if(alpha<.02)discard;
+                vec3 display=applyBulletTimeGrade(pow(clamp(tint,0.,1.),vec3(1./2.2)),uDesaturate*.70,false);
+                frag=vec4(display,clamp(alpha,0.,.62));
+                return;
+            }
+            if(glow<0.){
+                if(hideWorldText!=0)discard;
+                if(architecture!=0 && gl_FrontFacing)discard;
+                float layer=-1.-glow;
+                vec2 cover=texture(glyphAtlas,vec3(uv,layer)).rg;
+                if(cover.g<.004)discard;
+                vec3 face=tint*mix(vec3(1.,.97,.84),vec3(1.,.81,.48),smoothstep(.16,.50,uv.y));
+                // Coverage and opaque fill were filtered together. Keep the
+                // outline and face in one sample, on the same depth plane.
+                frag=vec4(mix(vec3(.055,.025,.04),face,cover.r/cover.g),cover.g);
+                return;
+            }
+            vec4 texel=vec4(1);
+            if(painted==8){
+                // Gothic translucent spectral phantom wall locking the encounter perimeter.
+                float shimmer=.78+.22*sin(point.y*7.5-mistClock*4.2+point.x*2.1+point.z*2.1);
+                float verticalFade=smoothstep(0.,.16,uv.y)*(1.-smoothstep(.74,1.,uv.y));
+                float rib=smoothstep(.82,.96,abs(sin(uv.x*3.14159265*6.)));
+                vec3 spectral=applyBulletTimeGrade(tint*(.85+.40*rib)*shimmer,uDesaturate*.70,false);
+                float alpha=clamp(glow*(.24+.32*rib)*(.45+.55*verticalFade),0.,.72);
+                frag=vec4(spectral,alpha);
+                return;
+            }
+            if(painted==6){
+                texel=texture(atlas,uv);
+                if(texel.a<.025)discard;
+                // The spark and rune rows emit light. Ichor and smoke
+                // attenuate the scene behind them using regular coverage.
+                bool additive=uv.y<.25 || uv.y>=.75;
+                vec3 fxColor=applyBulletTimeGrade(texel.rgb*tint,uDesaturate,true);
+                frag=vec4(fxColor*texel.a,additive?0.:texel.a);
+                return;
+            }
+            bool pistol=glow>=64.;
+            if(pistol){
+                vec2 scale=pistolUvScale();
+                texel=textureGrad(pistolAlbedo,pistolUV(uv,glow),dFdx(uv)*scale,dFdy(uv)*scale);
+            }else if(glow>=16. && (painted==1 || painted==3)){
+                int tile=int(glow)-16;
+                vec2 cell=vec2(tile%4,tile/4)*128.;
+                vec2 wrapped=(cell+6.+fract(uv)*116.)/512.;
+                texel=textureGrad(atlas,wrapped,dFdx(uv)*(116./512.),dFdy(uv)*(116./512.));
+            }else if(painted!=0)texel=texture(atlas,uv);
+            bool sprite=painted==2;
+            if((sprite && texel.a<.025) || (painted==7 && texel.a<.5))discard;
+            float flashScale=mix(uRoomLightScale,max(uRoomLightScale,.88),clamp(uWeather.x,0.,1.));
+            float emissionScale=uWeather.w>.5?1.:flashScale;
+            float emission=sprite?glow*texture(emissionAtlas,uv).r:
+                glow==3.0?(architecture!=0?texture(emissionAtlas,uv).r*emissionScale:1.):0.;
+            #if (TISSUE_GOURAUD & 4)
+            if(painted==3 && (glow==4. || glow==5.))texel.rgb=tissuePaint(texel.rgb,texel.a);
+            #endif
+            if(painted==5 && (uv.y<255./512. || uv.y>260./512.)){
+                float relief=(texture(surfaceORM,uv).a-128./255.)*2.;
+                float vein=max(relief,0.);
+                float crease=max(-relief,0.);
+                texel.rgb*=mix(vec3(1.),vec3(1.03,.86,.56),skinCondition.y);
+                texel.rgb=mix(texel.rgb,vec3(.84,.80,.78),skinCondition.z*.46);
+                texel.rgb*=1.-skinCondition.z*crease*vec3(.45,.55,.51);
+                texel.rgb=mix(texel.rgb,vec3(.22,.12,.34),vein*skinCondition.x*.94);
+            }
+            vec3 surface=tint*pow(texel.rgb,vec3(2.2));
+            vec3 energy=illumination;
+            // Vellum catches a little of its own luminous writing dye.
+            // This keeps both ink tones readable when the pack lamp is off.
+            if(glow==7.)energy=max(energy,vec3(.43,.40,.34));
+            if(architecture!=0){
+                // Each RGB layer holds three fixture transfer values. A lightning
+                // flash or a flickering candle can change colour after the bake.
+                for(int base=0;base<bakedCount;base+=3){
+                    vec3 weights=texture(transferAtlas,vec3(bakeUV,float(base/3))).rgb;
+                    for(int c=0;c<3;++c)if(base+c<bakedCount)energy+=weights[c]*stoneFacing[base/3][c]*dlColour[base+c].xyz*flashScale;
+                }
+                // The two charts share four fixture samples on the opening.
+                // Fade to this field before adding the head-tracked lamps.
+                // Narrow moving cones can fall entirely inside a long wall triangle.
+                for(int i=bakedCount;i<firstHand;++i){
+                    vec3 ray;
+                    float weight=sourceWeight(i,point,ray);
+                    energy+=dlColour[i].xyz*(weight*stoneFacing[i/3][i%3]*flashScale);
+                }
+                if(seam>0.){
+                    vec3 sill=mix(seamField[seamIndex*4+0],seamField[seamIndex*4+1],probeUV.x);
+                    vec3 lintel=mix(seamField[seamIndex*4+2],seamField[seamIndex*4+3],probeUV.x);
+                    energy=mix(energy,mix(sill,lintel,probeUV.y)*flashScale*(.68+.32*max(0.,normalize(normal).y)),seam);
+                }
+                for(int i=firstHand;i<dlCount;++i){
+                    vec3 ray;
+                    float weight=sourceWeight(i,point,ray);
+                    float facing=mix(stoneFacing[i/3][i%3],diffuseFacing(normalize(normal),ray),seam);
+                    energy+=dlColour[i].xyz*(weight*facing);
+                }
+            }
+            vec3 lit=surface*(energy+emission);
+            if(dungeon!=0 && uWeather.w>.5){
+                vec3 toPt=point-eye;
+                float dist=length(toPt);
+                vec3 skyDir=toPt*inversesqrt(max(dist*dist,1e-8));
+                if(abs(uWeather.y-1.)<.5 && uWeather.x>.001){
+                    // RainyStorm sheet-lightning cloud flash & cool-white skyline surge.
+                    float elev=clamp(skyDir.y*1.5+.28,0.,1.);
+                    float flashAz=uWeather.z*1.5707963+.45;
+                    vec2 horiz=skyDir.xz;
+                    float hLen=length(horiz);
+                    vec2 hDir=hLen>1e-4?horiz/hLen:vec2(1.,0.);
+                    float dirGlow=.58+.42*max(0.,dot(hDir,vec2(cos(flashAz),sin(flashAz))));
+                    if(abs(glow-3.)<.5){
+                        lit+=vec3(.50,.66,.95)*uWeather.x*(.48+.72*elev)*dirGlow;
+                    }else{
+                        lit+=surface*vec3(.78,.94,1.25)*uWeather.x*(.45+.55*dirGlow);
+                    }
+                }else if(uWeather.y<.5){
+                    // MistyDay atmospheric horizon haze shrouding mid and far gothic spires.
+                    float mistT=clamp((dist-5.5)/24.,0.,.74);
+                    float horizonBand=1.-smoothstep(.16,.60,skyDir.y);
+                    vec3 dayMist=vec3(.58,.64,.70);
+                    lit=mix(lit,dayMist,mistT*(.32+.68*horizonBand));
+                }
+            }
+            if((pistol || (painted>=3 && painted<=5 && glow<16.)) && dungeon!=0){
+                vec2 finish=pistol?textureGrad(pistolORM,pistolUV(uv,glow),
+                                  dFdx(uv)*pistolUvScale(),dFdy(uv)*pistolUvScale()).gb:texture(surfaceORM,uv).gb;
+                lit+=specular*mix(vec3(.075),surface,finish.y);
+                vec3 viewDir=normalize(eye-point);
+                vec3 reflected=reflect(-viewDir,normalize(normal));
+                float fresnel=pow(1.-max(dot(normalize(normal),viewDir),0.),5.);
+                vec3 f0=mix(vec3(.04),surface,finish.y);
+                lit+=probeReflection(reflected,finish.x)*mix(f0,vec3(1.),fresnel)*(.35*(1.-.65*finish.x))*uRoomLightScale;
+                #if ORGANIC_MODE
+                float mask=painted==3 && !pistol?organicMask(uv):0.;
+                float magnitude=length(lightMoment);
+                if(mask>0. && magnitude>.0001){
+                    // Conflicting lights cancel smoothly instead of switching highlights.
+                    vec3 keyColor=organicEnergy*min(1.,magnitude/max(.0001,dot(organicEnergy,vec3(.2126,.7152,.0722))));
+                    vec3 viewLine=eye-point;
+                    vec3 viewDir=viewLine*inversesqrt(max(dot(viewLine,viewLine),1e-8));
+                    #if ORGANIC_MODE==1
+                    lit=organicWrap(lit,surface,normalize(normal),viewDir,lightMoment/magnitude,keyColor,finish.x,finish.y,mask);
+                    #else
+                    lit=organicSheen(lit,surface,normalize(normal),viewDir,lightMoment/magnitude,keyColor,finish.x,finish.y,mask);
+                    #endif
+                }
+                #endif
+            }
+            if(dungeon!=0){
+                float localMist=max(0.,uMistDensity);
+                // Dry rooms (uMistDensity == 0) have ZERO mist, ZERO fog washout,
+                // and ZERO volumetric lantern glare so the Pilgrim Lantern cuts crisp clear air.
+                // Rare damp/flooded pockets (uMistDensity > 0) keep subtle floor-hugging mist.
+                if(localMist>.0001){
+                    vec3 ray=point-eye;
+                    float dist=length(ray);
+                    float base=mix(fogBase,vistaPlane[seamIndex].y,seam);
+                    float opticalDepth=localMist*(.04+.14*lowMist(base))*dist;
+                    vec3 fogTint=mix(dlFog,seamAir[seamIndex].rgb,seam)*clamp(uRoomLightScale,.02,1.25);
+                    vec3 mistColor=mix(fogTint,max(fogTint,vec3(.04,.06,.08)*clamp(uRoomLightScale,.02,1.0)),
+                                       clamp(localMist*1.8,0.,1.));
+                    lit=mix(mistColor,lit,exp(-opticalDepth))
+                        +windowAir(ray)+beamAir(ray);
+                }
+                // Atmospheric distant fog-of-war: immediate adjacent rooms stay
+                // crisp and clear while distant multi-hop vistas smoothly shroud
+                // into dark dungeon mist instead of ending at a sudden black wall.
+                if(uDistantFog.w>.5){
+                    float dist=length(point-eye);
+                    float farDist=max(0.,dist-uDistantFog.x);
+                    if(farDist>0.){
+                        float haze=(1.-exp(-farDist*uDistantFog.y))*uDistantFog.z;
+                        vec3 baseFog=mix(dlFog,seamAir[seamIndex].rgb,seam);
+                        vec3 mistTone=max(baseFog*1.55,vec3(.018,.024,.034))*clamp(uRoomLightScale,.22,1.15);
+                        lit=mix(lit,mistTone,haze);
+                    }
+                }
+            }
+            vec3 display=applyBulletTimeGrade(pow(clamp(lit,0.,1.),vec3(1./2.2)),uDesaturate,true);
+            // RGB555 output with ordered dithering in display space.
+            const int bayer[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
+            ivec2 pixel=ivec2(gl_FragCoord.xy)&ivec2(3);
+            float threshold=(float(bayer[pixel.y*4+pixel.x])+.5)/16.;
+            frag=vec4(floor(display*31.+threshold)/31.,sprite?texel.a:1.);
+        })";
+    return {vertex,fragment};
+}
+
+#ifndef VESPER_CONTROLS_GL_SHADERS_ONLY
 class ControlsGL {
     GLuint program{}, vao{}, buffer{};
     // Slots match ControlsScene::batches. A zero texture selects flat vertex colour.
@@ -148,10 +803,16 @@ class ControlsGL {
         relicTextures.emplace(name,id);return id;
     }
 public:
+    using ShaderSources = ControlsShaderSources;
+    static ShaderSources buildShaderSources(bool gles,int study,int treatments) {
+        return buildControlsShaderSources(gles,study,treatments);
+    }
     explicit ControlsGL(const std::filesystem::path& root,OrganicShading mode=OrganicShading::Gouraud):root(root) {
 #ifdef __ANDROID__
+        constexpr bool kUseGles=true;
         constexpr char preamble[]="#version 300 es\nprecision highp float;\nprecision highp int;\n";
 #else
+        constexpr bool kUseGles=false;
         constexpr char preamble[]="#version 330 core\n";
 #endif
         // Keep the historical fragment studies and an untreated Gouraud comparison available.
@@ -164,664 +825,9 @@ public:
             case OrganicShading::Paint: treatments=4; break;
             default: break;
         }
-        const auto shaderBase=std::string(preamble)+"#define ORGANIC_MODE "+std::to_string(study)
-            +"\n#define TISSUE_GOURAUD "+std::to_string(treatments)+"\n"+dungeonLightingGLSL;
-        // Final pistol VCR materials start at 64; keep the original repeating
-        // UVs in each 256-pixel tile with 16 pixels of wrap padding per edge.
-        const std::string pistolMaterials=R"(
-            uniform sampler2D pistolAlbedo,pistolORM;
-            vec2 pistolUvScale(){
-                vec2 size=vec2(textureSize(pistolORM,0));
-                return (256./288.)/vec2(8.,8.*size.y/size.x);
-            }
-            vec2 pistolUV(vec2 st,float material){
-                int slot=int(material)-64;
-                vec2 tile=vec2(slot%8,slot/8);
-                return (tile*(288./256.)+(16./256.)+fract(st))*pistolUvScale();
-            }
-        )";
-        const std::string vertex=shaderBase+pistolMaterials+membraneLightGLSL+R"(
-            layout(location=0) in vec3 world;
-            layout(location=1) in vec3 color;
-            layout(location=2) in vec2 texcoord;
-            layout(location=3) in float material;
-            layout(location=4) in vec3 cornerNormal;
-            layout(location=5) in vec2 lightmapCoord;
-            flat out float glow;
-            uniform mat4 vp; uniform int painted,dungeon,architecture,firstHand;
-            uniform float uRoomLightScale;
-            uniform vec4 uWeather;
-            uniform vec3 eye; uniform sampler2D surfaceORM;
-            out vec3 tint,point,illumination,specular,normal;
-            out vec2 uv,bakeUV;
-            out vec3 stoneFacing[4];
-            #if ORGANIC_MODE
-            out vec3 lightMoment,organicEnergy;
-            #endif
-            void main(){
-                glow=material;tint=color;point=world;uv=texcoord;bakeUV=lightmapCoord;
-                gl_Position=vp*vec4(world,1);
-                if(material<0.)return; // Bitmap lettering has its own unlit fragment path.
-                vec3 viewLine=eye-world;
-                vec3 viewDir=viewLine*inversesqrt(max(dot(viewLine,viewLine),1e-8));
-                float cn2=dot(cornerNormal,cornerNormal);
-                normal=cn2>1e-12?cornerNormal*inversesqrt(cn2):vec3(0.,1.,0.);
-                if(dot(normal,viewDir)<0.)normal=-normal;
-                specular=vec3(0);
-                #if ORGANIC_MODE
-                lightMoment=vec3(0);organicEnergy=vec3(0);
-                #endif
-                if(material>=12.5 && material<=15.5){
-                    illumination=vec3(0);
-                    return;
-                }
-                if(dungeon==0){
-                    illumination=vec3(.70+.30*abs(dot(normal,normalize(vec3(-.4,.8,.5)))));
-                    return;
-                }
-                float flashScale=mix(uRoomLightScale,max(uRoomLightScale,.88),clamp(uWeather.x,0.,1.));
-                illumination=dlAmbient*flashScale*(.68+.32*max(0.,normal.y));
-                if(uWeather.x>.001 && abs(uWeather.y-1.)<.5 && uWeather.w>.5){
-                    illumination+=vec3(.45,.58,.86)*uWeather.x*(.45+.55*max(0.,normal.y));
-                }
-                if(architecture!=0){
-                    // The shadow atlas carries visibility and range. Interpolate
-                    // the angular response across shallow bends in ribs and arches.
-                    for(int i=0;i<dlCount;++i){
-                        vec3 delta=world-dlPosition[i].xyz;
-                        vec3 ray=delta*inversesqrt(max(dot(delta,delta),1e-8));
-                        stoneFacing[i/3][i%3]=diffuseFacing(normal,ray);
-                    }
-                    return;
-                }
-                bool pistol=material>=64.;
-                bool hasFinish=pistol || (painted>=3 && painted<=5 && material<16.);
-                float gloss=pistol?1.-textureLod(pistolORM,pistolUV(texcoord,material),0.).g:
-                            hasFinish?1.-textureLod(surfaceORM,texcoord,0.).g:0.;
-                float exponent=mix(5.,80.,gloss*gloss);
-                for(int i=0;i<dlCount;++i){
-                    vec3 ray;
-                    float lightScale=(i<firstHand)?flashScale:1.;
-                    vec3 light=dlColour[i].xyz*(sourceWeight(i,world,ray)*lightScale);
-                    #if ORGANIC_MODE
-                    if(hasFinish){
-                        lightMoment-=ray*dot(light,vec3(.2126,.7152,.0722));
-                        organicEnergy+=light;
-                    }
-                    #endif
-                    illumination+=light*diffuseFacing(normal,ray);
-                    #if (TISSUE_GOURAUD & 2)
-                    if(painted==3 && material==5.)
-                        illumination+=membraneTransmission(normal,viewDir,-ray,light);
-                    #endif
-                    if(hasFinish){
-                        vec3 h=viewDir-ray;
-                        float peak=max(0.,dot(normal,h)*inversesqrt(max(dot(h,h),1e-8)));
-                        float facing=max(0.,dot(normal,-ray));
-                        float highlight=gloss*facing*pow(peak,exponent);
-                        #if (TISSUE_GOURAUD & 1)
-                        // A broad dielectric reflection remains visible across sparse flesh vertices.
-                        if(painted==3 && (material==4. || material==6.)){
-                            float grazing=1.-clamp(dot(normal,viewDir),0.,1.);
-                            highlight+=facing*(.80+.60*grazing*grazing)*pow(peak,6.);
-                        }
-                        #endif
-                        specular+=light*highlight;
-                    }
-                }
-            })";
-        const auto vs=shader(GL_VERTEX_SHADER,vertex.c_str());
-        const std::string fragment=shaderBase+pistolMaterials+organicWrapGLSL+organicSheenGLSL+tissuePaintGLSL+materialResponseGLSL+R"(
-            in vec3 tint,point,illumination,specular,normal;
-            in vec2 uv,bakeUV; flat in float glow;
-            in vec3 stoneFacing[4];
-            #if ORGANIC_MODE
-            in vec3 lightMoment,organicEnergy;
-            // ward_detail.png and ward_orm.png share this 4x4 material layout.
-            float organicMask(vec2 st){
-                ivec2 cell=clamp(ivec2(floor(st*4.)),ivec2(0),ivec2(3));
-                int tile=cell.x+4*cell.y;
-                if(tile==2 || tile==4 || tile==5 || tile==10 || tile==11)return 1.; // bone, hide, blood, wax, scales
-                return tile==13?.55:0.; // tanned leather
-            }
-            #endif
-            uniform sampler2D atlas, emissionAtlas, surfaceORM;
-            uniform highp sampler2DArray transferAtlas, glyphAtlas;
-            uniform int painted,dungeon,architecture; uniform vec3 eye;
-            uniform int shaftIndex, beamIndex;
-            uniform float fogBase;
-            uniform float mistClock;
-            uniform float uMistDensity, uRoomLightScale;
-            uniform vec4 uDistantFog;
-            uniform vec4 uWeather;
-            // Analytic line integral of a soft ellipsoid's density (1-r²).
-            // Clip at opaque scene depth; both eyes see the same world volume.
-            float airChord(vec3 start,vec3 travel){
-                float a=max(.000001,dot(travel,travel));
-                float mid=-dot(start,travel)/a;
-                vec3 nearest=start+travel*mid;
-                float density=1.-dot(nearest,nearest);
-                if(density<=0.)return 0.;
-                float radius=sqrt(density/a);
-                float lo=clamp(mid-radius,0.,1.)-mid;
-                float hi=clamp(mid+radius,0.,1.)-mid;
-                return max(0.,(hi-lo)*(density-a*(hi*hi+lo*hi+lo*lo)/3.));
-            }
-            vec3 windowAir(vec3 airRay){
-                float localMist=max(0.,uMistDensity);
-                if(shaftIndex<0 || localMist<=.0001)return vec3(0);
-                vec3 source=dlPosition[shaftIndex].xyz;
-                vec3 axis=normalize(dlDirection[shaftIndex].xyz+vec3(0,-.46,0));
-                vec3 side=abs(axis.y)>.999 ? vec3(1,0,0) : normalize(vec3(axis.z,0.,-axis.x));
-                vec3 up=cross(side,axis);
-                mat3 basis=transpose(mat3(side/.31,up/.48,axis/1.48));
-                vec3 centre=source+axis*1.52;
-                float shaft=airChord(basis*(eye-centre),basis*airRay);
-                vec3 low=source+axis*2.36+side*(.12*sin(mistClock+source.x));
-                vec3 scales=vec3(1.05,.19,1.12);
-                float mist=airChord((eye-low)/scales,airRay/scales);
-                float stormSurge=(abs(uWeather.y-1.)<.5)?(1.+1.8*clamp(uWeather.x,0.,1.)):1.;
-                return dlColour[shaftIndex].xyz*(shaft*.22+mist*.08)*length(airRay)*min(.10,localMist*.25)*max(uRoomLightScale,.45)*stormSurge;
-            }
-            // Integrate a knee-high bank along the visible segment, including
-            // horizontal sightlines and stairs that pass through the layer.
-            float layerPrimitive(float h){
-                float t=clamp(h,0.,1.);
-                return min(h,0.)+t*(1.-.5*t);
-            }
-            float lowMist(float base){
-                float a=(eye.y-base)/.85;
-                float b=(point.y-base)/.85;
-                if(abs(b-a)<.001)return clamp(1.-.5*(a+b),0.,1.);
-                return clamp((layerPrimitive(b)-layerPrimitive(a))/(b-a),0.,1.);
-            }
-            vec3 beamAir(vec3 ray){
-                float localMist=max(0.,uMistDensity);
-                if(beamIndex<0 || localMist<=.0001)return vec3(0);
-                vec3 axis=dlDirection[beamIndex].xyz;
-                vec3 origin=dlPosition[beamIndex].xyz;
-                float reach=dlPosition[beamIndex].w*.61;
-                vec3 relative=eye-origin-axis*(reach*.51);
-                float along=dot(relative,axis),advance=dot(ray,axis);
-                // Stretch the ellipsoid down the shutter axis. Keep the
-                // near quarter narrow so the lamp does not put a halo on the hand.
-                float width=.13*reach;
-                vec3 start=(relative-axis*along)/width+axis*(along/(reach*.50));
-                vec3 travel=(ray-axis*advance)/width+axis*(advance/(reach*.50));
-                float fraction=airChord(start,travel);
-                // Keep volumetric glare ultra-subtle even inside damp pockets so
-                // the Pilgrim Lantern illuminates cleanly instead of blinding.
-                return dlColour[beamIndex].xyz*(fraction*length(ray)*localMist*.025);
-            }
-            uniform vec3 skinCondition;
-            uniform vec4 vistaPlane[4],vistaAxis[4],seamAir[4];
-            uniform vec3 seamField[16];
-            uniform int firstHand;
-            uniform int vistaPass,vistaCount,hideWorldText;
-            uniform vec4 windowPlane[4],windowAxis[4];
-            uniform float windowRise[4];
-            uniform int windowPass,windowCount;
-            uniform float uDesaturate;
-            out vec4 frag;
-            bool rayInWindow(vec4 plane,vec4 axis,float rise){
-                vec3 d=point-plane.xyz;
-                float depth=dot(d,axis.xyz);
-                if(depth<=.003)return false;
-                vec3 across=vec3(axis.z,0.,-axis.x);
-                float eyeSide=dot(plane.xyz-eye,axis.xyz);
-                vec3 crossing;
-                if(eyeSide>.001){
-                    float t=eyeSide/(eyeSide+depth);
-                    crossing=mix(eye,point,t)-plane.xyz;
-                }else if(eyeSide>-.045){
-                    crossing=eye-plane.xyz;
-                }else{
-                    return false;
-                }
-                float u=abs(dot(crossing,across))/max(plane.w,.001);
-                if(u>1.005 || crossing.y<-.005)return false;
-                float q=.5+.5*min(1.,u);
-                float archH=axis.w+rise*sqrt(max(0.,1.-q*q))/.8660254;
-                return crossing.y<=archH+.008;
-            }
-            void main(){
-                float seam=0.;
-                vec2 probeUV=vec2(0.);
-                int seamIndex=0;
-                if(vistaPass!=0){
-                    int owner=-1;
-                    float first=2.;
-                    for(int i=0;i<vistaCount;++i){
-                        vec4 plane=vistaPlane[i],axis=vistaAxis[i];
-                        vec3 d=point-plane.xyz;
-                        float depth=dot(d,axis.xyz);
-                        vec3 across=vec3(axis.z,0.,-axis.x);
-                        if(depth>.003){
-                            float eyeSide=dot(plane.xyz-eye,axis.xyz);
-                            if(eyeSide>.001){
-                                float t=eyeSide/(eyeSide+depth);
-                                vec3 crossing=mix(eye,point,t)-plane.xyz;
-                                if(t>=0. && t<first && abs(dot(crossing,across))<=plane.w &&
-                                   crossing.y>=-.015 && crossing.y<=axis.w){
-                                    owner=i;first=t;
-                                }
-                            }else if(eyeSide>-.045){
-                                vec3 eyeRel=eye-plane.xyz;
-                                if(abs(dot(eyeRel,across))<=plane.w &&
-                                   eyeRel.y>=-.015 && eyeRel.y<=axis.w && 0.<first){
-                                    owner=i;first=0.;
-                                }
-                            }
-                        }
-                        if(vistaPass==1 || vistaPass==2+i){
-                            float lateral=dot(d,across);
-                            float weight=(1.-smoothstep(0.,1.4,abs(depth)))*(1.-smoothstep(plane.w,plane.w+.45,abs(lateral)));
-                            if(weight>seam){
-                                seam=weight;seamIndex=i;
-                                probeUV=clamp(vec2(.5+.5*lateral/plane.w,d.y/axis.w),0.,1.);
-                            }
-                        }
-                    }
-                    // A ray belongs to the first crossed doorway. The nearer
-                    // jamb and all source geometry before that plane keep depth.
-                    if((vistaPass==1 && owner>=0) || (vistaPass>=2 && owner!=vistaPass-2))discard;
-                }
-                if(windowPass!=0 && !(glow>=12.5 && glow<=15.5)){
-                    bool inWin=false;
-                    for(int i=0;i<4;++i){
-                        if(i>=windowCount)break;
-                        if(windowPass==1){
-                            if(rayInWindow(windowPlane[i],windowAxis[i],windowRise[i])){inWin=true;break;}
-                        }else if(windowPass==2+i){
-                            inWin=rayInWindow(windowPlane[i],windowAxis[i],windowRise[i]);
-                            break;
-                        }
-                    }
-                    if((windowPass==1 && inWin) || (windowPass>=2 && !inWin))discard;
-                }
-                if(glow>=12.5 && glow<=15.5){
-                    // Dedicated volumetric light pass:
-                    //   glow == 13 : Directional gothic window god-ray shaft (weather & lightning reactive)
-                    //   glow == 14 : Omnidirectional 360-deg radial volumetric glow halo (zero directional beams)
-                    //   glow == 15 : Spectral / Return Portal / Tombstone vertical light aura
-                    // Immune to uRoomLightScale dark-room crushing and windowPass indoor discard.
-                    bool isWindowBeam=glow<13.5;
-                    bool isSpectralBeam=glow>14.5;
-                    vec3 viewVec=eye-point;
-                    float viewDist=length(viewVec);
-                    vec3 viewDir=viewVec*inversesqrt(max(viewDist*viewDist,1e-8));
-                    vec3 nDir=normal*inversesqrt(max(dot(normal,normal),1e-12));
-                    float ndotv=abs(dot(nDir,viewDir));
-                    vec3 beamCol=tint;
-                    float intensity=0.;
-                    float maxAlpha=.62;
-                    float coreBoost=0.;
-                    if(!isWindowBeam && !isSpectralBeam){
-                        // Omnidirectional 360-degree radial volumetric haze halo centered at uv = (0.5, 0.5).
-                        // Smooth Gaussian/cubic radial falloff hits exact 0.0 at r = 0.5 (inscribed circle)
-                        // so quad borders & corners are 100% invisible from every 3D viewing angle.
-                        float rDist=length(uv-vec2(.5))*2.;
-                        if(rDist>=1.)discard;
-                        float uEdge=1.-rDist;
-                        float edgeMask=uEdge*uEdge*(3.-2.*uEdge);
-                        float coreGlow=exp(-rDist*rDist*6.8);
-                        float outerHaze=exp(-rDist*rDist*2.1)*.56;
-                        float radialFalloff=(coreGlow+outerHaze)*edgeMask;
-                        // Spherical-5-design isotropic view softness (6 icosahedral planes sum to ~1.70
-                        // across all 3D angles, while edge-on planes vanish smoothly as ndotv^2.5 -> 0).
-                        float viewSoft=pow(clamp(ndotv,0.,1.),2.5);
-                        // Near-eye comfort fade so holding a Pilgrim Lantern near the VR headset stays silky.
-                        float eyeFade=smoothstep(.07,.36,viewDist);
-                        // Subtle warm flame breathing + fine floating embers/dust inside the haze sphere.
-                        vec3 motePos=point*vec3(5.2,4.6,5.2)+vec3(mistClock*.16,-mistClock*.34,-mistClock*.12);
-                        float waveA=sin(motePos.x*1.9+sin(motePos.z*1.4+mistClock*.45));
-                        float waveB=sin(motePos.y*2.2-cos(motePos.x*1.6-mistClock*.38));
-                        float waveC=sin(motePos.z*1.8+sin(motePos.y*1.5+mistClock*.32));
-                        float moteSpark=pow(clamp(.5+.5*waveA*waveB*waveC,0.,1.),7.);
-                        float breathe=.92+.08*sin(mistClock*3.1+point.x*1.9+point.z*2.3);
-                        float dustMod=.90+.10*sin(point.y*4.-mistClock*1.4+point.x*2.1)+.36*moteSpark*(1.-rDist*.65);
-                        intensity=radialFalloff*viewSoft*eyeFade*breathe*dustMod*.22;
-                        maxAlpha=.34;
-                        coreBoost=coreGlow;
-                    }else{
-                        // Smooth view-angle Fresnel edge falloff removes hard polygon knife-edges
-                        // on closed frustums/cylinders and softens grazing crossed planes.
-                        float fresnelExp=isWindowBeam?2.75:1.80;
-                        float fresnel=pow(clamp(ndotv,0.,1.),fresnelExp);
-                        // Transverse cross-section softness: uv.x == 0.5 is bright core (1.0),
-                        // uv.x == 0.0 / 1.0 fades smoothly to 0.0 (closed frustums pass uv.x = 0.5).
-                        float crossEdge=sin(clamp(uv.x,0.,1.)*3.14159265);
-                        float radial=smoothstep(0.,1.,crossEdge*crossEdge);
-                        // Axial source-to-floor fade: soft entry near aperture, graceful decay to tip.
-                        float axialT=clamp(uv.y,0.,1.);
-                        float entryFade=smoothstep(0.,isWindowBeam?.16:.075,axialT);
-                        float tailFade=pow(1.-axialT,isWindowBeam?1.55:1.30);
-                        // Near-eye comfort fade so walking through a shaft in VR never blinds the player.
-                        float eyeFade=smoothstep(.08,.44,viewDist);
-                        // Subtle animated drifting dust motes and soft volumetric shimmer inside the shaft.
-                        vec3 motePos=point*vec3(4.2,3.4,4.2)+vec3(mistClock*.18,isSpectralBeam?-mistClock*.85:mistClock*.22,-mistClock*.14);
-                        float waveA=sin(motePos.x*1.7+sin(motePos.z*1.3+mistClock*.4));
-                        float waveB=sin(motePos.y*2.1-cos(motePos.x*1.5-mistClock*.35));
-                        float waveC=sin(motePos.z*1.9+sin(motePos.y*1.4+mistClock*.3));
-                        float moteSpark=pow(clamp(.5+.5*waveA*waveB*waveC,0.,1.),6.);
-                        float moteField=.84+.16*sin(point.y*3.2+mistClock*(isSpectralBeam?-3.2:.9)+point.x*1.7-point.z*1.5)+.42*moteSpark;
-                        intensity=fresnel*radial*entryFade*tailFade*eyeFade*moteField;
-                        if(isWindowBeam){
-                            // Calibrated for multi-layer additive window shafts (outer sheath + inner core
-                            // + crossed ribbons) so stained glass, jagged shards & skyline stay crisp behind rays.
-                            float weatherBoost=(uWeather.y<.5)?1.02:(abs(uWeather.y-1.)<.5?(.82+.68*clamp(uWeather.x,0.,1.)):.96);
-                            if(abs(uWeather.y-1.)<.5 && uWeather.x>.001){
-                                beamCol=mix(beamCol,vec3(.82,.92,1.),clamp(uWeather.x*.75,0.,1.));
-                            }
-                            intensity*=weatherBoost*.14;
-                            maxAlpha=.20;
-                        }else{
-                            float band=.78+.22*sin(axialT*18.849556-mistClock*4.6+point.x*2.4+point.z*2.4);
-                            intensity*=band*.44;
-                            maxAlpha=.36;
-                        }
-                    }
-                    float distSoft=exp(-max(0.,viewDist-14.)*.06);
-                    float alpha=clamp(intensity*distSoft,0.,maxAlpha);
-                    if(alpha<.004)discard;
-                    vec3 litBeam=isWindowBeam
-                        ? beamCol*(.55+.35*intensity)
-                        : (isSpectralBeam ? beamCol*(.66+.55*intensity) : beamCol*(.72+.42*coreBoost));
-                    if(uDesaturate>.001){
-                        float luma=dot(litBeam,vec3(.2126,.7152,.0722));
-                        litBeam=mix(litBeam,vec3(luma),uDesaturate*.35);
-                    }
-                    vec3 display=pow(clamp(litBeam,0.,1.),vec3(1./2.2));
-                    frag=vec4(display,alpha);
-                    return;
-                }
-                if(architecture!=0 && abs(glow-9.)<.5){
-                    // Subtle atmospheric electrical charge suspended in gravity-shifted air:
-                    // delicate crackling pale-blue/teal micro-arcs and drifting ionized motes.
-                    float phase=uv.x*6.2831853;
-                    float cell=floor(point.x*3.1)+floor(point.y*3.7)*13.+floor(point.z*3.1)*29.;
-                    float t=mistClock*12.+phase+cell*1.17;
-                    float wave=.5+.5*sin(t);
-                    float crackle=pow(max(0.,sin(t*2.1+sin(t*.73)*2.1)),5.);
-                    float sparkle=.36+.28*wave+.78*crackle;
-                    float distFade=exp(-length(point-eye)*.08);
-                    vec3 charge=tint*sparkle*distFade;
-                    if(uDesaturate>.001){
-                        float luma=dot(charge,vec3(.2126,.7152,.0722));
-                        charge=mix(charge,vec3(luma),uDesaturate*.45);
-                    }
-                    vec3 display=pow(clamp(charge,0.,1.),vec3(1./2.2));
-                    frag=vec4(display,clamp((.24+.48*crackle+.14*wave)*distFade,0.,.88));
-                    return;
-                }
-                if(architecture!=0 && abs(glow-10.)<.5){
-                    // Active forked sky lightning bolt (RainyStorm only, flashes on strike).
-                    if(uWeather.x<=.02 || abs(uWeather.y-1.)>.5)discard;
-                    float boltParity=step(.5,uv.x);
-                    float strikeParity=mod(floor(uWeather.z+.5),2.);
-                    if(abs(boltParity-strikeParity)>.25)discard;
-                    float core=step(.5,uv.y);
-                    float alpha=clamp(uWeather.x*(core>.5?1.35:.62),0.,1.);
-                    vec3 boltCol=mix(vec3(.56,.78,1.),vec3(1.,1.,1.),core)*(core>.5?(1.25+1.65*uWeather.x):(.68+.95*uWeather.x));
-                    if(uDesaturate>.001){
-                        float luma=dot(boltCol,vec3(.2126,.7152,.0722));
-                        boltCol=mix(boltCol,vec3(luma),uDesaturate*.35);
-                    }
-                    vec3 display=pow(clamp(boltCol,0.,1.),vec3(1./2.2));
-                    frag=vec4(display,alpha);
-                    return;
-                }
-                if(architecture!=0 && abs(glow-11.)<.5){
-                    // Fine high-altitude multi-layer slanting rain needles (RainyStorm only, brightens on lightning flash).
-                    if(abs(uWeather.y-1.)>.5)discard;
-                    float ringPhase=tint.r*37.;
-                    float lane1=uv.x*56.+ringPhase;
-                    float colId1=floor(lane1);
-                    float h1=fract(sin(colId1*127.1+31.7)*43758.5453);
-                    float h2=fract(sin(colId1*269.5+18.3)*43758.5453);
-                    float yCoord1=uv.y*(18.+10.*h2)+mistClock*(9.5+6.5*h1)+h1*17.3;
-                    float dropY1=fract(yCoord1);
-                    float cellY1=floor(yCoord1);
-                    float gate1=step(.30,fract(sin(colId1*91.7+cellY1*43.3)*43758.5453));
-                    float jitter1=(fract(sin(colId1*53.1+cellY1*19.7)*43758.5453)-.5)*.48;
-                    float streak1=smoothstep(0.,.045,dropY1)*(1.-smoothstep(.18,.44,dropY1));
-                    float thin1=1.-smoothstep(.022,.075,abs(fract(lane1)-.5-jitter1));
-
-                    float lane2=uv.x*92.+ringPhase*1.7+13.7;
-                    float colId2=floor(lane2);
-                    float h3=fract(sin(colId2*193.3+47.1)*43758.5453);
-                    float h4=fract(sin(colId2*311.7+11.9)*43758.5453);
-                    float yCoord2=uv.y*(26.+12.*h4)+mistClock*(12.5+7.5*h3)+h3*29.1;
-                    float dropY2=fract(yCoord2);
-                    float cellY2=floor(yCoord2);
-                    float gate2=step(.38,fract(sin(colId2*71.3+cellY2*59.1)*43758.5453));
-                    float jitter2=(fract(sin(colId2*37.9+cellY2*23.3)*43758.5453)-.5)*.44;
-                    float streak2=smoothstep(0.,.04,dropY2)*(1.-smoothstep(.16,.38,dropY2));
-                    float thin2=1.-smoothstep(.020,.072,abs(fract(lane2)-.5-jitter2));
-
-                    float vFade=smoothstep(0.,.06,uv.y)*smoothstep(1.,.78,uv.y);
-                    float rain=clamp(streak1*thin1*gate1+.52*streak2*thin2*gate2,0.,1.);
-                    float alpha=rain*vFade*(.30+.44*uWeather.x);
-                    if(alpha<.025)discard;
-                    vec3 rainCol=mix(tint,vec3(.86,.93,1.),clamp(.15+uWeather.x*.95,0.,1.));
-                    if(uDesaturate>.001){
-                        float luma=dot(rainCol,vec3(.2126,.7152,.0722));
-                        rainCol=mix(rainCol,vec3(luma),uDesaturate*.45);
-                    }
-                    vec3 display=pow(clamp(rainCol,0.,1.),vec3(1./2.2));
-                    frag=vec4(display,clamp(alpha,0.,.72));
-                    return;
-                }
-                if(architecture!=0 && abs(glow-12.)<.5){
-                    // Soft atmospheric horizon mist veil (MistyDay only).
-                    if(uWeather.y>.5)discard;
-                    float vFade=smoothstep(0.,.22,uv.y)*(1.-smoothstep(.45,1.,uv.y));
-                    float drift=.85+.15*sin(uv.x*18.849556+mistClock*.75+uv.y*4.);
-                    float alpha=vFade*drift*.38;
-                    if(alpha<.02)discard;
-                    vec3 mistCol=tint;
-                    if(uDesaturate>.001){
-                        float luma=dot(mistCol,vec3(.2126,.7152,.0722));
-                        mistCol=mix(mistCol,vec3(luma),uDesaturate*.35);
-                    }
-                    vec3 display=pow(clamp(mistCol,0.,1.),vec3(1./2.2));
-                    frag=vec4(display,clamp(alpha,0.,.62));
-                    return;
-                }
-                if(glow<0.){
-                    if(hideWorldText!=0)discard;
-                    if(architecture!=0 && gl_FrontFacing)discard;
-                    float layer=-1.-glow;
-                    vec2 cover=texture(glyphAtlas,vec3(uv,layer)).rg;
-                    if(cover.g<.004)discard;
-                    vec3 face=tint*mix(vec3(1.,.97,.84),vec3(1.,.81,.48),smoothstep(.16,.50,uv.y));
-                    // Coverage and opaque fill were filtered together. Keep the
-                    // outline and face in one sample, on the same depth plane.
-                    frag=vec4(mix(vec3(.055,.025,.04),face,cover.r/cover.g),cover.g);
-                    return;
-                }
-                vec4 texel=vec4(1);
-                if(painted==8){
-                    // Gothic translucent spectral phantom wall locking the encounter perimeter.
-                    float shimmer=.78+.22*sin(point.y*7.5-mistClock*4.2+point.x*2.1+point.z*2.1);
-                    float verticalFade=smoothstep(0.,.16,uv.y)*(1.-smoothstep(.74,1.,uv.y));
-                    float rib=smoothstep(.82,.96,abs(sin(uv.x*3.14159265*6.)));
-                    vec3 spectral=tint*(.85+.40*rib)*shimmer;
-                    if(uDesaturate>.001){
-                        float luma=dot(spectral,vec3(.2126,.7152,.0722));
-                        spectral=mix(spectral,vec3(luma),uDesaturate*.35);
-                    }
-                    float alpha=clamp(glow*(.24+.32*rib)*(.45+.55*verticalFade),0.,.72);
-                    frag=vec4(spectral,alpha);
-                    return;
-                }
-                if(painted==6){
-                    texel=texture(atlas,uv);
-                    if(texel.a<.025)discard;
-                    // The spark and rune rows emit light. Ichor and smoke
-                    // attenuate the scene behind them using regular coverage.
-                    bool additive=uv.y<.25 || uv.y>=.75;
-                    vec3 fxColor=texel.rgb*tint;
-                    if(uDesaturate>.001){
-                        float luma=dot(fxColor,vec3(.2126,.7152,.0722));
-                        fxColor=mix(fxColor,vec3(luma),uDesaturate);
-                    }
-                    frag=vec4(fxColor*texel.a,additive?0.:texel.a);
-                    return;
-                }
-                bool pistol=glow>=64.;
-                if(pistol){
-                    vec2 scale=pistolUvScale();
-                    texel=textureGrad(pistolAlbedo,pistolUV(uv,glow),dFdx(uv)*scale,dFdy(uv)*scale);
-                }else if(glow>=16. && (painted==1 || painted==3)){
-                    int tile=int(glow)-16;
-                    vec2 cell=vec2(tile%4,tile/4)*128.;
-                    vec2 wrapped=(cell+6.+fract(uv)*116.)/512.;
-                    texel=textureGrad(atlas,wrapped,dFdx(uv)*(116./512.),dFdy(uv)*(116./512.));
-                }else if(painted!=0)texel=texture(atlas,uv);
-                bool sprite=painted==2;
-                if((sprite && texel.a<.025) || (painted==7 && texel.a<.5))discard;
-                float flashScale=mix(uRoomLightScale,max(uRoomLightScale,.88),clamp(uWeather.x,0.,1.));
-                float emissionScale=uWeather.w>.5?1.:flashScale;
-                float emission=sprite?glow*texture(emissionAtlas,uv).r:
-                    glow==3.0?(architecture!=0?texture(emissionAtlas,uv).r*emissionScale:1.):0.;
-                #if (TISSUE_GOURAUD & 4)
-                if(painted==3 && (glow==4. || glow==5.))texel.rgb=tissuePaint(texel.rgb,texel.a);
-                #endif
-                if(painted==5 && (uv.y<255./512. || uv.y>260./512.)){
-                    float relief=(texture(surfaceORM,uv).a-128./255.)*2.;
-                    float vein=max(relief,0.);
-                    float crease=max(-relief,0.);
-                    texel.rgb*=mix(vec3(1.),vec3(1.03,.86,.56),skinCondition.y);
-                    texel.rgb=mix(texel.rgb,vec3(.84,.80,.78),skinCondition.z*.46);
-                    texel.rgb*=1.-skinCondition.z*crease*vec3(.45,.55,.51);
-                    texel.rgb=mix(texel.rgb,vec3(.22,.12,.34),vein*skinCondition.x*.94);
-                }
-                vec3 surface=tint*pow(texel.rgb,vec3(2.2));
-                vec3 energy=illumination;
-                // Vellum catches a little of its own luminous writing dye.
-                // This keeps both ink tones readable when the pack lamp is off.
-                if(glow==7.)energy=max(energy,vec3(.43,.40,.34));
-                if(architecture!=0){
-                    // Each RGB layer holds three fixture transfer values. A lightning
-                    // flash or a flickering candle can change colour after the bake.
-                    for(int base=0;base<bakedCount;base+=3){
-                        vec3 weights=texture(transferAtlas,vec3(bakeUV,float(base/3))).rgb;
-                        for(int c=0;c<3;++c)if(base+c<bakedCount)energy+=weights[c]*stoneFacing[base/3][c]*dlColour[base+c].xyz*flashScale;
-                    }
-                    // The two charts share four fixture samples on the opening.
-                    // Fade to this field before adding the head-tracked lamps.
-                    // Narrow moving cones can fall entirely inside a long wall triangle.
-                    for(int i=bakedCount;i<firstHand;++i){
-                        vec3 ray;
-                        float weight=sourceWeight(i,point,ray);
-                        energy+=dlColour[i].xyz*(weight*stoneFacing[i/3][i%3]*flashScale);
-                    }
-                    if(seam>0.){
-                        vec3 sill=mix(seamField[seamIndex*4+0],seamField[seamIndex*4+1],probeUV.x);
-                        vec3 lintel=mix(seamField[seamIndex*4+2],seamField[seamIndex*4+3],probeUV.x);
-                        energy=mix(energy,mix(sill,lintel,probeUV.y)*flashScale*(.68+.32*max(0.,normalize(normal).y)),seam);
-                    }
-                    for(int i=firstHand;i<dlCount;++i){
-                        vec3 ray;
-                        float weight=sourceWeight(i,point,ray);
-                        float facing=mix(stoneFacing[i/3][i%3],diffuseFacing(normalize(normal),ray),seam);
-                        energy+=dlColour[i].xyz*(weight*facing);
-                    }
-                }
-                vec3 lit=surface*(energy+emission);
-                if(dungeon!=0 && uWeather.w>.5){
-                    vec3 toPt=point-eye;
-                    float dist=length(toPt);
-                    vec3 skyDir=toPt*inversesqrt(max(dist*dist,1e-8));
-                    if(abs(uWeather.y-1.)<.5 && uWeather.x>.001){
-                        // RainyStorm sheet-lightning cloud flash & cool-white skyline surge.
-                        float elev=clamp(skyDir.y*1.5+.28,0.,1.);
-                        float flashAz=uWeather.z*1.5707963+.45;
-                        vec2 horiz=skyDir.xz;
-                        float hLen=length(horiz);
-                        vec2 hDir=hLen>1e-4?horiz/hLen:vec2(1.,0.);
-                        float dirGlow=.58+.42*max(0.,dot(hDir,vec2(cos(flashAz),sin(flashAz))));
-                        if(abs(glow-3.)<.5){
-                            lit+=vec3(.50,.66,.95)*uWeather.x*(.48+.72*elev)*dirGlow;
-                        }else{
-                            lit+=surface*vec3(.78,.94,1.25)*uWeather.x*(.45+.55*dirGlow);
-                        }
-                    }else if(uWeather.y<.5){
-                        // MistyDay atmospheric horizon haze shrouding mid and far gothic spires.
-                        float mistT=clamp((dist-5.5)/24.,0.,.74);
-                        float horizonBand=1.-smoothstep(.16,.60,skyDir.y);
-                        vec3 dayMist=vec3(.58,.64,.70);
-                        lit=mix(lit,dayMist,mistT*(.32+.68*horizonBand));
-                    }
-                }
-                if((pistol || (painted>=3 && painted<=5 && glow<16.)) && dungeon!=0){
-                    vec2 finish=pistol?textureGrad(pistolORM,pistolUV(uv,glow),
-                                      dFdx(uv)*pistolUvScale(),dFdy(uv)*pistolUvScale()).gb:texture(surfaceORM,uv).gb;
-                    lit+=specular*mix(vec3(.075),surface,finish.y);
-                    vec3 viewDir=normalize(eye-point);
-                    vec3 reflected=reflect(-viewDir,normalize(normal));
-                    float fresnel=pow(1.-max(dot(normalize(normal),viewDir),0.),5.);
-                    vec3 f0=mix(vec3(.04),surface,finish.y);
-                    lit+=probeReflection(reflected,finish.x)*mix(f0,vec3(1.),fresnel)*(.35*(1.-.65*finish.x))*uRoomLightScale;
-                    #if ORGANIC_MODE
-                    float mask=painted==3 && !pistol?organicMask(uv):0.;
-                    float magnitude=length(lightMoment);
-                    if(mask>0. && magnitude>.0001){
-                        // Conflicting lights cancel smoothly instead of switching highlights.
-                        vec3 keyColor=organicEnergy*min(1.,magnitude/max(.0001,dot(organicEnergy,vec3(.2126,.7152,.0722))));
-                        vec3 viewLine=eye-point;
-                        vec3 viewDir=viewLine*inversesqrt(max(dot(viewLine,viewLine),1e-8));
-                        #if ORGANIC_MODE==1
-                        lit=organicWrap(lit,surface,normalize(normal),viewDir,lightMoment/magnitude,keyColor,finish.x,finish.y,mask);
-                        #else
-                        lit=organicSheen(lit,surface,normalize(normal),viewDir,lightMoment/magnitude,keyColor,finish.x,finish.y,mask);
-                        #endif
-                    }
-                    #endif
-                }
-                if(dungeon!=0){
-                    float localMist=max(0.,uMistDensity);
-                    // Dry rooms (uMistDensity == 0) have ZERO mist, ZERO fog washout,
-                    // and ZERO volumetric lantern glare so the Pilgrim Lantern cuts crisp clear air.
-                    // Rare damp/flooded pockets (uMistDensity > 0) keep subtle floor-hugging mist.
-                    if(localMist>.0001){
-                        vec3 ray=point-eye;
-                        float dist=length(ray);
-                        float base=mix(fogBase,vistaPlane[seamIndex].y,seam);
-                        float opticalDepth=localMist*(.04+.14*lowMist(base))*dist;
-                        vec3 fogTint=mix(dlFog,seamAir[seamIndex].rgb,seam)*clamp(uRoomLightScale,.02,1.25);
-                        vec3 mistColor=mix(fogTint,max(fogTint,vec3(.04,.06,.08)*clamp(uRoomLightScale,.02,1.0)),
-                                           clamp(localMist*1.8,0.,1.));
-                        lit=mix(mistColor,lit,exp(-opticalDepth))
-                            +windowAir(ray)+beamAir(ray);
-                    }
-                    // Atmospheric distant fog-of-war: immediate adjacent rooms stay
-                    // crisp and clear while distant multi-hop vistas smoothly shroud
-                    // into dark dungeon mist instead of ending at a sudden black wall.
-                    if(uDistantFog.w>.5){
-                        float dist=length(point-eye);
-                        float farDist=max(0.,dist-uDistantFog.x);
-                        if(farDist>0.){
-                            float haze=(1.-exp(-farDist*uDistantFog.y))*uDistantFog.z;
-                            vec3 baseFog=mix(dlFog,seamAir[seamIndex].rgb,seam);
-                            vec3 mistTone=max(baseFog*1.55,vec3(.018,.024,.034))*clamp(uRoomLightScale,.22,1.15);
-                            lit=mix(lit,mistTone,haze);
-                        }
-                    }
-                }
-                vec3 display=pow(clamp(lit,0.,1.),vec3(1./2.2));
-                if(uDesaturate>.001){
-                    float luma=dot(display,vec3(.2126,.7152,.0722));
-                    display=mix(display,vec3(luma),uDesaturate);
-                }
-                // RGB555 output with ordered dithering in display space.
-                const int bayer[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
-                ivec2 pixel=ivec2(gl_FragCoord.xy)&ivec2(3);
-                float threshold=(float(bayer[pixel.y*4+pixel.x])+.5)/16.;
-                frag=vec4(floor(display*31.+threshold)/31.,sprite?texel.a:1.);
-            })";
-        const auto fs=shader(GL_FRAGMENT_SHADER,fragment.c_str());
+        const auto sources=buildShaderSources(kUseGles,study,treatments);
+        const auto vs=shader(GL_VERTEX_SHADER,sources.vertex.c_str());
+        const auto fs=shader(GL_FRAGMENT_SHADER,sources.fragment.c_str());
         program=glCreateProgram();
         glAttachShader(program,vs); glAttachShader(program,fs); glLinkProgram(program);
         glDeleteShader(vs); glDeleteShader(fs);
@@ -932,6 +938,10 @@ public:
         roomLightScale=std::clamp(scale,0.02f,2.0f);
     }
     float getRoomLightScale() const noexcept { return roomLightScale; }
+    void setWorldDesaturate(float amount) noexcept {
+        worldDesaturate=std::clamp(amount,0.f,1.f);
+    }
+    float getWorldDesaturate() const noexcept { return worldDesaturate; }
     struct DistantFogParams { float startDist, falloffRate, maxOpacity; };
     DistantFogParams distantFogParams() const noexcept {
         return {distantFogStart, distantFogRate, distantFogMax};
@@ -998,7 +1008,12 @@ public:
         if(const auto* m=scene.lookingGlass())mirror=*m;else mirror.reset();
         menuOpen=scene.menuOpen();
         skinCondition=scene.skinCondition();
-        worldDesaturate=scene.worldDesaturate();
+        {
+            const float rawDesat=std::clamp(scene.worldDesaturate(),0.f,1.f);
+            const float timeSlow=std::clamp((1.f-scene.worldTimeScale())/.65f,0.f,1.f);
+            const float btFloor=scene.bulletTimeActive()?std::max(.62f,timeSlow*.85f):0.f;
+            worldDesaturate=std::clamp(std::max(rawDesat,btFloor),0.f,1.f);
+        }
         worldRollAngle=scene.gravityWorldRollRad();
         worldRollAxis=scene.gravityWorldRollAxis();
         worldRollAnchor=scene.gravityWorldRollAnchor();
@@ -1181,9 +1196,17 @@ public:
         if(lighting){
             const float lightTint=std::clamp(roomLightScale,.02f,1.25f);
             auto c=lighting->fogColor*lightTint;
-            glClearColor(std::pow(std::clamp(c.x,0.f,1.f),1/2.2f),
-                         std::pow(std::clamp(c.y,0.f,1.f),1/2.2f),
-                         std::pow(std::clamp(c.z,0.f,1.f),1/2.2f),1);
+            float cr=std::pow(std::clamp(c.x,0.f,1.f),1.f/2.2f);
+            float cg=std::pow(std::clamp(c.y,0.f,1.f),1.f/2.2f);
+            float cb=std::pow(std::clamp(c.z,0.f,1.f),1.f/2.2f);
+            if(worldDesaturate>.001f){
+                const float strength=std::clamp(std::pow(worldDesaturate,.68f)*.92f,0.f,.92f);
+                const float luma=.2126f*cr+.7152f*cg+.0722f*cb;
+                cr=std::clamp(cr+(luma*.86f-cr)*strength,0.f,1.f);
+                cg=std::clamp(cg+(luma*.94f-cg)*strength,0.f,1.f);
+                cb=std::clamp(cb+(luma*1.06f-cb)*strength,0.f,1.f);
+            }
+            glClearColor(cr,cg,cb,1);
         }else glClearColor(.045f,.052f,.060f,1.f);
         glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
         glEnable(GL_BLEND);
@@ -1329,6 +1352,7 @@ public:
                     glUniform4f(distantFogLocation,std::max(distantFogStart,10.5f),distantFogRate*.28f,std::min(distantFogMax,.32f),1.f);
             };
             if(roomIsOutdoors)setOutdoorFog(l);
+            glUniform1f(desaturateLocation,worldDesaturate);
             glUniform1i(textureLocation,1);glDrawArrays(GL_TRIANGLES,0,stoneSolidCount);
             glUniform1i(winPass,0);
             if(n){
@@ -1338,6 +1362,7 @@ public:
                     const auto& pass=passes[i];const auto r=pass.rect;
                     glScissor(r.x,r.y,r.width,r.height);
                     illuminate(pass.lights);glUniform1i(gatePass,2+i);
+                    glUniform1f(desaturateLocation,worldDesaturate);
                     if(pass.gate->outdoors)setOutdoorFog(pass.lights);
                     else
                         glUniform4f(distantFogLocation,distantFogStart,distantFogRate,distantFogMax,1.f);
@@ -1363,6 +1388,7 @@ public:
                         glBindVertexArray(stoneVao);
                         glUniform1i(architectureLocation,1);
                         glUniform1i(textureLocation,1);
+                        glUniform1f(desaturateLocation,worldDesaturate);
                         glBindTexture(GL_TEXTURE_2D,stoneTexture);
                     }
                 }
@@ -1380,6 +1406,7 @@ public:
                 skyLight.openSky();
                 glUniform1i(gatePass,0);
                 glUniform1i(bakedCountLocation,0);glDisableVertexAttribArray(5);
+                glUniform1f(desaturateLocation,worldDesaturate);
                 glUniform1f(mistDensityLocation,0.f);
                 glUniform1f(roomLightScaleLocation,std::max(roomLightScale,.90f));
                 glUniform4f(distantFogLocation,0.f,0.f,0.f,0.f);
@@ -1405,6 +1432,7 @@ public:
             // so outdoor->outdoor portals have zero rectangular sky seam!
             if(stoneSolidCount<stoneCount){
                 glUniform1i(gatePass,0);
+                glUniform1f(desaturateLocation,worldDesaturate);
                 glUniform4f(distantFogLocation,0.f,0.f,0.f,0.f);
                 glUniform1i(bakedCountLocation,0);glDisableVertexAttribArray(5);
                 setWeather(l,true);
@@ -1421,6 +1449,7 @@ public:
                     glDepthMask(GL_FALSE);
                     glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
                     glUniform1i(bakedCountLocation,0);glDisableVertexAttribArray(5);
+                    glUniform1f(desaturateLocation,worldDesaturate);
                     if(electricCount>0){
                         glUniform1i(gatePass,n?1:0);
                         glDrawArrays(GL_TRIANGLES,electricStart,electricCount);
@@ -1605,4 +1634,5 @@ public:
         glDisable(GL_BLEND);
     }
 };
+#endif // VESPER_CONTROLS_GL_SHADERS_ONLY
 }
