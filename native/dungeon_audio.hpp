@@ -11,6 +11,7 @@ public:
     explicit DungeonMixer(const std::filesystem::path& root);
     void update(const hands::Pose& listener, std::span<const SoundEvent> events,
                 const std::string& bedPath, int chamber);
+    ~DungeonMixer();
     void setWeather(OutdoorWeather weather, bool outdoors=false) noexcept {
         currentWeather=weather;
         weatherOutdoors=outdoors;
@@ -21,10 +22,26 @@ public:
     void silence();
     std::vector<int16_t> replaceMusic(std::vector<int16_t> stereo);
     void music(double position,double rate,float gain,bool enabled);
+    void soundstage(SoundstageState state,bool rhythmActive=false);
     void setGain(float gain){masterGain=gain;}
     void mix(std::span<float> stereo);
     auto statistics() const { return spatial.statistics(); }
 private:
+    static constexpr int scoreFloors=8;
+    enum ScoreTrack { Outdoors=scoreFloors, Safe, Combat, Gravity, Wounded, Ambush, Trap, ScoreCount };
+    struct ScoreStream;
+    struct ScoreVoice {
+        std::unique_ptr<ScoreStream> stream;
+        float gain=0, target=0;
+        bool playing=false;
+    };
+    std::array<ScoreVoice,ScoreCount> scoreVoices;
+    SoundstageState scoreState;
+    unsigned combatHold=0;
+    bool criticalHealth=false, rhythmOwnsMusic=false;
+    void scoreTargets();
+    void mixScore(std::span<float> stereo, float focus);
+
     std::map<std::string,std::vector<float>> samples;
     std::map<std::string,const std::vector<float>*> roomDetails;
     iron::SpatialAudio spatial;

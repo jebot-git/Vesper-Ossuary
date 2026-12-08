@@ -2536,6 +2536,9 @@ int main(int argc,char** argv) try {
                     "window ambush did not trigger visual broken-window geometry in DungeonRun/DungeonArt!");
             require(ws.geometryRevision()>revBefore,"visual window break did not bump geometryRevision for GPU upload");
             require(ws.activeEnemyCount()>enemiesBefore,"window ambush did not spawn an ambusher enemy");
+            const auto breachScore=ws.takeSoundstage();
+            require(breachScore.ambush && breachScore.combat,"Window breach must trigger the ambush accent and combat score together");
+            require(!ws.takeSoundstage().ambush,"Window breach accent must be consumed once");
         } catch(const std::exception& e){ throw std::runtime_error(std::string("Test G (Window): ")+e.what()); }
 
         // H. Pass-By Window Ambush Timing, Outside-to-Inside Sill Crash-In & Lantern Stealth Regression:

@@ -15,6 +15,12 @@ struct AudioTrackState {
     double position = 0, rate = 1, gain = 0;
     bool active = false;
 };
+struct SoundstageState {
+    int floor=-1;
+    float health=1.f;
+    bool outdoors=false, safe=false, combat=false, gravity=false;
+    bool ambush=false, trap=false;
+};
 enum class HostileProjectileStyle : uint8_t {
     Bile = 0,
     BloodSplat = 1,
@@ -48,6 +54,7 @@ public:
     void frame(float dt,hands::Pose stageHead,const std::array<hands::Input,2>& inputs,bool menuDown);
     void trackingLost();
     std::vector<SoundEvent> takeSounds();
+    SoundstageState takeSoundstage();
     std::string soundBed() const;
     bool menuOpen() const;
     bool soundPaused() const;

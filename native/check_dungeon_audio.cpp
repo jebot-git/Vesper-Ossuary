@@ -294,12 +294,86 @@ int main(int argc,char** argv) try {
         mixer.silence();
     }
 
+    // Isolate the music bus from room tone and check the actual cooked stereo
+    // material, stage changes and finite cue tails.
+    auto scoreWindow=[&](SoundstageState score,bool rhythm=false,size_t seconds=1){
+        mixer.silence();
+        mixer.soundstage(score,rhythm);
+        std::vector<float> output(2*48000*seconds);
+        mixer.mix(output);
+        return output;
+    };
+    std::set<std::vector<float>> floors;
+    for(int floor=0;floor<8;++floor){
+        auto output=scoreWindow({.floor=floor},false,6);
+        bool audible=false, stereo=false;
+        for(size_t i=0;i<output.size();i+=2){
+            audible|=std::abs(output[i])>.001f;
+            stereo|=std::abs(output[i]-output[i+1])>.001f;
+        }
+        require(audible && stereo,"Every floor requires an audible stereo score");
+        floors.insert(std::move(output));
+    }
+    require(floors.size()==8,"Floors must play distinct score material");
+    // The encoder delay and trailing packet padding must never lengthen a lap.
+    std::ifstream scoreFile(std::filesystem::path(argv[1])/"audio/soundstage/mixes.json");
+    const auto ledger=nlohmann::json::parse(scoreFile);
+    const double duration=ledger.at("cues").at("floor-01").at("duration_seconds");
+    require(duration>2 && duration<=180,"Invalid floor loop duration");
+    const auto loop=scoreWindow({.floor=0},false,size_t(std::ceil(duration))+2);
+    constexpr size_t stereoSecond=2*48000;
+    const size_t lap=2*size_t(std::llround(duration*48000));
+    require(std::equal(loop.begin()+stereoSecond,loop.begin()+2*stereoSecond,
+                       loop.begin()+lap+stereoSecond),"MOP loop drifted after one lap");
+    const auto exploration=scoreWindow({.floor=0});
+    for(const auto score:{
+        SoundstageState{.floor=0,.outdoors=true},
+        SoundstageState{.floor=0,.safe=true},
+        SoundstageState{.floor=0,.combat=true},
+        SoundstageState{.floor=0,.gravity=true},
+        SoundstageState{.floor=0,.health=.20f},
+        SoundstageState{.floor=0,.ambush=true},
+        SoundstageState{.floor=0,.trap=true}
+    })require(scoreWindow(score)!=exploration,"Soundstage state or stinger did not reach mixer");
+    scoreWindow({.floor=0,.combat=true},true);
+    require(ears(mixer,4096)[0]==0,"Score must yield to rhythm playback");
+
+    auto recovery=[&](bool engaged){
+        scoreWindow({.floor=0,.combat=true});
+        mixer.soundstage({.floor=0,.combat=true});
+        mixer.soundstage({.floor=0,.combat=engaged});
+        const auto first=ears(mixer,48000);
+        // Keep sending scene updates while the fight is either active or over.
+        for(int second=0;second<2;++second){
+            mixer.soundstage({.floor=0,.combat=engaged});
+            ears(mixer,48000);
+        }
+        return std::pair{first,ears(mixer,48000)};
+    };
+    const auto disengaged=recovery(false), sustained=recovery(true);
+    require(disengaged.first==sustained.first && disengaged.second!=sustained.second,
+            "Combat score must hold briefly, then return to exploration");
+
+    auto eventTail=[&](SoundstageState score){
+        scoreWindow(score);
+        mixer.soundstage({.floor=0});
+        ears(mixer,3*48000);
+        return ears(mixer,4800);
+    };
+    const auto dryTail=eventTail({.floor=0});
+    require(eventTail({.floor=0,.ambush=true})==dryTail &&
+            eventTail({.floor=0,.trap=true})==dryTail,"Stingers must end while exploration continues");
+    mixer.silence();
+    require(ears(mixer,4096)[0]==0,"Suspend must reset soundstage playback");
+
     DungeonAudio device(argv[1]);
     require(device.available(),"SDL test output could not open");
     ControlsScene scene(argv[1]);
     scene.startDungeon(137,3,3);
     const Pose head{{0,1.60f,0},{}};
     scene.frame(1.f/90,head,{},false);
+    const auto entryScore=scene.takeSoundstage();
+    require(entryScore.floor==0 && entryScore.safe && !entryScore.combat,"Entrance must route to the safe stage");
     device.update(scene,scene.worldView(head));
     SDL_Delay(50);
     device.suspend();

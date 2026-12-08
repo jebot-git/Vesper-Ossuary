@@ -24,8 +24,8 @@ add_executable(dungeon_xr
 target_compile_features(dungeon_xr PRIVATE cxx_std_20)
 target_compile_definitions(dungeon_xr PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN GLEW_STATIC)
 target_include_directories(dungeon_xr PRIVATE "${root}/native" "${MECHA_HACK_XR_DIR}/include"
-    "${d}/json/include" "${d}/openxr/include" "${d}/glew/include" "${b}/deps/sdl2/include/SDL2" "${b}/deps/sdl2/include-config-release/SDL2")
-target_link_libraries(dungeon_xr PRIVATE vesper_png "${b}/libiron-spatial.a"
+    "${d}/opus/include" "${d}/json/include" "${d}/openxr/include" "${d}/glew/include" "${b}/deps/sdl2/include/SDL2" "${b}/deps/sdl2/include-config-release/SDL2")
+target_link_libraries(dungeon_xr PRIVATE vesper_png "${b}/deps/opus/libopus.a" "${b}/libiron-spatial.a"
     "${b}/deps/jplspatial/Spatialization/libJPLSpatial.a" "${b}/libiron-mysofa.a"
     "${b}/deps/zlib/libzlibstatic.a" "${b}/deps/sdl2/libSDL2main.a"
     "${b}/deps/sdl2/libSDL2.dll.a" "${b}/deps/openxr/src/loader/libopenxr_loader.dll.a"
@@ -39,3 +39,4 @@ install(FILES "${d}/openxr/LICENSE" DESTINATION licenses RENAME OpenXR.txt)
 install(FILES "${d}/glew/LICENSE.txt" DESTINATION licenses RENAME GLEW.txt)
 install(FILES "${d}/llvm-mingw/LICENSE.TXT" DESTINATION licenses RENAME LLVM-MinGW.txt)
 install(FILES "${PNG_SOURCE_DIR}/LICENSE" DESTINATION licenses RENAME libpng.txt)
+install(FILES "${d}/opus/COPYING" DESTINATION licenses RENAME Opus.txt)
