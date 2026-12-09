@@ -190,7 +190,7 @@ struct Grip {
     CylinderFlick flick;
     bool chamberFlickConsumed=false;
     BreechFlick pistolCock;
-    float breechVisual=0,spinTime=0,indexAnimation=-1;
+    float breechVisual=0,spinTime=0,indexAnimation=-1,waistDipCooldown=0.f;
     uint32_t shotCounter=0;
     std::optional<Vec3> cylinderTouch;
     bool cylinderUsesPinch=false;
@@ -241,7 +241,68 @@ struct ControlsScene::State {
     float partnerEvapTime=0.f;
     std::optional<RelicWeapons> relicSet;
     std::optional<PsxAssets> psx;
+    std::map<std::string,std::unique_ptr<RelicWeapon>> psxHolsters;
     RelicBatches relicGeometry;
+    void loadPsxHolsters(const std::filesystem::path& root){
+        psxHolsters.clear();
+        const auto dir=root/"prototypes/psx_holsters";
+        const auto manifestPath=dir/"manifest.json";
+        if(!std::filesystem::exists(manifestPath))return;
+        const auto doc=Json::parse(std::ifstream(manifestPath));
+        for(const auto& row:doc.at("entries")){
+            const auto id=row.at("id").get<std::string>();
+            const auto relModel=row.at("model").get<std::string>();
+            psxHolsters.emplace(id,std::make_unique<RelicWeapon>(
+                dir/relModel,row,"prototypes/psx_holsters",false));
+        }
+    }
+    const RelicWeapon* psxHolster(std::string_view id) const {
+        const auto it=psxHolsters.find(std::string(id));
+        return it==psxHolsters.end()?nullptr:it->second.get();
+    }
+    bool allPsxHolstersLoaded() const {
+        return psxHolster("holster_pistol") && psxHolster("holster_sword") &&
+               psxHolster("holster_longarm") && psxHolster("holster_lantern");
+    }
+    mutable std::array<std::string,2> lastHipHolsterId{"holster_sword","holster_pistol"};
+    const char* hipHolsterIdForWeapon(const std::string& key) const {
+        if(!inv.itemDefinitions().contains(key))return "holster_sword";
+        const auto& def=inv.definition(key);
+        if(def.pistol)return "holster_pistol";
+        const auto* model=relic(key);
+        if(def.twoHanded || Inventory::leverRifle(key) || (model && model->isPolearm()))
+            return "holster_longarm";
+        return "holster_sword";
+    }
+    const char* effectiveHipHolsterId(int slot,std::string_view approachingKey={}) const {
+        const int s=std::clamp(slot,0,1);
+        if(const auto stowedId=inv.at(Place::Hip,s)){
+            const char* id=hipHolsterIdForWeapon(inv.items().at(stowedId).key);
+            lastHipHolsterId[size_t(s)]=id;
+            return id;
+        }
+        if(!approachingKey.empty()){
+            return hipHolsterIdForWeapon(std::string(approachingKey));
+        }
+        if(const auto heldId=inv.at(Place::Hand,s)){
+            const auto& hk=inv.items().at(heldId).key;
+            if(inv.definition(hk).kind==Kind::Weapon){
+                const char* id=hipHolsterIdForWeapon(hk);
+                lastHipHolsterId[size_t(s)]=id;
+                return id;
+            }
+        }
+        if(!lastHipHolsterId[size_t(s)].empty()){
+            return lastHipHolsterId[size_t(s)].c_str();
+        }
+        return s==0?"holster_sword":"holster_pistol";
+    }
+    void drawPsxHolster(const RelicWeapon& model,Pose pose,float scale,bool mirror,Vec3 tint={1.f,1.f,1.f}){
+        model.draw(relicGeometry,0.f,
+            [&](Vec3 p){return hands::apply(pose,mirrorLocal(p,mirror)*scale);},
+            [&](Vec3,Vec3 n){return rotate(pose.q,mirrorLocal(n,mirror));},
+            mirror,tint);
+    }
     std::map<int,RelicBatches> vistaRelicGeometry;
     std::optional<PsxMirror> psxMirror;
     const RelicWeapon* psxWearable(const std::string& asset) const {
@@ -1598,39 +1659,47 @@ struct ControlsScene::State {
         ++totalRangedShotsFired;
         emit(sfx::combat("cue_volley_tell"),origin,.90f,SoundPriority::Foreground);
     }
-    int bossBlowParried(Vec3 enemyCenter,Vec3 chestPos)const{
+    int bossBlowParried(Vec3 enemyCenter,Vec3 chestPos,bool checkBossMeleeCooldown=true)const{
         if(open || paused)return -1;
+        if(dualPistolGuardActive())return int(totalParries & 1);
         // Horizontal bearing toward the boss/projectile so both upright vertical sword guards
-        // and horizontal cross-chest blade/rifle guards cleanly parry towering bosses!
+        // and horizontal cross-chest blade/rifle/polearm guards cleanly parry towering bosses!
         const Vec3 horiz{enemyCenter.x-chestPos.x,0.f,enemyCenter.z-chestPos.z};
         const Vec3 toEnemy=length(horiz)>.08f
             ?iron::unit(horiz,{0,0,-1})
             :iron::unit(enemyCenter-chestPos,{0,0,-1});
         const Vec3 guardSpot=meleeContact();
+        const Vec3 chestSpot=chestPos+toEnemy*.38f;
+        int bestHand=-1;
+        float bestHeld=1e9f;
         for(int h=0;h<2;++h){
             const auto& g=grip[h];
             if(g.spin.winding || !hands[h] || player.weapon(h).empty() || !g.spring.initialized())continue;
+            bool matched=false;
             if(const auto seg=rifleGuardSegment(h)){
                 const Vec3 dir=iron::unit(seg->second-seg->first,{1,0,0});
                 const Vec3 mid=(seg->first+seg->second)*.5f;
-                const bool transverse=std::abs(iron::dot(dir,toEnemy))<.62f && mid.y>=chestPos.y-.16f;
-                const bool nearChest=touches(guardSpot,seg->first,seg->second,.26f) ||
-                    touches(chestPos+toEnemy*.38f,seg->first,seg->second,.26f);
-                if(transverse && nearChest)return h;
+                const Vec3 nearPt=closestOnSegment(chestSpot,seg->first,seg->second);
+                const bool transverse=std::abs(iron::dot(dir,toEnemy))<.62f && std::max(mid.y,nearPt.y)>=chestPos.y-.16f;
+                const bool nearChest=touches(guardSpot,seg->first,seg->second,.28f) ||
+                    touches(chestSpot,seg->first,seg->second,.28f);
+                if(transverse && nearChest)matched=true;
+            }else if(const auto seg=bladeGuardSegment(h)){
+                const Vec3 dir=iron::unit(seg->second-seg->first,{0,1,0});
+                const Vec3 mid=(seg->first+seg->second)*.5f;
+                const Vec3 nearPt=closestOnSegment(chestSpot,seg->first,seg->second);
+                const bool justSlashed=checkBossMeleeCooldown && (g.slotHitCooldown[0]>0.f);
+                const bool transverse=!justSlashed && std::abs(iron::dot(dir,toEnemy))<.58f && std::max(mid.y,nearPt.y)>=chestPos.y-.16f;
+                const bool nearChest=touches(guardSpot,seg->first,seg->second,.28f) ||
+                    touches(chestSpot,seg->first,seg->second,.28f);
+                if(transverse && nearChest)matched=true;
             }
-            if(!supportReady(h))continue;
-            if(g.blade){
-                const Vec3 bMid=(g.blade->left+g.blade->right)*.5f;
-                const Vec3 bTip=g.blade->tip;
-                const Vec3 dir=iron::unit(bTip-bMid,{0,1,0});
-                const Vec3 segMid=(bMid+bTip)*.5f;
-                const bool justSlashed=(g.slotHitCooldown[0]>0.f);
-                const bool transverse=!justSlashed && std::abs(iron::dot(dir,toEnemy))<.58f && segMid.y>=chestPos.y-.16f;
-                const bool nearChest=touches(guardSpot,bMid,bTip,.28f) || touches(chestPos+toEnemy*.38f,bMid,bTip,.28f);
-                if(transverse && nearChest)return h;
+            if(matched && (bestHand<0 || g.guardHeldTime<bestHeld)){
+                bestHand=h;
+                bestHeld=g.guardHeldTime;
             }
         }
-        return -1;
+        return bestHand;
     }
     void stepFloorBoss(float dt,Vec3 headWorld,float realDt=-1.f){
         if(!dungeon)return;
@@ -1782,11 +1851,14 @@ struct ControlsScene::State {
                 ended=true;
             }
             if(!ended && clear>0.f && !paused && !open && player.champion.alive()){
-                const int parryH=bossBlowParried(next,playerChest);
+                const int parryH=bossBlowParried(next,playerChest,false);
                 if(parryH>=0 && length(next-playerChest)<=.72f){
                     ++totalParries;
                     inv.abrade(inv.at(Place::Hand,parryH),1);
                     combat("weapons",player.weapon(parryH),"guard",next,1.f);
+                    flash(true,"player_parry",next,b.vel*-1.f);
+                    if(inv.definition(player.weapon(parryH)).pistol)
+                        flash(false,"intercept_spark",next,b.vel*-1.f);
                     spawnThematicImpact(next,b.vel*-1.f,b.style);
                     st->tryApplyStagger(1.50f,true,1.6f);
                     st->openBossWeakpointWindow(floorBoss.currentPattern.exposure_duration_s);
@@ -1928,6 +2000,8 @@ struct ControlsScene::State {
                         inv.abrade(inv.at(Place::Hand,parryH),1);
                         combat("weapons",player.weapon(parryH),"guard",impactPt,1.f);
                         flash(true,"player_parry",impactPt,floorBoss.chargeDir);
+                        if(inv.definition(player.weapon(parryH)).pistol)
+                            flash(false,"intercept_spark",impactPt,floorBoss.chargeDir);
                         st->tryApplyStagger(2.15f,true,1.6f);
                         st->openBossWeakpointWindow(floorBoss.currentPattern.exposure_duration_s);
                         surgicalBulletTime.triggerBurst(1.45f,.32f,.42f);
@@ -2231,8 +2305,9 @@ struct ControlsScene::State {
         }
         drawBossChipSparks();
 
-        // Vivid diegetic Core Seal halo inside player's 27 deg direct FOV cone when exposed!
-        if(coreInFov && !paused && !open){
+        // In surgical mode, drawSurgicalOverlay() renders the organic pulsing bloody wound-scar
+        // on the exposed Core Seal (zero glowing circles); keep fallback halo only if surgical is off.
+        if(coreInFov && !paused && !open && !surgicalEnabled){
             const melee::Plane vp(motion.head);
             const float r=wpWindowOpen?(.18f+.045f*pulse):(.14f+.035f*pulse);
             const Vec3 glowCol=wpWindowOpen
@@ -2831,10 +2906,13 @@ struct ControlsScene::State {
     bool leadStrikeStartSeeded=false;
     int totalDodges=0;
     std::array<bool,surgical::SurgicalEncounter::kMaxSlots> attackingLimbTelegraphFrame{};
+    std::array<bool,surgical::SurgicalEncounter::kMaxSlots> lastMeleeEyeGlintSlotActive{};
+    size_t lastMeleeEyeGlintCount=0;
     size_t lastVistaLimbTelegraphs=0;
     // Lenient surgical bullet-time dilation (slows enemies, enemy attacks & enemy projectiles
     // while keeping player VR hands, weapons, locomotion & player shots responsive at full speed!)
     struct SurgicalBulletTime {
+        static constexpr float kReloadBulletTimeDuration=ControlsScene::kReloadBulletTimeDuration;
         float timer=0.f;
         float targetScale=1.0f;
         float targetDesat=0.0f;
@@ -2842,7 +2920,9 @@ struct ControlsScene::State {
         float focusCooldown=0.f;
         float currentScale=1.0f;
         float currentDesat=0.0f;
-        float reloadTimer=0.f;
+        float reloadRemaining=0.f;
+        uint64_t reloadWeaponId=0;
+        std::array<uint64_t,2> prevHandReloadId{0,0};
         float spellTimer=0.f;
         int spellRunes=0;
         bool active=false;
@@ -2850,7 +2930,11 @@ struct ControlsScene::State {
             timer=0.f;targetScale=1.0f;targetDesat=0.0f;
             focusEnergy=1.0f;focusCooldown=0.f;
             currentScale=1.0f;currentDesat=0.0f;
-            reloadTimer=0.f;spellTimer=0.f;spellRunes=0;active=false;
+            reloadRemaining=0.f;reloadWeaponId=0;prevHandReloadId={0,0};
+            spellTimer=0.f;spellRunes=0;active=false;
+        }
+        void onWeaponFired(uint64_t weaponId)noexcept{
+            if(weaponId!=0 && reloadWeaponId==weaponId)reloadWeaponId=0;
         }
         void triggerBurst(float durationS,float scale,float desat)noexcept{
             if(durationS<=0.f)return;
@@ -2870,15 +2954,17 @@ struct ControlsScene::State {
         }
         void onPlayerDamaged()noexcept{
             timer=0.f;targetScale=1.0f;targetDesat=0.0f;
-            reloadTimer=0.f;spellTimer=0.f;spellRunes=0;
+            reloadRemaining=0.f;reloadWeaponId=0;prevHandReloadId={0,0};
+            spellTimer=0.f;spellRunes=0;
             focusCooldown=.65f;currentScale=1.0f;currentDesat=0.0f;active=false;
         }
         void step(float dt,bool enabled,bool combatActive,bool imminentThreat,bool multiEnemyClose,
-                  bool reloading=false,bool castingSpell=false,int completedRunes=0)noexcept{
+                  std::array<uint64_t,2> reloadWeaponIds={0,0},bool castingSpell=false,int completedRunes=0)noexcept{
             if(!enabled){
                 currentScale=1.0f;currentDesat=0.0f;active=false;
                 timer=0.f;targetScale=1.0f;targetDesat=0.0f;
-                reloadTimer=0.f;spellTimer=0.f;spellRunes=0;
+                reloadRemaining=0.f;reloadWeaponId=0;prevHandReloadId={0,0};
+                spellTimer=0.f;spellRunes=0;
                 return;
             }
             if(dt<=0.f)return;
@@ -2900,16 +2986,46 @@ struct ControlsScene::State {
             }else{
                 spellTimer=0.f;spellRunes=0;
             }
-            if(!slowNow && combatActive && reloading && focusCooldown<=0.f){
-                reloadTimer+=dt;
-                if(reloadTimer<=4.0f){
+            // Non-additive reload bullet time:
+            // - Remaining duration NEVER exceeds kReloadBulletTimeDuration (4.0 s).
+            // - Beginning a reload on a DIFFERENT weapon (id != reloadWeaponId) restarts
+            //   the single window cleanly back to kReloadBulletTimeDuration.
+            // - The SAME weapon never stacks/adds or spam-restarts during one reload cycle.
+            const bool reloadingAny=(reloadWeaponIds[0]!=0 || reloadWeaponIds[1]!=0);
+            uint64_t newlyStartedDifferentId=0;
+            uint64_t newlyStartedAnyId=0;
+            for(int h=0;h<2;++h){
+                const uint64_t id=reloadWeaponIds[size_t(h)];
+                if(id!=0 && id!=prevHandReloadId[size_t(h)]){
+                    if(!newlyStartedAnyId)newlyStartedAnyId=id;
+                    if(id!=reloadWeaponId)newlyStartedDifferentId=id;
+                }
+            }
+            prevHandReloadId=reloadWeaponIds;
+            if(!combatActive){
+                reloadRemaining=0.f;
+                reloadWeaponId=0;
+            }else if(!reloadingAny){
+                reloadRemaining=0.f;
+            }else if(focusCooldown<=0.f){
+                if(newlyStartedDifferentId!=0){
+                    reloadRemaining=kReloadBulletTimeDuration;
+                    reloadWeaponId=newlyStartedDifferentId;
+                }else if(reloadWeaponId==0){
+                    const uint64_t chosen=newlyStartedAnyId?newlyStartedAnyId:(reloadWeaponIds[0]?reloadWeaponIds[0]:reloadWeaponIds[1]);
+                    if(chosen!=0){
+                        reloadRemaining=kReloadBulletTimeDuration;
+                        reloadWeaponId=chosen;
+                    }
+                }
+                reloadRemaining=std::clamp(reloadRemaining,0.f,kReloadBulletTimeDuration);
+                if(!slowNow && reloadRemaining>0.f){
+                    reloadRemaining=std::max(0.f,reloadRemaining-dt);
                     desiredScale=0.35f;
                     desiredDesat=0.78f;
                     slowNow=true;
                     snapSlow=true;
                 }
-            }else if(!reloading){
-                reloadTimer=0.f;
             }
             if(!slowNow && timer>0.f){
                 timer=std::max(0.f,timer-dt);
@@ -3390,6 +3506,113 @@ struct ControlsScene::State {
         const auto& key=marks.at(mark%marks.size()).get_ref<const std::string&>();
         return melee::Plane(motion.head).direction(vec(profiles.at("actionSets").at("melee").at("markDirections").at(key)));
     }
+    static float segmentDistance(Vec3 a0,Vec3 a1,Vec3 b0,Vec3 b1){
+        const Vec3 u=a1-a0, v=b1-b0, w=a0-b0;
+        const float a=iron::dot(u,u), b=iron::dot(u,v), c=iron::dot(v,v);
+        const float d=iron::dot(u,w), e=iron::dot(v,w);
+        const float denom=a*c-b*b;
+        float sN,sD=denom,tN,tD=denom;
+        if(denom<1e-7f){
+            sN=0.f;sD=1.f;tN=e;tD=c;
+        }else{
+            sN=b*e-c*d;tN=a*e-b*d;
+            if(sN<0.f){sN=0.f;tN=e;tD=c;}
+            else if(sN>sD){sN=sD;tN=e+b;tD=c;}
+        }
+        if(tN<0.f){
+            tN=0.f;
+            if(-d<0.f)sN=0.f;
+            else if(-d>a)sN=sD;
+            else{sN=-d;sD=a;}
+        }else if(tN>tD){
+            tN=tD;
+            if((-d+b)<0.f)sN=0.f;
+            else if((-d+b)>a)sN=sD;
+            else{sN=-d+b;sD=a;}
+        }
+        const float sc=(std::abs(sN)<1e-7f || std::abs(sD)<1e-7f)?0.f:(sN/sD);
+        const float tc=(std::abs(tN)<1e-7f || std::abs(tD)<1e-7f)?0.f:(tN/tD);
+        return length(w+u*sc-v*tc);
+    }
+    // Deliberate crossed-arms X-guard when dual-wielding two pistols in front of the player's
+    // chest/head. Side-by-side / parallel forward dual-pistol aiming is strictly rejected.
+    bool dualPistolGuardActive()const{
+        if(open || paused)return false;
+        if(!hands[0] || !hands[1])return false;
+        std::array<Vec3,2> pGrip{},pMuzzle{},pRear{},dir{};
+        for(int h=0;h<2;++h){
+            const auto id=inv.at(Place::Hand,h);
+            if(!id)return false;
+            const auto& item=inv.items().at(id);
+            if(item.carriedOnly || grip[h].drag || grip[h].spin.winding)return false;
+            const auto& key=player.weapon(h);
+            if(key.empty() || !inv.definition(key).pistol)return false;
+            const auto& contacts=profile(h).at("contacts");
+            const Vec3 muzzleLocal=contacts.contains("returnSocket")
+                ?vec(contacts.at("returnSocket").at("center"))
+                :Vec3{0.f,.07f,-.22f};
+            if(grip[h].spring.initialized()){
+                pGrip[size_t(h)]=grip[h].spring.point({});
+                pMuzzle[size_t(h)]=grip[h].spring.point(muzzleLocal);
+                pRear[size_t(h)]=grip[h].spring.point({0.f,0.f,.18f});
+            }else{
+                const Pose wp=weaponPose(h);
+                pGrip[size_t(h)]=wp.p;
+                pMuzzle[size_t(h)]=hands::apply(wp,muzzleLocal);
+                pRear[size_t(h)]=hands::apply(wp,{0.f,0.f,.18f});
+            }
+            dir[size_t(h)]=iron::unit(pMuzzle[size_t(h)]-pGrip[size_t(h)],rotate(hands[h]->q,{0.f,0.f,-1.f}));
+        }
+        const Vec3 headPos=motion.head.p;
+        const Vec3 chestPos=headPos-Vec3{0.f,.26f,0.f};
+        const Vec3 fwdRaw=rotate(motion.head.q,{0.f,0.f,-1.f});
+        const Vec3 fwd=iron::unit({fwdRaw.x,0.f,fwdRaw.z},rotate(bodyRotation(),{0.f,0.f,-1.f}));
+        const Vec3 right=iron::unit(iron::cross(fwd,Vec3{0.f,1.f,0.f}),rotate(bodyRotation(),{1.f,0.f,0.f}));
+        for(int h=0;h<2;++h){
+            const Vec3 rel=pGrip[size_t(h)]-chestPos;
+            const float fwdDist=iron::dot(rel,fwd);
+            const float latDist=std::abs(iron::dot(rel,right));
+            if(fwdDist<0.08f || fwdDist>0.68f)return false;
+            if(pGrip[size_t(h)].y<chestPos.y-0.24f || pGrip[size_t(h)].y>headPos.y+0.14f)return false;
+            if(latDist>0.36f)return false;
+        }
+        const Vec3 mid=(pGrip[0]+pGrip[1])*0.5f;
+        if(std::abs(iron::dot(mid-chestPos,right))>0.26f)return false;
+        const float gripDist=length(pGrip[0]-pGrip[1]);
+        const float segDist=segmentDistance(pRear[0],pMuzzle[0],pRear[1],pMuzzle[1]);
+        if(gripDist>0.30f && segDist>0.16f)return false;
+        // Reject parallel forward dual-pistol aiming.
+        const bool wristsCrossed=(iron::dot(pGrip[0]-pGrip[1],right)>0.02f);
+        if(iron::dot(dir[0],fwd)>0.78f && iron::dot(dir[1],fwd)>0.78f)return false;
+        const float barrelDot=iron::dot(dir[0],dir[1]);
+        if(barrelDot>=0.65f && !(wristsCrossed && iron::dot(dir[0],fwd)<0.55f && iron::dot(dir[1],fwd)<0.55f))return false;
+        const float lat0=iron::dot(dir[0],right);
+        const float lat1=iron::dot(dir[1],right);
+        const bool inwardAcross=(lat0>0.18f && lat1<-0.18f);
+        const bool oppositeLateral=(std::abs(lat0)>0.28f && std::abs(lat1)>0.28f && lat0*lat1<0.f);
+        return inwardAcross || oppositeLateral || wristsCrossed;
+    }
+    static Vec3 closestOnSegment(Vec3 p,Vec3 a,Vec3 b){
+        const Vec3 ab=b-a;
+        const float lenSq=iron::dot(ab,ab);
+        if(lenSq<=1e-8f)return a;
+        const float t=std::clamp(iron::dot(p-a,ab)/lenSq,0.f,1.f);
+        return a+ab*t;
+    }
+    // Full physical melee guard span:
+    // - 2H polearms guard along their straight haft/shaft [tag_grip -> tag_muzzle] so hooked/curved
+    //   blades (like merchant_scales whose tag_tip hangs down at y=-0.554 m) stay straight & level.
+    // - 1H swords guard across the full blade [0.25*tip -> 1.0*tip] consistently across all paths.
+    std::optional<std::pair<Vec3,Vec3>> bladeGuardSegment(int hand)const{
+        if(hand<0 || hand>1 || !hands[hand] || grip[hand].spin.winding || grip[hand].drag)return {};
+        const auto key=player.weapon(hand);
+        if(key.empty() || !grip[hand].spring.initialized() || !grip[hand].blade || !supportReady(hand))return {};
+        const auto* model=relic(key);
+        if(model && model->isPolearm()){
+            return std::make_pair(grip[hand].blade->left,grip[hand].blade->right);
+        }
+        return std::make_pair(grip[hand].blade->left,grip[hand].blade->tip);
+    }
     // Full physical rifle blocking span (buttstock -> receiver -> muzzle) usable 1H or 2H braced.
     std::optional<std::pair<Vec3,Vec3>> rifleGuardSegment(int hand)const{
         if(hand<0 || hand>1 || !hands[hand] || grip[hand].spin.winding || grip[hand].drag)return {};
@@ -3428,6 +3651,11 @@ struct ControlsScene::State {
             const auto& flex=grip[hand].bladeFlex;
             const auto pt=[&](Vec3 local){return flex.ready?flex.point(local):spring.point(local);};
             const auto a=pt(vec(segment[0])),b=pt(vec(segment[1]));
+            const auto* model=relic(player.weapon(hand));
+            if(model && model->isPolearm()){
+                if(melee::meetsGuard(contact,axis,a,b,radius,degrees))return b-a;
+                return {};
+            }
             const auto stroke=w.at("technique").at("stroke").get_ref<const std::string&>();
             if(stroke=="edge" || stroke=="long_edge" || stroke=="point" || stroke=="long_point" || stroke=="hook"){
                 const auto heel=(a+b)*.5f,tip=pt(vec(contacts.at("strikeFace").at("center")));
@@ -4614,32 +4842,40 @@ struct ControlsScene::State {
         // passive chest bubble that auto-parries while aiming forward or mid-swing!).
         auto extraBlowParried=[&](Vec3 enemyCenter,Vec3 chestPos)->int{
             if(open || paused)return -1;
+            if(dualPistolGuardActive())return int(totalParries & 1);
             const Vec3 toEnemy=iron::unit(enemyCenter-chestPos,{0,0,-1});
+            const Vec3 toEnemyHoriz=iron::unit({toEnemy.x,0.f,toEnemy.z},toEnemy);
             const Vec3 guardSpot=meleeContact();
+            const Vec3 chestSpot=chestPos+toEnemy*.38f;
+            int bestHand=-1;
+            float bestHeld=1e9f;
             for(int h=0;h<2;++h){
                 const auto& g=grip[h];
                 if(g.spin.winding || !hands[h] || player.weapon(h).empty() || !g.spring.initialized())continue;
+                bool matched=false;
                 if(const auto seg=rifleGuardSegment(h)){
                     const Vec3 dir=iron::unit(seg->second-seg->first,{1,0,0});
                     const Vec3 mid=(seg->first+seg->second)*.5f;
-                    const bool transverse=std::abs(iron::dot(dir,toEnemy))<.62f && mid.y>=chestPos.y-.16f;
-                    const bool nearChest=touches(guardSpot,seg->first,seg->second,.26f) ||
-                        touches(chestPos+toEnemy*.38f,seg->first,seg->second,.26f);
-                    if(transverse && nearChest)return h;
+                    const Vec3 nearPt=closestOnSegment(chestSpot,seg->first,seg->second);
+                    const bool transverse=std::abs(iron::dot(dir,toEnemyHoriz))<.62f && std::max(mid.y,nearPt.y)>=chestPos.y-.16f;
+                    const bool nearChest=touches(guardSpot,seg->first,seg->second,.28f) ||
+                        touches(chestSpot,seg->first,seg->second,.28f);
+                    if(transverse && nearChest)matched=true;
+                }else if(const auto seg=bladeGuardSegment(h)){
+                    const Vec3 dir=iron::unit(seg->second-seg->first,{0,1,0});
+                    const Vec3 mid=(seg->first+seg->second)*.5f;
+                    const Vec3 nearPt=closestOnSegment(chestSpot,seg->first,seg->second);
+                    const bool transverse=std::abs(iron::dot(dir,toEnemyHoriz))<.60f && std::max(mid.y,nearPt.y)>=chestPos.y-.16f;
+                    const bool nearChest=touches(guardSpot,seg->first,seg->second,.28f) ||
+                        touches(chestSpot,seg->first,seg->second,.28f);
+                    if(transverse && nearChest)matched=true;
                 }
-                if(!supportReady(h))continue;
-                if(g.blade){
-                    const Vec3 bLow=g.blade->left;
-                    const Vec3 bTip=g.blade->tip;
-                    const Vec3 dir=iron::unit(bTip-bLow,{0,1,0});
-                    const Vec3 segMid=(bLow+bTip)*.5f;
-                    const Vec3 toEnemyHoriz=iron::unit({toEnemy.x,0.f,toEnemy.z},toEnemy);
-                    const bool transverse=std::abs(iron::dot(dir,toEnemyHoriz))<.60f && segMid.y>=chestPos.y-.16f;
-                    const bool nearChest=touches(guardSpot,bLow,bTip,.28f) || touches(chestPos+toEnemy*.38f,bLow,bTip,.28f);
-                    if(transverse && nearChest)return h;
+                if(matched && (bestHand<0 || g.guardHeldTime<bestHeld)){
+                    bestHand=h;
+                    bestHeld=g.guardHeldTime;
                 }
             }
-            return -1;
+            return bestHand;
         };
 
         // Step movement, wall/ceiling crawling, offensive melee attacks, anti-clipping, and corpse decay for extraEnemies
@@ -4749,12 +4985,41 @@ struct ControlsScene::State {
                     e.anatomy.groundToFloor(room.height(e.foot.x,e.foot.z));
                 }
             }else if(wantsClose && dist>2.2f && !staggered){
-                // Direct sprint + diagonal flank cut across rooms (no slow walking into rifle fire!)
-                const Vec3 toP{headWorld.x-e.foot.x,0.f,headWorld.z-e.foot.z};
-                const Vec3 fwd=iron::unit(toP,{0.f,0.f,1.f});
+                // Direct sprint + diagonal flank cut across rooms; when around a blind L-corner
+                // (no direct LOS), follow room.path waypoints so swarm spiders never stall on corner walls!
+                Vec3 moveGoal=headWorld;
+                const bool directLos=room.lineOfSight(e.foot+Vec3{0.f,.65f,0.f},headWorld);
+                if(!directLos && room.path.size()>=2){
+                    size_t idxE=0, idxP=0;
+                    float bestE=1e9f, bestP=1e9f;
+                    for(size_t k=0;k<room.path.size();++k){
+                        const float de=std::hypot(room.path[k].x-e.foot.x,room.path[k].z-e.foot.z);
+                        const float dp=std::hypot(room.path[k].x-headWorld.x,room.path[k].z-headWorld.z);
+                        if(de<bestE){bestE=de;idxE=k;}
+                        if(dp<bestP){bestP=dp;idxP=k;}
+                    }
+                    // Walk toward the furthest waypoint toward idxP that has direct LOS from e.foot,
+                    // so swarm spiders round L-corners cleanly instead of backtracking to a behind vertex!
+                    size_t wpIdx=idxE;
+                    const Vec3 eyeE=e.foot+Vec3{0.f,.65f,0.f};
+                    if(idxE!=idxP){
+                        const int stepDir=(idxE<idxP)?1:-1;
+                        for(int k=int(idxP);;k-=stepDir){
+                            const Vec3 wp=room.path[size_t(k)];
+                            if(room.lineOfSight(eyeE,wp+Vec3{0.f,.65f,0.f})){
+                                wpIdx=size_t(k);
+                                break;
+                            }
+                            if(k==int(idxE))break;
+                        }
+                    }
+                    moveGoal=room.path[wpIdx];
+                }
+                const Vec3 toGoal{moveGoal.x-e.foot.x,0.f,moveGoal.z-e.foot.z};
+                const Vec3 fwd=iron::unit(toGoal,{0.f,0.f,1.f});
                 const Vec3 side{-fwd.z*e.orbitSign,0.f,fwd.x*e.orbitSign};
                 const float sprintMps=std::clamp(1.60f*effSpeed,1.35f,2.95f);
-                const Vec3 rush=iron::unit(fwd*1.45f+side*.42f,fwd);
+                const Vec3 rush=directLos?iron::unit(fwd*1.45f+side*.42f,fwd):fwd;
                 Vec3 cand=room.walk(e.foot,e.foot+rush*(dt*sprintMps));
                 cand.y=room.height(cand.x,cand.z);
                 e.foot=cand;
@@ -4878,9 +5143,11 @@ struct ControlsScene::State {
                                 const bool timedParry=(grip[parryHand].guardHeldTime<=.72f);
                                 player.champion.spendStamina(std::min(player.champion.stamina.current,2));
                                 inv.abrade(inv.at(Place::Hand,parryHand),1);
-                                grip[parryHand].clip="guard_impact";grip[parryHand].clipTime=0;
+                                const bool pistolParry=inv.definition(player.weapon(parryHand)).pistol;
+                                if(!pistolParry){grip[parryHand].clip="guard_impact";grip[parryHand].clipTime=0;}
                                 combat("weapons",player.weapon(parryHand),"guard",meleeContact(),1.f);
                                 flash(true,"player_parry",meleeContact(),eCenter-playerChest);
+                                if(pistolParry)flash(false,"intercept_spark",meleeContact(),eCenter-playerChest);
                                 if(timedParry){
                                     e.anatomy.tryApplyStagger(1.80f,true,2.0f);
                                     e.anatomy.parry_counter_timer_s=std::max(e.anatomy.parry_counter_timer_s,
@@ -4948,11 +5215,14 @@ struct ControlsScene::State {
             const Vec3 next=prev+(intended-prev)*clear;
             bool ended=false;
             if(clear>0.f && !paused && !open && player.champion.alive()){
-                const int parryH=bossBlowParried(next,playerChest);
+                const int parryH=bossBlowParried(next,playerChest,false);
                 if(parryH>=0 && length(next-playerChest)<=.65f){
                     ++totalParries;
                     inv.abrade(inv.at(Place::Hand,parryH),1);
                     combat("weapons",player.weapon(parryH),"guard",next,1.f);
+                    flash(true,"player_parry",next,p.from-p.to);
+                    if(inv.definition(player.weapon(parryH)).pistol)
+                        flash(false,"intercept_spark",next,p.from-p.to);
                     spawnThematicImpact(next,p.from-p.to,p.style);
                     hint("BLOCK");
                     ended=true;
@@ -6094,47 +6364,9 @@ struct ControlsScene::State {
             const bool isLiveBoss=(s==0 && floorBoss.active && !floorBoss.defeated && st->is_boss);
             const bool bossWpExposed=(isLiveBoss && st->isBossWeakpointExposed());
             const bool exposed=st->coreSealExposed();
-            size_t drawnForSlot=0;
-            for(size_t zi=0;zi<static_cast<size_t>(surgical::HitZone::Count);++zi){
-                const auto z=static_cast<surgical::HitZone>(zi);
-                const auto& zs=st->zone(z);
-                if(!zs.enabled || zs.severed)continue;
-                const Vec3 zonePos=st->zoneWorldPos(z);
-                if(!surgical::isZoneInDirectFovCone(headPos,headForward,zonePos,st->zoneWorldRadius(z)))continue;
-                if(isLiveBoss){
-                    const bool activeStageWp=st->isBossActiveWeakpoint(z);
-                    if(bossWpExposed && activeStageWp){
-                        // Vivid golden weakpoint flare ONLY on current stage's active weakpoint(s)
-                        // inside the player's 27 deg direct FOV cone!
-                        const Vec3 strikeDir=iron::unit((motion.head.p-Vec3{0,.26f,0})-zonePos,{0,0,1});
-                        melee::surgicalLimbTelegraph(cue,zonePos,strikeDir,viewerPlane,1.f,true,true,pulse);
-                        melee::surgicalZoneMarker(
-                            cue,zonePos,st->zonePlaneNormalWorld(z),viewerPlane,
-                            (z==surgical::HitZone::OffhandArm)?1:int(zi),
-                            zs.integrityFraction(),true,zs.bile_softened,
-                            true,st->grounded_coup_de_grace_open,pulse);
-                        ++drawnForSlot;
-                    }else if(!bossWpExposed){
-                        // Subtle muted armored reticle when weakpoint window is closed
-                        const int markerKind=(z==surgical::HitZone::OffhandArm)?1:int(zi);
-                        melee::surgicalZoneMarker(
-                            cue,zonePos,st->zonePlaneNormalWorld(z),viewerPlane,
-                            markerKind,zs.integrityFraction(),false,zs.bile_softened,
-                            false,false,pulse*.25f);
-                        ++drawnForSlot;
-                    }
-                    continue;
-                }
-                const int markerKind=(z==surgical::HitZone::OffhandArm)?1:int(zi);
-                melee::surgicalZoneMarker(
-                    cue,zonePos,st->zonePlaneNormalWorld(z),viewerPlane,
-                    markerKind,zs.integrityFraction(),exposed,zs.bile_softened,
-                    zs.seam_revealed,st->grounded_coup_de_grace_open,pulse);
-                ++drawnForSlot;
-            }
-            lastWeakPointMarkers[size_t(s)]=drawnForSlot;
-            // Diegetic Attacking-Limb Telegraph & Counter-Opening Golden Limb Glint
-            // (replaces legacy rhythm BLOCK/CUT/DODGE HUD bars with world-anchored limb tells!)
+            // Compute windup / parry-window / counter-opening state BEFORE emitting zone guides so
+            // the active attacking or exposed limb receives a single intensified pulsing bloody
+            // wound-scar gash (glow == 16) with ZERO yellow-white glowing circles or diagonal bars!
             bool windingUp=false;
             float windupProgress=0.f;
             bool parryWindowOpen=false;
@@ -6167,19 +6399,68 @@ struct ControlsScene::State {
                 }
             }
             const bool counterOpen=isLiveBoss?bossWpExposed:st->isCounterOpen();
-            if(windingUp || (!isLiveBoss && counterOpen)){
-                auto atkZone=isLiveBoss
-                    ?floorBoss.currentPattern.telegraph_zone
-                    :((!st->zone(surgical::HitZone::WeaponArm).severed)
-                        ?surgical::HitZone::WeaponArm
-                        :((st->zone(surgical::HitZone::OffhandArm).enabled && !st->zone(surgical::HitZone::OffhandArm).severed)
-                            ?surgical::HitZone::OffhandArm
-                            :(!st->zone(surgical::HitZone::HeadBell).severed?surgical::HitZone::HeadBell:surgical::HitZone::CoreSeal)));
-                if(st->zone(atkZone).severed)atkZone=surgical::HitZone::CoreSeal;
-                const Vec3 limbPos=st->zoneWorldPos(atkZone);
-                const Vec3 strikeDir=iron::unit((motion.head.p-Vec3{0,.26f,0})-limbPos,{0,0,1});
-                melee::surgicalLimbTelegraph(cue,limbPos,strikeDir,viewerPlane,
-                                             windupProgress,parryWindowOpen,counterOpen,pulse);
+            const bool telegraphHotSlot=(windingUp || (!isLiveBoss && counterOpen));
+            auto atkZone=isLiveBoss
+                ?floorBoss.currentPattern.telegraph_zone
+                :((!st->zone(surgical::HitZone::WeaponArm).severed)
+                    ?surgical::HitZone::WeaponArm
+                    :((st->zone(surgical::HitZone::OffhandArm).enabled && !st->zone(surgical::HitZone::OffhandArm).severed)
+                        ?surgical::HitZone::OffhandArm
+                        :(!st->zone(surgical::HitZone::HeadBell).severed?surgical::HitZone::HeadBell:surgical::HitZone::CoreSeal)));
+            if(st->zone(atkZone).severed)atkZone=surgical::HitZone::CoreSeal;
+
+            size_t drawnForSlot=0;
+            bool atkZoneDrawn=false;
+            for(size_t zi=0;zi<static_cast<size_t>(surgical::HitZone::Count);++zi){
+                const auto z=static_cast<surgical::HitZone>(zi);
+                const auto& zs=st->zone(z);
+                if(!zs.enabled || zs.severed)continue;
+                const Vec3 zonePos=st->zoneWorldPos(z);
+                if(!surgical::isZoneInDirectFovCone(headPos,headForward,zonePos,st->zoneWorldRadius(z)))continue;
+                if(isLiveBoss){
+                    const bool activeStageWp=st->isBossActiveWeakpoint(z);
+                    if(bossWpExposed && activeStageWp){
+                        // Intensified organic pulsing bloody wound scar on active stage weakpoint(s)
+                        // (replaces legacy glowing circle/starburst ring cleanly).
+                        surgical::appendSurgicalWoundScarGuide(
+                            cue,zonePos,st->zonePlaneNormalWorld(z),
+                            viewerPlane.forward,viewerPlane.right,viewerPlane.up,
+                            z,zs.integrityFraction(),true,zs.bile_softened,
+                            true,st->grounded_coup_de_grace_open,true);
+                        if(z==atkZone)atkZoneDrawn=true;
+                        ++drawnForSlot;
+                    }else if(!bossWpExposed){
+                        const bool hotZone=(windingUp && z==atkZone);
+                        surgical::appendSurgicalWoundScarGuide(
+                            cue,zonePos,st->zonePlaneNormalWorld(z),
+                            viewerPlane.forward,viewerPlane.right,viewerPlane.up,
+                            z,zs.integrityFraction(),false,zs.bile_softened,
+                            false,false,hotZone);
+                        if(z==atkZone)atkZoneDrawn=true;
+                        ++drawnForSlot;
+                    }
+                    continue;
+                }
+                const bool hotZone=(telegraphHotSlot && z==atkZone);
+                surgical::appendSurgicalWoundScarGuide(
+                    cue,zonePos,st->zonePlaneNormalWorld(z),
+                    viewerPlane.forward,viewerPlane.right,viewerPlane.up,
+                    z,zs.integrityFraction(),exposed || hotZone,zs.bile_softened,
+                    zs.seam_revealed || hotZone,st->grounded_coup_de_grace_open || (counterOpen && z==atkZone),
+                    hotZone);
+                if(z==atkZone)atkZoneDrawn=true;
+                ++drawnForSlot;
+            }
+            lastWeakPointMarkers[size_t(s)]=drawnForSlot;
+            if(telegraphHotSlot){
+                // If the telegraphing zone was outside the per-zone FOV check (e.g., high raised limb),
+                // still emit an organic bloody wound-scar telegraph gash (glow==16, never a circle).
+                if(!atkZoneDrawn){
+                    const Vec3 limbPos=st->zoneWorldPos(atkZone);
+                    const Vec3 strikeDir=iron::unit((motion.head.p-Vec3{0,.26f,0})-limbPos,{0,0,1});
+                    melee::surgicalLimbTelegraph(cue,limbPos,strikeDir,viewerPlane,
+                                                 windupProgress,parryWindowOpen,counterOpen,pulse);
+                }
                 attackingLimbTelegraphFrame[size_t(s)]=true;
             }else if(isLiveBoss && bossWpExposed){
                 attackingLimbTelegraphFrame[size_t(s)]=true;
@@ -6194,7 +6475,8 @@ struct ControlsScene::State {
             combatfx::detachedLimbPiece(flat,part.pos,part.spinAxis,part.angle,int(part.zone));
         }
     }
-    bool reloadActionActive()const{
+    std::array<uint64_t,2> activeReloadWeaponIds()const{
+        std::array<uint64_t,2> out{0,0};
         for(int h=0;h<2;++h){
             const auto id=inv.at(Place::Hand,h);
             if(!id)continue;
@@ -6205,9 +6487,9 @@ struct ControlsScene::State {
                grip[h].reload.stage!=ReloadGesture::Empty ||
                grip[h].rifleLever.progress()>.01f ||
                grip[h].leverOpenProgress>.01f ||
-               grip[h].leverLockedOpen)return true;
+               grip[h].leverLockedOpen)out[size_t(h)]=id;
         }
-        return false;
+        return out;
     }
     void enemyAttacks(float dt){
         auto& run=*dungeon;
@@ -6281,7 +6563,7 @@ struct ControlsScene::State {
                 leadStrikeStartHead=motion.head.p;
                 leadStrikeStartEyeY=previousStageHead.y>.3f?previousStageHead.y:1.60f;
                 leadStrikeStartSeeded=true;
-                began=true;clock.preparedHand=-1;clock.preparedWeapon=0;clock.guardAligned=false;
+                began=true;clock.preparedWeapon={0,0};clock.preparedGuardHeld={0.f,0.f};clock.guardAligned=false;
                 clock.seconds=0;
                 if(auto* s0=surgicalEncounter.slotStateMut(0))s0->markEngaged(6.f);
                 const float releaseFrame=std::max(1.f,next.at("activeFrames")[0].get<float>());
@@ -6492,74 +6774,125 @@ struct ControlsScene::State {
                         ?plane.direction(vec(move.at("guardAxisByInjuryStage").at(std::min(3,residentStage()))))
                         :plane.up;
                     const Vec3 toEnemy=iron::unit(enemyEye-chest,{0,0,-1});
+                    const Vec3 toEnemyHoriz=iron::unit({toEnemy.x,0.f,toEnemy.z},toEnemy);
+                    const Vec3 chestSpot=chest+toEnemy*.38f;
                     clock.guardAligned=false;
+                    const bool dualPistolGuard=dualPistolGuardActive();
+                    std::array<std::optional<std::pair<Vec3,Vec3>>,2> rifleSegs{};
+                    std::array<std::optional<Vec3>,2> activeDirs{};
+                    // Pass 1: evaluate BOTH hands independently (Bug #1 & Bug #2 fix).
                     for(int h=0;h<2;++h){
-                        const auto rifleSeg=rifleGuardSegment(h);
+                        rifleSegs[size_t(h)]=rifleGuardSegment(h);
                         auto direction=surgicalEnabled?std::optional<Vec3>{}:alignedGuard(h,contact,axis);
-                        if(!direction && surgicalEnabled && rifleSeg){
-                            const Vec3 dir=iron::unit(rifleSeg->second-rifleSeg->first,{1,0,0});
-                            const Vec3 mid=(rifleSeg->first+rifleSeg->second)*.5f;
-                            if(std::abs(iron::dot(dir,toEnemy))<.62f && mid.y>=chest.y-.18f &&
-                               (touches(contact,rifleSeg->first,rifleSeg->second,.32f) ||
-                                touches(chest+toEnemy*.40f,rifleSeg->first,rifleSeg->second,.32f)))
-                                direction=rifleSeg->second-rifleSeg->first;
+                        if(!direction && dualPistolGuard){
+                            direction=rotate(bodyRotation(),{1.f,0.f,0.f});
                         }
-                        if(!direction && surgicalEnabled && grip[h].blade && !grip[h].spin.winding &&
-                           hands[h] && !player.weapon(h).empty() && grip[h].spring.initialized() && supportReady(h)){
-                            const Vec3 bLow=grip[h].blade->left;
-                            const Vec3 bHigh=grip[h].blade->tip;
-                            const Vec3 dir=iron::unit(bHigh-bLow,{0,1,0});
-                            const Vec3 segMid=(bLow+bHigh)*.5f;
-                            const Vec3 toEnemyHoriz=iron::unit({toEnemy.x,0.f,toEnemy.z},toEnemy);
-                            if(std::abs(iron::dot(dir,toEnemyHoriz))<.60f && segMid.y>=chest.y-.16f &&
-                               (touches(contact,bLow,bHigh,.28f) ||
-                                touches(chest+toEnemy*.38f,bLow,bHigh,.28f)))
-                                direction=bHigh-bLow;
+                        if(!direction && surgicalEnabled && rifleSegs[size_t(h)]){
+                            const auto& seg=*rifleSegs[size_t(h)];
+                            const Vec3 dir=iron::unit(seg.second-seg.first,{1,0,0});
+                            const Vec3 mid=(seg.first+seg.second)*.5f;
+                            const Vec3 nearPt=closestOnSegment(chest+toEnemy*.40f,seg.first,seg.second);
+                            if(std::abs(iron::dot(dir,toEnemyHoriz))<.62f && std::max(mid.y,nearPt.y)>=chest.y-.18f &&
+                               (touches(contact,seg.first,seg.second,.32f) ||
+                                touches(chest+toEnemy*.40f,seg.first,seg.second,.32f)))
+                                direction=seg.second-seg.first;
+                        }
+                        if(!direction && surgicalEnabled){
+                            if(const auto seg=bladeGuardSegment(h)){
+                                const Vec3 dir=iron::unit(seg->second-seg->first,{0,1,0});
+                                const Vec3 mid=(seg->first+seg->second)*.5f;
+                                const Vec3 nearPt=closestOnSegment(chestSpot,seg->first,seg->second);
+                                if(std::abs(iron::dot(dir,toEnemyHoriz))<.60f && std::max(mid.y,nearPt.y)>=chest.y-.16f &&
+                                   (touches(contact,seg->first,seg->second,.28f) ||
+                                    touches(chestSpot,seg->first,seg->second,.28f)))
+                                    direction=seg->second-seg->first;
+                            }
                         }
                         if(direction){
+                            activeDirs[size_t(h)]=direction;
                             clock.guardAligned=true;
                             if(frame>=release-4.f){
-                                clock.preparedHand=h;clock.preparedWeapon=inv.at(Place::Hand,h);
+                                clock.preparedWeapon[size_t(h)]=inv.at(Place::Hand,h);
+                                clock.preparedGuardHeld[size_t(h)]=grip[h].guardHeldTime;
                             }
                         }
-                        if(grip[h].spin.winding || frame<release || h!=clock.preparedHand || !hands[h] ||
-                           !clock.preparedWeapon || inv.at(Place::Hand,h)!=clock.preparedWeapon ||
-                           player.weapon(h).empty() || (!rifleSeg && !supportReady(h)))continue;
-                        const bool hasGuardAct=balance.weapon(player.weapon(h)).at("actions").contains("guard");
-                        const Defence defKind=surgicalEnabled
-                            ?Defence::Dodge
-                            :(hasGuardAct?Defence::MatchedGuard:Defence::Dodge);
-                        target->receive(++contactSerial,BodyPart(clock.serial%4),clock.counter?"counter":"attack",
-                                        defKind,h);
-                        if(surgicalEnabled || !hasGuardAct){
-                            player.champion.spendStamina(std::min(player.champion.stamina.current,2));
-                            player.champion.train(Skill::Defend,1);
-                        }
-                        const bool timedParry=!surgicalEnabled || (grip[h].guardHeldTime<=.72f);
-                        if(surgicalEnabled){
-                            if(auto* s0=surgicalEncounter.slotStateMut(0)){
-                                if(timedParry){
-                                    s0->tryApplyStagger(1.80f,true,2.0f);
-                                    s0->parry_counter_timer_s=std::max(s0->parry_counter_timer_s,
-                                        surgical::SurgicalEncounter::kParryCounterDurationS);
-                                    surgicalBulletTime.triggerBurst(1.80f,.32f,.42f);
-                                }else{
-                                    s0->tryApplyStagger(.60f,true,1.6f);
-                                    surgicalBulletTime.triggerBurst(.45f,.58f,.20f);
+                    }
+                    // Pass 2: at release, choose the best eligible hand across both hands:
+                    //   1) Always prefer an actively aligned hand over a grace-only hand (Bug #2).
+                    //   2) Among equal-tier hands, prefer smaller guardHeldTime (timed <= 0.72 s over passive > 0.72 s) (Bug #1).
+                    //   3) On exact dual-pistol tie, alternate hand by (totalParries & 1) for wear symmetry.
+                    if(frame>=release){
+                        int chosen=-1;
+                        bool chosenActive=false;
+                        float chosenHeld=1e9f;
+                        for(int h=0;h<2;++h){
+                            const bool active=activeDirs[size_t(h)].has_value();
+                            const bool grace=!active && clock.preparedWeapon[size_t(h)]!=0 &&
+                                inv.at(Place::Hand,h)==clock.preparedWeapon[size_t(h)];
+                            if(!active && !grace)continue;
+                            if(grip[h].spin.winding || !hands[h] || player.weapon(h).empty())continue;
+                            if(!rifleSegs[size_t(h)] && !dualPistolGuard && !supportReady(h))continue;
+                            if(!active && inv.definition(player.weapon(h)).pistol && !dualPistolGuard){
+                                if(!hands[1-h] || player.weapon(1-h).empty() || !inv.definition(player.weapon(1-h)).pistol)continue;
+                            }
+                            const float held=active?grip[h].guardHeldTime:clock.preparedGuardHeld[size_t(h)];
+                            bool better=(chosen<0);
+                            if(!better){
+                                if(active!=chosenActive){
+                                    better=active;
+                                }else if(std::abs(held-chosenHeld)>1e-4f){
+                                    better=(held<chosenHeld);
+                                }else if(dualPistolGuard && h==int(totalParries & 1)){
+                                    better=true;
                                 }
                             }
+                            if(better){
+                                chosen=h;
+                                chosenActive=active;
+                                chosenHeld=held;
+                            }
                         }
-                        ++totalParries;
-                        inv.abrade(inv.at(Place::Hand,h),1);
-                        grip[h].clip="guard_impact";grip[h].clipTime=0;
-                        combat("weapons",player.weapon(h),"guard",contact,1.f);
-                        flash(true,"player_parry",contact,direction.value_or(axis),
-                              {grip[h].spring.strokeSpeed(),balance.enemy(id).at("actions").at(clock.counter?"counter":"attack").at("power"),
-                               (move.at("activeFrames")[1].get<float>()-release+1.f)/30.f});
-                        rewardDefence(h);
-                        hint(surgicalEnabled?(timedParry?"PARRY  COUNTER!":"BLOCKED"):"PARRIED");
-                        releaseMeleeToken(0,true);
-                        clock.blocked=true;clock.meleeResolved=true;break;
+                        if(chosen>=0){
+                            const int h=chosen;
+                            const auto direction=activeDirs[size_t(h)];
+                            const bool hasGuardAct=balance.weapon(player.weapon(h)).at("actions").contains("guard");
+                            const Defence defKind=surgicalEnabled
+                                ?Defence::Dodge
+                                :(hasGuardAct?Defence::MatchedGuard:Defence::Dodge);
+                            target->receive(++contactSerial,BodyPart(clock.serial%4),clock.counter?"counter":"attack",
+                                            defKind,h);
+                            if(surgicalEnabled || !hasGuardAct){
+                                player.champion.spendStamina(std::min(player.champion.stamina.current,2));
+                                player.champion.train(Skill::Defend,1);
+                            }
+                            const bool timedParry=!surgicalEnabled || (chosenHeld<=.72f);
+                            if(surgicalEnabled){
+                                if(auto* s0=surgicalEncounter.slotStateMut(0)){
+                                    if(timedParry){
+                                        s0->tryApplyStagger(1.80f,true,2.0f);
+                                        s0->parry_counter_timer_s=std::max(s0->parry_counter_timer_s,
+                                            surgical::SurgicalEncounter::kParryCounterDurationS);
+                                        surgicalBulletTime.triggerBurst(1.80f,.32f,.42f);
+                                    }else{
+                                        s0->tryApplyStagger(.60f,true,1.6f);
+                                        surgicalBulletTime.triggerBurst(.45f,.58f,.20f);
+                                    }
+                                }
+                            }
+                            ++totalParries;
+                            inv.abrade(inv.at(Place::Hand,h),1);
+                            const bool pistolParry=inv.definition(player.weapon(h)).pistol;
+                            if(!pistolParry){grip[h].clip="guard_impact";grip[h].clipTime=0;}
+                            combat("weapons",player.weapon(h),"guard",contact,1.f);
+                            flash(true,"player_parry",contact,direction.value_or(axis),
+                                  {grip[h].spring.strokeSpeed(),balance.enemy(id).at("actions").at(clock.counter?"counter":"attack").at("power"),
+                                   (move.at("activeFrames")[1].get<float>()-release+1.f)/30.f});
+                            if(pistolParry)flash(false,"intercept_spark",contact,direction.value_or(axis));
+                            rewardDefence(h);
+                            hint(surgicalEnabled?(timedParry?"PARRY  COUNTER!":"BLOCKED"):"PARRIED");
+                            releaseMeleeToken(0,true);
+                            clock.blocked=true;clock.meleeResolved=true;
+                        }
                     }
                 }
                 // Leave the dodge guide live for three extra animation frames to accept a late lean.
@@ -6611,10 +6944,20 @@ struct ControlsScene::State {
             const float finish=boltDt>0?std::clamp(1.f-(b.age-b.delay-b.duration)/boltDt,start,1.f):1.f;
             const float end=start+(finish-start)*clear;
             bool ended=false;
-            if(clear>0){
+            if(clear>0 && !open && !paused){
+                // Evaluate BOTH hands across all intercept modes before committing so:
+                // - A slashing hand returning a marked bolt (Priority 4) beats a stationary blocking hand (Bug #4).
+                // - Aimed interceptDisk catch (Priority 3) beats passive barrel block, while horizontal rifle guard
+                //   still blocks marked & unmarked bolts (Priority 1).
+                // - Dual-pistol crossed-arms X-guard blocks incoming lead bolts cleanly (Priority 0).
+                enum class BoltAction { None, DualPistolBlock, RifleBlock, BladeBlock, DiskCatch, BladeReturn };
+                BoltAction bestAct=BoltAction::None;
+                int bestHand=-1;
+                Vec3 bestPos{},bestAxis{};
+                auto rankOf=[](BoltAction a)->int{return int(a);};
                 for(int h=0;h<2;++h){
                     auto& g=grip[h];
-                    if(!hands[h] || player.weapon(h).empty() || !g.spring.initialized() || g.drag || open)continue;
+                    if(!hands[h] || player.weapon(h).empty() || !g.spring.initialized() || g.drag)continue;
                     const auto rifleSeg=rifleGuardSegment(h);
                     if(!rifleSeg && !supportReady(h))continue;
                     const auto& contacts=profile(h).at("contacts");
@@ -6623,64 +6966,101 @@ struct ControlsScene::State {
                         const auto hit=g.spin.winding?g.spin.intercept(previous,next,b.radius):
                             boltContact(previous,next,b.radius,g.previousBlade.toward(*g.blade,start),
                                         g.previousBlade.toward(*g.blade,end),radius);
-                        if(!hit)continue;
-                        const auto contact=*hit;
-                        const AttackDynamics intercepted{length(b.to-b.from)/b.duration,b.power,b.duration};
+                        if(hit){
+                            const BoltAction act=(g.cutting && b.marked)?BoltAction::BladeReturn:BoltAction::BladeBlock;
+                            if(rankOf(act)>rankOf(bestAct)){
+                                bestAct=act;bestHand=h;bestPos=*hit;
+                                bestAxis=g.blade->tip-(g.blade->left+g.blade->right)*.5f;
+                            }
+                        }
+                    }
+                    // Check aimed interceptDisk catch FIRST for ranged weapons (marked bolts).
+                    bool diskHit=false;
+                    if(!inv.items().at(inv.at(Place::Hand,h)).breechOpen && b.marked &&
+                       contacts.contains("interceptDisk") && !target->charged(h) && g.disk && g.previousDisk){
+                        const auto& disk=contacts.at("interceptDisk");
+                        const auto centre=*g.disk;
+                        const auto normal=g.spring.direction(vec(disk.at("center")),vec(disk.at("normal")));
+                        const float angle=profiles.at("actionSets").at("ranged").at("incomingFaceMaxAngleDeg");
+                        if(dot(normal,iron::unit(b.from-b.to))>=std::cos(angle*iron::pi/180) &&
+                           touches({},previous-(*g.previousDisk+(centre-*g.previousDisk)*start),
+                                   next-(*g.previousDisk+(centre-*g.previousDisk)*end),b.radius+disk.at("radius").get<float>())){
+                            diskHit=true;
+                            if(rankOf(BoltAction::DiskCatch)>rankOf(bestAct)){
+                                bestAct=BoltAction::DiskCatch;bestHand=h;bestPos=centre;bestAxis=b.from-b.to;
+                            }
+                        }
+                    }
+                    // Allow held rifles (1H or 2H) to deflect incoming hostile bolts physically across the stock+barrel
+                    // (both unmarked AND marked bolts whenever not caught head-on by interceptDisk!).
+                    if(rifleSeg && !diskHit){
+                        const Vec3 nearest=nearestBoltToBlade(previous,next,rifleSeg->first,rifleSeg->second);
+                        const Vec3 span=rifleSeg->second-rifleSeg->first;
+                        const float f=std::clamp(dot(nearest-rifleSeg->first,span)/std::max(1e-9f,dot(span,span)),0.f,1.f);
+                        const Vec3 onRifle=rifleSeg->first+span*f;
+                        if(length(nearest-onRifle)<=b.radius+.11f && rankOf(BoltAction::RifleBlock)>rankOf(bestAct)){
+                            bestAct=BoltAction::RifleBlock;bestHand=h;bestPos=onRifle;bestAxis=span;
+                        }
+                    }
+                }
+                // Crossed-arms dual-pistol X-guard blocks incoming lead enemy bolts across the chest zone.
+                if(bestAct==BoltAction::None && dualPistolGuardActive()){
+                    const Vec3 fwdRaw=rotate(motion.head.q,{0.f,0.f,-1.f});
+                    const Vec3 fwd=iron::unit({fwdRaw.x,0.f,fwdRaw.z},rotate(bodyRotation(),{0.f,0.f,-1.f}));
+                    if(length(next-chest)<=.65f || touches(chest+fwd*.30f,previous,next,.28f+b.radius)){
+                        bestAct=BoltAction::DualPistolBlock;
+                        bestHand=int(totalParries & 1);
+                        bestPos=next;
+                        bestAxis=b.from-b.to;
+                    }
+                }
+                if(bestAct!=BoltAction::None && bestHand>=0){
+                    const int h=bestHand;
+                    auto& g=grip[h];
+                    const AttackDynamics intercepted{length(b.to-b.from)/b.duration,b.power,b.duration};
+                    if(bestAct==BoltAction::BladeReturn || bestAct==BoltAction::BladeBlock){
                         ++totalParries;
                         inv.abrade(inv.at(Place::Hand,h),1);
-                        const auto token=target->deflectBolt(b.contact,h,g.cutting && b.marked);
-                        flash(true,"player_parry",contact,g.blade->tip-(g.blade->left+g.blade->right)*.5f,intercepted);
+                        const auto token=target->deflectBolt(b.contact,h,bestAct==BoltAction::BladeReturn);
+                        flash(true,"player_parry",bestPos,bestAxis,intercepted);
                         g.clip=token?"counter":"guard_impact";g.clipTime=0;
-                        combat("weapons",player.weapon(h),token?"counter":"guard",contact);
+                        combat("weapons",player.weapon(h),token?"counter":"guard",bestPos);
                         if(token){
                             const auto& stats=profiles.at("projectiles").at("return");
-                            bolts.push_back({contact,iron::unit(weakpointCenter()-contact)*stats.at("speedMps").get<float>(),
+                            bolts.push_back({bestPos,iron::unit(weakpointCenter()-bestPos)*stats.at("speedMps").get<float>(),
                                 stats.at("maxRangeM"),stats.at("radiusM"),token,player.weapon(h),true,
                                 damageType(balance.weapon(player.weapon(h)).at("actions").at("counter").at("damageType")),
                                 {stats.at("speedMps"),balance.weapon(player.weapon(h)).at("actions").at("counter").at("power"),
                                  stats.at("maxRangeM").get<float>()/stats.at("speedMps").get<float>()}});
                             hint("RETURN");
                         }else hint("BLOCK");
-                        ended=true;break;
-                    }
-                    // Allow held rifles (1H or 2H) to deflect incoming hostile bolts physically across the stock+barrel!
-                    if(rifleSeg && (!b.marked || !contacts.contains("interceptDisk") || target->charged(h) || inv.items().at(inv.at(Place::Hand,h)).breechOpen)){
-                        const Vec3 nearest=nearestBoltToBlade(previous,next,rifleSeg->first,rifleSeg->second);
-                        const Vec3 span=rifleSeg->second-rifleSeg->first;
-                        const float f=std::clamp(dot(nearest-rifleSeg->first,span)/std::max(1e-9f,dot(span,span)),0.f,1.f);
-                        const Vec3 onRifle=rifleSeg->first+span*f;
-                        if(length(nearest-onRifle)<=b.radius+.11f){
-                            ++totalParries;
-                            target->receive(b.contact,BodyPart::Arms,b.counter?"counter":"attack",Defence::Dodge,h);
-                            inv.abrade(inv.at(Place::Hand,h),1);
-                            const AttackDynamics intercepted{length(b.to-b.from)/b.duration,b.power,b.duration};
-                            flash(true,"player_parry",onRifle,span,intercepted);
-                            g.clip="guard_impact";g.clipTime=0;
-                            combat("weapons",player.weapon(h),"guard",onRifle,1.f);
-                            hint("BLOCK");
-                            ended=true;break;
+                        ended=true;
+                    }else if(bestAct==BoltAction::DiskCatch){
+                        target->receive(b.contact,BodyPart::Arms,b.counter?"counter":"attack",Defence::Catch,h,true,nullptr,false,0);
+                        if(target->charged(h)){
+                            const auto caught=inv.at(Place::Hand,h);
+                            const int priorIndex=inv.items().at(caught).cylinderIndex;
+                            inv.insertRound(caught,Ammo::Plain);
+                            if(inv.cock(caught) && inv.items().at(caught).cylinderIndex!=priorIndex &&
+                               profile(h).at("contacts").contains("cylinderOpenSide"))g.indexAnimation=0;
+                            grip[h].cock={};grip[h].reload={};grip[h].cooldown=0;grip[h].release=-1;
+                            flash(true,"player_catch",bestPos,bestAxis,intercepted);
+                            g.clip="intercept";g.clipTime=0;
+                            combat("weapons",player.weapon(h),"intercept",bestPos);hint("AIM RETURN");ended=true;
                         }
-                    }
-                    if(inv.items().at(inv.at(Place::Hand,h)).breechOpen || !b.marked || !contacts.contains("interceptDisk") || target->charged(h))continue;
-                    const auto& disk=contacts.at("interceptDisk");
-                    if(!g.disk || !g.previousDisk)continue;
-                    const auto centre=*g.disk;
-                    const auto normal=g.spring.direction(vec(disk.at("center")),vec(disk.at("normal")));
-                    const float angle=profiles.at("actionSets").at("ranged").at("incomingFaceMaxAngleDeg");
-                    if(dot(normal,iron::unit(b.from-b.to))<std::cos(angle*iron::pi/180) ||
-                       !touches({},previous-(*g.previousDisk+(centre-*g.previousDisk)*start),
-                                next-(*g.previousDisk+(centre-*g.previousDisk)*end),b.radius+disk.at("radius").get<float>()))continue;
-                    target->receive(b.contact,BodyPart::Arms,b.counter?"counter":"attack",Defence::Catch,h,true,nullptr,false,0);
-                    if(target->charged(h)){
-                        const auto caught=inv.at(Place::Hand,h);
-                        const int priorIndex=inv.items().at(caught).cylinderIndex;
-                        inv.insertRound(caught,Ammo::Plain);
-                        if(inv.cock(caught) && inv.items().at(caught).cylinderIndex!=priorIndex &&
-                           profile(h).at("contacts").contains("cylinderOpenSide"))g.indexAnimation=0;
-                        grip[h].cock={};grip[h].reload={};grip[h].cooldown=0;grip[h].release=-1;
-                        flash(true,"player_catch",centre,b.from-b.to,{length(b.to-b.from)/b.duration,b.power,b.duration});
-                        g.clip="intercept";g.clipTime=0;
-                        combat("weapons",player.weapon(h),"intercept",centre);hint("AIM RETURN");ended=true;break;
+                    }else if(bestAct==BoltAction::RifleBlock || bestAct==BoltAction::DualPistolBlock){
+                        ++totalParries;
+                        target->receive(b.contact,BodyPart::Arms,b.counter?"counter":"attack",Defence::Dodge,h);
+                        inv.abrade(inv.at(Place::Hand,h),1);
+                        flash(true,"player_parry",bestPos,bestAxis,intercepted);
+                        if(bestAct==BoltAction::DualPistolBlock){
+                            flash(false,"intercept_spark",bestPos,bestAxis);
+                        }else{
+                            g.clip="guard_impact";g.clipTime=0;
+                        }
+                        combat("weapons",player.weapon(h),"guard",bestPos,1.f);
+                        hint("BLOCK");
+                        ended=true;
                     }
                 }
             }
@@ -6882,6 +7262,9 @@ struct ControlsScene::State {
         Json preRunSnapshot;
         std::set<uint64_t> preRunReinforced;
         bool hasPreRunSnapshot=false;
+        // Item IDs granted by resetToBasicKit() after death so tombstone recovery
+        // cleanly reconciles/replaces duplicate respawn starter gear without double-equipping.
+        std::set<uint64_t> respawnStarterItems;
     } hubLoop;
 
     struct DeathScreenState {
@@ -7073,7 +7456,7 @@ struct ControlsScene::State {
         // Add live player hand/hook Pilgrim Lantern lights in the City Hub too!
         for(int h=0;h<2;++h){
             const auto id=inv.at(Place::Hand,h);
-            if(!id || !hands[h])continue;
+            if(!id || !hands[h] || !switches()[h])continue;
             const auto& item=inv.items().at(id);
             if(auto kind=lampFor(item.key,item.incensed)){
                 cityLighting.addHand(*kind,hands::apply(heldProp(h,item.key),{0,.115f,0}),
@@ -7119,14 +7502,17 @@ struct ControlsScene::State {
         champDoc["wounds"]=Json::array({false,false,false,false});
         Json rows=Json::array();
         uint64_t nextId=1;
+        hubLoop.respawnStarterItems.clear();
         auto pushStarter=[&](const std::string& key,const std::string& place,int slot){
             const auto& def=inv.definition(key);
-            Json row{{"id",nextId++},{"key",key},{"place",place},{"slot",slot},{"position",{0,0,0}}};
+            const uint64_t id=nextId++;
+            Json row{{"id",id},{"key",key},{"place",place},{"slot",slot},{"position",{0,0,0}}};
             if(def.magazineCapacity>0){
                 row["rounds"]=def.magazineCapacity;
                 row["chambered"]=true;
             }
             rows.push_back(std::move(row));
+            hubLoop.respawnStarterItems.insert(id);
         };
         pushStarter("pilgrim_lantern","hand",0);
         pushStarter("sainted_sabre","hip",0);
@@ -7147,6 +7533,8 @@ struct ControlsScene::State {
         chestLootIds.clear();
         falling.clear();
         mountedLampLit=true;
+        practiceBurning={true,true};
+        if(dungeon)dungeon->burning={true,true};
     }
 
     void stripGroundItems() {
@@ -7208,31 +7596,125 @@ struct ControlsScene::State {
         if(!ghostTombstoneVisibleInCurrentRoom())return false;
         const auto& curRoom=dungeon->layout.room();
         const Vec3 tombPos=hubLoop.tombstone.position;
+        const std::array<uint64_t,2> prevHands{inv.at(Place::Hand,0),inv.at(Place::Hand,1)};
 
         Json doc=inv.save();
-        auto& rows=doc.at("items");
+        const auto& rawRows=doc.at("items");
+
+        // Analyze what the tombstone is returning so duplicate respawn starter gear
+        // is cleanly reconciled (never double-equipped onto holsters or hands!).
+        int tombWeaponCount=0;
+        int tombLanternCount=0;
+        unsigned tombWornMask=0u;
+        std::set<std::string> tombKeys;
+        std::set<int> tombPreferredHips;
+        for(const auto& snap:hubLoop.tombstone.items){
+            if(!inv.itemDefinitions().contains(snap.key))continue;
+            const auto& def=inv.definition(snap.key);
+            tombKeys.insert(snap.key);
+            if(def.kind==Kind::Weapon){
+                ++tombWeaponCount;
+                if(snap.preferredPlace=="hip" && snap.preferredSlot>=0 && snap.preferredSlot<2)
+                    tombPreferredHips.insert(snap.preferredSlot);
+            }
+            if(def.hasLanternBail)++tombLanternCount;
+            if(def.body)tombWornMask|=(1u<<int(*def.body));
+        }
+
+        // Helper identifying unmodified default respawn starter gear when recovering from
+        // a legacy save where respawnStarterItems was not yet serialized.
+        const bool hasTrackedStarters=!hubLoop.respawnStarterItems.empty();
+        auto isFallbackStarterRow=[&](const Json& row)->bool{
+            const uint64_t id=row.at("id").get<uint64_t>();
+            if(reinforcedItems.contains(id))return false;
+            if(row.value("durability",100)!=100)return false;
+            if(row.value("incensed",false))return false;
+            const std::string& k=row.at("key").get_ref<const std::string&>();
+            return k=="pilgrim_lantern" || k=="sainted_sabre" || k=="baroness_glass" ||
+                   k=="mercy_phial" || k=="candle_novice/arms" || k=="candle_novice/body" ||
+                   k=="incense_cone" || k=="cinder_cartridges";
+        };
+        auto isReplaceableStarter=[&](const Json& row)->bool{
+            const uint64_t id=row.at("id").get<uint64_t>();
+            if(reinforcedItems.contains(id))return false;
+            if(hasTrackedStarters)return hubLoop.respawnStarterItems.contains(id);
+            return isFallbackStarterRow(row);
+        };
+
+        // Determine how many respawn starter weapons to discard:
+        // - If tombstone has >= 2 weapons, discard all respawn starter weapons so the player
+        //   gets their recovered loadout cleanly with zero double-equipped holsters/hands.
+        // - If tombstone has 1 weapon, discard at most 1 conflicting respawn starter weapon
+        //   (preferring one held in hand or occupying the tombstone weapon's preferred hip slot).
+        std::set<uint64_t> discardStarterIds;
+        if(tombWeaponCount>0){
+            struct StarterWepCandidate { uint64_t id; int priority; };
+            std::vector<StarterWepCandidate> starterWeps;
+            for(const auto& row:rawRows){
+                const std::string pl=row.at("place").get<std::string>();
+                if(pl=="ground" || !isReplaceableStarter(row))continue;
+                const std::string k=row.at("key").get<std::string>();
+                if(!inv.itemDefinitions().contains(k) || inv.definition(k).kind!=Kind::Weapon)continue;
+                const uint64_t id=row.at("id").get<uint64_t>();
+                const int sl=row.at("slot").get<int>();
+                int prio=0;
+                if(pl=="hand")prio+=4;
+                if(pl=="hip" && tombPreferredHips.contains(sl))prio+=3;
+                if(tombKeys.contains(k))prio+=2;
+                starterWeps.push_back({id,prio});
+            }
+            std::sort(starterWeps.begin(),starterWeps.end(),
+                [](const StarterWepCandidate& a,const StarterWepCandidate& b){return a.priority>b.priority;});
+            const int toDrop=std::min(int(starterWeps.size()),tombWeaponCount);
+            for(int i=0;i<toDrop;++i)discardStarterIds.insert(starterWeps[size_t(i)].id);
+        }
+
+        // Filter existing rows: preserve all ground loot & all non-starter gear; cleanly
+        // discard duplicate respawn starter lantern/armour/consumables/weapons being replaced.
+        Json rows=Json::array();
         uint64_t nextId=1;
         std::set<std::pair<std::string,int>> occupied;
         std::map<std::string,int> provisionCount;
         int packUsed=0;
+        int wornPockets=0;
+        int activeWeapons=0; // Weapons currently in hip holsters + wielded (non-carriedOnly) in hands
         bool handWeapon[2]{false,false};
         bool handTwoHanded[2]{false,false};
-        for(const auto& row:rows){
-            nextId=std::max(nextId,row.at("id").get<uint64_t>()+1);
+
+        for(const auto& row:rawRows){
+            const uint64_t id=row.at("id").get<uint64_t>();
+            nextId=std::max(nextId,id+1);
             const std::string pl=row.at("place").get<std::string>();
             const int sl=row.at("slot").get<int>();
             const std::string k=row.at("key").get<std::string>();
-            if(pl!="ground"){
-                occupied.emplace(pl,sl);
+            if(pl!="ground" && inv.itemDefinitions().contains(k)){
+                const auto& def=inv.definition(k);
+                if(discardStarterIds.contains(id))continue;
+                if(isReplaceableStarter(row)){
+                    if(def.hasLanternBail && tombLanternCount>0)continue;
+                    if(def.body && ((tombWornMask&(1u<<int(*def.body)))!=0u || tombKeys.contains(k)))continue;
+                    if(def.kind==Kind::Item && !def.hasLanternBail && tombKeys.contains(k))continue;
+                }
+                // Enforce strict 1-item-per-slot invariant on kept rows too.
+                if(!occupied.emplace(pl,sl).second)continue;
                 if(pl=="pack")++packUsed;
+                if(pl=="worn")wornPockets+=def.pockets;
                 if(k=="salt_purse" || k=="mercy_phial")++provisionCount[k];
-                if(pl=="hand" && sl>=0 && sl<2 && !row.value("carriedOnly",false)){
-                    const auto& d=inv.definition(k);
-                    if(d.kind==Kind::Weapon){handWeapon[sl]=true;handTwoHanded[sl]=d.twoHanded;}
+                if(pl=="hip" && def.kind==Kind::Weapon)++activeWeapons;
+                if(pl=="hand" && sl>=0 && sl<2 && !row.value("carriedOnly",false) && def.kind==Kind::Weapon){
+                    handWeapon[sl]=true;
+                    handTwoHanded[sl]=def.twoHanded;
+                    ++activeWeapons;
                 }
             }
+            rows.push_back(row);
         }
-        const int maxPackSlots=inv.capacity();
+
+        const int basePackSlots=4+player.champion.effectiveStrength()/10+player.champion.attributes.dexterity/25;
+        auto effectivePackCap=[&]()->int{
+            return std::clamp(basePackSlots+wornPockets,4,Inventory::maxSlots);
+        };
+
         std::vector<uint64_t> recoveredReinforced;
         std::vector<std::pair<uint64_t,Vec3>> groundedOverflow;
         int overflowIdx=0;
@@ -7243,12 +7725,32 @@ struct ControlsScene::State {
             if(def.kind!=Kind::Weapon)return true;
             const int other=1-h;
             if(handWeapon[other] && (def.twoHanded || handTwoHanded[other])){
-                outCarriedOnly=true;
+                return false;
             }
             return true;
         };
 
-        for(const auto& snap:hubLoop.tombstone.items){
+        // Place tombstone items in deterministic priority order:
+        // 0) Worn armour (restores pocket capacity first!) & lantern hook
+        // 1) Hip-holstered weapons (respecting strict activeWeapons <= 2 budget!)
+        // 2) Hand-held items & weapons (respecting activeWeapons <= 2 so at least 1 hip holster
+        //    remains free whenever a weapon is held!)
+        // 3) Pack & overflow items (excess weapons route to free pack slots or ground beside tombstone!)
+        std::vector<size_t> order(hubLoop.tombstone.items.size());
+        std::iota(order.begin(),order.end(),0u);
+        auto placePriority=[](const StoredItemSnapshot& s)->int{
+            if(s.preferredPlace=="worn")return 0;
+            if(s.preferredPlace=="lantern_hook")return 1;
+            if(s.preferredPlace=="hip")return 2;
+            if(s.preferredPlace=="hand")return 3;
+            return 4;
+        };
+        std::stable_sort(order.begin(),order.end(),[&](size_t a,size_t b){
+            return placePriority(hubLoop.tombstone.items[a])<placePriority(hubLoop.tombstone.items[b]);
+        });
+
+        for(size_t idx:order){
+            const auto& snap=hubLoop.tombstone.items[idx];
             if(!inv.itemDefinitions().contains(snap.key))continue;
             const auto& def=inv.definition(snap.key);
             const bool isProv=(snap.key=="salt_purse" || snap.key=="mercy_phial");
@@ -7266,7 +7768,8 @@ struct ControlsScene::State {
                     chosenPlace=pl;chosenSlot=sl;return true;
                 }
                 if(pl=="hip"){
-                    if(def.kind!=Kind::Weapon || sl<0 || sl>=2 || occupied.contains({"hip",sl}))return false;
+                    // Strict 1-item-per-holster AND <= 2 total active (hand + hip) weapons invariant!
+                    if(def.kind!=Kind::Weapon || sl<0 || sl>=2 || occupied.contains({"hip",sl}) || activeWeapons>=2)return false;
                     chosenPlace=pl;chosenSlot=sl;return true;
                 }
                 if(pl=="lantern_hook"){
@@ -7275,30 +7778,31 @@ struct ControlsScene::State {
                 }
                 if(pl=="hand"){
                     if(sl<0 || sl>=2)return false;
+                    if(def.kind==Kind::Weapon && activeWeapons>=2)return false;
                     bool co=false;
                     if(!handFits(sl,def,co))return false;
                     chosenPlace=pl;chosenSlot=sl;chosenCarriedOnly=co;return true;
                 }
                 if(pl=="pack"){
+                    const int maxPackSlots=effectivePackCap();
                     if(sl<0 || sl>=maxPackSlots || packUsed>=maxPackSlots || occupied.contains({"pack",sl}))return false;
                     chosenPlace=pl;chosenSlot=sl;return true;
                 }
                 return false;
             };
 
-            // 1. Preferred original slot
+            // 1. Preferred original slot (respecting strict single-occupancy & <=2 active weapon cap)
             bool placed=tryAssign(snap.preferredPlace,snap.preferredSlot);
-            // 2. Fallback matching worn/hip/lantern/hand/pack slot
+            // 2. Fallback matching worn / hip (if activeWeapons < 2) / lantern_hook / free pack slot.
+            //    NEVER force-stuff overflow items into player hands (prevents hand/backpack lockout!).
             if(!placed && def.body)placed=tryAssign("worn",int(*def.body));
-            if(!placed && def.kind==Kind::Weapon){
+            if(!placed && def.kind==Kind::Weapon && activeWeapons<2){
                 placed=tryAssign("hip",0) || tryAssign("hip",1);
             }
             if(!placed && def.hasLanternBail)placed=tryAssign("lantern_hook",0);
             if(!placed){
+                const int maxPackSlots=effectivePackCap();
                 for(int sl=0;sl<maxPackSlots && !placed;++sl)placed=tryAssign("pack",sl);
-            }
-            if(!placed){
-                placed=tryAssign("hand",1) || tryAssign("hand",0);
             }
 
             const uint64_t newId=nextId++;
@@ -7306,10 +7810,13 @@ struct ControlsScene::State {
             if(placed){
                 occupied.emplace(chosenPlace,chosenSlot);
                 if(chosenPlace=="pack")++packUsed;
+                if(chosenPlace=="worn")wornPockets+=def.pockets;
                 if(isProv)++provisionCount[snap.key];
+                if(chosenPlace=="hip" && def.kind==Kind::Weapon)++activeWeapons;
                 if(chosenPlace=="hand" && def.kind==Kind::Weapon && !chosenCarriedOnly){
                     handWeapon[chosenSlot]=true;
                     handTwoHanded[chosenSlot]=def.twoHanded;
+                    ++activeWeapons;
                 }
             }else{
                 // Overflow cleanly grounded right at player's feet on navigable floor so ZERO items vanish!
@@ -7349,6 +7856,7 @@ struct ControlsScene::State {
             }
         }
 
+        doc["items"]=std::move(rows);
         inv.restore(doc);
         for(uint64_t rid:recoveredReinforced)reinforcedItems.insert(rid);
         for(auto& [gid,gpos]:groundedOverflow){
@@ -7357,7 +7865,16 @@ struct ControlsScene::State {
             dungeon->deckCargo.erase(gid);
             inv.move(gid,{Place::Ground,0,p});
         }
+        // Reset stale hand grip/weapon state for any hand whose held item changed on recovery.
+        for(int h=0;h<2;++h){
+            if(inv.at(Place::Hand,h)!=prevHands[size_t(h)]){
+                resetWeapon(h);
+                grip[h].drag=false;
+                grip[h].throwArmed=false;
+            }
+        }
 
+        hubLoop.respawnStarterItems.clear();
         hubLoop.tombstone.active=false;
         hubLoop.tombstone.items.clear();
         hubLoop.tombstone.ammoPouch.fill(0);
@@ -7374,6 +7891,8 @@ struct ControlsScene::State {
         surgicalEncounter.resetAll();
         lastWeakPointMarkers.fill(0);
         attackingLimbTelegraphFrame.fill(false);
+        lastMeleeEyeGlintSlotActive.fill(false);
+        lastMeleeEyeGlintCount=0;
         lastVistaLimbTelegraphs=0;
         deathScreen.reset();
         cityGateInThreshold=false;
@@ -7388,6 +7907,7 @@ struct ControlsScene::State {
         swarmActive=false;swarmRoom=-1;swarmSpecies.clear();
         windowShatters.clear();windowAmbushRolled.clear();windowBrokenRooms.clear();
         dockBook();open=false;paused=false;deathMenu=false;
+        if(dungeon)practiceBurning=dungeon->burning;
         dungeon.reset();
         // City sanctuary never carries over dungeon stamina exhaustion or walking drain.
         player.champion.stamina.current=player.champion.stamina.maximum;
@@ -7406,6 +7926,72 @@ struct ControlsScene::State {
         gateTouchHeld={};
         syncCityLightingAndArt();
         interrupt();
+    }
+
+    void performCampaignSaveReset() {
+        const uint32_t oldCitySeed=hubLoop.citySeed;
+        const uint32_t oldFloor0Seed=hubLoop.floorSeeds[0];
+        dungeon::Playspace savedPlayspace=hubLoop.playspace;
+        bool savedExpanded=hubLoop.expanded;
+        if(dungeon && !hubLoop.enabled){
+            savedPlayspace=dungeon->bounds;
+            savedExpanded=dungeon->layout.expandedFootprint();
+        }
+        // Tear down active dungeon run BEFORE resetting hubLoop so enterCityHubInternal()
+        // never copies old explored rooms back into the freshly wiped hubLoop state.
+        dungeon.reset();
+        hubLoop=HubLoopState{};
+        hubLoop.enabled=true;
+        hubLoop.playspace=savedPlayspace;
+        hubLoop.expanded=savedExpanded;
+        hubLoop.citySeed=ControlsScene::generateRandomSeed(oldCitySeed);
+        hubLoop.unlockedFloorMask=0x01u;
+        hubLoop.activeFloor=0;
+        hubLoop.selectedGateFloor=0;
+        hubLoop.floorSeeds[0]=ControlsScene::generateRandomSeed(oldFloor0Seed?oldFloor0Seed:hubLoop.citySeed);
+        ensureHubSeeds();
+
+        // Reset Champion attributes/levels/XP/wounds/runes & restore fresh starter kit.
+        player.champion=Champion();
+        resetToBasicKit();
+        hubLoop.respawnStarterItems.clear();
+        ensureStarterLantern(starterLamp);
+
+        // Clear all combat/progression/overlay remnants.
+        defeatedBossFloors.clear();
+        floorBoss.reset();
+        deathScreen.reset();
+        bolts.clear();
+        ejectedBrass.clear();
+        flashes.clear();
+        runeCaster.reset();
+        surgicalBulletTime.reset();
+        savedAnatomy.clear();
+        groupLootDropped.clear();
+        psxChestStart.clear();
+        workroomCrafts=0;
+        workroomHoldTimer.fill(0.f);workroomHoldItem.fill(0);workroomCooldown.fill(0.f);
+        totalDirectDamageTaken=0;totalPoisonDamageTaken=0;
+        totalEnemyTrapHits=0;totalDecorationDrops=0;totalGroupLootDrops=0;
+        totalRangedShotsFired=0;totalDodges=0;
+        totalCoverBlockedProjectiles=0;totalCoverShattered=0;
+        avatar.resetInjuryMotion();
+
+        // Close & disarm pause menu and flag disk save wipe for host runtime.
+        pauseMenu.disarmResetConfirm();
+        pauseMenu.resetInput();
+        paused=false;
+        deathMenu=false;
+        open=false;
+        pendingMenu=MenuAction::None;
+        pendingSaveReset=true;
+
+        // Return cleanly to City Hub spawn (District 0) with fresh weather & geometry revision.
+        enterCityHubInternal(0,true);
+        ++meshSerial;
+        const Vec3 cuePos=city?(city->layout().feet()+Vec3{0.f,1.15f,0.f}):motion.head.p;
+        emit("audio/ward_bell.wav",cuePos,.90f,SoundPriority::Foreground);
+        flash(false,"stagger_break",cuePos,{0.f,1.f,0.f});
     }
 
     void returnToCityFromDungeon(bool fromDeath) {
@@ -7470,7 +8056,7 @@ struct ControlsScene::State {
         activeMeleeAttackerSlot=-1;attackTokenCooldown=0.f;lastAttackTokenSlot=-1;
         activeRangedShooterSlot=-1;rangedTokenCooldown=0.f;totalRangedShotsFired=0;
         leadStrikeStartSeeded=false;totalDodges=0;
-        attackingLimbTelegraphFrame.fill(false);lastVistaLimbTelegraphs=0;surgicalBulletTime.reset();
+        attackingLimbTelegraphFrame.fill(false);lastMeleeEyeGlintSlotActive.fill(false);lastMeleeEyeGlintCount=0;lastVistaLimbTelegraphs=0;surgicalBulletTime.reset();
         poisonPulsesCap=0;totalDirectDamageTaken=0;totalPoisonDamageTaken=0;lastWeakPointMarkers.fill(0);
         windowShatters.clear();windowAmbushRolled.clear();windowBrokenRooms.clear();
         windowPassRoom=-1;roomsSinceWindowAmbush=2;roomTimeElapsed=0.f;roomEntrySeeded=false;
@@ -7478,6 +8064,7 @@ struct ControlsScene::State {
         const uint32_t fSeed=hubLoop.floorSeeds[size_t(floor)];
         dungeon=std::make_unique<DungeonRun>(
             DungeonRun::forFloor(assetsRoot,floor,fSeed,hubLoop.playspace,hubLoop.expanded));
+        dungeon->burning=practiceBurning;
         dungeon->usePsxChests=psxAssetsEnabled();
         if(psxAssetsEnabled())dungeon->refreshArt();
         // Restore persistent explored map for this floor seed (survives death & premature leave,
@@ -7899,30 +8486,30 @@ struct ControlsScene::State {
 
     void drawDynamicVolumetricLights() {
         auto& vol=meshes[volumetricBatch];
-        // 1. Pilgrim Lantern omnidirectional radial volumetric glow halo (glow == 14.f).
-        //    pilgrim_lantern.md3 is a 4-sided glass-cage hanging lantern suspended from a top
-        //    brass bail — both held and hooked states emit a centered 360-degree soft radial
-        //    glow halo around the flame diamond (NEVER a directional spotlight cone!).
-        auto emitLanternHalo=[&](Vec3 flameCenter,float radius,bool incensed){
-            const float flicker=0.93f+0.07f*std::sin(float(worldAnimTime*5.8));
-            const Vec3 tint=incensed?(Vec3{1.0f,.76f,.38f}*flicker):(Vec3{.96f,.88f,.64f}*flicker);
+        // 1. Pilgrim Lantern tight incandescent flame corona (glow == 14.f).
+        //    ZERO broad volumetric haze planes on the player lantern — render ONLY a compact,
+        //    crisp bright flame/filament corona (7.5 cm held / 7.0 cm waist-hooked outer quad,
+        //    shader cuts cleanly to 0.0 around ~6.5 cm) wrapping right around the 1.8 cm flame
+        //    diamond inside the 4-sided glass cage with zero room-washing haze!
+        auto emitLanternCorona=[&](Vec3 flameCenter,float radius,bool incensed){
+            const float flicker=0.94f+0.06f*std::sin(float(worldAnimTime*5.8));
+            const Vec3 tint=incensed?(Vec3{1.0f,.80f,.42f}*flicker):(Vec3{1.0f,.93f,.70f}*flicker);
             appendVolumetricHalo(vol,flameCenter,radius,tint,14.f);
         };
         if(dungeon || city){
             for(int h=0;h<2;++h){
                 const auto id=inv.at(Place::Hand,h);
-                if(!id || !hands[h])continue;
-                if(dungeon && !dungeon->burning[h])continue;
+                if(!id || !hands[h] || !switches()[h])continue;
                 const auto& item=inv.items().at(id);
                 if(item.key!="pilgrim_lantern")continue;
                 const auto lamp=heldProp(h,item.key);
-                emitLanternHalo(lanternFlameWorldPos(lamp,hands[h]->p),0.45f,item.incensed);
+                emitLanternCorona(lanternFlameWorldPos(lamp,hands[h]->p),0.075f,item.incensed);
             }
             if(mountedLampLit && inv.at(Place::LanternHook,0)){
                 const auto& item=inv.items().at(inv.at(Place::LanternHook,0));
                 if(item.key=="pilgrim_lantern"){
                     const auto pose=mountedLamp();
-                    emitLanternHalo(lanternFlameWorldPos(pose,lanternHook().p),0.42f,item.incensed);
+                    emitLanternCorona(lanternFlameWorldPos(pose,lanternHook().p),0.070f,item.incensed);
                 }
             }
         }
@@ -7953,6 +8540,487 @@ struct ControlsScene::State {
             const float pulse=0.85f+0.15f*std::sin(float(worldAnimTime*2.4));
             appendVolumetricTube(vol,pc+Vec3{0.f,0.04f,0.f},pc+Vec3{0.f,3.10f,0.f},
                                  0.32f,0.46f,Vec3{.32f,.88f,.82f}*pulse,15.f,12);
+        }
+    }
+
+    // Camera-facing billboard quad for single-eye expanding crimson anime/JRPG star flare (glow == 17.f).
+    // UVs span [0,1]x[0,1] centered at (0.5,0.5) matching controls_gl.hpp glow == 17 contract.
+    static void appendMeleeEyeGlintQuad(WorldMesh& out,Vec3 center,Vec3 eyePos,float radius,Vec3 color) {
+        if(!(radius>1e-4f))return;
+        const Vec3 toEye=iron::unit(eyePos-center,{0.f,0.f,1.f});
+        const Vec3 worldUp=(std::abs(toEye.y)<0.96f)?Vec3{0.f,1.f,0.f}:Vec3{1.f,0.f,0.f};
+        const Vec3 right=iron::unit(iron::cross(worldUp,toEye),{1.f,0.f,0.f});
+        const Vec3 up=iron::cross(toEye,right);
+        const Vec3 du=right*radius;
+        const Vec3 dv=up*radius;
+        const iron::WorldVertex v00{center-du-dv,color,0.f,0.f,17.f};
+        const iron::WorldVertex v10{center+du-dv,color,1.f,0.f,17.f};
+        const iron::WorldVertex v11{center+du+dv,color,1.f,1.f,17.f};
+        const iron::WorldVertex v01{center-du+dv,color,0.f,1.f,17.f};
+        out.push_back(v00); out.push_back(v10); out.push_back(v11);
+        out.push_back(v00); out.push_back(v11); out.push_back(v01);
+    }
+
+    // Emit a pronounced single-eye expanding crimson anime/JRPG star flare (6 verts/enemy) on enemies
+    // in the player's view during melee attack windups to signal guard/parry timing
+    // (strictly dungeon-only, melee-only, alive & unsevered head, in-view).
+    void drawMeleeEyeGlints() {
+        lastMeleeEyeGlintCount=0;
+        lastMeleeEyeGlintSlotActive.fill(false);
+        if(city || !dungeon || !player.champion.alive() || deathScreen.active || paused || open)return;
+        const auto& run=*dungeon;
+        const auto& room=run.layout.room();
+        if(isSafeChamber(room))return;
+
+        auto& vol=meshes[volumetricBatch];
+        const Vec3 eyePos=motion.head.p;
+        const Vec3 viewForward=iron::unit(rotate(motion.head.q,{0.f,0.f,-1.f}),{0.f,0.f,-1.f});
+        static constexpr float kEyeGlintCosHalfCone=0.27563736f; // cos(74 deg): keeps close-range hounds & tall bosses in forward VR FOV while culling behind/flank
+        static constexpr float kEyeGlintMaxDistM=12.0f;
+
+        // Möller–Trumbore ray-triangle hit distance (returns t > 0 along rayDir, or -1 if miss).
+        auto rayTriFront=[](Vec3 orig,Vec3 dir,Vec3 a,Vec3 b,Vec3 c)->float{
+            const Vec3 e1=b-a, e2=c-a;
+            const Vec3 pvec=iron::cross(dir,e2);
+            const float det=iron::dot(e1,pvec);
+            if(std::abs(det)<1e-7f)return -1.f;
+            const float invDet=1.f/det;
+            const Vec3 tvec=orig-a;
+            const float u=iron::dot(tvec,pvec)*invDet;
+            if(u<-1e-4f || u>1.0001f)return -1.f;
+            const Vec3 qvec=iron::cross(tvec,e1);
+            const float v=iron::dot(dir,qvec)*invDet;
+            if(v<-1e-4f || u+v>1.0001f)return -1.f;
+            const float t=iron::dot(e2,qvec)*invDet;
+            return t>0.f?t:-1.f;
+        };
+
+        // Measure exact front-surface depth along toEyeDir across all mesh triangles & tube vertices
+        // centered on the single chosen eye anchor (enemy right eye / viewer-left side) so the star
+        // sits strictly in front of the live skull/helmet/snout with zero GL_DEPTH_TEST bury while
+        // walls/pillars still occlude cleanly and dynamic star expansion never pops in depth.
+        auto computeMeshFrontClearance=[&](const RelicBatches& rb,Vec3 eyeAnchor,Vec3 toEyeDir,
+                                           Vec3 faceRight,Vec3 faceUp,float probeR,
+                                           float maxRayClamp,bool checkTubeVerts)->float{
+            float maxFront=0.f;
+            const float tubeR=probeR+0.075f;
+            const float tubeR2=tubeR*tubeR;
+            const float hOff=probeR*0.65f;
+            const float vOff=probeR*0.55f;
+            const std::array<Vec3,7> rays{{
+                eyeAnchor,
+                eyeAnchor-faceRight*hOff, eyeAnchor+faceRight*hOff,
+                eyeAnchor+faceUp*vOff,    eyeAnchor-faceUp*vOff,
+                eyeAnchor-faceRight*(hOff*0.7f)+faceUp*(vOff*0.7f),
+                eyeAnchor+faceRight*(hOff*0.7f)+faceUp*(vOff*0.7f)
+            }};
+            for(const auto& [skin,mesh]:rb.meshes){
+                const size_t n=mesh.size();
+                if(checkTubeVerts){
+                    for(size_t k=0;k<n;++k){
+                        const Vec3 d=mesh[k].position-eyeAnchor;
+                        const float along=iron::dot(d,toEyeDir);
+                        if(along<=maxFront || along>maxRayClamp)continue;
+                        const float perp2=iron::dot(d,d)-along*along;
+                        if(perp2<=tubeR2)maxFront=along;
+                    }
+                }
+                for(size_t k=0;k+2<n;k+=3){
+                    const Vec3 a=mesh[k].position;
+                    const Vec3 b=mesh[k+1].position;
+                    const Vec3 c=mesh[k+2].position;
+                    // Quick reject: skip triangle if all 3 verts are behind current maxFront or beyond clamp.
+                    const float fa=iron::dot(a-eyeAnchor,toEyeDir);
+                    const float fb=iron::dot(b-eyeAnchor,toEyeDir);
+                    const float fc=iron::dot(c-eyeAnchor,toEyeDir);
+                    const float triMax=std::max({fa,fb,fc});
+                    if(triMax<=maxFront)continue;
+                    const float triMin=std::min({fa,fb,fc});
+                    if(triMin>maxRayClamp)continue;
+                    for(const Vec3& ro:rays){
+                        const float t=rayTriFront(ro,toEyeDir,a,b,c);
+                        if(t>maxFront && t<=maxRayClamp)maxFront=t;
+                    }
+                }
+            }
+            return maxFront;
+        };
+
+        // Offset brow center consistently to one eye (enemy's right eye / viewer-left side).
+        auto singleEyeOffsetPoint=[&](Vec3 faceCenter,float eyeOffset)->Vec3{
+            const Vec3 toEyeFace=iron::unit(eyePos-faceCenter,{0.f,0.f,1.f});
+            const Vec3 eyeUp=(std::abs(toEyeFace.y)<0.96f)?Vec3{0.f,1.f,0.f}:Vec3{1.f,0.f,0.f};
+            const Vec3 faceRight=iron::unit(iron::cross(eyeUp,toEyeFace),{1.f,0.f,0.f});
+            return faceCenter-faceRight*eyeOffset;
+        };
+
+        // Single-eye emission (1 quad = 6 verts) with dramatic anime/JRPG expansion & brightness curve:
+        //   - Early windup (p = 0): compact spark (minRadius) at intensity ~0.42
+        //   - Surges smoothly with parry-window peak snap (p = 0.75..0.95) to maxRadius at intensity 1.00.
+        auto emitSingleGlintIfVisible=[&](int slot,Vec3 eyeCenter,Vec3 headAnchor,Vec3 enemyFoot,
+                                          float windupProgress,float minRadius,float maxRadius){
+            const Vec3 delta=eyeCenter-eyePos;
+            const float dist=iron::length(delta);
+            if(dist<0.12f || dist>kEyeGlintMaxDistM)return;
+            const Vec3 toGlint=delta*(1.f/dist);
+            const float fwdDot=iron::dot(viewForward,toGlint);
+            bool inView=(fwdDot>kEyeGlintCosHalfCone);
+            if(!inView && fwdDot>0.08f && dist<=3.5f){
+                // Close-range low-crawling or overhead spiders (e.g. Floor 1 gutter_crawler swarm)
+                // stay visible to an upright player looking forward even at steep downward/upward pitch,
+                // while rear/flank enemies remain strictly culled.
+                const Vec3 viewFwdH=iron::unit({viewForward.x,0.f,viewForward.z},{0.f,0.f,-1.f});
+                const Vec3 deltaH{delta.x,0.f,delta.z};
+                const float distH=iron::length(deltaH);
+                if(distH>0.04f && iron::dot(viewFwdH,deltaH*(1.f/distH))>0.3746066f)inView=true; // cos(68 deg)
+            }
+            if(!inView)return;
+            if(!room.lineOfSight(eyePos,eyeCenter) &&
+               !room.lineOfSight(eyePos,headAnchor) &&
+               !room.lineOfSight(eyePos,enemyFoot))return;
+
+            const float p=std::clamp(windupProgress,0.f,1.f);
+            const float u=std::clamp(p/0.84f,0.f,1.f);
+            const float surge=u*u*(3.f-2.f*u);
+            const float peakSnap=smoothstep01(0.68f,0.86f,p)*(1.f-0.08f*smoothstep01(0.95f,1.0f,p));
+            const float flare=std::clamp(0.84f*surge+0.16f*peakSnap,0.f,1.f);
+            const float glintRadius=minRadius+(maxRadius-minRadius)*flare;
+            const float intensity=0.42f+0.58f*flare;
+            const Vec3 crimson=Vec3{1.0f,0.08f,0.06f}*intensity;
+
+            appendMeleeEyeGlintQuad(vol,eyeCenter,eyePos,glintRadius,crimson);
+            ++lastMeleeEyeGlintCount;
+            if(slot>=0 && size_t(slot)<lastMeleeEyeGlintSlotActive.size()){
+                lastMeleeEyeGlintSlotActive[size_t(slot)]=true;
+            }
+        };
+
+        // Resolve exact live single-eye world position + guaranteed front-surface clearance from a posed PSX enemy mesh.
+        auto resolvePsxEnemyEye=[&](const RelicWeapon& model,const std::string& speciesId,
+                                    Pose pose,float animFrame,float scale,
+                                    Vec3 fallbackHead,float eyeOffset,float probeR,
+                                    Vec3& outHeadAnchor)->Vec3{
+            RelicBatches enemyTmp;
+            model.place(enemyTmp,pose,animFrame,scale);
+            const Vec3 upAxis=iron::unit(rotate(pose.q,{0.f,1.f,0.f}),{0.f,1.f,0.f});
+            const Vec3 enemyFwd=iron::unit(rotate(pose.q,{0.f,0.f,-1.f}),{0.f,0.f,1.f});
+            float minH=1e9f, maxHAll=-1e9f, maxHCenter=-1e9f;
+            size_t totalVerts=0;
+            for(const auto& [skin,mesh]:enemyTmp.meshes){
+                for(const auto& v:mesh){
+                    ++totalVerts;
+                    const Vec3 rel=v.position-pose.p;
+                    const float h=iron::dot(rel,upAxis);
+                    minH=std::min(minH,h);
+                    maxHAll=std::max(maxHAll,h);
+                    const Vec3 horiz=rel-upAxis*h;
+                    if(iron::dot(horiz,horiz)<=0.52f*0.52f)maxHCenter=std::max(maxHCenter,h);
+                }
+            }
+            if(totalVerts==0 || maxHAll<=minH+1e-3f){
+                outHeadAnchor=fallbackHead;
+                const Vec3 eyeAnchor=singleEyeOffsetPoint(fallbackHead,eyeOffset);
+                const Vec3 toEye=iron::unit(eyePos-eyeAnchor,{0.f,0.f,1.f});
+                return eyeAnchor+toEye*0.14f;
+            }
+            if(maxHCenter<=minH+0.15f)maxHCenter=maxHAll;
+            const float bodyH=std::max(0.35f,maxHCenter-minH);
+
+            const bool isBeastOrCrawler=
+                surgical::isHoundOrBeastSpecies(speciesId) ||
+                surgical::isWallCrawlerSpecies(speciesId) ||
+                speciesId=="mire_toad" || speciesId=="slag_toad" || speciesId=="gullet_specimen";
+
+            Vec3 faceCenter=fallbackHead;
+            if(isBeastOrCrawler){
+                // Prefer the authored animated tag_head for crawlers/spiders/hounds when it sits
+                // forward of the root (prevents outstretched front spider legs like Floor 1
+                // gutter_crawler from pulling the eye anchor +0.60 m out to the front claw tips!).
+                bool usedTagHead=false;
+                if(const auto tagH=model.tag("tag_head",animFrame)){
+                    const Vec3 tagW=hands::apply(pose,(*tagH)*scale);
+                    if(iron::dot(tagW-pose.p,enemyFwd)>0.12f){
+                        faceCenter=tagW;
+                        usedTagHead=true;
+                    }
+                }
+                if(!usedTagHead){
+                    // Quadrupeds / hunched toads without a forward tag_head project their snout forward along enemyFwd.
+                    float maxF=-1e9f;
+                    for(const auto& [skin,mesh]:enemyTmp.meshes){
+                        for(const auto& v:mesh){
+                            const Vec3 rel=v.position-pose.p;
+                            const float h=iron::dot(rel,upAxis);
+                            if(h<minH+0.20f*bodyH)continue;
+                            maxF=std::max(maxF,iron::dot(rel,enemyFwd));
+                        }
+                    }
+                    const float snoutBand=std::clamp(bodyH*0.28f,0.14f,0.34f);
+                    Vec3 sum{}; size_t cnt=0;
+                    float snMinH=1e9f, snMaxH=-1e9f;
+                    for(const auto& [skin,mesh]:enemyTmp.meshes){
+                        for(const auto& v:mesh){
+                            const Vec3 rel=v.position-pose.p;
+                            const float h=iron::dot(rel,upAxis);
+                            const float f=iron::dot(rel,enemyFwd);
+                            if(h>=minH+0.20f*bodyH && f>=maxF-snoutBand){
+                                sum=sum+v.position;
+                                ++cnt;
+                                snMinH=std::min(snMinH,h);
+                                snMaxH=std::max(snMaxH,h);
+                            }
+                        }
+                    }
+                    if(cnt>0){
+                        const Vec3 c=sum*(1.f/float(cnt));
+                        const float curH=iron::dot(c-pose.p,upAxis);
+                        const float desiredH=std::clamp(snMinH+0.68f*(snMaxH-snMinH),
+                                                        minH+0.32f*bodyH,maxHCenter-0.06f*bodyH);
+                        faceCenter=c+upAxis*(desiredH-curH);
+                    }
+                }
+            }else{
+                // Upright humanoids / duelists / wardens / brutes: eyes/visor sit cleanly at ~0.885 * bodyH
+                // (prevents chest-low tag_head anchors on tall hooded models while respecting high tags).
+                float eyeH=std::clamp(minH+bodyH*0.885f,minH+0.78f*bodyH,maxHCenter-0.065f*bodyH);
+                if(const auto tagH=model.tag("tag_head",animFrame)){
+                    const Vec3 tagW=hands::apply(pose,(*tagH)*scale);
+                    const float th=iron::dot(tagW-pose.p,upAxis);
+                    if(th>eyeH && th<=maxHCenter-0.05f*bodyH)eyeH=th;
+                }
+                Vec3 sumFront{}, sumAny{}; size_t cntFront=0, cntAny=0;
+                for(const auto& [skin,mesh]:enemyTmp.meshes){
+                    for(const auto& v:mesh){
+                        const Vec3 rel=v.position-pose.p;
+                        const float h=iron::dot(rel,upAxis);
+                        if(std::abs(h-eyeH)>0.16f)continue;
+                        const Vec3 horiz=rel-upAxis*h;
+                        if(iron::dot(horiz,horiz)>0.46f*0.46f)continue;
+                        sumAny=sumAny+v.position; ++cntAny;
+                        if(iron::dot(rel,enemyFwd)>=-0.04f){
+                            sumFront=sumFront+v.position; ++cntFront;
+                        }
+                    }
+                }
+                if(cntFront>0 || cntAny>0){
+                    const Vec3 c=(cntFront>0)?(sumFront*(1.f/float(cntFront))):(sumAny*(1.f/float(cntAny)));
+                    const float curH=iron::dot(c-pose.p,upAxis);
+                    faceCenter=c+upAxis*(eyeH-curH);
+                }else{
+                    faceCenter=pose.p+upAxis*eyeH;
+                }
+            }
+            outHeadAnchor=faceCenter;
+            const Vec3 eyeAnchor=singleEyeOffsetPoint(faceCenter,eyeOffset);
+            const Vec3 toEyeVec=eyePos-eyeAnchor;
+            const float distToEye=iron::length(toEyeVec);
+            const Vec3 toEye=distToEye>1e-4f?(toEyeVec*(1.f/distToEye)):Vec3{0.f,0.f,1.f};
+            const Vec3 eyeUp=(std::abs(toEye.y)<0.96f)?Vec3{0.f,1.f,0.f}:Vec3{1.f,0.f,0.f};
+            const Vec3 faceRight=iron::unit(iron::cross(eyeUp,toEye),{1.f,0.f,0.f});
+            const Vec3 faceUp=iron::cross(toEye,faceRight);
+            const float maxRayClamp=(distToEye>0.24f)?std::min(0.72f,distToEye-0.18f):0.72f;
+            const float frontClear=computeMeshFrontClearance(
+                enemyTmp,eyeAnchor,toEye,faceRight,faceUp,probeR,maxRayClamp,true);
+            float pushOut=std::max(0.06f,frontClear)+0.065f;
+            if(distToEye>0.22f)pushOut=std::min(pushOut,distToEye-0.15f);
+            return eyeAnchor+toEye*pushOut;
+        };
+
+        // 1. Floor Boss (all 8 bosses): active ONLY during parryable melee attack windup telegraphs.
+        if(floorBoss.active){
+            if(!floorBoss.defeated && !floorBoss.introActive && !floorBoss.stageTransitionActive &&
+               floorBoss.attackTimer>=0.f && !floorBoss.attackImpactDone &&
+               !floorBoss.attackParried && !floorBoss.attackDodged && !floorBoss.attackInterrupted &&
+               floorBoss.currentMove!=surgical::BossMoveKind::RangedVolley){
+                const auto* st=surgicalEncounter.slotState(0);
+                const bool headOk=!st || (st->alive() && !st->zone(surgical::HitZone::HeadBell).severed);
+                if(headOk){
+                    const float windup=std::clamp(floorBoss.attackTimer/std::max(0.10f,floorBoss.attackWindup),0.f,1.f);
+                    const float headRad=(st && st->is_boss)
+                        ?st->zoneWorldRadius(surgical::HitZone::HeadBell)
+                        :(floorBoss.height*0.15f);
+                    const float eyeOffset=std::clamp(headRad*0.13f,0.045f,0.070f);
+                    const float bossMinR=0.100f;
+                    const float bossMaxR=std::clamp(0.395f+(floorBoss.height-2.8f)*0.045f,0.365f,0.440f);
+                    const float bossProbeR=0.120f;
+                    Vec3 headAnchor=bossTagWorld("tag_head")
+                        .value_or(floorBoss.foot+Vec3{0.f,floorBoss.height*0.85f,0.f});
+                    Vec3 eyeAnchor=singleEyeOffsetPoint(headAnchor,eyeOffset);
+                    Vec3 eyeCenter=eyeAnchor+iron::unit(eyePos-eyeAnchor,{0.f,0.f,1.f})*std::clamp(headRad*1.15f,0.28f,0.48f);
+                    if(const auto* bm=activeBossModel()){
+                        const Pose bPose=bossDrawPose();
+                        const float bScale=floorBoss.scale;
+                        const uint32_t visMask=(!floorBoss.defeated && st && st->is_boss)
+                            ?st->bossSurfaceMask():floorBoss.lastSurfaceMask;
+                        RelicBatches bossHeadTmp, bossFullTmp;
+                        bm->drawMasked(bossHeadTmp,floorBoss.lastFrame,BossSurfaceHeadCrown,
+                                       [&](Vec3 lp){return hands::apply(bPose,lp*bScale);},
+                                       [&](Vec3,Vec3 ln){return rotate(bPose.q,ln);});
+                        bm->drawMasked(bossFullTmp,floorBoss.lastFrame,visMask,
+                                       [&](Vec3 lp){return hands::apply(bPose,lp*bScale);},
+                                       [&](Vec3,Vec3 ln){return rotate(bPose.q,ln);});
+                        float minY=1e9f, maxY=-1e9f;
+                        for(const auto& [sk,m]:bossHeadTmp.meshes)for(const auto& v:m){
+                            minY=std::min(minY,v.position.y);
+                            maxY=std::max(maxY,v.position.y);
+                        }
+                        if(maxY>minY+0.05f){
+                            const float headH=maxY-minY;
+                            const float eyeY=minY+headH*0.58f;
+                            const float band=std::max(0.14f,headH*0.25f);
+                            Vec3 sum{}; size_t cnt=0;
+                            for(const auto& [sk,m]:bossHeadTmp.meshes)for(const auto& v:m){
+                                if(std::abs(v.position.y-eyeY)<=band){sum=sum+v.position;++cnt;}
+                            }
+                            if(cnt>0){
+                                const Vec3 c=sum*(1.f/float(cnt));
+                                headAnchor={c.x,eyeY,c.z};
+                            }
+                        }
+                        eyeAnchor=singleEyeOffsetPoint(headAnchor,eyeOffset);
+                        const Vec3 toEye=iron::unit(eyePos-eyeAnchor,{0.f,0.f,1.f});
+                        const Vec3 eyeUp=(std::abs(toEye.y)<0.96f)?Vec3{0.f,1.f,0.f}:Vec3{1.f,0.f,0.f};
+                        const Vec3 faceRight=iron::unit(iron::cross(eyeUp,toEye),{1.f,0.f,0.f});
+                        const Vec3 faceUp=iron::cross(toEye,faceRight);
+                        const float headClear=computeMeshFrontClearance(
+                            bossHeadTmp,eyeAnchor,toEye,faceRight,faceUp,bossProbeR,1.25f,true);
+                        const float bodyClear=computeMeshFrontClearance(
+                            bossFullTmp,eyeAnchor,toEye,faceRight,faceUp,bossProbeR,0.75f,false);
+                        const float frontClear=std::max({0.10f,headClear,bodyClear});
+                        eyeCenter=eyeAnchor+toEye*(frontClear+0.075f);
+                    }
+                    emitSingleGlintIfVisible(0,eyeCenter,headAnchor,floorBoss.foot,windup,bossMinR,bossMaxR);
+                }
+            }
+            return;
+        }
+
+        // 2. Lead dungeon enemy (slot 0 — including partner/mimic/doppelganger when attacking):
+        //    active ONLY during a melee attack telegraph (!ranged) winding up toward release.
+        if(run.enemyPresent() && target && target->health()>0 && residentStage()<4 &&
+           run.attack.seconds>=0 && !run.attack.meleeResolved && !run.attack.released && !run.attack.blocked){
+            const auto* st=surgicalEnabled?surgicalEncounter.slotState(0):nullptr;
+            const bool headOk=!st || (st->alive() && !st->zone(surgical::HitZone::HeadBell).severed);
+            if(headOk){
+                const auto& move=attacks.at("actors").at(run.actorId()).at(run.attack.counter?"counter":"attack");
+                const bool isMimic=(run.mimic.active>=0);
+                const bool isDoppel=run.isDouble();
+                const std::string leadPsxId=(!isMimic && !isDoppel)?psxEnemyId(run.residentKey()):std::string{};
+                const bool leadIsHound=(!isMimic && !isDoppel) && surgicalEnabled &&
+                    surgical::isHoundOrBeastSpecies(leadPsxId.empty()?std::string_view(run.actorId()):std::string_view(leadPsxId));
+                const bool leadPrefersRanged=surgicalEnabled && !leadIsHound && st && st->archetype.prefersRanged;
+                const bool moveIsRanged=(!isMimic && !isDoppel) && !leadIsHound &&
+                    (move.contains("pattern") || leadPrefersRanged);
+                if(!moveIsRanged){
+                    const float release=std::max(1.f,move.at("activeFrames")[0].get<float>());
+                    const float frame=float(run.attack.seconds*30.);
+                    if(frame<release+1.5f){
+                        const float windup=std::clamp(frame/release,0.f,1.f);
+                        const float h=isMimic?1.25f:enemyHeightFor(run.residentKey(),0,run.enemyHeight);
+                        Vec3 headAnchor=st?st->zoneWorldPos(surgical::HitZone::HeadBell)
+                                          :(run.denizen+Vec3{0.f,h*0.88f,0.f});
+                        float eyeOffset=0.032f;
+                        float minR=0.055f;
+                        float maxR=std::clamp(0.215f+(h-1.2f)*0.035f,0.205f,0.240f);
+                        const float probeR=0.075f;
+                        Vec3 eyeAnchor=singleEyeOffsetPoint(headAnchor,eyeOffset);
+                        Vec3 eyeCenter=eyeAnchor+iron::unit(eyePos-eyeAnchor,{0.f,0.f,1.f})*0.14f;
+                        if(isMimic){
+                            headAnchor=hands::apply({run.denizen,iron::angles(run.enemyYaw)},Vec3{0.f,0.44f,0.18f});
+                            eyeOffset=0.042f;
+                            minR=0.058f;
+                            maxR=0.210f;
+                            eyeAnchor=singleEyeOffsetPoint(headAnchor,eyeOffset);
+                            eyeCenter=eyeAnchor+iron::unit(eyePos-eyeAnchor,{0.f,0.f,1.f})*0.16f;
+                        }else if(isDoppel){
+                            headAnchor=st?st->zoneWorldPos(surgical::HitZone::HeadBell)
+                                         :(run.denizen+Vec3{0.f,1.55f,0.f});
+                            eyeAnchor=singleEyeOffsetPoint(headAnchor,eyeOffset);
+                            eyeCenter=eyeAnchor+iron::unit(eyePos-eyeAnchor,{0.f,0.f,1.f})*0.15f;
+                        }else if(const auto* psxModel=psxEnemy(run.residentKey())){
+                            const float scale=psxScale(*psxModel);
+                            const int stage=residentStage();
+                            const bool injured=(target->health()*2<=target->maximumHealth()) || (st && st->isInjuredVisual());
+                            const float animFrame=psxFrame(*psxModel,stage,run.attack.seconds,
+                                                           effectiveStaggerSeconds(0,target->staggerSeconds()),
+                                                           true,run.gait,injured);
+                            Vec3 drawFoot=run.denizen;
+                            const bool isCrawling=(st && st->isWallOrCeilingCrawling());
+                            if(st && st->crawl_surface==surgical::CrawlSurface::Ceiling && !room.outdoors){
+                                const float ceilY=roomCeilingYAt(room,run.denizen.x,run.denizen.z);
+                                drawFoot.y=ceilY+(psxModel->centre.y-psxModel->half.y)*scale;
+                            }else if(isCrawling){
+                                drawFoot.y=run.denizen.y+st->crawl_elevation_m;
+                            }
+                            Pose p=psxPose(drawFoot,run.enemyYaw);
+                            if(st && std::abs(st->crawl_roll_rad)>1e-4f){
+                                p.q=iron::compose(p.q,hands::axisAngle(Vec3{0.f,0.f,1.f},-st->crawl_roll_rad));
+                            }else if(!isCrawling){
+                                // Match placePsxEnemy() close-range standoff pushback 1:1.
+                                const Vec3 toH{motion.head.p.x-drawFoot.x,0.f,motion.head.p.z-drawFoot.z};
+                                const float hd=length(toH);
+                                if(hd>.05f && hd<.42f)p.p=p.p-toH*((.42f-hd)/hd);
+                            }
+                            eyeCenter=resolvePsxEnemyEye(*psxModel,leadPsxId,p,animFrame,scale,
+                                                         headAnchor,eyeOffset,probeR,headAnchor);
+                        }
+                        emitSingleGlintIfVisible(0,eyeCenter,headAnchor,run.denizen,windup,minR,maxR);
+                    }
+                }
+            }
+        }
+
+        // 3. Extra enemies (swarm, window ambushers, extra mimic, pursuer):
+        //    active ONLY during their melee attack windup telegraph (!ranged).
+        for(size_t i=0;i<extraEnemies.size();++i){
+            const auto& e=extraEnemies[i];
+            if(!e.foe || e.foe->health()<=0 || e.roomIndex!=room.index || e.evaporated)continue;
+            if(e.windupTimer<0.f || e.rangedWindupTimer>=0.f)continue;
+            const int slot=2+int(i);
+            const auto* st=surgicalEnabled?surgicalEncounter.slotState(slot):nullptr;
+            const bool headSevered=e.anatomy.zone(surgical::HitZone::HeadBell).severed ||
+                (st && (!st->alive() || st->zone(surgical::HitZone::HeadBell).severed));
+            if(headSevered)continue;
+
+            const float windup=std::clamp(e.windupTimer/std::max(0.10f,e.windupDuration),0.f,1.f);
+            Vec3 headAnchor=st?st->zoneWorldPos(surgical::HitZone::HeadBell)
+                              :(e.foot+Vec3{0.f,e.height*0.88f,0.f});
+            float eyeOffset=0.032f;
+            float minR=0.055f;
+            float maxR=std::clamp(0.215f+(e.height-1.2f)*0.035f,0.205f,0.240f);
+            const float probeR=0.075f;
+            Vec3 eyeAnchor=singleEyeOffsetPoint(headAnchor,eyeOffset);
+            Vec3 eyeCenter=eyeAnchor+iron::unit(eyePos-eyeAnchor,{0.f,0.f,1.f})*0.14f;
+            if(e.isMimic){
+                headAnchor=hands::apply({e.foot,iron::angles(e.yaw)},Vec3{0.f,0.44f,0.18f});
+                eyeOffset=0.042f;
+                minR=0.058f;
+                maxR=0.210f;
+                eyeAnchor=singleEyeOffsetPoint(headAnchor,eyeOffset);
+                eyeCenter=eyeAnchor+iron::unit(eyePos-eyeAnchor,{0.f,0.f,1.f})*0.16f;
+            }else if(const auto* psxModel=(psx && psx->hasEnemy(e.id))?&psx->enemyById(e.id):psxEnemy(run.residentKey())){
+                const float scale=psxScale(*psxModel,e.height);
+                const int stage=injuryStage(e.foe->health(),e.foe->maximumHealth());
+                const bool injured=(e.foe->health()*2<=e.foe->maximumHealth()) || e.anatomy.isInjuredVisual();
+                const float animFrame=psxFrame(*psxModel,stage,double(e.windupTimer),
+                                               e.anatomy.isStaggered()?double(e.anatomy.stagger_timer_s):-1.,
+                                               true,e.gait,injured);
+                Vec3 drawFoot=e.foot;
+                if(e.anatomy.crawl_surface==surgical::CrawlSurface::Ceiling && !room.outdoors){
+                    const float ceilY=roomCeilingYAt(room,e.foot.x,e.foot.z);
+                    drawFoot.y=ceilY+(psxModel->centre.y-psxModel->half.y)*scale;
+                }else if(e.anatomy.isWallOrCeilingCrawling()){
+                    drawFoot.y=e.foot.y+e.anatomy.crawl_elevation_m;
+                }
+                Pose p=psxPose(drawFoot,e.yaw);
+                if(std::abs(e.anatomy.crawl_roll_rad)>1e-4f){
+                    p.q=iron::compose(p.q,hands::axisAngle(Vec3{0.f,0.f,1.f},-e.anatomy.crawl_roll_rad));
+                }
+                const std::string exId=e.id.empty()?psxEnemyId(run.residentKey()):e.id;
+                eyeCenter=resolvePsxEnemyEye(*psxModel,exId,p,animFrame,scale,
+                                             headAnchor,eyeOffset,probeR,headAnchor);
+            }
+            emitSingleGlintIfVisible(slot,eyeCenter,headAnchor,e.foot,windup,minR,maxR);
         }
     }
 
@@ -8113,16 +9181,20 @@ struct ControlsScene::State {
         std::span<const MenuAction> rows(bool dungeon) const{
             using A=MenuAction;
             static constexpr A soundRows[]{A::Quieter,A::Louder,A::Mute,A::Back};
-            static constexpr A dungeonRows[]{A::Resume,A::Sound,A::Save,A::Load,A::Redraw,A::Quit};
+            static constexpr A resetConfirmRows[]{A::CancelResetSave,A::ConfirmResetSave};
+            static constexpr A dungeonRows[]{A::Resume,A::Sound,A::Save,A::Load,A::Redraw,A::Quit,A::ResetSave};
             static constexpr A practiceRows[]{A::Resume,A::Sound,A::Quit};
             static constexpr A deathRows[]{A::Restart,A::Load,A::Quit};
             if(defeated)return deathRows;
+            if(page==A::ResetSave)return resetConfirmRows;
             if(page==A::Sound)return soundRows;
             if(dungeon)return dungeonRows;
             return practiceRows;
         }
         void open(Pose head,bool dead=false){defeated=dead;anchor=head;page=MenuAction::None;feedback.clear();resetInput();}
         void resetInput(){ready={};hover={-1,-1};}
+        void disarmResetConfirm(){if(page==MenuAction::ResetSave){page=MenuAction::None;feedback.clear();resetInput();}}
+        bool resetConfirmArmed() const{return !defeated && page==MenuAction::ResetSave;}
         void report(std::string text){feedback=std::move(text);}
         MenuAction sample(const std::array<hands::Input,2>& input,const std::array<bool,2>& pressed,bool dungeon){
             const auto choices=rows(dungeon);
@@ -8142,7 +9214,7 @@ struct ControlsScene::State {
                     const float t=(depth-start.z)/dir.z;
                     auto hit=start+dir*t;
                     int row=int(std::floor((top-hit.y)/spacing+.5f));
-                    if(t>=0 && row>=0 && row<int(choices.size()) && std::abs(hit.x)<.17f &&
+                    if(t>=0 && row>=0 && row<int(choices.size()) && std::abs(hit.x)<.22f &&
                        std::abs(hit.y-(top-row*spacing))<=.022f)hover[h]=row;
                 }
                 if(!pressed[h])ready[h]=true;
@@ -8151,16 +9223,21 @@ struct ControlsScene::State {
                     ready[h]=false;
                 }
             }
-            if(action==MenuAction::Sound || action==MenuAction::Back){
-                page=action==MenuAction::Back?MenuAction::None:action;feedback.clear();resetInput();return MenuAction::None;
+            if(action==MenuAction::Sound || action==MenuAction::ResetSave ||
+               action==MenuAction::Back || action==MenuAction::CancelResetSave){
+                page=(action==MenuAction::Back || action==MenuAction::CancelResetSave)
+                    ?MenuAction::None:action;
+                feedback.clear();resetInput();return MenuAction::None;
             }
             return action;
         }
         void draw(WorldMesh& mesh,bool dungeon,bool muted,int volume)const{
             const auto choices=rows(dungeon);
             std::string title=defeated?"YOU DIED":"PAUSED";
+            Vec3 titleColor{1,1,1};
             if(page==MenuAction::Sound)title=muted?"SOUND MUTED":"VOLUME "+std::to_string(volume);
-            gothicLine(mesh,anchor,title,top+.065f,depth,.0042f);
+            if(page==MenuAction::ResetSave){title="ERASE ALL PROGRESS";titleColor={1.f,.24f,.20f};}
+            gothicLine(mesh,anchor,title,top+.065f,depth,.0042f,titleColor);
             for(size_t i=0;i<choices.size();++i){
                 std::string text;
                 switch(choices[i]){
@@ -8174,15 +9251,25 @@ struct ControlsScene::State {
                 case MenuAction::Load:text="LOAD";break;
                 case MenuAction::Quit:text="QUIT";break;
                 case MenuAction::Redraw:text="DEFINE ROOM";break;
+                case MenuAction::ResetSave:text="RESET SAVE";break;
+                case MenuAction::ConfirmResetSave:text="CONFIRM RESET";break;
+                case MenuAction::CancelResetSave:text="CANCEL";break;
                 default:text="BACK";break;
                 }
                 const float y=top-i*spacing;
                 const bool selected=hover[0]==int(i)||hover[1]==int(i);
+                const bool danger=(choices[i]==MenuAction::ResetSave || choices[i]==MenuAction::ConfirmResetSave);
                 constexpr float px=.00305f;
                 if(selected)text="> "+text+" <";
-                gothicLine(mesh,anchor,text,y+4.5f*px,depth,px,selected?Vec3{.56f,1.f,1.f}:Vec3{1,1,1});
+                const Vec3 ink=danger
+                    ?(selected?Vec3{1.f,.46f,.36f}:Vec3{.96f,.28f,.24f})
+                    :(selected?Vec3{.56f,1.f,1.f}:Vec3{1,1,1});
+                gothicLine(mesh,anchor,text,y+4.5f*px,depth,px,ink);
             }
-            if(!feedback.empty())gothicLine(mesh,anchor,feedback,top-choices.size()*spacing-.006f,depth,.003f);
+            if(page==MenuAction::ResetSave){
+                gothicLine(mesh,anchor,"WIPES SAVE CHEST TOMBSTONE AND FLOORS",
+                           top-choices.size()*spacing-.014f,depth,.0023f,Vec3{.96f,.82f,.68f});
+            }else if(!feedback.empty())gothicLine(mesh,anchor,feedback,top-choices.size()*spacing-.006f,depth,.003f);
         }
     };
     Pose upright(Vec3 p)const{
@@ -8236,11 +9323,16 @@ struct ControlsScene::State {
         }
         void step(float dt,bool activeCasting){
             const float target=(opened || activeCasting)?1.f:0.f;
-            if(dt>0.f)openAnim=std::clamp(openAnim+(target>openAnim?dt:-dt)*3.2f,0.f,1.f);
+            if(dt>0.f){
+                const float stepAmt=dt*3.2f;
+                if(openAnim<target)openAnim=std::min(target,openAnim+stepAmt);
+                else if(openAnim>target)openAnim=std::max(target,openAnim-stepAmt);
+            }
         }
     } grimoireState;
     float readingTime=0;
     bool deathMenu=false;
+    bool pendingSaveReset=false;
     std::optional<LampKind> starterLamp=LampKind::WatchBeam;
     MenuAction pendingMenu=MenuAction::None;
     int packHand=-1,mark=0;
@@ -8254,6 +9346,7 @@ struct ControlsScene::State {
         profiles(Json::parse(std::ifstream(root/"combat/player-weapons.json"))),soundIndex(Json::parse(std::ifstream(root/"audio/combat/index.json"))),attacks(Json::parse(std::ifstream(root/"combat/attacks.json"))),target(std::make_unique<Encounter>(player,"warden")),assetsRoot(root) {
         relicSet.emplace(root);
         psx.emplace(root);
+        loadPsxHolsters(root);
         avatar.usePsxSleeves(root,true);
         auto give=[&](std::string key,Place place,int slot) {
             if (!inv.move(inv.spawn(key,{}),{place,slot})) throw std::runtime_error("Cannot place starter "+key);
@@ -8495,13 +9588,40 @@ struct ControlsScene::State {
     // its face has the same outward orientation as the sack's front.
     Pose bookRest()const{return {hands::apply(pack,{0,-.330f,.040f}),pack.q};}
     Pose bookPose()const{return folio.value_or(bookRest());}
-    void dockBook(){bookHand=-1;folio.reset();spellbook.close();grimoireState.close();}
+    void dockBook(){bookHand=-1;folio.reset();spellbook.close();grimoireState.close();grimoireState.openAnim=0.f;}
+    void closePack(Vec3 cuePos){
+        open=false;
+        packHand=-1;
+        obscuredPackHand=-1;
+        // Automatically return & dock any floating/open Grimoire back inside the backpack
+        // whenever the pack is equipped/closed onto the player's back so it can never be left behind!
+        if(bookHand<0 && (folio.has_value() || grimoireState.opened)){
+            dockBook();
+        }
+        foley("pack_close",cuePos);
+    }
     void moveBook(float){
         if(bookHand>=0 && hands[bookHand]){
             if(!folio)folio=bookRest();
-            folio->p=hands::apply(*hands[bookHand],folioGrip.p);
-            folio->q=iron::compose(hands[bookHand]->q,folioGrip.q);
-        }else bookHand=-1;
+            const Vec3 rawP=hands::apply(*hands[bookHand],folioGrip.p);
+            const iron::Quaternion rawQ=iron::normalized(iron::compose(hands[bookHand]->q,folioGrip.q));
+            const float posDelta=length(rawP-folio->p);
+            const float qDot=std::clamp(std::abs(folio->q.x*rawQ.x+folio->q.y*rawQ.y+folio->q.z*rawQ.z+folio->q.w*rawQ.w),0.f,1.f);
+            const float angDelta=2.f*std::acos(qDot);
+            // Suppress sub-2.5mm / sub-0.7deg VR tracking micro-tremor while reading;
+            // follow intentional hand relocation crisply with zero lag.
+            constexpr float kPosDeadbandM=0.0025f;
+            constexpr float kAngDeadbandRad=0.012f;
+            if(posDelta>kPosDeadbandM)folio->p=rawP;
+            if(angDelta>kAngDeadbandRad)folio->q=rawQ;
+        }else{
+            bookHand=-1;
+            // Auto-return safeguard: if the Grimoire is left floating outside the hand and the
+            // player walks far away (> 1.8 m), dock it cleanly back inside the backpack.
+            if(folio && length(folio->p-motion.head.p)>1.8f){
+                dockBook();
+            }
+        }
     }
     Vec3 rack(int i) const {return doll({i?.097f:-.097f,-.077f,0});}
     bool overShoulder(Vec3 p) const {
@@ -8598,7 +9718,7 @@ struct ControlsScene::State {
     void resetWeapon(int h) {
         auto& g=grip[h]; if(g.ticket) target->miss(g.ticket);
         g.thrown.reset();g.throwArmed=false;
-        g.ticket=0; g.bracing=0;g.lostBrace=0;g.braceGrace=0; g.cylinderTouch.reset();g.flick={};g.chamberFlickConsumed=false;g.pistolCock={};g.breechVisual=0;g.spinTime=0;g.indexAnimation=-1; g.disk.reset();g.previousDisk.reset();g.prevRiflePos.reset();g.prevButtBase.reset();g.prevButtEnd.reset();g.prevBladeTip.reset();g.prevBladeBase.reset();g.surgicalSlashSfxCooldown=0.f;g.whooshTravel=0.f;g.slotHitCooldown.fill(0.f);g.vistaHitCooldown=0.f;g.guardHeldTime=0.f;g.reload={}; g.cock={}; g.rifleLever={}; g.triggerBlockedUntilRelease=false; g.postPumpGuardTimer=0.f; g.leverLockedOpen=false; g.leverOpenProgress=0.f; g.leverReachedFullOpen=false; g.leverPumpConsumed=false; g.leverStartRel.reset(); g.leverFrame={}; g.spin={}; g.blade.reset(); g.cutting=false; g.release=-1; g.cooldown=0; g.clip.clear();g.clipTime=0;g.spring.reset(); g.bladeFlex.reset(); g.weapon=0;
+        g.ticket=0; g.bracing=0;g.lostBrace=0;g.braceGrace=0; g.cylinderTouch.reset();g.flick={};g.chamberFlickConsumed=false;g.pistolCock={};g.breechVisual=0;g.spinTime=0;g.indexAnimation=-1;g.waistDipCooldown=0.f; g.disk.reset();g.previousDisk.reset();g.prevRiflePos.reset();g.prevButtBase.reset();g.prevButtEnd.reset();g.prevBladeTip.reset();g.prevBladeBase.reset();g.surgicalSlashSfxCooldown=0.f;g.whooshTravel=0.f;g.slotHitCooldown.fill(0.f);g.vistaHitCooldown=0.f;g.guardHeldTime=0.f;g.reload={}; g.cock={}; g.rifleLever={}; g.triggerBlockedUntilRelease=false; g.postPumpGuardTimer=0.f; g.leverLockedOpen=false; g.leverOpenProgress=0.f; g.leverReachedFullOpen=false; g.leverPumpConsumed=false; g.leverStartRel.reset(); g.leverFrame={}; g.spin={}; g.blade.reset(); g.cutting=false; g.release=-1; g.cooldown=0; g.clip.clear();g.clipTime=0;g.spring.reset(); g.bladeFlex.reset(); g.weapon=0;
     }
     void interrupt() {
         runeCaster.reset();
@@ -8627,7 +9747,163 @@ struct ControlsScene::State {
         }
         return hit;
     }
-    void emergeDouble(bool exorcised){
+    // Full-segment + slab-thickness melee intersection against breakable windows/mirrors.
+    // Handles horizontal/diagonal/vertical slashes, chops, backswings, and tip stabs regardless
+    // of whether the single tip point crosses the plane or the mid-blade slices across the glass!
+    std::optional<GlassHit> hitGlassSegment(Vec3 a,Vec3 b,Vec3 eyeAnchor,float slabHalfThick=.085f)const{
+        if(!dungeon)return {};
+        const auto& rm=dungeon->layout.room();
+        const Vec3 seg=b-a;
+        std::optional<GlassHit> best;
+        for(const auto& pane:dungeon->art.panes){
+            if(pane.broken)continue;
+            const float da=iron::dot(a-pane.center,pane.inward);
+            const float db=iron::dot(b-pane.center,pane.inward);
+            if(std::min(da,db)>slabHalfThick || std::max(da,db)<-slabHalfThick)continue;
+            float t0=0.f,t1=1.f;
+            const float dd=db-da;
+            if(std::abs(dd)>1e-5f){
+                const float ta=(-slabHalfThick-da)/dd;
+                const float tb=( slabHalfThick-da)/dd;
+                t0=std::clamp(std::min(ta,tb),0.f,1.f);
+                t1=std::clamp(std::max(ta,tb),0.f,1.f);
+                if(t1<t0)continue;
+            }
+            const Vec3 side{pane.inward.z,0.f,-pane.inward.x};
+            auto testT=[&](float t){
+                const Vec3 at=a+seg*t;
+                const Vec3 delta=at-pane.center;
+                const float hw=std::max(.05f,pane.halfWidth);
+                const float xNorm=std::abs(iron::dot(delta,side))/hw;
+                if(xNorm>1.04f || delta.y<-pane.halfHeight-.04f)return;
+                const float xc=std::min(xNorm,1.f);
+                const float crown=pane.index
+                    ?pane.halfHeight*(.28f+.72f*std::sqrt(std::max(0.f,1.f-.25f*(1.f+xc)*(1.f+xc)))/.8660254f)
+                    :pane.halfHeight;
+                if(delta.y>crown+.04f)return;
+                // Check LOS to a point slightly inside the room face of the glass so interior walls
+                // still block hits while window mullions/frames never falsely reject a real slash.
+                const Vec3 inFront=at+pane.inward*.09f;
+                if(!rm.lineOfSight(motion.head.p,inFront) && !rm.lineOfSight(eyeAnchor,inFront))return;
+                const float dist=iron::length(at-eyeAnchor);
+                if(!best || dist<best->distance)best=GlassHit{pane.index,at,dist};
+            };
+            if(std::abs(dd)>1e-5f){
+                const float tCross=-da/dd;
+                if(tCross>=t0 && tCross<=t1)testT(tCross);
+            }
+            for(int i=0;i<=4;++i){
+                const float f=float(i)*.25f;
+                testT(t0+(t1-t0)*f);
+            }
+        }
+        return best;
+    }
+    std::optional<GlassHit> hitGlassBladeSweep(Vec3 basePrev,Vec3 tipPrev,Vec3 baseNow,Vec3 tipNow,Vec3 eyeAnchor)const{
+        if(!dungeon || dungeon->art.panes.empty())return {};
+        std::optional<GlassHit> best;
+        auto consider=[&](std::optional<GlassHit> h){
+            if(h && (!best || h->distance<best->distance))best=h;
+        };
+        // 1. Instantaneous blade segments across swept time sub-samples (prev -> now)
+        for(float s:{1.f,.75f,.5f,.25f,0.f}){
+            const Vec3 bPt=basePrev+(baseNow-basePrev)*s;
+            const Vec3 tPt=tipPrev+(tipNow-tipPrev)*s;
+            consider(hitGlassSegment(bPt,tPt,eyeAnchor));
+        }
+        // 2. Swept point trajectories along the full blade (base -> tip)
+        for(float u:{0.f,.25f,.5f,.75f,1.f}){
+            const Vec3 pPrev=basePrev+(tipPrev-basePrev)*u;
+            const Vec3 pNow=baseNow+(tipNow-baseNow)*u;
+            consider(hitGlassSegment(pPrev,pNow,eyeAnchor));
+        }
+        return best;
+    }
+    static int preActivationShotDamage(int maxHp) noexcept {
+        if(maxHp<=1)return 0;
+        // Minor pre-emptive ambush chip damage (~18% of max HP, strictly 1 <= dmg < maxHp).
+        const int dmg=std::max(1,int(std::lround(float(maxHp)*.18f)));
+        return std::min(dmg,maxHp-1);
+    }
+    struct MimicChestHit {
+        bool second=false;
+        int key=-1;
+        Vec3 point{};
+        float sillY=0.f;
+        float distance=0.f;
+    };
+    // Detect gunshot ray intersection against an unawakened dormant mimic chest bounding volume.
+    // Strictly ignores normal (non-mimic) chests, opened chests, and already-awakened/defeated mimics!
+    std::optional<MimicChestHit> hitDormantMimicChest(Vec3 from,Vec3 to,float radius)const{
+        if(!dungeon)return {};
+        const auto& run=*dungeon;
+        const auto& room=run.layout.room();
+        if(isSafeChamber(room))return {};
+        const int roomIdx=run.layout.index();
+        const Vec3 d=to-from;
+        const float segLen=length(d);
+        if(segLen<1e-5f)return {};
+        std::optional<MimicChestHit> best;
+        for(bool second:{false,true}){
+            const auto& mountOpt=second?run.art.secondChest:run.art.chest;
+            if(!mountOpt)continue;
+            const auto& opened=second?run.openedSecondChests:run.openedChests;
+            const int key=MimicState::key(roomIdx,second);
+            if(opened.contains(roomIdx) || run.mimic.defeated.contains(key) ||
+               run.mimic.awakened.contains(key) || isMimicSpawned(key))continue;
+            // Never damage or break ordinary (non-mimic) chests!
+            if(!mimicRoll(run.seed,roomIdx,second))continue;
+            const auto& mount=*mountOpt;
+            Vec3 center{},ax{},ay{0.f,1.f,0.f},az{},halfExt{};
+            if(const auto placed=psxChestPlacement(mount)){
+                center=placed->pose.p+rotate(placed->pose.q,placed->model->centre*placed->scale);
+                ax=iron::unit(rotate(placed->pose.q,{1.f,0.f,0.f}),{1.f,0.f,0.f});
+                az=iron::unit(rotate(placed->pose.q,{0.f,0.f,1.f}),{0.f,0.f,1.f});
+                halfExt={
+                    std::max(.28f,placed->model->half.x*placed->scale),
+                    std::max(.22f,placed->model->half.y*placed->scale),
+                    std::max(.22f,placed->model->half.z*placed->scale)
+                };
+            }else{
+                center=mount.latch-mount.inward*.12f;
+                ax=iron::unit(mount.along,{1.f,0.f,0.f});
+                az=iron::unit(mount.inward,{0.f,0.f,1.f});
+                halfExt={.32f,.24f,.24f};
+            }
+            const float pad=radius+.04f;
+            const float ex=halfExt.x+pad,ey=halfExt.y+pad,ez=halfExt.z+pad;
+            const Vec3 rel=from-center;
+            const float o[3]{iron::dot(rel,ax),iron::dot(rel,ay),iron::dot(rel,az)};
+            const float dir[3]{iron::dot(d,ax),iron::dot(d,ay),iron::dot(d,az)};
+            const float ext[3]{ex,ey,ez};
+            float tMin=0.f,tMax=1.f;
+            bool hit=true;
+            for(int k=0;k<3;++k){
+                if(std::abs(dir[k])<1e-6f){
+                    if(o[k]<-ext[k] || o[k]>ext[k]){hit=false;break;}
+                }else{
+                    float t0=(-ext[k]-o[k])/dir[k];
+                    float t1=( ext[k]-o[k])/dir[k];
+                    if(t0>t1)std::swap(t0,t1);
+                    tMin=std::max(tMin,t0);
+                    tMax=std::min(tMax,t1);
+                    if(tMin>tMax){hit=false;break;}
+                }
+            }
+            if(!hit)continue;
+            // Require clear room line of sight to the front of the chest (never wake through walls).
+            const Vec3 frontProbe=room.closest(mount.latch+mount.inward*.12f);
+            if(length(frontProbe-from)>.15f && !room.lineOfSight(from,frontProbe))continue;
+            const float tHit=std::clamp(tMin,0.f,1.f);
+            const Vec3 hitPt=from+d*tHit;
+            const float dist=length(hitPt-from);
+            if(!best || dist<best->distance){
+                best=MimicChestHit{second,key,hitPt,mount.sill.y,dist};
+            }
+        }
+        return best;
+    }
+    void emergeDouble(bool exorcised,bool preemptiveShot=false){
         scoreAmbush=true;
         roomEffect("fx_doppelganger_shatter",dungeon->enemyCenter(),motion.head.p-dungeon->enemyCenter(),.62f,.60f);
         for(int h=0;h<2;++h)resetWeapon(h);
@@ -8635,12 +9911,22 @@ struct ControlsScene::State {
         if(exorcised){
             target->restoreHealth(std::max(1,target->maximumHealth()/3));
             rupture(dungeon->enemyCenter(),dungeon->denizen-motion.head.p,dungeon->denizen.y,2);
+        }else if(preemptiveShot){
+            const int maxHp=target->maximumHealth();
+            const int chip=preActivationShotDamage(maxHp);
+            if(chip>0)target->restoreHealth(std::max(1,maxHp-chip));
+            flash(true,"player_shot",dungeon->enemyCenter(),motion.head.p-dungeon->enemyCenter());
+            rupture(dungeon->enemyCenter(),dungeon->denizen-motion.head.p,dungeon->denizen.y,2);
+        }
+        if(surgicalEnabled){
+            surgicalEncounter.clearSlot(0);
+            syncSurgicalSlots();
         }
         rememberWound();
-        enemySound(exorcised?"stagger":"alert");
-        hint(exorcised?"THE SILVER BURNS":"THE SILVER STEPS THROUGH");
+        enemySound((exorcised || preemptiveShot)?"stagger":"alert");
+        hint(exorcised?"THE SILVER BURNS":preemptiveShot?"GLASS SHATTERS":"THE SILVER STEPS THROUGH");
     }
-    void shatterGlass(GlassHit hit,bool witchlight=false){
+    void shatterGlass(GlassHit hit,bool witchlight=false,bool preemptiveShot=false){
         auto& run=*dungeon;
         const auto& cell=run.layout.room();
         auto& mask=run.brokenGlass[cell.index];
@@ -8667,8 +9953,9 @@ struct ControlsScene::State {
         run.refreshArt();++meshSerial;
         flash(false,"intercept_spark",hit.point);
         if(wakes){
-            emit(sfx::enemy("doppelganger_mirror_strike"),hit.point,.85f,SoundPriority::Normal);
-            emergeDouble(witchlight);
+            emit(sfx::environment("arch_03_orchard_glass"),hit.point,.82f,SoundPriority::Normal);
+            emit(sfx::enemy("doppelganger_mirror_strike"),hit.point,.85f,SoundPriority::Foreground);
+            emergeDouble(witchlight,preemptiveShot);
         }else{
             // Inanimate glass break foley (never enemy audio for ordinary window panes).
             emit(sfx::environment("arch_03_orchard_glass"),hit.point,.82f,SoundPriority::Normal);
@@ -9059,9 +10346,13 @@ struct ControlsScene::State {
         chestLootIds.insert(id);
         inv.move(id,{Place::Ground,0,spot});
     }
-    uint32_t lootRoll()const{
-        uint32_t roll=dungeon->seed ^ (uint32_t(dungeon->layout.index()+1)*0x9e3779b9u);
-        roll^=roll>>16;roll*=0x7feb352du;return roll^(roll>>15);
+    uint32_t lootRoll(uint32_t salt=0u)const{
+        uint64_t x=(uint64_t(dungeon->seed)<<32) ^ dungeon->chestLootNonce ^
+                   (uint64_t(dungeon->layout.index()+1)*0x9e3779b97f4a7c15ull) ^
+                   (uint64_t(salt)*0xbf58476d1ce4e5b9ull);
+        x^=x>>30;x*=0xbf58476d1ce4e5b9ull;
+        x^=x>>27;x*=0x94d049bb133111ebull;
+        return uint32_t(x^(x>>31));
     }
     const char* supplyDrop(uint32_t roll,const char* ordinary)const{
         return (roll>>8)%4==0?loads[(roll>>12)%loads.size()].casket:ordinary;
@@ -9073,7 +10364,8 @@ struct ControlsScene::State {
         auto& opened=second?run.openedSecondChests:run.openedChests;
         if(opened.contains(run.layout.index()))return;
         const auto mount=second?*run.art.secondChest:*run.art.chest;
-        const auto roll=lootRoll()^(second?0x85ebca6bu:0u);
+        const auto roll=lootRoll(second?0x85ebca6bu:0x27d4eb2du);
+        const auto equipRoll=lootRoll(second?0x165667b1u:0x9e3779b9u);
         const Vec3 grab=chestGrabPoint(mount);
         // Spawn openly above and cleanly forward of the open chest interior so
         // the chest lid, recess jamb, and nearby bench never obstruct pickup.
@@ -9095,11 +10387,11 @@ struct ControlsScene::State {
             }
             return loads[(r>>12)%loads.size()].casket;
         };
-        const bool armour=bool(lootRoll()&1u)!=second;
+        const bool armour=bool(equipRoll&1u)!=second;
         const bool hasEquip=(((roll>>5)&3u)==0);
         if(hasEquip){
             chestLoot(pickCollectibleSupply(roll),p-mount.along*.14f,&mount);
-            chestLoot(inv.chestEquipment(roll>>1,armour),p+mount.along*.14f,&mount);
+            chestLoot(inv.chestEquipment(equipRoll>>1,armour),p+mount.along*.14f,&mount);
         }else{
             chestLoot(pickCollectibleSupply(roll),p,&mount);
         }
@@ -9154,7 +10446,7 @@ struct ControlsScene::State {
         return true;
     }
     // Returns true for a mimic chest and immediately bursts/spawns the live mimic out of it!
-    bool wakeMimic(bool second,bool witchlight){
+    bool wakeMimic(bool second,bool witchlight,bool preemptiveShot=false){
         if(!dungeon)return false;
         auto& run=*dungeon;const int room=run.layout.index();
         if(isSafeChamber(run.layout.room()))return false;
@@ -9170,6 +10462,16 @@ struct ControlsScene::State {
                 const int maximum=balance.enemy("reliquary_snail").at("health").get<int>();
                 it->second=std::max(1,it->second-maximum*2/3);
             }else run.mimic.health[key]=-1;
+        }else if(preemptiveShot && first){
+            // Shooting an unawakened mimic chest deals minor non-lethal pre-emptive damage (~18% HP)
+            // before immediately bursting the live mimic out into active combat!
+            const int maximum=balance.enemy("reliquary_snail").at("health").get<int>();
+            const int chip=preActivationShotDamage(maximum);
+            if(auto it=run.mimic.health.find(key);it!=run.mimic.health.end() && it->second>0){
+                it->second=std::max(1,it->second-chip);
+            }else{
+                run.mimic.health[key]=std::max(1,maximum-chip);
+            }
         }
         const auto mount=second?run.art.secondChest:run.art.chest;
         if(first){
@@ -9504,7 +10806,29 @@ struct ControlsScene::State {
         if(casketAtPouch(h) || incenseCup(h)){g.drag=true;return;}
         if(useLanternHook(h,p,true))return;
         if (held) {
-            if ((inv.definition(inv.items().at(held).key).kind!=Kind::Weapon || inv.items().at(held).carriedOnly) && overShoulder(p)) {inventoryFeedback(inv.stash(held),Place::Pack,p); return;}
+            const auto& heldItem=inv.items().at(held);
+            const auto& def=inv.definition(heldItem.key);
+            const bool canShoulderStash=(def.kind!=Kind::Weapon || heldItem.carriedOnly || !inv.freeHolsterSlot().has_value());
+            if (canShoulderStash && overShoulder(p)) {
+                if (inv.stash(held)) { inventoryFeedback(true,Place::Pack,p); return; }
+                // If both holsters AND pack are full, allow drag-release drop so a hand is never locked!
+                if (def.kind==Kind::Weapon && !inv.freeHolsterSlot().has_value()) { g.drag=true; return; }
+                inventoryFeedback(false,Place::Pack,p); return;
+            }
+            // Priority City Storage Chest deposit even while backpack is open!
+            if(city && cityChestOpen>0.15f &&
+               city->layout().currentIndex()==city::CityRun::storageChestDistrict()){
+                int bestSlot=-1;
+                float bestDist=.125f;
+                for(size_t s=0;s<ControlsScene::kCityStorageSlots;++s){
+                    if(hubLoop.cityStorage[s].occupied)continue;
+                    if(const auto sp=cityStorageSlotPos(s)){
+                        const float d=length(p-*sp);
+                        if(d<bestDist){bestDist=d;bestSlot=int(s);}
+                    }
+                }
+                if(bestSlot>=0 && cityStorageDeposit(h,bestSlot))return;
+            }
             auto to=placement(p,held);
             if (to) {
                 inventoryFeedback(inv.move(held,to->location),to->location.place,p);
@@ -9516,12 +10840,11 @@ struct ControlsScene::State {
                     performStationCraft(site,held,site.work());
                     workroomHoldTimer[h]=0.f;
                     workroomCooldown[h]=1.0f;
-                    g.drag=(inv.definition(inv.items().at(held).key).kind!=Kind::Weapon || inv.items().at(held).carriedOnly);
+                    g.drag=(def.kind!=Kind::Weapon || heldItem.carriedOnly);
                     return;
                 }
             }
-            const auto& def=inv.definition(inv.items().at(held).key);
-            if (open || def.kind!=Kind::Weapon || inv.items().at(held).carriedOnly) g.drag=true;
+            if (open || def.kind!=Kind::Weapon || heldItem.carriedOnly) g.drag=true;
             else if(!def.twoHanded && !def.magazineCapacity)g.throwArmed=true;
             return;
         }
@@ -9541,7 +10864,7 @@ struct ControlsScene::State {
             }
         }
         if(open && packHand<0 && overShoulder(p)){
-            open=false;obscuredPackHand=-1;foley("pack_close",p);return;
+            closePack(p);return;
         }
         // When the opposite hand holds an open, loadable ranged weapon and this free hand
         // reaches into the waist pouch belt zone, let cartridge grab win cleanly over hip/floor!
@@ -9572,11 +10895,11 @@ struct ControlsScene::State {
            length(p-(hubLoop.tombstone.position+Vec3{0.f,.55f,0.f}))<.52f){
             if(recoverGhostTombstone())return;
         }
-        // 20-Slot City Storage Chest grab-to-withdraw in City Hub
-        if(city && !open && cityChestOpen>0.15f && !inv.at(Place::Hand,h) &&
+        // 20-Slot City Storage Chest grab-to-withdraw in City Hub (works with backpack open or closed!)
+        if(city && cityChestOpen>0.15f && !inv.at(Place::Hand,h) &&
            city->layout().currentIndex()==city::CityRun::storageChestDistrict()){
             int bestSlot=-1;
-            float bestDist=.115f;
+            float bestDist=.125f;
             for(size_t s=0;s<ControlsScene::kCityStorageSlots;++s){
                 if(!hubLoop.cityStorage[s].occupied)continue;
                 if(const auto sp=cityStorageSlotPos(s)){
@@ -9628,20 +10951,25 @@ struct ControlsScene::State {
         if(g.thrown)return;
         Vec3 p=hands[h]->p;
         if(bookHand==h){
-            if(open && folio && length(folio->p-bookRest().p)<.10f){folio.reset();spellbook.close();grimoireState.close();foley("stash",p,.35f);}
+            if(folio){
+                folio->q=iron::normalized(folio->q);
+                if(open && length(folio->p-bookRest().p)<.10f){dockBook();foley("stash",p,.35f);}
+            }
             bookHand=-1;return;
         }
-        if(packHand==h){if(overShoulder(p)){open=false;foley("pack_close",p);}packHand=-1;return;}
+        if(packHand==h){if(overShoulder(p))closePack(p);else packHand=-1;return;}
         bool dragged=g.drag;g.drag=false;
         if(offerIncense(h))return;
         if(dragged && (pourCasket(h) || useLanternHook(h,p,false)))return;
         auto id=inv.at(Place::Hand,h);
         if(!id) return;
-        // 20-Slot City Storage Chest release-to-deposit (works for any held weapon, armour, relic, or supply!)
-        if(city && !open && cityChestOpen>0.15f &&
+        // 20-Slot City Storage Chest release-to-deposit (works with backpack open OR closed,
+        // running with priority BEFORE backpack pockets or ground drop unless the hand is
+        // directly touching an open backpack slot closer than the nearest chest slot!)
+        if(city && cityChestOpen>0.15f &&
            city->layout().currentIndex()==city::CityRun::storageChestDistrict()){
             int bestSlot=-1;
-            float bestDist=.125f;
+            float bestDist=.135f;
             for(size_t s=0;s<ControlsScene::kCityStorageSlots;++s){
                 if(hubLoop.cityStorage[s].occupied)continue;
                 if(const auto sp=cityStorageSlotPos(s)){
@@ -9649,7 +10977,15 @@ struct ControlsScene::State {
                     if(d<bestDist){bestDist=d;bestSlot=int(s);}
                 }
             }
-            if(bestSlot>=0 && cityStorageDeposit(h,bestSlot))return;
+            bool closerPackSlot=false;
+            if(bestSlot>=0 && open && dragged){
+                if(const auto to=placement(p,id)){
+                    if(to->location.place==Place::Pack && length(p-to->p)<bestDist){
+                        closerPackSlot=true;
+                    }
+                }
+            }
+            if(bestSlot>=0 && !closerPackSlot && cityStorageDeposit(h,bestSlot))return;
         }
         if(!dragged)return;
         if(overShoulder(p)){inventoryFeedback(inv.stash(id),Place::Pack,p);return;}
@@ -9745,9 +11081,12 @@ struct ControlsScene::State {
             if(isPolearm){
                 contacts["bladeHead"]=arr(bladeHead);
                 contacts["bladeTip"]=arr(bladeTip);
-                const Vec3 guardA=model->tag("tag_support")
-                    .value_or(model->tag("tag_support_grip").value_or(Vec3{0,0,-.33f}));
-                contacts["guardSegment"]=Json::array({arr(guardA),arr(bladeHead)});
+                // Polearms guard across their full straight haft/shaft [tag_grip -> tag_muzzle]
+                // so the chest-spanning grip-to-support haft AND distal crown work uniformly for
+                // both straight halberds and downward-hooked scythes (merchant_scales)!
+                const Vec3 guardA=model->tag("tag_grip").value_or(Vec3{0.f,0.f,0.f});
+                const Vec3 guardB=model->tag("tag_muzzle").value_or(bladeHead);
+                contacts["guardSegment"]=Json::array({arr(guardA),arr(guardB)});
             }else{
                 contacts["guardSegment"]=Json::array({arr(bladeTip*.25f),arr(bladeTip*.75f)});
             }
@@ -10044,6 +11383,18 @@ struct ControlsScene::State {
                 return;
             }
         }
+        g.waistDipCooldown=std::max(0.f,g.waistDipCooldown-dt);
+        if(!free && pistol && item.breechOpen && int(item.magazine.size())<capacity &&
+           action.stage==ReloadGesture::Empty && g.waistDipCooldown<=0.f){
+            // While dual-wielding (other hand occupied), dipping an open pistol cylinder
+            // directly to a stocked waist belt pouch seats a cartridge cleanly.
+            if(const auto slot=pouchSlot(loadingPoint,true); slot && inv.stock(*slot)){
+                if(inv.seatFromPouch(id,*slot,cylinder)){
+                    g.waistDipCooldown=0.22f;
+                    foley("holster_seat",loadingPoint,.68f);
+                }
+            }
+        }
         if(!free || !inv.loadAccessible(id,cylinder) || int(item.magazine.size())>=capacity)action={};
         else if(pressed){
             const auto slot=pouchSlot(hands[other]->p,true);
@@ -10090,7 +11441,7 @@ struct ControlsScene::State {
             (pistol?pitchFlick:
              (capacity>1 && g.cock.gunHand(*hands[h],motion.head.p,dt,feed.at("spinCock"))));
         const bool wristCock=ready;
-        if(hands[other]){
+        if(hands[other] && !inv.at(Place::Hand,other)){
             const bool pump=working=="pump",lever=working=="lever" && !rifle;
             const auto seat=pump?g.spring.point(vec(weapon.at("contacts").at("supportGrip"))):
                 lever?hands::apply(g.displayed,{0,-.035f,.015f}):centre;
@@ -10317,7 +11668,10 @@ struct ControlsScene::State {
                 auto token=canDischarge?target->begin(h,returning?"riposte":"fire",ammo):0;
                 const bool freeShot=!token && canDischarge && !returning && player.champion.alive();
                 if(token || freeShot) {
-                    if(!returning)inv.discharge(id);
+                    if(!returning){
+                        inv.discharge(id);
+                        surgicalBulletTime.onWeaponFired(id);
+                    }
                     g.cock={};
 
                     Vec3 muzzleLocal=vec(socket.at("center"));
@@ -10459,6 +11813,14 @@ struct ControlsScene::State {
                         if(decorHit){
                             shatterDecoration(*decorHit,buttEndNow,rawButtMove,h,id);
                             emitButtFeedback(buttEndNow);
+                            return;
+                        }
+                    }
+                    // Breakable windows/mirrors shatter reliably on deliberate rifle buttstock swings too!
+                    if(dungeon){
+                        if(auto glass=hitGlassBladeSweep(buttBasePrev,buttEndPrev,buttBaseNow,buttEndNow,buttAnchor)){
+                            shatterGlass(*glass);
+                            emitButtFeedback(glass->point);
                             return;
                         }
                     }
@@ -10744,6 +12106,33 @@ struct ControlsScene::State {
             if(throwSpeed>=2.0f && length(swing.to-swing.from)>=.025f){
                 throwBlade(h,id,vec(face.at("center")),balance.weapon(player.weapon(h)).at("actions").at("strike"),throwSpeed);
                 return;
+            }
+        }
+        // Any deliberate brisk physical blade sweep, slash, chop, or stab shatters breakable glass
+        // reliably across the full blade segment [bladeBase -> bladeTip] (and curved scythe crown)
+        // plus swept sub-samples — never requiring tip-only or surgical edge precision!
+        if(dungeon && dt>0.f && !trackingJump && !dungeon->art.panes.empty()){
+            const float baseSpeedNow=(dt>1e-4f && swing.tracked)?(length(bladeBase-bladeBasePrev)/dt):0.f;
+            const float strikeSpeedNow=length(swing.to-swing.from)/dt;
+            const bool deliberateGlassSwing=swing.active || physicalSurgicalSwing ||
+                tipSpeedNow>=.45f || midSpeedNow>=.40f || baseSpeedNow>=.45f || strikeSpeedNow>=.45f;
+            if(deliberateGlassSwing){
+                auto glass=hitGlass(swing.from,swing.to);
+                if(!glass)glass=hitGlassBladeSweep(bladeBasePrev,bladeTipPrev,bladeBase,bladeTipNow,handPos);
+                if(!glass && isHookedScythe){
+                    const Vec3 crownPrev=bladeCrownNow-(bladeTipNow-bladeTipPrev);
+                    glass=hitGlassBladeSweep(bladeBasePrev,crownPrev,bladeBase,bladeCrownNow,handPos);
+                    if(!glass)glass=hitGlassBladeSweep(crownPrev,bladeTipPrev,bladeCrownNow,bladeTipNow,handPos);
+                }
+                if(glass){
+                    if(g.ticket){target->miss(g.ticket);g.ticket=0;}
+                    inv.abrade(id,1);
+                    shatterGlass(*glass);
+                    const Vec3 recoilDir=(length(swing.to-swing.from)>1e-4f)?(swing.to-swing.from):(tipMoveLen>1e-4f?tipDelta:midDelta);
+                    g.spring.strikeRecoil(recoilDir,true);
+                    g.bladeFlex.strikeRecoil(recoilDir,true);
+                    return;
+                }
             }
         }
         // Any deliberate brisk physical blade sweep or poke shatters intact destructible floor decorations.
@@ -11248,7 +12637,9 @@ struct ControlsScene::State {
         if(dead){
             runeCaster.reset();deathMenu=true;paused=true;
         }else if(pressedMenu && !deathScreen.active){
-            paused=!paused;sounds.clear();interrupt();if(dungeon)dungeon->attack.interrupt();
+            paused=!paused;
+            if(!paused)pauseMenu.disarmResetConfirm();
+            sounds.clear();interrupt();if(dungeon)dungeon->attack.interrupt();
         }
         menuHeld=menu;
         bool changed=false;
@@ -11989,7 +13380,10 @@ struct ControlsScene::State {
             if(!paused)worldAnimTime+=double(dt);
             const float oldCityFlash=cityLighting.flash;
             if(!paused && living){
-                if(city->stepStage(trackedHead))changed=true;
+                if(city->stepStage(trackedHead)){
+                    changed=true;
+                    if(bookHand<0)dockBook();
+                }
             }
             city->update(paused?0.0:double(dt));
             syncCityLightingAndArt();
@@ -12134,12 +13528,15 @@ struct ControlsScene::State {
             else if(action==MenuAction::Quieter || action==MenuAction::Louder){
                 volume=std::clamp(volume+(action==MenuAction::Louder?25:-25),0,100);muted=false;
             }
-            else if(action==MenuAction::Resume){paused=false;interrupt();}
+            else if(action==MenuAction::Resume){paused=false;pauseMenu.disarmResetConfirm();interrupt();}
+            else if(action==MenuAction::ConfirmResetSave){
+                if(pauseMenu.resetConfirmArmed())pendingMenu=action;
+            }
             else if(action!=MenuAction::None)pendingMenu=action;
         }
         if(reacquirePack>0 && obscuredPackHand>=0 && hands[obscuredPackHand] && open && !paused){
             auto h=obscuredPackHand;obscuredPackHand=-1;
-            if(overShoulder(hands[h]->p)){open=false;foley("pack_close",hands[h]->p);}
+            if(overShoulder(hands[h]->p)){closePack(hands[h]->p);}
             else if(down[h]){packHand=h;grip[h].armed=true;grip[h].pressed=true;}
         }
         auto movePack=[&] {
@@ -12178,7 +13575,7 @@ struct ControlsScene::State {
                 bool stowed=false;
                 const bool enteredShoulder=behind && !shoulderInside[h] && g.armed;
                 if(enteredShoulder && packHand==h){
-                    stowed=true;open=false;packHand=-1;obscuredPackHand=-1;foley("pack_close",hands[h]->p);
+                    stowed=true;closePack(hands[h]->p);
                 }else if(enteredShoulder && g.drag){
                     const auto carried=inv.at(Place::Hand,h);
                     if(carried && (inv.definition(inv.items().at(carried).key).kind!=Kind::Weapon || inv.items().at(carried).carriedOnly) &&
@@ -12347,7 +13744,7 @@ struct ControlsScene::State {
             const bool wasAiming=runeCaster.aiming();
             if(auto cast=runeCaster.step(dt,motion.head,input,writingHands,false))castRuneSpell(*cast);
             if(!wasAiming && runeCaster.aiming())hint("POINT TO AIM");
-            const bool reloadNow=reloadActionActive();
+            const auto reloadIds=activeReloadWeaponIds();
             const bool spellNow=runeCaster.active();
             // Compute live surgical combat activity, imminent strike threat, and close multi-enemy pressure
             // so lenient bullet-time works smoothly across reloads, spellcasting, parries, dodges, severs & focus windows!
@@ -12386,7 +13783,7 @@ struct ControlsScene::State {
                 }
                 surgicalMultiClose=(closeLiving>=2);
                 const bool playerDefending=(grip[0].guardHeldTime>0.f || grip[1].guardHeldTime>0.f ||
-                                            previousStageHead.y<=1.28f);
+                                            dualPistolGuardActive() || previousStageHead.y<=1.28f);
                 // Keep 1v1 enemy opening threat 100% crisp when the player ignores defense;
                 // engage lenient automatic focus dilation when facing multi-enemy groups OR
                 // actively raising guard / ducking during an incoming limb telegraph!
@@ -12395,7 +13792,7 @@ struct ControlsScene::State {
             surgicalBulletTime.step(dt,surgicalEnabled && !open,
                                     surgicalCombatNow || surgicalEncounterLive,
                                     surgicalImminentThreat,surgicalMultiClose && surgicalImminentThreat,
-                                    reloadNow,spellNow,runeCaster.completedRunes());
+                                    reloadIds,spellNow,runeCaster.completedRunes());
             const float worldScale=effectiveWorldTimeScale();
             tacticalDt=dt*worldScale;
             worldAnimTime+=tacticalDt;
@@ -12456,24 +13853,26 @@ struct ControlsScene::State {
                 const Vec3 gChest=motion.head.p-Vec3{0.f,.26f,0.f};
                 const Vec3 gSpot=meleeContact();
                 const Vec3 gFwd=iron::unit(rotate(motion.head.q,{0.f,0.f,-1.f}),{0.f,0.f,-1.f});
+                const Vec3 gFwdHoriz=iron::unit({gFwd.x,0.f,gFwd.z},gFwd);
+                const Vec3 gChestSpot=gChest+gFwdHoriz*.38f;
+                const bool dualPistolGuard=dualPistolGuardActive();
                 for(int h=0;h<2;++h){
-                    bool heldGuard=false;
+                    bool heldGuard=dualPistolGuard;
                     auto& g=grip[h];
-                    if(!g.spin.winding && !g.cutting && hands[h] && !player.weapon(h).empty() && g.spring.initialized()){
+                    if(!heldGuard && !g.spin.winding && !g.cutting && hands[h] && !player.weapon(h).empty() && g.spring.initialized()){
                         if(const auto seg=rifleGuardSegment(h)){
                             const Vec3 dir=iron::unit(seg->second-seg->first,{1,0,0});
                             const Vec3 mid=(seg->first+seg->second)*.5f;
-                            if(std::abs(iron::dot(dir,gFwd))<.68f && mid.y>=gChest.y-.18f &&
-                               (touches(gSpot,seg->first,seg->second,.32f) || touches(gChest+gFwd*.38f,seg->first,seg->second,.32f)))
+                            const Vec3 nearPt=closestOnSegment(gChestSpot,seg->first,seg->second);
+                            if(std::abs(iron::dot(dir,gFwdHoriz))<.68f && std::max(mid.y,nearPt.y)>=gChest.y-.18f &&
+                               (touches(gSpot,seg->first,seg->second,.32f) || touches(gChestSpot,seg->first,seg->second,.32f)))
                                 heldGuard=true;
-                        }else if(g.blade && supportReady(h)){
-                            const Vec3 bLow=g.blade->left;
-                            const Vec3 bHigh=g.blade->tip;
-                            const Vec3 dir=iron::unit(bHigh-bLow,{0,1,0});
-                            const Vec3 segMid=(bLow+bHigh)*.5f;
-                            const Vec3 gFwdHoriz=iron::unit({gFwd.x,0.f,gFwd.z},gFwd);
-                            if(std::abs(iron::dot(dir,gFwdHoriz))<.68f && segMid.y>=gChest.y-.18f &&
-                               (touches(gSpot,bLow,bHigh,.30f) || touches(gChest+gFwd*.38f,bLow,bHigh,.30f)))
+                        }else if(const auto seg=bladeGuardSegment(h)){
+                            const Vec3 dir=iron::unit(seg->second-seg->first,{0,1,0});
+                            const Vec3 mid=(seg->first+seg->second)*.5f;
+                            const Vec3 nearPt=closestOnSegment(gChestSpot,seg->first,seg->second);
+                            if(std::abs(iron::dot(dir,gFwdHoriz))<.68f && std::max(mid.y,nearPt.y)>=gChest.y-.18f &&
+                               (touches(gSpot,seg->first,seg->second,.30f) || touches(gChestSpot,seg->first,seg->second,.30f)))
                                 heldGuard=true;
                         }
                     }
@@ -12508,7 +13907,9 @@ struct ControlsScene::State {
                 const bool crossesVista=dungeon && boltInsideOpenVista(i->p,i->p+travel,&vistaDest);
                 const float fraction=(dungeon && !crossesVista)?dungeon->layout.room().traversableFraction(i->p,i->p+travel):1.f;
                 auto next=i->p+travel*fraction;
-                const auto pane=hitGlass(i->p,next);
+                const Vec3 travelDir=iron::unit(travel,{0.f,0.f,-1.f});
+                auto pane=hitGlass(segStart,next);
+                if(!pane && fraction<1.f)pane=hitGlass(segStart,next+travelDir*.10f);
                 if(pane)next=pane->point;
                 const auto coverHit=hitArenaCover(segStart,next,i->radius+.02f);
                 if(coverHit)next=coverHit->point;
@@ -12758,9 +14159,31 @@ struct ControlsScene::State {
                     if(i->ticket)target->miss(i->ticket);
                     i=bolts.erase(i);continue;
                 }
+                // Check gunshot impact against a dormant mimic chest (recess slack handles chests
+                // seated flush in wall niches; normal non-mimic chests are strictly untouched!).
+                {
+                    const Vec3 chestProbeEnd=(pane || coverHit)?next:(fraction<1.f?next+travelDir*.22f:next);
+                    if(auto mimicHit=hitDormantMimicChest(segStart,chestProbeEnd,i->radius)){
+                        if(i->ticket)target->miss(i->ticket);
+                        const bool preShot=!thrown;
+                        const Vec3 hitPt=mimicHit->point;
+                        const float hitSillY=mimicHit->sillY;
+                        const Vec3 vel=i->velocity;
+                        const std::string weapKey=i->weapon;
+                        const AttackDynamics fx=i->fx;
+                        if(thrown){beginThrownReturn(hitPt);inv.abrade((*thrown)->item,1);}
+                        i=bolts.erase(i);
+                        wakeMimic(mimicHit->second,false,preShot);
+                        flash(true,isRifleBolt?"player_shot":"player_blunt",hitPt,iron::unit(vel)*-1.f,fx);
+                        rupture(hitPt,iron::unit(vel,{0,0,-1}),hitSillY,2,fx);
+                        combat("weapons",weapKey,"hit",hitPt,.95f);
+                        continue;
+                    }
+                }
                 if(pane){
+                    const bool preShot=!thrown;
                     if(thrown){(*thrown)->returning=true;inv.abrade((*thrown)->item,1);}
-                    if(i->ticket)target->miss(i->ticket);i=bolts.erase(i);shatterGlass(*pane);continue;
+                    if(i->ticket)target->miss(i->ticket);i=bolts.erase(i);shatterGlass(*pane,false,preShot);continue;
                 }
                 i->p=next;i->age+=boltStepDt;i->remaining-=length(travel);
                 const bool inCurrentFloor=dungeon && dungeon->layout.room().walkable(next) &&
@@ -14569,12 +15992,35 @@ struct ControlsScene::State {
         // Saturn/PSX MD3 Paper Doll (`paper_doll.md3`) beside the backpack, anchoring
         // all 4 PSX armour preview/equip slots cleanly onto tag_slot_head/chest/arms/legs!
         const Pose origin=paperDollBasePose();
+        auto drawRackHolster=[&](int slot){
+            bool hover=false;
+            std::string approachingKey;
+            for(int hh=0;hh<2;++hh){
+                if(!hands[hh])continue;
+                const float d=length(hands[hh]->p-rack(slot));
+                if(d<.075f){
+                    hover=true;
+                    if(const auto heldId=inv.at(Place::Hand,hh)){
+                        const auto& hk=inv.items().at(heldId).key;
+                        if(inv.definition(hk).kind==Kind::Weapon)approachingKey=hk;
+                    }
+                }
+            }
+            const char* hId=effectiveHipHolsterId(slot,approachingKey);
+            const Vec3 tint=hover
+                ?(Vec3{1.28f,1.18f,.90f}*(.95f+.06f*std::sin(float(worldAnimTime)*8.f)))
+                :Vec3{1.f,1.f,1.f};
+            if(const auto* hm=psxHolster(hId)){
+                drawPsxHolster(*hm,{rack(slot),pack.q},.22f,slot==0,tint);
+            }else{
+                box(flat,{rack(slot),pack.q},{},{.019f,.026f,.008f},brass);
+            }
+        };
         if(psx && psx->hasPaperDoll()){
             const auto& pd=psx->paperDoll();
             const float sc=paperDollScale(pd);
             pd.place(relicGeometry,origin,0.f,sc,false);
-            for(int s:{-1,1})
-                box(flat,{rack(s>0),pack.q},{},{.019f,.026f,.008f},brass);
+            for(int slot=0;slot<2;++slot)drawRackHolster(slot);
         }else{
             auto bone=[&](Vec3 a,Vec3 b,float r){rod(flat,doll(a),doll(b),r,ghost);};
             auto block=[&](Vec3 pos,Vec3 half){box(flat,{doll(pos),pack.q},{},half,ghost);};
@@ -14587,7 +16033,7 @@ struct ControlsScene::State {
                 bone({s*.075f,.030f,0},{s*.088f,-.002f,.006f},.009f);
                 bone({s*.019f,-.004f,0},{s*.027f,-.070f,0},.011f);
                 bone({s*.027f,-.070f,0},{s*.032f,-.133f,0},.008f);
-                box(flat,{rack(s>0),pack.q},{},{.019f,.026f,.008f},brass);
+                drawRackHolster(s>0?1:0);
             }
             bone({-.027f,.001f,0},{.027f,.001f,0},.01f);
         }
@@ -14634,6 +16080,8 @@ struct ControlsScene::State {
         legacyAssetDraws=0;
         lastWeakPointMarkers.fill(0);
         attackingLimbTelegraphFrame.fill(false);
+        lastMeleeEyeGlintSlotActive.fill(false);
+        lastMeleeEyeGlintCount=0;
         lastVistaLimbTelegraphs=0;
         lastMarginScribbleVerts=0;
         lastMarginScribblesInBounds=false;
@@ -14657,19 +16105,8 @@ struct ControlsScene::State {
                 service::drawDust(flat,dungeon->light,curR,motion.head);
             }
             drawRoomEffects(flat);
-            // The legacy lantern uses a separate effect mesh. The PSX lantern
-            // has an animated shutter and only needs the actual light.
-            for(int h=0;h<2;++h){
-                const auto id=inv.at(Place::Hand,h);
-                if(!id || !hands[h] || !dungeon->burning[h])continue;
-                const auto& item=inv.items().at(id);
-                if(item.key!="pilgrim_lantern" || item.incensed || psxPickup(item.key))continue;
-                const auto lamp=heldProp(h,item.key);
-                Vec3 f,r,u;combatfx::basis(rotate(hands[h]->q,{0,0,-1}),f,r,u);
-                const auto wick=hands::apply(lamp,{0,.115f,0});
-                const float flicker=.88f+.12f*std::sin(float(std::fmod(dungeon->time,2*iron::pi))*7.f);
-                retroEffects.draw(flat,"fx_lantern_cone",wick+f*.08f,r*-1.f,u,f,{.10f,.10f,.16f},flicker);
-            }
+            // Player lantern emits ONLY its tight flame corona inside the glass cage
+            // (zero broad haze cones or volumetric fog wash).
         }
         if(dungeon){drawPsxChests();drawRoomDecorations();drawArenaCover();drawGhostTombstone();drawDungeonEntranceExitRing();}
         if(city){
@@ -14955,6 +16392,7 @@ struct ControlsScene::State {
         if(surgicalEnabled){
             drawSurgicalOverlay();
         }
+        drawMeleeEyeGlints();
         // All floating popup guides, prompts, gravity text, and status banners are suppressed.
         if(!paused && !open && dungeon && gravityVisual.cueTimer>0.f){
             const melee::Plane plane(motion.head);
@@ -14998,10 +16436,56 @@ struct ControlsScene::State {
                 for(size_t i=first;i<flat.size();++i)flat[i].textured=3;
             }
         }
+        // Saturn/PSX MD3 Holsters at the lantern hook and both hip waist mounts,
+        // replacing legacy primitive boxes with leather/brass MD3 holsters and
+        // subtle warm brass hover/stow highlight feedback.
+        const float hoverPulse=.95f+.06f*std::sin(float(worldAnimTime)*8.f);
+        const Vec3 hoverTint=Vec3{1.28f,1.18f,.90f}*hoverPulse;
         auto hook=lanternHook();
-        box(flat,hook,{-.027f,-.010f,0},{.034f,.009f,.018f},brass);
-        box(flat,hook,{.005f,0,0},{.006f,.014f,.018f},brass);
-        for(int i=0;i<2;++i)box(flat,{hip(i),bodyRotation()},{},{.050f,.058f,.040f},{.23f,.103f,.061f});
+        {
+            bool lanternHover=false;
+            const bool hasHanging=(inv.at(Place::LanternHook,0)!=0);
+            for(int hh=0;hh<2;++hh){
+                if(!hands[hh])continue;
+                const auto heldId=inv.at(Place::Hand,hh);
+                const float d=length(hands[hh]->p-hook.p);
+                if(heldId && inv.definition(inv.items().at(heldId).key).hasLanternBail && d<.165f)
+                    lanternHover=true;
+                else if(!heldId && hasHanging && d<.135f)
+                    lanternHover=true;
+            }
+            if(const auto* hLantern=psxHolster("holster_lantern")){
+                drawPsxHolster(*hLantern,hook,1.f,false,lanternHover?hoverTint:Vec3{1.f,1.f,1.f});
+            }else{
+                box(flat,hook,{-.027f,-.010f,0},{.034f,.009f,.018f},brass);
+                box(flat,hook,{.005f,0,0},{.006f,.014f,.018f},brass);
+            }
+        }
+        for(int i=0;i<2;++i){
+            const auto stowedId=inv.at(Place::Hip,i);
+            bool hipHover=false;
+            std::string approachingKey;
+            for(int hh=0;hh<2;++hh){
+                if(!hands[hh])continue;
+                const auto heldId=inv.at(Place::Hand,hh);
+                const float d=length(hands[hh]->p-hip(i));
+                if(heldId){
+                    const auto& hk=inv.items().at(heldId).key;
+                    if(inv.definition(hk).kind==Kind::Weapon && d<.155f){
+                        hipHover=true;
+                        approachingKey=hk;
+                    }
+                }else if(stowedId && d<.125f){
+                    hipHover=true;
+                }
+            }
+            const char* holsterId=effectiveHipHolsterId(i,approachingKey);
+            if(const auto* hModel=psxHolster(holsterId)){
+                drawPsxHolster(*hModel,{hip(i),bodyRotation()},1.f,i==0,hipHover?hoverTint:Vec3{1.f,1.f,1.f});
+            }else{
+                box(flat,{hip(i),bodyRotation()},{},{.050f,.058f,.040f},{.23f,.103f,.061f});
+            }
+        }
         for(const auto& [id,item]:inv.items()){
             const auto& d=inv.definition(item.key);
             const size_t baseBatch=modelBatch(d.asset);
@@ -15316,6 +16800,13 @@ ControlsScene::ControlsScene(const std::filesystem::path& root):state(std::make_
 ControlsScene::~ControlsScene()=default;
 void ControlsScene::frame(float dt,Pose head,const std::array<hands::Input,2>& inputs,bool menu){
     state->step(dt,head,inputs,menu);
+    if(state->pendingMenu==MenuAction::ConfirmResetSave){
+        state->pendingMenu=MenuAction::None;
+        state->performCampaignSaveReset();
+        state->menuHeld=menu;
+        state->step(0,head,inputs,menu);
+        return;
+    }
     if(state->pendingMenu!=MenuAction::Restart)return;
     if(state->hubLoop.enabled && !state->dungeon){
         const auto area=state->hubLoop.playspace;
@@ -15386,7 +16877,7 @@ SoundstageState ControlsScene::takeSoundstage(){
     score.safe=!score.combat && room.service!=dungeon::Service::Vacant;
     return score;
 }
-void ControlsScene::finishRoomSetup(){state->paused=false;state->menuReady=false;state->menuHeld=true;state->interrupt();}
+void ControlsScene::finishRoomSetup(){state->paused=false;state->pauseMenu.disarmResetConfirm();state->menuReady=false;state->menuHeld=true;state->interrupt();}
 float ControlsScene::soundGain()const{return state->muted?0.f:state->volume*.01f;}
 bool ControlsScene::soundMuted()const{return state->muted;}
 const ControlsArt& ControlsScene::modelArt()const{return state->art;}
@@ -15394,6 +16885,31 @@ MenuAction ControlsScene::takeMenuAction(){return std::exchange(state->pendingMe
 std::vector<MenuAction> ControlsScene::menuRows()const{
     const auto span=state->pauseMenu.rows(bool(state->dungeon) || bool(state->city));
     return {span.begin(),span.end()};
+}
+int ControlsScene::menuRowIndex(MenuAction action)const{
+    const auto span=state->pauseMenu.rows(bool(state->dungeon) || bool(state->city));
+    for(size_t i=0;i<span.size();++i)if(span[i]==action)return int(i);
+    return -1;
+}
+std::optional<iron::Vec3> ControlsScene::menuRowWorldPosition(MenuAction action)const{
+    if(!state->paused)return std::nullopt;
+    const int row=menuRowIndex(action);
+    if(row<0)return std::nullopt;
+    return hands::apply(state->pauseMenu.anchor,
+                        {0.f,State::ControlsPauseMenu::top-row*State::ControlsPauseMenu::spacing,
+                         State::ControlsPauseMenu::depth});
+}
+bool ControlsScene::resetSaveConfirmArmed()const{
+    return state->paused && state->pauseMenu.resetConfirmArmed();
+}
+bool ControlsScene::pendingSaveReset()const{
+    return state->pendingSaveReset;
+}
+bool ControlsScene::consumePendingSaveReset(){
+    return std::exchange(state->pendingSaveReset,false);
+}
+void ControlsScene::performSaveReset(){
+    state->performCampaignSaveReset();
 }
 void ControlsScene::menuFeedback(std::string text){state->pauseMenu.report(std::move(text));}
 bool ControlsScene::menuOpen()const{return state->paused;}
@@ -15456,7 +16972,7 @@ void ControlsScene::startDungeon(uint32_t seed,float width,float depth,int chamb
     state->activeMeleeAttackerSlot=-1;state->attackTokenCooldown=0.f;state->lastAttackTokenSlot=-1;
     state->activeRangedShooterSlot=-1;state->rangedTokenCooldown=0.f;state->totalRangedShotsFired=0;
     state->leadStrikeStartSeeded=false;state->totalDodges=0;
-    state->attackingLimbTelegraphFrame.fill(false);state->lastVistaLimbTelegraphs=0;state->surgicalBulletTime.reset();
+    state->attackingLimbTelegraphFrame.fill(false);state->lastMeleeEyeGlintSlotActive.fill(false);state->lastMeleeEyeGlintCount=0;state->lastVistaLimbTelegraphs=0;state->surgicalBulletTime.reset();
     state->poisonPulsesCap=0;state->totalDirectDamageTaken=0;state->totalPoisonDamageTaken=0;state->lastWeakPointMarkers.fill(0);
     state->windowShatters.clear();state->windowAmbushRolled.clear();state->windowBrokenRooms.clear();
     state->windowPassRoom=-1;state->roomsSinceWindowAmbush=2;state->roomTimeElapsed=0.f;state->roomEntrySeeded=false;
@@ -15509,7 +17025,7 @@ void ControlsScene::startNavigation(uint32_t seed,float width,float depth,int ch
     state->activeMeleeAttackerSlot=-1;state->attackTokenCooldown=0.f;state->lastAttackTokenSlot=-1;
     state->activeRangedShooterSlot=-1;state->rangedTokenCooldown=0.f;state->totalRangedShotsFired=0;
     state->leadStrikeStartSeeded=false;state->totalDodges=0;
-    state->attackingLimbTelegraphFrame.fill(false);state->lastVistaLimbTelegraphs=0;state->surgicalBulletTime.reset();
+    state->attackingLimbTelegraphFrame.fill(false);state->lastMeleeEyeGlintSlotActive.fill(false);state->lastMeleeEyeGlintCount=0;state->lastVistaLimbTelegraphs=0;state->surgicalBulletTime.reset();
     state->poisonPulsesCap=0;state->totalDirectDamageTaken=0;state->totalPoisonDamageTaken=0;state->lastWeakPointMarkers.fill(0);
     state->windowShatters.clear();state->windowAmbushRolled.clear();state->windowBrokenRooms.clear();
     state->windowPassRoom=-1;state->roomsSinceWindowAmbush=2;state->roomTimeElapsed=0.f;state->roomEntrySeeded=false;
@@ -15700,10 +17216,11 @@ static void shiftGroundStations(Json& doc,const DungeonRun& run,float sign){
 Json ControlsScene::checkpoint()const{
     auto doc=state->inv.save();
     doc["mountedLampLit"]=state->mountedLampLit;
+    doc["handLampLit"]=state->switches();
     if(inDungeon()){
         const auto& run=*state->dungeon;
         shiftGroundStations(doc,run,1.f);
-        doc["dungeon"]={{"seed",run.seed},{"chamber",chamber()},{"wings",run.layout.wingCounts()},{"complete",dungeonComplete()},
+        doc["dungeon"]={{"seed",run.seed},{"chestLootNonce",run.chestLootNonce},{"chamber",chamber()},{"wings",run.layout.wingCounts()},{"complete",dungeonComplete()},
             {"cleared",run.cleared},{"openedChests",run.openedChests},{"openedSecondChests",run.openedSecondChests},{"groundRooms",run.groundRooms},{"burning",run.burning},{"seconds",run.time}};
         doc["dungeon"]["explored"]=run.explored;
         if(const uint8_t bossMask=run.layout.unlockedBossGateMask(); bossMask!=0u)
@@ -15782,6 +17299,7 @@ Json ControlsScene::checkpoint()const{
         }
         hub["exploredSeed"]=std::move(expSeeds);
         hub["exploredRooms"]=std::move(expRooms);
+        if(!h.respawnStarterItems.empty())hub["respawnStarterIds"]=h.respawnStarterItems;
         doc["hubLoop"]=std::move(hub);
     }
     return doc;
@@ -15847,6 +17365,11 @@ void ControlsScene::restore(const Json& saved){
         }
         if(hj.contains("exploredRooms") && hj.at("exploredRooms").is_array() && hj.at("exploredRooms").size()==8){
             for(size_t f=0;f<8;++f)h.exploredRooms[f]=hj.at("exploredRooms")[f].get<std::set<int>>();
+        }
+        h.respawnStarterItems.clear();
+        if(hj.contains("respawnStarterIds") && hj.at("respawnStarterIds").is_array()){
+            for(const auto& sid:hj.at("respawnStarterIds"))
+                if(sid.is_number_unsigned())h.respawnStarterItems.insert(sid.get<uint64_t>());
         }
         restoredHub=std::move(h);
     }
@@ -15924,6 +17447,8 @@ void ControlsScene::restore(const Json& saved){
             }
         }
         resume->burning=d.at("burning").get<std::array<bool,2>>();
+        if(d.contains("chestLootNonce") && d.at("chestLootNonce").is_number_unsigned())
+            resume->chestLootNonce=d.at("chestLootNonce").get<uint64_t>();
         resume->time=d.at("seconds");
         auto valid=[&](int i){return resume->layout.containsRoom(i);};
         resume->explored=d.value("explored",std::set<int>{});
@@ -16006,6 +17531,7 @@ void ControlsScene::restore(const Json& saved){
     }
     const int retreatedRoom=resume && saved.at("dungeon").value("retreated",false)?resume->layout.index():-1;
     const bool mountedLampLit=saved.value("mountedLampLit",true);
+    const std::array<bool,2> handLampLit=saved.value("handLampLit",std::array<bool,2>{true,true});
     if(resume){
         auto positioned=saved;
         shiftGroundStations(positioned,*resume,-1.f);
@@ -16013,6 +17539,7 @@ void ControlsScene::restore(const Json& saved){
     }else state->inv.restore(saved);
     state->psxChestStart.clear();
     state->mountedLampLit=mountedLampLit;
+    state->practiceBurning=resume?resume->burning:handLampLit;
     if(state->deathMenu){
         state->deathMenu=false;
         state->paused=false;
@@ -16406,6 +17933,13 @@ int ControlsScene::mimicHealth()const{
         if(e.isMimic && e.foe && e.foe->health()>0)return e.foe->health();
     return 0;
 }
+int ControlsScene::mimicMaxHealth()const{
+    if(!state->dungeon)return 0;
+    if(state->dungeon->mimic.active>=0 && state->target)return state->target->maximumHealth();
+    for(const auto& e:state->extraEnemies)
+        if(e.isMimic && e.foe && e.foe->health()>0)return e.foe->maximumHealth();
+    return 0;
+}
 int ControlsScene::parryCount()const{
     return state->totalParries;
 }
@@ -16414,6 +17948,19 @@ int ControlsScene::dodgeCount()const{
 }
 bool ControlsScene::bulletTimeActive()const{
     return state->effectiveWorldTimeScale()<.90f;
+}
+float ControlsScene::reloadBulletTimeRemaining()const{
+    return state->surgicalBulletTime.reloadRemaining;
+}
+uint64_t ControlsScene::reloadBulletTimeWeaponId()const{
+    return state->surgicalBulletTime.reloadWeaponId;
+}
+bool ControlsScene::dualPistolGuardActive()const{
+    return state->dualPistolGuardActive();
+}
+float ControlsScene::guardHeldSeconds(int hand)const{
+    if(hand<0 || hand>1)return 0.f;
+    return state->grip[size_t(hand)].guardHeldTime;
 }
 bool ControlsScene::counterOpeningActive(int slot)const{
     if(const auto* st=state->surgicalEncounter.slotState(slot))return st->isCounterOpen();
@@ -16540,6 +18087,15 @@ bool ControlsScene::windowBreakInTriggered()const{
 }
 bool ControlsScene::brokenWindowGeometryActive()const{
     return state->dungeon && state->dungeon->isWindowBroken(state->dungeon->layout.index());
+}
+std::vector<ControlsScene::WindowPaneInfo> ControlsScene::breakableWindows()const{
+    std::vector<WindowPaneInfo> out;
+    if(!state->dungeon)return out;
+    for(const auto& p:state->dungeon->art.panes){
+        if(!p.isWindow())continue;
+        out.push_back(WindowPaneInfo{p.index,p.center,p.inward,p.halfWidth,p.halfHeight,p.broken});
+    }
+    return out;
 }
 float ControlsScene::windowAmbushChanceForCurrentRoom()const{
     return state->windowAmbushChanceForCurrentRoom();
@@ -17065,6 +18621,8 @@ Vec3 ControlsScene::dollHolsterPosition(int h)const{return state->rack(h);}
 Vec3 ControlsScene::hipPosition(int h)const{return state->hip(h);}
 Vec3 ControlsScene::ammoPocketPosition(Ammo type)const{return hands::apply(state->beltPocket(type),{0,.030f,0});}
 Vec3 ControlsScene::grimoirePosition()const{return state->bookPose().p;}
+hands::Pose ControlsScene::grimoirePose()const{return state->bookPose();}
+bool ControlsScene::grimoireDocked()const{return !state->folio.has_value() && state->bookHand<0 && !state->grimoireState.opened;}
 bool ControlsScene::grimoireOpen()const{return state->grimoireState.opened;}
 float ControlsScene::grimoireOpenProgress()const{return state->grimoireState.openAnim;}
 bool ControlsScene::usesPsxGrimoire()const{return state->psx && state->psx->hasGrimoire();}
@@ -17140,6 +18698,7 @@ int ControlsScene::residentInjury()const{return state->residentStage();}
 Vec3 ControlsScene::residentCenter()const{return state->targetCenter();}
 iron::Vec3 ControlsScene::skinCondition()const{return state->effectiveSkinCondition();}
 int ControlsScene::targetHealth()const{return state->target->health();}
+int ControlsScene::targetMaxHealth()const{return state->target->maximumHealth();}
 int ControlsScene::playerHealth()const{return state->player.champion.health.current;}
 int ControlsScene::playerMaxHealth()const{return state->player.champion.health.maximum;}
 bool ControlsScene::swarmBannerActive()const{
@@ -17463,7 +19022,7 @@ void ControlsScene::triggerBossCounterLoopPreview(int floor,int mode,int bossSta
             state->floorBoss.chipSparkPos=parryPt;
             state->floorBoss.chipSparkNormal=parryDir*(-1.f);
             state->surgicalBulletTime.triggerBurst(1.45f,.32f,.42f);
-            state->surgicalBulletTime.step(.05f,true,true,false,false,false,0);
+            state->surgicalBulletTime.step(.05f,true,true,false,false,{0,0},false,0);
             st->tryApplyStagger(2.0f,true,1.6f);
             st->openBossWeakpointWindow(3.20f);
         }else{
@@ -17547,6 +19106,7 @@ int ControlsScene::cityDistrict()const{
 void ControlsScene::enterCityDistrict(int district){
     if(!state->city)return;
     const int d=std::clamp(district,0,city::cityDistrictCount-1);
+    if(state->bookHand<0)state->dockBook();
     state->city->enterDistrict(d);
     state->syncCityLightingAndArt();
 }
@@ -17666,6 +19226,14 @@ bool ControlsScene::cityStorageWithdraw(int hand,int slot){
 size_t ControlsScene::dynamicVolumetricVertexCount()const{
     return state->meshes[volumetricBatch].size();
 }
+size_t ControlsScene::activeMeleeEyeGlintCount()const{
+    return state->lastMeleeEyeGlintCount;
+}
+bool ControlsScene::enemyMeleeEyeGlintActive(int slot)const{
+    if(slot<0)return state->lastMeleeEyeGlintCount>0;
+    if(size_t(slot)>=state->lastMeleeEyeGlintSlotActive.size())return false;
+    return state->lastMeleeEyeGlintSlotActive[size_t(slot)];
+}
 size_t ControlsScene::legacyAssetDrawsLastFrame()const{
     return state->legacyAssetDraws;
 }
@@ -17689,6 +19257,46 @@ std::optional<iron::Vec3> ControlsScene::psxPlayerArmSurfaceCentroid(int side,st
 }
 bool ControlsScene::usesPsxPaperDoll()const{
     return state->psx && state->psx->hasPaperDoll();
+}
+bool ControlsScene::psxHolstersLoaded()const{
+    return state->allPsxHolstersLoaded();
+}
+size_t ControlsScene::psxHolsterCount()const{
+    return state->psxHolsters.size();
+}
+std::string ControlsScene::hipHolsterModelId(int hand)const{
+    const int i=std::clamp(hand,0,1);
+    std::string approachingKey;
+    if(!state->inv.at(Place::Hip,i)){
+        for(int hh=0;hh<2;++hh){
+            if(!state->hands[hh])continue;
+            const auto heldId=state->inv.at(Place::Hand,hh);
+            if(!heldId)continue;
+            const auto& hk=state->inv.items().at(heldId).key;
+            if(state->inv.definition(hk).kind==Kind::Weapon && length(state->hands[hh]->p-state->hip(i))<.155f){
+                approachingKey=hk;
+                break;
+            }
+        }
+    }
+    return state->effectiveHipHolsterId(i,approachingKey);
+}
+std::string ControlsScene::dollHolsterModelId(int hand)const{
+    const int slot=std::clamp(hand,0,1);
+    std::string approachingKey;
+    if(!state->inv.at(Place::Hip,slot)){
+        for(int hh=0;hh<2;++hh){
+            if(!state->hands[hh])continue;
+            const auto heldId=state->inv.at(Place::Hand,hh);
+            if(!heldId)continue;
+            const auto& hk=state->inv.items().at(heldId).key;
+            if(state->inv.definition(hk).kind==Kind::Weapon && length(state->hands[hh]->p-state->rack(slot))<.075f){
+                approachingKey=hk;
+                break;
+            }
+        }
+    }
+    return state->effectiveHipHolsterId(slot,approachingKey);
 }
 bool ControlsScene::cityGateConfirmReady()const{
     return inCity() && state->cityGateInThreshold;

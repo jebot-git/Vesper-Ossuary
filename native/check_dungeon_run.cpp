@@ -2902,6 +2902,31 @@ int main(int argc,char** argv) try {
             if(item.at("id")==loot.at("id") && item.at("place")=="hand" && item.at("slot")==1)picked=true;
         require(picked,"chest loot could not be collected");
     }
+    {
+        // Same-seed randomized chest loot across fresh descents (preserving reload idempotency & saferoom/item limits)
+        std::set<std::string> signatures;
+        std::set<uint64_t> nonces;
+        for(int trial=0;trial<10;++trial){
+            Walkthrough w(argv[1]);w.scene.startDungeon(137,1,2);w.tick(2);
+            const auto latch=w.scene.chestLatch().value();
+            const auto before=w.scene.checkpoint();
+            nonces.insert(before.at("dungeon").at("chestLootNonce").get<uint64_t>());
+            w.handWorld(1,latch,false);w.handWorld(1,latch,true);w.tick(10);
+            const auto after=w.scene.checkpoint();
+            require(after.at("items").size()>=before.at("items").size()+1 &&
+                    after.at("items").size()<=before.at("items").size()+2,
+                    "same-seed randomized chest dispensed wrong item count");
+            std::vector<std::string> keys;
+            for(size_t i=before.at("items").size();i<after.at("items").size();++i)
+                keys.push_back(after.at("items").at(i).at("key").get<std::string>());
+            std::sort(keys.begin(),keys.end());
+            std::string sig;
+            for(const auto& k:keys){if(!sig.empty())sig+="+";sig+=k;}
+            signatures.insert(sig);
+        }
+        require(nonces.size()==10u,"same-seed descents did not generate distinct chestLootNonce values");
+        require(signatures.size()>=3u,"same-seed chest loot failed to vary across fresh descents");
+    }
     hiddenJunctionNotice(argv[1]);continuousThreshold(argv[1]);serviceRooms(argv[1]);rosterAndDoorways(argv[1]);newDescent(argv[1]);mimicIncense(argv[1]);mimicChests(argv[1]);pairedDispensary(argv[1]);queuedDispensary(argv[1]);falseMirrorEncounter(argv[1]);annexMirrorSave(argv[1]);shatteredGlass(argv[1]);foldedLoot(argv[1]);backpackLantern(argv[1]);incenseLantern(argv[1]);deckCargo(argv[1]);ladderCheckpoint(argv[1]);protectedArrival(argv[1]);galleryEncounters(argv[1]);patrolCorners(argv[1]);combatSpacing(argv[1]);run(argv[1]);defeatAndReturn(argv[1]);lethalEncounter(argv[1]);dodgeEncounter(argv[1]);dodgeEncounter(argv[1],true);rangedTell(argv[1]);
     std::cout<<"Eight extended districts, chest and enemy loot, physical lamp handling, lift, checkpoints and combat clearance passed\n";
     return 0;

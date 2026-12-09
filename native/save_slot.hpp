@@ -32,4 +32,25 @@ inline bool readSlot(const std::filesystem::path& path,ControlsScene& scene){
     const auto doc=Json::parse(std::ifstream(path));
     scene.restore(doc);return true;
 }
+inline void removeSlotFiles(const std::filesystem::path& path){
+    std::error_code ec;
+    std::filesystem::remove(path,ec);
+    const auto dir=path.parent_path();
+    const auto base=path.filename().string();
+    if(!dir.empty() && !base.empty() && std::filesystem::exists(dir,ec)){
+        const std::string tmpPrefix=base+".tmp";
+        const std::string bakPrefix=base+".bak";
+        for(std::filesystem::directory_iterator it(dir,ec),end; !ec && it!=end; it.increment(ec)){
+            const auto name=it->path().filename().string();
+            if(name.starts_with(tmpPrefix) || name.starts_with(bakPrefix)){
+                std::error_code remEc;
+                std::filesystem::remove(it->path(),remEc);
+            }
+        }
+    }
+}
+inline void resetSlot(const std::filesystem::path& path,const ControlsScene& scene){
+    removeSlotFiles(path);
+    writeSlot(path,scene);
+}
 }

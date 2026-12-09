@@ -2541,15 +2541,26 @@ void testControlsSceneIntegration(const char* root) {
             require(waistSweep.inReach && lowChop.inReach,
                     "swarmer melee capsule must accept both waist-level sweeps (<=1.15 m) and downward chops");
 
-            // Diegetic limb telegraph & golden counter glint emit valid emissive triangles (textured == 3)
+            // Diegetic limb telegraph & counter-opening gash emit valid organic glow==16 wound-scar triangles
+            // (NO legacy textured==3 glowing rings or diagonal-barred circles!).
             iron::WorldMesh teleMesh{}, counterMesh{};
             const melee::Plane vp(hands::Pose{{0.f, 1.66f, 0.f}, {}});
             melee::surgicalLimbTelegraph(teleMesh, {0.3f, 1.2f, -1.5f}, {-0.3f, 0.f, 1.f}, vp, 0.75f, true, false, 0.6f);
             melee::surgicalLimbTelegraph(counterMesh, {0.3f, 1.2f, -1.5f}, {-0.3f, 0.f, 1.f}, vp, 0.0f, false, true, 0.8f);
             require(!teleMesh.empty() && teleMesh.size() % 3 == 0 && !counterMesh.empty() && counterMesh.size() % 3 == 0,
-                    "surgicalLimbTelegraph must emit valid GL_TRIANGLES for windup and golden counter glint");
-            for (const auto& v : teleMesh) require(v.textured == 3.f, "limb telegraph must be emissive");
-            for (const auto& v : counterMesh) require(v.textured == 3.f, "counter glint must be emissive");
+                    "surgicalLimbTelegraph must emit valid GL_TRIANGLES for windup and counter-opening wound gash");
+            for (const auto& v : teleMesh) {
+                require(std::abs(v.textured - kWoundScarGlowTag) < 0.01f,
+                        "limb telegraph must use glow==16 wound-scar shader (zero glowing circles)");
+                require(v.color.x >= 0.85f && v.color.x > v.color.y * 4.f && v.color.x > v.color.z * 4.f,
+                        "limb telegraph wound gash must carry rich arterial crimson blood tint");
+            }
+            for (const auto& v : counterMesh) {
+                require(std::abs(v.textured - kWoundScarGlowTag) < 0.01f,
+                        "counter-opening gash must use glow==16 wound-scar shader (zero glowing circles)");
+                require(v.color.x >= 0.90f && v.color.x > v.color.y * 4.f && v.color.x > v.color.z * 4.f,
+                        "counter-opening wound gash must carry vivid wet-blood scarlet tint");
+            }
         }
 
         // B. Multi-enemy/swarm fairness + zero legacy guides + wall-crawler grounding + single-swing multi-target cleave
@@ -4152,6 +4163,1535 @@ void testPolearmEdgeAndTipAlignment(const char* root) {
         }
     }
 }
+
+void testWoundScarGuides(const std::filesystem::path& root) {
+    // 1. Unit contract on bloody pulsing wound-scar ribbon geometry, arterial crimson tint,
+    //    and unmistakable heartbeat peak (Phase A) vs trough (Phase B) visibility.
+    require(kWoundScarGlowTag == 16.f, "kWoundScarGlowTag must equal 16.f");
+    require(kWoundScarMaxAlpha >= 0.72f && kWoundScarMaxAlpha <= 0.82f,
+            "kWoundScarMaxAlpha (Phase A peak) must sit in [0.72, 0.82]");
+    require(kWoundScarTroughAlpha >= 0.28f && kWoundScarTroughAlpha <= 0.36f,
+            "kWoundScarTroughAlpha (Phase B trough) must sit in [0.28, 0.36]");
+    require(kWoundScarMaxAlpha > kWoundScarTroughAlpha * 1.9f,
+            "Phase A heartbeat peak alpha must be strongly brighter than Phase B trough");
+    iron::WorldMesh unitMesh;
+    appendSurgicalWoundScarGuide(unitMesh, {0.f, 1.2f, -1.5f}, {0.f, 1.f, 0.f},
+                                 {0.f, 0.f, -1.f}, {1.f, 0.f, 0.f}, {0.f, 1.f, 0.f},
+                                 HitZone::WeaponArm, 0.85f, false, false, false, false);
+    require(unitMesh.size() >= 24 && (unitMesh.size() % 6) == 0,
+            "wound scar guide must emit multi-segment curved ribbon quads");
+    float minU = 1e9f, maxU = -1e9f, minV = 1e9f, maxV = -1e9f;
+    for (size_t i = 0; i < unitMesh.size(); i += 6) {
+        const float u0 = unitMesh[i].u;
+        const float u1 = unitMesh[i + 1].u;
+        require(u1 > u0, "wound scar UV.x (u) must strictly advance along cut direction 0 -> 1");
+        for (size_t k = 0; k < 6; ++k) {
+            const auto& v = unitMesh[i + k];
+            require(std::abs(v.textured - kWoundScarGlowTag) < 0.01f,
+                    "wound scar ribbon vertices must carry kWoundScarGlowTag (16.f)");
+            require(v.color.x >= 0.85f && v.color.y <= 0.18f && v.color.z <= 0.14f,
+                    "wound scar guide must carry rich bloody arterial crimson tint");
+            minU = std::min(minU, v.u); maxU = std::max(maxU, v.u);
+            minV = std::min(minV, v.v); maxV = std::max(maxV, v.v);
+        }
+    }
+    require(minU <= 0.01f && maxU >= 0.99f && minV <= 0.01f && maxV >= 0.99f,
+            "wound scar ribbon UVs must span [0,1]x[0,1]");
+
+    // 2. Live dungeon target across idle + attack windup (Phase A) emits ONLY glow==16
+    //    bloody wound-scar guides in meleeCueBatch — ZERO textured==3 glowing circles!
+    ControlsScene sc(root);
+    sc.setSurgicalEnabled(true);
+    sc.startDungeon(824u, 2.8f, 2.6f, 19, LampKind::WatchBeam);
+    const auto path = sc.physicalRoute();
+    hands::Pose head{path.front(), {}};
+    head.p.y = 1.66f;
+    std::array<hands::Input, 2> in{};
+    in[0].grip = hands::Pose{head.p + Vec3{-.18f, -.32f, -.24f}, {}};
+    in[1].grip = hands::Pose{head.p + Vec3{ .14f, -.32f, -.24f}, {}};
+    // Equip melee sword in hand 1
+    {
+        auto ck = sc.checkpoint();
+        for (auto& row : ck["items"]) {
+            if (row["place"] == "hip" && row["slot"] == 0) { row["place"] = "hand"; row["slot"] = 1; break; }
+        }
+        sc.restore(ck);
+    }
+    const auto axis = iron::unit(path[1] - path[0]);
+    for (int i = 0; i < 180 && !sc.surgicalEncounterActive(); ++i) {
+        if (i > 3) head.p = head.p + axis * .008f;
+        in[0].grip->p = head.p + Vec3{-.18f, -.32f, -.24f};
+        in[1].grip->p = head.p + Vec3{ .14f, -.32f, -.24f};
+        sc.frame(1.f / 60.f, head, in, false);
+    }
+    require(sc.surgicalEncounterActive() && sc.residentPresent(),
+            "failed to engage inhabited dungeon room for wound-scar test");
+    size_t maxScarVerts = 0;
+    float sMinU = 1e9f, sMaxU = -1e9f;
+    bool sawTelegraphPhase = false;
+    for (int f = 0; f < 160; ++f) {
+        const auto originPose = sc.worldView(hands::Pose{});
+        const auto worldHead = sc.worldView(head);
+        const auto toEnemy = sc.residentCenter() - worldHead.p;
+        const float yaw = std::atan2(-toEnemy.x, -toEnemy.z);
+        head.q = iron::compose(hands::inverse(originPose.q), iron::angles(yaw, 0.f));
+        in[0].grip = hands::Pose{head.p + iron::rotate(head.q, Vec3{-.18f, -.30f, -.32f}), head.q};
+        in[1].grip = hands::Pose{head.p + iron::rotate(head.q, Vec3{ .16f, -.28f, -.34f}), head.q};
+        sc.frame(1.f / 60.f, head, in, false);
+        if (sc.attackingLimbTelegraphActive(0)) sawTelegraphPhase = true;
+        size_t scarVerts = 0;
+        for (const auto& v : sc.batches()[meleeCueBatch]) {
+            require(std::abs(v.textured - 3.f) > 0.1f,
+                    "surgical/Phase A meleeCueBatch must NEVER emit textured==3 glowing circle geometry!");
+            if (std::abs(v.textured - kWoundScarGlowTag) < 0.01f) {
+                ++scarVerts;
+                sMinU = std::min(sMinU, v.u);
+                sMaxU = std::max(sMaxU, v.u);
+                require(v.color.x >= 0.72f && v.color.x > v.color.y * 3.5f,
+                        "live surgical wound-scar vertex must carry bloody arterial crimson color");
+            }
+        }
+        maxScarVerts = std::max(maxScarVerts, scarVerts);
+        if (sawTelegraphPhase && maxScarVerts >= 60) break;
+    }
+    require(sc.activeDismembermentGuideCount(0) > 0,
+            "living dungeon target must emit active wound-scar dismemberment guides");
+    require(maxScarVerts >= 60 && (maxScarVerts % 6) == 0,
+            "live dungeon meleeCueBatch must contain glow==16 wound-scar ribbon vertices");
+    require(sMinU <= 0.01f && sMaxU >= 0.99f,
+            "live wound-scar guide UVs must span directional 0 -> 1 progression");
+
+    // 3. City Hub MUST emit ZERO dismemberment / wound-scar guides!
+    ControlsScene hub(root);
+    hub.setSurgicalEnabled(true);
+    hub.startCityHub(2.4f, 2.4f, 4242u, LampKind::WatchBeam);
+    const auto cRoute = hub.physicalRoute();
+    const hands::Pose cHead{cRoute.front() + Vec3{0.f, 1.66f, 0.f}, {}};
+    std::array<hands::Input, 2> cIn{};
+    cIn[0].grip = hands::Pose{cHead.p + Vec3{-.22f, -.30f, -.36f}, {}};
+    cIn[1].grip = hands::Pose{cHead.p + Vec3{ .22f, -.30f, -.36f}, {}};
+    hub.frame(1.f / 60.f, cHead, cIn, false);
+    require(hub.inCity() && hub.activeDismembermentGuideCount() == 0,
+            "City Hub must emit 0 dismemberment guides");
+    for (const auto& v : hub.batches()[meleeCueBatch]) {
+        require(std::abs(v.textured - kWoundScarGlowTag) > 0.5f,
+                "City Hub meleeCueBatch must emit 0 wound-scar guide vertices");
+    }
+}
+
+void testAllFiveGuardLoadoutsSurgicalAndBoss(const std::filesystem::path& root) {
+    using namespace vesper::vr;
+    using iron::Vec3;
+    std::string stage = "init";
+    try {
+        // Shared helper: equip exact left/right weapons cleanly via checkpoint/restore.
+        auto equipHands = [](ControlsScene& sc, std::string leftKey, std::string rightKey, int hp = 400) {
+            auto ck = sc.checkpoint();
+            ck["champion"]["health"]["maximum"] = hp;
+            ck["champion"]["health"]["current"] = hp;
+            Json kept = Json::array();
+            uint64_t nextId = 1;
+            for (const auto& row : ck.at("items")) {
+                nextId = std::max(nextId, row.at("id").get<uint64_t>() + 1);
+                if (row.at("place") == "hand" || row.at("place") == "hip") continue;
+                kept.push_back(row);
+            }
+            auto pushWeapon = [&](const std::string& key, int slot) {
+                if (key.empty()) return;
+                Json item{{"id", nextId++}, {"key", key}, {"place", "hand"}, {"slot", slot},
+                          {"position", {0, 0, 0}}};
+                if (key == "baroness_glass" || key == "sigil_fingers" ||
+                    key == "abbey_positive" || key == "dolmen_oracle" || key == "comet_brood") {
+                    item["rounds"] = 6;
+                    item["chambered"] = true;
+                }
+                kept.push_back(std::move(item));
+            };
+            pushWeapon(leftKey, 0);
+            pushWeapon(rightKey, 1);
+            ck["items"] = std::move(kept);
+            sc.restore(ck);
+        };
+
+        // Find deterministic 1v1 melee duel room & extra-enemy swarm room on seed 824.
+        int duelRoom = -1;
+        int swarmRoom = -1;
+        for (int r = 1; r < 40 && (duelRoom < 0 || swarmRoom < 0); ++r) {
+            if (dungeon::DungeonLayout::slot(r) == 0) continue;
+            try {
+                ControlsScene probe(root);
+                probe.setSurgicalEnabled(true);
+                probe.startDungeon(824u, 2.8f, 2.6f, r, std::nullopt);
+                const auto pp = probe.physicalRoute();
+                if (pp.size() < 2) continue;
+                hands::Pose ph{pp.front(), {}}; ph.p.y = 1.66f;
+                std::array<hands::Input, 2> pin{};
+                probe.frame(1.f / 60.f, ph, pin, false);
+                if (duelRoom < 0 && probe.residentPresent() && probe.activeEnemyCount() == 1 &&
+                    probe.enemyArchetypeName(0) != "ranged") {
+                    duelRoom = r;
+                }
+                if (swarmRoom < 0 && probe.swarmEnemyCount() >= 2 && probe.activeEnemyCount() >= 2 &&
+                    probe.enemyArchetypeName(0) != "ranged") {
+                    swarmRoom = r;
+                }
+            } catch (...) {}
+        }
+        require(duelRoom >= 0, "GuardAudit: failed to find 1v1 melee duel room");
+        require(swarmRoom >= 0, "GuardAudit: failed to find extra-enemy swarm room");
+        const int bossRoom = dungeon::DungeonLayout::bossArenaRoom(0);
+
+        // Helper: enter duel room and step into melee strike range.
+        auto enterMeleeRange = [&](ControlsScene& sc, int roomIdx, hands::Pose& ph,
+                                   std::array<hands::Input, 2>& pin, float stopDist = 1.45f) {
+            const auto pp = sc.physicalRoute();
+            ph = hands::Pose{pp.front(), {}}; ph.p.y = 1.66f;
+            if (pp.size() >= 2) {
+                const auto dir = iron::unit(pp[1] - pp[0], {0, 0, -1});
+                for (int s = 0; s < 40; ++s) {
+                    ph.p = pp.front() + dir * (float(s) * .03f); ph.p.y = 1.66f;
+                    sc.frame(1.f / 60.f, ph, pin, false);
+                    const auto wh = sc.worldView(ph).p;
+                    if (std::hypot(sc.residentCenter().x - wh.x, sc.residentCenter().z - wh.z) <= stopDist) break;
+                }
+            }
+            (void)roomIdx;
+        };
+
+        // Helper: prepare Floor 1 Boss arena past intro, standing within melee range facing boss.
+        auto enterBossMelee = [&](ControlsScene& sc, hands::Pose& ph, std::array<hands::Input, 2>& pin) {
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(42u, 2.8f, 2.6f, bossRoom, LampKind::WatchBeam);
+            const auto route = sc.physicalRoute();
+            ph = hands::Pose{route.front(), {}}; ph.p.y = 1.66f;
+            for (int f = 0; f < 210 && (f < 2 || sc.bossIntroActive()); ++f) {
+                sc.frame(1.f / 60.f, ph, pin, false);
+            }
+            const auto bFoot = sc.bossWorldFoot().value();
+            const auto origin = sc.worldView(hands::Pose{});
+            const auto wToS = hands::inverse(origin.q);
+            Vec3 standW = bFoot + Vec3{0.f, 0.f, 2.05f};
+            if (const auto* nl = sc.navigationLayout()) standW = nl->safeArenaSpotNear(standW, 0.42f);
+            ph.p = iron::rotate(wToS, standW - origin.p);
+            ph.p.y = 1.66f;
+            sc.frame(1.f / 60.f, ph, pin, false);
+        };
+
+        // =====================================================================
+        // 1. DUAL SWORDS (Bugs #1, #2, #3a + Left/Right Symmetry)
+        // =====================================================================
+        for (int activeHand : {0, 1}) {
+            stage = activeHand == 0 ? "1A.dual_swords_left_only_lead" : "1A.dual_swords_right_only_lead";
+            ControlsScene sc(root);
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(824u, 2.8f, 2.6f, duelRoom, std::nullopt);
+            equipHands(sc, "sainted_sabre", "hourhand_rapier");
+            hands::Pose ph{};
+            std::array<hands::Input, 2> pin{};
+            enterMeleeRange(sc, duelRoom, ph, pin);
+            const int hp0 = sc.playerHealth(), p0 = sc.parryCount();
+            const int dur0 = sc.heldWeaponDurability(0), dur1 = sc.heldWeaponDurability(1);
+            bool parried = false;
+            int windupFrames = 0;
+            for (int f = 0; f < 360 && !parried; ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 toE = sc.residentCenter() - wh;
+                const float yaw = std::atan2(-toE.x, -toE.z);
+                ph.q = stageQ(iron::angles(yaw, 0.f));
+                const Vec3 wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+                const Vec3 wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+                windupFrames = sc.attackingLimbTelegraphActive(0) ? (windupFrames + 1) : 0;
+                const bool raiseNow = (windupFrames >= 22);
+                for (int h = 0; h < 2; ++h) {
+                    const float side = (h == 0) ? -1.f : 1.f;
+                    const Vec3 relaxW = wh + wFwd * .10f + wRight * (side * .48f) + Vec3{0.f, -.72f, 0.f};
+                    const Vec3 guardW = wh + wFwd * .36f + wRight * (side * .18f) + Vec3{0.f, -.40f, 0.f};
+                    const bool up = (h == activeHand) && raiseNow;
+                    const auto q = up
+                        ? iron::compose(iron::angles(yaw, 0.f), hands::axisAngle({0, 0, 1}, side * .55f))
+                        : iron::compose(iron::angles(yaw, 0.f), hands::axisAngle({0, 0, 1}, -side * 1.25f));
+                    pin[size_t(h)].grip = hands::Pose{toStage(up ? guardW : relaxW), stageQ(q)};
+                }
+                sc.frame(1.f / 60.f, ph, pin, false);
+                if (sc.parryCount() > p0) parried = true;
+            }
+            require(parried && sc.playerHealth() == hp0,
+                    "1A: dual-swords single-hand timed parry must succeed with 0 HP lost");
+            require(sc.counterOpeningActive(0) && sc.worldTimeScale() <= 0.40f,
+                    "1A: dual-swords single-hand timed parry must grant PARRY COUNTER! + 0.32x BT");
+            if (activeHand == 0) {
+                require(sc.heldWeaponDurability(0) == dur0 - 1 && sc.heldWeaponDurability(1) == dur1,
+                        "1A: left-only parry must abrade only left sword");
+            } else {
+                require(sc.heldWeaponDurability(1) == dur1 - 1 && sc.heldWeaponDurability(0) == dur0,
+                        "1A: right-only parry must abrade only right sword");
+            }
+        }
+
+        // 1B (Bug #1): Dual Swords crossed X-guard with h=0 camping (>0.72s) + h=1 snapping up (<=0.72s) -> PARRY COUNTER!
+        stage = "1B.dual_swords_bug1_camping_h0_snap_h1";
+        {
+            ControlsScene sc(root);
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(824u, 2.8f, 2.6f, duelRoom, std::nullopt);
+            equipHands(sc, "sainted_sabre", "hourhand_rapier");
+            hands::Pose ph{};
+            std::array<hands::Input, 2> pin{};
+            enterMeleeRange(sc, duelRoom, ph, pin);
+            const int hp0 = sc.playerHealth(), p0 = sc.parryCount();
+            const int dur0 = sc.heldWeaponDurability(0), dur1 = sc.heldWeaponDurability(1);
+            bool parried = false;
+            int windupFrames = 0;
+            bool sawH0Camped = false;
+            for (int f = 0; f < 360 && !parried; ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 toE = sc.residentCenter() - wh;
+                const float yaw = std::atan2(-toE.x, -toE.z);
+                ph.q = stageQ(iron::angles(yaw, 0.f));
+                const Vec3 wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+                const Vec3 wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+                windupFrames = sc.attackingLimbTelegraphActive(0) ? (windupFrames + 1) : 0;
+                // Hand 0 camps in upright chest guard from frame 0 (> 0.72 s before enemy releases!)
+                const Vec3 g0W = wh + wFwd * .36f - wRight * .16f + Vec3{0.f, -.40f, 0.f};
+                pin[0].grip = hands::Pose{toStage(g0W), stageQ(iron::compose(iron::angles(yaw, 0.f), hands::axisAngle({0, 0, 1}, -.48f)))};
+                // Hand 1 rests at waist until late windup, then snaps up into crossed chest guard (<= 0.72 s)!
+                const bool snapH1 = (windupFrames >= 24) && (sc.guardHeldSeconds(0) > 0.75f);
+                const Vec3 r1W = wh + wFwd * .10f + wRight * .48f + Vec3{0.f, -.72f, 0.f};
+                const Vec3 g1W = wh + wFwd * .36f + wRight * .16f + Vec3{0.f, -.40f, 0.f};
+                pin[1].grip = hands::Pose{
+                    toStage(snapH1 ? g1W : r1W),
+                    stageQ(iron::compose(iron::angles(yaw, 0.f), hands::axisAngle({0, 0, 1}, snapH1 ? .48f : -1.25f)))};
+                sc.frame(1.f / 60.f, ph, pin, false);
+                if (sc.guardHeldSeconds(0) > 0.75f) sawH0Camped = true;
+                if (sc.parryCount() > p0) parried = true;
+            }
+            require(sawH0Camped && parried && sc.playerHealth() == hp0,
+                    "1B (Bug #1): crossed dual-sword guard must parry with 0 HP lost after h=0 camps > 0.72 s");
+            require(sc.counterOpeningActive(0) && sc.worldTimeScale() <= 0.40f,
+                    "1B (Bug #1): h=1 snapping up <= 0.72 s must win PARRY COUNTER! + 0.32x BT over camping h=0");
+            require(sc.heldWeaponDurability(1) == dur1 - 1 && sc.heldWeaponDurability(0) == dur0,
+                    "1B (Bug #1): fresh timed hand h=1 must win & abrade instead of camping h=0");
+        }
+
+        // 1C (Bug #2): Lead-enemy hand-swap at release (h=0 aligned during windup, lowered to waist while h=1 raised at release)
+        stage = "1C.dual_swords_bug2_hand_swap_at_release";
+        {
+            ControlsScene sc(root);
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(824u, 2.8f, 2.6f, duelRoom, std::nullopt);
+            equipHands(sc, "sainted_sabre", "hourhand_rapier");
+            hands::Pose ph{};
+            std::array<hands::Input, 2> pin{};
+            enterMeleeRange(sc, duelRoom, ph, pin);
+            const int hp0 = sc.playerHealth(), p0 = sc.parryCount();
+            const int dur0 = sc.heldWeaponDurability(0), dur1 = sc.heldWeaponDurability(1);
+            bool parried = false;
+            int windupFrames = 0;
+            for (int f = 0; f < 360 && !parried; ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 toE = sc.residentCenter() - wh;
+                const float yaw = std::atan2(-toE.x, -toE.z);
+                ph.q = stageQ(iron::angles(yaw, 0.f));
+                const Vec3 wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+                const Vec3 wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+                windupFrames = sc.attackingLimbTelegraphActive(0) ? (windupFrames + 1) : 0;
+                // Frames 18..28 of windup: h=0 aligned (sets preparedWeapon[0]), h=1 lowered.
+                // Frame >= 29 (approaching release): h=0 dropped to waist, h=1 snapped cleanly into guard!
+                const bool h0Up = (windupFrames >= 18 && windupFrames <= 28);
+                const bool h1Up = (windupFrames >= 29);
+                const Vec3 r0W = wh + wFwd * .10f - wRight * .48f + Vec3{0.f, -.72f, 0.f};
+                const Vec3 g0W = wh + wFwd * .36f - wRight * .16f + Vec3{0.f, -.40f, 0.f};
+                const Vec3 r1W = wh + wFwd * .10f + wRight * .48f + Vec3{0.f, -.72f, 0.f};
+                const Vec3 g1W = wh + wFwd * .36f + wRight * .16f + Vec3{0.f, -.40f, 0.f};
+                pin[0].grip = hands::Pose{toStage(h0Up ? g0W : r0W),
+                    stageQ(iron::compose(iron::angles(yaw, 0.f), hands::axisAngle({0, 0, 1}, h0Up ? -.48f : 1.25f)))};
+                pin[1].grip = hands::Pose{toStage(h1Up ? g1W : r1W),
+                    stageQ(iron::compose(iron::angles(yaw, 0.f), hands::axisAngle({0, 0, 1}, h1Up ? .48f : -1.25f)))};
+                sc.frame(1.f / 60.f, ph, pin, false);
+                if (sc.parryCount() > p0) parried = true;
+            }
+            require(parried && sc.playerHealth() == hp0,
+                    "1C (Bug #2): hand-swap at release must cleanly parry with 0 HP lost");
+            require(sc.heldWeaponDurability(1) == dur1 - 1 && sc.heldWeaponDurability(0) == dur0,
+                    "1C (Bug #2): actively raised h=1 must win over lowered waist h=0 grace entry!");
+        }
+
+        // 1D (Bug #3a): Floor Boss left-only parry + right-only LOWER-HALF (0.35*tip) parry
+        stage = "1D.dual_swords_bug3_boss_lower_half_and_left";
+        for (int mode : {0, 1}) {
+            ControlsScene ps(root);
+            hands::Pose ph{};
+            std::array<hands::Input, 2> pin{};
+            enterBossMelee(ps, ph, pin);
+            equipHands(ps, "sainted_sabre", "hourhand_rapier");
+            ps.frame(1.f / 60.f, ph, pin, false);
+            const int p0 = ps.parryCount();
+            const int dur0 = ps.heldWeaponDurability(0), dur1 = ps.heldWeaponDurability(1);
+            bool parried = false;
+            for (int f = 0; f < 360 && !parried; ++f) {
+                const auto origin = ps.worldView(hands::Pose{});
+                const auto wToS = hands::inverse(origin.q);
+                const auto bf = ps.bossWorldFoot().value();
+                const Vec3 headW = ps.worldView(ph).p;
+                const Vec3 toB = iron::unit(Vec3{bf.x - headW.x, 0.f, bf.z - headW.z}, {0.f, 0.f, -1.f});
+                const Vec3 rightB = iron::unit(iron::cross(toB, Vec3{0.f, 1.f, 0.f}), {1.f, 0.f, 0.f});
+                const float yaw = std::atan2(-toB.x, -toB.z);
+                ph.q = iron::compose(wToS, iron::angles(yaw, 0.f));
+                const Vec3 relaxL = headW - rightB * .50f + Vec3{0.f, -.72f, 0.f};
+                const Vec3 relaxR = headW + rightB * .50f + Vec3{0.f, -.72f, 0.f};
+                if (mode == 0) {
+                    // Left-only upright chest guard
+                    const Vec3 gL = headW + toB * .38f + Vec3{0.f, -.34f, 0.f};
+                    pin[0].grip = hands::Pose{iron::rotate(wToS, gL - origin.p),
+                                              iron::compose(wToS, iron::angles(yaw + iron::pi * .5f, 0.f))};
+                    pin[1].grip = hands::Pose{iron::rotate(wToS, relaxR - origin.p),
+                                              iron::compose(wToS, iron::angles(yaw, -1.2f))};
+                } else {
+                    // Right-only LOWER-HALF (0.35*tip) horizontal guard: hilt near chest center-right,
+                    // blade extending horizontally right (+rightB) so [0.25*tip..0.45*tip] passes within
+                    // 0.25 m of chestSpot while [0.50*tip..1.0*tip] is > 0.36 m out to the right!
+                    const Vec3 gR = headW + toB * .38f + rightB * .04f + Vec3{0.f, -.26f, 0.f};
+                    const auto horizRightQ = iron::compose(iron::angles(yaw, 0.f), hands::axisAngle({0, 0, 1}, -iron::pi * .5f));
+                    pin[0].grip = hands::Pose{iron::rotate(wToS, relaxL - origin.p),
+                                              iron::compose(wToS, iron::angles(yaw, -1.2f))};
+                    pin[1].grip = hands::Pose{iron::rotate(wToS, gR - origin.p), iron::compose(wToS, horizRightQ)};
+                }
+                ps.frame(1.f / 60.f, ph, pin, false);
+                if (ps.parryCount() > p0 && ps.bossWeakpointExposed()) parried = true;
+            }
+            require(parried && ps.bulletTimeActive() && ps.worldTimeScale() <= 0.40f,
+                    mode == 0
+                        ? "1D: left-only Floor Boss parry must expose weakpoint + 0.32x BT"
+                        : "1D (Bug #3a): lower-half (0.35*tip) sword guard must parry Floor Boss + expose weakpoint");
+            if (mode == 0) {
+                require(ps.heldWeaponDurability(0) == dur0 - 1 && ps.heldWeaponDurability(1) == dur1,
+                        "1D: left-only boss parry must abrade left sword only");
+            } else {
+                require(ps.heldWeaponDurability(1) == dur1 - 1 && ps.heldWeaponDurability(0) == dur0,
+                        "1D: lower-half right boss parry must abrade right sword only");
+            }
+        }
+
+        // =====================================================================
+        // 2. 2H RIFLE GUARD (abbey_positive: timed vs passive lead, extra, Boss)
+        // =====================================================================
+        stage = "2A.rifle_timed_and_passive_lead";
+        for (bool wantTimed : {true, false}) {
+            ControlsScene sc(root);
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(824u, 2.8f, 2.6f, duelRoom, std::nullopt);
+            equipHands(sc, "", "abbey_positive");
+            hands::Pose ph{};
+            std::array<hands::Input, 2> pin{};
+            enterMeleeRange(sc, duelRoom, ph, pin);
+            const int hp0 = sc.playerHealth(), p0 = sc.parryCount();
+            bool parried = false;
+            bool sawResetOnAim = false;
+            int windupFrames = 0;
+            for (int f = 0; f < 360 && !parried; ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 toE = sc.residentCenter() - wh;
+                const float yaw = std::atan2(-toE.x, -toE.z);
+                ph.q = stageQ(iron::angles(yaw, 0.f));
+                const Vec3 wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+                const Vec3 wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+                windupFrames = sc.attackingLimbTelegraphActive(0) ? (windupFrames + 1) : 0;
+                const bool holdGuard = wantTimed ? (windupFrames >= 24) : true;
+                if (holdGuard) {
+                    // Horizontal chest guard: rifle grip at chest-right, muzzle pointing left (-wRight)
+                    const Vec3 gW = wh + wFwd * .36f + wRight * .18f + Vec3{0.f, -.26f, 0.f};
+                    const auto q = iron::angles(yaw + iron::pi * .5f, 0.f);
+                    pin[1].grip = hands::Pose{toStage(gW), stageQ(q)};
+                } else {
+                    // Aiming forward -> MUST reset guardHeldSeconds(1) == 0!
+                    const Vec3 aimW = wh + wFwd * .34f + wRight * .20f + Vec3{0.f, -.24f, 0.f};
+                    pin[1].grip = hands::Pose{toStage(aimW), stageQ(iron::angles(yaw, 0.f))};
+                }
+                sc.frame(1.f / 60.f, ph, pin, false);
+                if (!holdGuard && sc.guardHeldSeconds(1) == 0.f) sawResetOnAim = true;
+                if (sc.parryCount() > p0) parried = true;
+            }
+            require(parried && sc.playerHealth() == hp0,
+                    wantTimed ? "2A: 2H rifle timed horizontal guard must parry lead enemy with 0 HP lost"
+                              : "2A: 2H rifle passive horizontal guard must block lead enemy with 0 HP lost");
+            if (wantTimed) {
+                require(sawResetOnAim && sc.counterOpeningActive(0) && sc.worldTimeScale() <= 0.40f,
+                        "2A: 2H rifle timed parry must reset guardHeldTime on aim and grant PARRY COUNTER! + 0.32x BT");
+            } else {
+                require(!sc.counterOpeningActive(0) && sc.worldTimeScale() >= 0.45f,
+                        "2A: 2H rifle camped passive guard (>0.72s) must yield BLOCKED (no counter opening)");
+            }
+        }
+
+        stage = "2B.rifle_extra_enemy_and_boss";
+        {
+            // Extra enemy swarm rifle guard
+            ControlsScene sc(root);
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(824u, 2.8f, 2.6f, swarmRoom, std::nullopt);
+            equipHands(sc, "", "abbey_positive");
+            hands::Pose ph{};
+            std::array<hands::Input, 2> pin{};
+            enterMeleeRange(sc, swarmRoom, ph, pin, 1.55f);
+            const int hp0 = sc.playerHealth(), p0 = sc.parryCount();
+            bool parried = false;
+            for (int f = 0; f < 360 && !parried; ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 toE = sc.residentCenter() - wh;
+                const float yaw = std::atan2(-toE.x, -toE.z);
+                ph.q = stageQ(iron::angles(yaw, 0.f));
+                const Vec3 wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+                const Vec3 wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+                const Vec3 gW = wh + wFwd * .36f + wRight * .18f + Vec3{0.f, -.26f, 0.f};
+                pin[1].grip = hands::Pose{toStage(gW), stageQ(iron::angles(yaw + iron::pi * .5f, 0.f))};
+                sc.frame(1.f / 60.f, ph, pin, false);
+                if (sc.parryCount() > p0) parried = true;
+            }
+            require(parried && sc.playerHealth() == hp0,
+                    "2B: 2H rifle horizontal chest guard must parry extra/swarm melee with 0 HP lost");
+
+            // Floor Boss rifle guard
+            ControlsScene ps(root);
+            hands::Pose bh{};
+            std::array<hands::Input, 2> bin{};
+            enterBossMelee(ps, bh, bin);
+            equipHands(ps, "", "abbey_positive");
+            ps.frame(1.f / 60.f, bh, bin, false);
+            const int bp0 = ps.parryCount(), bhp0 = ps.playerHealth();
+            bool bossParried = false;
+            for (int f = 0; f < 360 && !bossParried; ++f) {
+                const auto origin = ps.worldView(hands::Pose{});
+                const auto wToS = hands::inverse(origin.q);
+                const auto bf = ps.bossWorldFoot().value();
+                const Vec3 headW = ps.worldView(bh).p;
+                const Vec3 toB = iron::unit(Vec3{bf.x - headW.x, 0.f, bf.z - headW.z}, {0.f, 0.f, -1.f});
+                const Vec3 rightB = iron::unit(iron::cross(toB, Vec3{0.f, 1.f, 0.f}), {1.f, 0.f, 0.f});
+                const float yaw = std::atan2(-toB.x, -toB.z);
+                bh.q = iron::compose(wToS, iron::angles(yaw, 0.f));
+                const Vec3 gW = headW + toB * .36f + rightB * .18f + Vec3{0.f, -.26f, 0.f};
+                bin[1].grip = hands::Pose{iron::rotate(wToS, gW - origin.p),
+                                          iron::compose(wToS, iron::angles(yaw + iron::pi * .5f, 0.f))};
+                ps.frame(1.f / 60.f, bh, bin, false);
+                if (ps.parryCount() > bp0 && ps.bossWeakpointExposed()) bossParried = true;
+            }
+            require(bossParried && ps.playerHealth() == bhp0 && ps.worldTimeScale() <= 0.40f,
+                    "2B: 2H rifle horizontal chest guard must parry Floor Boss + expose weakpoint + 0.32x BT");
+        }
+
+        // =====================================================================
+        // 3. 2H POLEARMS: Halberd (sunken_abbot) AND Hooked Scythe (merchant_scales)
+        // =====================================================================
+        for (const char* poleKey : {"sunken_abbot", "merchant_scales"}) {
+            stage = std::string("3A.polearm_lead_") + poleKey;
+            {
+                ControlsScene sc(root);
+                sc.setSurgicalEnabled(true);
+                sc.startDungeon(824u, 2.8f, 2.6f, duelRoom, std::nullopt);
+                equipHands(sc, "", poleKey);
+                hands::Pose ph{};
+                std::array<hands::Input, 2> pin{};
+                enterMeleeRange(sc, duelRoom, ph, pin);
+                // Brace offhand (h=0) cleanly onto tag_support of the 2H polearm
+                {
+                    const auto origin = sc.worldView(hands::Pose{});
+                    const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                    const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                    const Vec3 wh = sc.worldView(ph).p;
+                    const Vec3 toE = sc.residentCenter() - wh;
+                    const float yaw = std::atan2(-toE.x, -toE.z);
+                    ph.q = stageQ(iron::angles(yaw, 0.f));
+                    const Vec3 wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+                    const Vec3 wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+                    const Vec3 aimW = wh + wFwd * .30f + wRight * .22f + Vec3{0.f, -.28f, 0.f};
+                    pin[1].grip = hands::Pose{toStage(aimW), stageQ(iron::angles(yaw, 0.f))};
+                    for (int k = 0; k < 4; ++k) sc.frame(1.f / 60.f, ph, pin, false);
+                    const auto supW = sc.weaponSupportGripWorld(1);
+                    require(supW.has_value(), (std::string("3A: missing supportGrip on ") + poleKey).c_str());
+                    pin[0].grip = hands::Pose{toStage(*supW), pin[1].grip->q};
+                    pin[0].squeeze = 0.f; sc.frame(1.f / 60.f, ph, pin, false);
+                    pin[0].squeeze = 1.f;
+                    for (int k = 0; k < 4; ++k) sc.frame(1.f / 60.f, ph, pin, false);
+                }
+                const int hp0 = sc.playerHealth(), p0 = sc.parryCount();
+                bool parried = false;
+                bool sawForwardZero = false;
+                int windupFrames = 0;
+                for (int f = 0; f < 360 && !parried; ++f) {
+                    const auto origin = sc.worldView(hands::Pose{});
+                    const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                    const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                    const Vec3 wh = sc.worldView(ph).p;
+                    const Vec3 toE = sc.residentCenter() - wh;
+                    const float yaw = std::atan2(-toE.x, -toE.z);
+                    ph.q = stageQ(iron::angles(yaw, 0.f));
+                    const Vec3 wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+                    const Vec3 wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+                    windupFrames = sc.attackingLimbTelegraphActive(0) ? (windupFrames + 1) : 0;
+                    const bool guardNow = (windupFrames >= 24);
+                    if (guardNow) {
+                        // Hold 2H polearm horizontally across chest (tag_grip right, tag_support left -> shaft along -wRight)!
+                        const Vec3 gR = wh + wFwd * .36f + wRight * .18f + Vec3{0.f, -.26f, 0.f};
+                        const Vec3 gL = gR - wRight * .345f;
+                        const auto q = iron::angles(yaw + iron::pi * .5f, 0.f);
+                        pin[1].grip = hands::Pose{toStage(gR), stageQ(q)};
+                        pin[0].grip = hands::Pose{toStage(gL), stageQ(q)};
+                    } else {
+                        // Aim forward along wFwd -> guardHeldSeconds(1) MUST be 0!
+                        const Vec3 gR = wh + wFwd * .28f + wRight * .22f + Vec3{0.f, -.28f, 0.f};
+                        const Vec3 gL = gR + wFwd * .345f;
+                        const auto q = iron::angles(yaw, 0.f);
+                        pin[1].grip = hands::Pose{toStage(gR), stageQ(q)};
+                        pin[0].grip = hands::Pose{toStage(gL), stageQ(q)};
+                    }
+                    pin[0].squeeze = 1.f;
+                    sc.frame(1.f / 60.f, ph, pin, false);
+                    if (!guardNow && sc.guardHeldSeconds(1) == 0.f) sawForwardZero = true;
+                    if (sc.parryCount() > p0) parried = true;
+                }
+                require(sawForwardZero && parried && sc.playerHealth() == hp0,
+                        (std::string("3A: 2H polearm ") + poleKey + " must cleanly timed-parry lead enemy with 0 HP lost").c_str());
+                require(sc.counterOpeningActive(0) && sc.worldTimeScale() <= 0.40f,
+                        (std::string("3A: 2H polearm ") + poleKey + " timed parry must grant PARRY COUNTER! + 0.32x BT").c_str());
+            }
+
+            stage = std::string("3B.polearm_boss_") + poleKey;
+            {
+                ControlsScene ps(root);
+                hands::Pose bh{};
+                std::array<hands::Input, 2> bin{};
+                enterBossMelee(ps, bh, bin);
+                equipHands(ps, "", poleKey);
+                ps.frame(1.f / 60.f, bh, bin, false);
+                // Brace offhand on tag_support (match V1/3A: 2 frames armed with squeeze=0, then squeeze=1)
+                {
+                    const auto origin = ps.worldView(hands::Pose{});
+                    const auto wToS = hands::inverse(origin.q);
+                    const auto bf = ps.bossWorldFoot().value();
+                    const Vec3 headW = ps.worldView(bh).p;
+                    const Vec3 toB = iron::unit(Vec3{bf.x - headW.x, 0.f, bf.z - headW.z}, {0.f, 0.f, -1.f});
+                    const Vec3 rightB = iron::unit(iron::cross(toB, Vec3{0.f, 1.f, 0.f}), {1.f, 0.f, 0.f});
+                    const float yaw = std::atan2(-toB.x, -toB.z);
+                    bh.q = iron::compose(wToS, iron::angles(yaw, 0.f));
+                    const Vec3 gR = headW + toB * .36f + rightB * .18f + Vec3{0.f, -.26f, 0.f};
+                    const auto q = iron::compose(wToS, iron::angles(yaw + iron::pi * .5f, 0.f));
+                    bin[1].grip = hands::Pose{iron::rotate(wToS, gR - origin.p), q};
+                    for (int k = 0; k < 4; ++k) ps.frame(1.f / 60.f, bh, bin, false);
+                    const auto supW = ps.weaponSupportGripWorld(1);
+                    require(supW.has_value(), (std::string("3B: missing supportGrip on ") + poleKey).c_str());
+                    bin[0].grip = hands::Pose{iron::rotate(wToS, *supW - origin.p), q};
+                    bin[0].squeeze = 0.f;
+                    for (int k = 0; k < 2; ++k) ps.frame(1.f / 60.f, bh, bin, false);
+                    bin[0].squeeze = 1.f;
+                    for (int k = 0; k < 6; ++k) ps.frame(1.f / 60.f, bh, bin, false);
+                }
+                const int bp0 = ps.parryCount(), bhp0 = ps.playerHealth();
+                bool bossParried = false;
+                bool sawGuardAccum = false;
+                float heldF10 = -1.f;
+                for (int f = 0; f < 360 && !bossParried; ++f) {
+                    const auto origin = ps.worldView(hands::Pose{});
+                    const auto wToS = hands::inverse(origin.q);
+                    const auto bf = ps.bossWorldFoot().value();
+                    const Vec3 headW = ps.worldView(bh).p;
+                    const Vec3 toB = iron::unit(Vec3{bf.x - headW.x, 0.f, bf.z - headW.z}, {0.f, 0.f, -1.f});
+                    const Vec3 rightB = iron::unit(iron::cross(toB, Vec3{0.f, 1.f, 0.f}), {1.f, 0.f, 0.f});
+                    const float yaw = std::atan2(-toB.x, -toB.z);
+                    bh.q = iron::compose(wToS, iron::angles(yaw, 0.f));
+                    const Vec3 gR = headW + toB * .36f + rightB * .18f + Vec3{0.f, -.26f, 0.f};
+                    const Vec3 gL = gR - rightB * .345f;
+                    const auto q = iron::compose(wToS, iron::angles(yaw + iron::pi * .5f, 0.f));
+                    bin[1].grip = hands::Pose{iron::rotate(wToS, gR - origin.p), q};
+                    bin[0].grip = hands::Pose{iron::rotate(wToS, gL - origin.p), q};
+                    bin[0].squeeze = 1.f;
+                    ps.frame(1.f / 60.f, bh, bin, false);
+                    if (f == 10) heldF10 = ps.guardHeldSeconds(1);
+                    if (ps.guardHeldSeconds(1) > 0.10f) sawGuardAccum = true;
+                    if (ps.parryCount() > bp0 && ps.bossWeakpointExposed()) bossParried = true;
+                }
+                const auto hW = ps.heldWeaponHiltWorld(1).value_or(Vec3{});
+                const auto sW = ps.weaponSupportGripWorld(1).value_or(Vec3{});
+                const auto tW = ps.heldWeaponTipWorld(1).value_or(Vec3{});
+                const auto bF = ps.bossWorldFoot().value_or(Vec3{});
+                const auto hdW = ps.worldView(bh).p;
+                require(sawGuardAccum && bossParried && ps.playerHealth() == bhp0 && ps.worldTimeScale() <= 0.40f,
+                        (std::string("3B: 2H polearm ") + poleKey +
+                         " horizontal chest guard must accumulate guardHeldTime and parry Floor Boss! (accum=" +
+                         std::to_string(sawGuardAccum) + " heldF10=" + std::to_string(heldF10) +
+                         " parried=" + std::to_string(bossParried) +
+                         " parries=" + std::to_string(ps.parryCount()) + "/" + std::to_string(bp0) +
+                         " hp=" + std::to_string(ps.playerHealth()) + "/" + std::to_string(bhp0) +
+                         " bossHp=" + std::to_string(ps.bossHealth()) +
+                         " move=" + ps.bossCurrentPatternName() +
+                         " hd=" + std::to_string(hdW.x) + "," + std::to_string(hdW.y) + "," + std::to_string(hdW.z) +
+                         " bf=" + std::to_string(bF.x) + "," + std::to_string(bF.y) + "," + std::to_string(bF.z) +
+                         " hilt=" + std::to_string(hW.x) + "," + std::to_string(hW.y) + "," + std::to_string(hW.z) +
+                         " sup=" + std::to_string(sW.x) + "," + std::to_string(sW.y) + "," + std::to_string(sW.z) +
+                         " tip=" + std::to_string(tW.x) + "," + std::to_string(tW.y) + "," + std::to_string(tW.z) +
+                         " held=" + std::to_string(ps.guardHeldSeconds(1)) +
+                         " scale=" + std::to_string(ps.worldTimeScale()) + ")").c_str());
+            }
+        }
+
+        // =====================================================================
+        // 4. PISTOL + 1H SWORD (BOTH L=sword/R=pistol AND L=pistol/R=sword)
+        // =====================================================================
+        for (int swordHand : {0, 1}) {
+            const int pistolHand = 1 - swordHand;
+            stage = swordHand == 0 ? "4.sword_L_pistol_R" : "4.pistol_L_sword_R";
+            // Lead enemy timed parry + negative single-pistol guard control
+            {
+                ControlsScene sc(root);
+                sc.setSurgicalEnabled(true);
+                sc.startDungeon(824u, 2.8f, 2.6f, duelRoom, std::nullopt);
+                equipHands(sc, swordHand == 0 ? "sainted_sabre" : "baroness_glass",
+                               swordHand == 1 ? "sainted_sabre" : "baroness_glass");
+                hands::Pose ph{};
+                std::array<hands::Input, 2> pin{};
+                enterMeleeRange(sc, duelRoom, ph, pin);
+                // Negative control: sword lowered at waist, single pistol held transversely across chest -> MUST NOT guard!
+                {
+                    const auto origin = sc.worldView(hands::Pose{});
+                    const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                    const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                    const Vec3 wh = sc.worldView(ph).p;
+                    const Vec3 toE = sc.residentCenter() - wh;
+                    const float yaw = std::atan2(-toE.x, -toE.z);
+                    ph.q = stageQ(iron::angles(yaw, 0.f));
+                    const Vec3 wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+                    const Vec3 wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+                    const float sSide = (swordHand == 0) ? -1.f : 1.f;
+                    pin[size_t(swordHand)].grip = hands::Pose{
+                        toStage(wh + wFwd * .10f + wRight * (sSide * .48f) + Vec3{0.f, -.72f, 0.f}),
+                        stageQ(iron::compose(iron::angles(yaw, 0.f), hands::axisAngle({0, 0, 1}, -sSide * 1.25f)))};
+                    pin[size_t(pistolHand)].grip = hands::Pose{
+                        toStage(wh + wFwd * .34f + Vec3{0.f, -.24f, 0.f}),
+                        stageQ(iron::angles(yaw + iron::pi * .5f, 0.f))};
+                    for (int k = 0; k < 5; ++k) sc.frame(1.f / 60.f, ph, pin, false);
+                    require(!sc.dualPistolGuardActive() && sc.guardHeldSeconds(pistolHand) == 0.f &&
+                            sc.guardHeldSeconds(swordHand) == 0.f,
+                            "4: single pistol raised transversely must NEVER activate guard!");
+                }
+                const int hp0 = sc.playerHealth(), p0 = sc.parryCount();
+                const int sDur0 = sc.heldWeaponDurability(swordHand);
+                const int pDur0 = sc.heldWeaponDurability(pistolHand);
+                bool parried = false;
+                int windupFrames = 0;
+                for (int f = 0; f < 360 && !parried; ++f) {
+                    const auto origin = sc.worldView(hands::Pose{});
+                    const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                    const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                    const Vec3 wh = sc.worldView(ph).p;
+                    const Vec3 toE = sc.residentCenter() - wh;
+                    const float yaw = std::atan2(-toE.x, -toE.z);
+                    ph.q = stageQ(iron::angles(yaw, 0.f));
+                    const Vec3 wFwd = iron::rotate(iron::angles(yaw, 0.f), {0, 0, -1});
+                    const Vec3 wRight = iron::rotate(iron::angles(yaw, 0.f), {1, 0, 0});
+                    windupFrames = sc.attackingLimbTelegraphActive(0) ? (windupFrames + 1) : 0;
+                    const bool raiseSword = (windupFrames >= 22);
+                    const float sSide = (swordHand == 0) ? -1.f : 1.f;
+                    const float pSide = -sSide;
+                    const Vec3 sRelax = wh + wFwd * .10f + wRight * (sSide * .48f) + Vec3{0.f, -.72f, 0.f};
+                    const Vec3 sGuard = wh + wFwd * .36f + wRight * (sSide * .18f) + Vec3{0.f, -.40f, 0.f};
+                    pin[size_t(swordHand)].grip = hands::Pose{
+                        toStage(raiseSword ? sGuard : sRelax),
+                        stageQ(iron::compose(iron::angles(yaw, 0.f),
+                                             hands::axisAngle({0, 0, 1}, raiseSword ? sSide * .55f : -sSide * 1.25f)))};
+                    pin[size_t(pistolHand)].grip = hands::Pose{
+                        toStage(wh + wFwd * .34f + wRight * (pSide * .28f) + Vec3{0.f, -.24f, 0.f}),
+                        stageQ(iron::angles(yaw, 0.f))};
+                    sc.frame(1.f / 60.f, ph, pin, false);
+                    if (sc.parryCount() > p0) parried = true;
+                }
+                require(parried && sc.playerHealth() == hp0 && sc.counterOpeningActive(0) && sc.worldTimeScale() <= 0.40f,
+                        "4: Pistol+Sword symmetrical timed parry on lead enemy must grant PARRY COUNTER! + 0.32x BT");
+                require(sc.heldWeaponDurability(swordHand) == sDur0 - 1 && sc.heldWeaponDurability(pistolHand) == pDur0,
+                        "4: Pistol+Sword lead parry must abrade sword only and leave pistol untouched");
+            }
+
+            // Floor Boss symmetrical parry
+            {
+                ControlsScene ps(root);
+                hands::Pose bh{};
+                std::array<hands::Input, 2> bin{};
+                enterBossMelee(ps, bh, bin);
+                equipHands(ps, swordHand == 0 ? "sainted_sabre" : "baroness_glass",
+                               swordHand == 1 ? "sainted_sabre" : "baroness_glass");
+                ps.frame(1.f / 60.f, bh, bin, false);
+                const int bp0 = ps.parryCount();
+                const int sDur0 = ps.heldWeaponDurability(swordHand);
+                const int pDur0 = ps.heldWeaponDurability(pistolHand);
+                bool bossParried = false;
+                for (int f = 0; f < 360 && !bossParried; ++f) {
+                    const auto origin = ps.worldView(hands::Pose{});
+                    const auto wToS = hands::inverse(origin.q);
+                    const auto bf = ps.bossWorldFoot().value();
+                    const Vec3 headW = ps.worldView(bh).p;
+                    const Vec3 toB = iron::unit(Vec3{bf.x - headW.x, 0.f, bf.z - headW.z}, {0.f, 0.f, -1.f});
+                    const Vec3 rightB = iron::unit(iron::cross(toB, Vec3{0.f, 1.f, 0.f}), {1.f, 0.f, 0.f});
+                    const float yaw = std::atan2(-toB.x, -toB.z);
+                    bh.q = iron::compose(wToS, iron::angles(yaw, 0.f));
+                    const float pSide = (pistolHand == 0) ? -1.f : 1.f;
+                    bin[size_t(swordHand)].grip = hands::Pose{
+                        iron::rotate(wToS, headW + toB * .38f + Vec3{0.f, -.34f, 0.f} - origin.p),
+                        iron::compose(wToS, iron::angles(yaw + iron::pi * .5f, 0.f))};
+                    bin[size_t(pistolHand)].grip = hands::Pose{
+                        iron::rotate(wToS, headW + toB * .32f + rightB * (pSide * .30f) + Vec3{0.f, -.26f, 0.f} - origin.p),
+                        iron::compose(wToS, iron::angles(yaw, 0.f))};
+                    ps.frame(1.f / 60.f, bh, bin, false);
+                    if (ps.parryCount() > bp0 && ps.bossWeakpointExposed()) bossParried = true;
+                }
+                require(bossParried && ps.worldTimeScale() <= 0.40f,
+                        "4: Pistol+Sword Floor Boss parry must expose weakpoint + 0.32x BT symmetrically");
+                require(ps.heldWeaponDurability(swordHand) == sDur0 - 1 && ps.heldWeaponDurability(pistolHand) == pDur0,
+                        "4: Pistol+Sword Floor Boss parry must abrade sword only");
+            }
+        }
+
+        // =====================================================================
+        // 5. DUAL PISTOLS X-GUARD (Timed vs Passive Lead, Extra, Boss, Symmetry, Negative Control)
+        // =====================================================================
+        stage = "5A.dual_pistols_timed_vs_passive_and_symmetry";
+        for (bool wantTimed : {true, false}) {
+            ControlsScene sc(root);
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(824u, 2.8f, 2.6f, duelRoom, std::nullopt);
+            equipHands(sc, "baroness_glass", "sigil_fingers");
+            hands::Pose ph{};
+            std::array<hands::Input, 2> pin{};
+            // Verify left-over-right AND right-over-left crossed-wrists symmetry + parallel negative control
+            // BEFORE stepping into enemy melee range so the enemy doesn't swing during pose checks!
+            if (wantTimed) {
+                const auto pp0 = sc.physicalRoute();
+                ph = hands::Pose{pp0.front(), {}}; ph.p.y = 1.66f;
+                sc.frame(1.f / 60.f, ph, pin, false);
+                const auto origin = sc.worldView(hands::Pose{});
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 toE = sc.residentCenter() - wh;
+                ph.q = stageQ(iron::angles(std::atan2(-toE.x, -toE.z), 0.f));
+                // Parallel forward aiming -> MUST be false!
+                pin[0].grip = hands::Pose{ph.p + iron::rotate(ph.q, {-.14f, -.22f, -.36f}), ph.q};
+                pin[1].grip = hands::Pose{ph.p + iron::rotate(ph.q, {+.14f, -.22f, -.36f}), ph.q};
+                for (int k = 0; k < 6; ++k) sc.frame(1.f / 60.f, ph, pin, false);
+                require(!sc.dualPistolGuardActive() && sc.guardHeldSeconds(0) == 0.f && sc.guardHeldSeconds(1) == 0.f,
+                        "5A: parallel dual-pistol aiming must NOT activate dualPistolGuardActive()");
+                // Left wrist over right wrist crossed-arms X-guard -> TRUE!
+                pin[0].grip = hands::Pose{ph.p + iron::rotate(ph.q, {+.06f, -.18f, -.32f}),
+                                          iron::compose(ph.q, iron::angles(-.95f, .55f))};
+                pin[1].grip = hands::Pose{ph.p + iron::rotate(ph.q, {-.06f, -.26f, -.34f}),
+                                          iron::compose(ph.q, iron::angles(+.95f, .55f))};
+                for (int k = 0; k < 10; ++k) sc.frame(1.f / 60.f, ph, pin, false);
+                require(sc.dualPistolGuardActive(), "5A: left-over-right crossed wrists must activate dualPistolGuardActive()");
+                // Right wrist over left wrist crossed-arms X-guard -> TRUE!
+                pin[0].grip = hands::Pose{ph.p + iron::rotate(ph.q, {+.06f, -.26f, -.32f}),
+                                          iron::compose(ph.q, iron::angles(-.95f, .55f))};
+                pin[1].grip = hands::Pose{ph.p + iron::rotate(ph.q, {-.06f, -.18f, -.34f}),
+                                          iron::compose(ph.q, iron::angles(+.95f, .55f))};
+                for (int k = 0; k < 10; ++k) sc.frame(1.f / 60.f, ph, pin, false);
+                require(sc.dualPistolGuardActive(), "5A: right-over-left crossed wrists must activate dualPistolGuardActive()");
+                // Reset back to parallel aim so guardHeldSeconds starts at 0 for timed test!
+                pin[0].grip = hands::Pose{ph.p + iron::rotate(ph.q, {-.26f, -.24f, -.36f}), ph.q};
+                pin[1].grip = hands::Pose{ph.p + iron::rotate(ph.q, {+.26f, -.24f, -.36f}), ph.q};
+                for (int k = 0; k < 10; ++k) sc.frame(1.f / 60.f, ph, pin, false);
+                require(sc.guardHeldSeconds(0) == 0.f && sc.guardHeldSeconds(1) == 0.f,
+                        "5A: uncrossing pistols must reset guardHeldSeconds to 0");
+            }
+            enterMeleeRange(sc, duelRoom, ph, pin);
+            const int hp0 = sc.playerHealth(), p0 = sc.parryCount();
+            bool parried = false;
+            int windupFrames = 0;
+            for (int f = 0; f < 360 && !parried; ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 toE = sc.residentCenter() - wh;
+                ph.q = stageQ(iron::angles(std::atan2(-toE.x, -toE.z), 0.f));
+                windupFrames = sc.attackingLimbTelegraphActive(0) ? (windupFrames + 1) : 0;
+                const bool crossNow = wantTimed ? (windupFrames >= 18) : true;
+                if (crossNow) {
+                    pin[0].grip = hands::Pose{ph.p + iron::rotate(ph.q, {-.06f, -.22f, -.32f}),
+                                              iron::compose(ph.q, iron::angles(-1.05f, .55f))};
+                    pin[1].grip = hands::Pose{ph.p + iron::rotate(ph.q, {+.06f, -.22f, -.34f}),
+                                              iron::compose(ph.q, iron::angles(+1.05f, .55f))};
+                } else {
+                    pin[0].grip = hands::Pose{ph.p + iron::rotate(ph.q, {-.26f, -.24f, -.36f}), ph.q};
+                    pin[1].grip = hands::Pose{ph.p + iron::rotate(ph.q, {+.26f, -.24f, -.36f}), ph.q};
+                }
+                sc.frame(1.f / 60.f, ph, pin, false);
+                if (sc.parryCount() > p0) parried = true;
+            }
+            require(parried && sc.playerHealth() == hp0,
+                    wantTimed ? "5A: dual-pistol timed X-guard must parry lead enemy with 0 HP lost"
+                              : "5A: dual-pistol passive X-guard must block lead enemy with 0 HP lost");
+            if (wantTimed) {
+                require(sc.counterOpeningActive(0) && sc.worldTimeScale() <= 0.40f,
+                        "5A: dual-pistol timed X-guard (<=0.72s) must grant PARRY COUNTER! + 0.32x BT");
+            } else {
+                require(!sc.counterOpeningActive(0) && sc.worldTimeScale() >= 0.45f,
+                        "5A: dual-pistol camped passive X-guard (>0.72s) must yield BLOCKED (no counter opening)");
+            }
+        }
+
+        stage = "5B.dual_pistols_extra_and_boss";
+        {
+            // Extra enemy swarm dual-pistol X-guard
+            ControlsScene sc(root);
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(824u, 2.8f, 2.6f, swarmRoom, std::nullopt);
+            equipHands(sc, "baroness_glass", "sigil_fingers");
+            hands::Pose ph{};
+            std::array<hands::Input, 2> pin{};
+            enterMeleeRange(sc, swarmRoom, ph, pin, 1.55f);
+            const int hp0 = sc.playerHealth(), p0 = sc.parryCount();
+            bool parried = false;
+            for (int f = 0; f < 360 && !parried; ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 toE = sc.residentCenter() - wh;
+                ph.q = stageQ(iron::angles(std::atan2(-toE.x, -toE.z), 0.f));
+                pin[0].grip = hands::Pose{ph.p + iron::rotate(ph.q, {-.06f, -.22f, -.32f}),
+                                          iron::compose(ph.q, iron::angles(-1.05f, .55f))};
+                pin[1].grip = hands::Pose{ph.p + iron::rotate(ph.q, {+.06f, -.22f, -.34f}),
+                                          iron::compose(ph.q, iron::angles(+1.05f, .55f))};
+                sc.frame(1.f / 60.f, ph, pin, false);
+                if (sc.parryCount() > p0) parried = true;
+            }
+            require(parried && sc.playerHealth() == hp0,
+                    "5B: dual-pistol X-guard must parry extra/swarm melee with 0 HP lost");
+
+            // Floor Boss dual-pistol X-guard
+            ControlsScene ps(root);
+            hands::Pose bh{};
+            std::array<hands::Input, 2> bin{};
+            enterBossMelee(ps, bh, bin);
+            equipHands(ps, "baroness_glass", "sigil_fingers");
+            ps.frame(1.f / 60.f, bh, bin, false);
+            const int bp0 = ps.parryCount(), bhp0 = ps.playerHealth();
+            bool bossParried = false;
+            for (int f = 0; f < 360 && !bossParried; ++f) {
+                const auto origin = ps.worldView(hands::Pose{});
+                const auto wToS = hands::inverse(origin.q);
+                const auto bf = ps.bossWorldFoot().value();
+                const Vec3 headW = ps.worldView(bh).p;
+                const Vec3 toB = iron::unit(Vec3{bf.x - headW.x, 0.f, bf.z - headW.z}, {0.f, 0.f, -1.f});
+                const float yaw = std::atan2(-toB.x, -toB.z);
+                bh.q = iron::compose(wToS, iron::angles(yaw, 0.f));
+                bin[0].grip = hands::Pose{bh.p + iron::rotate(bh.q, {-.06f, -.22f, -.32f}),
+                                          iron::compose(bh.q, iron::angles(-1.05f, .55f))};
+                bin[1].grip = hands::Pose{bh.p + iron::rotate(bh.q, {+.06f, -.22f, -.34f}),
+                                          iron::compose(bh.q, iron::angles(+1.05f, .55f))};
+                ps.frame(1.f / 60.f, bh, bin, false);
+                if (ps.parryCount() > bp0 && ps.bossWeakpointExposed()) bossParried = true;
+            }
+            require(bossParried && ps.playerHealth() == bhp0 && ps.worldTimeScale() <= 0.40f,
+                    "5B: dual-pistol X-guard must parry Floor Boss + expose weakpoint + 0.32x BT");
+        }
+    } catch (const std::exception& e) {
+        throw std::runtime_error(std::string("[GuardLoadouts:") + stage + "] " + e.what());
+    }
+}
+
+void testMeleeTelegraphEyeGlints(const std::filesystem::path& root) {
+    using namespace vesper::vr;
+    using namespace vesper::vr::surgical;
+    using iron::Vec3;
+    std::string stage = "init";
+    try {
+        auto inspectGlintVerts = [](const ControlsScene& sc,
+                                    Vec3* outCentroid = nullptr,
+                                    bool* outValidGeom = nullptr,
+                                    float* outQuadRadius = nullptr,
+                                    float* outPeakRed = nullptr) -> size_t {
+            const auto& vol = sc.batches()[volumetricBatch];
+            std::vector<iron::WorldVertex> verts;
+            float minU = 1e9f, maxU = -1e9f, minV = 1e9f, maxV = -1e9f;
+            bool crimsonOk = true;
+            float peakR = 0.f;
+            for (const auto& v : vol) {
+                if (std::abs(v.textured - 17.f) < 0.25f) {
+                    verts.push_back(v);
+                    minU = std::min(minU, v.u); maxU = std::max(maxU, v.u);
+                    minV = std::min(minV, v.v); maxV = std::max(maxV, v.v);
+                    peakR = std::max(peakR, v.color.x);
+                    if (!(v.color.x >= 0.25f && v.color.x <= 1.0f &&
+                          v.color.x > v.color.y * 6.0f && v.color.x > v.color.z * 6.0f)) {
+                        crimsonOk = false;
+                    }
+                }
+            }
+            const size_t n = verts.size();
+            Vec3 centroid{};
+            if (n > 0) {
+                for (const auto& v : verts) centroid = centroid + v.position;
+                centroid = centroid * (1.f / float(n));
+            }
+            if (outCentroid && n > 0) *outCentroid = centroid;
+            if (outPeakRed) *outPeakRed = peakR;
+            if (outQuadRadius) {
+                float maxR = 0.f;
+                for (size_t q = 0; q + 6 <= n; q += 6) {
+                    Vec3 qc{};
+                    for (size_t k = 0; k < 6; ++k) qc = qc + verts[q + k].position;
+                    qc = qc * (1.f / 6.f);
+                    float halfDiag = 0.f;
+                    for (size_t k = 0; k < 6; ++k) {
+                        halfDiag = std::max(halfDiag, iron::length(verts[q + k].position - qc));
+                    }
+                    maxR = std::max(maxR, halfDiag * 0.70710678f);
+                }
+                *outQuadRadius = maxR;
+            }
+            if (outValidGeom) {
+                *outValidGeom = (n > 0) && (n % 6u == 0u) && crimsonOk &&
+                                minU <= 0.01f && maxU >= 0.99f &&
+                                minV <= 0.01f && maxV >= 0.99f;
+            }
+            return n;
+        };
+        auto rayTri = [](Vec3 orig, Vec3 dir, Vec3 a, Vec3 b, Vec3 c) -> float {
+            const Vec3 e1 = b - a, e2 = c - a;
+            const Vec3 pvec = iron::cross(dir, e2);
+            const float det = iron::dot(e1, pvec);
+            if (std::abs(det) < 1e-7f) return -1.f;
+            const float invDet = 1.f / det;
+            const Vec3 tvec = orig - a;
+            const float u = iron::dot(tvec, pvec) * invDet;
+            if (u < -1e-4f || u > 1.0001f) return -1.f;
+            const Vec3 qvec = iron::cross(tvec, e1);
+            const float v = iron::dot(dir, qvec) * invDet;
+            if (v < -1e-4f || u + v > 1.0001f) return -1.f;
+            const float t = iron::dot(e2, qvec) * invDet;
+            return t > 0.f ? t : -1.f;
+        };
+
+        // Discover deterministic 1v1 melee duel room, extra-enemy swarm room, and 1v1 ranged room.
+        stage = "find_rooms";
+        int duelRoom = -1, swarmRoom = -1, rangedRoom = -1;
+        uint32_t rangedSeed = 824u;
+        for (int r = 1; r < 50 && (duelRoom < 0 || swarmRoom < 0); ++r) {
+            if (dungeon::DungeonLayout::slot(r) == 0) continue;
+            try {
+                ControlsScene probe(root);
+                probe.setSurgicalEnabled(true);
+                probe.startDungeon(824u, 2.8f, 2.6f, r, std::nullopt);
+                const auto pp = probe.physicalRoute();
+                if (pp.size() < 2) continue;
+                hands::Pose ph{pp.front(), {}}; ph.p.y = 1.66f;
+                std::array<hands::Input, 2> pin{};
+                probe.frame(1.f / 60.f, ph, pin, false);
+                if (duelRoom < 0 && probe.residentPresent() && probe.activeEnemyCount() == 1 &&
+                    probe.enemyArchetypeName(0) != "ranged") {
+                    duelRoom = r;
+                }
+                if (swarmRoom < 0 && probe.swarmEnemyCount() >= 2 && probe.activeEnemyCount() >= 2 &&
+                    probe.enemyArchetypeName(0) != "ranged") {
+                    swarmRoom = r;
+                }
+            } catch (...) {}
+        }
+        for (uint32_t seed : {824u, 42u, 137u, 909u}) {
+            for (int r = 1; r < 60 && rangedRoom < 0; ++r) {
+                if (dungeon::DungeonLayout::slot(r) == 0) continue;
+                try {
+                    ControlsScene probe(root);
+                    probe.setSurgicalEnabled(true);
+                    probe.startDungeon(seed, 2.8f, 2.6f, r, std::nullopt);
+                    const auto pp = probe.physicalRoute();
+                    if (pp.size() < 2) continue;
+                    hands::Pose ph{pp.front(), {}}; ph.p.y = 1.66f;
+                    std::array<hands::Input, 2> pin{};
+                    probe.frame(1.f / 60.f, ph, pin, false);
+                    if (probe.residentPresent() && probe.activeEnemyCount() == 1 &&
+                        probe.enemyArchetypeName(0) == "ranged") {
+                        rangedRoom = r; rangedSeed = seed;
+                    }
+                } catch (...) {}
+            }
+            if (rangedRoom >= 0) break;
+        }
+        require(duelRoom >= 0 && swarmRoom >= 0 && rangedRoom >= 0,
+                "failed to find duel, swarm, and ranged rooms for eye-glint tests");
+
+        // 1. Idle dungeon enemy in view -> 0 glints; Lead melee windup -> single-eye (6 verts),
+        //    >= 2.0x expanding star & brightening into parry window, zero depth occlusion;
+        //    Behind player -> 0; Severed HeadBell / dead enemy -> 0!
+        stage = "lead_melee_and_severed_head";
+        {
+            ControlsScene sc(root);
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(824u, 2.8f, 2.6f, duelRoom, std::nullopt);
+            // Equip sword in right hand & generous HP so we can sever HeadBell cleanly.
+            {
+                auto ck = sc.checkpoint();
+                ck["champion"]["health"]["maximum"] = 500;
+                ck["champion"]["health"]["current"] = 500;
+                Json kept = Json::array();
+                uint64_t nextId = 1;
+                for (const auto& row : ck.at("items")) {
+                    nextId = std::max(nextId, row.at("id").get<uint64_t>() + 1);
+                    if (row.at("place") == "hand" || row.at("place") == "hip") continue;
+                    kept.push_back(row);
+                }
+                kept.push_back(Json{{"id", nextId++}, {"key", "sainted_sabre"}, {"place", "hand"}, {"slot", 1}, {"position", {0, 0, 0}}});
+                ck["items"] = std::move(kept);
+                sc.restore(ck);
+            }
+            const auto pp = sc.physicalRoute();
+            hands::Pose ph{pp.front(), {}}; ph.p.y = 1.66f;
+            std::array<hands::Input, 2> pin{};
+            sc.frame(1.f / 60.f, ph, pin, false);
+            {
+                const auto origin = sc.worldView(hands::Pose{});
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 ec = sc.residentCenter();
+                ph.q = iron::compose(hands::inverse(origin.q),
+                                     iron::angles(std::atan2(-(ec.x - wh.x), -(ec.z - wh.z)), 0.f));
+                sc.frame(0.f, ph, pin, false);
+                require(sc.activeMeleeEyeGlintCount() == 0 && !sc.enemyMeleeEyeGlintActive(0) &&
+                        inspectGlintVerts(sc) == 0,
+                        "idle dungeon enemy in view must emit 0 eye glints");
+            }
+            if (pp.size() >= 2) {
+                const auto dir = iron::unit(pp[1] - pp[0], {0, 0, -1});
+                for (int s = 0; s < 40; ++s) {
+                    ph.p = pp.front() + dir * (float(s) * .03f); ph.p.y = 1.66f;
+                    const auto origin = sc.worldView(hands::Pose{});
+                    const Vec3 wh = sc.worldView(ph).p;
+                    const Vec3 ec = sc.residentCenter();
+                    ph.q = iron::compose(hands::inverse(origin.q),
+                                         iron::angles(std::atan2(-(ec.x - wh.x), -(ec.z - wh.z)), 0.f));
+                    sc.frame(1.f / 60.f, ph, pin, false);
+                    if (sc.enemyMeleeEyeGlintActive(0) || std::hypot(ec.x - wh.x, ec.z - wh.z) <= 1.45f) break;
+                }
+            }
+            bool sawGlint = false;
+            float earlyRadius = 0.f, peakRadius = 0.f;
+            float earlyRed = 0.f, peakRed = 0.f;
+            for (int f = 0; f < 240 && !sawGlint; ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 ec = sc.residentCenter();
+                const float yaw = std::atan2(-(ec.x - wh.x), -(ec.z - wh.z));
+                ph.q = iron::compose(hands::inverse(origin.q), iron::angles(yaw, 0.f));
+                if (f > 0 || !sc.enemyMeleeEyeGlintActive(0)) {
+                    sc.frame(1.f / 60.f, ph, pin, false);
+                }
+                if (sc.enemyMeleeEyeGlintActive(0)) {
+                    sawGlint = true;
+                    Vec3 centroid{};
+                    bool validGeom = false;
+                    const size_t gv = inspectGlintVerts(sc, &centroid, &validGeom, &earlyRadius, &earlyRed);
+                    require(sc.activeMeleeEyeGlintCount() == 1 && gv == 6u && validGeom,
+                            "lead melee windup in view must emit exactly 1 single-eye star quad (6 verts, not 12)");
+                    const auto hp = sc.surgicalZoneWorldPos(0, int(HitZone::HeadBell))
+                                        .value_or(ec + Vec3{0.f, 0.55f, 0.f});
+                    require(iron::length(centroid - hp) <= 0.95f,
+                            "lead melee eye glint must sit near enemy head");
+                    require(earlyRadius >= 0.045f && earlyRadius <= 0.12f,
+                            ("early-windup single-eye star must begin as a compact spark (got " + std::to_string(earlyRadius) + ")").c_str());
+                    peakRadius = earlyRadius;
+                    peakRed = earlyRed;
+                    // Verify zero depth occlusion against enemy mesh (glint strictly in front of skull/snout!)
+                    {
+                        const Vec3 rayDir = iron::unit(centroid - wh, {0, 0, -1});
+                        const float gDist = iron::length(centroid - wh);
+                        float minHit = 1e9f;
+                        for (const auto& [sk, mesh] : sc.relicBatches()) {
+                            if (sk.find("cc0_enemy_roster_psx") == std::string::npos) continue;
+                            for (size_t k = 0; k + 2 < mesh.size(); k += 3) {
+                                const float t = rayTri(wh, rayDir, mesh[k].position, mesh[k+1].position, mesh[k+2].position);
+                                if (t > 0.f && t < minHit) minHit = t;
+                            }
+                        }
+                        require(minHit >= gDist + 0.02f,
+                                "lead melee eye glint must clear front of enemy skull/snout (zero GL_DEPTH_TEST bury)");
+                    }
+                    // Behind player -> 0 glints!
+                    ph.q = iron::compose(hands::inverse(origin.q), iron::angles(yaw + iron::pi, 0.f));
+                    sc.frame(0.f, ph, pin, false);
+                    require(sc.activeMeleeEyeGlintCount() == 0 && !sc.enemyMeleeEyeGlintActive(0) &&
+                            inspectGlintVerts(sc) == 0,
+                            "lead melee windup behind player must emit 0 eye glints");
+                    // Turn back to face enemy before stepping windup to peak parry expansion.
+                    ph.q = iron::compose(hands::inverse(origin.q), iron::angles(yaw, 0.f));
+                    sc.frame(0.f, ph, pin, false);
+                }
+            }
+            require(sawGlint, "failed to trigger lead melee windup eye glint");
+            // Step through remaining melee windup frames to verify >= 2.0x star expansion + brightening + zero occlusion!
+            for (int f = 0; f < 90 && sc.enemyMeleeEyeGlintActive(0); ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 ec = sc.residentCenter();
+                const float yaw = std::atan2(-(ec.x - wh.x), -(ec.z - wh.z));
+                ph.q = iron::compose(hands::inverse(origin.q), iron::angles(yaw, 0.f));
+                sc.frame(1.f / 60.f, ph, pin, false);
+                if (!sc.enemyMeleeEyeGlintActive(0)) break;
+                Vec3 curCentroid{};
+                bool validGeom = false;
+                float curR = 0.f, curRed = 0.f;
+                const size_t gv = inspectGlintVerts(sc, &curCentroid, &validGeom, &curR, &curRed);
+                require(sc.activeMeleeEyeGlintCount() == 1 && gv == 6u && validGeom,
+                        "every active lead windup frame must emit exactly 6 single-eye star verts");
+                if (curR >= peakRadius) {
+                    peakRadius = curR;
+                    peakRed = std::max(peakRed, curRed);
+                    const Vec3 rayDir = iron::unit(curCentroid - wh, {0, 0, -1});
+                    const float gDist = iron::length(curCentroid - wh);
+                    float minHit = 1e9f;
+                    for (const auto& [sk, mesh] : sc.relicBatches()) {
+                        if (sk.find("cc0_enemy_roster_psx") == std::string::npos) continue;
+                        for (size_t k = 0; k + 2 < mesh.size(); k += 3) {
+                            const float t = rayTri(wh, rayDir, mesh[k].position, mesh[k+1].position, mesh[k+2].position);
+                            if (t > 0.f && t < minHit) minHit = t;
+                        }
+                    }
+                    require(minHit >= gDist + 0.02f,
+                            "peak expanded lead single-eye star must clear front of skull/snout (zero occlusion)");
+                }
+            }
+            require(peakRadius >= earlyRadius * 2.0f && peakRadius >= 0.18f && peakRadius <= 0.26f,
+                    ("lead peak parry-window star must expand >= 2.0x over early windup into 0.19..0.24 m range (early=" +
+                    std::to_string(earlyRadius) + ", peak=" + std::to_string(peakRadius) + ")").c_str());
+            require(peakRed > earlyRed + 0.20f && peakRed >= 0.90f,
+                    ("lead peak parry-window star must brighten significantly over early windup (earlyRed=" +
+                    std::to_string(earlyRed) + ", peakRed=" + std::to_string(peakRed) + ")").c_str());
+
+            // Now slash across HeadBell until HeadBell is severed (or enemy dies), then verify 0 glints!
+            bool severedOrDead = false;
+            for (int sw = 0; sw < 14 && !severedOrDead; ++sw) {
+                const auto hpOpt = sc.surgicalZoneWorldPos(0, int(HitZone::HeadBell));
+                if (!hpOpt || sc.targetHealth() <= 0 || sc.surgicalZoneSevered(0, int(HitZone::HeadBell))) {
+                    severedOrDead = true;
+                    break;
+                }
+                const auto origin = sc.worldView(hands::Pose{});
+                const auto toStage = [&](Vec3 wp) { return iron::rotate(hands::inverse(origin.q), wp - origin.p); };
+                const auto stageQ = [&](iron::Quaternion wq) { return iron::compose(hands::inverse(origin.q), wq); };
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 fwd = iron::unit({hpOpt->x - wh.x, 0.f, hpOpt->z - wh.z}, {0, 0, -1});
+                const Vec3 right = iron::unit({-fwd.z, 0.f, fwd.x}, {1, 0, 0});
+                const float yaw = std::atan2(-fwd.x, -fwd.z);
+                ph.q = stageQ(iron::angles(yaw, 0.f));
+                const float dist = std::hypot(hpOpt->x - wh.x, hpOpt->z - wh.z);
+                if (dist > 1.15f) {
+                    ph.p = toStage(wh + fwd * std::min(.45f, dist - .95f));
+                    ph.p.y = 1.66f;
+                }
+                const float dirSign = (sw % 2 == 0) ? 1.f : -1.f;
+                const auto slashQ = stageQ(iron::compose(iron::angles(yaw, 0.f), hands::axisAngle({0, 1, 0}, -dirSign * 1.45f)));
+                const Vec3 hc = *hpOpt - fwd * 0.42f;
+                pin[1].grip = hands::Pose{toStage(hc - right * (.45f * dirSign)), slashQ};
+                sc.frame(1.f / 60.f, ph, pin, false);
+                for (int f = 1; f <= 6; ++f) {
+                    const float u = float(f) / 6.f;
+                    pin[1].grip = hands::Pose{toStage(hc + right * ((-.45f + .90f * u) * dirSign)), slashQ};
+                    sc.frame(1.f / 60.f, ph, pin, false);
+                }
+                if (sc.targetHealth() <= 0 || sc.surgicalZoneSevered(0, int(HitZone::HeadBell))) {
+                    severedOrDead = true;
+                }
+            }
+            require(severedOrDead, "failed to sever enemy HeadBell or defeat enemy for eye-glint check");
+            // Step 90 frames facing the severed-head / dead enemy -> MUST emit 0 eye glints!
+            pin[1].grip.reset();
+            for (int f = 0; f < 90; ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 ec = sc.residentCenter();
+                ph.q = iron::compose(hands::inverse(origin.q),
+                                     iron::angles(std::atan2(-(ec.x - wh.x), -(ec.z - wh.z)), 0.f));
+                sc.frame(1.f / 60.f, ph, pin, false);
+                require(sc.activeMeleeEyeGlintCount() == 0 && !sc.enemyMeleeEyeGlintActive(0) &&
+                        inspectGlintVerts(sc) == 0,
+                        "severed-head or dead enemy must emit 0 melee eye glints");
+            }
+        }
+
+        // 2. Lead ranged attack windup in view -> 0 glints!
+        stage = "ranged_zero_glints";
+        {
+            ControlsScene sc(root);
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(rangedSeed, 2.8f, 2.6f, rangedRoom, std::nullopt);
+            const auto pp = sc.physicalRoute();
+            hands::Pose ph{pp.front(), {}}; ph.p.y = 1.66f;
+            std::array<hands::Input, 2> pin{};
+            bool sawShot = false;
+            for (int f = 0; f < 300; ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const Vec3 wh = sc.worldView(ph).p;
+                const Vec3 ec = sc.residentCenter();
+                ph.q = iron::compose(hands::inverse(origin.q),
+                                     iron::angles(std::atan2(-(ec.x - wh.x), -(ec.z - wh.z)), 0.f));
+                sc.frame(1.f / 60.f, ph, pin, false);
+                require(sc.activeMeleeEyeGlintCount() == 0 && inspectGlintVerts(sc) == 0,
+                        "ranged enemy windup/shot in view must emit 0 melee eye glints");
+                if (sc.rangedShotsFiredCount() > 0 || !sc.hostileProjectiles().empty()) {
+                    sawShot = true;
+                    break;
+                }
+            }
+            require(sawShot, "ranged enemy did not shoot during glint exclusion check");
+        }
+
+        // 3. Extra enemy (swarm slot >= 2) melee windup in view -> exactly 6 verts per active attacking enemy!
+        stage = "extra_enemy_melee_glint";
+        {
+            ControlsScene sc(root);
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(824u, 2.8f, 2.6f, swarmRoom, std::nullopt);
+            {
+                auto ck = sc.checkpoint();
+                ck["champion"]["health"]["maximum"] = 500;
+                ck["champion"]["health"]["current"] = 500;
+                sc.restore(ck);
+            }
+            const auto pp = sc.physicalRoute();
+            hands::Pose ph{pp.front(), {}}; ph.p.y = 1.66f;
+            std::array<hands::Input, 2> pin{};
+            if (pp.size() >= 2) {
+                const auto dir = iron::unit(pp[1] - pp[0], {0, 0, -1});
+                for (int s = 0; s < 35; ++s) {
+                    ph.p = pp.front() + dir * (float(s) * .03f); ph.p.y = 1.66f;
+                    sc.frame(1.f / 60.f, ph, pin, false);
+                    const Vec3 wh = sc.worldView(ph).p;
+                    if (std::hypot(sc.residentCenter().x - wh.x, sc.residentCenter().z - wh.z) <= 1.65f) break;
+                }
+            }
+            bool sawExtraGlint = false;
+            for (int f = 0; f < 420 && !sawExtraGlint; ++f) {
+                // Aim camera toward the first living extra enemy (slot >= 2) so it stays in view!
+                Vec3 lookTarget = sc.residentCenter();
+                for (int s = 2; s < int(SurgicalEncounter::kMaxSlots); ++s) {
+                    if (auto hp = sc.surgicalZoneWorldPos(s, int(HitZone::HeadBell))) {
+                        lookTarget = *hp;
+                        break;
+                    }
+                }
+                const auto origin = sc.worldView(hands::Pose{});
+                const Vec3 wh = sc.worldView(ph).p;
+                ph.q = iron::compose(hands::inverse(origin.q),
+                                     iron::angles(std::atan2(-(lookTarget.x - wh.x), -(lookTarget.z - wh.z)), 0.f));
+                sc.frame(1.f / 60.f, ph, pin, false);
+                for (int s = 2; s < int(SurgicalEncounter::kMaxSlots); ++s) {
+                    if (sc.enemyMeleeEyeGlintActive(s)) {
+                        bool validGeom = false;
+                        const size_t gv = inspectGlintVerts(sc, nullptr, &validGeom);
+                        require(sc.activeMeleeEyeGlintCount() >= 1 &&
+                                gv == sc.activeMeleeEyeGlintCount() * 6u && validGeom,
+                                "extra enemy melee windup in view must emit exactly 6 single-eye star verts per active enemy");
+                        sawExtraGlint = true;
+                        break;
+                    }
+                }
+            }
+            require(sawExtraGlint, "failed to observe extra-enemy (slot >= 2) melee windup eye glint");
+        }
+
+        // 3b. Floor 1 Spider Swarm (gutter_crawler) close-range upright horizontal gaze:
+        //     BOTH lead spider (slot 0) AND extra swarm spider (slot >= 2) MUST emit crisp single-eye
+        //     (6 verts/spider) star glints with ZERO ray-triangle occlusion!
+        stage = "floor1_spider_swarm_glints";
+        {
+            uint32_t f1Seed = 0u;
+            int f1Room = -1;
+            for (uint32_t seedTry : {824u, 137u, 901u, 42u, 2026u}) {
+                for (int slot = 1; slot < 18 && f1Room < 0; ++slot) {
+                    const int r = dungeon::DungeonLayout::roomId(0, slot);
+                    try {
+                        ControlsScene probe(root);
+                        probe.setSurgicalEnabled(true);
+                        probe.startDungeon(seedTry, 2.8f, 2.6f, r, std::nullopt);
+                        const auto pp = probe.physicalRoute();
+                        hands::Pose ph{pp.front(), {}}; ph.p.y = 1.66f;
+                        std::array<hands::Input, 2> pin{};
+                        probe.frame(1.f / 60.f, ph, pin, false);
+                        if (probe.swarmEnemyCount() >= 2 && probe.activeEnemyCount() >= 2) {
+                            const auto h0 = probe.surgicalZoneWorldPos(0, int(HitZone::HeadBell));
+                            const auto h2 = probe.surgicalZoneWorldPos(2, int(HitZone::HeadBell));
+                            if (h0 && h2 && !probe.enemyCrawling(2) && std::abs(h2->y - h0->y) < 0.8f) {
+                                f1Seed = seedTry;
+                                f1Room = r;
+                            }
+                        }
+                    } catch (...) {}
+                }
+                if (f1Room >= 0) break;
+            }
+            require(f1Room >= 0, "failed to locate a Floor 1 spider swarm room");
+
+            ControlsScene sc(root);
+            sc.setSurgicalEnabled(true);
+            sc.startDungeon(f1Seed, 2.8f, 2.6f, f1Room, std::nullopt);
+            {
+                auto ck = sc.checkpoint();
+                ck["champion"]["health"]["maximum"] = 600;
+                ck["champion"]["health"]["current"] = 600;
+                sc.restore(ck);
+            }
+            const auto pp = sc.physicalRoute();
+            hands::Pose ph{pp.front(), {}}; ph.p.y = 1.66f;
+            std::array<hands::Input, 2> pin{};
+            if (pp.size() >= 2) {
+                const auto dir = iron::unit(pp[1] - pp[0], {0, 0, -1});
+                for (int s = 0; s < 45; ++s) {
+                    ph.p = pp.front() + dir * (float(s) * .035f); ph.p.y = 1.66f;
+                    sc.frame(1.f / 60.f, ph, pin, false);
+                    const Vec3 wh = sc.worldView(ph).p;
+                    if (std::hypot(sc.residentCenter().x - wh.x, sc.residentCenter().z - wh.z) <= 1.35f) break;
+                }
+            }
+            bool sawLead = false, sawExtra = false;
+            for (int f = 0; f < 660 && !(sawLead && sawExtra); ++f) {
+                const auto origin = sc.worldView(hands::Pose{});
+                const Vec3 wh = sc.worldView(ph).p;
+                Vec3 lookTarget = sc.residentCenter();
+                if (sawLead) {
+                    float bestD = 1e9f;
+                    for (int s = 2; s < int(SurgicalEncounter::kMaxSlots); ++s) {
+                        if (auto hp = sc.surgicalZoneWorldPos(s, int(HitZone::HeadBell))) {
+                            const float d = std::hypot(hp->x - wh.x, hp->z - wh.z);
+                            if (d < bestD) { bestD = d; lookTarget = *hp; }
+                        }
+                    }
+                }
+                ph.q = iron::compose(hands::inverse(origin.q),
+                                     iron::angles(std::atan2(-(lookTarget.x - wh.x), -(lookTarget.z - wh.z)), 0.f));
+                sc.frame(1.f / 60.f, ph, pin, false);
+                if (sc.activeMeleeEyeGlintCount() > 0) {
+                    Vec3 centroid{};
+                    bool validGeom = false;
+                    const size_t gv = inspectGlintVerts(sc, &centroid, &validGeom);
+                    require(gv == sc.activeMeleeEyeGlintCount() * 6u && validGeom,
+                            "Floor 1 spider swarm attacking spider must emit exactly 6 single-eye star verts");
+                    // Ray-triangle zero-occlusion verification for every emitted star quad!
+                    std::vector<iron::WorldVertex> qv;
+                    for (const auto& v : sc.batches()[volumetricBatch]) {
+                        if (v.textured >= 16.5f && v.textured <= 17.5f) qv.push_back(v);
+                    }
+                    for (size_t q = 0; q + 6 <= qv.size(); q += 6) {
+                        Vec3 c{};
+                        for (size_t j = 0; j < 6; ++j) c = c + qv[q + j].position;
+                        c = c * (1.f / 6.f);
+                        const float gDist = iron::length(c - wh);
+                        const Vec3 rayDir = iron::unit(c - wh, {0, 0, -1});
+                        float minHit = 1e9f;
+                        for (const auto& [sk, mesh] : sc.relicBatches()) {
+                            if (sk.find("cc0_enemy_roster_psx") == std::string::npos) continue;
+                            for (size_t k = 0; k + 2 < mesh.size(); k += 3) {
+                                const float t = rayTri(wh, rayDir, mesh[k].position, mesh[k + 1].position, mesh[k + 2].position);
+                                if (t > 0.f && t < minHit) minHit = t;
+                            }
+                        }
+                        require(minHit >= gDist + 0.02f,
+                                "Floor 1 spider swarm melee eye glint occluded by live posed spider mesh!");
+                    }
+                    if (sc.enemyMeleeEyeGlintActive(0)) sawLead = true;
+                    for (int s = 2; s < int(SurgicalEncounter::kMaxSlots); ++s) {
+                        if (sc.enemyMeleeEyeGlintActive(s)) sawExtra = true;
+                    }
+                }
+            }
+            require(sawLead && sawExtra,
+                    ("failed to observe unoccluded parry glints on BOTH lead and extra Floor 1 swarm spiders (seed=" +
+                     std::to_string(f1Seed) + ", room=" + std::to_string(f1Room) +
+                     ", sawLead=" + std::to_string(sawLead) + ", sawExtra=" + std::to_string(sawExtra) +
+                     ", activeEnemies=" + std::to_string(sc.activeEnemyCount()) +
+                     ", swarmCount=" + std::to_string(sc.swarmEnemyCount()) + ")").c_str());
+        }
+
+        // 4. Floor Boss parryable melee windup in view -> single-eye (6 verts), expanded boss flare,
+        //    zero depth occlusion; behind player / intro / transition -> 0!
+        stage = "floor_boss_melee_glint";
+        {
+            ControlsScene bs(root);
+            bs.triggerBossCounterLoopPreview(0, 1, 0);
+            const auto bf = bs.bossWorldFoot().value();
+            const auto origin = bs.worldView(hands::Pose{});
+            const auto wToS = hands::inverse(origin.q);
+            Vec3 standW = bf + Vec3{0.f, 0.f, 2.65f};
+            if (const auto* nl = bs.navigationLayout()) standW = nl->safeArenaSpotNear(standW, 0.42f);
+            const Vec3 eyeW{standW.x, standW.y + 1.66f, standW.z};
+            const auto bhPos = bs.bossTagWorldPos("tag_head").value_or(bf + Vec3{0.f, 2.4f, 0.f});
+            const float yawToBoss = std::atan2(-(bhPos.x - eyeW.x), -(bhPos.z - eyeW.z));
+            hands::Pose bh{iron::rotate(wToS, eyeW - origin.p),
+                           iron::compose(wToS, iron::angles(yawToBoss, 0.f))};
+            std::array<hands::Input, 2> bin{};
+            bs.frame(0.f, bh, bin, false);
+            Vec3 centroid{};
+            bool validGeom = false;
+            float bossR = 0.f, bossRed = 0.f;
+            const size_t gv = inspectGlintVerts(bs, &centroid, &validGeom, &bossR, &bossRed);
+            require(bs.enemyMeleeEyeGlintActive(0) && bs.activeMeleeEyeGlintCount() == 1 &&
+                    gv == 6u && validGeom,
+                    "Floor Boss parryable melee windup must emit exactly 1 single-eye star quad (6 verts, not 12)");
+            require(bossR >= 0.30f && bossR <= 0.46f && bossRed >= 0.82f,
+                    "Floor Boss melee star must expand into pronounced boss-scale flare (0.34..0.44 m)");
+            require(iron::length(centroid - bhPos) <= 0.85f,
+                    "Floor Boss eye glint must anchor cleanly near tag_head");
+            // Verify zero depth occlusion against Floor Boss mesh (glint strictly in front of helmet/visor!)
+            {
+                const Vec3 rayDir = iron::unit(centroid - eyeW, {0, 0, -1});
+                const float gDist = iron::length(centroid - eyeW);
+                float minHit = 1e9f;
+                for (const auto& [sk, mesh] : bs.relicBatches()) {
+                    if (sk.find("psx_boss_roster") == std::string::npos) continue;
+                    for (size_t k = 0; k + 2 < mesh.size(); k += 3) {
+                        const float t = rayTri(eyeW, rayDir, mesh[k].position, mesh[k+1].position, mesh[k+2].position);
+                        if (t > 0.f && t < minHit) minHit = t;
+                    }
+                }
+                require(minHit >= gDist + 0.02f,
+                        "Floor Boss eye glint must clear front of boss helmet/visor (zero GL_DEPTH_TEST bury)");
+            }
+            // Behind player -> 0 glints!
+            bh.q = iron::compose(wToS, iron::angles(yawToBoss + iron::pi, 0.f));
+            bs.frame(0.f, bh, bin, false);
+            require(bs.activeMeleeEyeGlintCount() == 0 && !bs.enemyMeleeEyeGlintActive(0) &&
+                    inspectGlintVerts(bs) == 0,
+                    "Floor Boss melee windup behind player must emit 0 eye glints");
+            bs.triggerBossIntroPreview(0, 0.5f);
+            require(bs.activeMeleeEyeGlintCount() == 0 && inspectGlintVerts(bs) == 0,
+                    "Floor Boss intro must emit 0 melee eye glints");
+            bs.triggerBossStageTransitionPreview(0, 1, 0.5f);
+            require(bs.activeMeleeEyeGlintCount() == 0 && inspectGlintVerts(bs) == 0,
+                    "Floor Boss stage transition must emit 0 melee eye glints");
+        }
+
+        // 5. City Hub -> 0 glints!
+        stage = "city_hub_zero_glints";
+        {
+            ControlsScene hub(root);
+            hub.setSurgicalEnabled(true);
+            hub.startCityHub(2.4f, 2.4f, 4242u, LampKind::WatchBeam);
+            const auto r = hub.physicalRoute();
+            hands::Pose hp{r.front() + Vec3{0.f, 1.66f, 0.f}, {}};
+            std::array<hands::Input, 2> in{};
+            hub.frame(1.f / 60.f, hp, in, false);
+            require(hub.inCity() && hub.activeMeleeEyeGlintCount() == 0 && inspectGlintVerts(hub) == 0,
+                    "City Hub must emit 0 melee eye glints");
+        }
+    } catch (const std::exception& e) {
+        throw std::runtime_error(std::string("[MeleeEyeGlints:") + stage + "] " + e.what());
+    }
+}
 } // namespace
 
 int main(int argc, char** argv) try {
@@ -4162,6 +5702,9 @@ int main(int argc, char** argv) try {
     testAdmittedTwelveWeaponsSurgicalCombat(argv[1]);
     testSwordEdgeAndFloorDifficulty(argv[1]);
     testPolearmEdgeAndTipAlignment(argv[1]);
+    testWoundScarGuides(argv[1]);
+    testAllFiveGuardLoadoutsSurgicalAndBoss(argv[1]);
+    testMeleeTelegraphEyeGlints(argv[1]);
     std::cout << "check_surgical_dismemberment: ALL PASS\n";
     return 0;
 } catch (const std::exception& e) {

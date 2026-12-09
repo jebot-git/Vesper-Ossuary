@@ -463,59 +463,61 @@ inline void surgicalZoneMarker(WorldMesh& mesh,Vec3 zonePos,Vec3 planeNormalWorl
 // Floating surgical event text callouts are intentionally suppressed for a purely diegetic VR view.
 inline void surgicalCallout(WorldMesh&,Vec3,const Plane&,std::string_view,bool,float){}
 
-// Diegetic Surgical Limb Telegraph & Counter-Opening Glint:
-// Anchored directly on the enemy's actual attacking limb in 3D world space — NEVER blocks
-// the player's central VR viewport with HUD rectangles or arrows.
-// - Windup phase: glowing crimson-amber halo + converging strike-arc prongs on the raised limb.
-// - Active Timed-Parry window: sharp white-gold flare ring signaling the exact parry instant.
-// - Counter Opening (post Timed-Parry / Physical Dodge): vivid pulsing golden limb counter-glint
-//   (4-ray golden starburst + twin concentric sever rings) signaling the 2.0x Counter Slash!
+// Diegetic Surgical Limb Telegraph & Counter-Opening Wound Gash (glow == 16.f):
+// Anchored directly on the enemy's actual attacking/exposed limb in 3D world space.
+// Replaces legacy yellow-white concentric glowing rings + diagonal bar with an organic,
+// tapered arterial-crimson pulsing wound-like scar/gash (rendered by controls_gl.hpp glow==16)
+// so surgical zones NEVER emit arcade circles.
 inline void surgicalLimbTelegraph(WorldMesh& mesh,Vec3 limbPos,Vec3 strikeDir,
                                   const Plane& viewerPlane,float windupProgress,
                                   bool parryWindowOpen,bool counterOpening,float pulse){
     const Vec3 right=viewerPlane.right;
     const Vec3 up=viewerPlane.up;
     const Vec3 fwd=viewerPlane.forward;
-    const Vec3 gold{1.0f,.84f,.24f};
-    const Vec3 hotGold{1.0f,.95f,.58f};
-    if(counterOpening){
-        // Golden limb counter-glint: unmistakable 4-ray starburst + pulsing golden sever ring
-        const float r=.105f+.022f*pulse;
-        const float starLen=.175f+.045f*pulse;
-        const Vec3 ringCol=pulse>.55f?white:gold;
-        ring(mesh,limbPos,right,up,r,.0075f,ringCol,16);
-        ring(mesh,limbPos,right,up,r*.58f,.0050f,hotGold,12);
-        // 4 crisp diagonal + cardinal golden glint lancets radiating from the exposed limb
-        for(int i=0;i<4;++i){
-            const float a=float(i)*iron::pi*.5f+iron::pi*.25f;
-            const Vec3 dir=right*std::cos(a)+up*std::sin(a);
-            const Vec3 perp=right*(-std::sin(a))+up*std::cos(a);
-            lancet(mesh,limbPos+dir*(r*.35f),dir*(starLen-r*.35f),perp*.022f,i%2==0?gold:hotGold);
-        }
-        centerDot(mesh,limbPos,right,up,fwd,.026f+.008f*pulse,white);
-        return;
-    }
     const float u=std::clamp(windupProgress,0.f,1.f);
-    const Vec3 col=parryWindowOpen?(pulse>.5f?white:gold):crimson;
-    const Vec3 accent=parryWindowOpen?hotGold:amber;
-    // Contracting limb warning ring around the attacking limb as the blow reaches impact
-    const float innerR=.078f+(1.f-u)*.085f;
-    const float thick=parryWindowOpen?.0085f:.0058f;
-    ring(mesh,limbPos,right,up,innerR,thick,col,14);
-    // Project strike trajectory onto viewer plane for compact diegetic arc prongs on the limb
-    Vec3 proj=right*iron::dot(strikeDir,right)+up*iron::dot(strikeDir,up);
-    proj=iron::length(proj)>.15f?iron::unit(proj):up*(-1.f);
-    const Vec3 perp=iron::unit(iron::cross(fwd,proj),right);
-    for(float s:{-1.f,1.f}){
-        const Vec3 base=limbPos+perp*(s*(innerR+.012f));
-        const Vec3 tip=base+proj*(.075f+.045f*u);
-        stroke(mesh,base,tip,thick*.95f,accent);
-        stroke(mesh,limbPos-perp*(s*innerR),base,thick*.75f,col);
-    }
-    if(parryWindowOpen){
-        // Crisp white-gold flash diamond on the limb at the exact timed-parry peak!
-        centerDot(mesh,limbPos,right,up,fwd,.022f+.008f*pulse,white);
-        ring(mesh,limbPos,right,up,innerR+.032f,.0050f,hotGold,12);
+    // Project strike trajectory into viewer space to align the gash flow (u: 0 -> 1).
+    Vec3 dir=right*iron::dot(strikeDir,right)+up*iron::dot(strikeDir,up);
+    dir=iron::length(dir)>.12f?iron::unit(dir):iron::unit(right*.82f-up*.57f,right);
+    Vec3 perp=iron::cross(fwd,dir);
+    if(iron::length(perp)<.08f)perp=iron::cross(up,dir);
+    perp=iron::unit(perp,up);
+
+    // Rich arterial crimson -> luminous wet-blood scarlet when parry/counter window opens.
+    const Vec3 baseCol=(counterOpening || parryWindowOpen)
+        ?Vec3{1.00f,.14f+.03f*pulse,.09f}
+        :Vec3{.92f+.06f*u,.10f,.07f};
+    const float halfLen=counterOpening?(.148f+.014f*pulse)
+                       :(parryWindowOpen?(.140f+.012f*pulse):(.118f+.018f*u));
+    const float halfW=counterOpening?(.034f+.004f*pulse)
+                     :(parryWindowOpen?(.032f+.004f*pulse):(.027f+.004f*u));
+    const float archAmp=.014f;
+    constexpr float kWoundTag=16.f;
+    constexpr int segs=10;
+
+    auto sampleCenter=[&](float s){
+        const float signedU=(s-.5f)*2.f;
+        const float arch=std::sin(s*iron::pi)*archAmp*.75f
+                        +std::sin(s*2.f*iron::pi+.85f)*archAmp*.35f;
+        return limbPos+dir*(signedU*halfLen)+perp*arch;
+    };
+    auto sampleHalfW=[&](float s){
+        const float env=std::sin(std::clamp(s,0.f,1.f)*iron::pi);
+        const float belly=.30f+.70f*std::pow(std::max(0.f,env),.55f);
+        const float ripple=1.f+.10f*std::sin(s*9.42478f+.85f);
+        return halfW*belly*ripple;
+    };
+
+    for(int i=0;i<segs;++i){
+        const float u0=float(i)/float(segs);
+        const float u1=float(i+1)/float(segs);
+        const Vec3 c0=sampleCenter(u0),c1=sampleCenter(u1);
+        const float w0=sampleHalfW(u0),w1=sampleHalfW(u1);
+        const iron::WorldVertex a0{c0-perp*w0,baseCol,u0,0.f,kWoundTag};
+        const iron::WorldVertex b0{c0+perp*w0,baseCol,u0,1.f,kWoundTag};
+        const iron::WorldVertex a1{c1-perp*w1,baseCol,u1,0.f,kWoundTag};
+        const iron::WorldVertex b1{c1+perp*w1,baseCol,u1,1.f,kWoundTag};
+        mesh.push_back(a0);mesh.push_back(a1);mesh.push_back(b1);
+        mesh.push_back(a0);mesh.push_back(b1);mesh.push_back(b0);
     }
 }
 }

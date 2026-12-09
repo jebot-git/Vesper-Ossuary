@@ -49,14 +49,14 @@ struct InjuryAttack {
     Vec3 aim{},safeLane{};
     float patternSide=1;
     DodgeLean dodge;
-    // Remember a blade presented just before impact across short tracking samples.
-    uint64_t preparedWeapon=0;
-    int preparedHand=-1;
+    // Remember blades/guards presented just before impact independently per hand.
+    std::array<uint64_t,2> preparedWeapon{0,0};
+    std::array<float,2> preparedGuardHeld{0.f,0.f};
     bool guardAligned=false;
     uint64_t serial=0;
     std::vector<OrganBolt> bolts;
     void interrupt(){
-        preparedWeapon=0;preparedHand=-1;guardAligned=false;
+        preparedWeapon={0,0};preparedGuardHeld={0.f,0.f};guardAligned=false;
         seconds=-1;rest=1.3f;rate=1.f;released=false;locked=false;meleeResolved=false;blocked=false;bolts.clear();
     }
 };

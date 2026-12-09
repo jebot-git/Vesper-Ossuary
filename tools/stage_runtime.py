@@ -457,6 +457,46 @@ def stage(destination, engine):
         target = destination / arms_pack / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(source, target)
+    # Stage Saturn/PSX player holsters (manifest + 4 MD3s + 4 uncompressed RGB555 TGA skins; never renders/ or generators).
+    holsters_pack = Path("prototypes/psx_holsters")
+    holsters_manifest = ROOT / holsters_pack / "manifest.json"
+    if not holsters_manifest.is_file():
+        raise ValueError(f"Missing PSX holsters manifest: {holsters_manifest}")
+    holsters_data = json.loads(holsters_manifest.read_text())
+    holsters_entries = holsters_data.get("entries", [])
+    expected_holsters = {"holster_pistol", "holster_sword", "holster_longarm", "holster_lantern"}
+    if {e["id"] for e in holsters_entries} != expected_holsters:
+        raise ValueError(f"Expected {sorted(expected_holsters)} in {holsters_manifest}")
+    holsters_files = {Path("manifest.json")}
+    for entry in holsters_entries:
+        model_rel = Path(entry["model"])
+        holsters_files.add(model_rel)
+        skins = entry.get("skins", [entry["skin"]] if "skin" in entry else [])
+        if not skins:
+            raise ValueError(f"Missing PSX holster skin: {entry['model']}")
+        embedded = _md3_surface_shaders(ROOT / holsters_pack / model_rel)
+        for sh in embedded:
+            if sh not in skins:
+                raise ValueError(f"Embedded MD3 shader {sh!r} not listed in manifest skins for {entry['id']}")
+        holsters_files.update(Path(skin) for skin in skins)
+    for relative in sorted(holsters_files):
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError(f"Invalid PSX holster path: {relative}")
+        source = (ROOT / holsters_pack / relative).resolve()
+        if not source.is_relative_to((ROOT / holsters_pack).resolve()) or not source.is_file():
+            raise ValueError(f"Invalid PSX holster asset: {relative}")
+        target = destination / holsters_pack / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copy2(source, target)
+    staged_holsters = destination / holsters_pack
+    for subdir, pattern in (("skins", "*.tga"), ("models", "*.md3")):
+        sub_path = staged_holsters / subdir
+        if not sub_path.is_dir():
+            continue
+        for existing in sub_path.rglob(pattern):
+            rel = existing.relative_to(staged_holsters)
+            if rel not in holsters_files:
+                existing.unlink()
     licenses = destination / "licenses"
     licenses.mkdir(exist_ok=True)
     for name in ("jplspatial", "libmysofa", "zlib", "json"):

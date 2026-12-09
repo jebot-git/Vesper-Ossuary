@@ -1293,6 +1293,18 @@ int main(int argc,char** argv) try {
                     std::cerr<<"Save slot: "<<e.what()<<'\n';
                 }
             }
+            if(scene.consumePendingSaveReset()){
+                wasInDungeon=scene.inDungeon();
+                previousChamber=-1;previousCityDistrict=-1;
+                if(!recording){
+                    try{
+                        const auto path=inventoryFile.empty()?defaultSlot():inventoryFile;
+                        resetSlot(path,scene);
+                    }catch(const std::exception& e){
+                        std::cerr<<"Save reset: "<<e.what()<<'\n';
+                    }
+                }
+            }
             if(scene.inDungeon()!=wasInDungeon){
                 wasInDungeon=scene.inDungeon();
                 previousChamber=-1;previousCityDistrict=-1;

@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "style": "saturn_psx_angular",
+  "coordinate_contract": {
+    "md3_space": "+X forward, +Y left, +Z up, 32 MD3 units = 1 m",
+    "engine_space": "+X right, +Y up, -Z forward (via vesper::md3::Model)",
+    "hip_mount_convention": "Hip holsters authored in Right-Hip (h=1) body space (-X hip plate, +X outer face) with tag_origin=tag_mount=(0,0,0) matching hip(h) and stowed weapon tag_grip. Mirror across X (reflected=true) for Left-Hip (h=0).",
+    "lantern_mount_convention": "holster_lantern authored in lanternHook() space (-X trail sack flank) with tag_origin=tag_mount=(0,0,0) matching pilgrim_lantern bail tag_grip."
+  },
+  "slot_mapping": {
+    "hip_pistol": "holster_pistol",
+    "hip_sword": "holster_sword",
+    "hip_rifle": "holster_longarm",
+    "hip_polearm": "holster_longarm",
+    "hip_default_left": "holster_sword",
+    "hip_default_right": "holster_pistol",
+    "lantern_hook": "holster_lantern"
+  },
+  "counts": {
+    "total": 4,
+    "unique_skins": 4,
+    "unique_md3_sha256": 4,
+    "max_tris": 589
+  },
+  "entries": [
+    {
+      "id": "holster_pistol",
+      "name": "Oxblood Cavalry Pistol Holster",
+      "slot_type": "hip_pistol",
+      "description": "Curved open-top oxblood & saddle leather revolver holster with brass mouth band, open toe chape, embossed flap & Sam Browne stud.",
+      "style": "saturn_psx_angular",
+      "model": "models/holster_pistol.md3",
+      "skin": "skins/holster_pistol.tga",
+      "skins": [
+        "skins/holster_pistol.tga"
+      ],
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "animated": false,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tris": 440,
+      "triangles": 440,
+      "vertices": 1320,
+      "surfaces": 1,
+      "tags": [
+        "tag_origin",
+        "tag_mount"
+      ],
+      "tag_origin_engine_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tag_mount_engine_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mirror_for_left_hip": true,
+      "bounds_engine_m": {
+        "min": [
+          -0.077,
+          -0.248,
+          -0.1848
+        ],
+        "max": [
+          0.0675,
+          0.072,
+          0.0623
+        ],
+        "size": [
+          0.1445,
+          0.32,
+          0.2471
+        ]
+      },
+      "bounds_md3_m": {
+        "min": [
+          -0.0623,
+          -0.0675,
+          -0.248
+        ],
+        "max": [
+          0.1848,
+          0.077,
+          0.072
+        ],
+        "size": [
+          0.2471,
+          0.1445,
+          0.32
+        ]
+      },
+      "md3_sha256": "a634b2e8e843efbbca8021bcf58a2b00ff9c6515f35204882b061bf1e23f0dc7",
+      "skin_sha256": "08dd4729650b7ca588820a53a502731d62f2fde7a5df1dcca87d2b7aee498ab6"
+    },
+    {
+      "id": "holster_sword",
+      "name": "Infirmary Sword Frog & Scabbard Throat",
+      "slot_type": "hip_sword",
+      "description": "Angled saddle-leather belt frog with suspension straps, chased tarnished brass locket throat, laced oxblood sleeve & twin buckle belts.",
+      "style": "saturn_psx_angular",
+      "model": "models/holster_sword.md3",
+      "skin": "skins/holster_sword.tga",
+      "skins": [
+        "skins/holster_sword.tga"
+      ],
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "animated": false,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tris": 589,
+      "triangles": 589,
+      "vertices": 1767,
+      "surfaces": 1,
+      "tags": [
+        "tag_origin",
+        "tag_mount"
+      ],
+      "tag_origin_engine_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tag_mount_engine_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mirror_for_left_hip": true,
+      "bounds_engine_m": {
+        "min": [
+          -0.0765,
+          -0.342,
+          -0.0795
+        ],
+        "max": [
+          0.0412,
+          0.068,
+          0.0995
+        ],
+        "size": [
+          0.1177,
+          0.41,
+          0.179
+        ]
+      },
+      "bounds_md3_m": {
+        "min": [
+          -0.0995,
+          -0.0412,
+          -0.342
+        ],
+        "max": [
+          0.0795,
+          0.0765,
+          0.068
+        ],
+        "size": [
+          0.179,
+          0.1177,
+          0.41
+        ]
+      },
+      "md3_sha256": "cd8028d5363383daabf605a0afc5b208d374adb242e7a4b6bb3f85e83333baf6",
+      "skin_sha256": "98c09f047f731a436ff1b8bced1e746009fa4634f6d756adca759f40f77fd09e"
+    },
+    {
+      "id": "holster_longarm",
+      "name": "Dragoon Twin-Strap Longarm Cradle",
+      "slot_type": "hip_longarm",
+      "description": "Heavy twin-strap saddle-leather & brass roller-buckle sling cradle with crossed X-harness & suspension D-rings for rifles and upright polearms.",
+      "style": "saturn_psx_angular",
+      "model": "models/holster_longarm.md3",
+      "skin": "skins/holster_longarm.tga",
+      "skins": [
+        "skins/holster_longarm.tga"
+      ],
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "animated": false,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tris": 553,
+      "triangles": 553,
+      "vertices": 1659,
+      "surfaces": 1,
+      "tags": [
+        "tag_origin",
+        "tag_mount"
+      ],
+      "tag_origin_engine_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tag_mount_engine_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mirror_for_left_hip": true,
+      "bounds_engine_m": {
+        "min": [
+          -0.0795,
+          -0.2694,
+          -0.172
+        ],
+        "max": [
+          0.0662,
+          0.0994,
+          0.104
+        ],
+        "size": [
+          0.1457,
+          0.3687,
+          0.276
+        ]
+      },
+      "bounds_md3_m": {
+        "min": [
+          -0.104,
+          -0.0662,
+          -0.2694
+        ],
+        "max": [
+          0.172,
+          0.0795,
+          0.0994
+        ],
+        "size": [
+          0.276,
+          0.1457,
+          0.3687
+        ]
+      },
+      "md3_sha256": "ce3177f1af9658a47a3b25bcb051b4956acc1e8f8ed8d620f5e72911d74ff07b",
+      "skin_sha256": "f9edb63ebb64120999f6c0f15206665d579bdbb3c9c817845181db6aef331329"
+    },
+    {
+      "id": "holster_lantern",
+      "name": "Forged Iron & Brass Lantern Hook Bracket",
+      "slot_type": "lantern_hook",
+      "description": "Shield-backed oxblood & forged-iron cantilever scroll bracket with chased tarnished brass J-hook saddle & acorn finial for the Pilgrim Lantern.",
+      "style": "saturn_psx_angular",
+      "model": "models/holster_lantern.md3",
+      "skin": "skins/holster_lantern.tga",
+      "skins": [
+        "skins/holster_lantern.tga"
+      ],
+      "tex_size": 256,
+      "frames": 1,
+      "fps": 15,
+      "animated": false,
+      "clips": {
+        "rest": {
+          "start": 0,
+          "count": 1
+        }
+      },
+      "tris": 355,
+      "triangles": 355,
+      "vertices": 1065,
+      "surfaces": 1,
+      "tags": [
+        "tag_origin",
+        "tag_mount"
+      ],
+      "tag_origin_engine_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tag_mount_engine_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mirror_for_left_hip": false,
+      "bounds_engine_m": {
+        "min": [
+          -0.0625,
+          -0.046,
+          -0.029
+        ],
+        "max": [
+          0.0102,
+          0.064,
+          0.029
+        ],
+        "size": [
+          0.0727,
+          0.11,
+          0.058
+        ]
+      },
+      "bounds_md3_m": {
+        "min": [
+          -0.029,
+          -0.0102,
+          -0.046
+        ],
+        "max": [
+          0.029,
+          0.0625,
+          0.064
+        ],
+        "size": [
+          0.058,
+          0.0727,
+          0.11
+        ]
+      },
+      "md3_sha256": "63647091fc596c11742d3c2df5cc840feb991b1a5d07b5c6fa8e70aadd8eb823",
+      "skin_sha256": "2cbb0b37533d790661e3c82f1985a813be805a888af38e96a1906736126481f0"
+    }
+  ]
+}

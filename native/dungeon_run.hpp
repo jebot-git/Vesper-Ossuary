@@ -13,11 +13,32 @@
 #include "injury_encounter.hpp"
 #include "mirror_encounter.hpp"
 #include "mimic_encounter.hpp"
+#include <atomic>
+#include <chrono>
+#include <random>
 #include <set>
 
 namespace vesper::vr {
 struct DungeonRun {
     uint32_t seed;
+    uint64_t chestLootNonce=0;
+    static uint64_t nextChestLootNonce() noexcept {
+        static std::atomic<uint64_t> counter{1u};
+        uint64_t rdVal=0u;
+        try{
+            std::random_device rd;
+            rdVal=(uint64_t(rd())<<32)^uint64_t(rd());
+        }catch(...){
+            rdVal=0x9e3779b97f4a7c15ull;
+        }
+        const uint64_t ticks=uint64_t(std::chrono::high_resolution_clock::now().time_since_epoch().count());
+        const uint64_t seq=counter.fetch_add(1u,std::memory_order_relaxed);
+        uint64_t x=rdVal ^ (ticks*0xbf58476d1ce4e5b9ull) ^ (seq*0x9e3779b97f4a7c15ull);
+        x^=x>>30;x*=0xbf58476d1ce4e5b9ull;
+        x^=x>>27;x*=0x94d049bb133111ebull;
+        x^=x>>31;
+        return x?x:seq;
+    }
     dungeon::Playspace bounds;
     dungeon::DungeonLayout layout;
     DungeonMotion motion;
@@ -275,7 +296,7 @@ struct DungeonRun {
     bool patrolReturning=false;
     float patrolRest=0;
     DungeonRun(const std::filesystem::path& root,uint32_t routeSeed,float width,float depth,int chamber,bool expanded,const dungeon::DungeonLayout::WingCounts* savedWings=nullptr)
-        :seed(routeSeed?routeSeed:dungeon::generateRunSeed()),bounds{width,depth},layout(seed,bounds,expanded),motion(root) { if(savedWings)layout.restoreWings(*savedWings);layout.enter(chamber); }
+        :seed(routeSeed?routeSeed:dungeon::generateRunSeed()),chestLootNonce(nextChestLootNonce()),bounds{width,depth},layout(seed,bounds,expanded),motion(root) { if(savedWings)layout.restoreWings(*savedWings);layout.enter(chamber); }
     DungeonRun(const std::filesystem::path& root,float width,float depth,int chamber=0,bool expanded=false)
         :DungeonRun(root,dungeon::generateRunSeed(),width,depth,chamber,expanded,nullptr) {}
     DungeonRun(const std::filesystem::path& root,int floor,uint32_t floorSeed,dungeon::Playspace area,bool expanded=false,const dungeon::DungeonLayout::WingCounts* savedWings=nullptr)

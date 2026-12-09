@@ -116,9 +116,15 @@ public:
     bool mimicActive() const;
     std::optional<iron::Vec3> mimicCenterWorld() const;
     int mimicHealth() const;
+    int mimicMaxHealth() const;
     int parryCount() const;
     int dodgeCount() const;
     bool bulletTimeActive() const;
+    static constexpr float kReloadBulletTimeDuration = 4.0f;
+    float reloadBulletTimeRemaining() const;
+    uint64_t reloadBulletTimeWeaponId() const;
+    bool dualPistolGuardActive() const;
+    float guardHeldSeconds(int hand) const;
     bool counterOpeningActive(int slot = 0) const;
     bool attackingLimbTelegraphActive(int slot = -1) const;
     bool enemyWallAnchored(int slot = 0) const;
@@ -144,6 +150,15 @@ public:
     float enemyFootY(int slot = 0) const;
     bool windowBreakInTriggered() const;
     bool brokenWindowGeometryActive() const;
+    struct WindowPaneInfo {
+        int index = 0;
+        iron::Vec3 center{};
+        iron::Vec3 inward{};
+        float halfWidth = 0.f;
+        float halfHeight = 0.f;
+        bool broken = false;
+    };
+    std::vector<WindowPaneInfo> breakableWindows() const;
     float windowAmbushChanceForCurrentRoom() const;
     bool triggerWindowBreakInAmbush();
     bool windowAmbushBreaching() const;
@@ -185,6 +200,12 @@ public:
     float soundGain() const;
     MenuAction takeMenuAction();
     std::vector<MenuAction> menuRows() const;
+    int menuRowIndex(MenuAction action) const;
+    std::optional<iron::Vec3> menuRowWorldPosition(MenuAction action) const;
+    bool resetSaveConfirmArmed() const;
+    bool pendingSaveReset() const;
+    bool consumePendingSaveReset();
+    void performSaveReset();
     void menuFeedback(std::string text);
     void finishRoomSetup();
     void startDungeon(uint32_t seed,float width,float depth,int chamber=0,
@@ -230,6 +251,8 @@ public:
     iron::Vec3 dollHolsterPosition(int hand) const;
     iron::Vec3 ammoPocketPosition(Ammo type) const;
     iron::Vec3 grimoirePosition() const;
+    hands::Pose grimoirePose() const;
+    bool grimoireDocked() const;
     bool grimoireOpen() const;
     float grimoireOpenProgress() const;
     bool usesPsxGrimoire() const;
@@ -251,6 +274,7 @@ public:
     iron::Vec3 shoulderPosition(int hand) const;
     iron::Vec3 skinCondition() const;
     int targetHealth() const;
+    int targetMaxHealth() const;
     int playerHealth() const;
     int playerMaxHealth() const;
     bool swarmBannerActive() const;
@@ -374,6 +398,8 @@ public:
 
     // Volumetric light & PSX/Saturn pure-asset inspection
     size_t dynamicVolumetricVertexCount() const;
+    size_t activeMeleeEyeGlintCount() const;
+    bool enemyMeleeEyeGlintActive(int slot = 0) const;
     size_t legacyAssetDrawsLastFrame() const;
     bool psxCityStorageChestLoaded() const;
     float cityStorageChestOpenProgress() const;
@@ -381,6 +407,10 @@ public:
     bool psxPlayerArmsLoaded() const;
     std::optional<iron::Vec3> psxPlayerArmSurfaceCentroid(int side, std::string_view surfaceName) const;
     bool usesPsxPaperDoll() const;
+    bool psxHolstersLoaded() const;
+    size_t psxHolsterCount() const;
+    std::string hipHolsterModelId(int hand) const;
+    std::string dollHolsterModelId(int hand) const;
 
     // Secondary entry/exit confirmation, persistent floor map, atmospheric death screen,
     // sword edge-alignment, thrown blade tracking, and progressive per-floor difficulty inspection.

@@ -725,8 +725,8 @@ public:
             fixture(kind,a+up*.20f,{0,-1,0});
             const Vec3 haloCol=ember?Vec3{1.0f,.46f,.16f}:
                 kind==FixtureKind::Gas?Vec3{.36f,.94f,.80f}:Vec3{1.0f,.84f,.50f};
-            // Centered 360-degree radial volumetric glow halo around the glass lantern cage (zero downward beam).
-            volumetricHalo(a+up*.185f,.62f,haloCol*.90f);
+            // Compact Saturn/PSX tight flame-core corona centered inside the glass lantern cage (zero room haze).
+            volumetricHalo(a+up*.185f,.235f,haloCol*.92f);
         }
     }
     void skyline(float distance,float shift,int seed) {
@@ -2465,11 +2465,11 @@ inline void corridorShell(Workshop& w,const dungeon::DungeonRoom& room,Vec3 lo,V
         w.shaft(lamp+up*.12f,lamp+up*.17f,.064f,.021f,trim,6);
         const auto kind=room.level==2||room.level==7?FixtureKind::Ember:room.level==3?FixtureKind::Gas:FixtureKind::Sconce;
         w.fixture(kind,lamp+up*.06f,inward-up*.35f);
-        // Centered 360-degree radial volumetric haze halo around every indoor wall gas sconce / ember lamp.
+        // Compact Saturn/PSX tight flame-core corona centered on every indoor wall gas sconce / ember lamp.
         const Vec3 sconceCol=kind==FixtureKind::Ember?Vec3{1.0f,.46f,.16f}
                             :kind==FixtureKind::Gas?Vec3{.36f,.94f,.80f}
                             :Vec3{1.0f,.84f,.50f};
-        w.volumetricHalo(lamp+up*.06f+inward*.03f,.54f,sconceCol*.88f);
+        w.volumetricHalo(lamp+up*.06f+inward*.03f,.21f,sconceCol*.92f);
     }
 }
 
@@ -3995,7 +3995,7 @@ inline void drawBossArenaArchitecture(Workshop& w,const dungeon::DungeonRoom& ro
         }
         w.hoop(cL+up*.018f,across,depth,maxR+.16f,.045f,shardGlow,12);
         if(eruptPulse>.22f){
-            w.volumetricHalo(cL+up*(.45f+eruptPulse*.55f),.48f,stageHaloCol*(.68f+.26f*eruptPulse));
+            w.volumetricHalo(cL+up*(.45f+eruptPulse*.55f),.22f,stageHaloCol*(.72f+.26f*eruptPulse));
         }
     };
 
@@ -4103,8 +4103,8 @@ inline void drawBossArenaArchitecture(Workshop& w,const dungeon::DungeonRoom& ro
             if(stage>=2){
                 w.shaft(cup+up*.09f,cup+up*.20f,.052f,0.f,goldGlow,5);
             }
-            const float haloR=(stage>=2)?.54f:.50f;
-            w.volumetricHalo(cup+up*.18f,haloR,stageHaloCol*.92f);
+            const float haloR=(stage>=2)?.23f:.21f;
+            w.volumetricHalo(cup+up*.18f,haloR,stageHaloCol*.94f);
             w.fixture(FixtureKind::Ember,cup+up*.14f,toCenter);
         }
 
@@ -4198,8 +4198,8 @@ inline void drawBossArenaArchitecture(Workshop& w,const dungeon::DungeonRoom& ro
     }
     const auto lightKind=(stage>=1 || room.level==2 || room.level==7)?FixtureKind::Ember:room.level==3?FixtureKind::Gas:FixtureKind::Sconce;
     w.fixture(lightKind,wheelCenter-up*.06f,{0,-1,0});
-    // Soft 360-degree omnidirectional radial glow halo enveloping the chandelier candle ring (zero downward cone).
-    const Vec3 chandExt=(stage>=2)?Vec3{wheelR*1.48f,1.06f,wheelR*1.48f}:Vec3{wheelR*1.45f,.96f,wheelR*1.45f};
+    // Compact tight flame-core corona hugging the chandelier candle ring (zero broad room haze).
+    const Vec3 chandExt=(stage>=2)?Vec3{wheelR*.56f,.36f,wheelR*.56f}:Vec3{wheelR*.54f,.34f,wheelR*.54f};
     w.volumetricHalo(wheelCenter+up*.16f,chandExt,stageHaloCol*.94f);
 
     // 4. Evolving ceremonial inlaid floor battle ring around the boss center:
@@ -4277,7 +4277,7 @@ inline void drawBossDescentGate(Workshop& w,const dungeon::DungeonRoom& room,int
         w.shaft(cup+up*.06f,cup+up*.09f,.120f,.120f,brass,6);
         w.shaft(cup+up*.09f,cup+up*.26f,.082f,0.f,brazierFlame,6);
         const Vec3 bCol=room.bossGateSealed?Vec3{1.0f,.30f,.16f}:Vec3{.38f,.96f,.84f};
-        w.volumetricHalo(cup+up*.18f,.52f,bCol*.88f);
+        w.volumetricHalo(cup+up*.18f,.22f,bCol*.92f);
     }
     w.fixture(room.bossGateSealed?FixtureKind::Ember:FixtureKind::Sconce,
               pt(0.f,1.88f,-.24f),out*-1.f-up*.25f);

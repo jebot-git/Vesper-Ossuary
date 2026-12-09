@@ -6,6 +6,7 @@
 // bleeding/burn/shock timers, detached limb physics, and multi-enemy encounter state.
 
 #include "ammunition.hpp"
+#include "simulation.hpp"
 #include "xr_hands.hpp"
 #include <algorithm>
 #include <array>
@@ -2591,6 +2592,194 @@ inline EnemyProjectileStyle classifyEnemyProjectile(std::string_view primaryId,
     if (damageTypeName == "poison") return EnemyProjectileStyle::Bile;
     if (damageTypeName == "magic" || damageTypeName == "fire") return EnemyProjectileStyle::Magic;
     return EnemyProjectileStyle::RangedWeapon;
+}
+
+// ---------------------------------------------------------------------------
+// 8. Bloody Pulsating Directional Wound-Like Scar Guide Helpers (glow == 16)
+// ---------------------------------------------------------------------------
+
+// Dedicated material/glow tag rendered by `controls_gl.hpp` on standard alpha-blended
+// unlit batches (`architecture == 0 && painted == 0`, e.g. `meleeCueBatch`).
+inline constexpr float kWoundScarGlowTag     = 16.f;
+inline constexpr float kWoundScarTroughAlpha = 0.34f; // Heartbeat trough (Phase B) target ceiling (~0.28..0.36)
+inline constexpr float kWoundScarMaxAlpha    = 0.80f; // Heartbeat peak (Phase A) ceiling (~0.72..0.82)
+
+struct WoundScarStyle {
+    Vec3 baseColor{0.92f, 0.09f, 0.07f}; // Vivid arterial blood-crimson wound hue
+    float halfLengthM = 0.130f;          // Half-span along cut direction (full scar ~26 cm)
+    float halfWidthM  = 0.029f;          // Transverse ribbon half-width (~5.8 cm feathered envelope)
+    float curveAmpM   = 0.014f;          // Organic arch / S-bend amplitude (zero straight ruler bars)
+    int segments      = 10;              // Smooth curved strip segments (60 verts per guide)
+    float phaseSeed   = 0.f;             // Per-zone curvature phase offset
+};
+
+// Canonical directional cut vector (entry u=0 -> exit u=1) perpendicular to the
+// anatomical cutting-plane normal, projected cleanly into viewer-facing space so
+// the slash direction reads clearly from any flanking angle.
+inline Vec3 woundScarCutDirection(Vec3 planeNormalWorld,
+                                  Vec3 viewerForward,
+                                  Vec3 viewerRight,
+                                  Vec3 viewerUp,
+                                  HitZone zone) noexcept {
+    const Vec3 n = iron::unit(planeNormalWorld, {0.f, 1.f, 0.f});
+    Vec3 tangent = iron::cross(viewerForward, n);
+    if (iron::length(tangent) < 0.08f) {
+        tangent = iron::cross(viewerUp, n);
+    }
+    tangent = iron::unit(tangent, viewerRight);
+    // Consistent ergonomic VR slash direction (entry u=0 -> exit u=1):
+    // - Arms: top-down / diagonal cleave bias (natural limb-severing chop)
+    // - HeadBell / LegsStilts / CoreSeal: left-to-right sweep across viewer space
+    if (zone == HitZone::WeaponArm || zone == HitZone::OffhandArm) {
+        const float upDot = iron::dot(tangent, viewerUp);
+        if (upDot > 0.15f) tangent = tangent * -1.f;
+        else if (std::abs(upDot) <= 0.15f && iron::dot(tangent, viewerRight) < 0.f)
+            tangent = tangent * -1.f;
+    } else {
+        if (iron::dot(tangent, viewerRight) < 0.f) tangent = tangent * -1.f;
+    }
+    return tangent;
+}
+
+// Rich, readable arterial-blood wound-scar palette & proportions per anatomical zone
+// (deep arterial blood-crimson outer bruise -> wet-blood scarlet/vermilion core;
+// viridian-tinted when bile-softened; zero neon arcade bars and zero glowing circles).
+inline WoundScarStyle woundScarStyleFor(HitZone zone,
+                                        float integrityFrac,
+                                        bool exposed,
+                                        bool bileSoftened,
+                                        bool seamRevealed,
+                                        bool coupDeGrace,
+                                        bool telegraphHot = false) noexcept {
+    const float damaged = 1.f - std::clamp(integrityFrac, 0.f, 1.f);
+    WoundScarStyle s{};
+    s.phaseSeed = static_cast<float>(static_cast<int>(zone)) * 1.6180339f;
+    switch (zone) {
+        case HitZone::HeadBell:
+            s.baseColor   = {0.92f, 0.11f, 0.07f}; // Vivid arterial crimson cranial cleft
+            s.halfLengthM = 0.125f + 0.020f * damaged;
+            s.halfWidthM  = 0.028f + 0.006f * damaged;
+            break;
+        case HitZone::WeaponArm:
+        case HitZone::OffhandArm:
+            s.baseColor   = {0.95f, 0.09f, 0.07f}; // Wet arterial blood / torn-tendon scarlet
+            s.halfLengthM = 0.132f + 0.022f * damaged;
+            s.halfWidthM  = 0.030f + 0.006f * damaged;
+            break;
+        case HitZone::LegsStilts:
+            s.baseColor   = {0.90f, 0.11f, 0.07f}; // Deep arterial hamstring gash
+            s.halfLengthM = 0.135f + 0.022f * damaged;
+            s.halfWidthM  = 0.029f + 0.006f * damaged;
+            break;
+        case HitZone::CoreSeal:
+        default:
+            if (coupDeGrace) {
+                s.baseColor   = {1.00f, 0.15f, 0.09f};
+                s.halfLengthM = 0.150f;
+                s.halfWidthM  = 0.034f;
+            } else if (seamRevealed || exposed) {
+                s.baseColor   = {0.98f, 0.13f, 0.09f};
+                s.halfLengthM = 0.142f;
+                s.halfWidthM  = 0.032f;
+            } else {
+                // Sealed chest seam: darker arterial crimson lesion
+                s.baseColor   = {0.76f, 0.07f, 0.06f};
+                s.halfLengthM = 0.104f;
+                s.halfWidthM  = 0.024f;
+            }
+            break;
+    }
+    if (bileSoftened) {
+        s.baseColor = {0.36f, 0.72f, 0.26f}; // Viridian-tinted bile-softened lesion
+    } else if (damaged > 0.45f) {
+        const float k = (damaged - 0.45f) / 0.55f;
+        s.baseColor = {
+            std::min(1.00f, s.baseColor.x + 0.08f * k),
+            std::min(0.16f, s.baseColor.y + 0.04f * k),
+            std::min(0.11f, s.baseColor.z + 0.02f * k),
+        };
+    }
+    if (telegraphHot) {
+        if (!bileSoftened) s.baseColor = {1.00f, 0.14f, 0.09f};
+        s.halfLengthM *= 1.14f;
+        s.halfWidthM  *= 1.16f;
+    }
+    return s;
+}
+
+// Emit an organic, gently arched, tapered wound-like scar ribbon into `mesh` (typically
+// `meshes[meleeCueBatch]`), conforming strictly to the `controls_gl.hpp` `glow == 16.f` contract:
+//   - `u` progresses strictly 0.0 -> 1.0 along `cutDirWorld` (cut entry -> cut exit)
+//   - `v` spans 0.0 -> 1.0 across the feathered wound width (0.5 = central incision cleft)
+//   - `textured == kWoundScarGlowTag` (16.f)
+inline void appendWoundScarRibbon(iron::WorldMesh& mesh,
+                                  Vec3 zonePos,
+                                  Vec3 cutDirWorld,
+                                  Vec3 viewerForward,
+                                  Vec3 viewerUp,
+                                  const WoundScarStyle& style) {
+    const int segs = std::clamp(style.segments, 4, 24);
+    const Vec3 dir = iron::unit(cutDirWorld, {1.f, 0.f, 0.f});
+    Vec3 perp = iron::cross(viewerForward, dir);
+    if (iron::length(perp) < 0.08f) {
+        perp = iron::cross(viewerUp, dir);
+    }
+    perp = iron::unit(perp, viewerUp);
+
+    const float halfLen = std::max(0.03f, style.halfLengthM);
+    const float halfW   = std::max(0.008f, style.halfWidthM);
+    const float archAmp = style.curveAmpM;
+
+    auto sampleCenter = [&](float u) -> Vec3 {
+        const float s = (u - 0.5f) * 2.f;
+        const float arch = std::sin(u * iron::pi) * archAmp * 0.75f
+                         + std::sin(u * 2.f * iron::pi + style.phaseSeed) * archAmp * 0.35f;
+        return zonePos + dir * (s * halfLen) + perp * arch;
+    };
+
+    auto sampleHalfWidth = [&](float u) -> float {
+        const float env = std::sin(std::clamp(u, 0.f, 1.f) * iron::pi);
+        const float belly = 0.30f + 0.70f * std::pow(std::max(0.f, env), 0.55f);
+        const float ripple = 1.f + 0.10f * std::sin(u * 9.42478f + style.phaseSeed);
+        return halfW * belly * ripple;
+    };
+
+    for (int i = 0; i < segs; ++i) {
+        const float u0 = static_cast<float>(i) / static_cast<float>(segs);
+        const float u1 = static_cast<float>(i + 1) / static_cast<float>(segs);
+        const Vec3 c0 = sampleCenter(u0);
+        const Vec3 c1 = sampleCenter(u1);
+        const float w0 = sampleHalfWidth(u0);
+        const float w1 = sampleHalfWidth(u1);
+
+        const iron::WorldVertex a0{c0 - perp * w0, style.baseColor, u0, 0.f, kWoundScarGlowTag};
+        const iron::WorldVertex b0{c0 + perp * w0, style.baseColor, u0, 1.f, kWoundScarGlowTag};
+        const iron::WorldVertex a1{c1 - perp * w1, style.baseColor, u1, 0.f, kWoundScarGlowTag};
+        const iron::WorldVertex b1{c1 + perp * w1, style.baseColor, u1, 1.f, kWoundScarGlowTag};
+        mesh.push_back(a0); mesh.push_back(a1); mesh.push_back(b1);
+        mesh.push_back(a0); mesh.push_back(b1); mesh.push_back(b0);
+    }
+}
+
+// Convenience all-in-one zone scar guide emitter matching `drawSurgicalOverlay()` inputs.
+inline void appendSurgicalWoundScarGuide(iron::WorldMesh& mesh,
+                                         Vec3 zonePos,
+                                         Vec3 planeNormalWorld,
+                                         Vec3 viewerForward,
+                                         Vec3 viewerRight,
+                                         Vec3 viewerUp,
+                                         HitZone zone,
+                                         float integrityFrac,
+                                         bool exposed,
+                                         bool bileSoftened,
+                                         bool seamRevealed,
+                                         bool coupDeGrace,
+                                         bool telegraphHot = false) {
+    const Vec3 cutDir = woundScarCutDirection(
+        planeNormalWorld, viewerForward, viewerRight, viewerUp, zone);
+    const WoundScarStyle style = woundScarStyleFor(
+        zone, integrityFrac, exposed, bileSoftened, seamRevealed, coupDeGrace, telegraphHot);
+    appendWoundScarRibbon(mesh, zonePos, cutDir, viewerForward, viewerUp, style);
 }
 
 } // namespace vesper::vr::surgical

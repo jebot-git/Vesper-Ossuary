@@ -416,6 +416,112 @@ void polearmContracts(const std::filesystem::path& root){
         require(bag.repair(id,Kind::Weapon) && actor.bladeCondition(1)==100,"polearm station repair failed");
     }
 }
+void holsterInvariants(const std::filesystem::path& root){
+    Balance balance(root);
+    Adventurer actor(balance);
+    Inventory bag(root,actor);
+    require(!bag.hasDuplicateSlots(),"fresh inventory reported duplicate slots");
+    const auto w0=bag.spawn("sainted_sabre",{0,0,0});
+    const auto w1=bag.spawn("baroness_glass",{0,0,0});
+    const auto w2=bag.spawn("bone_ladder",{0,0,0});
+    require(bag.move(w0,{Place::Hip,0}) && bag.holsterWeaponCount()==1 && bag.activeWeaponCount()==1,
+            "first holster weapon count mismatch");
+    require(bag.freeHolsterSlot().has_value() && *bag.freeHolsterSlot()==1,"expected hip slot 1 free");
+    require(bag.move(w1,{Place::Hip,1}) && bag.holsterWeaponCount()==2 && bag.activeWeaponCount()==2,
+            "second holster weapon count mismatch");
+    require(!bag.freeHolsterSlot().has_value(),"both holsters occupied must report no free slot");
+    require(bag.countAt(Place::Hip,0)==1 && bag.countAt(Place::Hip,1)==1 && !bag.hasDuplicateSlots(),
+            "single-occupancy holster invariant failed");
+    // Attempting to restore duplicate holster entries MUST throw!
+    auto bad=bag.save();
+    bad["items"].push_back({{"id",w2+10},{"key","twilight_shear"},{"place","hip"},{"slot",0},{"position",{0,0,0}}});
+    bool rejectedDuplicate=false;
+    try{bag.restore(bad);}catch(const std::invalid_argument&){rejectedDuplicate=true;}
+    require(rejectedDuplicate,"restore() failed to reject duplicate holster slot");
+    require(!bag.hasDuplicateSlots() && bag.holsterWeaponCount()==2,"rejected restore corrupted holsters");
+    // Clean erase frees holster cleanly and updates active weapon count.
+    require(bag.erase(w0) && bag.holsterWeaponCount()==1 && bag.freeHolsterSlot()==0 && !bag.hasDuplicateSlots(),
+            "erase() did not cleanly free holster slot");
+    require(bag.move(w2,{Place::Hand,1}) && bag.activeWeaponCount()==2 && bag.freeHolsterSlot()==0,
+            "held weapon with 1 free holster invariant failed");
+    require(bag.move(w2,{Place::Hip,0}) && bag.at(Place::Hand,1)==0 && bag.at(Place::Hip,0)==w2,
+            "stowing held weapon into free holster failed");
+}
+void dualWieldContracts(const std::filesystem::path& root){
+    Balance balance(root);
+    // 1. Dual 1H swords (identical keys AND mixed keys) wield, swing, and persist independently.
+    {
+        Adventurer actor(balance);
+        Inventory bag(root,actor);
+        const auto s0=bag.spawn("sainted_sabre",{0,0,0});
+        const auto s1=bag.spawn("sainted_sabre",{0,0,0});
+        require(bag.move(s0,{Place::Hand,0}) && bag.move(s1,{Place::Hand,1}),
+                "dual-wielding two identical 1H swords failed");
+        require(actor.weapon(0)=="sainted_sabre" && actor.weapon(1)=="sainted_sabre" &&
+                !bag.items().at(s0).carriedOnly && !bag.items().at(s1).carriedOnly,
+                "dual identical 1H swords did not sync to both active hands");
+        bag.abrade(s0,30);
+        require(actor.bladeCondition(0)==70 && actor.bladeCondition(1)==100,
+                "dual swords did not maintain independent blade durability");
+        const auto saved=bag.save();
+        bag.restore(saved);
+        require(bag.save()==saved && actor.weapon(0)=="sainted_sabre" && actor.weapon(1)=="sainted_sabre",
+                "dual swords save/restore round-trip failed");
+        Encounter foe(actor,"warden");
+        const auto h0=foe.hit(foe.begin(0,"strike"));
+        const auto h1=foe.hit(foe.begin(1,"strike"));
+        require(h0.guardLoss>0 && h1.guardLoss>0,
+                "both dual-wielded 1H swords must deal independent melee impact");
+        const auto rapier=bag.spawn("hourhand_rapier",{0,0,0});
+        require(bag.move(s1,{Place::Hip,1}) && bag.move(rapier,{Place::Hand,1}),
+                "dual-wielding mixed 1H swords failed");
+        require(actor.weapon(0)=="sainted_sabre" && actor.weapon(1)=="hourhand_rapier",
+                "mixed dual 1H swords did not sync independently");
+    }
+    // 2. Dual pistols (identical keys AND mixed keys) fire, track cylinders, and stow independently.
+    {
+        Adventurer actor(balance);
+        Inventory bag(root,actor);
+        const auto p0=bag.spawn("baroness_glass",{0,0,0});
+        const auto p1=bag.spawn("sigil_fingers",{0,0,0});
+        require(bag.move(p0,{Place::Hand,0}) && bag.move(p1,{Place::Hand,1}),
+                "dual-wielding two pistols failed");
+        require(actor.weapon(0)=="baroness_glass" && actor.weapon(1)=="sigil_fingers" &&
+                !bag.items().at(p0).carriedOnly && !bag.items().at(p1).carriedOnly,
+                "dual pistols did not sync to both active hands");
+        bag.discharge(p0);
+        require(!bag.items().at(p0).chambered && bag.items().at(p0).spent==1 &&
+                bag.items().at(p1).chambered && bag.items().at(p1).spent==0,
+                "discharging left pistol leaked state into right pistol");
+        bag.openFeed(p0);
+        require(bag.items().at(p0).breechOpen && !bag.items().at(p1).breechOpen &&
+                bag.seatFromPouch(p0,Ammo::Plain,true),
+                "loading left pistol cylinder failed or leaked to right pistol");
+        bag.closeFeed(p0);
+        require(bag.cock(p0) && bag.items().at(p0).chambered,"re-cocking left dual pistol failed");
+        bag.discharge(p1);
+        require(!bag.items().at(p1).chambered && bag.items().at(p1).spent==1 && bag.items().at(p0).chambered,
+                "discharging right pistol leaked state into left pistol");
+        const auto saved=bag.save();
+        bag.restore(saved);
+        require(bag.save()==saved && actor.weapon(0)=="baroness_glass" && actor.weapon(1)=="sigil_fingers",
+                "dual pistols save/restore round-trip failed");
+        require(bag.move(p0,{Place::Hip,0}) && bag.move(p1,{Place::Hip,1}) &&
+                bag.at(Place::Hip,0)==p0 && bag.at(Place::Hip,1)==p1,
+                "stowing dual pistols into both hip holsters failed");
+    }
+    // 3. 2H weapons still strictly obey 2H grip rules (cannot dual-wield alongside a 1H weapon).
+    {
+        Adventurer actor(balance);
+        Inventory bag(root,actor);
+        const auto rifle=bag.spawn("dolmen_oracle",{0,0,0});
+        const auto pistol=bag.spawn("baroness_glass",{0,0,0});
+        require(bag.move(rifle,{Place::Hand,1}),"equip 2H rifle failed");
+        require(!bag.move(pistol,{Place::Hand,0}),"2H rifle must reject simultaneous 1H pistol equip");
+        require(bag.pickUp(pistol,0) && bag.items().at(pistol).carriedOnly && actor.weapon(0).empty(),
+                "picking up pistol while holding 2H rifle must fall back cleanly to carriedOnly");
+    }
+}
 
 }
 int main(int argc,char** argv) try {
@@ -426,6 +532,8 @@ int main(int argc,char** argv) try {
     pistolContracts(argv[1]);
     rifleContracts(argv[1]);
     polearmContracts(argv[1]);
+    holsterInvariants(argv[1]);
+    dualWieldContracts(argv[1]);
     capacity(argv[1]);
     carriedLoad(argv[1]);
     provisions(argv[1]);

@@ -130,6 +130,48 @@ public:
             if (item.location.place==place && item.location.slot==slot) return id;
         return 0;
     }
+    size_t countAt(Place place,int slot) const {
+        size_t n=0;
+        for (const auto& [id,item]:objects)
+            if (item.location.place==place && item.location.slot==slot) ++n;
+        return n;
+    }
+    bool hasDuplicateSlots() const {
+        std::set<std::pair<Place,int>> seen;
+        for (const auto& [id,item]:objects) {
+            const auto& loc=item.location;
+            if (!fits(definition(item.key),loc)) return true;
+            if (loc.place!=Place::Ground && !seen.emplace(loc.place,loc.slot).second) return true;
+        }
+        return false;
+    }
+    int holsterWeaponCount() const {
+        int n=0;
+        for (const auto& [id,item]:objects)
+            if (item.location.place==Place::Hip) ++n;
+        return n;
+    }
+    int activeWeaponCount() const {
+        int n=0;
+        for (const auto& [id,item]:objects) {
+            const auto& loc=item.location;
+            if (loc.place==Place::Hip) ++n;
+            else if (loc.place==Place::Hand && definition(item.key).kind==Kind::Weapon && !item.carriedOnly) ++n;
+        }
+        return n;
+    }
+    std::optional<int> freeHolsterSlot() const {
+        for (int s=0;s<2;++s) if (!at(Place::Hip,s)) return s;
+        return {};
+    }
+    bool erase(uint64_t id) {
+        const auto found=objects.find(id);
+        if (found==objects.end()) return false;
+        const std::array oldHands={at(Place::Hand,0),at(Place::Hand,1)};
+        objects.erase(found);
+        syncEquipment(player,objects,oldHands);
+        return true;
+    }
     std::string chestEquipment(uint32_t roll,bool armour) const {
         const auto kind=armour?Kind::Armour:Kind::Weapon;
         // Keep each equipment class equally likely despite the four separate

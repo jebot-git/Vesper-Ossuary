@@ -240,7 +240,7 @@ inline std::optional<Vec3> boltContact(Vec3 from,Vec3 to,float boltRadius,
             return {};
         };
         if(auto c=contact((a+b)*.5f,tip,faceRadius))return c;
-        if(auto c=contact(a,b,.035f))return c;
+        if(auto c=contact(a,b,std::max(.035f,faceRadius)))return c;
     }
     return {};
 }

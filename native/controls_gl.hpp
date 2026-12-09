@@ -93,6 +93,14 @@ inline ControlsShaderSources buildControlsShaderSources(bool gles,int study,int 
                 illumination=vec3(0);
                 return;
             }
+            if(painted==0 && architecture==0 && abs(material-16.)<.5){
+                illumination=vec3(0);
+                return;
+            }
+            if((painted==9 || painted==0) && architecture==0 && abs(material-17.)<.5){
+                illumination=vec3(0);
+                return;
+            }
             if(dungeon==0){
                 illumination=vec3(.70+.30*abs(dot(normal,normalize(vec3(-.4,.8,.5)))));
                 return;
@@ -319,7 +327,7 @@ inline ControlsShaderSources buildControlsShaderSources(bool gles,int study,int 
                 // jamb and all source geometry before that plane keep depth.
                 if((vistaPass==1 && owner>=0) || (vistaPass>=2 && owner!=vistaPass-2))discard;
             }
-            if(windowPass!=0 && !(glow>=12.5 && glow<=15.5)){
+            if(windowPass!=0 && !(glow>=12.5 && glow<=15.5) && !(architecture==0 && (painted==9 || painted==0) && abs(glow-17.)<.5)){
                 bool inWin=false;
                 for(int i=0;i<4;++i){
                     if(i>=windowCount)break;
@@ -335,7 +343,7 @@ inline ControlsShaderSources buildControlsShaderSources(bool gles,int study,int 
             if(glow>=12.5 && glow<=15.5){
                 // Dedicated volumetric light pass:
                 //   glow == 13 : Directional gothic window god-ray shaft (weather & lightning reactive)
-                //   glow == 14 : Omnidirectional 360-deg radial volumetric glow halo (zero directional beams)
+                //   glow == 14 : Crisp Saturn/PSX tight flame-core corona + subtle ember flecks (zero room haze)
                 //   glow == 15 : Spectral / Return Portal / Tombstone vertical light aura
                 // Immune to uRoomLightScale dark-room crushing and windowPass indoor discard.
                 bool isWindowBeam=glow<13.5;
@@ -350,32 +358,47 @@ inline ControlsShaderSources buildControlsShaderSources(bool gles,int study,int 
                 float maxAlpha=.62;
                 float coreBoost=0.;
                 if(!isWindowBeam && !isSpectralBeam){
-                    // Omnidirectional 360-degree radial volumetric haze halo centered at uv = (0.5, 0.5).
-                    // Smooth Gaussian/cubic radial falloff hits exact 0.0 at r = 0.5 (inscribed circle)
-                    // so quad borders & corners are 100% invisible from every 3D viewing angle.
-                    float rDist=length(uv-vec2(.5))*2.;
-                    if(rDist>=1.)discard;
-                    float uEdge=1.-rDist;
-                    float edgeMask=uEdge*uEdge*(3.-2.*uEdge);
-                    float coreGlow=exp(-rDist*rDist*6.8);
-                    float outerHaze=exp(-rDist*rDist*2.1)*.56;
-                    float radialFalloff=(coreGlow+outerHaze)*edgeMask;
-                    // Spherical-5-design isotropic view softness (6 icosahedral planes sum to ~1.70
-                    // across all 3D angles, while edge-on planes vanish smoothly as ndotv^2.5 -> 0).
+                    // Crisp Saturn/PSX tight flame-core corona + delicate 4-point star glint
+                    // + 3 tiny rising ember flecks centered at uv = (0.5, 0.5).
+                    // Zero broad milky fog skirt: steep quartic/Gaussian core drops cleanly to 0.0
+                    // well before quad edges so lamps glow crisply without hazing the room.
+                    vec2 p=(uv-vec2(.5))*2.;
+                    float rDist=length(p);
+                    if(rDist>=.88)discard;
+                    float outerCut=smoothstep(.88,.48,rDist);
+                    float coreTight=exp(-rDist*rDist*11.5);
+                    float innerHalo=exp(-rDist*rDist*5.2)*.34;
+                    // Crisp thin 4-point Saturn/PSX star glint extending cleanly past the glass cage.
+                    float armH=exp(-abs(p.y)*22.)*exp(-abs(p.x)*4.8);
+                    float armV=exp(-abs(p.x)*22.)*exp(-abs(p.y)*4.8);
+                    float starGlint=(armH+armV)*.46*smoothstep(.76,.14,rDist);
+                    // 3 tiny crisp rising warm ember flecks near the flame (continuous phase, zero seams).
+                    float lampPhase=point.x*.85+point.z*1.15+point.y*.65;
+                    float tFlame=mistClock*2.85714286;
+                    float emberSum=0.;
+                    for(int k=0;k<3;++k){
+                        float fk=float(k);
+                        float age=fract(tFlame*(.26+.07*fk)+lampPhase*.19+fk*.3333);
+                        vec2 ePos=vec2(
+                            (.18+.09*fk)*sin(age*6.2831853+lampPhase+fk*2.1),
+                            .04+age*.66
+                        );
+                        vec2 dE=p-ePos;
+                        float sparkLife=smoothstep(0.,.14,age)*smoothstep(1.,.65,age);
+                        emberSum+=exp(-dot(dE,dE)*620.)*sparkLife;
+                    }
+                    emberSum*=smoothstep(.84,.42,rDist);
+                    // Spherical-5-design isotropic view softness (6 icosahedral planes stay
+                    // uniform across all 3D angles while edge-on planes vanish smoothly).
                     float viewSoft=pow(clamp(ndotv,0.,1.),2.5);
-                    // Near-eye comfort fade so holding a Pilgrim Lantern near the VR headset stays silky.
-                    float eyeFade=smoothstep(.07,.36,viewDist);
-                    // Subtle warm flame breathing + fine floating embers/dust inside the haze sphere.
-                    vec3 motePos=point*vec3(5.2,4.6,5.2)+vec3(mistClock*.16,-mistClock*.34,-mistClock*.12);
-                    float waveA=sin(motePos.x*1.9+sin(motePos.z*1.4+mistClock*.45));
-                    float waveB=sin(motePos.y*2.2-cos(motePos.x*1.6-mistClock*.38));
-                    float waveC=sin(motePos.z*1.8+sin(motePos.y*1.5+mistClock*.32));
-                    float moteSpark=pow(clamp(.5+.5*waveA*waveB*waveC,0.,1.),7.);
-                    float breathe=.92+.08*sin(mistClock*3.1+point.x*1.9+point.z*2.3);
-                    float dustMod=.90+.10*sin(point.y*4.-mistClock*1.4+point.x*2.1)+.36*moteSpark*(1.-rDist*.65);
-                    intensity=radialFalloff*viewSoft*eyeFade*breathe*dustMod*.22;
-                    maxAlpha=.34;
-                    coreBoost=coreGlow;
+                    // Gentle near-eye comfort fade when a lantern is brought right against the VR lens.
+                    float eyeFade=smoothstep(.05,.22,viewDist);
+                    // Subtle living flame breathing flicker.
+                    float breathe=.90+.10*sin(tFlame*4.2+lampPhase*3.1+sin(tFlame*1.9+lampPhase));
+                    float coronaShape=(coreTight*.88+innerHalo+starGlint+emberSum*.72)*outerCut;
+                    intensity=coronaShape*viewSoft*eyeFade*breathe*.78;
+                    maxAlpha=.62;
+                    coreBoost=clamp(coreTight+starGlint*.45+emberSum*.55,0.,1.);
                 }else{
                     // Smooth view-angle Fresnel edge falloff removes hard polygon knife-edges
                     // on closed frustums/cylinders and softens grazing crossed planes.
@@ -417,10 +440,132 @@ inline ControlsShaderSources buildControlsShaderSources(bool gles,int study,int 
                 float distSoft=exp(-max(0.,viewDist-14.)*.06);
                 float alpha=clamp(intensity*distSoft,0.,maxAlpha);
                 if(alpha<.004)discard;
+                vec3 coronaCol=mix(beamCol,vec3(1.,.96,.84),clamp(coreBoost*.58,0.,.58));
                 vec3 litBeam=isWindowBeam
                     ? beamCol*(.55+.35*intensity)
-                    : (isSpectralBeam ? beamCol*(.66+.55*intensity) : beamCol*(.72+.42*coreBoost));
+                    : (isSpectralBeam ? beamCol*(.66+.55*intensity) : coronaCol*(.94+.42*coreBoost));
                 vec3 display=applyBulletTimeGrade(pow(clamp(litBeam,0.,1.),vec3(1./2.2)),uDesaturate*.75,true);
+                frag=vec4(display,alpha);
+                return;
+            }
+            if(architecture==0 && (painted==9 || painted==0) && abs(glow-17.)<.5){
+                // Pronounced single-eye expanding crimson anime/JRPG star flare for enemy melee telegraphs.
+                // Rendered in the unlit additive volumetricBatch pass (SRC_ALPHA, ONE, glDepthMask(GL_FALSE)):
+                //   - Intense pinpoint scarlet-hot core + razor-sharp tapering horizontal & vertical spikes
+                //     + delicate 45-deg diagonal glint ticks centered at uv = (0.5, 0.5).
+                //   - Smooth taper to zero before quad edges (no edge clipping, no circular ring,
+                //     no milky room haze, no fire embers).
+                //   - Crisp anime sparkle shimmer from mistClock; peak opacity up to 0.88 scaled cleanly
+                //     by vertex color intensity so early windup starts subtle and peaks in the parry window.
+                vec2 p=(uv-vec2(.5))*2.;
+                float dx=p.x;
+                float dy=p.y;
+                float r2=dx*dx+dy*dy;
+                float r=sqrt(r2);
+                if(r>=.98)discard;
+                float outerCut=smoothstep(.98,.72,r);
+                float tGlint=mistClock*2.85714286;
+                float phase=point.x*1.7+point.y*2.3+point.z*1.3;
+                float flashWave=.5+.5*sin(tGlint*18.5+phase);
+                float flashSnap=flashWave*flashWave*flashWave;
+                float shimmer=.88+.18*flashSnap;
+                float diagAng=.055*sin(tGlint*15.0+phase);
+                float ca=cos(diagAng);
+                float sa=sin(diagAng);
+                vec2 dp=vec2(dx*ca-dy*sa,dx*sa+dy*ca);
+                float d1=abs(dp.x+dp.y)*.70710678;
+                float d2=abs(dp.x-dp.y)*.70710678;
+                float core=exp(-r2*55.0);
+                float streakH=exp(-dy*dy*320.0-dx*dx*2.4)*1.15;
+                float streakV=exp(-dx*dx*320.0-dy*dy*3.6)*.92;
+                float diag1=exp(-d1*d1*420.0-d2*d2*18.0)*.42;
+                float diag2=exp(-d2*d2*420.0-d1*d1*18.0)*.42;
+                float diagSpark=.88+.24*flashSnap;
+                float shape=(core*1.10+streakH+streakV+(diag1+diag2)*diagSpark)*outerCut;
+                float starMask=clamp(shape,0.,1.);
+                float tintStrength=clamp(max(tint.r,max(tint.g,tint.b)),0.,1.);
+                vec3 baseHue=tintStrength>1e-4?(tint/tintStrength):vec3(1.0,.08,.06);
+                float viewDist=length(eye-point);
+                float eyeFade=smoothstep(.06,.22,viewDist);
+                float distSoft=exp(-max(0.,viewDist-12.)*.15);
+                float alpha=clamp(starMask*shimmer*tintStrength*eyeFade*distSoft*.88,0.,.88);
+                if(alpha<.004)discard;
+                vec3 armCrimson=vec3(baseHue.r,baseHue.g*.58,baseHue.b*.52);
+                vec3 midCrimson=baseHue;
+                vec3 pinholeCol=vec3(1.0,.58,.44);
+                float innerBlend=clamp(core*.65+max(streakH,streakV)*.35,0.,1.);
+                float pinhole=smoothstep(.65,.96,core);
+                vec3 glintCol=mix(armCrimson,midCrimson,innerBlend);
+                glintCol=mix(glintCol,pinholeCol,pinhole)*(.86+.26*core);
+                vec3 display=applyBulletTimeGrade(pow(clamp(glintCol,0.,1.),vec3(1./2.2)),uDesaturate*.28,true);
+                frag=vec4(display,alpha);
+                return;
+            }
+            if(architecture==0 && painted==0 && abs(glow-16.)<.5){
+                // Rich, organic, bloody pulsating directional wound-like scar/gash guide
+                // for surgical dismemberment (drawn with standard alpha blend):
+                //   uv.x (u in [0, 1]) : strict cut direction from entry (0) -> exit (1)
+                //   uv.y (v in [0, 1]) : transverse across scar width (0.5 = central incision cleft)
+                //   tint               : arterial blood-crimson wound tint (or viridian when bile-softened)
+                float u=clamp(uv.x,0.,1.);
+                float vSigned=(uv.y-.5)*2.;
+                float taperProd=smoothstep(0.,.17,u)*smoothstep(1.,.79,u);
+                if(taperProd<=1e-4)discard;
+                float endTaper=pow(taperProd,.68);
+                float tSec=mistClock*2.85714286;
+                // Organic meandering scar fissure & uneven bruised tissue edges (zero flat solid bar).
+                float wobble=.14*sin(u*12.56637+.7)+.075*sin(u*28.27433-1.4);
+                float tissueRough=.84+.16*sin(u*37.7+vSigned*3.1)*cos(u*19.3-vSigned*2.4);
+                float dRaw=vSigned-wobble*endTaper;
+                float halfWidth=max(.04,endTaper*tissueRough*.86);
+                float dNorm=abs(dRaw)/halfWidth;
+                if(dNorm>=1.)discard;
+                float outerFeather=pow(max(0.,1.-dNorm),1.65);
+                float cleft=exp(-dNorm*dNorm*7.8)*endTaper;
+                float wetSheen=exp(-dNorm*dNorm*22.)*endTaper;
+                float grain=.88+.12*sin(u*62.83185+dRaw*14.);
+                // Slow biological lub-dub heartbeat pulsation (~48 BPM, seamless across mistClock wrap).
+                float beatPhase=fract(tSec*.79577472);
+                float dLub=(beatPhase-.16)/.085;
+                float lub=exp(-dLub*dLub);
+                float dDub=(beatPhase-.34)/.10;
+                float dub=.60*exp(-dDub*dDub);
+                float breath=.5+.5*sin(tSec*1.5);
+                float heartbeat=clamp(.14*breath+.86*max(lub,dub),0.,1.);
+                // Vivid travelling crimson cut-direction pulse moving strictly from u=0 (entry) -> u=1 (exit).
+                float flowHead=fract(tSec*.63661977);
+                float lag=fract(flowHead-u);
+                float flowSheen=smoothstep(0.,.045,lag)*exp(-lag*4.8)*endTaper;
+                // Crisp dark-red / scarlet directional suture & cut-flow chevrons (>>>) along +u.
+                float chevCoord=fract(u*5.5-abs(dRaw)*.65);
+                float chevLine=(1.-smoothstep(.045,.145,abs(chevCoord-.5)))
+                              *smoothstep(.07,.22,abs(dRaw))
+                              *smoothstep(.90,.38,dNorm)
+                              *smoothstep(.07,.19,u)*smoothstep(.95,.78,u);
+                // Directional wet-crimson exit accent near u=0.84 so frozen frames clearly read cut flow.
+                float dExit=(u-.84)/.072;
+                float exitAccent=exp(-dExit*dExit)*exp(-dNorm*dNorm*5.5)*.62;
+                // Deep arterial blood-crimson outer tissue bruise (0.55, 0.03, 0.03) pulsing up to
+                // vivid luminous wet-blood scarlet/vermilion core (1.0, 0.14, 0.09) at Phase A peak,
+                // relaxing to a fainter dark-crimson smoldering wound at Phase B trough.
+                float isBile=step(tint.x*1.1,tint.y);
+                vec3 bruiseBase=mix(vec3(.55,.03,.03),tint*vec3(.35,.55,.28),isBile);
+                vec3 smolderCore=mix(vec3(.58,.04,.035),tint*vec3(.38,.68,.30),isBile);
+                vec3 peakCore=mix(vec3(1.0,.14,.09),tint*vec3(.75,1.25,.65),isBile);
+                vec3 pulseBlood=mix(vec3(1.0,.22,.12),vec3(.65,1.0,.48),isBile);
+                vec3 darkWound=bruiseBase*mix(.50,1.0,heartbeat);
+                vec3 rawCore=mix(smolderCore,peakCore,heartbeat);
+                vec3 scarCol=mix(darkWound,rawCore,clamp(cleft*.88+.12,0.,1.));
+                scarCol=mix(scarCol,pulseBlood,clamp(wetSheen*.36*heartbeat+chevLine*.48+flowSheen*.76+exitAccent*.52,0.,.92));
+                scarCol*=grain;
+                // Readable against shadowed dungeon enemies: ~0.72..0.80 peak alpha at heartbeat peak (Phase A),
+                // dropping cleanly to ~0.28..0.34 at heartbeat trough (Phase B) for unmistakable lub-dub pulse.
+                float bodyAlpha=(outerFeather*.22+cleft*.28)*mix(.62,1.46,heartbeat);
+                float dirAlpha=(chevLine*.18+flowSheen*.28+exitAccent*.14)*mix(.50,1.35,heartbeat);
+                float alphaCap=mix(.34,.80,heartbeat);
+                float alpha=clamp((bodyAlpha+dirAlpha)*endTaper,0.,alphaCap);
+                if(alpha<.012)discard;
+                vec3 display=applyBulletTimeGrade(pow(clamp(scarCol,0.,1.),vec3(1./2.2)),uDesaturate*.35,true);
                 frag=vec4(display,alpha);
                 return;
             }
@@ -791,7 +936,7 @@ class ControlsGL {
             allowed("prototypes/cc0_enemy_roster_psx") || allowed("prototypes/psx_props_armour") ||
             allowed("prototypes/psx_backpack_pickups") || allowed("prototypes/psx_decorations") ||
             allowed("prototypes/psx_boss_roster") || allowed("prototypes/psx_city_decor") ||
-            allowed("prototypes/psx_player_arms");
+            allowed("prototypes/psx_player_arms") || allowed("prototypes/psx_holsters");
         if(relative.is_absolute() || !package || relative.parent_path().filename()!="skins" || relative.extension()!=".tga")
             throw std::runtime_error("Invalid relic skin path: "+name);
         const auto image=decodeRelicTga(root/relative);

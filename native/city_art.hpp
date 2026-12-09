@@ -391,8 +391,8 @@ inline void emitStreetFacade(WorldBuilder& w, const CityLayout& layout, const Ci
             const float cExit  = sharedGateClearance(layout, d.index, d.room.exit.destination);
             const float gateTop = std::max(cEntry, cExit) + 1.05f;
             const float baseY = std::min(edge.a.y, edge.b.y) - 0.25f;
-            const float extA = pointTouchesOpenGate(d, edge.a) ? 0.05f : 0.02f;
-            const float extB = pointTouchesOpenGate(d, edge.b) ? 0.05f : 0.02f;
+            const float extA = pointTouchesOpenGate(d, edge.a) ? 0.0f : 0.02f;
+            const float extB = pointTouchesOpenGate(d, edge.b) ? 0.0f : 0.02f;
             const Vec3 a0{edge.a.x - along.x * extA, baseY, edge.a.z - along.z * extA};
             const Vec3 b0{edge.b.x + along.x * extB, baseY, edge.b.z + along.z * extB};
             const Vec3 aTop{a0.x, gateTop, a0.z}, bTop{b0.x, gateTop, b0.z};
@@ -560,6 +560,7 @@ inline void emitStreetFacade(WorldBuilder& w, const CityLayout& layout, const Ci
     for (int i = 0; i <= bays; ++i) {
         const float t = float(i) / float(bays);
         const Vec3 p = aBase + along * (len * t);
+        if ((i == 0 || i == bays) && pointTouchesOpenGate(d, p)) continue;
         w.rod(p + inward * 0.025f, p + up * groundH + inward * 0.025f, 0.065f, pal.curb);
         w.rod(p + up * groundH + jetty + inward * 0.02f, p + up * wallH + jetty + inward * 0.02f, 0.058f, pal.timber);
     }
@@ -622,7 +623,7 @@ inline void emitStreetFacade(WorldBuilder& w, const CityLayout& layout, const Ci
             w.shaft(tip - up * 0.04f, tip + up * 0.06f, 0.12f, 0.02f, pal.darkIron, 6);
             w.fixture(fk, tip - up * 0.14f, iron::unit(inward - up * 0.65f));
             const Vec3 haloCol = (fk == FixtureKind::Gas) ? Vec3{.36f, .94f, .80f} : Vec3{1.0f, .82f, .46f};
-            w.volumetricHalo(tip - up * 0.145f, 0.66f, haloCol * 0.88f);
+            w.volumetricHalo(tip - up * 0.145f, 0.24f, haloCol * 0.92f);
         }
     }
 }
@@ -739,13 +740,19 @@ inline void emitStreetArchway(WorldBuilder& w, const CityLayout& layout, const C
     }
 
     if (addLight) {
-        const Vec3 key = c + up * (clearH - 0.06f) + out * (zFront - 0.02f);
+        // Keep the suspended keystone lantern and its radial glow halo strictly on the
+        // current district's side of the portal plane (visible halo r*0.88 <= 0.203 m,
+        // anchored at z = -0.212 m -> max z = -0.009 m < +0.003 m discard) so neither
+        // the glass cage nor its halo ever clips against vistaPass == 1.
+        const Vec3 anchor = c + up * (clearH - 0.06f) + out * zFront;
+        const Vec3 key = c + up * (clearH - 0.06f) + out * (zFront - 0.16f);
         const Vec3 lamp = key - up * 0.22f;
+        w.rod(anchor, key, 0.014f, pal.darkIron);
         w.rod(key, lamp + up * 0.06f, 0.015f, pal.darkIron);
         const Paint glow{Lancet, {.98f, .74f, .34f}, true};
         w.shaft(lamp - up * 0.09f, lamp + up * 0.05f, 0.06f, 0.08f, glow, 6);
         w.fixture(FixtureKind::Sconce, lamp, {0, -1, 0});
-        w.volumetricHalo(lamp - up * 0.02f, 0.60f, Vec3{1.0f, .82f, .44f} * 0.88f);
+        w.volumetricHalo(lamp - up * 0.02f, 0.23f, Vec3{1.0f, .82f, .44f} * 0.92f);
     }
 }
 
@@ -802,22 +809,31 @@ inline void emitViaductCornerPiers(WorldBuilder& w, const CityDistrict& d,
 }
 
 // Overhead stone flying arches and timbered skybridge spanning the Narrow Vaulted Alleyway.
+// Seated strictly on District 1's side (u >= 0.056 m) and cleanly above the G12 portal arch
+// crown (y >= 2.62 m) so zero arch jambs or spandrels ever intersect or sliver across G12.
 inline void emitAlleyOverheadArches(WorldBuilder& w, const CityDistrict& d, const CityPalette& pal) {
     const float hu = d.playHalfU;
     const float hv = d.playHalfV;
     const float sw = d.sidewalkDepth;
-    const float spanU = hu + sw;
-    const float uCenter = 0.5f * spanU;
+    const float uMin = 0.056f; // Flush with inside face of G12 stone archway (u = 0.052 m)
+    const float rim = 0.12f;
+    const float uLeftInner = uMin + rim;
+    const float uRightInner = hu + sw - 0.04f;
+    const float spanU = std::max(0.45f, uRightInner - uLeftInner);
+    const float uCenter = 0.5f * (uLeftInner + uRightInner);
+    const float baseY = d.archClearance + 0.18f; // Strictly above G12 arch clearance (2.52 m)
+    const float spring = 0.10f;
+    const float rise = 0.60f;
+    const float wallTopRel = std::max(spring + rise + 0.25f, 4.05f - baseY);
     const Vec3 axisU = d.canonicalDirToWorld(1.f, 0.f);
     const Vec3 axisV = d.canonicalDirToWorld(0.f, 1.f);
     const bool spanAlongX = std::abs(axisU.x) > 0.5f;
 
     for (float frac : {0.30f, 0.68f}) {
-        const float v = -hv * frac;
-        const Vec3 mid = d.canonicalToWorld(uCenter, v, 0.f);
-        const float spring = 2.55f, rise = 0.68f;
-        w.arch(mid - axisV * 0.14f, axisU, spanU, spring, rise, 0.14f, pal.curb, true, 4.05f, &pal.lowerStone, 1.05f);
-        w.arch(mid + axisV * 0.14f, axisU, spanU, spring, rise, 0.14f, pal.curb, true, 4.05f, &pal.lowerStone, 1.05f);
+        const float v = std::min(-0.22f, -hv * frac);
+        const Vec3 mid = d.canonicalToWorld(uCenter, v, baseY);
+        w.arch(mid - axisV * 0.14f, axisU, spanU, spring, rise, rim, pal.curb, true, wallTopRel, &pal.lowerStone, 1.05f);
+        w.arch(mid + axisV * 0.14f, axisU, spanU, spring, rise, rim, pal.curb, true, wallTopRel, &pal.lowerStone, 1.05f);
         for (int i = 0; i < 12; ++i) {
             const float t0 = -1.f + float(i) / 6.f;
             const float t1 = -1.f + float(i + 1) / 6.f;
@@ -825,16 +841,26 @@ inline void emitAlleyOverheadArches(WorldBuilder& w, const CityDistrict& d, cons
             const Vec3 p1 = WorldBuilder::archPoint(mid - axisV * 0.14f, axisU, spanU, spring, rise, t1);
             w.tiledQuad(p0, p1, p1 + axisV * 0.28f, p0 + axisV * 0.28f, pal.curb, 0.85f);
         }
-        // Timbered enclosed skybridge gallery atop the deeper flying arch!
+        // Solid stone corbel console anchoring the West flying-arch springer above the G12 crown.
+        const Vec3 corbelPos = d.canonicalToWorld(uMin + rim * 0.52f, v, baseY - 0.02f);
+        const Vec3 corbelHalf = spanAlongX ? Vec3{rim * 0.52f, 0.06f, 0.155f}
+                                           : Vec3{0.155f, 0.06f, rim * 0.52f};
+        w.block(corbelPos, corbelHalf, pal.parapetCap, 0.7f);
+
+        // Timbered enclosed skybridge gallery atop the deeper flying arch (strictly u >= uMin).
         if (frac > 0.5f) {
-            const Vec3 boxHalf = spanAlongX ? Vec3{spanU * 0.52f, 0.68f, 0.44f}
-                                            : Vec3{0.44f, 0.68f, spanU * 0.52f};
-            const Vec3 roofHalf = spanAlongX ? Vec3{spanU * 0.56f, 0.12f, 0.52f}
-                                             : Vec3{0.52f, 0.12f, spanU * 0.56f};
-            w.block(mid + up * 4.72f, boxHalf, pal.upperPlaster, 1.2f);
-            w.block(mid + up * 5.48f, roofHalf, pal.slateRoof, 1.1f);
+            const float bridgeU0 = uMin;
+            const float bridgeU1 = hu + sw + 0.08f;
+            const float bridgeHalfU = 0.5f * (bridgeU1 - bridgeU0);
+            const Vec3 bridgeMid = d.canonicalToWorld(0.5f * (bridgeU0 + bridgeU1), v, 0.f);
+            const Vec3 boxHalf = spanAlongX ? Vec3{bridgeHalfU, 0.68f, 0.44f}
+                                            : Vec3{0.44f, 0.68f, bridgeHalfU};
+            const Vec3 roofHalf = spanAlongX ? Vec3{bridgeHalfU, 0.12f, 0.52f}
+                                             : Vec3{0.52f, 0.12f, bridgeHalfU};
+            w.block(bridgeMid + up * 4.72f, boxHalf, pal.upperPlaster, 1.2f);
+            w.block(bridgeMid + up * 5.48f, roofHalf, pal.slateRoof, 1.1f);
             for (float sV : {-0.46f, 0.46f}) {
-                const Vec3 wMid = mid + axisV * sV + up * 4.72f;
+                const Vec3 wMid = bridgeMid + axisV * sV + up * 4.72f;
                 w.quad(wMid - axisU * 0.24f - up * 0.28f, wMid + axisU * 0.24f - up * 0.28f,
                        wMid + axisU * 0.24f + up * 0.28f, wMid - axisU * 0.24f + up * 0.28f, pal.windowGlow);
             }
@@ -963,7 +989,7 @@ inline void emitOssuaryDungeonPortal(WorldBuilder& w, const CityDistrict& d, con
         w.shaft(braz + up * 1.08f, braz + up * 1.34f, 0.16f, 0.02f, emberGlow, 6);
         if (addLights) {
             w.fixture(FixtureKind::Ember, braz + up * 1.28f, {0, -1, 0});
-            w.volumetricHalo(braz + up * 1.24f, 0.64f, Vec3{1.0f, .52f, .20f} * 0.88f);
+            w.volumetricHalo(braz + up * 1.24f, 0.25f, Vec3{1.0f, .52f, .20f} * 0.92f);
         }
     }
 
@@ -1070,7 +1096,7 @@ inline void emitStorageChestSanctuary(WorldBuilder& w, const CityDistrict& d, co
     if (addLights) {
         w.fixture(FixtureKind::Sconce, armTip - up * 0.14f, {0, -1, 0});
     }
-    w.volumetricHalo(armTip - up * 0.13f, 0.68f, Vec3{1.0f, .84f, .48f} * 0.94f);
+    w.volumetricHalo(armTip - up * 0.13f, 0.25f, Vec3{1.0f, .84f, .48f} * 0.94f);
 }
 
 inline vr::DungeonArt buildDistrictSolid(const CityLayout& layout, const CityDistrict& d,
@@ -1195,7 +1221,7 @@ inline void appendStreetlampVolumetric(iron::WorldMesh& dst, Vec3 basePos, float
         : (weather == OutdoorWeather::RainyStorm)
             ? Vec3{0.44f, 0.90f, 0.82f} * 0.92f
             : Vec3{1.0f, 0.84f, 0.50f} * 0.92f;
-    w.volumetricHalo(flamePos, 0.72f * scale, col);
+    w.volumetricHalo(flamePos, 0.27f * scale, col);
     auto part = w.take();
     dst.insert(dst.end(), part.volumetric.begin(), part.volumetric.end());
 }
